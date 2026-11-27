@@ -1,0 +1,87 @@
+station_key,station,owner_group,share,basis,source,note
+SEAB,Seabank,SSE,0.5,checked,https://gem.wiki/Seabank_power_station,JV of SSE and CK Infrastructure (CKI / Power Assets)
+SEAB,Seabank,CK Infrastructure group,0.5,checked,https://gem.wiki/Seabank_power_station,JV of SSE and CK Infrastructure (CKI / Power Assets)
+CNQPS,Connah's Quay,Uniper,1,checked,https://inkl.com/news/power-generator-uniper-nationalised-by-german-government-as-stabilisation-measure-over-energy-crisis,Uniper is ~99% owned by the German state; privatisation under way
+ROCK,Rocksavage,Creditas (InterGen UK),1,checked,https://www.newpower.info/?p=12084,Creditas bought InterGen UK in Jan 2023
+RYHPS,Rye House,Vitol (VPI),1,checked,https://www.vitol.com/vitols-vpi-holding-to-acquire-four-ccgts-in-the-uk/,
+COSO,Coryton,Creditas (InterGen UK),1,checked,https://www.newpower.info/?p=12084,
+LAGA,Langage,TotalEnergies,0.5,checked,https://epuki.co.uk/about,TTEP: 50/50 TotalEnergies/EPH JV since 29 Apr 2026
+LAGA,Langage,EPH,0.5,checked,https://epuki.co.uk/about,TTEP: 50/50 TotalEnergies/EPH JV since 29 Apr 2026
+MRWD,Marchwood,SSE,0.5,checked,https://www.ssethermal.com/flexible-generation/operational/marchwood,Output tolled to SSE; 50/50 equity used here
+MRWD,Marchwood,Munich Re (MEAG),0.5,checked,https://www.ssethermal.com/flexible-generation/operational/marchwood,Output tolled to SSE; 50/50 equity used here
+GRAI,Grain,Uniper,1,checked,https://inkl.com/news/power-generator-uniper-nationalised-by-german-government-as-stabilisation-measure-over-energy-crisis,
+KEAD,Keadby,SSE,1,checked,https://modern-slavery-statement-registry.service.gov.uk/statement-summary/CjZd3n1C/2025/group,Keadby Generation Ltd is in the SSE group
+SVRP,Severn,Centrica,1,checked,https://www.centrica.com/media-centre/news/2026/centrica-completes-acquisition-of-850mw-severn-power-station/,Centrica completed the purchase in 2026
+WBURB,West Burton B,TotalEnergies,0.5,checked,https://www.hydrocarbonengineering.com/gas-processing/16122024/totalenergies-sells-50-of-its-shares-in-a-gas-power-plant-in-the-uk,TotalEnergies sold 50% to EPH (EPUKI) in Dec 2024
+WBURB,West Burton B,EPH,0.5,checked,https://www.hydrocarbonengineering.com/gas-processing/16122024/totalenergies-sells-50-of-its-shares-in-a-gas-power-plant-in-the-uk,TotalEnergies sold 50% to EPH (EPUKI) in Dec 2024
+DIDCB,Didcot B,RWE,1,lead party,,
+CARR,Carrington,ESB,1,checked,https://esb.ie/what-we-do/generation-and-trading/carrington---thermal,ESB is owned by the Irish state
+SHOS,Shoreham,Vitol (VPI),1,checked,https://www.vitol.com/vitols-vpi-holding-to-acquire-four-ccgts-in-the-uk/,
+SUTB,Sutton Bridge,Sutton Bridge Power Generation Holdings,1,checked,https://open.endole.co.uk/insight/company/02586357-sutton-bridge-power-generation,Ultimate owner not confirmed
+PEHE,Peterhead,SSE,1,lead party,,
+DRAXX,Drax,Drax Group,1,lead party,,
+EECL,Enfield,Uniper,1,checked,https://inkl.com/news/power-generator-uniper-nationalised-by-german-government-as-stabilisation-measure-over-energy-crisis,
+SPLN,Spalding,Creditas (InterGen UK),1,checked,https://www.newpower.info/?p=12084,
+PEMB,Pembroke,RWE,1,lead party,,
+MOWEO,Moray East,Ocean Winds (EDPR/Engie),0.4,checked,https://www.evwind.es/?p=94301,
+MOWEO,Moray East,Diamond Green,0.334,checked,https://www.evwind.es/?p=94301,
+MOWEO,Moray East,Equitix,0.166,checked,https://www.evwind.es/?p=94301,
+MOWEO,Moray East,China Three Gorges,0.1,checked,https://www.evwind.es/?p=94301,
+DINO,Dinorwig,Engie,0.75,checked,https://www.engie.co.uk/news/engie-invests-300m-in-north-wales-electric-mountain/,First Hydro Company
+DINO,Dinorwig,CDPQ (La Caisse),0.25,checked,https://www.engie.co.uk/news/engie-invests-300m-in-north-wales-electric-mountain/,First Hydro Company
+SHBA,South Humber Bank,TotalEnergies,0.5,checked,https://epuki.co.uk/about,TTEP
+SHBA,South Humber Bank,EPH,0.5,checked,https://epuki.co.uk/about,TTEP
+CDCL,Cottam Development Centre,Uniper,1,checked,https://inkl.com/news/power-generator-uniper-nationalised-by-german-government-as-stabilisation-measure-over-energy-crisis,
+DAMC,Damhead Creek,Vitol (VPI),1,checked,https://www.vitol.com/vitols-vpi-holding-to-acquire-four-ccgts-in-the-uk/,
+COALB,Coalburn BESS,Alcemi,1,lead party,,
+STAY,Staythorpe,RWE,1,lead party,,
+HUMR,VPI Immingham CHP,Vitol (VPI),1,checked,https://www.vitol.com/vitols-vpi-holding-to-acquire-four-ccgts-in-the-uk/,
+FOYE,Foyers,SSE,1,lead party,,
+SCCL,Saltend,SSE,0.5,checked,https://www.sse.com/news-and-views/2025/03/provisional-results-gb-t-4-2028-29-acution/,Triton Power: SSE/Equinor JV
+SCCL,Saltend,Equinor,0.5,checked,https://www.sse.com/news-and-views/2025/03/provisional-results-gb-t-4-2028-29-acution/,Triton Power: SSE/Equinor JV
+SGRWO,Seagreen,SSE,0.49,checked,https://www.seagreenwindenergy.com/about-us,
+SGRWO,Seagreen,TotalEnergies,0.255,checked,https://www.seagreenwindenergy.com/about-us,
+SGRWO,Seagreen,PTTEP,0.255,checked,https://www.seagreenwindenergy.com/about-us,
+MOWWO,Moray West,Ocean Winds (EDPR/Engie),0.95,checked,https://www.thecrownestate.co.uk/our-business/marine/wind-farm-ownership,
+MOWWO,Moray West,Ignitis,0.05,checked,https://www.thecrownestate.co.uk/our-business/marine/wind-farm-ownership,
+BEATO,Beatrice,SSE,0.4,checked,https://www.oedigital.com/amp/news/541070-trig-to-exit-batrice-offshore-wind-farm-in-200m-stake-sale-deal,TRIG's 17.5% is being sold to Equitix (due by end-2026)
+BEATO,Beatrice,Red Rock Power,0.25,checked,https://www.oedigital.com/amp/news/541070-trig-to-exit-batrice-offshore-wind-farm-in-200m-stake-sale-deal,TRIG's 17.5% is being sold to Equitix (due by end-2026)
+BEATO,Beatrice,TRIG,0.175,checked,https://www.oedigital.com/amp/news/541070-trig-to-exit-batrice-offshore-wind-farm-in-200m-stake-sale-deal,TRIG's 17.5% is being sold to Equitix (due by end-2026)
+BEATO,Beatrice,Equitix,0.175,checked,https://www.oedigital.com/amp/news/541070-trig-to-exit-batrice-offshore-wind-farm-in-200m-stake-sale-deal,TRIG's 17.5% is being sold to Equitix (due by end-2026)
+CRUA,Cruachan,Drax Group,1,lead party,,
+BLHLB,Blackhillock BESS,Zenobē,1,lead party,,
+KILSB,Kilmarnock South BESS,Zenobē,1,lead party,,
+LIONB,Wilton BESS,Sembcorp,1,lead party,,
+NNGAO,Neart na Gaoithe,EDF,0.5,checked,https://www.thecrownestate.co.uk/our-business/marine/wind-farm-ownership,"EDF Renewables 50%, ESB 50%"
+NNGAO,Neart na Gaoithe,ESB,0.5,checked,https://www.thecrownestate.co.uk/our-business/marine/wind-farm-ownership,"EDF Renewables 50%, ESB 50%"
+HIRWN,Hirwaun OCGT,Drax Group,1,checked,https://www.drax.com/uk/what-we-do/hirwaun-power/,
+GLNDO,Glendoe,SSE,1,lead party,,
+STLGW,Stronelairg,SSE,1,lead party,,
+FERRB,Ferrybridge BESS,SSE,1,lead party,,
+VKNGW,Viking,SSE,1,lead party,,
+FFES,Ffestiniog,Engie,0.75,checked,https://www.engie.co.uk/news/engie-invests-300m-in-north-wales-electric-mountain/,First Hydro Company
+FFES,Ffestiniog,CDPQ (La Caisse),0.25,checked,https://www.engie.co.uk/news/engie-invests-300m-in-north-wales-electric-mountain/,First Hydro Company
+SLOY,Sloy,SSE,1,lead party,,
+WHILW,Whitelee,Iberdrola (ScottishPower),1,lead party,,
+GRIFW,Griffin,SSE,1,lead party,,
+FASN,Fasnakyle,SSE,1,lead party,,
+KLGLW,Kilgallioch,Iberdrola (ScottishPower),1,lead party,,
+GORDW,Gordonbush,SSE,1,lead party,,
+ERRO,Errochty,SSE,1,lead party,,
+BHLAW,Bhlaraidh,SSE,1,lead party,,
+BLLA,Black Law,Iberdrola (ScottishPower),1,lead party,,
+LBAR,Little Barford,RWE,1,lead party,,
+COWE,Cowes OCGT,RWE,1,lead party,,
+KLYN-A,King's Lynn A,RWE,1,lead party,,
+CLAC,Clachan,SSE,1,lead party,,
+BROXB,Broxburn BESS,Engie,1,lead party,,
+CATHB,Cathkin BESS,Engie,1,lead party,,
+COVNB,Coventry BESS,EDF,1,lead party,,Pivot Power is part of EDF
+BUSTB,Bustleholme BESS,EDF,1,lead party,,Pivot Power is part of EDF
+SUNDB,Sundon BESS,EDF,1,lead party,,Pivot Power is part of EDF
+BREDB,Bredbury BESS,EDF,1,lead party,,Pivot Power is part of EDF
+TYLNB,Tye Lane BESS,EDF,1,lead party,,Pivot Power is part of EDF
+INDQ,Indian Queens,SSE,0.5,checked,https://www.sse.com/news-and-views/2025/03/provisional-results-gb-t-4-2028-29-acution/,Triton Power: SSE/Equinor JV
+INDQ,Indian Queens,Equinor,0.5,checked,https://www.sse.com/news-and-views/2025/03/provisional-results-gb-t-4-2028-29-acution/,Triton Power: SSE/Equinor JV
+CORB,Corby,TotalEnergies,0.5,checked,https://epuki.co.uk/about,TTEP: 50/50 TotalEnergies/EPH JV since 29 Apr 2026
+CORB,Corby,EPH,0.5,checked,https://epuki.co.uk/about,TTEP: 50/50 TotalEnergies/EPH JV since 29 Apr 2026

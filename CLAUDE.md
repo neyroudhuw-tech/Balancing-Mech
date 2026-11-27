@@ -1,0 +1,73 @@
+# BM Winners
+
+Windows desktop app (Electron) that shows who got paid to balance the GB grid: Balancing Mechanism offers and bids by station, lead party, fuel and owner group, plus NESO trades, from Elexon's public Insights API. Owner: Huw Neyroud (BA, GB energy market data).
+
+## Layout
+
+- `app/index.html`: the whole UI in one file (HTML, CSS and JS inline, no framework, no build step). Also works opened straight in a browser.
+- `main.js`: Electron main process. Single instance, tray icon, close-to-tray, start with Windows (`--hidden`), and it sets the Start menu shortcut's app ID so Windows notifications work.
+- `preload.js`: exposes `window.bmw` (`desktop`, `show`, `getLogin`, `setLogin`, `version`, `onCheck`). The page must keep working when `window.bmw` is undefined.
+- `data/owners.csv`: station → owner group mapping, one row per owner stake. This is the source of truth.
+- `scripts/sync-owners.mjs`: writes the owner map into `app/index.html` between `OWNERS:BEGIN` and `OWNERS:END`. Never hand-edit that block.
+- `test/headless.test.mjs`: runs the page in jsdom against a fake Elexon API.
+- `installer.nsi`: hand-written NSIS installer, used only when building on Linux (see Build).
+
+## Commands
+
+```
+npm install          # first time
+npm start            # run the app from source
+npm test             # headless page tests plus owner-map check
+npm run owners       # after editing data/owners.csv
+npm run dist         # Windows installer via electron-builder (run on Windows)
+```
+
+Run `npm test` before every commit. Bump `version` in `package.json` (and `installer.nsi` if used) for each release.
+
+## Data: Elexon Insights API
+
+Base `https://data.elexon.co.uk/bmrs/api/v1`. Public, no key, CORS open. The page's CSP only allows `connect-src https://data.elexon.co.uk`, so any new host must be added there.
+
+- `/balancing/settlement/indicative/cashflows/all/{offer|bid}/{date}`: per-unit cashflows, about 3.3 MB a day each. These drive the offer and bid totals.
+- `/balancing/settlement/stack/all/{offer|bid}/{date}/{sp}`: acceptances for volumes, prices and the system flag. Rows with a numeric `id` are BSAD (NESO trade) lines: skip them. About 10 rows a day have a null `id`: skip those too.
+- `/datasets/DISBSAD?from=&to=`: NESO trades. The range must sit within one calendar date, so a day is fetched as D 00:00–23:59 plus D-1 22:00–23:59 (`getDis`).
+- `/balancing/physical?dataset=PN&dataset=MELS`: use `MELS`; `MEL` is rejected.
+- `/reference/bmunits/all`: lead party, fuel, loss factor, GSP group, interconnector. Cached for 7 days in localStorage (`bmw_ref`).
+- Transmission units have no GSP group. Region comes from the most common GSP group among embedded units sharing the same loss factor.
+- Interconnector BM units map to a link from the first three characters of the asset code (IFG→IFA, I2G→IFA2, ILG→ElecLink, ING→Nemo, IBG→BritNed, IVG→Viking, ISG→NSL).
+- All figures are indicative settlement. Final runs (SF, R1 and later) will move them.
+
+Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SEAB`, `DIDCB5` → `DIDCB`). Owner mapping and the station tables both use this key.
+
+## Owner groups
+
+- Each `station_key` can have several rows. Shares must add to 1; the sync script warns if not.
+- `basis` is `checked` (ownership verified against `source`) or `lead party` (the lead party is in the owner group; not separately checked).
+- In the app, stations not in the CSV fall back to the `LEAD_OWNER` regex list (RWE Generation, SSE Generation/Thermal/Battery, Drax Power/Pumped, SP Renewables, VPI, Zenobē, Pivoted Power). Anything else is "Not mapped".
+- Known caveats:
+  - Marchwood is tolled to SSE.
+  - TRIG's 17.5% of Beatrice is being sold to Equitix.
+  - Sutton Bridge's ultimate owner is not confirmed.
+  - Uniper is about 99% owned by the German state.
+  - Cashflow is not profit.
+- Reference workbook with winter 2026/27 totals and sources: https://claude.ai/artifact/U1D4dLejf9D397CBLx27H3
+
+## Caching
+
+- `bmw_l2_<date>` in localStorage holds day totals plus offers and bids by station for "Compare days" and "Owners over a period".
+- Only days three or more days old are cached, since recent days are still being revised.
+- `putLight` evicts the oldest days if storage fills.
+- Changing the cache shape means a new key prefix, with the old one cleared on start-up (as `bmw_light_` was).
+
+## Conventions
+
+- British English, £m with one decimal in tables, plain labels, no jargon in the UI without a note in the footer.
+- Keep `app/index.html` self-contained, and keep the page working with no `window.bmw` (browser copy).
+- Charts are hand-drawn SVG. Keep a single y-axis per chart and keep colours on the existing CSS variables.
+- Commits and documents are authored by Huw. Commit messages are plain, with no co-author or tool attribution lines.
+
+## Not yet tested or done
+
+- Tray, notifications and start-with-Windows on a real Windows machine.
+- Mapping more owners: batteries and aggregated units, where the lead party is a route-to-market provider.
+- Code signing, auto-update, and moving the cache to IndexedDB if long ranges outgrow localStorage.

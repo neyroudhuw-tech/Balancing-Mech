@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src https://data.elexon.co.uk; img-src 'self' data: blob:">
+<title>BM Winners</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a market-day graphics desk: the finding first, the figures, then the evidence.
+IDEA: the settlement ledger: every pound NESO paid, traced to a unit, a region and a trader.
+PICTURE: the Enact-style waterfall beside the half-hourly cost profile.
+COLOUR and TYPE: white, ink #0b0b10, signal green band behind the finding; Space Grotesk over Inter.
+LAYOUT: control bar, green finding band, two charts, ranked tables, then context and comparison.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e9f1ec);--ink2:light-dark(#5a5f68,#9db0a5);
+--line:light-dark(#e7e7e7,#1d3127);--axis:light-dark(#c2c2c2,#3a4f44);--mist:light-dark(#eafaf2,#0c2117);
+--card:light-dark(#ffffff,#0a1a12);--green:#00a862;--onGreen:#03140b;
+--offer:light-dark(#257de0,#338ced);--bid:light-dark(#f47230,#e76624);--trade:light-dark(#00b894,#00a888);
+--total:light-dark(#0b0b10,#e9f1ec);--serious:#f18a59;--crit:#dc3c3d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,.fig-n{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(28px,3.6vw,46px);line-height:1.05;text-wrap:balance}
+h2{font-size:clamp(22px,2.2vw,28px);line-height:1.15;text-wrap:balance}
+h3{font-size:17px;line-height:1.3}
+p{margin:.4em 0}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(22px,3vw,48px) max(4vw,16px)}
+.band+.band{border-top:1px solid var(--line)}
+.muted{color:var(--ink2)}.small{font-size:13px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* control bar */
+.bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;justify-content:space-between}
+.brand b{font-family:"Space Grotesk",Inter,sans-serif;font-size:20px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--ink2)}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--axis);background:var(--card);color:var(--ink);padding:0 12px}
+input[type=number]{width:6.5em}
+button{cursor:pointer;font-weight:600}
+button.go{background:var(--ink);color:var(--bg);border-color:var(--ink);padding:0 20px}
+button.ghost{background:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+button:disabled{opacity:.5;cursor:progress}
+.status{margin-top:14px;display:flex;gap:12px;align-items:center;min-height:22px;font-size:14px;color:var(--ink2)}
+.prog{flex:0 0 200px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
+.err{color:var(--crit)}
+/* finding band */
+.hero{background:var(--green);color:var(--onGreen)}
+.hero .kick{font-weight:600;font-size:15px}
+.hero .sub{font-size:17px;max-width:70ch;margin-top:10px}
+.figs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin-top:26px;background:rgba(3,20,11,.18);border-radius:12px;overflow:hidden}
+.fig{background:var(--green);padding:14px 16px}
+.fig-l{font-size:13px;font-weight:600}
+.fig-n{font-size:clamp(24px,2.4vw,32px);line-height:1.1;margin-top:4px;white-space:nowrap}
+.fig-s{font-size:13px;opacity:.85;margin-top:2px}
+.hero .acts{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+.hero button{background:transparent;color:var(--onGreen);border-color:rgba(3,20,11,.45);min-height:40px}
+/* layout */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(18px,3vw,40px)}
+.half{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
+.quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 40px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:12px}
+.lede{max-width:72ch;color:var(--ink2);margin:6px 0 16px}
+.fig-box{position:relative;height:320px}.fig-box.sm{height:200px}
+.fig-box>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink2);margin:4px 0 8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.legend i.ln{height:2px;width:14px;vertical-align:3px}
+.legend i.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)!important}
+svg text{font-family:Inter,system-ui,sans-serif}
+svg .tick{font-size:11px;fill:var(--ink2)}svg .cat{font-size:12px;fill:var(--ink2)}svg .val{font-size:12px;font-weight:600;fill:var(--ink)}
+svg .grid{stroke:var(--line);stroke-width:1}svg .base{stroke:var(--axis);stroke-width:1}
+.c-offer{fill:var(--offer)}.c-bid{fill:var(--bid)}.c-trade{fill:var(--trade)}.c-total{fill:var(--total)}
+.s-offer{stroke:var(--offer)}.s-bid{stroke:var(--bid)}.s-trade{stroke:var(--trade)}.s-ink{stroke:var(--ink2)}
+svg .hit{fill:transparent}svg g.hov line.x{stroke:var(--ink2);stroke-width:1;opacity:0}svg g.hov:hover line.x{opacity:.6}
+svg g.hov:hover rect.col{opacity:.85}
+/* tabs & tables */
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{min-height:40px;border-radius:20px;font-weight:500;background:transparent}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;font-weight:600;color:var(--ink2);text-align:left;padding:8px 10px;border-bottom:1px solid var(--axis);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th.num{text-align:right}
+td .code{display:block;font-size:12px;color:var(--ink2)}
+td.barcell{width:16%;min-width:90px}
+.hbar{display:block;height:10px;border-radius:0 4px 4px 0;background:var(--offer)}
+.hbar.bid{background:var(--bid)}.hbar.trade{background:var(--trade)}
+.flag{display:inline-flex;gap:4px;align-items:center;font-weight:600;color:light-dark(#a4441a,#f18a59)}
+.flag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--serious)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label.chk{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}
+label.chk input{min-height:0;width:20px;height:20px;padding:0;accent-color:var(--green)}
+input[type=time]{width:8em}
+.btnrow button{min-height:40px;font-size:14px;font-weight:500}
+/* region rows */
+.rg{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) minmax(0,1fr);gap:2px 8px;align-items:center;font-size:13px}
+.rg .l{text-align:right;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rg .dn{display:flex;justify-content:flex-end}.rg .dn span{background:var(--bid);border-radius:4px 0 0 4px}
+.rg .up span{background:var(--offer);border-radius:0 4px 4px 0}
+.rg span{display:block;height:18px}
+.rg .hd{font-size:12px;font-weight:600;color:var(--ink2)}
+.rg .row{display:contents}
+/* lists */
+ol.mini{list-style:none;margin:0;padding:0}
+ol.mini li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+ol.mini li small{grid-column:1/-1;color:var(--ink2);font-size:12px;margin-top:-2px}
+.warn{border-left:3px solid var(--line);padding:6px 0 6px 12px;margin:8px 0;font-size:14px}
+.warn.hot{border-color:var(--serious)}
+.warn b{display:block;font-size:13px}
+.empty{color:var(--ink2);font-size:14px;padding:12px 0}
+details{margin-top:10px}summary{cursor:pointer;color:var(--ink2);font-size:14px;min-height:32px}
+.notes{font-size:14px;color:var(--ink2);max-width:90ch}
+.notes li{margin:4px 0}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:8px;white-space:pre-line;max-width:320px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+.chev{display:inline-block;width:1em;color:var(--ink2);transition:transform .15s}
+tr.click{cursor:pointer}tr.click:hover>td{background:var(--mist)}tr.click[aria-expanded=true] .chev{transform:rotate(90deg)}
+tr.det>td{padding:2px 10px 14px 34px;background:var(--mist)}
+table.sub{font-size:13px}table.sub td{padding:5px 8px;border-bottom:1px solid var(--line)}table.sub th{padding:6px 8px}
+.tag{display:inline-block;font-size:11px;font-weight:500;color:var(--ink2);border:1px solid var(--axis);border-radius:10px;padding:0 6px;margin-left:6px;vertical-align:1px}
+tr.nm td{color:var(--ink2)}tr.tot td{font-weight:600;border-top:1px solid var(--axis)}
+@media(max-width:1000px){.figs{grid-template-columns:repeat(3,minmax(0,1fr))}.two,.half{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.quad{grid-template-columns:minmax(0,1fr)}.prog{flex-basis:120px}table{font-size:13px}.hide-sm{display:none}}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+<div id="tip" hidden></div>
+
+<header class="band"><div class="wrap">
+  <div class="bar">
+    <div class="brand"><b>Who got paid to balance the grid</b><div class="muted small">GB Balancing Mechanism and NESO trades, from Elexon's public Insights API</div></div>
+    <form class="ctrl" id="form">
+      <label class="f">Settlement date<input type="date" id="date" required></label>
+      <label class="f">Flag at × market<input type="number" id="thr" min="1" max="50" step="0.5" value="5"></label>
+      <button class="go" id="go" type="submit">Load day</button>
+    </form>
+  </div>
+  <div class="status" id="status"><div class="prog"><i id="progbar"></i></div><span id="statusText">Ready.</span></div>
+</div></header>
+
+<section class="band hero" id="hero"><div class="wrap">
+  <div class="kick" id="kick">Loading…</div>
+  <h1 id="finding">Pulling the day's balancing data</h1>
+  <p class="sub" id="subline"></p>
+  <div class="figs" id="figs"></div>
+  <div class="acts"><button type="button" id="copySum">Copy summary</button><span class="small" id="copied"></span></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Where the money went</h2>
+    <p class="lede">Balancing Mechanism actions split by NESO's system flag, as on Enact, plus NESO's trades outside the mechanism.</p>
+    <div class="legend"><span><i style="background:var(--bid)"></i>Bids (turn down)</span><span><i style="background:var(--offer)"></i>Offers (turn up)</span><span><i style="background:var(--trade)"></i>NESO trades</span><span><i style="background:var(--total)"></i>Totals</span></div>
+    <div class="fig-box" id="wf"></div>
+  </div>
+  <div>
+    <h2>Cost by half-hour</h2>
+    <p class="lede">Offers and trades above the line, bids below. Hover for prices.</p>
+    <div class="legend"><span><i style="background:var(--offer)"></i>BM offers</span><span><i style="background:var(--trade)"></i>NESO trades</span><span><i style="background:var(--bid)"></i>BM bids</span></div>
+    <div class="fig-box" id="cols"></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="head">
+    <div><h2>Who got paid to turn up</h2><p class="lede" id="rankLede"></p></div>
+    <div class="btnrow">
+      <div class="tabs" role="tablist" id="tabs">
+        <button type="button" role="tab" data-t="station" aria-selected="true">Station</button>
+        <button type="button" role="tab" data-t="owner" aria-selected="false">Owner</button>
+        <button type="button" role="tab" data-t="lead" aria-selected="false">Lead party</button>
+        <button type="button" role="tab" data-t="fuel" aria-selected="false">Fuel</button>
+      </div>
+      <select id="topN" aria-label="Rows to show"><option value="10">Top 10</option><option value="25">Top 25</option><option value="50">Top 50</option></select>
+    </div>
+  </div>
+  <div class="scroll"><table id="rank"></table></div>
+  <div class="btnrow" style="margin-top:12px">
+    <button type="button" class="ghost" data-csv="units">Download all units (CSV)</button>
+    <button type="button" class="ghost" data-csv="stations">Download stations (CSV)</button>
+    <button type="button" class="ghost" data-csv="owners">Download owners (CSV)</button>
+    <button type="button" class="ghost" data-csv="periods">Download half-hours (CSV)</button>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap half">
+  <div>
+    <h2>The turn-down side</h2>
+    <p class="lede">Bid cashflows. Positive means NESO paid the unit to reduce output; negative means the unit paid NESO back.</p>
+    <div class="half" style="gap:24px">
+      <div><h3>NESO paid them</h3><ol class="mini" id="bidPaid"></ol></div>
+      <div><h3>They paid NESO</h3><ol class="mini" id="bidPaidBack"></ol></div>
+    </div>
+  </div>
+  <div>
+    <h2>North–south pattern</h2>
+    <p class="lede">Accepted volume by region, north at the top. Region is the unit's GSP group, or its transmission loss-factor zone.</p>
+    <div class="rg" id="regions"></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="head"><div><h2>Interconnector and other NESO trades</h2><p class="lede" id="trdLede"></p></div>
+  <button type="button" class="ghost" data-csv="trades">Download trades (CSV)</button></div>
+  <div class="half">
+    <div><h3>By link</h3><div class="scroll"><table id="links"></table></div></div>
+    <div><h3>By counterparty</h3><div class="scroll"><table id="parties"></table></div></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Running only on NESO's instruction</h2>
+  <p class="lede">For the top offer earners: how much of their offer income came in half-hours where their final physical notification was zero, so they had not been scheduled through the market but were available and were turned up in the Balancing Mechanism.</p>
+  <div class="scroll"><table id="hold"></table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>What the system looked like</h2>
+  <p class="lede" id="ctxLede"></p>
+  <div class="quad">
+    <div><h3>Wind: day-ahead forecast vs outturn (MW)</h3><div class="legend"><span><i class="ln" style="background:var(--offer)"></i>Outturn</span><span><i class="ln dash" style="color:var(--bid);background:var(--bid)"></i>Forecast</span></div><div class="fig-box sm" id="cWind"></div></div>
+    <div><h3>Net interconnector flow (MW, + import)</h3><div class="legend"><span><i class="ln" style="background:var(--trade)"></i>Net flow</span></div><div class="fig-box sm" id="cIc"></div></div>
+    <div><h3>System buy price vs market index (£/MWh)</h3><div class="legend"><span><i class="ln" style="background:var(--bid)"></i>System buy price</span><span><i class="ln" style="background:var(--offer)"></i>Market index</span></div><div class="fig-box sm" id="cPrice"></div></div>
+    <div><h3>De-rated margin, latest forecast (MW)</h3><div class="legend"><span><i class="ln" style="background:var(--ink2)"></i>De-rated margin</span></div><div class="fig-box sm" id="cMargin"></div></div>
+  </div>
+  <h3 style="margin-top:28px">System warnings published the day before and on the day</h3>
+  <div id="warns"></div>
+</div></section>
+
+<section class="band" id="alertsBand"><div class="wrap">
+  <div class="head"><div><h2>Morning alert</h2><p class="lede">Each morning after the time you set, the app checks yesterday and sends a Windows notification if it was an expensive day. It keeps running in the system tray when you close the window.</p></div>
+  <button type="button" class="ghost" id="checkNow">Check yesterday now</button></div>
+  <form class="ctrl" id="alertForm" onsubmit="return false">
+    <label class="f">Alert when BM + trades exceeds (£m)<input type="number" id="aCost" min="1" step="1" value="40"></label>
+    <label class="f">Or a station averages at least (× market)<input type="number" id="aX" min="1" step="0.5" value="8"></label>
+    <label class="f">Check after (UK time)<input type="time" id="aTime" value="08:00"></label>
+    <label class="chk"><input type="checkbox" id="aOn" checked>Alerts on</label>
+    <label class="chk" id="loginWrap" hidden><input type="checkbox" id="aLogin">Start with Windows</label>
+  </form>
+  <p class="small muted" id="alertStatus"></p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="head"><div><h2>Compare days</h2><p class="lede">Lighter pull per day (cashflows and NESO trades). Up to 31 days; days more than three days old are kept on this computer, so repeat comparisons are quick.</p></div>
+  <form class="ctrl" id="cmpForm">
+    <label class="f">From<input type="date" id="cFrom" required></label>
+    <label class="f">To<input type="date" id="cTo" required></label>
+    <button class="go" id="cmpGo" type="submit">Compare</button>
+  </form></div>
+  <div id="cmpStatus" class="small muted"></div>
+  <div class="scroll"><table id="cmp"></table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="head"><div><h2>Owners over a period</h2><p class="lede">What each owner group took from the Balancing Mechanism between two dates: offers plus bids, with joint ventures split by equity stake. Click an owner to see its stations. Each new day is about 7 MB from Elexon; days more than three days old are then kept on this computer.</p></div>
+  <form class="ctrl" id="ownForm">
+    <label class="f">From<input type="date" id="oFrom" required></label>
+    <label class="f">To<input type="date" id="oTo" required></label>
+    <button class="go" id="ownGo" type="submit">Add up</button>
+    <button type="button" class="ghost" id="ownStop" hidden>Stop</button>
+  </form></div>
+  <div class="status" style="margin-top:0;margin-bottom:10px"><div class="prog"><i id="ownBar"></i></div><span id="ownStatus">Pick a period. It defaults to this winter so far.</span></div>
+  <div class="scroll"><table id="own"></table></div>
+  <div class="btnrow" style="margin-top:12px">
+    <button type="button" class="ghost" id="ownCsv" disabled>Download owners (CSV)</button>
+    <button type="button" class="ghost" id="ownStCsv" disabled>Download owner stations (CSV)</button>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap notes">
+  <h3 style="color:var(--ink)">How the numbers are built</h3>
+  <ul>
+    <li><b>Paid (offers) and bid totals</b>: Elexon indicative cashflows by BM unit. Indicative, not final settlement.</li>
+    <li><b>Volumes, £/MWh and system split</b>: the settlement stack (each acceptance's volume × original price; soFlag = system). NESO trade lines in the stack are excluded here and counted from DISBSAD instead.</li>
+    <li><b>× market</b>: a unit's average accepted offer price ÷ the day's volume-weighted market index price (APX).</li>
+    <li><b>NESO trades</b>: DISBSAD. Links are matched from the asset code to Elexon's interconnector reference data.</li>
+    <li><b>Region</b>: GSP group where Elexon holds one, otherwise the GSP group most associated with the unit's transmission loss factor. Treat as indicative.</li>
+    <li><b>Running only on NESO's instruction</b>: final physical notification (PN) of zero in a half-hour with accepted offers. A zero PN shows the unit had no market position; it is not, by itself, evidence of withholding.</li>
+    <li><b>Lead party</b> is the trading party registered for the unit, not necessarily the owner.</li>
+    <li><b>Owner group</b>: stations are mapped to their ultimate owner as checked in November 2026, which covers about 95% of this winter's offer payments. Joint ventures are split by equity stake. Smaller units whose lead party is part of RWE, SSE, Drax, ScottishPower, Vitol (VPI), Zenobē or EDF (Pivot Power) are assigned by lead party and tagged as such. Everything else, mostly batteries and aggregated units traded by a route-to-market provider, is shown as Not mapped. Figures are cash, not profit, and Marchwood's output is tolled to SSE, so SSE may receive more than its 50% stake suggests.</li>
+    <li>Excludes ancillary services, Capacity Market, CfD and constraint contracts outside the BM. Data: Elexon Insights Solution API (data.elexon.co.uk), public, no key.</li>
+  </ul>
+</div></footer>
+
+<script>
+{
+const API='https://data.elexon.co.uk/bmrs/api/v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const fmtN=(v,d=0)=>isFinite(v)?Number(v).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const sign=v=>v<0?'−':'';
+const fmtM=v=>{if(!isFinite(v))return '–';const a=Math.abs(v);if(a<0.5)return '£0';if(a>=1e6)return sign(v)+'£'+(a/1e6).toFixed(a>=1e8?0:a>=1e7?1:2)+'m';if(a>=1e3)return sign(v)+'£'+Math.round(a/1e3)+'k';return sign(v)+'£'+Math.round(a)};
+const fmtP=v=>isFinite(v)?'£'+fmtN(v):'–';
+const pct=v=>isFinite(v)?Math.round(v*100)+'%':'–';
+const shortM=v=>{const a=Math.abs(v);if(a<0.5)return '£0';return a>=1e6?sign(v)+'£'+(a/1e6).toFixed(a>=1e7?0:1)+'m':a>=1e3?sign(v)+'£'+Math.round(a/1e3)+'k':sign(v)+'£'+Math.round(a)};
+const shortN=v=>{const a=Math.abs(v);return a>=1e3?sign(v)+(a/1e3).toFixed(a>=1e4?0:1)+'k':sign(v)+Math.round(a)};
+const shift=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const dayLabel=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const londonToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'}).format(new Date());
+const hhmm=iso=>new Date(iso).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/London'});
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+const GSP={_P:'North Scotland',_N:'South Scotland',_F:'Northern',_G:'North Western',_M:'Yorkshire',_D:'Merseyside & N Wales',_B:'East Midlands',_E:'Midlands',_A:'Eastern',_K:'South Wales',_C:'London',_J:'South Eastern',_H:'Southern',_L:'South Western'};
+const LINKS={BRITNED:'BritNed (NL)',FRANCE:'IFA (FR)',IFA2:'IFA2 (FR)',ELECLINK:'ElecLink (FR)',NEMOLINK:'Nemo (BE)',NSL:'NSL (NO)',VIKINGLINK:'Viking (DK)',EWIC:'EWIC (IE)',MOYLE:'Moyle (NI)',GREENLINK:'Greenlink (IE)'};
+const FUEL={CCGT:'Gas (CCGT)',OCGT:'Gas (OCGT)',WIND:'Wind',NPSHYD:'Hydro',PS:'Pumped storage',BIOMASS:'Biomass',NUCLEAR:'Nuclear',COAL:'Coal',OTHER:'Other (incl. batteries)'};
+
+/* ---------- fetching ---------- */
+async function get(path){
+  let last;
+  for(let a=0;a<3;a++){
+    try{
+      const r=await fetch(API+path);
+      if(r.status===429||r.status>=500){last=new Error('HTTP '+r.status);await sleep(700*(a+1));continue}
+      if(!r.ok)throw new Error('HTTP '+r.status+' for '+path.split('?')[0]);
+      const j=await r.json();
+      return Array.isArray(j)?j:(j.data||[]);
+    }catch(e){last=e;if(/HTTP 4/.test(e.message))break;await sleep(500*(a+1))}
+  }
+  throw last;
+}
+// DISBSAD only accepts a from/to range inside one calendar date, so the day is fetched in two parts
+const getDis=D=>Promise.all([get(`/datasets/DISBSAD?from=${D}T00:00Z&to=${D}T23:59Z`),get(`/datasets/DISBSAD?from=${shift(D,-1)}T22:00Z&to=${shift(D,-1)}T23:59Z`).catch(()=>[])]).then(a=>a.flat());
+async function pool(tasks,n,tick){
+  const out=new Array(tasks.length);let i=0;
+  await Promise.all(Array.from({length:n},async()=>{while(i<tasks.length){const k=i++;out[k]=await tasks[k]();tick&&tick()}}));
+  return out;
+}
+let REF=null;
+async function loadRef(){
+  if(REF)return REF;
+  let c=null;try{c=JSON.parse(store.get('bmw_ref')||'null')}catch(e){}
+  if(c&&Date.now()-c.t<7*864e5&&Array.isArray(c.u)){REF=buildRef(c.u);return REF}
+  const all=await get('/reference/bmunits/all');
+  const u=all.map(x=>[x.elexonBmUnit,x.nationalGridBmUnit,x.bmUnitName,x.fuelType,x.leadPartyName,x.transmissionLossFactor,x.gspGroupId,x.interconnectorId,x.bmUnitType]);
+  store.set('bmw_ref',JSON.stringify({t:Date.now(),u}));
+  REF=buildRef(u);return REF;
+}
+function buildRef(rows){
+  const by={},tl={},icp={};
+  for(const [id,ngu,name,fuel,lead,tlf,gsp,ic,type] of rows){
+    if(!id)continue;
+    by[id]={id,ngu:ngu||id.replace(/^[A-Z0-9]_+/,''),name,fuel,lead,tlf,gsp,ic,type};
+    if(gsp&&GSP[gsp]&&tlf!=null){(tl[tlf]=tl[tlf]||{})[gsp]=(tl[tlf][gsp]||0)+1}
+    if(ic&&ngu){const p=ngu.slice(0,3);(icp[p]=icp[p]||{})[ic]=(icp[p][ic]||0)+1}
+  }
+  const tlfG={};for(const k in tl)tlfG[k]=Object.entries(tl[k]).sort((a,b)=>b[1]-a[1])[0][0];
+  const icMap={};for(const p in icp){const e=Object.keys(icp[p]);icMap[p]=e.length===1?e[0]:null}
+  return {by,tlfG,icMap};
+}
+const regionOf=(r,ref)=>{if(r.gsp&&GSP[r.gsp])return r.gsp;const g=ref.tlfG[r.tlf];return g&&GSP[g]?g:null};
+const stationKey=ngu=>String(ngu).replace(/[-_]?\d+[A-Z]?$/,'')||ngu;
+const cleanName=n=>String(n||'').replace(/^BMUid for /i,'').replace(/\b(Ltd|Limited|plc|PLC|LLP)\b\.?/g,'').replace(/[\s,.]+$/,'').replace(/\s+/g,' ').trim();
+const NAMES={RYHPS:'Rye House',CNQPS:"Connah's Quay",HUMR:'VPI Immingham',SHBA:'South Humber Bank',SUTB:'Sutton Bridge',DAMC:'Damhead Creek',COSO:'Coryton',LAGA:'Langage',SHOS:'Shoreham',SEAB:'Seabank',ROCK:'Rocksavage',HIRWN:'Hirwaun',SPLN:'Spalding',WBURB:'West Burton B',STAY:'Staythorpe',SVRP:'Severn Power',CARR:'Carrington',PEMB:'Pembroke',GRAI:'Grain',DIDCB:'Didcot B',SCCL:'Saltend',KEAD:'Keadby',MRWD:'Marchwood',GYAR:'Great Yarmouth',LBAR:'Little Barford',PEHE:'Peterhead',DINO:'Dinorwig',FFES:'Ffestiniog',CRUA:'Cruachan',FOYE:'Foyers',DRAXX:'Drax',INDQ:'Indian Queens',COWE:'Cowes',DIDC:'Didcot OCGTs',PETEM:'Peterborough',DEPKG:'Deeside',EECL:'Enfield',CDCL:'Cottam',MEDP:'Medway',BRGG:'Brigg',CORB:'Corby',BAGE:'Baglan Bay',THUPG:'Thurrock'};
+const isCode=n=>!n||/^[A-Z0-9_]+(-[A-Z0-9]+)*$/.test(n);
+const unitName=(r,ngu)=>{const n=cleanName(r.name);if(!isCode(n))return n;const k=stationKey(ngu);return NAMES[k]?NAMES[k]+' ('+ngu+')':ngu};
+const fuelOf=(r,id)=>{if(r.fuel)return /^INT/.test(r.fuel)?'Interconnector':(FUEL[r.fuel]||r.fuel);if(/^(2__|V__|C__)/.test(id))return 'Secondary / aggregator';if(/^I_/.test(id))return 'Interconnector';return 'Other'};
+
+/* ---------- owners ---------- */
+/* OWNERS:BEGIN (generated from data/owners.csv by `npm run owners`; do not edit by hand) */
+const OWNERS={"SEAB":[["SSE",0.5],["CK Infrastructure group",0.5]],"CNQPS":[["Uniper",1]],"ROCK":[["Creditas (InterGen UK)",1]],"RYHPS":[["Vitol (VPI)",1]],"COSO":[["Creditas (InterGen UK)",1]],"LAGA":[["TotalEnergies",0.5],["EPH",0.5]],"MRWD":[["SSE",0.5],["Munich Re (MEAG)",0.5]],"GRAI":[["Uniper",1]],"KEAD":[["SSE",1]],"SVRP":[["Centrica",1]],"WBURB":[["TotalEnergies",0.5],["EPH",0.5]],"DIDCB":[["RWE",1]],"CARR":[["ESB",1]],"SHOS":[["Vitol (VPI)",1]],"SUTB":[["Sutton Bridge Power Generation Holdings",1]],"PEHE":[["SSE",1]],"DRAXX":[["Drax Group",1]],"EECL":[["Uniper",1]],"SPLN":[["Creditas (InterGen UK)",1]],"PEMB":[["RWE",1]],"MOWEO":[["Ocean Winds (EDPR/Engie)",0.4],["Diamond Green",0.334],["Equitix",0.166],["China Three Gorges",0.1]],"DINO":[["Engie",0.75],["CDPQ (La Caisse)",0.25]],"SHBA":[["TotalEnergies",0.5],["EPH",0.5]],"CDCL":[["Uniper",1]],"DAMC":[["Vitol (VPI)",1]],"COALB":[["Alcemi",1]],"STAY":[["RWE",1]],"HUMR":[["Vitol (VPI)",1]],"FOYE":[["SSE",1]],"SCCL":[["SSE",0.5],["Equinor",0.5]],"SGRWO":[["SSE",0.49],["TotalEnergies",0.255],["PTTEP",0.255]],"MOWWO":[["Ocean Winds (EDPR/Engie)",0.95],["Ignitis",0.05]],"BEATO":[["SSE",0.4],["Red Rock Power",0.25],["TRIG",0.175],["Equitix",0.175]],"CRUA":[["Drax Group",1]],"BLHLB":[["Zenobē",1]],"KILSB":[["Zenobē",1]],"LIONB":[["Sembcorp",1]],"NNGAO":[["EDF",0.5],["ESB",0.5]],"HIRWN":[["Drax Group",1]],"GLNDO":[["SSE",1]],"STLGW":[["SSE",1]],"FERRB":[["SSE",1]],"VKNGW":[["SSE",1]],"FFES":[["Engie",0.75],["CDPQ (La Caisse)",0.25]],"SLOY":[["SSE",1]],"WHILW":[["Iberdrola (ScottishPower)",1]],"GRIFW":[["SSE",1]],"FASN":[["SSE",1]],"KLGLW":[["Iberdrola (ScottishPower)",1]],"GORDW":[["SSE",1]],"ERRO":[["SSE",1]],"BHLAW":[["SSE",1]],"BLLA":[["Iberdrola (ScottishPower)",1]],"LBAR":[["RWE",1]],"COWE":[["RWE",1]],"KLYN-A":[["RWE",1]],"CLAC":[["SSE",1]],"BROXB":[["Engie",1]],"CATHB":[["Engie",1]],"COVNB":[["EDF",1]],"BUSTB":[["EDF",1]],"SUNDB":[["EDF",1]],"BREDB":[["EDF",1]],"TYLNB":[["EDF",1]],"INDQ":[["SSE",0.5],["Equinor",0.5]],"CORB":[["TotalEnergies",0.5],["EPH",0.5]]};
+for(const [k,v] of Object.entries({"SEAB":"Seabank","CNQPS":"Connah's Quay","ROCK":"Rocksavage","RYHPS":"Rye House","COSO":"Coryton","LAGA":"Langage","MRWD":"Marchwood","GRAI":"Grain","KEAD":"Keadby","SVRP":"Severn","WBURB":"West Burton B","DIDCB":"Didcot B","CARR":"Carrington","SHOS":"Shoreham","SUTB":"Sutton Bridge","PEHE":"Peterhead","DRAXX":"Drax","EECL":"Enfield","SPLN":"Spalding","PEMB":"Pembroke","MOWEO":"Moray East","DINO":"Dinorwig","SHBA":"South Humber Bank","CDCL":"Cottam Development Centre","DAMC":"Damhead Creek","COALB":"Coalburn BESS","STAY":"Staythorpe","HUMR":"VPI Immingham CHP","FOYE":"Foyers","SCCL":"Saltend","SGRWO":"Seagreen","MOWWO":"Moray West","BEATO":"Beatrice","CRUA":"Cruachan","BLHLB":"Blackhillock BESS","KILSB":"Kilmarnock South BESS","LIONB":"Wilton BESS","NNGAO":"Neart na Gaoithe","HIRWN":"Hirwaun OCGT","GLNDO":"Glendoe","STLGW":"Stronelairg","FERRB":"Ferrybridge BESS","VKNGW":"Viking","FFES":"Ffestiniog","SLOY":"Sloy","WHILW":"Whitelee","GRIFW":"Griffin","FASN":"Fasnakyle","KLGLW":"Kilgallioch","GORDW":"Gordonbush","ERRO":"Errochty","BHLAW":"Bhlaraidh","BLLA":"Black Law","LBAR":"Little Barford","COWE":"Cowes OCGT","KLYN-A":"King's Lynn A","CLAC":"Clachan","BROXB":"Broxburn BESS","CATHB":"Cathkin BESS","COVNB":"Coventry BESS","BUSTB":"Bustleholme BESS","SUNDB":"Sundon BESS","BREDB":"Bredbury BESS","TYLNB":"Tye Lane BESS","INDQ":"Indian Queens","CORB":"Corby"}))if(!NAMES[k])NAMES[k]=v;
+const OWNER_VIA_LEAD=new Set(["BHLAW","BLHLB","BLLA","BREDB","BROXB","BUSTB","CATHB","CLAC","COALB","COVNB","COWE","CRUA","DIDCB","DRAXX","ERRO","FASN","FERRB","FOYE","GLNDO","GORDW","GRIFW","KILSB","KLGLW","KLYN-A","LBAR","LIONB","PEHE","PEMB","SLOY","STAY","STLGW","SUNDB","TYLNB","VKNGW","WHILW"]);
+/* OWNERS:END */
+const LEAD_OWNER=[[/^RWE Generation/i,'RWE'],[/^SSE (Generation|Thermal|Battery)/i,'SSE'],[/^Drax (Power|Pumped)/i,'Drax Group'],[/^SP Renewables/i,'Iberdrola (ScottishPower)'],[/^VPI /i,'Vitol (VPI)'],[/^Zenob/i,'Zenobē'],[/^Pivoted Power/i,'EDF']];
+const NOT_MAPPED='Not mapped';
+function ownersOf(key,lead){
+  if(OWNERS[key])return OWNERS[key].map(([o,s])=>({o,s,via:OWNER_VIA_LEAD.has(key)?'lead':'checked'}));
+  for(const [re,o] of LEAD_OWNER)if(re.test(lead||''))return [{o,s:1,via:'lead'}];
+  return [{o:NOT_MAPPED,s:1,via:'none'}];
+}
+// stations: [{key,label,lead,off,bid,vol?,cost?,sys?}] → owner groups, mapped first by net, Not mapped last
+function byOwner(stations){
+  const m={};
+  for(const st of stations){
+    if(!st.off&&!st.bid)continue;
+    for(const {o,s,via} of ownersOf(st.key,st.lead)){
+      const a=m[o]||(m[o]={key:o,label:o,off:0,bid:0,vol:0,cost:0,sys:0,held:[]});
+      a.off+=st.off*s;a.bid+=st.bid*s;a.vol+=(st.vol||0)*s;a.cost+=(st.cost||0)*s;a.sys+=(st.sys||0)*s;
+      a.held.push({label:st.label,key:st.key,s,via,lead:st.lead,off:st.off*s,bid:st.bid*s,net:(st.off+st.bid)*s});
+    }
+  }
+  return Object.values(m).map(a=>{
+    a.net=a.off+a.bid;a.price=a.vol>0?a.cost/a.vol:NaN;a.sysShare=a.cost>0?a.sys/a.cost:NaN;a.mapped=a.key!==NOT_MAPPED;
+    a.held.sort((x,y)=>Math.abs(y.net)-Math.abs(x.net));
+    const n=new Set(a.held.map(h=>h.key)).size;a.n=n;
+    a.sub=a.mapped?a.held.slice(0,3).map(h=>h.label+(h.s<1?' '+Math.round(h.s*1000)/10+'%':'')).join(', ')+(n>3?` +${n-3} more`:''):`${n} station${n===1?'':'s'}, mostly traded by route-to-market providers`;
+    return a}).sort((x,y)=>x.mapped===y.mapped?y.net-x.net:(x.mapped?-1:1));
+}
+const viaTag=h=>h.via==='lead'?'<span class="tag">by lead party</span>':'';
+const stakeTxt=s=>s<1?(Math.round(s*1000)/10)+'%':'100%';
+function ownerDetail(a,showLead){
+  const rows=a.held.slice(0,a.mapped?60:25);
+  return `<table class="sub"><thead><tr><th>Station</th><th class="num">Stake</th><th class="num">Net</th><th class="num">Offers</th><th class="num">Bids</th>${showLead?'<th class="hide-sm">Lead party</th>':''}</tr></thead><tbody>${rows.map(h=>`<tr><td>${esc(h.label)}${viaTag(h)}</td><td class="num">${esc(stakeTxt(h.s))}</td><td class="num"><b>${esc(fmtM(h.net))}</b></td><td class="num">${esc(fmtM(h.off))}</td><td class="num">${esc(fmtM(h.bid))}</td>${showLead?`<td class="hide-sm">${esc(h.lead)}</td>`:''}</tr>`).join('')}${a.held.length>rows.length?`<tr><td colspan="6" class="muted">…and ${a.held.length-rows.length} more in the CSV</td></tr>`:''}</tbody></table>`;
+}
+function wireExpand(tableSel){
+  const t=$(tableSel);if(t.dataset.wired)return;t.dataset.wired='1';
+  const flip=tr=>{const open=tr.getAttribute('aria-expanded')==='true';tr.setAttribute('aria-expanded',String(!open));const d=tr.nextElementSibling;if(d&&d.classList.contains('det'))d.hidden=open};
+  t.addEventListener('click',e=>{const tr=e.target.closest('tr.click');if(tr)flip(tr)});
+  t.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const tr=e.target.closest('tr.click');if(tr){e.preventDefault();flip(tr)}});
+}
+let SNAMES=null;
+function stName(k){
+  if(NAMES[k])return NAMES[k];
+  if(!SNAMES&&REF){SNAMES={};for(const r of Object.values(REF.by)){const sk=stationKey(r.ngu);if(!SNAMES[sk])SNAMES[sk]=unitName(r,r.ngu)}}
+  return (SNAMES&&SNAMES[k])||k;
+}
+const ownerCsvRows=list=>list.flatMap(a=>a.held.map(h=>[a.label,h.label,h.key,Math.round(h.s*1000)/1000,h.via==='lead'?'lead party':h.via==='none'?'not mapped':'checked',r2(h.net),r2(h.off),r2(h.bid),h.lead]));
+
+/* ---------- day load ---------- */
+const CACHE=new Map();
+async function loadDay(D,setProg){
+  const hit=CACHE.get(D);if(hit&&(D<=shift(londonToday(),-3)||Date.now()-hit.t<36e5))return hit.M;
+  const ref=await loadRef();
+  const prev=shift(D,-1),next=shift(D,1),win=`from=${prev}T22:00Z&to=${next}T01:00Z`;
+  const ctx={
+    cfO:get(`/balancing/settlement/indicative/cashflows/all/offer/${D}`),
+    cfB:get(`/balancing/settlement/indicative/cashflows/all/bid/${D}`),
+    dis:getDis(D),
+    mid:get(`/balancing/pricing/market-index?${win}`),
+    sp:get(`/balancing/settlement/system-prices/${D}`),
+    fuel:get(`/datasets/FUELHH?settlementDateFrom=${D}&settlementDateTo=${D}`),
+    wf:get(`/forecast/generation/wind/history?publishTime=${prev}T09:00Z`),
+    dem:get(`/demand/outturn?settlementDateFrom=${D}&settlementDateTo=${D}`),
+    lolp:get(`/forecast/system/loss-of-load?${win}`),
+    warn:get(`/datasets/SYSWARN?publishDateTimeFrom=${prev}T00:00Z&publishDateTimeTo=${D}T23:59Z`)
+  };
+  const keys=Object.keys(ctx);
+  const tasks=[];for(let sp=1;sp<=50;sp++)for(const s of ['offer','bid'])tasks.push(()=>get(`/balancing/settlement/stack/all/${s}/${D}/${sp}`).then(r=>r.map(x=>(x.side=s,x))).catch(()=>[]));
+  const total=tasks.length+keys.length+12;let done=0;const tick=()=>{done++;setProg(done/total)};
+  keys.forEach(k=>ctx[k].then(tick,tick));
+  const stack=(await pool(tasks,8,tick)).flat();
+  const settled=await Promise.allSettled(keys.map(k=>ctx[k]));
+  const raw={stack},failed=[];
+  settled.forEach((s,i)=>{raw[keys[i]]=s.status==='fulfilled'?s.value:[];if(s.status!=='fulfilled')failed.push(keys[i])});
+  if(failed.includes('cfO')&&!stack.length)throw new Error('Elexon returned no balancing data for this date.');
+  const M=compute(D,raw,ref);
+  M.failed=failed;M.trdOk=!failed.includes('dis');
+  // physical notifications for the top offer earners
+  const top=M.units.filter(u=>/^(T_|E_)/.test(u.id)&&u.offCost>0).sort((a,b)=>b.offCost-a.offCost).slice(0,12);
+  const pn=await pool(top.map(u=>()=>get(`/balancing/physical?bmUnit=${encodeURIComponent(u.id)}&${win}&dataset=PN&dataset=MELS`).catch(()=>null)),6,tick);
+  M.hold=top.map((u,i)=>holdback(D,u,pn[i])).filter(Boolean);
+  setProg(1);
+  CACHE.set(D,{M,t:Date.now()});if(CACHE.size>12)CACHE.delete(CACHE.keys().next().value);
+  return M;
+}
+
+function compute(D,raw,ref){
+  const sd=a=>(a||[]).filter(x=>x.settlementDate===D);
+  const units={};const U=id=>units[id]||(units[id]={id,offCF:0,bidCF:0,offVol:0,offCost:0,offSys:0,bidVol:0,bidCost:0,spOff:{}});
+  const sps={};const S=n=>sps[n]||(sps[n]={sp:n,off:0,offSys:0,bid:0,bidSys:0,trd:0,trdVol:0});
+  let nSP=0,created='';
+  for(const r of raw.stack){
+    if(r.id==null||r.id===''||/^\d+$/.test(String(r.id)))continue;
+    const c=r.volume*r.originalPrice;if(!isFinite(c))continue;
+    const u=U(r.id),s=S(r.settlementPeriod);nSP=Math.max(nSP,r.settlementPeriod);
+    if(r.createdDateTime>created)created=r.createdDateTime;
+    if(r.side==='offer'){u.offVol+=r.volume;u.offCost+=c;if(r.soFlag)u.offSys+=c;u.spOff[r.settlementPeriod]=(u.spOff[r.settlementPeriod]||0)+c;s.off+=c;if(r.soFlag)s.offSys+=c}
+    else{u.bidVol+=r.volume;u.bidCost+=c;s.bid+=c;if(r.soFlag)s.bidSys+=c}
+  }
+  const cfLead={};
+  for(const x of raw.cfO){if(!x.totalCashflow||!x.bmUnit)continue;U(x.bmUnit).offCF+=x.totalCashflow;cfLead[x.bmUnit]=x.leadPartyName;nSP=Math.max(nSP,x.settlementPeriod||0)}
+  for(const x of raw.cfB){if(!x.totalCashflow||!x.bmUnit)continue;U(x.bmUnit).bidCF+=x.totalCashflow;cfLead[x.bmUnit]=cfLead[x.bmUnit]||x.leadPartyName}
+  const sp=sd(raw.sp);sp.forEach(x=>nSP=Math.max(nSP,x.settlementPeriod));
+  if(!nSP)nSP=48;
+
+  const list=Object.values(units).map(u=>{
+    const r=ref.by[u.id]||{};
+    u.ngu=r.ngu||u.id.replace(/^[A-Z0-9]_+/,'');u.name=unitName(r,u.ngu);u.fuel=fuelOf(r,u.id);
+    u.lead=r.lead||cfLead[u.id]||'Unknown';u.region=regionOf(r,ref);u.station=stationKey(u.ngu);
+    u.price=u.offVol>0?u.offCost/u.offVol:NaN;return u;
+  });
+
+  // market index
+  let mv=0,mp=0;const midSp={};
+  for(const x of sd(raw.mid).filter(x=>x.dataProvider==='APXMIDP'))if(x.volume>0){mv+=x.volume;mp+=x.price*x.volume;midSp[x.settlementPeriod]=x.price}
+  const midAvg=mv>0?mp/mv:NaN;
+
+  // trades
+  let trdCost=0,trdVol=0,maxRec=null;const links={},parties={},trdRows=[];
+  for(const x of sd(raw.dis)){
+    const a=x.assetId||'',ic=ref.icMap[a.slice(0,3)];
+    const link=ic?(LINKS[ic]||ic):(/^I/.test(a)?'Other link ('+a.slice(0,3)+')':'Non-interconnector');
+    const s=S(x.settlementPeriod);s.trd+=x.cost;s.trdVol+=x.volume;trdCost+=x.cost;trdVol+=x.volume;
+    const L=links[link]||(links[link]={label:link,cost:0,vol:0});L.cost+=x.cost;L.vol+=x.volume;
+    const pk=x.partyId||'Unknown';const P=parties[pk]||(parties[pk]={label:pk,cost:0,vol:0,links:new Set(),max:-Infinity});
+    P.cost+=x.cost;P.vol+=x.volume;P.links.add(link);
+    const pr=x.volume?x.cost/x.volume:NaN;
+    if(isFinite(pr)&&Math.abs(x.volume)>=1){if(pr>P.max)P.max=pr;if(!maxRec||pr>maxRec.pr)maxRec={pr,party:pk,link,sp:x.settlementPeriod,vol:x.volume}}
+    trdRows.push([x.settlementPeriod,a,link,pk,x.service,x.soFlag,x.volume,x.cost]);
+  }
+
+  // half-hour context
+  const times={};sp.forEach(x=>times[x.settlementPeriod]=x.startTime);
+  const fuel=sd(raw.fuel),wind={},ic={};
+  for(const x of fuel){if(x.fuelType==='WIND')wind[x.settlementPeriod]=x.generation;if(/^INT/.test(x.fuelType))ic[x.settlementPeriod]=(ic[x.settlementPeriod]||0)+x.generation}
+  const wfRaw={};for(const x of sd(raw.wf))wfRaw[x.settlementPeriod]=x.generation;
+  const dem={};for(const x of sd(raw.dem))dem[x.settlementPeriod]=x.initialTransmissionSystemDemandOutturn;
+  const lo={};for(const x of sd(raw.lolp)){const o=lo[x.settlementPeriod];if(!o||x.forecastHorizon<o.forecastHorizon)lo[x.settlementPeriod]=x}
+  const sbp={};sp.forEach(x=>sbp[x.settlementPeriod]=x.systemBuyPrice);
+  const rows=[];let lastWf=null;
+  const firstWf=Object.keys(wfRaw).map(Number).sort((a,b)=>a-b)[0];
+  for(let n=1;n<=nSP;n++){
+    const s=S(n);if(wfRaw[n]!=null)lastWf=wfRaw[n];else if(lastWf==null&&firstWf)lastWf=wfRaw[firstWf];
+    const t=times[n]?hhmm(times[n]):String(Math.floor((n-1)/2)).padStart(2,'0')+':'+((n-1)%2?'30':'00');
+    rows.push({sp:n,t,off:s.off,offSys:s.offSys,bid:s.bid,bidSys:s.bidSys,trd:s.trd,trdVol:s.trdVol,sbp:sbp[n],mid:midSp[n],wind:wind[n],wf:Object.keys(wfRaw).length?lastWf:null,ic:ic[n],dem:dem[n],margin:lo[n]?.deratedMargin,lolp:lo[n]?.lossOfLoadProbability});
+  }
+  const sum=f=>rows.reduce((a,r)=>a+(f(r)||0),0);
+  const split={offSys:sum(r=>r.offSys),offEn:sum(r=>r.off-r.offSys),bidSys:sum(r=>r.bidSys),bidEn:sum(r=>r.bid-r.bidSys)};
+  const cfOff=list.reduce((a,u)=>a+u.offCF,0),cfBid=list.reduce((a,u)=>a+u.bidCF,0);
+  const offVol=list.reduce((a,u)=>a+u.offVol,0),offCost=list.reduce((a,u)=>a+u.offCost,0);
+
+  // aggregations
+  const agg=(keyF,labelF,codeF,subF)=>{
+    const m={};
+    for(const u of list){const k=keyF(u);const a=m[k]||(m[k]={key:k,units:[],off:0,bid:0,vol:0,cost:0,sys:0});a.units.push(u);a.off+=u.offCF;a.bid+=u.bidCF;a.vol+=u.offVol;a.cost+=u.offCost;a.sys+=u.offSys}
+    return Object.values(m).map(a=>{a.units.sort((x,y)=>y.offCF-x.offCF);a.price=a.vol>0?a.cost/a.vol:NaN;a.sysShare=a.cost>0?a.sys/a.cost:NaN;a.label=labelF(a);a.code=codeF(a);a.sub=subF(a);return a}).sort((x,y)=>y.off-x.off);
+  };
+  const stations=agg(u=>u.station,a=>NAMES[a.key]||a.units[0].name,a=>[...new Set(a.units.filter(u=>u.offCF||u.bidCF).map(u=>u.ngu))].slice(0,4).join(', '),a=>a.units[0].lead+(a.units[0].region?' · '+GSP[a.units[0].region]:''));
+  stations.forEach(s=>{s.lead=s.units[0].lead;s.region=s.units[0].region;s.fuel=s.units[0].fuel});
+  const leads=agg(u=>u.lead,a=>a.key,()=> '',a=>{const n=new Set(a.units.filter(u=>u.offCF>0).map(u=>u.station)).size;return n+' station'+(n===1?'':'s')+' paid'});
+  const owners=byOwner(stations);
+  const fuels=agg(u=>u.fuel,a=>a.key,()=> '',a=>{const n=a.units.filter(u=>u.offCF>0).length;return n+' unit'+(n===1?'':'s')+' paid'});
+
+  // regions
+  const reg={};
+  for(const u of list){const k=u.fuel==='Interconnector'?'IC':(u.region||'UN');const r=reg[k]||(reg[k]={k,up:0,down:0,upCost:0,downCost:0});r.up+=u.offVol;r.down+=-u.bidVol;r.upCost+=u.offCF;r.downCost+=u.bidCF}
+  const regions=[...Object.keys(GSP),'IC','UN'].filter(k=>reg[k]&&(reg[k].up>0.5||reg[k].down>0.5)).map(k=>({...reg[k],label:GSP[k]||(k==='IC'?'Interconnectors':'Unmapped')}));
+
+  // warnings
+  const warns=(raw.warn||[]).map(w=>({t:w.publishTime,type:w.warningType||'Warning',text:String(w.warningText||'').replace(/\\r|\\n|\r|\n/g,' ').replace(/\s+/g,' ').trim()})).sort((a,b)=>a.t<b.t?-1:1);
+
+  const top8=stations.slice(0,8).reduce((a,s)=>a+s.off,0);
+  return {D,units:list,rows,split,cfOff,cfBid,offVol,offCost,avgOffer:offVol>0?offCost/offVol:NaN,midAvg,trdCost,trdVol,maxRec,
+    links:Object.values(links).sort((a,b)=>b.cost-a.cost),parties:Object.values(parties).sort((a,b)=>b.cost-a.cost),trdRows,
+    stations,leads,owners,fuels,regions,warns,top8Share:cfOff>0?top8/cfOff:NaN,created,nSP};
+}
+
+function holdback(D,u,pn){
+  if(!pn)return null;
+  const p={},m={};
+  for(const x of pn){if(x.settlementDate!==D)continue;const v=Math.max(x.levelFrom??0,x.levelTo??0);const tgt=x.dataset==='PN'?p:m;tgt[x.settlementPeriod]=Math.max(tgt[x.settlementPeriod]??-Infinity,v)}
+  let bmOnly=0,hh=0,hhAll=0,melSum=0;
+  for(const [s,c] of Object.entries(u.spOff)){if(c<=0)continue;hhAll++;if((p[s]??0)<=0){bmOnly+=c;hh++;melSum+=(m[s]??0)}}
+  return {u,bmOnly,share:u.offCost>0?bmOnly/u.offCost:NaN,hh,hhAll,mel:hh?melSum/hh:NaN};
+}
+
+/* ---------- charts ---------- */
+const OBS={};
+function mount(id,draw){const el=document.getElementById(id);OBS[id]?.disconnect();const ro=new ResizeObserver(()=>draw(el));ro.observe(el);OBS[id]=ro;draw(el)}
+function ticks(lo,hi,n){const span=hi-lo||Math.abs(hi)||1;const raw=span/n,pw=10**Math.floor(Math.log10(raw)),f=raw/pw,st=(f<1.5?1:f<3?2:f<7?5:10)*pw;const out=[];for(let v=Math.floor(lo/st)*st;v<=hi+st*.001;v+=st)out.push(+v.toFixed(10));return out}
+
+function drawWaterfall(el,items){
+  const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+  const m={l:50,r:6,t:24,b:42};let run=0;
+  const bars=items.map(it=>{let y0,y1;if(it.total){y0=0;y1=it.value;run=it.value}else{y0=run;y1=run+it.value;run=y1}return {...it,y0,y1}});
+  const vals=bars.flatMap(b=>[b.y0,b.y1]);let lo=Math.min(0,...vals),hi=Math.max(0,...vals);
+  const t=ticks(lo,hi,4);lo=Math.min(lo,t[0]);hi=Math.max(hi,t[t.length-1]);
+  const iw=W-m.l-m.r,ih=H-m.t-m.b,y=v=>m.t+ih*(hi-v)/((hi-lo)||1),bw=iw/bars.length,narrow=W<520;
+  let s='';
+  for(const v of t)s+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/><text class="tick" x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${esc(shortM(v))}</text>`;
+  bars.forEach((b,i)=>{
+    const x=m.l+i*bw+bw*.16,w=bw*.68,top=y(Math.max(b.y0,b.y1)),h=Math.max(1.5,Math.abs(y(b.y0)-y(b.y1)));
+    if(i>0&&!b.total)s+=`<line class="base" stroke-dasharray="2 3" x1="${x-bw*.32}" x2="${x}" y1="${y(b.y0)}" y2="${y(b.y0)}"/>`;
+    s+=`<rect class="${b.cls}" x="${x}" y="${top}" width="${w}" height="${h}" rx="3" data-tip="${esc(b.label.join(' ')+'\n'+fmtM(b.value))}"/>`;
+    if(!narrow||b.total)s+=`<text class="val" x="${x+w/2}" y="${top-6}" text-anchor="middle">${esc(shortM(b.value))}</text>`;
+    s+=`<text class="cat" x="${x+w/2}" y="${H-m.b+16}" text-anchor="middle">${esc(b.label[0])}</text><text class="cat" x="${x+w/2}" y="${H-m.b+31}" text-anchor="middle">${esc(b.label[1]||'')}</text>`;
+  });
+  s+=`<line class="base" x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}"/>`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Balancing cost waterfall">${s}</svg>`;
+}
+
+function drawCols(el,rows){
+  const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+  const m={l:50,r:6,t:10,b:26};
+  let lo=Math.min(0,...rows.map(r=>r.bid)),hi=Math.max(0,...rows.map(r=>r.off+Math.max(0,r.trd)));
+  const t=ticks(lo,hi,4);lo=Math.min(lo,t[0]);hi=Math.max(hi,t[t.length-1]);
+  const iw=W-m.l-m.r,ih=H-m.t-m.b,y=v=>m.t+ih*(hi-v)/((hi-lo)||1),bw=iw/rows.length,gw=Math.max(1,bw-2);
+  let s='';
+  for(const v of t)s+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/><text class="tick" x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${esc(shortM(v))}</text>`;
+  rows.forEach((r,i)=>{
+    const x=m.l+i*bw+1,off=Math.max(0,r.off),trd=Math.max(0,r.trd);
+    let g='';
+    if(off>0)g+=`<rect class="col c-offer" x="${x}" y="${y(off)}" width="${gw}" height="${Math.max(0,y(0)-y(off))}" rx="1.5"/>`;
+    if(trd>0)g+=`<rect class="col c-trade" x="${x}" y="${y(off+trd)}" width="${gw}" height="${Math.max(0,y(off)-y(off+trd)-1)}" rx="1.5"/>`;
+    if(r.bid<0)g+=`<rect class="col c-bid" x="${x}" y="${y(0)+1}" width="${gw}" height="${Math.max(0,y(r.bid)-y(0)-1)}" rx="1.5"/>`;
+    const tip=`${r.t} (SP ${r.sp})\nOffers ${fmtM(r.off)} · Trades ${fmtM(r.trd)}\nBids ${fmtM(r.bid)}\nSystem buy price ${fmtP(r.sbp)}\nMarket index ${fmtP(r.mid)}`;
+    s+=`<g class="hov">${g}<rect class="hit" x="${m.l+i*bw}" y="${m.t}" width="${bw}" height="${ih}" data-tip="${esc(tip)}"/></g>`;
+    if((r.sp-1)%(W<520?16:8)===0)s+=`<text class="tick" x="${x+gw/2}" y="${H-8}" text-anchor="middle">${esc(r.t)}</text>`;
+  });
+  s+=`<line class="base" x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}"/>`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Balancing cost by half-hour">${s}</svg>`;
+}
+
+function drawLines(el,rows,series,fmt,zero){
+  const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+  const vals=series.flatMap(sr=>rows.map(sr.f)).filter(v=>v!=null&&isFinite(v));
+  if(!vals.length){el.innerHTML='<p class="empty">No data published for this day.</p>';return}
+  const m={l:50,r:8,t:8,b:24};let lo=Math.min(...vals),hi=Math.max(...vals);if(zero){lo=Math.min(lo,0);hi=Math.max(hi,0)}
+  const t=ticks(lo,hi,3);lo=Math.min(lo,t[0]);hi=Math.max(hi,t[t.length-1]);
+  const iw=W-m.l-m.r,ih=H-m.t-m.b,n=rows.length,x=i=>m.l+(n>1?iw*i/(n-1):iw/2),y=v=>m.t+ih*(hi-v)/((hi-lo)||1);
+  let s='';
+  for(const v of t)s+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/><text class="tick" x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${esc(fmt(v))}</text>`;
+  if(zero&&lo<0)s+=`<line class="base" x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}"/>`;
+  for(const sr of series){
+    let d='',pen=false;rows.forEach((r,i)=>{const v=sr.f(r);if(v==null||!isFinite(v)){pen=false;return}d+=(pen?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1);pen=true});
+    s+=`<path d="${d}" fill="none" class="${sr.cls}" stroke-width="2" stroke-linejoin="round" ${sr.dash?'stroke-dasharray="5 4"':''}/>`;
+  }
+  const step=iw/Math.max(1,n-1);
+  rows.forEach((r,i)=>{
+    const tip=r.t+'\n'+series.map(sr=>sr.name+': '+(sr.f(r)!=null&&isFinite(sr.f(r))?sr.tipFmt(sr.f(r)):'–')).join('\n');
+    s+=`<g class="hov"><line class="x" x1="${x(i)}" x2="${x(i)}" y1="${m.t}" y2="${m.t+ih}"/><rect class="hit" x="${x(i)-step/2}" y="${m.t}" width="${step}" height="${ih}" data-tip="${esc(tip)}"/></g>`;
+    if((r.sp-1)%(W<420?24:12)===0)s+=`<text class="tick" x="${x(i)}" y="${H-6}" text-anchor="middle">${esc(r.t)}</text>`;
+  });
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img">${s}</svg>`;
+}
+
+/* ---------- rendering ---------- */
+let MODEL=null,TAB=store.get('bmw_tab')||'station',TOPN=+(store.get('bmw_topn')||10);
+const thr=()=>Math.max(1,+$('#thr').value||5);
+
+function renderAll(){
+  const M=MODEL;if(!M)return;
+  const bmNet=M.cfOff+M.cfBid,total=bmNet+M.trdCost;
+  const st=M.stations[0];
+  const peak=M.rows.filter(r=>{const h=+r.t.slice(0,2);return h>=16&&h<19});
+  const miss=peak.filter(r=>r.wind!=null&&r.wf!=null);
+  const windMiss=miss.length?miss.reduce((a,r)=>a+(r.wind-r.wf),0)/miss.length:NaN;
+  const peakSbp=Math.max(...M.rows.map(r=>r.sbp??-Infinity));
+  const ownTop=M.owners.find(o=>o.mapped);
+  $('#kick').textContent=dayLabel(M.D)+' · settlement day';
+  if(M.cfOff<=0&&!M.trdCost){
+    $('#finding').textContent='No balancing data published for this date yet';
+    $('#subline').textContent='Indicative data usually appears the morning after the settlement day.';
+    $('#figs').innerHTML='';
+  }else{
+    $('#finding').textContent=`NESO paid ${fmtM(M.cfOff)} to turn plant up; ${M.stations.length>=8?'eight stations took '+pct(M.top8Share):'the top stations took most of it'}`;
+    $('#subline').textContent=`${st?`Biggest earner: ${st.label} (${fmtM(st.off)}, lead party ${st.lead}). `:''}${ownTop?`Largest owner group: ${ownTop.label}, ${fmtM(ownTop.net)} net of bids (${fmtM(ownTop.off)} in offers). `:''}${M.trdOk?`On top of the Balancing Mechanism, NESO spent ${fmtM(M.trdCost)} on trades${M.trdVol>0?` at an average ${fmtP(M.trdCost/M.trdVol)}/MWh`:''}.`:'NESO trade data did not load.'}`;
+    const F=[
+      ['Paid to turn up',fmtM(M.cfOff),`${fmtN(M.offVol)} MWh at avg ${fmtP(M.avgOffer)}/MWh`],
+      ['Turn-down (bids)',fmtM(M.cfBid),M.cfBid<0?'net receipt to NESO':'net payment by NESO'],
+      ['BM net cost',fmtM(bmNet),'offers + bids, Enact-style'],
+      ['NESO trades',M.trdOk?fmtM(M.trdCost):'–',M.trdOk?`${fmtN(M.trdVol)} MWh outside the BM`:'did not load'],
+      ['Wind vs forecast, 16:00–19:00',isFinite(windMiss)?(windMiss<0?'−':'+')+fmtN(Math.abs(windMiss)/1000,1)+' GW':'–','outturn minus day-ahead forecast'],
+      ['Market index',isFinite(M.midAvg)?fmtP(M.midAvg):'–',`£/MWh day average · peak SBP ${isFinite(peakSbp)?fmtP(peakSbp):'–'}`]
+    ];
+    $('#figs').innerHTML=F.map(f=>`<div class="fig"><div class="fig-l">${esc(f[0])}</div><div class="fig-n">${esc(f[1])}</div><div class="fig-s">${esc(f[2])}</div></div>`).join('');
+  }
+  MODEL.summary=`${dayLabel(M.D)}: ${$('#finding').textContent}. ${$('#subline').textContent} BM net cost ${fmtM(bmNet)}; BM + trades ${fmtM(total)}. Source: Elexon Insights (indicative).`;
+
+  mount('wf',el=>drawWaterfall(el,[
+    {label:['Bids','system'],value:M.split.bidSys,cls:'c-bid'},
+    {label:['Bids','energy'],value:M.split.bidEn,cls:'c-bid'},
+    {label:['Offers','system'],value:M.split.offSys,cls:'c-offer'},
+    {label:['Offers','energy'],value:M.split.offEn,cls:'c-offer'},
+    {label:['BM','net'],value:M.split.offSys+M.split.offEn+M.split.bidSys+M.split.bidEn,total:true,cls:'c-total'},
+    {label:['NESO','trades'],value:M.trdCost,cls:'c-trade'},
+    {label:['BM +','trades'],value:M.split.offSys+M.split.offEn+M.split.bidSys+M.split.bidEn+M.trdCost,total:true,cls:'c-total'}
+  ]));
+  mount('cols',el=>drawCols(el,M.rows));
+  renderRank();renderBids();renderRegions();renderTrades();renderHold();renderContext();
+  const f=M.failed.length?` Some context data did not load: ${M.failed.join(', ')}.`:'';
+  $('#statusText').innerHTML=`Loaded ${esc(dayLabel(M.D))}. Data created ${esc(M.created?new Date(M.created).toLocaleString('en-GB',{timeZone:'Europe/London',dateStyle:'medium',timeStyle:'short'}):'–')}. Offers by stack ${esc(fmtM(M.offCost))} vs cashflows ${esc(fmtM(M.cfOff))}.<span class="err">${esc(f)}</span>`;
+}
+
+function renderRank(){
+  if(TAB==='owner')return renderOwnerRank();
+  const M=MODEL,src=TAB==='station'?M.stations:TAB==='lead'?M.leads:M.fuels;
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===TAB)));
+  $('#topN').value=String(TOPN);
+  const list=src.filter(r=>r.off>0).slice(0,TOPN),max=list[0]?.off||1,T=thr();
+  const flagged=src.filter(r=>r.off>0&&r.price/M.midAvg>=T);
+  $('#rankLede').textContent=`Offer cashflows by ${TAB==='station'?'station':TAB==='lead'?'lead party':'fuel'}. ${flagged.length} ${TAB==='station'?'stations':TAB==='lead'?'lead parties':'fuels'} averaged ${T}× the market index or more (${fmtP(M.midAvg*T)}/MWh).`;
+  const subH=TAB==='station'?'Lead party · region':TAB==='lead'?'Stations':'Units';
+  $('#rank').innerHTML=`<thead><tr><th class="num">#</th><th>${TAB==='station'?'Station':TAB==='lead'?'Lead party':'Fuel'}</th><th class="hide-sm">${subH}</th><th class="num">Paid</th><th class="num">Share</th><th class="num">MWh</th><th class="num">Avg £/MWh</th><th class="num">× market</th><th class="num hide-sm">System</th><th class="hide-sm"></th></tr></thead><tbody>${
+    list.map((r,i)=>{const x=r.price/M.midAvg;return `<tr><td class="num">${i+1}</td><td><b>${esc(r.label)}</b>${r.code?`<span class="code">${esc(r.code)}</span>`:''}</td><td class="hide-sm">${esc(r.sub)}</td><td class="num"><b>${esc(fmtM(r.off))}</b></td><td class="num">${esc(pct(r.off/M.cfOff))}</td><td class="num">${esc(fmtN(r.vol))}</td><td class="num">${esc(fmtP(r.price))}</td><td class="num">${isFinite(x)?(x>=T?`<span class="flag">${esc(x.toFixed(1))}×</span>`:esc(x.toFixed(1))+'×'):'–'}</td><td class="num hide-sm">${esc(pct(r.sysShare))}</td><td class="barcell hide-sm"><span class="hbar" style="width:${(r.off/max*100).toFixed(1)}%"></span></td></tr>`}).join('')
+  }</tbody>`;
+  if(!list.length)$('#rank').innerHTML='<tr><td class="empty">No offer payments for this date.</td></tr>';
+}
+
+function renderBids(){
+  const M=MODEL;
+  const li=u=>`<li><span><b>${esc(u.name)}</b> <span class="muted">${esc(u.ngu)}</span></span><span class="num">${esc(fmtM(u.bidCF))}</span><small>${esc(u.fuel)} · ${esc(u.lead)}${u.region?' · '+esc(GSP[u.region]):''}${u.bidVol<0?` · ${esc(fmtN(-u.bidVol))} MWh`:''}</small></li>`;
+  const paid=M.units.filter(u=>u.bidCF>0).sort((a,b)=>b.bidCF-a.bidCF).slice(0,8);
+  const back=M.units.filter(u=>u.bidCF<0).sort((a,b)=>a.bidCF-b.bidCF).slice(0,8);
+  $('#bidPaid').innerHTML=paid.length?paid.map(li).join(''):'<li class="empty">None</li>';
+  $('#bidPaidBack').innerHTML=back.length?back.map(li).join(''):'<li class="empty">None</li>';
+}
+
+function renderRegions(){
+  const R=MODEL.regions,max=Math.max(1,...R.map(r=>Math.max(r.up,r.down)));
+  $('#regions').innerHTML=`<span class="hd" style="text-align:right">Region</span><span class="hd" style="text-align:right">Turned down (MWh)</span><span class="hd">Turned up (MWh)</span>`+R.map(r=>{
+    const tip=`${r.label}\nTurned down ${fmtN(r.down)} MWh (bids ${fmtM(r.downCost)})\nTurned up ${fmtN(r.up)} MWh (offers ${fmtM(r.upCost)})`;
+    return `<span class="l" data-tip="${esc(tip)}">${esc(r.label)}</span><span class="dn" data-tip="${esc(tip)}"><span style="width:${(r.down/max*100).toFixed(1)}%"></span></span><span class="up" data-tip="${esc(tip)}"><span style="width:${(r.up/max*100).toFixed(1)}%"></span></span>`}).join('');
+}
+
+function renderTrades(){
+  const M=MODEL;
+  const pk=M.rows.reduce((a,r)=>r.trd>a.trd?r:a,{trd:0});
+  $('#trdLede').textContent=M.trdCost?`${fmtM(M.trdCost)} for ${fmtN(M.trdVol)} MWh (avg ${fmtP(M.trdCost/M.trdVol)}/MWh). Costliest half-hour ${pk.t||'–'} at ${fmtM(pk.trd)}.${M.maxRec?` Highest single price ${fmtP(M.maxRec.pr)}/MWh: ${M.maxRec.party} on ${M.maxRec.link}.`:''}`:'No NESO trades recorded for this date.';
+  const lmax=M.links[0]?.cost||1;
+  $('#links').innerHTML=`<thead><tr><th>Link</th><th class="num">Cost</th><th class="num">MWh</th><th class="num">£/MWh</th><th></th></tr></thead><tbody>${M.links.map(l=>`<tr><td>${esc(l.label)}</td><td class="num"><b>${esc(fmtM(l.cost))}</b></td><td class="num">${esc(fmtN(l.vol))}</td><td class="num">${esc(fmtP(l.vol?l.cost/l.vol:NaN))}</td><td class="barcell"><span class="hbar trade" style="width:${Math.max(0,l.cost/lmax*100).toFixed(1)}%"></span></td></tr>`).join('')}</tbody>`;
+  $('#parties').innerHTML=`<thead><tr><th>Counterparty</th><th class="num">Cost</th><th class="num">£/MWh</th><th class="num">Max £/MWh</th></tr></thead><tbody>${M.parties.slice(0,12).map(p=>`<tr><td><b>${esc(p.label)}</b><span class="code">${esc([...p.links].join(', '))}</span></td><td class="num"><b>${esc(fmtM(p.cost))}</b></td><td class="num">${esc(fmtP(p.vol?p.cost/p.vol:NaN))}</td><td class="num">${esc(fmtP(p.max))}</td></tr>`).join('')}</tbody>`;
+}
+
+function renderHold(){
+  const H=MODEL.hold;
+  if(!H.length){$('#hold').innerHTML='<tr><td class="empty">Physical notifications not available for this date.</td></tr>';return}
+  $('#hold').innerHTML=`<thead><tr><th>Unit</th><th class="hide-sm">Lead party</th><th class="num">Offers (stack)</th><th class="num">From zero PN</th><th class="num">Share</th><th class="num">Half-hours</th><th class="num hide-sm">Avg MEL (MW)</th></tr></thead><tbody>${H.map(h=>`<tr><td><b>${esc(h.u.name)}</b><span class="code">${esc(h.u.ngu)} · ${esc(h.u.fuel)}</span></td><td class="hide-sm">${esc(h.u.lead)}</td><td class="num">${esc(fmtM(h.u.offCost))}</td><td class="num"><b>${esc(fmtM(h.bmOnly))}</b></td><td class="num">${h.share>=.5?`<span class="flag">${esc(pct(h.share))}</span>`:esc(pct(h.share))}</td><td class="num">${h.hh} of ${h.hhAll}</td><td class="num hide-sm">${esc(fmtN(h.mel))}</td></tr>`).join('')}</tbody>`;
+}
+
+function renderContext(){
+  const M=MODEL,R=M.rows;
+  const w=R.filter(r=>r.wind!=null&&r.wf!=null);
+  const avgMiss=w.length?w.reduce((a,r)=>a+r.wind-r.wf,0)/w.length:NaN;
+  const minM=R.reduce((a,r)=>r.margin!=null&&r.margin<a.v?{v:r.margin,t:r.t}:a,{v:Infinity,t:''});
+  const exp=R.filter(r=>r.ic!=null&&r.ic<0).length;
+  $('#ctxLede').textContent=[isFinite(avgMiss)?`Wind averaged ${fmtN(Math.abs(avgMiss)/1000,1)} GW ${avgMiss<0?'below':'above'} the day-ahead forecast.`:'',exp?`Interconnectors were net exporting in ${exp} of ${R.length} half-hours.`:'',isFinite(minM.v)?`Tightest de-rated margin ${fmtN(minM.v)} MW at ${minM.t}.`:''].join(' ');
+  const mw=v=>shortN(v),mwT=v=>fmtN(v)+' MW',pT=v=>fmtP(v);
+  mount('cWind',el=>drawLines(el,R,[{name:'Outturn',f:r=>r.wind,cls:'s-offer',tipFmt:mwT},{name:'Forecast',f:r=>r.wf,cls:'s-bid',dash:true,tipFmt:mwT}],mw));
+  mount('cIc',el=>drawLines(el,R,[{name:'Net flow',f:r=>r.ic,cls:'s-trade',tipFmt:mwT}],mw,true));
+  mount('cPrice',el=>drawLines(el,R,[{name:'System buy price',f:r=>r.sbp,cls:'s-bid',tipFmt:pT},{name:'Market index',f:r=>r.mid,cls:'s-offer',tipFmt:pT}],v=>'£'+fmtN(v),true));
+  mount('cMargin',el=>drawLines(el,R,[{name:'De-rated margin',f:r=>r.margin,cls:'s-ink',tipFmt:mwT}],mw));
+  const hot=/MARGIN|CAPACITY|EMERGENCY|DEMAND CONTROL|NRAPM|HIGH RISK/i;
+  $('#warns').innerHTML=M.warns.length?M.warns.map(w=>`<div class="warn${hot.test(w.type+' '+w.text)?' hot':''}"><b>${esc(w.type)} · ${esc(new Date(w.t).toLocaleString('en-GB',{timeZone:'Europe/London',weekday:'short',hour:'2-digit',minute:'2-digit'}))}</b>${esc(w.text.slice(0,320))}${w.text.length>320?'…':''}</div>`).join(''):'<p class="empty">No system warnings in this window.</p>';
+}
+
+function renderOwnerRank(){
+  const M=MODEL,T=thr();
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t==='owner')));
+  $('#topN').value=String(TOPN);
+  const mapped=M.owners.filter(o=>o.mapped&&(o.off||o.bid)),nm=M.owners.find(o=>!o.mapped);
+  const list=mapped.slice(0,TOPN),max=Math.max(1,...list.map(o=>Math.abs(o.net)));
+  const cov=M.cfOff>0?mapped.reduce((a,o)=>a+o.off,0)/M.cfOff:NaN;
+  $('#rankLede').textContent=`Net Balancing Mechanism cash by owner group (offers plus bids), joint ventures split by equity stake. ${pct(cov)} of offer payments are mapped to an owner. Click a row for its stations.`;
+  const row=(o,i)=>{const x=o.price/M.midAvg;return `<tr class="click${o.mapped?'':' nm'}" tabindex="0" aria-expanded="false"><td class="num">${o.mapped?i+1:''}</td><td><span class="chev">›</span><b>${esc(o.label)}</b><span class="code">${esc(o.sub)}</span></td><td class="num"><b>${esc(fmtM(o.net))}</b></td><td class="num">${esc(fmtM(o.off))}</td><td class="num">${esc(fmtM(o.bid))}</td><td class="num">${esc(pct(o.off/M.cfOff))}</td><td class="num hide-sm">${esc(fmtP(o.price))}</td><td class="num">${isFinite(x)?(x>=T?`<span class="flag">${esc(x.toFixed(1))}×</span>`:esc(x.toFixed(1))+'×'):'–'}</td><td class="barcell hide-sm"><span class="hbar${o.net<0?' bid':''}" style="width:${(Math.abs(o.net)/max*100).toFixed(1)}%"></span></td></tr><tr class="det" hidden><td colspan="9">${ownerDetail(o,!o.mapped)}</td></tr>`};
+  $('#rank').innerHTML=`<thead><tr><th class="num">#</th><th>Owner group</th><th class="num">Net</th><th class="num">Offers</th><th class="num">Bids</th><th class="num">Share of offers</th><th class="num hide-sm">Avg £/MWh</th><th class="num">× market</th><th class="hide-sm"></th></tr></thead><tbody>${list.map(row).join('')}${nm&&(nm.off||nm.bid)?row(nm,0):''}</tbody>`;
+  if(!list.length)$('#rank').innerHTML='<tr><td class="empty">No payments for this date.</td></tr>';
+  wireExpand('#rank');
+}
+
+/* ---------- CSV ---------- */
+function csv(name,rows){
+  const body=rows.map(r=>r.map(v=>{const s=v==null?'':String(v);return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
+}
+const r2=v=>isFinite(v)?Math.round(v*100)/100:'';
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-csv]');if(!b||!MODEL)return;const M=MODEL,k=b.dataset.csv;
+  if(k==='units')csv(`bm-units-${M.D}.csv`,[['bm_unit','ng_unit','name','fuel','lead_party','region','offer_cashflow_gbp','bid_cashflow_gbp','offer_mwh','bid_mwh','avg_offer_price_gbp_mwh','x_market','system_flag_share'],...M.units.filter(u=>u.offCF||u.bidCF||u.offVol||u.bidVol).sort((a,b)=>b.offCF-a.offCF).map(u=>[u.id,u.ngu,u.name,u.fuel,u.lead,u.region?GSP[u.region]:'',r2(u.offCF),r2(u.bidCF),r2(u.offVol),r2(u.bidVol),r2(u.price),r2(u.price/M.midAvg),r2(u.offCost>0?u.offSys/u.offCost:NaN)])]);
+  if(k==='stations')csv(`bm-stations-${M.D}.csv`,[['station','units','lead_party','region','fuel','offer_cashflow_gbp','bid_cashflow_gbp','offer_mwh','avg_offer_price_gbp_mwh','x_market','share_of_offers'],...M.stations.filter(s=>s.off||s.bid).map(s=>[s.label,s.code,s.lead,s.region?GSP[s.region]:'',s.fuel,r2(s.off),r2(s.bid),r2(s.vol),r2(s.price),r2(s.price/M.midAvg),r2(s.off/M.cfOff)])]);
+  if(k==='periods')csv(`bm-halfhours-${M.D}.csv`,[['settlement_period','start_local','offers_gbp','offers_system_gbp','bids_gbp','bids_system_gbp','trades_gbp','trades_mwh','system_buy_price','market_index','wind_outturn_mw','wind_forecast_mw','interconnector_net_mw','demand_itsdo_mw','derated_margin_mw','lolp'],...M.rows.map(r=>[r.sp,r.t,r2(r.off),r2(r.offSys),r2(r.bid),r2(r.bidSys),r2(r.trd),r2(r.trdVol),r.sbp??'',r.mid??'',r.wind??'',r.wf??'',r.ic??'',r.dem??'',r.margin??'',r.lolp??''])]);
+  if(k==='owners')csv(`bm-owners-${M.D}.csv`,[['owner_group','station','station_key','stake','basis','net_gbp','offer_cashflow_gbp','bid_cashflow_gbp','lead_party'],...ownerCsvRows(M.owners)]);
+  if(k==='trades')csv(`neso-trades-${M.D}.csv`,[['settlement_period','asset_id','link','party','service','so_flag','volume_mwh','cost_gbp'],...M.trdRows]);
+});
+
+/* ---------- compare ---------- */
+// v2 cache: day totals plus offers and bids by station, so owner totals can be built for any period
+const LKEY='bmw_l2_';
+function putLight(k,v){
+  for(let i=0;i<40;i++){
+    try{localStorage.setItem(k,v);return}catch(e){
+      const old=[];for(let j=0;j<localStorage.length;j++){const x=localStorage.key(j);if(x&&x.startsWith(LKEY))old.push(x)}
+      if(!old.length)return;old.sort();localStorage.removeItem(old[0]);
+    }
+  }
+}
+try{for(let j=localStorage.length-1;j>=0;j--){const x=localStorage.key(j);if(x&&x.startsWith('bmw_light_'))localStorage.removeItem(x)}}catch(e){}
+async function loadLight(D){
+  const ck=LKEY+D,stable=D<=shift(londonToday(),-3);
+  if(stable){try{const c=JSON.parse(store.get(ck)||'null');if(c&&c.D===D&&c.st)return c}catch(e){}}
+  const ref=await loadRef();
+  const [o,b,dis]=await Promise.all([get(`/balancing/settlement/indicative/cashflows/all/offer/${D}`),get(`/balancing/settlement/indicative/cashflows/all/bid/${D}`),getDis(D).then(x=>x,()=>null)]);
+  const st={},leads=[],li={};let off=0,bid=0,trd=0;
+  const S=(x)=>{const r=ref.by[x.bmUnit]||{};const k=stationKey(r.ngu||x.bmUnit.replace(/^[A-Z0-9]_+/,''));const l=r.lead||x.leadPartyName||'Unknown';if(li[l]==null){li[l]=leads.length;leads.push(l)}return st[k]||(st[k]=[0,0,li[l]])};
+  for(const x of o){if(!x.totalCashflow)continue;off+=x.totalCashflow;if(x.bmUnit)S(x)[0]+=x.totalCashflow}
+  for(const x of b){if(!x.totalCashflow)continue;bid+=x.totalCashflow;if(x.bmUnit)S(x)[1]+=x.totalCashflow}
+  for(const k in st){st[k][0]=Math.round(st[k][0]);st[k][1]=Math.round(st[k][1])}
+  for(const x of dis||[])if(x.settlementDate===D)trd+=x.cost;
+  const res={D,off,bid,trd,trdOk:!!dis,st,leads};
+  if(stable&&off>0&&dis)putLight(ck,JSON.stringify(res));
+  return res;
+}
+function lightSummary(c){
+  let ts=null;const lp={};
+  for(const [k,[o,,l]] of Object.entries(c.st)){if(!ts||o>ts.v)ts={name:stName(k),v:o};const n=c.leads[l];lp[n]=(lp[n]||0)+o}
+  const tl=Object.entries(lp).sort((a,b)=>b[1]-a[1])[0];
+  return {D:c.D,off:c.off,bid:c.bid,trd:c.trd,net:c.off+c.bid,total:c.off+c.bid+c.trd,ts,tl};
+}
+$('#cmpForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  let a=$('#cFrom').value,b=$('#cTo').value;if(!a||!b)return;if(a>b)[a,b]=[b,a];
+  const days=[];for(let d=a;d<=b&&days.length<31;d=shift(d,1))days.push(d);
+  $('#cmpGo').disabled=true;const res=[];
+  for(const [i,d] of days.entries()){
+    $('#cmpStatus').textContent=`Loading ${dayLabel(d)} (${i+1} of ${days.length})…`;
+    try{res.push(lightSummary(await loadLight(d)))}catch(err){res.push({D:d,err:true})}
+    renderCmp(res);
+  }
+  $('#cmpStatus').textContent=`Compared ${days.length} day${days.length>1?'s':''}.${days.length===31&&b>days[30]?' Capped at 31 days.':''}`;
+  $('#cmpGo').disabled=false;
+});
+function renderCmp(res){
+  const ok=res.filter(r=>!r.err),max=Math.max(1,...ok.map(r=>r.total));
+  $('#cmp').innerHTML=`<thead><tr><th>Day</th><th class="num">Offers</th><th class="num">Bids</th><th class="num">BM net</th><th class="num">Trades</th><th class="num">BM + trades</th><th class="hide-sm"></th><th>Top station</th><th class="hide-sm">Top lead party</th></tr></thead><tbody>${res.map(r=>r.err?`<tr><td>${esc(dayLabel(r.D))}</td><td colspan="8" class="err">Could not load</td></tr>`:`<tr><td><b>${esc(dayLabel(r.D))}</b></td><td class="num">${esc(fmtM(r.off))}</td><td class="num">${esc(fmtM(r.bid))}</td><td class="num">${esc(fmtM(r.net))}</td><td class="num">${esc(fmtM(r.trd))}</td><td class="num"><b>${esc(fmtM(r.total))}</b></td><td class="barcell hide-sm"><span class="hbar" style="width:${Math.max(0,r.total/max*100).toFixed(1)}%"></span></td><td>${r.ts?`${esc(r.ts.name)} <span class="muted">${esc(fmtM(r.ts.v))}</span>`:'–'}</td><td class="hide-sm">${r.tl?`${esc(r.tl[0])} <span class="muted">${esc(fmtM(r.tl[1]))}</span>`:'–'}</td></tr>`).join('')}</tbody>`;
+}
+
+/* ---------- owners over a period ---------- */
+let OWN=null,ownStop=false;
+$('#ownStop').addEventListener('click',()=>{ownStop=true;$('#ownStop').disabled=true});
+$('#ownForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  let a=$('#oFrom').value,b=$('#oTo').value;if(!a||!b)return;if(a>b)[a,b]=[b,a];
+  const last=shift(londonToday(),-1);if(b>last)b=last;
+  const days=[];for(let d=a;d<=b&&days.length<184;d=shift(d,1))days.push(d);
+  if(!days.length)return;
+  ownStop=false;$('#ownGo').disabled=true;$('#ownStop').hidden=false;$('#ownStop').disabled=false;$('#ownCsv').disabled=true;$('#ownStCsv').disabled=true;
+  await loadRef();
+  const acc={},got=[],missing=[],noTrd=[];let off=0,bid=0,done=0,i=0;
+  const bar=$('#ownBar');bar.style.width='0%';
+  const paint=()=>{
+    const stations=Object.entries(acc).map(([k,v])=>({key:k,label:stName(k),lead:v[2],off:v[0],bid:v[1]}));
+    OWN={a,b,days:got.length,list:byOwner(stations),off,bid,missing};renderOwn();
+  };
+  const t0=performance.now();let lastPaint=0;
+  await Promise.all(Array.from({length:3},async()=>{
+    while(i<days.length&&!ownStop){
+      const d=days[i++];
+      try{
+        const c=await loadLight(d);
+        if(c.off>0||c.bid){got.push(d);off+=c.off;bid+=c.bid;for(const [k,[o,bb,l]] of Object.entries(c.st)){const v=acc[k]||(acc[k]=[0,0,c.leads[l]]);v[0]+=o;v[1]+=bb}}
+        else missing.push(d);
+      }catch(err){missing.push(d)}
+      done++;bar.style.width=(done/days.length*100).toFixed(0)+'%';
+      $('#ownStatus').textContent=`Loaded ${done} of ${days.length} days…`;
+      if(performance.now()-lastPaint>1500){lastPaint=performance.now();paint()}
+    }
+  }));
+  paint();
+  const secs=((performance.now()-t0)/1000).toFixed(0);
+  $('#ownStatus').textContent=`${dayLabel(a)} to ${dayLabel(b)}: ${got.length} day${got.length===1?'':'s'} added up in ${secs}s.${ownStop?' Stopped early.':''}${days.length===184&&shift(a,183)<b?' Capped at 184 days.':''}${missing.length?` No data for ${missing.length} day${missing.length===1?'':'s'} (${missing.sort().slice(0,3).map(dayLabel).join(', ')}${missing.length>3?'…':''}).`:''}`;
+  $('#ownGo').disabled=false;$('#ownStop').hidden=true;$('#ownCsv').disabled=!OWN.list.length;$('#ownStCsv').disabled=!OWN.list.length;
+});
+function renderOwn(){
+  const O=OWN;if(!O)return;
+  const mapped=O.list.filter(o=>o.mapped),nm=O.list.find(o=>!o.mapped);
+  const max=Math.max(1,...mapped.map(o=>Math.abs(o.net)));
+  const tot=O.list.reduce((t,o)=>(t.off+=o.off,t.bid+=o.bid,t),{off:0,bid:0});
+  const row=(o,i)=>`<tr class="click${o.mapped?'':' nm'}" tabindex="0" aria-expanded="false"><td class="num">${o.mapped?i+1:''}</td><td><span class="chev">›</span><b>${esc(o.label)}</b><span class="code">${esc(o.sub)}</span></td><td class="num"><b>${esc(fmtM(o.net))}</b></td><td class="num">${esc(fmtM(o.off))}</td><td class="num">${esc(fmtM(o.bid))}</td><td class="num hide-sm">${esc(pct(O.off?o.off/O.off:NaN))}</td><td class="barcell hide-sm"><span class="hbar${o.net<0?' bid':''}" style="width:${(Math.abs(o.net)/max*100).toFixed(1)}%"></span></td></tr><tr class="det" hidden><td colspan="7">${ownerDetail(o,!o.mapped)}</td></tr>`;
+  const gap=Math.abs(tot.off-O.off)+Math.abs(tot.bid-O.bid);
+  $('#own').innerHTML=`<thead><tr><th class="num">#</th><th>Owner group</th><th class="num">Net</th><th class="num">Offers</th><th class="num">Bids</th><th class="num hide-sm">Share of offers</th><th class="hide-sm"></th></tr></thead><tbody>${mapped.map(row).join('')}${nm?row(nm,0):''}<tr class="tot"><td></td><td>Total, ${O.days} day${O.days===1?'':'s'}${gap>1e4?` <span class="muted small">(Elexon day totals ${esc(fmtM(O.off))} offers, ${esc(fmtM(O.bid))} bids)</span>`:''}</td><td class="num">${esc(fmtM(tot.off+tot.bid))}</td><td class="num">${esc(fmtM(tot.off))}</td><td class="num">${esc(fmtM(tot.bid))}</td><td class="num hide-sm">${esc(pct(O.off?mapped.reduce((a,o)=>a+o.off,0)/O.off:NaN))} mapped</td><td class="hide-sm"></td></tr></tbody>`;
+  wireExpand('#own');
+}
+$('#ownCsv').addEventListener('click',()=>{if(!OWN)return;csv(`bm-owners-${OWN.a}-to-${OWN.b}.csv`,[['owner_group','net_gbp','offer_cashflow_gbp','bid_cashflow_gbp','stations','days'],...OWN.list.map(o=>[o.label,r2(o.net),r2(o.off),r2(o.bid),o.n,OWN.days])])});
+$('#ownStCsv').addEventListener('click',()=>{if(!OWN)return;csv(`bm-owner-stations-${OWN.a}-to-${OWN.b}.csv`,[['owner_group','station','station_key','stake','basis','net_gbp','offer_cashflow_gbp','bid_cashflow_gbp','lead_party'],...ownerCsvRows(OWN.list)])});
+
+/* ---------- wiring ---------- */
+const setProg=f=>{$('#progbar').style.width=Math.min(100,f*100).toFixed(0)+'%'};
+async function run(){
+  const D=$('#date').value;if(!D)return;
+  store.set('bmw_date',D);store.set('bmw_thr',$('#thr').value);
+  $('#go').disabled=true;$('#statusText').textContent=`Fetching ${dayLabel(D)} from Elexon…`;setProg(0);
+  $('#finding').textContent='Pulling the day’s balancing data';$('#kick').textContent=dayLabel(D);$('#subline').textContent='';
+  const t0=performance.now();
+  try{
+    MODEL=await loadDay(D,setProg);
+    renderAll();
+    $('#statusText').insertAdjacentText('afterbegin',`${((performance.now()-t0)/1000).toFixed(1)}s. `);
+    const to=$('#cTo');if(!to.dataset.touched){to.value=D;$('#cFrom').value=shift(D,-6)}
+  }catch(err){
+    $('#statusText').innerHTML=`<span class="err">Could not load ${esc(dayLabel(D))}: ${esc(err.message||err)}. Check your connection, or try an earlier date.</span>`;
+    $('#finding').textContent='Data not loaded';
+  }finally{$('#go').disabled=false}
+}
+$('#form').addEventListener('submit',e=>{e.preventDefault();run()});
+$('#thr').addEventListener('input',()=>{store.set('bmw_thr',$('#thr').value);if(MODEL)renderRank()});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b||!MODEL)return;TAB=b.dataset.t;store.set('bmw_tab',TAB);renderRank()});
+$('#tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const bs=[...document.querySelectorAll('#tabs button')];const i=bs.findIndex(b=>b.dataset.t===TAB);const n=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];n.focus();n.click()});
+$('#topN').addEventListener('change',e=>{TOPN=+e.target.value;store.set('bmw_topn',TOPN);if(MODEL)renderRank()});
+['cFrom','cTo'].forEach(id=>$('#'+id).addEventListener('change',e=>e.target.dataset.touched='1'));
+$('#copySum').addEventListener('click',async()=>{
+  if(!MODEL?.summary)return;
+  try{await navigator.clipboard.writeText(MODEL.summary);$('#copied').textContent='Copied.'}
+  catch(e){const t=document.createElement('textarea');t.value=MODEL.summary;document.body.appendChild(t);t.select();try{document.execCommand('copy');$('#copied').textContent='Copied.'}catch(_){$('#copied').textContent='Copy blocked by the browser.'}t.remove()}
+  setTimeout(()=>$('#copied').textContent='',2500);
+});
+const tip=$('#tip');
+document.addEventListener('pointermove',e=>{
+  const t=e.target.closest&&e.target.closest('[data-tip]');
+  if(!t){tip.hidden=true;return}
+  tip.textContent=t.getAttribute('data-tip');tip.hidden=false;
+  const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8),y=Math.min(e.clientY+14,innerHeight-tip.offsetHeight-8);
+  tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,y)+'px';
+});
+document.addEventListener('pointerleave',()=>tip.hidden=true);
+
+/* ---------- morning alert ---------- */
+const A={get cost(){return Math.max(1,+$('#aCost').value||40)},get x(){return Math.max(1,+$('#aX').value||8)},get time(){return $('#aTime').value||'08:00'},get on(){return $('#aOn').checked}};
+['aCost','aX','aTime'].forEach(id=>{const v=store.get('bmw_'+id);if(v!=null&&v!=='')$('#'+id).value=v;$('#'+id).addEventListener('change',e=>store.set('bmw_'+id,e.target.value))});
+{const v=store.get('bmw_aOn');if(v!=null)$('#aOn').checked=v==='1';$('#aOn').addEventListener('change',e=>store.set('bmw_aOn',e.target.checked?'1':'0'))}
+const londonHM=()=>new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
+function notify(title,body,D){
+  try{
+    if(!('Notification' in window))return;
+    const go=()=>{const n=new Notification(title,{body});n.onclick=()=>{window.bmw?.show();window.focus();$('#date').value=D;run()}};
+    if(Notification.permission==='granted')go();else if(Notification.permission!=='denied')Notification.requestPermission().then(p=>{if(p==='granted')go()});
+  }catch(e){}
+}
+async function checkDay(D,manual){
+  $('#alertStatus').textContent=`Checking ${dayLabel(D)}…`;
+  let M;
+  try{M=await loadDay(D,()=>{})}catch(e){$('#alertStatus').textContent=`Could not check ${dayLabel(D)}: ${e.message||e}. Will try again.`;return false}
+  if(!(M.cfOff>0)){$('#alertStatus').textContent=`${dayLabel(D)} is not published yet. Will try again.`;return false}
+  const total=M.cfOff+M.cfBid+(M.trdOk?M.trdCost:0);
+  const hot=M.stations.filter(s=>s.off>=1e5&&isFinite(s.price/M.midAvg)&&s.price/M.midAvg>=A.x);
+  const st=M.stations[0],big=total>=A.cost*1e6,fire=big||hot.length>0;
+  const body=`BM + trades ${fmtM(total)}. Top earner ${st?st.label+' '+fmtM(st.off):'–'}.${hot.length?` ${hot.length} station${hot.length>1?'s':''} at ${A.x}× market or more: ${hot.slice(0,3).map(s=>s.label).join(', ')}.`:''}`;
+  $('#alertStatus').textContent=`${dayLabel(D)}: ${body} ${fire?'Alert sent.':'Below your thresholds, so no alert.'} Checked at ${londonHM()}.`;
+  if(fire||manual)notify(`${big?'Expensive balancing day':'Balancing check'}: ${dayLabel(D)}`,body,D);
+  return true;
+}
+let alertBusy=false;
+async function tickAlert(){
+  if(alertBusy||!A.on)return;
+  const D=shift(londonToday(),-1);
+  if(store.get('bmw_lastAlert')===D||londonHM()<A.time)return;
+  alertBusy=true;
+  try{if(await checkDay(D,false))store.set('bmw_lastAlert',D)}finally{alertBusy=false}
+}
+$('#checkNow').addEventListener('click',()=>checkDay(shift(londonToday(),-1),true));
+if(window.bmw?.desktop){
+  window.bmw.onCheck(()=>checkDay(shift(londonToday(),-1),true));
+  $('#loginWrap').hidden=false;
+  window.bmw.getLogin().then(v=>{$('#aLogin').checked=!!v});
+  $('#aLogin').addEventListener('change',async e=>{e.target.checked=await window.bmw.setLogin(e.target.checked)});
+}
+if(window.bmw?.desktop){setInterval(tickAlert,10*60*1000);setTimeout(tickAlert,20000)}else $('#alertsBand').hidden=true;
+
+const today=londonToday();
+const dEl=$('#date');dEl.max=today;$('#cFrom').max=today;$('#cTo').max=today;
+dEl.value=shift(today,-1);
+if(store.get('bmw_thr'))$('#thr').value=store.get('bmw_thr');
+$('#cTo').value=dEl.value;$('#cFrom').value=shift(dEl.value,-6);
+$('#oFrom').max=today;$('#oTo').max=today;$('#oTo').value=dEl.value;
+{const y=+today.slice(0,4),m=+today.slice(5,7);$('#oFrom').value=(m>=10?y:y-1)+'-10-01'}
+run();
+}
+</script>
+</body>
+</html>
