@@ -3,7 +3,15 @@ const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell, Notificatio
 const path = require('path');
 const fs = require('fs');
 
-const APP_ID = 'com.huwneyroud.bmwinners';
+const DEV = !app.isPackaged;
+const APP_ID = DEV ? 'com.huwneyroud.bmwinners.dev' : 'com.huwneyroud.bmwinners';
+
+// Running from source (npm start) keeps its own settings, cache and single-instance lock,
+// so it can run alongside the installed app and never touches its start-with-Windows entry.
+if (DEV) {
+  app.setName('BM Winners (dev)');
+  app.setPath('userData', path.join(app.getPath('appData'), 'BM Winners (dev)'));
+}
 app.setAppUserModelId(APP_ID);
 
 if (!app.requestSingleInstanceLock()) {
@@ -27,6 +35,7 @@ if (!app.requestSingleInstanceLock()) {
 
   const loginOn = () => app.getLoginItemSettings({ args: ['--hidden'] }).openAtLogin;
   const setLogin = (on) => {
+    if (DEV) return false; // only the installed app registers to start with Windows
     app.setLoginItemSettings({ openAtLogin: !!on, args: ['--hidden'] });
     refreshTray();
     return loginOn();
@@ -125,7 +134,7 @@ if (!app.requestSingleInstanceLock()) {
   }
 
   app.whenReady().then(() => {
-    stampStartMenuShortcut();
+    if (!DEV) stampStartMenuShortcut();
     createWindow();
     createTray();
   });

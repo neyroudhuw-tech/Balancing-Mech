@@ -22,7 +22,30 @@ npm run owners       # after editing data/owners.csv
 npm run dist         # Windows installer via electron-builder (run on Windows)
 ```
 
+`npm start` runs as "BM Winners (dev)", with its own settings, cache and tray icon, so it can run beside the installed app. It never registers itself to start with Windows.
+
 Run `npm test` before every commit. Bump `version` in `package.json` (and `installer.nsi` if used) for each release.
+
+## Windows setup (once)
+
+In PowerShell:
+
+```
+winget install -e --id Git.Git
+winget install -e --id OpenJS.NodeJS.LTS
+winget install -e --id Anthropic.ClaudeCode
+```
+
+Then open a new PowerShell window so the new commands are on the path, and run:
+
+```
+cd $HOME\Documents
+git clone https://github.com/neyroudhuw-tech/Balancing-Mech
+cd Balancing-Mech
+npm install
+npm test
+claude
+```
 
 ## Data: Elexon Insights API
 
