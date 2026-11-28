@@ -26,13 +26,38 @@ const dayN = D => +D.slice(8, 10);
 const OFFER = D => ({'T_SEAB-1': 1e6 * dayN(D), 'T_PEHE-1': 1e5, 'T_DIDCB5': 5e5, 'T_GYAR-1': 2e5, 'E_TESLB-1': 3e4});
 const BID = () => ({'T_PEHE-1': -4e5, 'T_DIDCB5': -1e4, 'E_TESLB-1': -2e4, 'T_MOWEO-1': -6e5});
 
+// Live view: one settlement period around "now". Seabank is instructed 100 MW above its plan,
+// Moray East 200 MW below; France is importing 1,000 MW and NSL exporting 700 MW.
+const NESO_ROWS = [{'Constraint Group': 'SCOTEX', Limit_MW: 5000, Flow_MW: '6000'}, {'Constraint Group': 'FLOWSTH', Limit_MW: 10000, Flow_MW: '5000'}];
+const liveIso = min => new Date(Date.now() + min * 60e3).toISOString().slice(0, 19) + 'Z';
+function fakeLive(path, counts) {
+  if (path.startsWith('/datasets/FUELINST')) {
+    counts.fuelinst = (counts.fuelinst || 0) + 1;
+    const t = liveIso(-5);
+    return [['WIND', 10000], ['CCGT', 5000], ['NUCLEAR', 4000], ['INTFR', 1000], ['INTNSL', -700]].map(([fuelType, generation]) => ({startTime: t, fuelType, generation}));
+  }
+  if (path.startsWith('/datasets/BOALF')) {
+    const seg = (bmUnit, ngu, level, n) => ({bmUnit, nationalGridBmUnit: ngu, settlementDate: '2026-11-28', settlementPeriodFrom: 20, timeFrom: liveIso(-10), timeTo: liveIso(10), levelFrom: level, levelTo: level, acceptanceNumber: n, acceptanceTime: liveIso(-12), soFlag: n === 2});
+    return [seg('T_SEAB-1', 'SEAB-1', 400, 1), seg('T_MOWEO-1', 'MOWEO-1', 0, 2), seg('T_PEHE-1', 'PEHE-1', 250, 3)];
+  }
+  if (path.startsWith('/datasets/PN')) {
+    const pn = (bmUnit, level) => ({bmUnit, timeFrom: liveIso(-30), timeTo: liveIso(30), levelFrom: level, levelTo: level});
+    return [pn('T_SEAB-1', 300), pn('T_MOWEO-1', 200), pn('T_PEHE-1', 250)]; // Peterhead's acceptance matches its plan: left off
+  }
+  if (path.startsWith('/system/frequency')) return [{measurementTime: liveIso(-1), frequency: 50.012}];
+  return null;
+}
 function fakeApi(path, counts) {
   let m;
+  const live = fakeLive(path, counts); if (live) return live;
   if (path.startsWith('/reference/bmunits/all')) return REF;
   if ((m = path.match(/cashflows\/all\/(offer|bid)\/(\d{4}-\d\d-\d\d)/))) {
     counts.cashflows++;
     const src = m[1] === 'offer' ? OFFER(m[2]) : BID(m[2]);
     return Object.entries(src).map(([bmUnit, v]) => ({bmUnit, leadPartyName: 'x', settlementPeriod: 20, totalCashflow: v}));
+  }
+  if ((m = path.match(/demand\/outturn\?settlementDateFrom=(\d{4}-\d\d-\d\d)/))) {
+    return Array.from({length: 48}, (_, i) => ({settlementDate: m[1], settlementPeriod: i + 1, initialTransmissionSystemDemandOutturn: 25000}));
   }
   if (path.startsWith('/datasets/DISBSAD')) {
     const D = path.match(/from=(\d{4}-\d\d-\d\d)/)[1];
@@ -56,6 +81,10 @@ async function openPage(opts = {}) {
     w.HTMLAnchorElement.prototype.click = function () {};
     if (opts.idb !== false) w.indexedDB = opts.idb || new IDBFactory();
     w.fetch = (url, init = {}) => {
+      if (url.startsWith('https://api.neso.energy/')) {
+        counts.neso = (counts.neso || 0) + 1;
+        return Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result: {records: opts.neso || NESO_ROWS}})});
+      }
       const path = url.replace(API, '');
       if (opts.hang?.(path)) return new Promise((_, rej) => init.signal?.addEventListener('abort', () => rej(new w.DOMException('aborted', 'AbortError'))));
       const status = opts.status?.(path) || 200;
@@ -214,6 +243,86 @@ test('the map can fill the window and Escape puts it back', async () => {
   // the button toggles too
   btn.click(); btn.click();
   assert.equal(wrap.classList.contains('max'), false);
+});
+
+test('guide tab: switches pages, works out the balancing charge for a home, and the loaded day per home', async () => {
+  const {$, w, text} = await openPage();
+  assert.equal($('#pgGuide').hidden, true, 'data page first');
+  $('#pgTabs button[data-pg=guide]').click();
+  assert.equal($('#pgGuide').hidden, false);
+  assert.equal($('#pgData').hidden, true);
+  assert.equal($('#pgTabs button[data-pg=guide]').getAttribute('aria-selected'), 'true');
+  assert.equal(w.localStorage.getItem('bmw_page'), 'guide');
+  // calculator: 2,700 kWh at £12.49/MWh = £33.72, £35.41 with VAT
+  const tar = $('#gTar'); tar.value = '1'; tar.dispatchEvent(new w.Event('change'));
+  assert.match(text($('#gOut')), /^£35.41 a year ?including 5% VAT \(£33\.72 before VAT\), about £2\.95 a month, for 2,700 kWh a year at £12\.49 per MWh \(1\.25p per kWh\)\.$/);
+  const kwh = $('#gKwh'); kwh.value = '4000'; kwh.dispatchEvent(new w.Event('input'));
+  assert.match(text($('#gOut')), /^£52\.46 a year/);
+  assert.equal(w.localStorage.getItem('bmw_kwh'), '4000');
+  tar.value = '2'; tar.dispatchEvent(new w.Event('change'));
+  assert.match(text($('#gOut')), /This rate is a draft and may change\.$/);
+  kwh.value = ''; kwh.dispatchEvent(new w.Event('input'));
+  assert.match(text($('#gOut')), /Enter your yearly use in kWh/);
+  // the loaded day spread over that day's demand (fake demand: 25,000 MW every half-hour)
+  kwh.value = '2700'; kwh.dispatchEvent(new w.Event('input'));
+  assert.match(text($('#gDay')), /^On .+, the Balancing Mechanism and NESO trades came to −?£[\d.]+[mk] net\. Spread over the [\d,]+ GWh that went through Great Britain's grid that day, that's about −?£[\d.,]+ per MWh\./);
+  assert.match(text($('#gDay')), /for a home using 2,700 kWh a year \(7\.4 kWh a day\), before VAT/);
+  // "show me on the map" goes back to the data page in the profile view
+  $('#pgGuide [data-goto="#map"]').click();
+  assert.equal($('#pgData').hidden, false);
+  assert.equal($('#mapTabs button[data-m=pro]').getAttribute('aria-selected'), 'true');
+});
+
+test('live view: units moved from plan, interconnector flows and boundaries, refreshing only while open', async () => {
+  const {$, w, text, until, counts, T} = await openPage();
+  assert.equal(counts.fuelinst || 0, 0, 'nothing live is fetched until the tab is opened');
+  $('#mapTabs button[data-m=live]').click();
+  try {
+  await until(() => /Updated/.test($('#liveBar').textContent));
+  const bar = text($('#liveBar'));
+  assert.match(bar, /Wind 10\.0 GW ?Gas 5\.0 GW ?Nuclear 4\.0 GW ?Imports 1\.0 GW ?Exports 0\.7 GW ?Frequency 50\.01 Hz/);
+  assert.match(bar, /3 units instructed in the last 30 minutes; 2 moved away from plan\./);
+  assert.match(bar, /120% Scotland to England, boundary B6: 6\.0 GW against 5\.0 GW/);
+  assert.match(bar, /50% North to the Midlands and south, boundary B9/);
+  const cls = id => w.document.querySelector(`#map circle[data-id="${id}"]`)?.getAttribute('class') || '';
+  assert.match(cls('st:SEAB'), /c-offer/);
+  assert.match(cls('st:MOWEO'), /c-bid/);
+  assert.equal(cls('st:PEHE'), '', 'a unit back on plan is not drawn');
+  assert.match(text($('#mapList li')), /^Moray East200 MW ?Turned down more: up 0 MW, down −200 MW/);
+  assert.match(text($('#mapKey')), /Turned up 1 · 100 MW ?Turned down 1 · 200 MW/);
+  // arrows: France importing, NSL exporting; boundary B6 over its limit, B9 fine
+  assert.equal(w.document.querySelectorAll('#map path.flow.imp').length, 1);
+  assert.equal(w.document.querySelectorAll('#map path.flow.exp').length, 1);
+  assert.equal(w.document.querySelectorAll('#map path.bnd.over').length, 1);
+  assert.equal(w.document.querySelectorAll('#map path.bnd.ok').length, 1);
+  assert.match(text($('#map svg .mlabs')), /B6 Scotland 120%/);
+  assert.match(text($('#mapCov')), /^Of the megawatts moved away from plan for the 30 minutes to/);
+  // the panel compares plan with instruction
+  w.document.querySelector('#map circle[data-id="st:MOWEO"]').dispatchEvent(new w.MouseEvent('click', {bubbles: true}));
+  assert.match(text($('#mapPanel')), /MOWEO-1 ?system ?200 MW ?0 MW ?−200 MW/);
+  // leaving the tab stops the refresh; the period map never shows live
+  assert.ok(T.LIVE.timer, 'refreshing while open');
+  $('#mapTabs button[data-m=pro]').click();
+  assert.equal(T.LIVE.timer, null);
+  assert.equal($('#liveBar').hidden, true);
+  assert.ok(counts.neso >= 1);
+  } finally { if (T.LIVE.timer) $('#mapTabs button[data-m=pro]').click(); }
+});
+
+test('live helpers: a level between two points, and the London half-hour NESO uses', async () => {
+  const {T} = await openPage();
+  const segs = [{timeFrom: '2026-11-28T09:00:00Z', timeTo: '2026-11-28T09:10:00Z', levelFrom: 0, levelTo: 100}];
+  assert.equal(T.levelAt(segs, Date.parse('2026-11-28T09:05:00Z')), 50);
+  assert.equal(T.levelAt(segs, Date.parse('2026-11-28T09:20:00Z')), 100, 'after the last point, its level holds');
+  assert.equal(T.levelAt(segs, Date.parse('2026-11-28T08:50:00Z')), null);
+  assert.equal(T.londonSlot(Date.parse('2026-01-15T09:47:00Z')), '2026-01-15T09:30:00');
+  assert.equal(T.londonSlot(Date.parse('2026-07-01T09:17:00Z')), '2026-07-01T10:00:00', 'British Summer Time');
+});
+
+test('guide tab is remembered between visits', async () => {
+  const {$} = await openPage({seed: w => w.localStorage.setItem('bmw_page', 'guide')});
+  assert.equal($('#pgGuide').hidden, false);
+  assert.equal($('#pgData').hidden, true);
 });
 
 test('map zooms in and out with the buttons and keeps markers the same size on screen', async () => {

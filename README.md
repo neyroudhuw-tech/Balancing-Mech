@@ -6,8 +6,9 @@ Who got paid to balance the GB grid. A small Windows app that pulls Elexon's pub
 - NESO trades by interconnector and counterparty
 - stations paid well above the market index, and units running only on NESO's instruction
 - owner-group totals over any period, such as winter to date
-- a map of where the money went, for a day or a period
+- a map of where the money went, for a day or a period, plus a live view (every 5 minutes) of which units NESO is turning up and down, interconnector flows and how full the main grid boundaries are
 - a morning alert when yesterday was expensive
+- a plain-English guide for households: how balancing works, how it reaches electricity bills (with a calculator) and why prices rise and fall
 
 Data comes from the Elexon Insights Solution API (data.elexon.co.uk), which is public and needs no key. Figures are indicative settlement.
 

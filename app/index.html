@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src https://data.elexon.co.uk; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src https://data.elexon.co.uk https://api.neso.energy; img-src 'self' data: blob:">
 <title>BM Winners</title>
 <style>
 /* Fonts ship with the app (app/fonts, SIL Open Font License), so nothing is fetched from Google and the page
@@ -145,6 +145,27 @@ ol.mini li.pick[aria-current] b{text-decoration:underline;text-underline-offset:
 .pbadge{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;margin-right:4px;color:#fff}
 .pbadge.up{background:var(--offer)}.pbadge.down{background:var(--bid)}
 .mapctl svg{display:block;margin:auto}
+/* live view */
+.livebar{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px;background:var(--mist);font-size:14px}
+.lvtop{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.lvtop button{min-height:34px;font-size:13px;font-weight:500;padding:0 10px;background:transparent}
+.lvpulse{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 var(--green);animation:lvp 2s infinite}
+@keyframes lvp{0%{box-shadow:0 0 0 0 rgba(0,168,98,.6)}70%{box-shadow:0 0 0 8px rgba(0,168,98,0)}100%{box-shadow:0 0 0 0 rgba(0,168,98,0)}}
+.lvrow{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}.lvrow span b{font-variant-numeric:tabular-nums}
+.lvb{margin:8px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 16px}
+.lvb li{display:flex;gap:8px;align-items:baseline}.lvb .bar{flex:0 0 46px;height:8px;border-radius:4px;background:var(--line);position:relative;overflow:hidden;align-self:center}
+.lvb .bar i{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.bok{background:var(--ink2)}.bnear{background:var(--serious)}.bover{background:var(--crit)}
+svg .bnd{fill:none;stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:7 5}
+svg .bnd.ok{stroke:var(--ink2);opacity:.55}svg .bnd.near{stroke:var(--serious)}svg .bnd.over{stroke:var(--crit)}
+svg .bhit{fill:none;stroke:transparent;stroke-width:16;vector-effect:non-scaling-stroke}
+svg .blab{font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-linejoin:round;pointer-events:none}
+svg .blab.ok{fill:var(--ink2)}svg .blab.near{fill:var(--serious)}svg .blab.over{fill:var(--crit)}
+svg .flow{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-dasharray:10 8;animation:flowd 1.2s linear infinite}
+svg .flow.imp{stroke:var(--trade)}svg .flow.exp{stroke:var(--ink2)}
+svg .fhead.imp{fill:var(--trade)}svg .fhead.exp{fill:var(--ink2)}
+@keyframes flowd{to{stroke-dashoffset:-18}}
+@media(prefers-reduced-motion:reduce){svg .flow{animation:none}.lvpulse{animation:none}}
 /* full-window map */
 body.mapmax{overflow:hidden}
 .mapwrap.max{position:fixed;inset:0;z-index:30;background:var(--bg);padding:12px max(2vw,16px);display:flex;flex-direction:column;overflow:hidden}
@@ -187,6 +208,34 @@ tr.nm td{color:var(--ink2)}tr.tot td{font-weight:600;border-top:1px solid var(--
 @media(max-width:1000px){.figs{grid-template-columns:repeat(3,minmax(0,1fr))}.two,.half{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.quad{grid-template-columns:minmax(0,1fr)}.prog{flex-basis:120px}table{font-size:13px}.hide-sm{display:none}}
 @media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+/* page tabs and the guide */
+.pgtabs{margin-top:14px}
+.guide h1{font-size:clamp(28px,3.6vw,44px);line-height:1.1;max-width:24ch;margin-top:6px}
+.guide .kick{font-weight:600;font-size:15px}
+.guide h3{font-size:18px;margin:0 0 6px}
+.gprose{max-width:72ch}.gprose p,.gprose li{line-height:1.55}
+.gshort{background:var(--mist);border-left:4px solid var(--green);padding:16px 20px;border-radius:0 10px 10px 0;max-width:86ch;margin-top:18px}
+.gshort h2{font-size:20px}.gshort ol{margin:10px 0 0;padding-left:22px}.gshort li{margin:8px 0;line-height:1.5}
+.gflow{display:flex;align-items:stretch;gap:8px;margin:8px 0 22px;flex-wrap:wrap}
+.gstep{flex:1 1 140px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);display:flex;flex-direction:column;gap:4px}
+.gstep b{font-size:15px}.gstep span{font-size:13px;color:var(--ink2)}
+.garrow{align-self:center;color:var(--ink2);font-size:20px}
+.gcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:8px 0 16px}
+.gcard{border:1px solid var(--line);border-top:4px solid var(--axis);border-radius:10px;padding:14px 16px;background:var(--card)}
+.gcard p{margin:0;line-height:1.5;font-size:15px}
+.gcard.up{border-top-color:var(--offer)}.gcard.down{border-top-color:var(--bid)}.gcard.tr{border-top-color:var(--trade)}
+.gsteps{max-width:80ch;padding-left:22px}.gsteps li{margin:10px 0;line-height:1.5}
+.gcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.gcalc,.gday{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--mist)}
+.gcalc .f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink2);margin-top:8px}
+.gcalc input,.gcalc select{color:var(--ink);max-width:30em;width:100%}
+.gbig{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;font-size:clamp(28px,3vw,38px);line-height:1.1;margin:14px 0 4px}
+.gdo{max-width:80ch;padding-left:20px}.gdo li{margin:10px 0;line-height:1.5}
+.guide details p{max-width:75ch;line-height:1.55;margin:6px 0 12px}
+.gloss dt{font-weight:600;margin-top:10px}.gloss dd{margin:2px 0 0;color:var(--ink2)}
+.gsrc li{margin:8px 0;line-height:1.45}.guide a{color:var(--offer)}
+@media(max-width:1000px){.gcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.gcards,.gcols{grid-template-columns:minmax(0,1fr)}.gflow{flex-direction:column}.garrow{transform:rotate(90deg)}}
 </style>
 </head>
 <body>
@@ -202,7 +251,13 @@ tr.nm td{color:var(--ink2)}tr.tot td{font-weight:600;border-top:1px solid var(--
     </form>
   </div>
   <div class="status" id="status"><div class="prog"><i id="progbar"></i></div><span id="statusText">Ready.</span></div>
+  <nav class="tabs pgtabs" role="tablist" aria-label="Pages" id="pgTabs">
+    <button type="button" role="tab" data-pg="data" aria-controls="pgData">The data</button>
+    <button type="button" role="tab" data-pg="guide" aria-controls="pgGuide">Guide: balancing and your bill</button>
+  </nav>
 </div></header>
+
+<div id="pgData">
 
 <section class="band hero" id="hero"><div class="wrap">
   <div class="kick" id="kick">Loading…</div>
@@ -254,11 +309,13 @@ tr.nm td{color:var(--ink2)}tr.tot td{font-weight:600;border-top:1px solid var(--
     <div><h2>Where the money went on the map</h2><p class="lede" id="mapLede"></p></div>
     <div class="tabs" role="tablist" aria-label="Map shows" id="mapTabs">
       <button type="button" role="tab" data-m="pro">Profile</button>
+      <button type="button" role="tab" data-m="live">Live</button>
       <button type="button" role="tab" data-m="off">Offers</button>
       <button type="button" role="tab" data-m="bid">Bids</button>
       <button type="button" role="tab" data-m="net">Net</button>
     </div>
   </div>
+  <div class="livebar" id="liveBar" aria-live="polite" hidden></div>
   <div class="maplay">
     <div class="mapbox" id="map"></div>
     <div class="mside"><div class="mkey" id="mapKey"></div><div class="mpanel" id="mapPanel" role="region" aria-label="Station details" aria-live="polite" hidden></div><ol class="mini" id="mapList"></ol><p class="small muted" id="mapCov"></p></div>
@@ -375,10 +432,168 @@ tr.nm td{color:var(--ink2)}tr.tot td{font-weight:600;border-top:1px solid var(--
     <li><b>Running only on NESO's instruction</b>: final physical notification (PN) of zero in a half-hour with accepted offers. A zero PN shows the unit had no market position; it is not, by itself, evidence of withholding.</li>
     <li><b>Lead party</b> is the trading party registered for the unit, not necessarily the owner.</li>
     <li><b>Owner group</b>: stations are mapped to their ultimate owner as checked in November 2026, which covers about 95% of this winter's offer payments. Joint ventures are split by equity stake. Smaller units whose lead party is part of RWE, SSE, Drax, ScottishPower, Vitol (VPI), Zenobē or EDF (Pivot Power) are assigned by lead party and tagged as such. Everything else, mostly batteries and aggregated units traded by a route-to-market provider, is shown as Not mapped. Figures are cash, not profit, and Marchwood's output is tolled to SSE, so SSE may receive more than its 50% stake suggests.</li>
+    <li><b>Live map</b>: units NESO instructed in the last 30 minutes (Elexon BOALF), each compared with its final physical notification (plan) at the same moment, in MW; interconnector flows from Elexon generation by fuel (5-minute); boundary flows and limits are NESO's day-ahead forecast for the current half-hour (NESO data portal), before balancing actions, with boundaries placed by hand from NESO's network diagrams. Refreshes every 5 minutes while the Live tab is open.</li>
     <li><b>Map</b>: station sites come from the Power Station Dictionary (Open Source UK Energy Data, MIT licence), with some newer batteries and wind farms placed by hand at the town or substation in their name and marked as approximate. Interconnectors sit at their GB landing point. Stations without a mapped site are added up at their region, drawn dashed at the middle of that region's mapped stations. Coastline: Natural Earth.</li>
     <li>Excludes ancillary services, Capacity Market, CfD and constraint contracts outside the BM. Data: Elexon Insights Solution API (data.elexon.co.uk), public, no key.</li>
   </ul>
 </div></footer>
+</div>
+
+<main id="pgGuide" class="guide" hidden>
+<section class="band"><div class="wrap">
+  <div class="kick muted">A plain guide for households</div>
+  <h1>Balancing the grid, and what it does to your bill</h1>
+  <p class="lede">What the figures on the data tab mean, how they end up on an electricity bill, and why prices go up and down. Every number here has a source at the bottom of the page.</p>
+  <div class="gshort">
+    <h2>The short version</h2>
+    <ol>
+      <li>Electricity has to be made at the same moment it is used. Across Great Britain, supply and demand must match every second.</li>
+      <li>Most power is bought in advance. In the last hour before each half-hour, the <b>National Energy System Operator (NESO)</b> fixes whatever is left over by paying power stations, batteries and others to turn up or turn down. That's the <b>Balancing Mechanism</b>, and it's what the data tab shows.</li>
+      <li>The cost lands on electricity bills through a charge called <b>BSUoS</b>. From October 2026 to March 2027 it is <b>£12.49 for every 1,000 kWh</b> you use: roughly <b>£35 a year</b>, VAT included, for a home using 2,700 kWh.</li>
+      <li>An expensive day doesn't change your bill the next day. The charge is fixed six months at a time, so overspending now shows up in later rates.</li>
+      <li>The biggest single cost is the wiring. There aren't enough cables to carry Scotland's wind power south, so wind farms are paid to switch off and gas plants nearer the cities are paid to switch on.</li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>1. Why the grid needs balancing</h2>
+  <div class="gprose">
+    <p>Think of the grid as a bath that must stay at exactly the same level while the taps (power stations, wind farms, cables from abroad) fill it and the plugholes (every home, shop and factory) drain it. The level is the grid's frequency, kept close to 50 Hz. If more is used than made, the frequency falls; let it fall too far and equipment switches itself off, and homes can lose power.</p>
+    <p>Suppliers buy power for every half-hour ahead of time: months ahead, a day ahead and on the day. One hour before each half-hour, trading stops and everyone tells NESO what they plan to make or use. From then on, NESO alone keeps the bath level.</p>
+    <p>The plan is never quite right, because:</p>
+    <ul>
+      <li>the wind or sun turns out stronger or weaker than forecast</li>
+      <li>people use more or less than expected: a cold snap, or everyone putting the kettle on at half-time</li>
+      <li>a power station or a cable from abroad breaks down</li>
+      <li>the cables can't carry power from where it is made to where it is needed (see section 3)</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>2. Offers and bids: paying to turn up and turn down</h2>
+  <p class="lede">Anyone in the Balancing Mechanism posts two prices for every half-hour. NESO picks the cheapest that do the job, and checks they fit what the cables can carry.</p>
+  <div class="gflow" aria-label="How the money flows">
+    <div class="gstep"><b>Power stations, wind farms, batteries, cables from abroad</b><span>post prices to turn up or down</span></div>
+    <div class="garrow" aria-hidden="true">→</div>
+    <div class="gstep"><b>NESO</b><span>accepts offers and bids, and makes trades</span></div>
+    <div class="garrow" aria-hidden="true">→</div>
+    <div class="gstep"><b>Elexon</b><span>works out who owes what, half-hour by half-hour (settlement)</span></div>
+    <div class="garrow" aria-hidden="true">→</div>
+    <div class="gstep"><b>BSUoS charge</b><span>NESO recovers the cost from suppliers</span></div>
+    <div class="garrow" aria-hidden="true">→</div>
+    <div class="gstep"><b>Your bill</b><span>part of the price of each unit you use</span></div>
+  </div>
+  <div class="gcards">
+    <div class="gcard up"><h3>Offers: turn up</h3><p>A price to make more power, or for a battery or business to use less. NESO pays it. On the data tab and map these are <b>blue</b>.</p></div>
+    <div class="gcard down"><h3>Bids: turn down</h3><p>A price to make less. A gas plant usually <b>pays NESO back</b>, because it saves fuel it would have burned, which is why bids often show as minus figures here. Wind farms are the exception: they lose subsidy paid per unit made, so NESO pays them to stop. Shown <b>orange</b>.</p></div>
+    <div class="gcard tr"><h3>NESO trades</h3><p>Deals made outside the Balancing Mechanism, often over the cables to France, Belgium, the Netherlands, Norway and Denmark. Shown <b>green</b>.</p></div>
+  </div>
+  <p class="small muted">Each day has 48 half-hours, called settlement periods, and each is costed on its own. The first figures, called indicative, come the next morning; final figures follow over the next few months as meter readings arrive. This app shows the indicative ones.</p>
+  <p><button type="button" class="ghost" data-goto="#hero">See the latest day on the data tab</button></p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>3. Where most of the money goes: the wires</h2>
+  <div class="gprose">
+    <p>In 2024/25, balancing Great Britain's grid cost about <b>£2.7 billion</b>. Around <b>£1.9 billion</b> of that, roughly seven pounds in every ten, went on <b>constraints</b>: working around what the cables can carry.</p>
+    <p>Much of Britain's wind power is in Scotland and the North Sea, while most electricity is used further south. On a windy day the cables between them fill up. NESO then pays Scottish wind farms to turn down, and pays gas plants nearer the cities to turn up and make the same power again. In effect, that power is paid for twice.</p>
+    <p>You can see this on the data tab's map. In the <b>Profile</b> view, orange circles (stations where turn down was larger) cluster in Scotland, and blue ones (turn up larger) sit in England and Wales.</p>
+    <p>New cables from Scotland to England, some under the sea, are being built to ease this. Until they are running, constraint costs are expected to stay high.</p>
+  </div>
+  <p><button type="button" class="ghost" data-goto="#map" data-mapm="pro">Show me on the map</button></p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>4. How it reaches your bill</h2>
+  <ol class="gsteps">
+    <li><b>NESO adds up its balancing costs:</b> the Balancing Mechanism, its trades, and contracts to keep power in reserve.</li>
+    <li><b>It charges suppliers for them through BSUoS</b> (Balancing Services Use of System), so much for every unit their customers use. Since April 2023 only electricity users pay it, not generators, and the rate is fixed for six months at a time and announced well in advance.</li>
+    <li><b>Your supplier passes it on</b> in the price of each unit. On a standard variable tariff it sits inside the "network costs" part of Ofgem's price cap, alongside the cost of the cables and poles themselves.</li>
+    <li><b>Over- and underspends are settled later.</b> If NESO spends more than it collected, the gap is added to a later rate, and the other way round. NESO's draft rates for April 2027 to March 2028 are higher than this year's.</li>
+  </ol>
+  <div class="gcols">
+    <form class="gcalc" id="gCalc" onsubmit="return false">
+      <h3>Your share of the balancing charge</h3>
+      <label class="f">Electricity you use in a year (kWh)<input type="number" id="gKwh" min="0" max="100000" step="100" value="2700" inputmode="numeric"></label>
+      <p class="small muted">Your annual kWh is on your bill or your supplier's app. Ofgem's typical figure for a home is 2,700 kWh.</p>
+      <label class="f">BSUoS rate<select id="gTar"></select></label>
+      <div id="gOut" aria-live="polite"></div>
+      <p class="small muted">Rough guide: suppliers pay BSUoS on their customers' metered use adjusted for losses on the grid, and set their own tariffs.</p>
+    </form>
+    <div class="gday">
+      <h3>Your share of one day</h3>
+      <div id="gDay"><p class="muted">Load a day on the data tab to see it here.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>5. Why electricity prices rise and fall</h2>
+  <p class="lede">Balancing is only part of the story. The biggest part of most bills is the wholesale cost of the power itself.</p>
+  <div class="gcards">
+    <div class="gcard"><h3>Gas usually sets the price</h3><p>In the wholesale market the price is set by the most expensive power station still needed. That is often a gas plant, so when gas is dear, electricity is dear, even if most power that hour came from wind.</p></div>
+    <div class="gcard"><h3>Wind and sun push it down</h3><p>On windy, sunny days fewer gas plants are needed and wholesale prices fall, sometimes below zero. But if the wind is in the wrong place, balancing costs go <b>up</b>. A windy day can make wholesale power cheaper and balancing dearer at the same time.</p></div>
+    <div class="gcard"><h3>Cold, still evenings cost most</h3><p>Between about 4pm and 7pm in winter, demand peaks just as solar fades. If the wind is low too, NESO has to take whatever is left, sometimes at many times the market price. The data tab flags stations paid more than five times the market.</p></div>
+    <div class="gcard"><h3>Breakdowns and bad forecasts</h3><p>A large plant or cable tripping, or a forecast that is badly out, means NESO buys at short notice, which costs more.</p></div>
+    <div class="gcard"><h3>Getting it wrong is costly</h3><p>A supplier that buys too little power pays the "imbalance price" for the gap, set from what NESO paid to balance that half-hour. That risk is built into every tariff.</p></div>
+    <div class="gcard"><h3>The price cap smooths it all</h3><p>Ofgem sets the cap every three months from wholesale prices over earlier months. So most bills move months later, in steps. Tariffs that follow half-hourly prices pass on wholesale swings the same day, but not balancing.</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>6. What you can do</h2>
+  <ul class="gdo">
+    <li><b>Know your usage.</b> Find your annual kWh on a bill and put it in the calculator above. Most of what you pay scales with it.</li>
+    <li><b>Use less between 4pm and 7pm in winter</b> where you can: run the washing machine or dishwasher later, and charge an electric car overnight. That's when the grid is tightest and power dearest.</li>
+    <li><b>Consider a time-of-use tariff</b> if you can shift use, for example with an electric car, heat pump, battery or storage heaters. These tariffs need a smart meter, can cost more at peak, and don't suit everyone.</li>
+    <li><b>Ask about flexibility schemes.</b> NESO has paid households, through their suppliers, to cut use at busy times in recent winters. Ask your supplier whether one is running.</li>
+    <li><b>Compare fixed and capped tariffs</b> when your deal ends. A fix protects you from rises in the cap, but not from paying more if prices fall.</li>
+    <li><b>If you're struggling</b>, talk to your supplier first. Citizens Advice can help, and you may be eligible for the Warm Home Discount or your supplier's Priority Services Register.</li>
+  </ul>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Common questions</h2>
+  <details><summary>Are wind farms really paid to do nothing?</summary><p>Sometimes, yes. When the cables out of Scotland are full, the wind farms there are paid to turn down because their power can't reach the people who would use it. Usually the payment covers the subsidy they lose by not generating. This is a large part of the balancing bill, and it's why new cables are being built.</p></details>
+  <details><summary>Is the money on the data tab profit?</summary><p>No. It's what NESO paid (or was paid) for each action. A gas plant paid to turn up still has to buy the gas and pay for carbon, so its profit is far smaller than its payment.</p></details>
+  <details><summary>Does an expensive day put my bill up?</summary><p>Not straight away. BSUoS is fixed six months at a time, and the price cap is set every three months, so costs are spread out and reach bills later. A run of expensive months does push up later rates.</p></details>
+  <details><summary>Why are some bids shown as minus figures?</summary><p>A minus bid means the station paid NESO. Gas plants do this when asked to turn down, because they save fuel. Positive bids are payments from NESO, usually to wind farms.</p></details>
+  <details><summary>Who are NESO, Elexon and Ofgem?</summary><p><b>NESO</b>, the National Energy System Operator, runs Great Britain's electricity and gas systems minute by minute; it has been publicly owned since October 2024. <b>Elexon</b> runs settlement: it works out who owes what for each half-hour and publishes the data this app reads. <b>Ofgem</b> is the regulator, and sets the price cap.</p></details>
+  <details><summary>Why are the figures called indicative?</summary><p>They're the first settlement run, made the morning after from estimated meter readings. Later runs over the following months use real readings and can move the totals.</p></details>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Words used in this app</h2>
+    <dl class="gloss">
+      <dt>Balancing Mechanism (BM)</dt><dd>NESO's market for last-minute changes. Each unit posts an offer and a bid price for each half-hour.</dd>
+      <dt>Offer (turn up)</dt><dd>Payment to make more power or use less.</dd>
+      <dt>Bid (turn down)</dt><dd>Price to make less power or use more. Often paid back to NESO.</dd>
+      <dt>Constraint</dt><dd>A limit on what a cable can carry. Working around constraints is the biggest balancing cost.</dd>
+      <dt>BSUoS</dt><dd>Balancing Services Use of System: the charge that recovers NESO's balancing costs from suppliers, and so from bills.</dd>
+      <dt>Settlement period</dt><dd>One half-hour. There are 48 in a normal day.</dd>
+      <dt>Imbalance price</dt><dd>What a supplier or generator pays, or is paid, for being out of balance in a half-hour.</dd>
+      <dt>Market index</dt><dd>The average wholesale price traded for a half-hour, used here to show how far above market a payment was.</dd>
+      <dt>kWh and MWh</dt><dd>A kilowatt-hour is a unit on your bill. A megawatt-hour is 1,000 of them. £12.49 per MWh is about 1.25p per kWh.</dd>
+      <dt>Price cap</dt><dd>Ofgem's limit on the unit rate and standing charge of standard variable tariffs. It caps prices, not the total bill.</dd>
+    </dl>
+  </div>
+  <div>
+    <h2>Sources</h2>
+    <ul class="gsrc">
+      <li>BSUoS rates: <a href="https://www.neso.energy/document/375086/download" target="_blank" rel="noopener">NESO, final BSUoS tariffs for April 2026 to March 2027</a>; draft 2027/28 rates from <a href="https://www.neso.energy/balancing-services-use-system-bsuos-draft-tariff-9-and-10-apr-27-mar-28-webinar-slides" target="_blank" rel="noopener">NESO's draft tariff webinar</a>.</li>
+      <li>How BSUoS is charged: <a href="https://www.neso.energy/industry-information/charging/balancing-services-use-system-bsuos-charges" target="_blank" rel="noopener">NESO, BSUoS charges</a>.</li>
+      <li>2024/25 balancing costs: <a href="https://www.neso.energy/industry-information/balancing-costs" target="_blank" rel="noopener">NESO, balancing costs</a>, as reported by <a href="https://www.pv-magazine.com/2025/06/13/grid-balancing-costs-up-10-in-great-britain-may-hit-gbp-8-billion-in-2030/" target="_blank" rel="noopener">pv magazine</a>; constraint share from <a href="https://modoenergy.com/research/gb-great-britain-battery-energy-storage-curtailment-wind-constraint-scotland-costs" target="_blank" rel="noopener">Modo Energy</a>.</li>
+      <li>Typical use: <a href="https://www.ofgem.gov.uk/information-consumers/energy-advice-households/average-gas-and-electricity-use-explained" target="_blank" rel="noopener">Ofgem, average gas and electricity use</a>.</li>
+      <li>Price cap and bill make-up: <a href="https://www.ofgem.gov.uk/information-consumers/energy-advice-households/energy-price-cap-explained" target="_blank" rel="noopener">Ofgem, energy price cap explained</a>; <a href="https://www.ofgem.gov.uk/information-consumers/energy-advice-households/costs-your-energy-bill-0" target="_blank" rel="noopener">Ofgem, understand your bill</a>.</li>
+      <li>Help with bills: <a href="https://www.citizensadvice.org.uk/consumer/energy/energy-supply/" target="_blank" rel="noopener">Citizens Advice, energy</a>.</li>
+    </ul>
+    <p class="small muted">Figures checked in November 2026. BSUoS rates change every April and October; the day figures come from the data you load.</p>
+  </div>
+</div></section>
+</main>
 
 <script>
 {
@@ -572,9 +787,12 @@ function placeStations(stations){
 const turnUp=p=>Math.max(0,p.off),turnDown=p=>Math.abs(p.bid);
 const prof=p=>turnUp(p)>=turnDown(p)?'up':'down';
 const PROF={up:'Turn up larger',down:'Turn down larger'};
-const MAPV={pro:p=>turnUp(p)+turnDown(p),off:turnUp,bid:turnDown,net:p=>Math.abs(p.off+p.bid)};
-const MAPWORD={pro:'turn-up and turn-down cash',off:'offer payments',bid:'bid cash',net:'net cash'};
-const mapCls=(p,m)=>m==='pro'?(prof(p)==='up'?'offer':'bid'):m==='off'?'offer':m==='bid'?'bid':(p.off+p.bid>=0?'offer':'bid');
+const MAPV={pro:p=>turnUp(p)+turnDown(p),live:p=>turnUp(p)+turnDown(p),off:turnUp,bid:turnDown,net:p=>Math.abs(p.off+p.bid)};
+const MAPWORD={pro:'turn-up and turn-down cash',live:'megawatts moved away from plan',off:'offer payments',bid:'bid cash',net:'net cash'};
+// the live view counts megawatts, every other view pounds
+const fmtMW=v=>isFinite(v)?(v<-.5?'−':'')+fmtN(Math.abs(v))+' MW':'–';
+const mapFmt=st=>st.m==='live'?fmtMW:fmtM,mapMin=st=>st.m==='live'?1:500;
+const mapCls=(p,m)=>m==='pro'||m==='live'?(prof(p)==='up'?'offer':'bid'):m==='off'?'offer':m==='bid'?'bid':(p.off+p.bid>=0?'offer':'bid');
 // One state per map (day and period): zoom, centre, selected marker and what it is showing.
 // Zoom works by narrowing the viewBox; circles and names are drawn smaller in map units as you zoom in,
 // so they keep their size on screen and close-together stations separate.
@@ -593,8 +811,8 @@ function zoomMap(st,f,fx=.5,fy=.5){
 }
 function paintMapSoon(st){if(st.raf)return;st.raf=(window.requestAnimationFrame||(f=>setTimeout(f,16)))(()=>{st.raf=0;paintMap(st)})}
 function paintMap(st){
-  const {P,m}=st,v=MAPV[m],z=st.z,b=mapBox(st);
-  const pts=P.pts.filter(p=>v(p)>=500&&(st.flt==='all'||prof(p)===st.flt)).sort((a,b)=>v(b)-v(a));
+  const {P,m}=st,v=MAPV[m],z=st.z,b=mapBox(st),F=mapFmt(st);
+  const pts=P.pts.filter(p=>v(p)>=mapMin(st)&&(st.flt==='all'||prof(p)===st.flt)).sort((a,b)=>v(b)-v(a));
   const max=Math.max(1,...pts.map(v)),R=34;
   const r=p=>Math.max(2.2,Math.sqrt(v(p)/max)*R)/Math.pow(z,.75); // grows a little on screen as you zoom
   const inB=(x,y,pad)=>x>b.x-pad&&x<b.x+b.w+pad&&y>b.y-pad&&y<b.y+b.h+pad;
@@ -602,12 +820,14 @@ function paintMap(st){
     const [x,y]=mapXY(p.lat,p.lon),rr=r(p);if(!inB(x,y,rr))return '';
     const c=mapCls(p,m);
     const head=p.kind==='reg'?`${p.label}: ${p.n} station${p.n>1?'s':''} without a mapped site`:p.kind==='link'?`${p.label} (${p.n} trader${p.n>1?'s':''})`:p.label;
-    const tip=`${head}\n${p.kind==='site'?p.sub+'\n':''}Offers ${fmtM(p.off)} · Bids ${fmtM(p.bid)} · Net ${fmtM(p.off+p.bid)}\n${PROF[prof(p)]}${p.approx?'\nLocation approximate (town)':''}\nClick for details`;
+    const tip=`${head}\n${p.kind==='site'?p.sub+'\n':''}${m==='live'?`Turned up ${F(p.off)} · turned down ${F(p.bid)} from plan`:`Offers ${F(p.off)} · Bids ${F(p.bid)} · Net ${F(p.off+p.bid)}`}\n${m==='live'?(prof(p)==='up'?'Turned up more':'Turned down more'):PROF[prof(p)]}${p.approx?'\nLocation approximate (town)':''}\nClick for details`;
     return `<circle class="dot c-${c} s-${c}${p.kind==='reg'?' reg':''}${p.id===st.sel?' sel':''}" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${rr.toFixed(2)}" data-id="${esc(p.id)}" data-tip="${esc(tip)}"/>`;
   }).join('');
   // Name the biggest in view, on whichever side is free; skip a name rather than overlap another.
   // More names as you zoom in.
   const FS=21/z,boxes=[],labs=[],cap=Math.round(7+4*Math.log2(z));
+  // live boundary names go first, so station names keep clear of them
+  const pre=m==='live'?liveLabels(st,b):[];for(const l of pre)boxes.push(l.bb);
   const hits=(a,c)=>a.x<c.x+c.w&&c.x<a.x+a.w&&a.y<c.y+c.h&&c.y<a.y+a.h;
   // names also keep clear of the bigger circles in view (other than their own)
   const discs=pts.slice(0,60).map(p=>{const [x,y]=mapXY(p.lat,p.lon),rr=r(p)*.85;return {id:p.id,x:x-rr,y:y-rr,w:2*rr,h:2*rr}});
@@ -622,7 +842,7 @@ function paintMap(st){
       boxes.push(bb);labs.push(`<text class="mlab" x="${(a==='start'?x+rr+3/z:x-rr-3/z).toFixed(2)}" y="${(y+FS*.33).toFixed(2)}" text-anchor="${a}">${esc(name)}</text>`);break;
     }
   }
-  st.svgEl.innerHTML=`<svg viewBox="${b.x.toFixed(2)} ${b.y.toFixed(2)} ${b.w.toFixed(2)} ${b.h.toFixed(2)}" role="img" aria-label="${esc(st.aria)}"><path class="near" d="${GB.near}"/><path class="land" d="${GB.land}"/>${dots}<g class="mlabs" style="font-size:${FS.toFixed(2)}px;stroke-width:${(5/z).toFixed(2)}px">${labs.join('')}</g></svg>`;
+  st.svgEl.innerHTML=`<svg viewBox="${b.x.toFixed(2)} ${b.y.toFixed(2)} ${b.w.toFixed(2)} ${b.h.toFixed(2)}" role="img" aria-label="${esc(st.aria)}"><path class="near" d="${GB.near}"/><path class="land" d="${GB.land}"/>${m==='live'?liveLayers(st):''}${dots}<g class="mlabs" style="font-size:${FS.toFixed(2)}px;stroke-width:${(5/z).toFixed(2)}px">${labs.join('')}${pre.map(l=>l.svg).join('')}</g></svg>`;
   st.el.style.touchAction=z>1?'none':'pan-y';
   st.el.classList.toggle('zoomed',z>1);
   st.el.querySelector('[data-z=out]').disabled=z<=1;st.el.querySelector('[data-z=reset]').disabled=z<=1;
@@ -701,6 +921,7 @@ const profLine=p=>{const u=turnUp(p),d=turnDown(p),t=u+d;return t?`<p class="sma
 function renderMapPanel(st){
   const pn=$(st.ids.panel),p=st.sel&&st.P.pts.find(q=>q.id===st.sel);
   if(!p){pn.hidden=true;pn.innerHTML='';return}
+  if(st.m==='live')return renderLivePanel(st,p,pn);
   const net=p.off+p.bid,day=st.ctx==='day',M=MODEL,days=st.days||1;
   const fig=(l,v,s,cls)=>`<div class="mfig"><div class="fig-l">${l}</div><div class="mfn${cls?' '+cls:''}">${esc(fmtM(v))}</div><div class="small muted">${s}</div></div>`;
   let head,sub,body='';
@@ -745,19 +966,185 @@ function renderMapInto(ids,stations,m,what,ctx,days){
 function renderMapAll(st){
   const {ids,m,what}=st;
   paintMap(st);renderMapPanel(st);
-  const {pts,max}=st,word=MAPWORD[m];
+  const {pts,max}=st,word=MAPWORD[m],F=mapFmt(st),live=m==='live';
   // profile chips: count and £ (turn up plus turn down) of each profile, and they filter the map and list
   const c={up:{n:0,v:0},down:{n:0,v:0}};
-  for(const p of st.P.pts){const v=MAPV.pro(p);if(v<500)continue;const k=c[prof(p)];k.n++;k.v+=v}
+  for(const p of st.P.pts){const v=MAPV.pro(p);if(v<mapMin(st))continue;const k=c[prof(p)];k.n++;k.v+=v}
   const chip=(f,label,sw,info)=>`<button type="button" class="pchip" data-f="${f}" aria-pressed="${st.flt===f}">${sw?`<i class="dotk" style="background:var(--${sw})"></i>`:''}${label}${info?` <span class="muted">${info}</span>`:''}</button>`;
-  const size=m==='pro'?'Circle area: offers plus bids':m==='net'?'Circle area: net; blue paid, orange paid back':`Circle area: ${m==='off'?'offers':'bids'}`;
-  $(ids.key).innerHTML=`<div class="pchips" role="group" aria-label="Show stations by profile">${chip('all','All','')}${chip('up',PROF.up,'offer',`${c.up.n} · ${esc(fmtM(c.up.v))}`)}${chip('down',PROF.down,'bid',`${c.down.n} · ${esc(fmtM(c.down.v))}`)}</div><div class="legend"><span>${size}${m==='pro'?'; colour shows the larger':''}</span><span><i class="ring"></i>Region, no mapped site</span><span>Largest: ${esc(fmtM(max))}</span></div>`;
-  const val=p=>m==='pro'?MAPV.pro(p):m==='net'?p.off+p.bid:m==='bid'?p.bid:p.off;
+  const size=live?'Circle area: megawatts moved from plan in the last 30 minutes, up plus down':m==='pro'?'Circle area: offers plus bids':m==='net'?'Circle area: net; blue paid, orange paid back':`Circle area: ${m==='off'?'offers':'bids'}`;
+  $(ids.key).innerHTML=`<div class="pchips" role="group" aria-label="Show stations by profile">${chip('all','All','')}${chip('up',live?'Turned up':PROF.up,'offer',`${c.up.n} · ${esc(F(c.up.v))}`)}${chip('down',live?'Turned down':PROF.down,'bid',`${c.down.n} · ${esc(F(c.down.v))}`)}</div><div class="legend"><span>${size}${m==='pro'||live?'; colour shows the larger':''}</span><span><i class="ring"></i>Region, no mapped site</span><span>Largest: ${esc(F(max))}</span>${live?'<span><i class="dotk" style="background:var(--trade)"></i>Interconnector importing</span><span><i class="dotk" style="background:var(--ink2)"></i>exporting</span><span>Dashed lines: grid boundaries, red where the forecast flow is over the limit</span>':''}</div>`;
+  const val=p=>m==='pro'||live?MAPV.pro(p):m==='net'?p.off+p.bid:m==='bid'?p.bid:p.off;
   const note=p=>p.kind==='reg'?`${p.n} station${p.n>1?'s':''} without a mapped site`:p.kind==='link'?'Interconnector':p.sub;
-  $(ids.list).innerHTML=pts.slice(0,10).map(p=>`<li class="pick" tabindex="0" role="button" data-id="${esc(p.id)}"${p.id===st.sel?' aria-current="true"':''}><span><b>${esc(p.kind==='reg'?p.label+' (region)':p.label)}</b></span><span class="num">${esc(fmtM(val(p)))}</span><small><span class="pdot ${prof(p)}"></span>${esc(PROF[prof(p)])}${m==='pro'?`: up ${esc(fmtM(turnUp(p)))}, down ${esc(fmtM(p.bid))}`:''} · ${esc(note(p))}${p.approx?' · location approximate':''}</small></li>`).join('')||`<li class="empty">${st.flt==='all'?'Nothing to map.':'No stations with this profile.'}</li>`;
-  const S=st.P.sum,f=k=>k[m],tot=f(S.site)+f(S.link)+f(S.reg)+f(S.none);
-  $(ids.cov).textContent=tot>0?`Of the ${word} for ${what}, ${pct(f(S.site)/tot)} is placed at a station's site${f(S.link)?`, ${pct(f(S.link)/tot)} at an interconnector's landing point`:''}, ${pct(f(S.reg)/tot)} at its region only${st.P.none.n?`, and ${fmtM(f(S.none))} across ${st.P.none.n} unit${st.P.none.n>1?'s':''} has no location`:''}.`:'';
+  $(ids.list).innerHTML=pts.slice(0,10).map(p=>`<li class="pick" tabindex="0" role="button" data-id="${esc(p.id)}"${p.id===st.sel?' aria-current="true"':''}><span><b>${esc(p.kind==='reg'?p.label+' (region)':p.label)}</b></span><span class="num">${esc(F(val(p)))}</span><small><span class="pdot ${prof(p)}"></span>${esc(live?(prof(p)==='up'?'Turned up more':'Turned down more'):PROF[prof(p)])}${m==='pro'||live?`: up ${esc(F(turnUp(p)))}, down ${esc(F(p.bid))}`:''} · ${esc(note(p))}${p.approx?' · location approximate':''}</small></li>`).join('')||`<li class="empty">${st.flt!=='all'?'No stations with this profile.':live?'No units instructed in the last 30 minutes.':'Nothing to map.'}</li>`;
+  const S=st.P.sum,f=k=>k[live?'pro':m],tot=f(S.site)+f(S.link)+f(S.reg)+f(S.none);
+  $(ids.cov).textContent=tot>0?`Of the ${word} for ${what}, ${pct(f(S.site)/tot)} is placed at a station's site${f(S.link)?`, ${pct(f(S.link)/tot)} at an interconnector's landing point`:''}, ${pct(f(S.reg)/tot)} at its region only${st.P.none.n?`, and ${F(f(S.none))} across ${st.P.none.n} unit${st.P.none.n>1?'s':''} has no location`:''}.`:'';
 }
+/* ---------- live view ---------- */
+// While the day map's Live tab is open (and the window is visible) this refreshes every 5 minutes:
+//  - generation by fuel and each interconnector's flow (FUELINST, 5-minute)
+//  - units NESO instructed in the last 30 minutes (BOALF), each compared with its plan (PN) at the same moment
+//  - grid frequency
+//  - NESO's day-ahead forecast flow and limit across the main boundaries (NESO data portal)
+// No £ here: Elexon publishes payments the next morning.
+const NESO_SQL='https://api.neso.energy/api/3/action/datastore_search_sql?sql=';
+const BOUND_RES='38a18ec1-9e40-465d-93fb-301e80fd1352';
+const LIVE_EVERY=TEST?.liveEvery||5*60*1000;
+const IC_FUEL={INTFR:'FRANCE',INTIFA2:'IFA2',INTELEC:'ELECLINK',INTNEM:'NEMOLINK',INTNED:'BRITNED',INTNSL:'NSL',INTVKL:'VIKINGLINK',INTEW:'EWIC',INTIRL:'MOYLE',INTGRNL:'GREENLINK'};
+// far end of each link, approximate; only sets which way the arrow points
+const FAR={FRANCE:[50.89,1.77],IFA2:[49.15,-0.15],ELECLINK:[50.92,1.76],NEMOLINK:[51.27,3.23],BRITNED:[51.96,4.02],NSL:[59.5,6.6],VIKINGLINK:[55.5,9.0],EWIC:[53.47,-6.48],MOYLE:[54.84,-5.77],GREENLINK:[52.27,-6.97]};
+const GEN_FUEL=[['WIND','Wind'],['CCGT+OCGT','Gas'],['NUCLEAR','Nuclear'],['BIOMASS','Biomass'],['NPSHYD','Hydro'],['PS','Pumped storage'],['COAL','Coal'],['OIL','Oil'],['OTHER','Other']];
+// Main boundaries, traced by hand from NESO's day-ahead constraint network diagrams (October 2026), so approximate.
+// Positive flow runs south (into the South East for SEIMPPR23). Label at point lab.
+const BOUNDS=[
+  {g:'SSEN_S',short:'Highlands',l:'Highlands to Tayside (SSEN_S)',pts:[[57.05,-5.75],[57.0,-4.9],[56.85,-4.1],[56.7,-3.4],[56.58,-2.6]]},
+  {g:'SSE_SP2',short:'N Scotland',l:'North of Scotland to the central belt (SSE_SP2)',pts:[[56.05,-5.6],[56.3,-4.9],[56.25,-4.0],[56.12,-3.5],[56.2,-3.0],[56.25,-2.6]]},
+  {g:'SCOTEX',short:'B6 Scotland',l:'Scotland to England, boundary B6 (SCOTEX)',pts:[[54.75,-5.1],[54.95,-3.6],[55.0,-3.0],[55.2,-2.6],[55.6,-2.1],[55.8,-1.95]]},
+  {g:'SSHARN3',short:'B7 North',l:'Scotland and the far north to the rest of England, boundary B7 (SSHARN3)',pts:[[53.95,-3.1],[53.7,-2.75],[53.85,-2.2],[54.15,-1.8],[54.5,-1.45],[54.62,-1.05]]},
+  {g:'FLOWSTH',short:'B9 Midlands',l:'North to the Midlands and south, boundary B9 (FLOWSTH)',pts:[[51.75,-5.1],[51.9,-3.5],[52.05,-2.4],[52.45,-1.6],[52.8,-1.0],[52.75,0.0],[52.9,0.4]]},
+  {g:'SEIMPPR23',short:'Into SE',l:'Into London and the South East, LE1 (SEIMPPR23)',pts:[[51.95,1.3],[51.85,0.5],[51.75,0.0],[51.62,-0.45],[51.35,-0.55],[51.05,-0.35],[50.78,-0.2]],lab:0}
+];
+const LIVE={data:null,busy:false,timer:null,err:[]};
+const isoMin=t=>new Date(t).toISOString().slice(0,16)+'Z';
+// London wall-clock half-hour starting at or before t, as NESO writes it (2026-11-28T09:00:00)
+const londonSlot=t=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t)).map(x=>[x.type,x.value]));
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${+p.minute<30?'00':'30'}:00`};
+// a unit's level at time t from its segments [{timeFrom,timeTo,levelFrom,levelTo}]
+function levelAt(segs,t){
+  let best=null;
+  for(const g of segs||[]){const a=Date.parse(g.timeFrom),b=Date.parse(g.timeTo);
+    if(t>=a&&t<=b)return b>a?g.levelFrom+(g.levelTo-g.levelFrom)*(t-a)/(b-a):g.levelTo;
+    if(b<=t&&(!best||b>best.b))best={b,v:g.levelTo}}
+  return best?best.v:null;
+}
+async function getNeso(sql){
+  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),TIMEOUT);
+  try{const r=await fetch(NESO_SQL+encodeURIComponent(sql),{signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status+' from NESO');
+    const j=await r.json();if(!j.success)throw new Error('NESO query failed');return j.result.records}
+  catch(e){throw ac.signal.aborted?new Error(`NESO did not respond within ${TIMEOUT/1000}s`):e}
+  finally{clearTimeout(timer)}
+}
+// what NESO's instructions mean unit by unit: latest acceptance level minus the unit's plan at the same moment
+function liveUnits(acc,pnBy,ref,now){
+  const byU={};for(const r of acc)if(r.bmUnit)(byU[r.bmUnit]=byU[r.bmUnit]||[]).push(r);
+  const out=[];
+  for(const [id,rs] of Object.entries(byU)){
+    const n=Math.max(...rs.map(r=>r.acceptanceNumber)),segs=rs.filter(r=>r.acceptanceNumber===n).sort((a,b)=>Date.parse(a.timeFrom)-Date.parse(b.timeFrom));
+    const t=Math.min(Math.max(now,Date.parse(segs[0].timeFrom)),Date.parse(segs[segs.length-1].timeTo));
+    const acl=levelAt(segs,t),pn=levelAt(pnBy[id],t);if(acl==null||pn==null)continue;
+    const d=acl-pn;if(Math.abs(d)<1)continue;
+    const r=ref.by[id]||{},ngu=segs[0].nationalGridBmUnit||r.ngu||id;
+    out.push({id,ngu,name:r.name?unitName(r,ngu):ngu,pn,acc:acl,d,t,at:segs[0].acceptanceTime,sys:!!segs.find(g=>g.soFlag),lead:r.lead||'',fuel:fuelOf(r,id),region:r.id?regionOf(r,ref):null});
+  }
+  return out;
+}
+function liveStations(units){
+  const m={};
+  for(const u of units){const k=stationKey(u.ngu),s=m[k]||(m[k]={key:k,label:stName(k),lead:u.lead,fuel:u.fuel,region:u.region,off:0,bid:0,units:[]});
+    if(u.d>0)s.off+=u.d;else s.bid+=u.d;s.units.push(u)}
+  return Object.values(m);
+}
+async function loadLive(){
+  if(LIVE.busy)return;LIVE.busy=true;const err=[],now=Date.now();
+  const fail=(what,e)=>{logErr('live '+what,e);err.push(what);return null};
+  renderLiveBar(true);
+  try{
+    const ref=await loadRef();
+    const [fuel,acc,freq,bnd]=await Promise.all([
+      get(`/datasets/FUELINST?publishDateTimeFrom=${isoMin(now-40*60e3)}&publishDateTimeTo=${isoMin(now)}`).catch(e=>fail('generation by fuel',e)),
+      get(`/datasets/BOALF?from=${isoMin(now-30*60e3)}&to=${isoMin(now+60e3)}`).catch(e=>fail('acceptances',e)),
+      get(`/system/frequency?from=${isoMin(now-4*60e3)}&to=${isoMin(now)}`).catch(e=>fail('frequency',e)),
+      getNeso(`SELECT "Constraint Group","Limit_MW","Flow_MW" FROM "${BOUND_RES}" WHERE "Date_ Time GMT_BST" = '${londonSlot(now)}'`).catch(e=>fail('boundary flows',e))
+    ]);
+    // plans for each settlement period the acceptances touch
+    let units=[];
+    if(acc){
+      const pairs=[...new Set(acc.filter(r=>r.settlementDate&&r.settlementPeriodFrom).map(r=>r.settlementDate+'|'+r.settlementPeriodFrom))];
+      const pnBy={};let pnFail=0;
+      await Promise.all(pairs.map(p=>{const [D,n]=p.split('|');return get(`/datasets/PN?settlementDate=${D}&settlementPeriod=${n}`).then(rows=>{for(const r of rows)(pnBy[r.bmUnit]=pnBy[r.bmUnit]||[]).push(r)}).catch(e=>{pnFail++;logErr(`live plans ${p}`,e)})}));
+      if(pnFail)err.push('plans (physical notifications)');
+      units=liveUnits(acc,pnBy,ref,now);
+    }
+    let gen=null,ics=[],at=null;
+    if(fuel&&fuel.length){
+      at=fuel.reduce((a,x)=>x.startTime>a?x.startTime:a,'');const last=fuel.filter(x=>x.startTime===at),G={};
+      for(const x of last)G[x.fuelType]=(G[x.fuelType]||0)+x.generation;
+      gen=G;ics=Object.entries(IC_FUEL).filter(([k])=>G[k]!=null).map(([k,ic])=>({k,ic,mw:G[k]}));
+    }
+    const fr=freq&&freq.length?freq[freq.length-1]:null;
+    const bounds=bnd?BOUNDS.map(b=>{const r=bnd.find(x=>x['Constraint Group']===b.g);if(!r)return null;const fl=Number(r.Flow_MW),lim=Number(r.Limit_MW);return isFinite(fl)&&lim>0?{...b,flow:fl,limit:lim,ratio:fl/lim}:null}).filter(Boolean):[];
+    LIVE.data={now,units,stations:liveStations(units),gen,ics,at,freq:fr,bounds,slot:londonSlot(now),nAcc:acc?new Set(acc.map(r=>r.bmUnit)).size:0};
+  }catch(e){fail('reference data',e)}
+  finally{LIVE.err=err;LIVE.busy=false}
+  if(MAPM==='live')renderLive();
+}
+// refresh while the Live tab is open on the data page; skip ticks while the window is hidden
+function liveTimer(){
+  const on=MAPM==='live'&&PAGE==='data';
+  if(on&&!LIVE.timer){LIVE.timer=setInterval(()=>{if(!document.hidden)loadLive()},LIVE_EVERY);if(!LIVE.data||Date.now()-LIVE.data.now>LIVE_EVERY)loadLive()}
+  else if(!on&&LIVE.timer){clearInterval(LIVE.timer);LIVE.timer=null}
+}
+const bcls=r=>r>=1?'over':r>=.8?'near':'ok';
+function renderLiveBar(busy){
+  const el=$('#liveBar'),D=LIVE.data;if(MAPM!=='live'){el.hidden=true;return}
+  el.hidden=false;
+  const gw=v=>(v<=-50?'−':'')+fmtN(Math.abs(v)/1000,1)+' GW';
+  let h=`<div class="lvtop"><span class="lvpulse" aria-hidden="true"></span><b>Live</b><span class="muted">${busy?'Updating…':D?`Updated ${esc(hhmm(D.now))}${D.at?`, generation to ${esc(hhmm(D.at))}`:''} · refreshes every 5 minutes while this tab is open`:'Loading…'}</span><button type="button" id="liveNow"${busy?' disabled':''}>Refresh now</button></div>`;
+  if(D){
+    if(D.gen){const imp=D.ics.reduce((a,x)=>a+Math.max(0,x.mw),0),exp=D.ics.reduce((a,x)=>a+Math.max(0,-x.mw),0);
+      h+=`<div class="lvrow">${GEN_FUEL.map(([k,l])=>{const v=k.split('+').reduce((a,x)=>a+(D.gen[x]||0),0);return Math.abs(v)>=50?`<span>${l} <b>${esc(gw(v))}</b></span>`:''}).join('')}<span>Imports <b>${esc(gw(imp))}</b></span><span>Exports <b>${esc(gw(exp))}</b></span>${D.freq?`<span>Frequency <b>${esc(D.freq.frequency.toFixed(2))} Hz</b></span>`:''}</div>`}
+    h+=`<div class="lvrow small muted"><span>${D.nAcc} unit${D.nAcc===1?'':'s'} instructed in the last 30 minutes; ${D.units.length} moved away from plan.</span></div>`;
+    if(D.bounds.length)h+=`<div class="small" style="margin-top:8px"><b>Grid boundaries</b> <span class="muted">NESO's day-ahead forecast for ${esc(D.slot.slice(11,16))}, before balancing actions. Over 100% means NESO has to turn generation down on the near side and up beyond it.</span></div><ul class="lvb small">${D.bounds.map(b=>`<li><span class="bar"><i class="b${bcls(b.ratio)}" style="width:${Math.min(100,Math.max(0,b.ratio*100)).toFixed(0)}%"></i></span><span><b>${esc(pct(b.ratio))}</b> ${esc(b.l.replace(/ \(.*\)$/,''))}: ${esc(gw(b.flow))} against ${esc(gw(b.limit))}</span></li>`).join('')}</ul>`;
+  }
+  if(LIVE.err.length)h+=`<p class="small err" style="margin:8px 0 0">Did not load: ${esc(LIVE.err.join(', '))}. It will try again at the next refresh.</p>`;
+  el.innerHTML=h;
+}
+function renderLive(){
+  renderLiveBar(LIVE.busy);
+  $('#mapLede').textContent='Live: which units NESO has turned up (blue) or down (orange) from their plans in the last 30 minutes, sized by megawatts; the flow on each interconnector (green arrows importing, grey exporting); and how close the main grid boundaries are forecast to be to their limits. Refreshes every 5 minutes while this tab is open. Megawatts, not pounds: payments are published the next morning.';
+  if(!LIVE.data){if(!LIVE.busy)loadLive();return}
+  renderMapInto({map:'#map',key:'#mapKey',list:'#mapList',cov:'#mapCov',panel:'#mapPanel'},LIVE.data.stations,'live',`the 30 minutes to ${hhmm(LIVE.data.now)}`,'live',1);
+}
+// each boundary's name and how full it is, at its east end (or point lab); flipped left if it would run off the map
+function liveLabels(st,b){
+  const D=LIVE.data;if(!D)return [];
+  const z=st.z,FS=17/z;
+  return D.bounds.map(B=>{const [x,y]=mapXY(...B.pts[B.lab??B.pts.length-1]),t=B.short+' '+pct(B.ratio),w=t.length*FS*.56,c=bcls(B.ratio);
+    const end=x+6/z+w>b.x+b.w-2/z,tx=end?x-6/z:x+6/z,ty=y-6/z;
+    return {bb:{x:end?tx-w:tx,y:ty-FS*.8,w,h:FS},svg:`<text class="blab ${c}" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${end?'end':'start'}" style="font-size:${FS.toFixed(2)}px">${esc(t)}</text>`}});
+}
+// interconnector arrows and boundary lines, drawn under the markers
+function liveLayers(st){
+  const D=LIVE.data;if(!D)return '';
+  const z=st.z,FS=19/z;let s='';
+  for(const b of D.bounds){
+    const xy=b.pts.map(([la,lo])=>mapXY(la,lo)),d='M'+xy.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L'),c=bcls(b.ratio);
+    const tip=`${b.l}\nNESO day-ahead forecast for ${D.slot.slice(11,16)}: ${fmtN(b.flow)} MW against a limit of ${fmtN(b.limit)} MW (${pct(b.ratio)})\nForecast before balancing actions; over 100% means NESO must turn generation down before the boundary and up beyond it.`;
+    s+=`<path class="bnd ${c}" d="${d}"/><path class="bhit" d="${d}" data-tip="${esc(tip)}"/>`;
+  }
+  for(const x of D.ics){
+    if(Math.abs(x.mw)<1||!LANDING[x.ic]||!FAR[x.ic])continue;
+    const A=mapXY(...LANDING[x.ic]),B=mapXY(...FAR[x.ic]),dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy),k=Math.min(len,95)/len,E=[A[0]+dx*k,A[1]+dy*k];
+    const imp=x.mw>0,[S0,S1]=imp?[E,A]:[A,E],ux=(S1[0]-S0[0]),uy=(S1[1]-S0[1]),ul=Math.hypot(ux,uy),nx=ux/ul,ny=uy/ul,h=12/Math.pow(z,.75);
+    const w=(2+Math.sqrt(Math.abs(x.mw)/1400)*7).toFixed(1),cls=imp?'imp':'exp';
+    const tip=`${LINKS[x.ic]||x.ic}\n${imp?'Importing':'Exporting'} ${fmtN(Math.abs(x.mw))} MW (${hhmm(D.at)})`;
+    const tipx=S1[0]-nx*h,tipy=S1[1]-ny*h;
+    s+=`<path class="flow ${cls}" d="M${S0[0].toFixed(1)},${S0[1].toFixed(1)}L${tipx.toFixed(1)},${tipy.toFixed(1)}" style="stroke-width:${w}px" data-tip="${esc(tip)}"/><polygon class="fhead ${cls}" points="${S1[0].toFixed(1)},${S1[1].toFixed(1)} ${(tipx-ny*h*.6).toFixed(1)},${(tipy+nx*h*.6).toFixed(1)} ${(tipx+ny*h*.6).toFixed(1)},${(tipy-nx*h*.6).toFixed(1)}" data-tip="${esc(tip)}"/>`;
+  }
+  return s;
+}
+function renderLivePanel(st,p,pn){
+  const F=fmtMW,fig=(l,v,sub,cls)=>`<div class="mfig"><div class="fig-l">${l}</div><div class="mfn${cls?' '+cls:''}">${esc(F(v))}</div><div class="small muted">${sub}</div></div>`;
+  const us=(p.kind==='site'?p.st.units:p.items.flatMap(s=>s.units)).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
+  const head=p.kind==='reg'?`${p.label} (region)`:p.label;
+  const sub=p.kind==='site'?[p.st.fuel,p.st.region?GSP[p.st.region]:'',p.st.lead?`lead party ${p.st.lead}`:''].filter(Boolean).map(esc).join(' · '):p.kind==='reg'?`${p.n} station${p.n>1?'s':''} without a mapped site`:'Interconnector trading units, at the GB landing point';
+  let body=`<div class="mfigs">${fig('Turned up',p.off,'above plan now','c-o')}${fig('Turned down',p.bid,'below plan now','c-b')}${fig('Net',p.off+p.bid,'change from plan','')}</div>`;
+  body+=`<h4>Units</h4><div class="scroll"><table class="sub"><thead><tr><th>Unit</th><th class="num">Plan</th><th class="num">Instructed</th><th class="num">Change</th><th class="num">Accepted</th></tr></thead><tbody>${us.map(u=>`<tr><td>${esc(u.ngu)}${u.sys?' <span class="tag">system</span>':''}</td><td class="num">${esc(F(u.pn))}</td><td class="num">${esc(F(u.acc))}</td><td class="num"><b>${esc((u.d>0?'+':'')+F(u.d))}</b></td><td class="num">${esc(hhmm(u.at))}</td></tr>`).join('')}</tbody></table></div>`;
+  body+=`<p class="small muted">Plan is the unit's final physical notification; instructed is the level in NESO's latest acceptance, at ${esc(hhmm(Math.max(...us.map(u=>u.t))))} or now if it is still running. "System" marks acceptances NESO flagged as system actions, such as managing a constraint. What it was paid appears on the other tabs once Elexon publishes the day.</p>`;
+  if(p.kind==='site')body+=`<p class="small"><b>Owner group:</b> ${ownerLine(p.st.key,p.st.lead)}</p>`;
+  pn.innerHTML=`<div class="mphead"><div><h3>${esc(head)}</h3><div class="small muted">${sub}</div></div><button type="button" class="ghost mclose" data-close aria-label="Close details">×</button></div><div class="small muted">${esc(st.what)}</div>${body}`;
+  pn.hidden=false;
+}
+document.addEventListener('click',e=>{if(e.target.closest('#liveNow'))loadLive()});
 // Full-window map: the section's heading, tabs, map, filter, list and panel fill the window until closed (button or Escape)
 let MAXST=null;
 function sizeMax(){
@@ -1040,7 +1427,7 @@ function renderAll(){
     {label:['BM +','trades'],value:M.split.offSys+M.split.offEn+M.split.bidSys+M.split.bidEn+M.trdCost,total:true,cls:'c-total'}
   ]));
   mount('cols',el=>drawCols(el,M.rows));
-  renderRank();renderMap();renderBids();renderRegions();renderTrades();renderHold();renderContext();
+  renderRank();renderMap();renderBids();renderRegions();renderTrades();renderHold();renderContext();renderGuide();
   const CTX={cfO:'offer cashflows',cfB:'bid cashflows',dis:'NESO trades',mid:'market index',sp:'system prices',fuel:'generation by fuel',wf:'wind forecast',dem:'demand',lolp:'margin and loss-of-load probability',warn:'system warnings'};
   let f=M.failed.length?` Did not load: ${M.failed.map(k=>CTX[k]||k).join(', ')}.`:'';
   if(M.stackFail)f+=` ${M.stackFail} of ${M.stackN} half-hourly acceptance pulls failed, so volumes, £/MWh and × market are understated.`;
@@ -1052,6 +1439,9 @@ function renderAll(){
 function renderMap(){
   const M=MODEL;
   document.querySelectorAll('#mapTabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.m===MAPM)));
+  liveTimer();
+  if(MAPM==='live')return renderLive();
+  $('#liveBar').hidden=true;if(!M)return;
   $('#mapLede').textContent='Each station at its site. Profile sizes circles by offers plus bids and colours them by which was larger: blue where turn up (offers) was larger, orange where turn down (bids) was. Use the chips to show one profile at a time. Stations without a mapped site are added up at their region (dashed). Click a circle or a name for details; zoom with + and −, a double-click or Ctrl + scroll; the corner button fills the window.';
   renderMapInto({map:'#map',key:'#mapKey',list:'#mapList',cov:'#mapCov',panel:'#mapPanel'},M.stations,MAPM,dayLabel(M.D),'day',1);
 }
@@ -1280,8 +1670,9 @@ function renderOwn(){
 function renderOwnMap(){
   const O=OWN;if(!O)return;
   $('#ownMapWrap').hidden=!O.stations.length;if(!O.stations.length)return;
-  document.querySelectorAll('#ownMapTabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.m===MAPM)));
-  renderMapInto({map:'#ownMap',key:'#ownMapKey',list:'#ownMapList',cov:'#ownMapCov',panel:'#ownMapPanel'},O.stations,MAPM,O.a===O.b?dayLabel(O.a):`${dayLabel(O.a)} to ${dayLabel(O.b)}`,'period',O.days);
+  const m=MAPM==='live'?'pro':MAPM;
+  document.querySelectorAll('#ownMapTabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.m===m)));
+  renderMapInto({map:'#ownMap',key:'#ownMapKey',list:'#ownMapList',cov:'#ownMapCov',panel:'#ownMapPanel'},O.stations,m,O.a===O.b?dayLabel(O.a):`${dayLabel(O.a)} to ${dayLabel(O.b)}`,'period',O.days);
 }
 $('#ownCsv').addEventListener('click',()=>{if(!OWN)return;csv(`bm-owners-${OWN.a}-to-${OWN.b}.csv`,[['owner_group','net_gbp','offer_cashflow_gbp','bid_cashflow_gbp','stations','days'],...OWN.list.map(o=>[o.label,r2(o.net),r2(o.off),r2(o.bid),o.n,OWN.days])])});
 $('#ownStCsv').addEventListener('click',()=>{if(!OWN)return;csv(`bm-owner-stations-${OWN.a}-to-${OWN.b}.csv`,[['owner_group','station','station_key','stake','basis','net_gbp','offer_cashflow_gbp','bid_cashflow_gbp','lead_party'],...ownerCsvRows(OWN.list)])});
@@ -1309,7 +1700,7 @@ $('#form').addEventListener('submit',e=>{e.preventDefault();run()});
 $('#thr').addEventListener('input',()=>{store.set('bmw_thr',$('#thr').value);if(MODEL)renderRank()});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b||!MODEL)return;TAB=b.dataset.t;store.set('bmw_tab',TAB);renderRank()});
 $('#tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const bs=[...document.querySelectorAll('#tabs button')];const i=bs.findIndex(b=>b.dataset.t===TAB);const n=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];n.focus();n.click()});
-const mapTab=e=>{const b=e.target.closest('button[data-m]');if(!b)return;MAPM=b.dataset.m;store.set('bmw_mapm',MAPM);if(MODEL)renderMap();if(OWN)renderOwnMap()};
+const mapTab=e=>{const b=e.target.closest('button[data-m]');if(!b)return;MAPM=b.dataset.m;store.set('bmw_mapm',MAPM);renderMap();if(OWN)renderOwnMap()};
 ['#mapTabs','#ownMapTabs'].forEach(id=>$(id).addEventListener('click',mapTab));
 $('#topN').addEventListener('change',e=>{TOPN=+e.target.value;store.set('bmw_topn',TOPN);if(MODEL)renderRank()});
 ['cFrom','cTo'].forEach(id=>$('#'+id).addEventListener('change',e=>e.target.dataset.touched='1'));
@@ -1379,7 +1770,52 @@ if(store.get('bmw_thr'))$('#thr').value=store.get('bmw_thr');
 $('#cTo').value=dEl.value;$('#cFrom').value=shift(dEl.value,-6);
 $('#oFrom').max=today;$('#oTo').max=today;$('#oTo').value=dEl.value;
 {const y=+today.slice(0,4),m=+today.slice(5,7);$('#oFrom').value=(m>=10?y:y-1)+'-10-01'}
-if(TEST)Object.assign(TEST,{stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+// Pages: the data and the household guide (remembered as bmw_page)
+let PAGE='data';
+function showPage(p){
+  PAGE=p==='guide'?'guide':'data';store.set('bmw_page',PAGE);
+  $('#pgData').hidden=PAGE!=='data';$('#pgGuide').hidden=PAGE!=='guide';
+  document.querySelectorAll('#pgTabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.pg===PAGE)));
+  if(PAGE==='data')for(const st of Object.values(MAPS))if(st.P)paintMap(st);
+  liveTimer();
+}
+$('#pgTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-pg]');if(b)showPage(b.dataset.pg)});
+// "see it in the data" buttons in the guide
+document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(!g)return;
+  showPage('data');
+  if(g.dataset.mapm&&MODEL){MAPM=g.dataset.mapm;store.set('bmw_mapm',MAPM);renderMap()}
+  $(g.dataset.goto)?.scrollIntoView?.({block:'start'})});
+// NESO's fixed BSUoS tariffs (final for 2026/27, draft for 2027/28). Update each April and October.
+const BSUOS=[
+  {from:'2026-04-01',r:13.74,l:'Apr to Sep 2026'},
+  {from:'2026-10-01',r:12.49,l:'Oct 2026 to Mar 2027'},
+  {from:'2027-04-01',r:21.67,l:'Apr to Sep 2027 (draft)'},
+  {from:'2027-10-01',r:18.42,l:'Oct 2027 to Mar 2028 (draft)'}];
+{const now=londonToday();let cur=0;BSUOS.forEach((t,i)=>{if(t.from<=now)cur=i});
+ $('#gTar').innerHTML=BSUOS.map((t,i)=>`<option value="${i}"${i===cur?' selected':''}>${t.l}: £${t.r.toFixed(2)}/MWh${i===cur?' (now)':''}</option>`).join('')}
+if(store.get('bmw_kwh'))$('#gKwh').value=store.get('bmw_kwh');
+const gbp=v=>'£'+fmtN(v,2),money=v=>Math.abs(v)<1?(v<0?'−':'')+fmtN(Math.abs(v)*100,1)+'p':gbp(v);
+const gKwh=()=>{const t=$('#gKwh').value,v=Number(t);return t!==''&&isFinite(v)&&v>=0&&v<=100000?v:NaN};
+function renderGuide(){
+  const kwh=gKwh(),t=BSUOS[+$('#gTar').value]||BSUOS[1];
+  if(!isFinite(kwh))$('#gOut').innerHTML='<p class="err">Enter your yearly use in kWh, from 0 to 100,000.</p>';
+  else{const yr=kwh/1000*t.r,inc=yr*1.05;
+    $('#gOut').innerHTML=`<div class="gbig">${gbp(inc)} a year</div><p class="small">including 5% VAT (${gbp(yr)} before VAT), about ${money(inc/12)} a month, for ${fmtN(kwh)} kWh a year at £${t.r.toFixed(2)} per MWh (${fmtN(t.r/10,2)}p per kWh).${t.l.includes('draft')?' This rate is a draft and may change.':''}</p>`}
+  const M=MODEL,el=$('#gDay');
+  if(!M||M.cfOff<=0&&!M.trdCost){el.innerHTML='<p class="muted">Load a day on the data tab to see it here.</p>';return}
+  const dr=M.rows.filter(r=>r.dem!=null&&r.dem>0),dem=dr.reduce((a,r)=>a+r.dem*.5,0);
+  const cost=M.cfOff+M.cfBid+(M.trdOk?M.trdCost:0),what=M.trdOk?'the Balancing Mechanism and NESO trades':'the Balancing Mechanism (NESO trades did not load)';
+  if(dr.length<M.rows.length*.9||!(dem>0)){el.innerHTML=`<p>On ${esc(dayLabel(M.D))}, ${what} came to <b>${esc(fmtM(cost))}</b> net. Demand for that day did not fully load, so the share per home can't be worked out. Load the day again to retry.</p>`;return}
+  const perMWh=cost/dem,perDay=isFinite(kwh)?kwh/365/1000*perMWh:NaN;
+  el.innerHTML=`<p>On <b>${esc(dayLabel(M.D))}</b>, ${what} came to <b>${esc(fmtM(cost))}</b> net.</p>
+    <p>Spread over the ${esc(fmtN(dem/1000))} GWh that went through Great Britain's grid that day, that's about <b>£${esc(fmtN(perMWh,2))} per MWh</b>.</p>
+    ${isFinite(perDay)?`<div class="gbig">${esc(money(perDay))}</div><p class="small">for that day, for a home using ${esc(fmtN(kwh))} kWh a year (${esc(fmtN(kwh/365,1))} kWh a day), before VAT.</p>`:''}
+    <p class="small muted">${perMWh>t.r?'That is more than':'That is less than'} the £${t.r.toFixed(2)} per MWh BSUoS rate, which averages over months of busy and quiet days and also covers costs not shown in this app, such as reserve contracts. You don't pay a day's cost directly: it is pooled into future rates.</p>`;
+}
+$('#gKwh').addEventListener('input',()=>{if(isFinite(gKwh()))store.set('bmw_kwh',$('#gKwh').value);renderGuide()});
+$('#gTar').addEventListener('change',renderGuide);
+showPage(store.get('bmw_page'));renderGuide();
+if(TEST)Object.assign(TEST,{levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 run();
 }
 </script>

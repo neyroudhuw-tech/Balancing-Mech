@@ -54,7 +54,9 @@ claude
 
 ## Data: Elexon Insights API
 
-Base `https://data.elexon.co.uk/bmrs/api/v1`. Public, no key, CORS open. The page's CSP only allows `connect-src https://data.elexon.co.uk` (and fonts from `'self'`), so any new host must be added there.
+Base `https://data.elexon.co.uk/bmrs/api/v1`. Public, no key, CORS open. The page's CSP allows `connect-src https://data.elexon.co.uk https://api.neso.energy` (NESO only for the live boundary flows) and fonts from `'self'`, so any new host must be added there.
+
+Live view: `/datasets/FUELINST` (5-minute generation and interconnector flows), `/datasets/BOALF` (acceptances), `/datasets/PN?settlementDate=&settlementPeriod=` (all units' plans for one period, about 2,800 rows), `/system/frequency`.
 
 - `/balancing/settlement/indicative/cashflows/all/{offer|bid}/{date}`: per-unit cashflows, about 3.3 MB a day each. These drive the offer and bid totals.
 - `/balancing/settlement/stack/all/{offer|bid}/{date}/{sp}`: acceptances for volumes, prices and the system flag. Rows with a numeric `id` are BSAD (NESO trade) lines: skip them. About 10 rows a day have a null `id`: skip those too.
@@ -103,6 +105,12 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
   - The profile chips (All / Turn up larger / Turn down larger, each with a count and £) filter the map and the list in every view (`st.flt`, not remembered).
   - The detail panel shows the profile and the up/down split.
 - The full-window button (top of the map controls) pins the section's `.mapwrap` (heading, tabs, map, chips, panel, list) over the whole window (`setMax`, `MAXST`). The page behind stops scrolling, and `--mh` sizes the map to the window height. Escape closes an open panel first, then leaves full-window.
+- **Live** (day map only; the period map shows Profile instead) is in megawatts, not £ (`fmtMW`, `mapFmt`, `mapMin`).
+  - `loadLive` refreshes every 5 minutes while the tab is open on the data page and the window is visible (`liveTimer`). Nothing live is fetched otherwise.
+  - Units: BOALF acceptances from the last 30 minutes. Each unit's latest acceptance level is compared with its PN at the same moment (`liveUnits`, `levelAt`). PN is fetched per settlement period touched. Units back on plan (within 1 MW) are dropped.
+  - Interconnector arrows: FUELINST flows per link (positive means importing), drawn from `LANDING` towards the link's far end (`FAR`).
+  - Boundaries (`BOUNDS`): NESO's day-ahead forecast flow and limit for the current London half-hour (`londonSlot`), from the NESO data portal (`api.neso.energy`, SQL on resource `38a18ec1-…`). These are forecasts before balancing actions, not measurements. The lines were traced by hand from NESO's October 2026 network diagrams. NESO renames groups with outage plans, so check the names if a boundary stops appearing.
+  - The live bar shows generation by fuel, imports and exports, frequency and each boundary's percentage of its limit. Failed parts are named there and logged.
 - Circle area is proportional to £ (`MAPV`). Names keep clear of each other and of the bigger circles. Names are drawn for the biggest markers in view, skipping any that would overlap (7 at full view, more when zoomed in).
 - Each map keeps its own state in `MAPS` (zoom `z`, centre `cx`/`cy`, selected marker `sel`). Zoom narrows the viewBox (1× to 16×). Circles shrink in map units as `z^0.75`, so they grow only a little on screen; strokes use `vector-effect: non-scaling-stroke`.
 - Controls:
@@ -117,6 +125,14 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
   - The selection survives tab changes and reloads while that station is still on the map.
 - `LOC_NAMES` (from `locations.csv`, skipping combined names) is a fallback name where Elexon's unit name is only a code.
 - To place more stations, add rows to `data/locations.csv` (most money first), then run `npm run locations`.
+
+## Guide tab
+
+- The header has two page tabs: **The data** (`#pgData`, everything that was there before) and **Guide: balancing and your bill** (`#pgGuide`), a plain-English guide for households. The choice is remembered as `bmw_page` (`showPage`).
+- The guide explains balancing, offers and bids, constraints, how BSUoS reaches bills, why prices rise and fall, what households can do, common questions, a glossary and sources. Buttons with `data-goto` (and `data-mapm`) jump to a section of the data tab.
+- The calculator multiplies yearly kWh (default 2,700, Ofgem's typical value, remembered as `bmw_kwh`) by a BSUoS rate from `BSUOS`, and adds 5% VAT.
+- "Your share of one day" divides the loaded day's BM net plus NESO trades by that day's transmission demand (ITSDO MW × 0.5 h), then scales it to the household's daily kWh (`renderGuide`, called from `renderAll`).
+- **Keep it current:** NESO sets BSUoS every April and October. Update the `BSUOS` list (final rates replace drafts), the rate quoted in "The short version", and the "Figures checked" date. The 2024/25 cost figures, Ofgem's typical consumption and the sources are dated too.
 
 ## Caching
 
