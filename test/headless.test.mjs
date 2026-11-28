@@ -142,6 +142,7 @@ test('location map in the page matches data/locations.csv', () => {
 
 test('day map: stations at their sites, unmapped units at their region, coverage adds up', async () => {
   const {$, w, text} = await openPage();
+  $('#mapTabs button[data-m=off]').click();
   const tips = [...w.document.querySelectorAll('#map circle')].map(c => c.getAttribute('data-tip'));
   // offers view: Seabank, Peterhead, Didcot B and Great Yarmouth at their sites, the battery at its region;
   // Moray East has only bids, so it is left off
@@ -159,6 +160,60 @@ test('day map: stations at their sites, unmapped units at their region, coverage
     const x = +c.getAttribute('cx'), y = +c.getAttribute('cy');
     assert.ok(x > 0 && x < 621 && y > 0 && y < 1115, `${x},${y} inside the map`);
   }
+});
+
+test('profile view colours stations by whether turn up or turn down was larger, and the chips filter them', async () => {
+  const {$, w, text} = await openPage();
+  assert.equal($('#mapTabs button[data-m=pro]').getAttribute('aria-selected'), 'true', 'profile is the default view');
+  const cls = id => w.document.querySelector(`#map circle[data-id="${id}"]`)?.getAttribute('class') || '';
+  // Seabank: offers only → turn up larger (blue). Peterhead: £100k up, −£400k down → turn down larger (orange).
+  // Moray East: bids only → turn down larger, and shown now because the profile view counts bids too.
+  assert.match(cls('st:SEAB'), /c-offer/);
+  assert.match(cls('st:PEHE'), /c-bid/);
+  assert.match(cls('st:MOWEO'), /c-bid/);
+  assert.match(cls('st:DIDCB'), /c-offer/);                     // £500k up vs £10k down
+  assert.equal(w.document.querySelectorAll('#map circle').length, 6);
+  // chips: counts and totals per profile
+  const chips = [...w.document.querySelectorAll('#mapKey .pchip')].map(text);
+  assert.equal(chips[0], 'All');
+  assert.match(chips[1], /^Turn up larger 4 · £/);              // Seabank, Didcot B, Great Yarmouth, South Scotland region
+  assert.match(chips[2], /^Turn down larger 2 · £1\.10m$/);     // Peterhead £0.1m up + £0.4m down, Moray East £0.6m down
+  $('#mapKey .pchip[data-f=down]').click();
+  assert.deepEqual([...w.document.querySelectorAll('#map circle')].map(c => c.dataset.id).sort(), ['st:MOWEO', 'st:PEHE']);
+  assert.match(text($('#mapList li')), /^Moray East£600k/);
+  assert.match(text($('#mapList li small')), /^Turn down larger: up £0, down −£600k/);
+  assert.equal($('#mapKey .pchip[data-f=down]').getAttribute('aria-pressed'), 'true');
+  // the panel says which profile and the split
+  w.document.querySelector('#map circle[data-id="st:PEHE"]').dispatchEvent(new w.MouseEvent('click', {bubbles: true}));
+  assert.match(text($('#mapPanel')), /Turn down larger Turn up is 20% and turn down 80% of its £500k in offers plus bids\./);
+  // showing turn up only drops the selected turn-down station
+  $('#mapKey .pchip[data-f=up]').click();
+  assert.equal($('#mapPanel').hidden, true);
+  assert.ok(!w.document.querySelector('#map circle[data-id="st:PEHE"]'));
+  $('#mapKey .pchip[data-f=all]').click();
+  assert.equal(w.document.querySelectorAll('#map circle').length, 6);
+});
+
+test('the map can fill the window and Escape puts it back', async () => {
+  const {$, w} = await openPage();
+  const wrap = $('#map').closest('.mapwrap'), btn = $('#map [data-z=max]');
+  assert.equal(wrap.classList.contains('max'), false);
+  btn.click();
+  assert.equal(wrap.classList.contains('max'), true);
+  assert.equal(w.document.body.classList.contains('mapmax'), true, 'page behind stops scrolling');
+  assert.equal(btn.getAttribute('aria-pressed'), 'true');
+  assert.ok(wrap.querySelector('#mapTabs') && wrap.querySelector('#mapKey'), 'tabs and filter come along');
+  // with a station open, the first Escape closes the panel and the second leaves full-window
+  w.document.querySelector('#map circle[data-id="st:SEAB"]').dispatchEvent(new w.MouseEvent('click', {bubbles: true}));
+  $('#mapPanel').dispatchEvent(new w.KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true}));
+  assert.equal($('#mapPanel').hidden, true);
+  assert.equal(wrap.classList.contains('max'), true);
+  w.document.dispatchEvent(new w.KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true}));
+  assert.equal(wrap.classList.contains('max'), false);
+  assert.equal(w.document.body.classList.contains('mapmax'), false);
+  // the button toggles too
+  btn.click(); btn.click();
+  assert.equal(wrap.classList.contains('max'), false);
 });
 
 test('map zooms in and out with the buttons and keeps markers the same size on screen', async () => {
@@ -230,9 +285,9 @@ test('placeStations puts interconnectors at their landing point and counts what 
   assert.equal(link.label, 'IFA (FR)');
   assert.deepEqual([link.lat, link.lon], [51.10, 0.97]);
   assert.equal(P.none.n, 1);
-  assert.deepEqual({...P.sum.site}, {off: 5000, bid: 0, net: 5000});
-  assert.deepEqual({...P.sum.link}, {off: 1000, bid: 200, net: 800});
-  assert.deepEqual({...P.sum.none}, {off: 300, bid: 0, net: 300});
+  assert.deepEqual({...P.sum.site}, {off: 5000, bid: 0, net: 5000, pro: 5000});
+  assert.deepEqual({...P.sum.link}, {off: 1000, bid: 200, net: 800, pro: 1200});
+  assert.deepEqual({...P.sum.none}, {off: 300, bid: 0, net: 300, pro: 300});
   const [x, y] = T.mapXY(51.4814, -2.6147);                    // Seabank, near Bristol
   assert.ok(Math.abs(x - 312) < 2 && Math.abs(y - 947) < 2, `${x},${y}`);
 });
@@ -242,6 +297,7 @@ test('period map shows once owners over a period has run', async () => {
   assert.equal(p.$('#ownMapWrap').hidden, true);
   await runOwners(p, '2026-11-01', '2026-11-03');
   assert.equal(p.$('#ownMapWrap').hidden, false);
+  p.$('#ownMapTabs button[data-m=off]').click();
   assert.ok(p.w.document.querySelectorAll('#ownMap circle').length >= 5);
   assert.match(p.text(p.$('#ownMapList li')), /^Seabank£6\.00m/);   // £1m + £2m + £3m
   assert.match(p.text(p.$('#ownMapCov')), /^Of the offer payments for Sun, 1 Nov 2026 to Tue, 3 Nov 2026,/);

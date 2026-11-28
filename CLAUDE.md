@@ -98,7 +98,12 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 
   The coverage line under the map gives each share, so nothing drops off silently.
 - Projection: longitude scaled by cos 54.5°, viewBox 621 × 1115 covering 8°W–2.7°E and 49.8–60.95°N. `mapXY` in the page and `build-map.mjs` share the constants through the `GB` block.
-- Circle area is proportional to £ (`MAPV`). Names are drawn for the biggest markers in view, skipping any that would overlap (7 at full view, more when zoomed in).
+- Views (tabs, remembered as `bmw_mapm`): **Profile** (the default), Offers, Bids and Net.
+  - Profile sizes each circle by turn up plus turn down (offers plus the size of bids) and colours it by the larger: `--offer` where turn up was larger, `--bid` where turn down was (`prof`, `PROF`).
+  - The profile chips (All / Turn up larger / Turn down larger, each with a count and £) filter the map and the list in every view (`st.flt`, not remembered).
+  - The detail panel shows the profile and the up/down split.
+- The full-window button (top of the map controls) pins the section's `.mapwrap` (heading, tabs, map, chips, panel, list) over the whole window (`setMax`, `MAXST`). The page behind stops scrolling, and `--mh` sizes the map to the window height. Escape closes an open panel first, then leaves full-window.
+- Circle area is proportional to £ (`MAPV`). Names keep clear of each other and of the bigger circles. Names are drawn for the biggest markers in view, skipping any that would overlap (7 at full view, more when zoomed in).
 - Each map keeps its own state in `MAPS` (zoom `z`, centre `cx`/`cy`, selected marker `sel`). Zoom narrows the viewBox (1× to 16×). Circles shrink in map units as `z^0.75`, so they grow only a little on screen; strokes use `vector-effect: non-scaling-stroke`.
 - Controls:
   - the + / − / reset buttons, double-click, and Ctrl (or ⌘) + scroll. A plain scroll still scrolls the page and shows a hint.

@@ -134,6 +134,25 @@ svg .mlab{font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--bg);st
 svg.spc{display:block;max-width:100%;height:auto}
 ol.mini li.pick{cursor:pointer;border-radius:6px;padding-left:6px;padding-right:6px}ol.mini li.pick:hover,ol.mini li.pick[aria-current]{background:var(--mist)}
 ol.mini li.pick[aria-current] b{text-decoration:underline;text-underline-offset:3px}
+.ownhead{margin-top:28px}
+.mkey{margin-bottom:10px}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.pchip{min-height:36px;padding:4px 12px;border-radius:18px;font-size:13px;font-weight:500;background:transparent;display:inline-flex;align-items:center;gap:6px}
+.pchip i.dotk{display:inline-block;width:10px;height:10px;border-radius:50%}
+.pchip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.pchip[aria-pressed=true] .muted{color:inherit;opacity:.75}
+.pdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+.pdot.up{background:var(--offer)}.pdot.down{background:var(--bid)}
+.pbadge{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;margin-right:4px;color:#fff}
+.pbadge.up{background:var(--offer)}.pbadge.down{background:var(--bid)}
+.mapctl svg{display:block;margin:auto}
+/* full-window map */
+body.mapmax{overflow:hidden}
+.mapwrap.max{position:fixed;inset:0;z-index:30;background:var(--bg);padding:12px max(2vw,16px);display:flex;flex-direction:column;overflow:hidden}
+.mapwrap.max .head{margin:0 0 8px}.mapwrap.max .lede{display:none}
+.mapwrap.max .maplay{flex:1;min-height:0;grid-template-columns:calc(var(--mh) * .557) minmax(0,1fr)}
+.mapwrap.max .mapbox{max-width:none;width:calc(var(--mh) * .557);height:var(--mh);aspect-ratio:auto}
+.mapwrap.max .mside{max-height:var(--mh);overflow:auto;padding-right:6px}
+@media(max-width:760px){.mapwrap.max{overflow:auto}.mapwrap.max .maplay{grid-template-columns:minmax(0,1fr)}.mapwrap.max .mapbox{width:min(100%,calc(var(--mh) * .557));height:auto;aspect-ratio:621/1115;margin:0 auto}.mapwrap.max .mside{max-height:none;overflow:visible}}
 @media(max-width:640px){.mfigs{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.maphint{transition:none}}
 .legend i.ring{background:transparent!important;border:1.5px dashed var(--ink2);border-radius:50%}
@@ -158,7 +177,7 @@ ol.mini li small{grid-column:1/-1;color:var(--ink2);font-size:12px;margin-top:-2
 details{margin-top:10px}summary{cursor:pointer;color:var(--ink2);font-size:14px;min-height:32px}
 .notes{font-size:14px;color:var(--ink2);max-width:90ch}
 .notes li{margin:4px 0}
-#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:8px;white-space:pre-line;max-width:320px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+#tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:8px;white-space:pre-line;max-width:320px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
 .chev{display:inline-block;width:1em;color:var(--ink2);transition:transform .15s}
 tr.click{cursor:pointer}tr.click:hover>td{background:var(--mist)}tr.click[aria-expanded=true] .chev{transform:rotate(90deg)}
 tr.det>td{padding:2px 10px 14px 34px;background:var(--mist)}
@@ -230,10 +249,11 @@ tr.nm td{color:var(--ink2)}tr.tot td{font-weight:600;border-top:1px solid var(--
   </div>
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band"><div class="wrap"><div class="mapwrap">
   <div class="head">
     <div><h2>Where the money went on the map</h2><p class="lede" id="mapLede"></p></div>
     <div class="tabs" role="tablist" aria-label="Map shows" id="mapTabs">
+      <button type="button" role="tab" data-m="pro">Profile</button>
       <button type="button" role="tab" data-m="off">Offers</button>
       <button type="button" role="tab" data-m="bid">Bids</button>
       <button type="button" role="tab" data-m="net">Net</button>
@@ -241,9 +261,9 @@ tr.nm td{color:var(--ink2)}tr.tot td{font-weight:600;border-top:1px solid var(--
   </div>
   <div class="maplay">
     <div class="mapbox" id="map"></div>
-    <div><div class="mpanel" id="mapPanel" role="region" aria-label="Station details" aria-live="polite" hidden></div><div class="legend" id="mapKey"></div><ol class="mini" id="mapList"></ol><p class="small muted" id="mapCov"></p></div>
+    <div class="mside"><div class="mkey" id="mapKey"></div><div class="mpanel" id="mapPanel" role="region" aria-label="Station details" aria-live="polite" hidden></div><ol class="mini" id="mapList"></ol><p class="small muted" id="mapCov"></p></div>
   </div>
-</div></section>
+</div></div></section>
 
 <section class="band"><div class="wrap half">
   <div>
@@ -327,10 +347,11 @@ tr.nm td{color:var(--ink2)}tr.tot td{font-weight:600;border-top:1px solid var(--
     <button type="button" class="ghost" id="ownCsv" disabled>Download owners (CSV)</button>
     <button type="button" class="ghost" id="ownStCsv" disabled>Download owner stations (CSV)</button>
   </div>
-  <div id="ownMapWrap" hidden>
-    <div class="head" style="margin-top:28px">
-      <div><h3>On the map</h3><p class="lede" style="margin-bottom:0">The same period by station, sized by cash. Dashed circles add up stations without a mapped site in each region. Click a circle or a name for details; zoom with + and −, a double-click or Ctrl + scroll.</p></div>
+  <div id="ownMapWrap" class="mapwrap" hidden>
+    <div class="head ownhead">
+      <div><h3>On the map</h3><p class="lede" style="margin-bottom:0">The same period by station. Profile colours each station by whether its turn up (offers) or turn down (bids) was larger. Dashed circles add up stations without a mapped site in each region. Click a circle or a name for details; zoom with + and −, a double-click or Ctrl + scroll; the corner button fills the window.</p></div>
       <div class="tabs" role="tablist" aria-label="Map shows" id="ownMapTabs">
+        <button type="button" role="tab" data-m="pro">Profile</button>
         <button type="button" role="tab" data-m="off">Offers</button>
         <button type="button" role="tab" data-m="bid">Bids</button>
         <button type="button" role="tab" data-m="net">Net</button>
@@ -338,7 +359,7 @@ tr.nm td{color:var(--ink2)}tr.tot td{font-weight:600;border-top:1px solid var(--
     </div>
     <div class="maplay">
       <div class="mapbox" id="ownMap"></div>
-      <div><div class="mpanel" id="ownMapPanel" role="region" aria-label="Station details" aria-live="polite" hidden></div><div class="legend" id="ownMapKey"></div><ol class="mini" id="ownMapList"></ol><p class="small muted" id="ownMapCov"></p></div>
+      <div class="mside"><div class="mkey" id="ownMapKey"></div><div class="mpanel" id="ownMapPanel" role="region" aria-label="Station details" aria-live="polite" hidden></div><ol class="mini" id="ownMapList"></ol><p class="small muted" id="ownMapCov"></p></div>
     </div>
   </div>
 </div></section>
@@ -532,8 +553,8 @@ function regionCentres(){
 // stations [{key,label,lead,off,bid,region?}] → markers. A station with a known site is drawn there; an interconnector
 // at its GB landing point; anything else is added to a dashed marker for its region, or counted as not placed.
 function placeStations(stations){
-  const ki=keyInfo(),rc=regionCentres(),pts=[],grp={},none={off:0,bid:0,n:0},Z=()=>({off:0,bid:0,net:0}),sum={site:Z(),link:Z(),reg:Z(),none:Z()};
-  const tally=(k,s)=>{sum[k].off+=Math.max(0,s.off);sum[k].bid+=Math.abs(s.bid);sum[k].net+=Math.abs(s.off+s.bid)};
+  const ki=keyInfo(),rc=regionCentres(),pts=[],grp={},none={off:0,bid:0,n:0},Z=()=>({off:0,bid:0,net:0,pro:0}),sum={site:Z(),link:Z(),reg:Z(),none:Z()};
+  const tally=(k,s)=>{sum[k].off+=Math.max(0,s.off);sum[k].bid+=Math.abs(s.bid);sum[k].net+=Math.abs(s.off+s.bid);sum[k].pro+=Math.max(0,s.off)+Math.abs(s.bid)};
   const add=(kind,id,label,sub,lat,lon,s)=>{const g=grp[id]||(grp[id]={id,kind,label,sub,lat,lon,off:0,bid:0,n:0,names:[],items:[]});g.off+=s.off;g.bid+=s.bid;g.n++;g.names.push(s.label);g.items.push(s)};
   for(const s of stations){
     if(!s.off&&!s.bid)continue;
@@ -546,8 +567,14 @@ function placeStations(stations){
   for(const g of Object.values(grp)){g.names.sort();pts.push(g)}
   return {pts,sum,none};
 }
-const MAPV={off:p=>Math.max(0,p.off),bid:p=>Math.abs(p.bid),net:p=>Math.abs(p.off+p.bid)};
-const mapCls=(p,m)=>m==='off'?'offer':m==='bid'?'bid':(p.off+p.bid>=0?'offer':'bid');
+// Profile: whether a station's turn-up cash (offers) or its turn-down cash (bids, either sign) was the larger.
+// The Profile view sizes circles by both together and colours them by the larger.
+const turnUp=p=>Math.max(0,p.off),turnDown=p=>Math.abs(p.bid);
+const prof=p=>turnUp(p)>=turnDown(p)?'up':'down';
+const PROF={up:'Turn up larger',down:'Turn down larger'};
+const MAPV={pro:p=>turnUp(p)+turnDown(p),off:turnUp,bid:turnDown,net:p=>Math.abs(p.off+p.bid)};
+const MAPWORD={pro:'turn-up and turn-down cash',off:'offer payments',bid:'bid cash',net:'net cash'};
+const mapCls=(p,m)=>m==='pro'?(prof(p)==='up'?'offer':'bid'):m==='off'?'offer':m==='bid'?'bid':(p.off+p.bid>=0?'offer':'bid');
 // One state per map (day and period): zoom, centre, selected marker and what it is showing.
 // Zoom works by narrowing the viewBox; circles and names are drawn smaller in map units as you zoom in,
 // so they keep their size on screen and close-together stations separate.
@@ -567,7 +594,7 @@ function zoomMap(st,f,fx=.5,fy=.5){
 function paintMapSoon(st){if(st.raf)return;st.raf=(window.requestAnimationFrame||(f=>setTimeout(f,16)))(()=>{st.raf=0;paintMap(st)})}
 function paintMap(st){
   const {P,m}=st,v=MAPV[m],z=st.z,b=mapBox(st);
-  const pts=P.pts.filter(p=>v(p)>=500).sort((a,b)=>v(b)-v(a));
+  const pts=P.pts.filter(p=>v(p)>=500&&(st.flt==='all'||prof(p)===st.flt)).sort((a,b)=>v(b)-v(a));
   const max=Math.max(1,...pts.map(v)),R=34;
   const r=p=>Math.max(2.2,Math.sqrt(v(p)/max)*R)/Math.pow(z,.75); // grows a little on screen as you zoom
   const inB=(x,y,pad)=>x>b.x-pad&&x<b.x+b.w+pad&&y>b.y-pad&&y<b.y+b.h+pad;
@@ -575,13 +602,15 @@ function paintMap(st){
     const [x,y]=mapXY(p.lat,p.lon),rr=r(p);if(!inB(x,y,rr))return '';
     const c=mapCls(p,m);
     const head=p.kind==='reg'?`${p.label}: ${p.n} station${p.n>1?'s':''} without a mapped site`:p.kind==='link'?`${p.label} (${p.n} trader${p.n>1?'s':''})`:p.label;
-    const tip=`${head}\n${p.kind==='site'?p.sub+'\n':''}Offers ${fmtM(p.off)} · Bids ${fmtM(p.bid)} · Net ${fmtM(p.off+p.bid)}${p.approx?'\nLocation approximate (town)':''}\nClick for details`;
+    const tip=`${head}\n${p.kind==='site'?p.sub+'\n':''}Offers ${fmtM(p.off)} · Bids ${fmtM(p.bid)} · Net ${fmtM(p.off+p.bid)}\n${PROF[prof(p)]}${p.approx?'\nLocation approximate (town)':''}\nClick for details`;
     return `<circle class="dot c-${c} s-${c}${p.kind==='reg'?' reg':''}${p.id===st.sel?' sel':''}" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${rr.toFixed(2)}" data-id="${esc(p.id)}" data-tip="${esc(tip)}"/>`;
   }).join('');
   // Name the biggest in view, on whichever side is free; skip a name rather than overlap another.
   // More names as you zoom in.
   const FS=21/z,boxes=[],labs=[],cap=Math.round(7+4*Math.log2(z));
   const hits=(a,c)=>a.x<c.x+c.w&&c.x<a.x+a.w&&a.y<c.y+c.h&&c.y<a.y+a.h;
+  // names also keep clear of the bigger circles in view (other than their own)
+  const discs=pts.slice(0,60).map(p=>{const [x,y]=mapXY(p.lat,p.lon),rr=r(p)*.85;return {id:p.id,x:x-rr,y:y-rr,w:2*rr,h:2*rr}});
   for(const p of pts){
     if(labs.length>=cap)break;
     if(p.kind==='reg'&&p.id!==st.sel)continue;
@@ -589,7 +618,7 @@ function paintMap(st){
     const rr=r(p),name=p.label.replace(/ \([^)]*\)$/,''),w=name.length*FS*.56+4/z;
     for(const a of x>b.x+b.w*.6?['end','start']:['start','end']){
       const bx=a==='start'?x+rr+3/z:x-rr-3/z-w,bb={x:bx,y:y-FS*.72,w,h:FS*.95};
-      if(bx<b.x+2/z||bx+w>b.x+b.w-2/z||boxes.some(o=>hits(o,bb)))continue;
+      if(bx<b.x+2/z||bx+w>b.x+b.w-2/z||boxes.some(o=>hits(o,bb))||discs.some(o=>o.id!==p.id&&hits(o,bb)))continue;
       boxes.push(bb);labs.push(`<text class="mlab" x="${(a==='start'?x+rr+3/z:x-rr-3/z).toFixed(2)}" y="${(y+FS*.33).toFixed(2)}" text-anchor="${a}">${esc(name)}</text>`);break;
     }
   }
@@ -603,10 +632,14 @@ function paintMap(st){
 function mapHint(st,text){const h=st.el.querySelector('.maphint');h.textContent=text;h.classList.add('on');clearTimeout(st.hintT);st.hintT=setTimeout(()=>h.classList.remove('on'),1400)}
 function wireMap(st){
   const el=st.el;
-  el.innerHTML=`<div class="mapsvg"></div><div class="mapctl"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="reset" aria-label="Show all of GB">⤢</button></div><div class="maphint" aria-hidden="true"></div>`;
+  el.innerHTML=`<div class="mapsvg"></div><div class="mapctl"><button type="button" data-z="max" aria-label="Fill the window with the map" aria-pressed="false" data-tip="Full-window map">${ICON.max}</button><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="reset" aria-label="Show all of GB" data-tip="Show all of GB">${ICON.home}</button></div><div class="maphint" aria-hidden="true"></div>`;
   st.svgEl=el.querySelector('.mapsvg');
   el.querySelector('.mapctl').addEventListener('click',e=>{const z=e.target.closest('button')?.dataset.z;if(!z)return;
-    if(z==='reset'){st.z=1;st.cx=GB.w/2;st.cy=GB.h/2;paintMap(st)}else zoomMap(st,z==='in'?2:.5)});
+    if(z==='max')setMax(st,MAXST!==st);
+    else if(z==='reset'){st.z=1;st.cx=GB.w/2;st.cy=GB.h/2;paintMap(st)}else zoomMap(st,z==='in'?2:.5)});
+  // profile chips filter the map and the list
+  $(st.ids.key).addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;
+    st.flt=b.dataset.f;const sel=st.sel&&st.P.pts.find(q=>q.id===st.sel);if(sel&&st.flt!=='all'&&prof(sel)!==st.flt)st.sel=null;renderMapAll(st)});
   const frac=(cx,cy)=>{const rc=st.svgEl.getBoundingClientRect();return rc.width?[(cx-rc.left)/rc.width,(cy-rc.top)/rc.height,rc]:[.5,.5,null]};
   // Ctrl (or ⌘) + scroll zooms; a plain scroll keeps scrolling the page. Touchpad pinches arrive as Ctrl + scroll.
   el.addEventListener('wheel',e=>{
@@ -633,8 +666,9 @@ function wireMap(st){
   const pick=e=>{const li=e.target.closest('li[data-id]');if(!li)return;if(e.type==='keydown'){if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault()}selectMap(st,li.dataset.id,true)};
   $(st.ids.list).addEventListener('click',pick);$(st.ids.list).addEventListener('keydown',pick);
   $(st.ids.panel).addEventListener('click',e=>{if(e.target.closest('[data-close]'))selectMap(st,null)});
-  $(st.ids.panel).addEventListener('keydown',e=>{if(e.key==='Escape')selectMap(st,null)});
-  el.addEventListener('keydown',e=>{if(e.key==='Escape'&&st.sel)selectMap(st,null)});
+  // Escape closes the panel first; a second Escape leaves the full-window map
+  $(st.ids.panel).addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();selectMap(st,null)}});
+  el.addEventListener('keydown',e=>{if(e.key==='Escape'&&st.sel){e.preventDefault();selectMap(st,null)}});
 }
 // Select a marker (or none). From the list, the map also centres on it and zooms in a little if needed.
 function selectMap(st,id,centre){
@@ -663,6 +697,7 @@ function spChart(units,W=320){
   return `<svg class="spc" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Accepted offers and bids by half-hour">${s}</svg>`;
 }
 const ownerLine=(key,lead)=>ownersOf(key,lead).map(o=>`${esc(o.o)}${o.s<1?' '+esc(stakeTxt(o.s)):''}${o.via==='lead'?' <span class="tag">by lead party</span>':''}`).join(', ');
+const profLine=p=>{const u=turnUp(p),d=turnDown(p),t=u+d;return t?`<p class="small"><span class="pbadge ${prof(p)}">${PROF[prof(p)]}</span> Turn up is ${esc(pct(u/t))} and turn down ${esc(pct(d/t))} of its ${esc(fmtM(t))} in offers plus bids.</p>`:''};
 function renderMapPanel(st){
   const pn=$(st.ids.panel),p=st.sel&&st.P.pts.find(q=>q.id===st.sel);
   if(!p){pn.hidden=true;pn.innerHTML='';return}
@@ -677,7 +712,7 @@ function renderMapPanel(st){
     body+=`<div class="mfigs">${fig('Turn up (offers)',p.off,day&&s.vol?`${esc(fmtN(s.vol))} MWh at ${esc(fmtP(s.price))}/MWh${x?' · '+esc(x):''}`:days>1?`${esc(fmtM(p.off/days))} a day`:'paid to increase output','c-o')}
       ${fig('Turn down (bids)',p.bid,day&&bidVol?`${esc(fmtN(Math.abs(bidVol)))} MWh · ${p.bid<0?'paid NESO back':'paid by NESO'}`:p.bid<0?'paid NESO back':p.bid>0?'paid by NESO to reduce':'none','c-b')}
       ${fig('Net',net,days>1?`${esc(fmtM(net/days))} a day over ${days} days`:'offers plus bids','')}</div>`;
-    body+=`<p class="small"><b>Owner group:</b> ${ownerLine(s.key,s.lead)}</p>`;
+    body+=profLine(p)+`<p class="small"><b>Owner group:</b> ${ownerLine(s.key,s.lead)}</p>`;
     if(day&&us.length){
       if(isFinite(s.sysShare))body+=`<p class="small muted">${esc(pct(s.sysShare))} of accepted offer value was flagged as a system action.</p>`;
       body+=`<h4>By half-hour</h4><div class="legend"><span><i class="c-offer" style="background:var(--offer)"></i>Offers</span><span><i style="background:var(--bid)"></i>Bids</span><span>accepted volume × price, settlement stack</span></div><div class="spwrap" data-sp></div>`;
@@ -688,7 +723,7 @@ function renderMapPanel(st){
   }else{
     head=p.kind==='reg'?`${p.label} (region)`:p.label;
     sub=p.kind==='reg'?`${p.n} station${p.n>1?'s':''} without a mapped site, drawn at the middle of the region`:`Interconnector, ${p.n} trading unit${p.n>1?'s':''}, at its GB landing point`;
-    body+=`<div class="mfigs">${fig('Turn up (offers)',p.off,days>1?`${esc(fmtM(p.off/days))} a day`:'paid to increase flow or output','c-o')}${fig('Turn down (bids)',p.bid,p.bid<0?'paid NESO back':'paid by NESO to reduce','c-b')}${fig('Net',net,'offers plus bids','')}</div>`;
+    body+=`<div class="mfigs">${fig('Turn up (offers)',p.off,days>1?`${esc(fmtM(p.off/days))} a day`:'paid to increase flow or output','c-o')}${fig('Turn down (bids)',p.bid,p.bid<0?'paid NESO back':'paid by NESO to reduce','c-b')}${fig('Net',net,'offers plus bids','')}</div>`+profLine(p);
     const it=[...p.items].sort((a,b)=>Math.abs(b.off+b.bid)-Math.abs(a.off+a.bid)),show=it.slice(0,25);
     body+=`<div class="scroll"><table class="sub"><thead><tr><th>${p.kind==='reg'?'Station':'Unit'}</th><th class="num">Offers</th><th class="num">Bids</th><th class="num">Net</th><th class="hide-sm">Lead party</th></tr></thead><tbody>${show.map(s=>`<tr><td>${esc(s.label)}</td><td class="num">${esc(fmtM(s.off))}</td><td class="num">${esc(fmtM(s.bid))}</td><td class="num"><b>${esc(fmtM(s.off+s.bid))}</b></td><td class="hide-sm">${esc(s.lead||'')}</td></tr>`).join('')}${it.length>show.length?`<tr><td colspan="5" class="muted">…and ${it.length-show.length} more</td></tr>`:''}</tbody></table></div>`;
   }
@@ -698,21 +733,54 @@ function renderMapPanel(st){
   const sp=pn.querySelector('[data-sp]');
   if(sp)sp.innerHTML=spChart(p.st.units,Math.max(260,Math.floor(sp.clientWidth||320)));
 }
-// Shared by the day view and the period view: map, key, top-ten list, detail panel and how much the map could place
+// Shared by the day view and the period view: map, profile filter and key, top-ten list, detail panel and coverage
 function renderMapInto(ids,stations,m,what,ctx,days){
   const id=ids.map;let st=MAPS[id];
-  if(!st){st=MAPS[id]={el:$(id),ids,z:1,cx:GB.w/2,cy:GB.h/2,sel:null};wireMap(st)}
+  if(!st){st=MAPS[id]={el:$(id),ids,z:1,cx:GB.w/2,cy:GB.h/2,sel:null,flt:'all'};wireMap(st)}
   st.P=placeStations(stations);st.m=m;st.what=what;st.ctx=ctx;st.days=days||1;
-  st.aria=`Map of ${what}: circles sized by ${m==='off'?'offer':m==='bid'?'bid':'net'} cash. Use the list beside the map to open each station's details.`;
+  st.aria=`Map of ${what}: circles sized by ${m==='pro'?'offers plus bids and coloured by which was larger':m==='off'?'offer cash':m==='bid'?'bid cash':'net cash'}. Use the list beside the map to open each station's details.`;
   if(st.sel&&!st.P.pts.some(p=>p.id===st.sel))st.sel=null;
+  renderMapAll(st);
+}
+function renderMapAll(st){
+  const {ids,m,what}=st;
   paintMap(st);renderMapPanel(st);
-  const {pts,max}=st,word=m==='off'?'offer payments':m==='bid'?'bid cash':'net cash';
-  $(ids.key).innerHTML=`<span><i class="dotk" style="background:var(--${m==='bid'?'bid':'offer'})"></i>${m==='net'?'Net paid (blue) or net bids (orange)':m==='off'?'Offers':'Bids'}, area by £</span><span><i class="ring"></i>Region, no mapped site</span><span>Largest: ${esc(fmtM(max))}</span>`;
-  $(ids.list).innerHTML=pts.slice(0,10).map(p=>`<li class="pick" tabindex="0" role="button" data-id="${esc(p.id)}"${p.id===st.sel?' aria-current="true"':''}><span><b>${esc(p.kind==='reg'?p.label+' (region)':p.label)}</b></span><span class="num">${esc(fmtM(m==='net'?p.off+p.bid:m==='bid'?p.bid:p.off))}</span><small>${esc(p.kind==='reg'?`${p.n} station${p.n>1?'s':''} without a mapped site`:p.kind==='link'?'Interconnector':p.sub)}${p.approx?' · location approximate':''}</small></li>`).join('')||'<li class="empty">Nothing to map.</li>';
+  const {pts,max}=st,word=MAPWORD[m];
+  // profile chips: count and £ (turn up plus turn down) of each profile, and they filter the map and list
+  const c={up:{n:0,v:0},down:{n:0,v:0}};
+  for(const p of st.P.pts){const v=MAPV.pro(p);if(v<500)continue;const k=c[prof(p)];k.n++;k.v+=v}
+  const chip=(f,label,sw,info)=>`<button type="button" class="pchip" data-f="${f}" aria-pressed="${st.flt===f}">${sw?`<i class="dotk" style="background:var(--${sw})"></i>`:''}${label}${info?` <span class="muted">${info}</span>`:''}</button>`;
+  const size=m==='pro'?'Circle area: offers plus bids':m==='net'?'Circle area: net; blue paid, orange paid back':`Circle area: ${m==='off'?'offers':'bids'}`;
+  $(ids.key).innerHTML=`<div class="pchips" role="group" aria-label="Show stations by profile">${chip('all','All','')}${chip('up',PROF.up,'offer',`${c.up.n} · ${esc(fmtM(c.up.v))}`)}${chip('down',PROF.down,'bid',`${c.down.n} · ${esc(fmtM(c.down.v))}`)}</div><div class="legend"><span>${size}${m==='pro'?'; colour shows the larger':''}</span><span><i class="ring"></i>Region, no mapped site</span><span>Largest: ${esc(fmtM(max))}</span></div>`;
+  const val=p=>m==='pro'?MAPV.pro(p):m==='net'?p.off+p.bid:m==='bid'?p.bid:p.off;
+  const note=p=>p.kind==='reg'?`${p.n} station${p.n>1?'s':''} without a mapped site`:p.kind==='link'?'Interconnector':p.sub;
+  $(ids.list).innerHTML=pts.slice(0,10).map(p=>`<li class="pick" tabindex="0" role="button" data-id="${esc(p.id)}"${p.id===st.sel?' aria-current="true"':''}><span><b>${esc(p.kind==='reg'?p.label+' (region)':p.label)}</b></span><span class="num">${esc(fmtM(val(p)))}</span><small><span class="pdot ${prof(p)}"></span>${esc(PROF[prof(p)])}${m==='pro'?`: up ${esc(fmtM(turnUp(p)))}, down ${esc(fmtM(p.bid))}`:''} · ${esc(note(p))}${p.approx?' · location approximate':''}</small></li>`).join('')||`<li class="empty">${st.flt==='all'?'Nothing to map.':'No stations with this profile.'}</li>`;
   const S=st.P.sum,f=k=>k[m],tot=f(S.site)+f(S.link)+f(S.reg)+f(S.none);
   $(ids.cov).textContent=tot>0?`Of the ${word} for ${what}, ${pct(f(S.site)/tot)} is placed at a station's site${f(S.link)?`, ${pct(f(S.link)/tot)} at an interconnector's landing point`:''}, ${pct(f(S.reg)/tot)} at its region only${st.P.none.n?`, and ${fmtM(f(S.none))} across ${st.P.none.n} unit${st.P.none.n>1?'s':''} has no location`:''}.`:'';
 }
-let MAPM=store.get('bmw_mapm')||'off';if(!MAPV[MAPM])MAPM='off';
+// Full-window map: the section's heading, tabs, map, filter, list and panel fill the window until closed (button or Escape)
+let MAXST=null;
+function sizeMax(){
+  if(!MAXST)return;const wrap=MAXST.el.closest('.mapwrap'),head=wrap.querySelector('.head');
+  wrap.style.setProperty('--mh',Math.max(300,innerHeight-(head?head.offsetHeight:0)-44)+'px');
+}
+function setMax(st,on){
+  const wrap=st.el.closest('.mapwrap');if(!wrap)return;
+  if(on&&MAXST&&MAXST!==st)setMax(MAXST,false);
+  wrap.classList.toggle('max',on);document.body.classList.toggle('mapmax',on);MAXST=on?st:null;
+  const b=st.el.querySelector('[data-z=max]');
+  b.innerHTML=on?ICON.min:ICON.max;b.setAttribute('aria-label',on?'Exit full-window map':'Fill the window with the map');b.setAttribute('aria-pressed',String(on));
+  sizeMax();renderMapPanel(st);b.focus({preventScroll:true});
+  if(!on)wrap.scrollIntoView?.({block:'start'});
+}
+addEventListener('resize',sizeMax);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MAXST&&!e.defaultPrevented)setMax(MAXST,false)});
+const ICON={
+  max:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
+  min:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
+  home:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 8 8 3l5.5 5M4.2 6.8V13h7.6V6.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>'
+};
+let MAPM=store.get('bmw_mapm')||'pro';if(!MAPV[MAPM])MAPM='pro';
 
 /* ---------- day load ---------- */
 const CACHE=new Map();
@@ -984,7 +1052,7 @@ function renderAll(){
 function renderMap(){
   const M=MODEL;
   document.querySelectorAll('#mapTabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.m===MAPM)));
-  $('#mapLede').textContent='Each station at its site, circles sized by cash. Stations without a mapped site, mostly batteries and aggregated units, are added up at their region (dashed). Click a circle or a name for its turn-up, turn-down and net figures. Zoom with the + and − buttons, a double-click or Ctrl + scroll; drag to move around.';
+  $('#mapLede').textContent='Each station at its site. Profile sizes circles by offers plus bids and colours them by which was larger: blue where turn up (offers) was larger, orange where turn down (bids) was. Use the chips to show one profile at a time. Stations without a mapped site are added up at their region (dashed). Click a circle or a name for details; zoom with + and −, a double-click or Ctrl + scroll; the corner button fills the window.';
   renderMapInto({map:'#map',key:'#mapKey',list:'#mapList',cov:'#mapCov',panel:'#mapPanel'},M.stations,MAPM,dayLabel(M.D),'day',1);
 }
 function renderRank(){
