@@ -3,11 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src https://data.elexon.co.uk; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src https://data.elexon.co.uk; img-src 'self' data: blob:">
 <title>BM Winners</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Fonts ship with the app (app/fonts, SIL Open Font License), so nothing is fetched from Google and the page
+   looks the same offline. A copy of index.html opened on its own falls back to system fonts. */
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Space Grotesk";font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/spacegrotesk-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Space Grotesk";font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/spacegrotesk-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+</style>
 <style>
 /*
 VOICE: a market-day graphics desk: the finding first, the figures, then the evidence.
@@ -295,7 +300,12 @@ tr.nm td{color:var(--ink2)}tr.tot td{font-weight:600;border-top:1px solid var(--
 const API='https://data.elexon.co.uk/bmrs/api/v1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms*(window.__bmwTest?.backoff??1)));
+// Errors go to the console and, in the desktop app, to error.log in the app's settings folder (tray: Open error log)
+const logErr=(where,e)=>{const m=`${where}: ${(e&&(e.stack||e.message))||e}`;try{console.error(m)}catch(_){}try{window.bmw?.logError?.(m)}catch(_){}};
+window.addEventListener('error',e=>logErr('uncaught',e.error||e.message));
+window.addEventListener('unhandledrejection',e=>logErr('unhandled promise',e.reason));
+const TEST=window.__bmwTest||null; // set only by test/headless.test.mjs
 const fmtN=(v,d=0)=>isFinite(v)?Number(v).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
 const sign=v=>v<0?'−':'';
 const fmtM=v=>{if(!isFinite(v))return '–';const a=Math.abs(v);if(a<0.5)return '£0';if(a>=1e6)return sign(v)+'£'+(a/1e6).toFixed(a>=1e8?0:a>=1e7?1:2)+'m';if(a>=1e3)return sign(v)+'£'+Math.round(a/1e3)+'k';return sign(v)+'£'+Math.round(a)};
@@ -314,21 +324,28 @@ const LINKS={BRITNED:'BritNed (NL)',FRANCE:'IFA (FR)',IFA2:'IFA2 (FR)',ELECLINK:
 const FUEL={CCGT:'Gas (CCGT)',OCGT:'Gas (OCGT)',WIND:'Wind',NPSHYD:'Hydro',PS:'Pumped storage',BIOMASS:'Biomass',NUCLEAR:'Nuclear',COAL:'Coal',OTHER:'Other (incl. batteries)'};
 
 /* ---------- fetching ---------- */
+// A request that has not finished (headers and body) within this time is abandoned and retried, so one stalled
+// connection cannot freeze a day load, a period run or the morning alert. Cashflow files are about 3.3 MB.
+const TIMEOUT=TEST?.timeout||60000;
 async function get(path){
   let last;
   for(let a=0;a<3;a++){
+    const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),TIMEOUT);
     try{
-      const r=await fetch(API+path);
-      if(r.status===429||r.status>=500){last=new Error('HTTP '+r.status);await sleep(700*(a+1));continue}
+      const r=await fetch(API+path,{signal:ac.signal});
+      if(r.status===429||r.status>=500){last=new Error('HTTP '+r.status+' for '+path.split('?')[0]);await sleep(700*(a+1));continue}
       if(!r.ok)throw new Error('HTTP '+r.status+' for '+path.split('?')[0]);
       const j=await r.json();
       return Array.isArray(j)?j:(j.data||[]);
-    }catch(e){last=e;if(/HTTP 4/.test(e.message))break;await sleep(500*(a+1))}
+    }catch(e){
+      last=ac.signal.aborted?new Error(`Elexon did not respond within ${TIMEOUT/1000}s for ${path.split('?')[0]}`):e;
+      if(/HTTP 4/.test(last.message))break;await sleep(500*(a+1));
+    }finally{clearTimeout(timer)}
   }
   throw last;
 }
 // DISBSAD only accepts a from/to range inside one calendar date, so the day is fetched in two parts
-const getDis=D=>Promise.all([get(`/datasets/DISBSAD?from=${D}T00:00Z&to=${D}T23:59Z`),get(`/datasets/DISBSAD?from=${shift(D,-1)}T22:00Z&to=${shift(D,-1)}T23:59Z`).catch(()=>[])]).then(a=>a.flat());
+const getDis=D=>Promise.all([get(`/datasets/DISBSAD?from=${D}T00:00Z&to=${D}T23:59Z`),get(`/datasets/DISBSAD?from=${shift(D,-1)}T22:00Z&to=${shift(D,-1)}T23:59Z`).catch(e=>{logErr(`trades for the evening before ${D}`,e);return []})]).then(a=>a.flat());
 async function pool(tasks,n,tick){
   const out=new Array(tasks.length);let i=0;
   await Promise.all(Array.from({length:n},async()=>{while(i<tasks.length){const k=i++;out[k]=await tasks[k]();tick&&tick()}}));
@@ -434,22 +451,29 @@ async function loadDay(D,setProg){
     warn:get(`/datasets/SYSWARN?publishDateTimeFrom=${prev}T00:00Z&publishDateTimeTo=${D}T23:59Z`)
   };
   const keys=Object.keys(ctx);
-  const tasks=[];for(let sp=1;sp<=50;sp++)for(const s of ['offer','bid'])tasks.push(()=>get(`/balancing/settlement/stack/all/${s}/${D}/${sp}`).then(r=>r.map(x=>(x.side=s,x))).catch(()=>[]));
+  // A failed half-hour would otherwise just look like a quiet one, so failures are counted and reported
+  let stackFail=0,stackErr=null;
+  const tasks=[];for(let sp=1;sp<=50;sp++)for(const s of ['offer','bid'])tasks.push(()=>get(`/balancing/settlement/stack/all/${s}/${D}/${sp}`).then(r=>r.map(x=>(x.side=s,x))).catch(e=>{stackFail++;stackErr=e;return []}));
   const total=tasks.length+keys.length+12;let done=0;const tick=()=>{done++;setProg(done/total)};
   keys.forEach(k=>ctx[k].then(tick,tick));
   const stack=(await pool(tasks,8,tick)).flat();
   const settled=await Promise.allSettled(keys.map(k=>ctx[k]));
   const raw={stack},failed=[];
-  settled.forEach((s,i)=>{raw[keys[i]]=s.status==='fulfilled'?s.value:[];if(s.status!=='fulfilled')failed.push(keys[i])});
+  settled.forEach((s,i)=>{raw[keys[i]]=s.status==='fulfilled'?s.value:[];if(s.status!=='fulfilled'){failed.push(keys[i]);logErr(`${keys[i]} for ${D}`,s.reason)}});
+  if(stackFail)logErr(`${stackFail} of ${tasks.length} acceptance (stack) pulls failed for ${D}; last error`,stackErr);
   if(failed.includes('cfO')&&!stack.length)throw new Error('Elexon returned no balancing data for this date.');
   const M=compute(D,raw,ref);
-  M.failed=failed;M.trdOk=!failed.includes('dis');
+  M.failed=failed;M.trdOk=!failed.includes('dis');M.stackFail=stackFail;M.stackN=tasks.length;
   // physical notifications for the top offer earners
   const top=M.units.filter(u=>/^(T_|E_)/.test(u.id)&&u.offCost>0).sort((a,b)=>b.offCost-a.offCost).slice(0,12);
-  const pn=await pool(top.map(u=>()=>get(`/balancing/physical?bmUnit=${encodeURIComponent(u.id)}&${win}&dataset=PN&dataset=MELS`).catch(()=>null)),6,tick);
+  let pnErr=null;
+  const pn=await pool(top.map(u=>()=>get(`/balancing/physical?bmUnit=${encodeURIComponent(u.id)}&${win}&dataset=PN&dataset=MELS`).catch(e=>{pnErr=e;return null})),6,tick);
+  M.pnFail=pn.filter(x=>x===null).length;
+  if(M.pnFail)logErr(`physical notifications failed for ${M.pnFail} of ${top.length} units on ${D}; last error`,pnErr);
   M.hold=top.map((u,i)=>holdback(D,u,pn[i])).filter(Boolean);
   setProg(1);
-  CACHE.set(D,{M,t:Date.now()});if(CACHE.size>12)CACHE.delete(CACHE.keys().next().value);
+  // Only complete pulls are kept, so loading the day again retries whatever failed
+  if(!failed.some(k=>['cfO','cfB','dis'].includes(k))&&!stackFail&&!M.pnFail){CACHE.set(D,{M,t:Date.now()});if(CACHE.size>12)CACHE.delete(CACHE.keys().next().value)}
   return M;
 }
 
@@ -667,7 +691,11 @@ function renderAll(){
   ]));
   mount('cols',el=>drawCols(el,M.rows));
   renderRank();renderBids();renderRegions();renderTrades();renderHold();renderContext();
-  const f=M.failed.length?` Some context data did not load: ${M.failed.join(', ')}.`:'';
+  const CTX={cfO:'offer cashflows',cfB:'bid cashflows',dis:'NESO trades',mid:'market index',sp:'system prices',fuel:'generation by fuel',wf:'wind forecast',dem:'demand',lolp:'margin and loss-of-load probability',warn:'system warnings'};
+  let f=M.failed.length?` Did not load: ${M.failed.map(k=>CTX[k]||k).join(', ')}.`:'';
+  if(M.stackFail)f+=` ${M.stackFail} of ${M.stackN} half-hourly acceptance pulls failed, so volumes, £/MWh and × market are understated.`;
+  if(M.pnFail)f+=` Physical notifications did not load for ${M.pnFail} unit${M.pnFail>1?'s':''}, so the "Running only on NESO's instruction" table is incomplete.`;
+  if(f)f+=' Load the day again to retry.';
   $('#statusText').innerHTML=`Loaded ${esc(dayLabel(M.D))}. Data created ${esc(M.created?new Date(M.created).toLocaleString('en-GB',{timeZone:'Europe/London',dateStyle:'medium',timeStyle:'short'}):'–')}. Offers by stack ${esc(fmtM(M.offCost))} vs cashflows ${esc(fmtM(M.cfOff))}.<span class="err">${esc(f)}</span>`;
 }
 
@@ -764,8 +792,40 @@ document.addEventListener('click',e=>{
 });
 
 /* ---------- compare ---------- */
-// v2 cache: day totals plus offers and bids by station, so owner totals can be built for any period
-const LKEY='bmw_l2_';
+// v2 cache: day totals plus offers and bids by station, so owner totals can be built for any period.
+// Kept in IndexedDB (database bmw, store l2, keyed by date), which has room for years of days. Where IndexedDB
+// is unavailable (some browsers opening the file directly) it falls back to localStorage under bmw_l2_<date>.
+const LKEY='bmw_l2_',IDB_STORE='l2';
+let idbP=null;
+const idb=()=>idbP||(idbP=new Promise((res,rej)=>{
+  if(!window.indexedDB)return rej(new Error('IndexedDB not available'));
+  const q=indexedDB.open('bmw',1);
+  q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains(IDB_STORE))q.result.createObjectStore(IDB_STORE)};
+  q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);q.onblocked=()=>rej(new Error('IndexedDB blocked'));
+}));
+const idbDo=(mode,f)=>idb().then(db=>new Promise((res,rej)=>{
+  const t=db.transaction(IDB_STORE,mode),r=f(t.objectStore(IDB_STORE));
+  t.oncomplete=()=>res(r.result);t.onerror=t.onabort=()=>rej(t.error||new Error('IndexedDB transaction failed'));
+}));
+// Once, at start-up: move any days cached in localStorage by earlier versions into IndexedDB
+const idbReady=(async()=>{
+  try{await idb()}catch(e){logErr('day cache: using localStorage',e);return false}
+  try{
+    const ks=[];for(let j=0;j<localStorage.length;j++){const x=localStorage.key(j);if(x&&x.startsWith(LKEY))ks.push(x)}
+    for(const k of ks){let v=null;try{v=JSON.parse(localStorage.getItem(k))}catch(_){}if(v&&v.D&&v.st)await idbDo('readwrite',s=>s.put(v,v.D));localStorage.removeItem(k)}
+  }catch(e){logErr('day cache: moving old days',e)}
+  return true;
+})();
+const dayCache={
+  async get(D){
+    if(await idbReady){try{return (await idbDo('readonly',s=>s.get(D)))||null}catch(e){logErr(`day cache: reading ${D}`,e)}}
+    try{return JSON.parse(store.get(LKEY+D)||'null')}catch(e){return null}
+  },
+  async put(D,v){
+    if(await idbReady){try{await idbDo('readwrite',s=>s.put(v,D));return}catch(e){logErr(`day cache: saving ${D}`,e)}}
+    putLight(LKEY+D,JSON.stringify(v));
+  }
+};
 function putLight(k,v){
   for(let i=0;i<40;i++){
     try{localStorage.setItem(k,v);return}catch(e){
@@ -776,8 +836,8 @@ function putLight(k,v){
 }
 try{for(let j=localStorage.length-1;j>=0;j--){const x=localStorage.key(j);if(x&&x.startsWith('bmw_light_'))localStorage.removeItem(x)}}catch(e){}
 async function loadLight(D){
-  const ck=LKEY+D,stable=D<=shift(londonToday(),-3);
-  if(stable){try{const c=JSON.parse(store.get(ck)||'null');if(c&&c.D===D&&c.st)return c}catch(e){}}
+  const stable=D<=shift(londonToday(),-3);
+  if(stable){const c=await dayCache.get(D);if(c&&c.D===D&&c.st)return c}
   const ref=await loadRef();
   const [o,b,dis]=await Promise.all([get(`/balancing/settlement/indicative/cashflows/all/offer/${D}`),get(`/balancing/settlement/indicative/cashflows/all/bid/${D}`),getDis(D).then(x=>x,()=>null)]);
   const st={},leads=[],li={};let off=0,bid=0,trd=0;
@@ -787,14 +847,14 @@ async function loadLight(D){
   for(const k in st){st[k][0]=Math.round(st[k][0]);st[k][1]=Math.round(st[k][1])}
   for(const x of dis||[])if(x.settlementDate===D)trd+=x.cost;
   const res={D,off,bid,trd,trdOk:!!dis,st,leads};
-  if(stable&&off>0&&dis)putLight(ck,JSON.stringify(res));
+  if(stable&&off>0&&dis)await dayCache.put(D,res);
   return res;
 }
 function lightSummary(c){
   let ts=null;const lp={};
   for(const [k,[o,,l]] of Object.entries(c.st)){if(!ts||o>ts.v)ts={name:stName(k),v:o};const n=c.leads[l];lp[n]=(lp[n]||0)+o}
   const tl=Object.entries(lp).sort((a,b)=>b[1]-a[1])[0];
-  return {D:c.D,off:c.off,bid:c.bid,trd:c.trd,net:c.off+c.bid,total:c.off+c.bid+c.trd,ts,tl};
+  return {D:c.D,off:c.off,bid:c.bid,trd:c.trd,trdOk:c.trdOk!==false,net:c.off+c.bid,total:c.off+c.bid+c.trd,ts,tl};
 }
 $('#cmpForm').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -803,7 +863,7 @@ $('#cmpForm').addEventListener('submit',async e=>{
   $('#cmpGo').disabled=true;const res=[];
   for(const [i,d] of days.entries()){
     $('#cmpStatus').textContent=`Loading ${dayLabel(d)} (${i+1} of ${days.length})…`;
-    try{res.push(lightSummary(await loadLight(d)))}catch(err){res.push({D:d,err:true})}
+    try{res.push(lightSummary(await loadLight(d)))}catch(err){logErr(`compare days, ${d}`,err);res.push({D:d,err:true})}
     renderCmp(res);
   }
   $('#cmpStatus').textContent=`Compared ${days.length} day${days.length>1?'s':''}.${days.length===31&&b>days[30]?' Capped at 31 days.':''}`;
@@ -811,7 +871,7 @@ $('#cmpForm').addEventListener('submit',async e=>{
 });
 function renderCmp(res){
   const ok=res.filter(r=>!r.err),max=Math.max(1,...ok.map(r=>r.total));
-  $('#cmp').innerHTML=`<thead><tr><th>Day</th><th class="num">Offers</th><th class="num">Bids</th><th class="num">BM net</th><th class="num">Trades</th><th class="num">BM + trades</th><th class="hide-sm"></th><th>Top station</th><th class="hide-sm">Top lead party</th></tr></thead><tbody>${res.map(r=>r.err?`<tr><td>${esc(dayLabel(r.D))}</td><td colspan="8" class="err">Could not load</td></tr>`:`<tr><td><b>${esc(dayLabel(r.D))}</b></td><td class="num">${esc(fmtM(r.off))}</td><td class="num">${esc(fmtM(r.bid))}</td><td class="num">${esc(fmtM(r.net))}</td><td class="num">${esc(fmtM(r.trd))}</td><td class="num"><b>${esc(fmtM(r.total))}</b></td><td class="barcell hide-sm"><span class="hbar" style="width:${Math.max(0,r.total/max*100).toFixed(1)}%"></span></td><td>${r.ts?`${esc(r.ts.name)} <span class="muted">${esc(fmtM(r.ts.v))}</span>`:'–'}</td><td class="hide-sm">${r.tl?`${esc(r.tl[0])} <span class="muted">${esc(fmtM(r.tl[1]))}</span>`:'–'}</td></tr>`).join('')}</tbody>`;
+  $('#cmp').innerHTML=`<thead><tr><th>Day</th><th class="num">Offers</th><th class="num">Bids</th><th class="num">BM net</th><th class="num">Trades</th><th class="num">BM + trades</th><th class="hide-sm"></th><th>Top station</th><th class="hide-sm">Top lead party</th></tr></thead><tbody>${res.map(r=>r.err?`<tr><td>${esc(dayLabel(r.D))}</td><td colspan="8" class="err">Could not load</td></tr>`:`<tr><td><b>${esc(dayLabel(r.D))}</b></td><td class="num">${esc(fmtM(r.off))}</td><td class="num">${esc(fmtM(r.bid))}</td><td class="num">${esc(fmtM(r.net))}</td><td class="num"${r.trdOk?'':' data-tip="NESO trades did not load for this day"'}>${r.trdOk?esc(fmtM(r.trd)):'–'}</td><td class="num"><b>${r.trdOk?esc(fmtM(r.total)):'–'}</b></td><td class="barcell hide-sm"><span class="hbar" style="width:${r.trdOk?Math.max(0,r.total/max*100).toFixed(1):0}%"></span></td><td>${r.ts?`${esc(r.ts.name)} <span class="muted">${esc(fmtM(r.ts.v))}</span>`:'–'}</td><td class="hide-sm">${r.tl?`${esc(r.tl[0])} <span class="muted">${esc(fmtM(r.tl[1]))}</span>`:'–'}</td></tr>`).join('')}</tbody>`;
 }
 
 /* ---------- owners over a period ---------- */
@@ -839,7 +899,7 @@ $('#ownForm').addEventListener('submit',async e=>{
         const c=await loadLight(d);
         if(c.off>0||c.bid){got.push(d);off+=c.off;bid+=c.bid;for(const [k,[o,bb,l]] of Object.entries(c.st)){const v=acc[k]||(acc[k]=[0,0,c.leads[l]]);v[0]+=o;v[1]+=bb}}
         else missing.push(d);
-      }catch(err){missing.push(d)}
+      }catch(err){logErr(`owners over a period, ${d}`,err);missing.push(d)}
       done++;bar.style.width=(done/days.length*100).toFixed(0)+'%';
       $('#ownStatus').textContent=`Loaded ${done} of ${days.length} days…`;
       if(performance.now()-lastPaint>1500){lastPaint=performance.now();paint()}
@@ -877,6 +937,7 @@ async function run(){
     $('#statusText').insertAdjacentText('afterbegin',`${((performance.now()-t0)/1000).toFixed(1)}s. `);
     const to=$('#cTo');if(!to.dataset.touched){to.value=D;$('#cFrom').value=shift(D,-6)}
   }catch(err){
+    logErr(`loading ${D}`,err);
     $('#statusText').innerHTML=`<span class="err">Could not load ${esc(dayLabel(D))}: ${esc(err.message||err)}. Check your connection, or try an earlier date.</span>`;
     $('#finding').textContent='Data not loaded';
   }finally{$('#go').disabled=false}
@@ -913,18 +974,19 @@ function notify(title,body,D){
     if(!('Notification' in window))return;
     const go=()=>{const n=new Notification(title,{body});n.onclick=()=>{window.bmw?.show();window.focus();$('#date').value=D;run()}};
     if(Notification.permission==='granted')go();else if(Notification.permission!=='denied')Notification.requestPermission().then(p=>{if(p==='granted')go()});
-  }catch(e){}
+  }catch(e){logErr('notification',e)}
 }
 async function checkDay(D,manual){
   $('#alertStatus').textContent=`Checking ${dayLabel(D)}…`;
   let M;
-  try{M=await loadDay(D,()=>{})}catch(e){$('#alertStatus').textContent=`Could not check ${dayLabel(D)}: ${e.message||e}. Will try again.`;return false}
+  try{M=await loadDay(D,()=>{})}catch(e){logErr(`morning check of ${D}`,e);$('#alertStatus').textContent=`Could not check ${dayLabel(D)}: ${e.message||e}. Will try again.`;return false}
   if(!(M.cfOff>0)){$('#alertStatus').textContent=`${dayLabel(D)} is not published yet. Will try again.`;return false}
   const total=M.cfOff+M.cfBid+(M.trdOk?M.trdCost:0);
   const hot=M.stations.filter(s=>s.off>=1e5&&isFinite(s.price/M.midAvg)&&s.price/M.midAvg>=A.x);
   const st=M.stations[0],big=total>=A.cost*1e6,fire=big||hot.length>0;
   const body=`BM + trades ${fmtM(total)}. Top earner ${st?st.label+' '+fmtM(st.off):'–'}.${hot.length?` ${hot.length} station${hot.length>1?'s':''} at ${A.x}× market or more: ${hot.slice(0,3).map(s=>s.label).join(', ')}.`:''}`;
-  $('#alertStatus').textContent=`${dayLabel(D)}: ${body} ${fire?'Alert sent.':'Below your thresholds, so no alert.'} Checked at ${londonHM()}.`;
+  const gaps=(M.stackFail?` ${M.stackFail} of ${M.stackN} half-hourly pulls failed, so × market may be understated.`:'')+(M.trdOk?'':' NESO trades did not load.');
+  $('#alertStatus').textContent=`${dayLabel(D)}: ${body} ${fire?'Alert sent.':'Below your thresholds, so no alert.'}${gaps} Checked at ${londonHM()}.`;
   if(fire||manual)notify(`${big?'Expensive balancing day':'Balancing check'}: ${dayLabel(D)}`,body,D);
   return true;
 }
@@ -952,6 +1014,7 @@ if(store.get('bmw_thr'))$('#thr').value=store.get('bmw_thr');
 $('#cTo').value=dEl.value;$('#cFrom').value=shift(dEl.value,-6);
 $('#oFrom').max=today;$('#oTo').max=today;$('#oTo').value=dEl.value;
 {const y=+today.slice(0,4),m=+today.slice(5,7);$('#oFrom').value=(m>=10?y:y-1)+'-10-01'}
+if(TEST)Object.assign(TEST,{stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady});
 run();
 }
 </script>

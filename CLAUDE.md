@@ -6,10 +6,11 @@ Windows desktop app (Electron) that shows who got paid to balance the GB grid: B
 
 - `app/index.html`: the whole UI in one file (HTML, CSS and JS inline, no framework, no build step). Also works opened straight in a browser.
 - `main.js`: Electron main process. Single instance, tray icon, close-to-tray, start with Windows (`--hidden`), and it sets the Start menu shortcut's app ID so Windows notifications work.
-- `preload.js`: exposes `window.bmw` (`desktop`, `show`, `getLogin`, `setLogin`, `version`, `onCheck`). The page must keep working when `window.bmw` is undefined.
+- `preload.js`: exposes `window.bmw` (`desktop`, `show`, `getLogin`, `setLogin`, `version`, `onCheck`, `logError`). The page must keep working when `window.bmw` is undefined.
+- `app/fonts/`: Inter and Space Grotesk (variable woff2, latin and latin-ext, SIL OFL), so nothing loads from Google. A lone copy of `index.html` falls back to system fonts.
 - `data/owners.csv`: station → owner group mapping, one row per owner stake. This is the source of truth.
 - `scripts/sync-owners.mjs`: writes the owner map into `app/index.html` between `OWNERS:BEGIN` and `OWNERS:END`. Never hand-edit that block.
-- `test/headless.test.mjs`: runs the page in jsdom against a fake Elexon API.
+- `test/headless.test.mjs`: runs the page in jsdom against a fake Elexon API (with `fake-indexeddb`). It sets `window.__bmwTest` before the page runs to shorten timeouts, skip retry waits and reach internal functions (`stationKey`, `compute`, `holdback`, `dayCache` and so on); the page exposes nothing unless that object exists.
 - `installer.nsi`: hand-written NSIS installer, used only when building on Linux (see Build).
 
 ## Commands
@@ -49,7 +50,7 @@ claude
 
 ## Data: Elexon Insights API
 
-Base `https://data.elexon.co.uk/bmrs/api/v1`. Public, no key, CORS open. The page's CSP only allows `connect-src https://data.elexon.co.uk`, so any new host must be added there.
+Base `https://data.elexon.co.uk/bmrs/api/v1`. Public, no key, CORS open. The page's CSP only allows `connect-src https://data.elexon.co.uk` (and fonts from `'self'`), so any new host must be added there.
 
 - `/balancing/settlement/indicative/cashflows/all/{offer|bid}/{date}`: per-unit cashflows, about 3.3 MB a day each. These drive the offer and bid totals.
 - `/balancing/settlement/stack/all/{offer|bid}/{date}/{sp}`: acceptances for volumes, prices and the system flag. Rows with a numeric `id` are BSAD (NESO trade) lines: skip them. About 10 rows a day have a null `id`: skip those too.
@@ -75,12 +76,19 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
   - Cashflow is not profit.
 - Reference workbook with winter 2026/27 totals and sources: https://claude.ai/artifact/U1D4dLejf9D397CBLx27H3
 
+## Fetching and errors
+
+- `get()` abandons a request after 60 s (headers and body) and retries up to three times, so a stalled connection can't freeze a load or the morning alert.
+- Partial data is never silent: failed stack half-hours (`M.stackFail`), physical notifications (`M.pnFail`) and context datasets (`M.failed`) are named in the status line. A day with any of these missing is not kept in the in-memory cache, so loading it again retries.
+- `logErr(where, err)` writes to the console and, in the desktop app, to `error.log` in the settings folder (`%APPDATA%\BM Winners\`, or `BM Winners (dev)` from source). It rolls over to `error.log.1` at 1 MB. The tray menu has "Open error log". Use `logErr` in any new `catch` that would otherwise swallow an error.
+- If the page process crashes, `main.js` logs it and reloads the window.
+
 ## Caching
 
-- `bmw_l2_<date>` in localStorage holds day totals plus offers and bids by station for "Compare days" and "Owners over a period".
+- The day cache for "Compare days" and "Owners over a period" (day totals plus offers and bids by station) lives in IndexedDB: database `bmw`, object store `l2`, keyed by date. Where IndexedDB is unavailable it falls back to localStorage `bmw_l2_<date>`, where `putLight` evicts the oldest days if storage fills.
+- On start-up, any `bmw_l2_` days left in localStorage by 1.1.0 are moved into IndexedDB.
 - Only days three or more days old are cached, since recent days are still being revised.
-- `putLight` evicts the oldest days if storage fills.
-- Changing the cache shape means a new key prefix, with the old one cleared on start-up (as `bmw_light_` was).
+- Changing the cache shape means a new object store (and localStorage prefix), with the old one cleared on start-up (as `bmw_light_` was).
 
 ## Conventions
 
@@ -93,4 +101,4 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 
 - Tray, notifications and start-with-Windows on a real Windows machine.
 - Mapping more owners: batteries and aggregated units, where the lead party is a route-to-market provider.
-- Code signing, auto-update, and moving the cache to IndexedDB if long ranges outgrow localStorage.
+- Code signing and auto-update.

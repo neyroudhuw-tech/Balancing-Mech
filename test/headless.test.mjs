@@ -3,10 +3,12 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {JSDOM} from 'jsdom';
+import {JSDOM, VirtualConsole} from 'jsdom';
+import {IDBFactory} from 'fake-indexeddb';
 import {sync} from '../scripts/sync-owners.mjs';
 
-const html = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8').replace(/<link[^>]+fonts[^>]*>/g, '');
+const html = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
+const API = 'https://data.elexon.co.uk/bmrs/api/v1';
 
 // A handful of units covering: a 50/50 JV, a lead-party fallback, an unmapped battery and a 4-way JV
 const REF = [
@@ -37,23 +39,41 @@ function fakeApi(path, counts) {
   return [];
 }
 
-async function openPage() {
-  const counts = {cashflows: 0}, errors = [];
-  const dom = new JSDOM(html, {url: 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, beforeParse(w) {
+// opts.status(path) → HTTP status to return; opts.hang(path) → never answer (until aborted);
+// opts.idb → an IndexedDB for the page (default: a fresh fake one; false: none, as in some browsers); opts.seed(window) → runs before the page script
+async function openPage(opts = {}) {
+  const counts = {cashflows: 0}, errors = [], logs = [];
+  const virtualConsole = new VirtualConsole();
+  virtualConsole.on('error', m => logs.push(String(m)));
+  virtualConsole.on('jsdomError', e => errors.push(e.message));
+  const dom = new JSDOM(html, {url: 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(w) {
+    w.__bmwTest = {timeout: 100, backoff: 0};
     w.ResizeObserver = class { observe() {} disconnect() {} };
     w.URL.createObjectURL = b => { w.__lastBlob = b; return 'blob:x'; };
     w.URL.revokeObjectURL = () => {};
     w.HTMLAnchorElement.prototype.click = function () {};
-    w.fetch = async url => ({ok: true, status: 200, json: async () => ({data: fakeApi(url.replace('https://data.elexon.co.uk/bmrs/api/v1', ''), counts)})});
+    if (opts.idb !== false) w.indexedDB = opts.idb || new IDBFactory();
+    w.fetch = (url, init = {}) => {
+      const path = url.replace(API, '');
+      if (opts.hang?.(path)) return new Promise((_, rej) => init.signal?.addEventListener('abort', () => rej(new w.DOMException('aborted', 'AbortError'))));
+      const status = opts.status?.(path) || 200;
+      return Promise.resolve({ok: status < 300, status, json: async () => ({data: status < 300 ? fakeApi(path, counts) : []})});
+    };
     w.addEventListener('error', e => errors.push(e.message));
+    opts.seed?.(w);
   }});
   const w = dom.window, $ = s => w.document.querySelector(s);
   const until = async (f, ms = 5000) => { const t = Date.now(); while (!f()) { if (Date.now() - t > ms) throw new Error('timed out'); await new Promise(r => setTimeout(r, 25)); } };
-  await until(() => /Loaded/.test($('#statusText').textContent));
+  await until(() => /Loaded|Could not load/.test($('#statusText').textContent));
   const text = el => el.textContent.replace(/\s+/g, ' ').trim();
   const blobText = () => new Promise(r => { const f = new w.FileReader(); f.onload = () => r(f.result); f.readAsText(w.__lastBlob); });
-  return {w, $, until, text, counts, errors, blobText};
+  return {w, $, until, text, counts, errors, logs, blobText, T: w.__bmwTest};
 }
+const runOwners = async (p, a, b) => {
+  p.$('#oFrom').value = a; p.$('#oTo').value = b;
+  p.$('#ownForm').dispatchEvent(new p.w.Event('submit', {cancelable: true}));
+  await p.until(() => !p.$('#ownGo').disabled);
+};
 
 test('owner map in the page matches data/owners.csv', () => {
   const r = sync({check: true});
@@ -62,10 +82,14 @@ test('owner map in the page matches data/owners.csv', () => {
 });
 
 test('day view: Owner tab splits joint ventures and keeps unmapped units apart', async () => {
-  const {$, text, errors, w, blobText} = await openPage();
+  const {$, text, errors, logs, w, blobText} = await openPage();
   $('#tabs button[data-t=owner]').click();
   const rows = [...w.document.querySelectorAll('#rank tbody tr.click')].map(text);
-  assert.match(rows[0], /^1›CK Infrastructure group.*£13\.0m/);          // half of Seabank's £26m on the 26th
+  // the page opens on yesterday (UK time); CK's share is half of Seabank's £1m × day of month
+  const yday = new Date(new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/London'}).format(new Date()) + 'T12:00:00Z');
+  yday.setUTCDate(yday.getUTCDate() - 1);
+  const ck = yday.getUTCDate() * 5e5, ckTxt = '£' + (ck / 1e6).toFixed(ck >= 1e7 ? 1 : 2) + 'm';
+  assert.ok(rows[0].startsWith('1›CK Infrastructure group') && rows[0].includes(ckTxt), `${rows[0]} should show ${ckTxt}`);
   assert.ok(rows.some(r => /SSE.*Seabank 50%, Peterhead/.test(r)));
   assert.ok(rows.some(r => /RWE.*Didcot B, Great Yarmouth/.test(r)));     // Great Yarmouth by lead party
   assert.match(rows.at(-1), /^›Not mapped/);
@@ -77,23 +101,23 @@ test('day view: Owner tab splits joint ventures and keeps unmapped units apart',
   assert.match(csv, /Great Yarmouth,GYAR,1,lead party/);
   assert.match(text($('#subline')), /Largest owner group: CK Infrastructure group/);
   assert.equal($('#alertsBand').hidden, true, 'tray alerts only show in the desktop app');
+  assert.doesNotMatch(text($('#statusText')), /failed|Did not load/);
   assert.deepEqual(errors, []);
+  assert.deepEqual(logs, []);
 });
 
-test('owners over a period: totals reconcile and repeat runs come from the cache', async () => {
-  const {$, until, text, counts, w} = await openPage();
-  $('#oFrom').value = '2026-11-01'; $('#oTo').value = '2026-11-05';
-  const before = counts.cashflows;
-  $('#ownForm').dispatchEvent(new w.Event('submit', {cancelable: true}));
-  await until(() => !$('#ownGo').disabled);
-  assert.equal(counts.cashflows - before, 10);
-  const tot = text($('#own tr.tot'));
+test('owners over a period: totals reconcile and repeat runs come from the cache (localStorage fallback)', async () => {
+  const p = await openPage({idb: false});
+  const before = p.counts.cashflows;
+  await runOwners(p, '2026-11-01', '2026-11-05');
+  assert.equal(p.counts.cashflows - before, 10);
+  const tot = p.text(p.$('#own tr.tot'));
   // offers: Seabank 1+2+3+4+5 = £15m plus £0.83m a day of others; bids £1.03m a day
   assert.match(tot, /Total, 5 days£14\.0m£19\.1m−£5\.15m/);
-  const again = counts.cashflows;
-  $('#ownForm').dispatchEvent(new w.Event('submit', {cancelable: true}));
-  await until(() => !$('#ownGo').disabled);
-  assert.equal(counts.cashflows - again, 0, 'days older than three days should be cached');
+  const again = p.counts.cashflows;
+  await runOwners(p, '2026-11-01', '2026-11-05');
+  assert.equal(p.counts.cashflows - again, 0, 'days older than three days should be cached');
+  assert.ok(p.w.localStorage.getItem('bmw_l2_2026-11-01'), 'cached in localStorage when there is no IndexedDB');
 });
 
 test('compare days still works from the cached light pulls', async () => {
@@ -104,4 +128,145 @@ test('compare days still works from the cached light pulls', async () => {
   const rows = [...w.document.querySelectorAll('#cmp tbody tr')];
   assert.equal(rows.length, 3);
   assert.match(rows[0].textContent, /Seabank/);
+});
+
+/* ---------- failures ---------- */
+
+test('failed half-hourly pulls are reported, logged and not cached', async () => {
+  // SP 5 offers and SP 6 bids fail for every date
+  const p = await openPage({status: path => /stack\/all\/(offer\/[\d-]+\/5|bid\/[\d-]+\/6)$/.test(path) ? 404 : 0});
+  const status = p.text(p.$('#statusText'));
+  assert.match(status, /^[\d.]+s\. Loaded/);
+  assert.match(status, /2 of 100 half-hourly acceptance pulls failed, so volumes, £\/MWh and × market are understated\. Load the day again to retry\./);
+  assert.ok(p.logs.some(l => /2 of 100 acceptance \(stack\) pulls failed .*HTTP 404/s.test(l)), 'failure should be logged');
+  // loading the same day again fetches it again rather than reusing the partial copy
+  const before = p.counts.cashflows;
+  p.$('#form').dispatchEvent(new p.w.Event('submit', {cancelable: true}));
+  await p.until(() => !p.$('#go').disabled && /Loaded/.test(p.$('#statusText').textContent));
+  assert.equal(p.counts.cashflows - before, 2);
+});
+
+test('a request that never answers times out instead of hanging the page', async () => {
+  const p = await openPage({hang: path => path.startsWith('/forecast/generation/wind')});
+  const status = p.text(p.$('#statusText'));
+  assert.match(status, /Loaded/);
+  assert.match(status, /Did not load: wind forecast\./);
+  assert.ok(p.logs.some(l => /wf for .*did not respond within 0\.1s/.test(l)));
+});
+
+test('missing trades show as a dash in Compare days, not £0', async () => {
+  const p = await openPage({status: path => path.startsWith('/datasets/DISBSAD?from=2026-11-02') ? 404 : 0});
+  p.$('#cFrom').value = '2026-11-01'; p.$('#cTo').value = '2026-11-02';
+  p.$('#cmpForm').dispatchEvent(new p.w.Event('submit', {cancelable: true}));
+  await p.until(() => !p.$('#cmpGo').disabled);
+  const cells = [...p.w.document.querySelectorAll('#cmp tbody tr')].map(r => [...r.cells].map(c => c.textContent));
+  assert.equal(cells[0][4], '£100k');
+  assert.equal(cells[1][4], '–');
+  assert.equal(cells[1][5], '–');
+});
+
+test('a day that cannot load says so and is logged', async () => {
+  const p = await openPage({status: path => /cashflows|stack/.test(path) ? 404 : 0});
+  assert.match(p.text(p.$('#statusText')), /Could not load .*: Elexon returned no balancing data/);
+  assert.ok(p.logs.some(l => /^loading \d{4}-\d\d-\d\d: Error: Elexon returned no balancing data/.test(l)));
+});
+
+/* ---------- morning alert ---------- */
+
+test('morning alert fires above the cost threshold and stays quiet below it', async () => {
+  const p = await openPage();
+  const check = async () => {
+    p.$('#alertStatus').textContent = '';
+    p.$('#checkNow').click();
+    await p.until(() => /Checked at/.test(p.$('#alertStatus').textContent));
+    return p.text(p.$('#alertStatus'));
+  };
+  p.$('#aCost').value = '1'; p.$('#aX').value = '1000';
+  assert.match(await check(), /Top earner Seabank .*Alert sent\./);
+  p.$('#aCost').value = '1000';
+  assert.match(await check(), /Below your thresholds, so no alert\./);
+});
+
+/* ---------- IndexedDB day cache ---------- */
+
+test('day cache uses IndexedDB and moves days cached by earlier versions out of localStorage', async () => {
+  const idb = new IDBFactory();
+  const old = {D: '2026-11-01', off: 1, bid: 0, trd: 0, trdOk: true, st: {SEAB: [1, 0, 0]}, leads: ['Seabank Power']};
+  const p = await openPage({idb, seed: w => w.localStorage.setItem('bmw_l2_2026-11-01', JSON.stringify(old))});
+  assert.equal(await p.T.idbReady, true);
+  assert.equal(p.w.localStorage.getItem('bmw_l2_2026-11-01'), null, 'old entry removed from localStorage');
+  assert.deepEqual(await p.T.dayCache.get('2026-11-01'), old);
+
+  const before = p.counts.cashflows;
+  await runOwners(p, '2026-11-01', '2026-11-03');
+  assert.equal(p.counts.cashflows - before, 4, 'the migrated day is not fetched again');
+  assert.equal((await p.T.dayCache.get('2026-11-03')).D, '2026-11-03');
+  assert.equal(Object.keys(p.w.localStorage).filter(k => k.startsWith('bmw_l2_')).length, 0);
+
+  // a second window on the same database reads the days without fetching them
+  const q = await openPage({idb});
+  const q0 = q.counts.cashflows;
+  await runOwners(q, '2026-11-02', '2026-11-03');
+  assert.equal(q.counts.cashflows - q0, 0);
+});
+
+/* ---------- calculations ---------- */
+
+test('stationKey strips the trailing unit number only', async () => {
+  const {T} = await openPage();
+  const cases = {'SEAB-1': 'SEAB', 'DIDCB5': 'DIDCB', 'CNQPS-4': 'CNQPS', 'KLYN-A-1': 'KLYN-A', 'MOWEO-2': 'MOWEO', 'DRAXX-12': 'DRAXX', 'ABC': 'ABC'};
+  for (const [ngu, key] of Object.entries(cases)) assert.equal(T.stationKey(ngu), key, ngu);
+});
+
+test('compute skips NESO trade and null-id stack rows, splits system actions and maps links', async () => {
+  const {T} = await openPage();
+  const D = '2026-11-10';
+  const ref = T.buildRef([
+    ['T_AAA-1', 'AAA-1', 'Station A', 'CCGT', 'Lead A', 0.98, '_C', null, 'T'],
+    ['I_IFG-FRAN1', 'IFG-FRAN1', 'IFA France', 'INTFR', 'Link Co', 1, null, 'FRANCE', 'I'],
+  ]);
+  const acc = (id, side, sp, volume, originalPrice, soFlag) => ({id, side, settlementPeriod: sp, volume, originalPrice, soFlag, settlementDate: D});
+  const raw = {
+    stack: [
+      acc('T_AAA-1', 'offer', 1, 10, 100, true),   // £1,000 system
+      acc('T_AAA-1', 'offer', 2, 5, 80, false),    // £400 energy
+      acc('T_AAA-1', 'bid', 3, -4, 30, false),     // −£120
+      acc('12345', 'offer', 1, 99, 999, true),     // BSAD line: skipped
+      acc(null, 'offer', 1, 99, 999, true),        // null id: skipped
+    ],
+    cfO: [{bmUnit: 'T_AAA-1', leadPartyName: 'Lead A', settlementPeriod: 2, totalCashflow: 1400}],
+    cfB: [{bmUnit: 'T_AAA-1', leadPartyName: 'Lead A', settlementPeriod: 3, totalCashflow: -120}],
+    dis: [{settlementDate: D, settlementPeriod: 30, assetId: 'IFG-1', partyId: 'Trader A', cost: 5000, volume: 50},
+          {settlementDate: '2026-11-09', settlementPeriod: 48, assetId: 'IFG-1', partyId: 'Trader A', cost: 7777, volume: 1}],
+    mid: [], sp: [], fuel: [], wf: [], dem: [], lolp: [], warn: [],
+  };
+  const M = T.compute(D, raw, ref);
+  assert.deepEqual(Array.from(M.units, u => u.id), ['T_AAA-1']);
+  assert.equal(M.offCost, 1400);
+  assert.equal(M.offVol, 15);
+  assert.deepEqual({...M.split}, {offSys: 1000, offEn: 400, bidSys: 0, bidEn: -120});
+  assert.equal(M.cfOff, 1400);
+  assert.equal(M.cfBid, -120);
+  assert.equal(M.trdCost, 5000, 'trades from another settlement date are left out');
+  assert.equal(M.links[0].label, 'IFA (FR)');
+  assert.equal(M.stations[0].key, 'AAA');
+  assert.equal(M.stations[0].region, '_C');
+});
+
+test('holdback counts offer half-hours with a zero physical notification', async () => {
+  const {T} = await openPage();
+  const D = '2026-11-10';
+  const u = {spOff: {1: 500, 2: 300, 3: -50}, offCost: 800};
+  const pn = [
+    {settlementDate: D, settlementPeriod: 1, dataset: 'PN', levelFrom: 0, levelTo: 0},
+    {settlementDate: D, settlementPeriod: 1, dataset: 'MELS', levelFrom: 100, levelTo: 120},
+    {settlementDate: D, settlementPeriod: 2, dataset: 'PN', levelFrom: 0, levelTo: 50},
+  ];
+  const h = T.holdback(D, u, pn);
+  assert.equal(h.bmOnly, 500);
+  assert.equal(h.hh, 1);
+  assert.equal(h.hhAll, 2);
+  assert.equal(h.mel, 120);
+  assert.equal(h.share, 500 / 800);
+  assert.equal(T.holdback(D, u, null), null);
 });

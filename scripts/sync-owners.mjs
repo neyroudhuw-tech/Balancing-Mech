@@ -8,7 +8,8 @@ import {dirname, join} from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CSV = join(root, 'data/owners.csv');
 const HTML = join(root, 'app/index.html');
-const BEGIN = /\/\* OWNERS:BEGIN[^*]*\*\/\n/;
+// \r?\n: on Windows, git checks the page out with CRLF line endings
+const BEGIN = /\/\* OWNERS:BEGIN[^*]*\*\/\r?\n/;
 const END = '/* OWNERS:END */';
 
 export function parseCsv(text) {
@@ -33,7 +34,7 @@ export function parseCsv(text) {
   return body.map(r => Object.fromEntries(head.map((h, i) => [h.trim(), (r[i] ?? '').trim()])));
 }
 
-export function buildBlock(records) {
+export function buildBlock(records, eol = '\n') {
   const owners = {}, names = {}, viaLead = new Set(), problems = [];
   for (const r of records) {
     const k = r.station_key, share = Number(r.share);
@@ -47,15 +48,15 @@ export function buildBlock(records) {
     const t = list.reduce((a, [, s]) => a + s, 0);
     if (Math.abs(t - 1) > 0.001) problems.push(`${k}: shares add up to ${t.toFixed(3)}, not 1`);
   }
-  const js = 'const OWNERS=' + JSON.stringify(owners) + ';\n'
-    + 'for(const [k,v] of Object.entries(' + JSON.stringify(names) + '))if(!NAMES[k])NAMES[k]=v;\n'
-    + 'const OWNER_VIA_LEAD=new Set(' + JSON.stringify([...viaLead].sort()) + ');\n';
+  const js = 'const OWNERS=' + JSON.stringify(owners) + ';' + eol
+    + 'for(const [k,v] of Object.entries(' + JSON.stringify(names) + '))if(!NAMES[k])NAMES[k]=v;' + eol
+    + 'const OWNER_VIA_LEAD=new Set(' + JSON.stringify([...viaLead].sort()) + ');' + eol;
   return {js, problems, stations: Object.keys(owners).length};
 }
 
 export function sync({check = false} = {}) {
-  const {js, problems, stations} = buildBlock(parseCsv(readFileSync(CSV, 'utf8')));
   const html = readFileSync(HTML, 'utf8');
+  const {js, problems, stations} = buildBlock(parseCsv(readFileSync(CSV, 'utf8')), html.includes('\r\n') ? '\r\n' : '\n');
   const m = html.match(BEGIN); const e = html.indexOf(END);
   if (!m || e < 0) throw new Error('OWNERS:BEGIN / OWNERS:END markers not found in app/index.html');
   const start = m.index + m[0].length;

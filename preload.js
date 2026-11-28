@@ -7,5 +7,6 @@ contextBridge.exposeInMainWorld('bmw', {
   getLogin: () => ipcRenderer.invoke('bmw:getLogin'),
   setLogin: (on) => ipcRenderer.invoke('bmw:setLogin', !!on),
   version: () => ipcRenderer.invoke('bmw:version'),
+  logError: (msg) => ipcRenderer.send('bmw:log', String(msg)),
   onCheck: (cb) => ipcRenderer.on('bmw:check', () => cb())
 });

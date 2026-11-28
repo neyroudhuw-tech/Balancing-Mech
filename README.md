@@ -19,6 +19,10 @@ npm start
 
 `npm test` runs the page headless against a fake API. `npm run dist` builds the Windows installer (run on Windows).
 
+If something goes wrong, right-click the tray icon and choose **Open error log**.
+
+Inter and Space Grotesk are bundled in `app/fonts` under the SIL Open Font License (see the `OFL-*.txt` files there).
+
 ## Owner mapping
 
 `data/owners.csv` maps each station to its owner groups and equity stakes, with a source for each. After editing it, run `npm run owners` to update the app.
