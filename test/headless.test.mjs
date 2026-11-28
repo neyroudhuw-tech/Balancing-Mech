@@ -6,6 +6,7 @@ import {readFileSync} from 'node:fs';
 import {JSDOM, VirtualConsole} from 'jsdom';
 import {IDBFactory} from 'fake-indexeddb';
 import {sync} from '../scripts/sync-owners.mjs';
+import {sync as syncLocations} from '../scripts/sync-locations.mjs';
 
 const html = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
 const API = 'https://data.elexon.co.uk/bmrs/api/v1';
@@ -18,8 +19,9 @@ const REF = [
   ['T_GYAR-1', 'GYAR-1', 'Great Yarmouth', 'CCGT', 'RWE Generation UK plc'],
   ['E_TESLB-1', 'TESLB-1', 'Some BESS', 'OTHER', 'Tesla Motors Limited'],
   ['T_MOWEO-1', 'MOWEO-1', 'Moray East 1', 'WIND', 'Moray Offshore Windfarm East'],
+  ['I_EAD-FRAN1', 'EAD-FRAN1', 'IFA France', '', 'Some Trader', 'FRANCE'],   // reference only: no cashflows
 ].map(u => ({elexonBmUnit: u[0], nationalGridBmUnit: u[1], bmUnitName: u[2], fuelType: u[3], leadPartyName: u[4],
-  transmissionLossFactor: 0.98, gspGroupId: '_N', interconnectorId: null, bmUnitType: 'T'}));
+  transmissionLossFactor: 0.98, gspGroupId: u[5] ? null : '_N', interconnectorId: u[5] || null, bmUnitType: u[5] ? 'I' : 'T'}));
 const dayN = D => +D.slice(8, 10);
 const OFFER = D => ({'T_SEAB-1': 1e6 * dayN(D), 'T_PEHE-1': 1e5, 'T_DIDCB5': 5e5, 'T_GYAR-1': 2e5, 'E_TESLB-1': 3e4});
 const BID = () => ({'T_PEHE-1': -4e5, 'T_DIDCB5': -1e4, 'E_TESLB-1': -2e4, 'T_MOWEO-1': -6e5});
@@ -128,6 +130,64 @@ test('compare days still works from the cached light pulls', async () => {
   const rows = [...w.document.querySelectorAll('#cmp tbody tr')];
   assert.equal(rows.length, 3);
   assert.match(rows[0].textContent, /Seabank/);
+});
+
+test('location map in the page matches data/locations.csv', () => {
+  const r = syncLocations({check: true});
+  assert.equal(r.changed, false, 'run npm run locations');
+  assert.deepEqual(r.problems, []);
+});
+
+/* ---------- map ---------- */
+
+test('day map: stations at their sites, unmapped units at their region, coverage adds up', async () => {
+  const {$, w, text} = await openPage();
+  const tips = [...w.document.querySelectorAll('#map circle')].map(c => c.getAttribute('data-tip'));
+  // offers view: Seabank, Peterhead, Didcot B and Great Yarmouth at their sites, the battery at its region;
+  // Moray East has only bids, so it is left off
+  assert.equal(tips.length, 5);
+  assert.ok(tips.some(t => /^Seabank\nSeabank Power Limited\nOffers £/.test(t)));
+  const reg = w.document.querySelector('#map circle.reg');
+  assert.match(reg.getAttribute('data-tip'), /^South Scotland: 1 station without a mapped site.*Includes Some BESS/s);
+  assert.match(text($('#mapList li')), /^Seabank/);
+  assert.match(text($('#mapCov')), /^Of the offer payments for .*, \d+% is placed at a station's site, \d+% at its region only\.$/);
+  $('#mapTabs button[data-m=bid]').click();
+  assert.match(text($('#mapList li')), /^Moray East−£600k/);
+  assert.equal($('#mapTabs button[data-m=bid]').getAttribute('aria-selected'), 'true');
+  // markers sit inside the drawing
+  for (const c of w.document.querySelectorAll('#map circle')) {
+    const x = +c.getAttribute('cx'), y = +c.getAttribute('cy');
+    assert.ok(x > 0 && x < 621 && y > 0 && y < 1115, `${x},${y} inside the map`);
+  }
+});
+
+test('placeStations puts interconnectors at their landing point and counts what it cannot place', async () => {
+  const {T} = await openPage();
+  const P = T.placeStations([
+    {key: 'EAD-FRAN', label: 'IFA France', lead: 'Some Trader', off: 1000, bid: -200},
+    {key: 'SEAB', label: 'Seabank', lead: 'Seabank Power', off: 5000, bid: 0},
+    {key: 'NOWHERE', label: 'Nowhere', lead: 'x', off: 300, bid: 0},
+    {key: 'QUIET', label: 'Quiet', lead: 'x', off: 0, bid: 0},
+  ]);
+  const link = Array.from(P.pts).find(p => p.kind === 'link');
+  assert.equal(link.label, 'IFA (FR)');
+  assert.deepEqual([link.lat, link.lon], [51.10, 0.97]);
+  assert.equal(P.none.n, 1);
+  assert.deepEqual({...P.sum.site}, {off: 5000, bid: 0, net: 5000});
+  assert.deepEqual({...P.sum.link}, {off: 1000, bid: 200, net: 800});
+  assert.deepEqual({...P.sum.none}, {off: 300, bid: 0, net: 300});
+  const [x, y] = T.mapXY(51.4814, -2.6147);                    // Seabank, near Bristol
+  assert.ok(Math.abs(x - 312) < 2 && Math.abs(y - 947) < 2, `${x},${y}`);
+});
+
+test('period map shows once owners over a period has run', async () => {
+  const p = await openPage();
+  assert.equal(p.$('#ownMapWrap').hidden, true);
+  await runOwners(p, '2026-11-01', '2026-11-03');
+  assert.equal(p.$('#ownMapWrap').hidden, false);
+  assert.ok(p.w.document.querySelectorAll('#ownMap circle').length >= 5);
+  assert.match(p.text(p.$('#ownMapList li')), /^Seabank£6\.00m/);   // £1m + £2m + £3m
+  assert.match(p.text(p.$('#ownMapCov')), /^Of the offer payments for Sun, 1 Nov 2026 to Tue, 3 Nov 2026,/);
 });
 
 /* ---------- failures ---------- */

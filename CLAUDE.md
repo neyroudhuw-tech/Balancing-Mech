@@ -10,6 +10,9 @@ Windows desktop app (Electron) that shows who got paid to balance the GB grid: B
 - `app/fonts/`: Inter and Space Grotesk (variable woff2, latin and latin-ext, SIL OFL), so nothing loads from Google. A lone copy of `index.html` falls back to system fonts.
 - `data/owners.csv`: station → owner group mapping, one row per owner stake. This is the source of truth.
 - `scripts/sync-owners.mjs`: writes the owner map into `app/index.html` between `OWNERS:BEGIN` and `OWNERS:END`. Never hand-edit that block.
+- `data/locations.csv`: station → latitude and longitude, one row per station key. `basis` is `site` (from the Power Station Dictionary, MIT licence in `data/locations-LICENSE.txt`) or `approximate` (placed by hand at the town or substation in the unit's name; not checked).
+- `scripts/sync-locations.mjs`: writes `LOC` and `LOC_APPROX` between `LOCATIONS:BEGIN` and `LOCATIONS:END`. It warns on coordinates outside GB and on duplicate keys.
+- `scripts/build-map.mjs`: writes the GB outline (`GB`: projected SVG paths and projection constants) between `MAP:BEGIN` and `MAP:END`, from Natural Earth's 1:50m map units GeoJSON. You only need to run it if the outline or the map's extent changes.
 - `test/headless.test.mjs`: runs the page in jsdom against a fake Elexon API (with `fake-indexeddb`). It sets `window.__bmwTest` before the page runs to shorten timeouts, skip retry waits and reach internal functions (`stationKey`, `compute`, `holdback`, `dayCache` and so on); the page exposes nothing unless that object exists.
 - `installer.nsi`: hand-written NSIS installer, used only when building on Linux (see Build).
 
@@ -20,6 +23,7 @@ npm install          # first time
 npm start            # run the app from source
 npm test             # headless page tests plus owner-map check
 npm run owners       # after editing data/owners.csv
+npm run locations    # after editing data/locations.csv
 npm run dist         # Windows installer via electron-builder (run on Windows)
 ```
 
@@ -83,6 +87,20 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - `logErr(where, err)` writes to the console and, in the desktop app, to `error.log` in the settings folder (`%APPDATA%\BM Winners\`, or `BM Winners (dev)` from source). It rolls over to `error.log.1` at 1 MB. The tray menu has "Open error log". Use `logErr` in any new `catch` that would otherwise swallow an error.
 - If the page process crashes, `main.js` logs it and reloads the window.
 
+## Station map
+
+- The day view has a map section, and "Owners over a period" shows one under its table once a period has been added up. Both use `renderMapInto`, with Offers, Bids and Net tabs that share one remembered setting (`bmw_mapm`).
+- `placeStations` decides where each station goes:
+  1. its site in `LOC`
+  2. otherwise, for interconnector units (keyed per trader and link, e.g. `EAD-FRAN`), the link's GB landing point in `LANDING`
+  3. otherwise one dashed circle per region, at the median position of that region's located stations
+  4. otherwise it is counted as having no location
+
+  The coverage line under the map gives each share, so nothing drops off silently.
+- Projection: longitude scaled by cos 54.5°, viewBox 621 × 1115 covering 8°W–2.7°E and 49.8–60.95°N. `mapXY` in the page and `build-map.mjs` share the constants through the `GB` block.
+- Circle area is proportional to £ (`MAPV`). Up to seven names are drawn, skipping any that would overlap.
+- To place more stations, add rows to `data/locations.csv` (most money first), then run `npm run locations`.
+
 ## Caching
 
 - The day cache for "Compare days" and "Owners over a period" (day totals plus offers and bids by station) lives in IndexedDB: database `bmw`, object store `l2`, keyed by date. Where IndexedDB is unavailable it falls back to localStorage `bmw_l2_<date>`, where `putLight` evicts the oldest days if storage fills.
@@ -101,4 +119,5 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 
 - Tray, notifications and start-with-Windows on a real Windows machine.
 - Mapping more owners: batteries and aggregated units, where the lead party is a route-to-market provider.
+- Checking the `approximate` rows in `data/locations.csv` against site plans or REPD, and adding sites for newer batteries.
 - Code signing and auto-update.

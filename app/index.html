@@ -105,6 +105,19 @@ label.chk{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px
 label.chk input{min-height:0;width:20px;height:20px;padding:0;accent-color:var(--green)}
 input[type=time]{width:8em}
 .btnrow button{min-height:40px;font-size:14px;font-weight:500}
+/* station map */
+.maplay{display:grid;grid-template-columns:minmax(0,calc(min(78vh,760px) * .557)) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.mapbox{position:relative;width:100%;max-width:calc(min(78vh,760px) * .557);aspect-ratio:621/1115}
+.mapbox>svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+svg .land{fill:var(--mist);stroke:var(--axis);stroke-width:.8;stroke-linejoin:round}
+svg .near{fill:var(--line)}
+svg .dot{fill-opacity:.5;stroke-width:1.2}
+svg .dot.reg{fill-opacity:0;stroke-dasharray:3 2.5}
+svg .dot:hover{fill-opacity:.8}
+svg .mlab{font-size:21px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;pointer-events:none}
+.legend i.ring{background:transparent!important;border:1.5px dashed var(--ink2);border-radius:50%}
+.legend i.dotk{border-radius:50%}
+@media(max-width:760px){.maplay{grid-template-columns:minmax(0,1fr)}.mapbox{margin:0 auto}}
 /* region rows */
 .rg{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) minmax(0,1fr);gap:2px 8px;align-items:center;font-size:13px}
 .rg .l{text-align:right;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -196,6 +209,21 @@ tr.nm td{color:var(--ink2)}tr.tot td{font-weight:600;border-top:1px solid var(--
   </div>
 </div></section>
 
+<section class="band"><div class="wrap">
+  <div class="head">
+    <div><h2>Where the money went on the map</h2><p class="lede" id="mapLede"></p></div>
+    <div class="tabs" role="tablist" aria-label="Map shows" id="mapTabs">
+      <button type="button" role="tab" data-m="off">Offers</button>
+      <button type="button" role="tab" data-m="bid">Bids</button>
+      <button type="button" role="tab" data-m="net">Net</button>
+    </div>
+  </div>
+  <div class="maplay">
+    <div class="mapbox" id="map"></div>
+    <div><div class="legend" id="mapKey"></div><ol class="mini" id="mapList"></ol><p class="small muted" id="mapCov"></p></div>
+  </div>
+</div></section>
+
 <section class="band"><div class="wrap half">
   <div>
     <h2>The turn-down side</h2>
@@ -278,6 +306,20 @@ tr.nm td{color:var(--ink2)}tr.tot td{font-weight:600;border-top:1px solid var(--
     <button type="button" class="ghost" id="ownCsv" disabled>Download owners (CSV)</button>
     <button type="button" class="ghost" id="ownStCsv" disabled>Download owner stations (CSV)</button>
   </div>
+  <div id="ownMapWrap" hidden>
+    <div class="head" style="margin-top:28px">
+      <div><h3>On the map</h3><p class="lede" style="margin-bottom:0">The same period by station, sized by cash. Dashed circles add up stations without a mapped site in each region.</p></div>
+      <div class="tabs" role="tablist" aria-label="Map shows" id="ownMapTabs">
+        <button type="button" role="tab" data-m="off">Offers</button>
+        <button type="button" role="tab" data-m="bid">Bids</button>
+        <button type="button" role="tab" data-m="net">Net</button>
+      </div>
+    </div>
+    <div class="maplay">
+      <div class="mapbox" id="ownMap"></div>
+      <div><div class="legend" id="ownMapKey"></div><ol class="mini" id="ownMapList"></ol><p class="small muted" id="ownMapCov"></p></div>
+    </div>
+  </div>
 </div></section>
 
 <footer class="band"><div class="wrap notes">
@@ -291,6 +333,7 @@ tr.nm td{color:var(--ink2)}tr.tot td{font-weight:600;border-top:1px solid var(--
     <li><b>Running only on NESO's instruction</b>: final physical notification (PN) of zero in a half-hour with accepted offers. A zero PN shows the unit had no market position; it is not, by itself, evidence of withholding.</li>
     <li><b>Lead party</b> is the trading party registered for the unit, not necessarily the owner.</li>
     <li><b>Owner group</b>: stations are mapped to their ultimate owner as checked in November 2026, which covers about 95% of this winter's offer payments. Joint ventures are split by equity stake. Smaller units whose lead party is part of RWE, SSE, Drax, ScottishPower, Vitol (VPI), Zenobē or EDF (Pivot Power) are assigned by lead party and tagged as such. Everything else, mostly batteries and aggregated units traded by a route-to-market provider, is shown as Not mapped. Figures are cash, not profit, and Marchwood's output is tolled to SSE, so SSE may receive more than its 50% stake suggests.</li>
+    <li><b>Map</b>: station sites come from the Power Station Dictionary (Open Source UK Energy Data, MIT licence), with some newer batteries and wind farms placed by hand at the town or substation in their name and marked as approximate. Interconnectors sit at their GB landing point. Stations without a mapped site are added up at their region, drawn dashed at the middle of that region's mapped stations. Coastline: Natural Earth.</li>
     <li>Excludes ancillary services, Capacity Market, CfD and constraint contracts outside the BM. Data: Elexon Insights Solution API (data.elexon.co.uk), public, no key.</li>
   </ul>
 </div></footer>
@@ -387,6 +430,13 @@ const OWNERS={"SEAB":[["SSE",0.5],["CK Infrastructure group",0.5]],"CNQPS":[["Un
 for(const [k,v] of Object.entries({"SEAB":"Seabank","CNQPS":"Connah's Quay","ROCK":"Rocksavage","RYHPS":"Rye House","COSO":"Coryton","LAGA":"Langage","MRWD":"Marchwood","GRAI":"Grain","KEAD":"Keadby","SVRP":"Severn","WBURB":"West Burton B","DIDCB":"Didcot B","CARR":"Carrington","SHOS":"Shoreham","SUTB":"Sutton Bridge","PEHE":"Peterhead","DRAXX":"Drax","EECL":"Enfield","SPLN":"Spalding","PEMB":"Pembroke","MOWEO":"Moray East","DINO":"Dinorwig","SHBA":"South Humber Bank","CDCL":"Cottam Development Centre","DAMC":"Damhead Creek","COALB":"Coalburn BESS","STAY":"Staythorpe","HUMR":"VPI Immingham CHP","FOYE":"Foyers","SCCL":"Saltend","SGRWO":"Seagreen","MOWWO":"Moray West","BEATO":"Beatrice","CRUA":"Cruachan","BLHLB":"Blackhillock BESS","KILSB":"Kilmarnock South BESS","LIONB":"Wilton BESS","NNGAO":"Neart na Gaoithe","HIRWN":"Hirwaun OCGT","GLNDO":"Glendoe","STLGW":"Stronelairg","FERRB":"Ferrybridge BESS","VKNGW":"Viking","FFES":"Ffestiniog","SLOY":"Sloy","WHILW":"Whitelee","GRIFW":"Griffin","FASN":"Fasnakyle","KLGLW":"Kilgallioch","GORDW":"Gordonbush","ERRO":"Errochty","BHLAW":"Bhlaraidh","BLLA":"Black Law","LBAR":"Little Barford","COWE":"Cowes OCGT","KLYN-A":"King's Lynn A","CLAC":"Clachan","BROXB":"Broxburn BESS","CATHB":"Cathkin BESS","COVNB":"Coventry BESS","BUSTB":"Bustleholme BESS","SUNDB":"Sundon BESS","BREDB":"Bredbury BESS","TYLNB":"Tye Lane BESS","INDQ":"Indian Queens","CORB":"Corby"}))if(!NAMES[k])NAMES[k]=v;
 const OWNER_VIA_LEAD=new Set(["BHLAW","BLHLB","BLLA","BREDB","BROXB","BUSTB","CATHB","CLAC","COALB","COVNB","COWE","CRUA","DIDCB","DRAXX","ERRO","FASN","FERRB","FOYE","GLNDO","GORDW","GRIFW","KILSB","KLGLW","KLYN-A","LBAR","LIONB","PEHE","PEMB","SLOY","STAY","STLGW","SUNDB","TYLNB","VKNGW","WHILW"]);
 /* OWNERS:END */
+/* LOCATIONS:BEGIN (generated from data/locations.csv by `npm run locations`; do not edit by hand) */
+const LOC={"ABERU":[51.7112,-3.4493],"ABRBO":[57.2226,-1.9728],"ABRTW":[55.6218,-3.9887],"ABTH":[51.3873,-3.4049],"ACHLW":[58.4479,-3.4565],"ACHRW":[56.3429,-5.3937],"AFTOW":[55.3128,-4.1691],"AIRSW":[54.9709,-4.7134],"AKGLW":[55.9233,-2.493],"ANSUW":[56.0659,-5.4492],"ARCHW":[55.1412,-4.6362],"ASHWW":[55.5149,-3.8142],"ASLVW":[55.2228,-4.8257],"BABAW":[58.4305,-4.3726],"BAGE":[51.7202,-5.0317],"BARK":[51.5566,0.1538],"BARKB":[51.5566,0.1538],"BDCHW":[58.4194,-3.4209],"BEATO":[58.1299,-3.07],"BEINW":[57.1756,-4.7891],"BETHW":[58.0779,-4.4275],"BHLAW":[57.223,-4.6689],"BLHLB":[57.52,-2.93],"BLKWW":[55.118,-4.034],"BLLA":[55.5908,-3.4827],"BLPFB":[51.55,0.37],"BNWKW":[58.352,-3.2143],"BOWLW":[53.9833,-3.2833],"BRBEO":[53.4877,-3.1958],"BRDUW":[56.42,-3.3618],"BRGG":[53.4423,-0.3296],"BRIDU":[51.1275,-3.006],"BRNLW":[56.844,-2.3746],"BROXB":[55.93,-3.47],"BRYBW":[57.3621,-3.9661],"BRYP":[51.3718,-3.3398],"BTUIW":[55.6838,-5.5371],"BURBW":[53.4877,-3.1958],"BUSTB":[52.55,-1.97],"CAIRW":[57.505,-3.0639],"CAPNB":[53.26,-2.95],"CARR":[53.4553,-2.5049],"CAS-BEU":[57.4447,-4.5526],"CAS-CLU":[56.7169,-3.7784],"CAS-CON":[57.6192,-4.8301],"CAS-GAR":[57.0661,-5.2892],"CAS-KIL":[56.4707,-4.3078],"CAS-MOR":[57.1449,-4.9625],"CATHB":[55.8,-4.21],"CDCL":[53.2192,-0.8679],"CGTHW":[57.1901,-4.3596],"CLAC":[56.2776,-4.9187],"CLAYB":[51.55,0.33],"CLDCW":[55.3104,-3.3508],"CLDNW":[55.3104,-3.3508],"CLDRW":[57.3087,-2.9224],"CLDSW":[55.3104,-3.3508],"CLFLW":[56.2831,-4.9579],"CMSTW":[58.4069,-3.2701],"CNCLW":[57.7903,-4.3801],"CNQPS":[53.2319,-3.0807],"COALB":[55.59,-3.92],"COCK":[55.9685,-2.9684],"CORB":[52.248,-0.8679],"COSO":[51.5429,0.835],"COTPS":[53.2455,-0.6482],"COUWW":[55.6807,-5.4849],"COVNB":[52.41,-1.51],"COWE":[50.7459,-1.2864],"CRDEW":[55.1763,-3.1698],"CREAW":[58.213,-4.502],"CRGHW":[56.3896,-4.79],"CRMLW":[57.6942,-4.8385],"CROYD":[51.37,-0.1],"CRUA":[56.3653,-5.2185],"CRYRW":[55.8938,-2.395],"CUPAB":[56.55,-3.27],"CWMD":[53.0659,-4.0115],"DALQW":[55.5845,-3.8885],"DALSW":[55.1837,-3.6628],"DAMC":[51.4609,0.5493],"DDGNO":[53.249,1.39],"DEEP":[53.1402,-3.208],"DERBY":[52.92,-1.47],"DERW":[52.9058,-1.3994],"DIDC":[51.6236,-1.2676],"DIDCB":[51.6236,-1.2676],"DINO":[53.0808,-3.9661],"DNGB":[50.9139,0.9639],"DNLWW":[55.7766,-2.2961],"DOREW":[57.3479,-3.1238],"DOUGW":[55.5749,-3.8558],"DRAXX":[53.7366,-0.9966],"DRSLW":[55.3113,-4.4842],"DUNGW":[57.2515,-4.2558],"EAAO":[52.233,2.499],"EDINW":[57.279,-6.2292],"EECL":[51.6623,-0.0228],"EGGPS":[53.7097,-0.835],"ERRO":[56.7346,-3.7903],"EWHLW":[55.2287,-3.2051],"EXETR":[50.72,-3.53],"FAARW":[57.325,-4.0942],"FALGW":[55.9369,-2.7686],"FASN":[57.3259,-4.7937],"FAWL":[50.8167,-1.3289],"FAWN":[50.8304,-1.3514],"FDUNT":[50.8304,-1.3514],"FELL":[50.8304,-1.3514],"FERR":[53.7357,-1.0327],"FERRB":[53.71,-1.28],"FFES":[53.0082,-3.9771],"FIDL":[53.3506,-2.8235],"FIFE":[56.1689,-3.3061],"FINL":[56.28,-3.6145],"FOYE":[57.2374,-4.3616],"FSDLW":[55.7808,-5.4799],"GAOFO":[51.893,2.035],"GDSTW":[57.4609,-2.4841],"GFLDW":[53.6684,-0.8724],"GLCHW":[54.9634,-4.7543],"GLNDO":[57.1541,-5.1746],"GLOFW":[57.2196,-2.8784],"GLWSW":[55.5343,-3.9219],"GNAPW":[55.0214,-5.0269],"GNFSW":[51.7394,1.1744],"GORDW":[58.0663,-3.8342],"GRAI":[51.4745,0.7031],"GRGBW":[52.066,1.7139],"GRIFW":[56.5292,-3.3948],"GRMO":[55.9307,-3.0322],"GYAR":[52.5964,1.626],"GYMRO":[53.459,-3.584],"GYMRW":[53.459,-3.584],"HADHW":[55.2478,-4.7021],"HAMHB":[52.52,-1.71],"HBHDW":[55.8153,-3.5475],"HEYM":[54.0289,-2.9161],"HINB":[51.138,-3.3179],"HIRWN":[51.74,-3.52],"HLGLW":[57.5105,-3.6156],"HLTWW":[57.4863,-2.406],"HMGTO":[53.644,0.293],"HOWAO":[53.8849,1.791],"HRHLW":[55.4057,-4.0541],"HRSTW":[55.229,-3.6365],"HRTL":[54.6865,-1.0986],"HUMR":[53.6902,0],"HUNB":[55.6466,-4.823],"HYWDW":[57.483,-1.35],"ILMEB":[51.73,-0.88],"INDQ":[50.3735,-5.0647],"IRNPS":[52.603,-2.5049],"KEAD":[53.586,-0.4944],"KEADGT":[53.586,-0.4944],"KENNW":[55.5212,-3.9239],"KILBW":[58.0395,-4.0564],"KILLPG":[53.6595,-0.2551],"KILNS":[53.6595,-0.2551],"KILSB":[55.58,-4.48],"KINCW":[56.9835,-1.8774],"KINO":[51.4189,0.6027],"KLGLW":[55.05,-4.7653],"KLYN-A":[52.7273,0.3801],"KNLCV":[56.7023,-4.865],"KPMRW":[55.6073,-4.1062],"KTHLW":[55.8173,-2.8255],"LAGA":[50.4925,-3.9661],"LARYO":[51.6453,1.3623],"LBAR":[52.2211,-0.2307],"LCLTW":[57.7394,-4.5593],"LCSMH":[56.829,-5.073],"LIMKW":[58.53,-3.7],"LIONB":[54.58,-1.1],"LITRB":[56.12,-3.32],"LITT":[51.4653,0.2417],"LITTD":[51.4653,0.2417],"LNCSO":[53.2652,0.5273],"LNCSW":[53.2652,0.5273],"LNMTH":[55.2042,-1.5208],"LOAN":[56.0475,-3.4387],"MARK":[57.4804,-3.6035],"MDHLW":[56.9647,-2.482],"MEDP":[51.3786,0.8899],"MIDMW":[55.51,-3.8093],"MILWW":[57.2196,-4.8669],"MINSW":[55.0406,-3.4717],"MKFRB":[53.76,-1.24],"MKHLW":[55.16,-4.823],"MOWEO":[58.188,-2.72],"MOWWO":[58.1,-3.05],"MOYEW":[57.3903,-4.0649],"MRWD":[50.8988,-1.4372],"MYGPW":[55.2488,-3.5148],"NANT":[56.1639,-5.2515],"NEWPB":[51.58,-2.99],"NLSTB":[55.78,-4.43],"NTAWB":[50.8,-3.9],"OCHLB":[52.54,-2.03],"OLDS":[51.6489,-2.5708],"OMNDD":[54.1,-3.4],"OMNDO":[54.1,-3.4],"OMNDW":[54.1,-3.4],"PAUHW":[57.4519,-3.4582],"PEHE":[57.5276,-1.8677],"PEMB":[51.6844,-4.9964],"PETEM":[52.5769,-0.2047],"PGBIW":[55.8344,-2.8533],"PILLB":[53.79,-0.43],"PNYCW":[51.7107,-3.5614],"RATS":[52.8559,-1.2195],"RATSGT":[52.8559,-1.2195],"RCBKO":[53.276,0.841],"REDGT":[52.3002,-1.9328],"RHEI":[52.3962,-3.8993],"RMPNO":[50.67,-0.27],"ROCK":[53.3309,-2.5928],"ROOS":[54.156,-3.1531],"ROTH":[57.505,-3.0639],"RREW":[54.75,-3.7167],"RRWW":[54.75,-3.7167],"RSHLW":[58.0033,-4.5508],"RUGGT":[52.7296,-1.9446],"RUGPS":[52.7296,-1.9446],"RYHPS":[51.8154,-0.2856],"SAKNW":[55.378,-4.0259],"SANQW":[55.3227,-4.0234],"SCCL":[53.8331,-0.1318],"SEAB":[51.4814,-2.6147],"SEEL":[52.81,-0.13],"SEVIU":[51.128,0.9075],"SGRWO":[56.5715,-1.9657],"SHBA":[53.6186,-0.1318],"SHOS":[50.8822,-0.2527],"SHOT":[53.2338,-3.0326],"SHRSO":[53.135,1.147],"SHRSW":[53.135,1.147],"SIZB":[52.215,1.6197],"SKELB":[53.55,-2.78],"SLOY":[56.2006,-4.7351],"SOKYW":[55.3247,-4.3245],"SOLUU":[51.5877,-2.9983],"SPLN":[52.816,-0.2527],"STALB":[53.62,-0.21],"STAY":[53.0412,-0.9888],"STLGW":[57.0999,-4.4613],"STRNW":[58.3853,-3.8909],"SUNDB":[51.93,-0.48],"SUTB":[52.6231,0.0989],"SVRP":[51.5492,-2.9734],"TAYL":[51.546,-0.2575],"TDBNW":[55.77,-2.81],"TEBWB":[51.93,-0.56],"TESI":[54.5735,-1.1302],"TGP":[51.47,0.3326],"THMRB":[51.75,-0.97],"THNTO":[51.3855,1.4612],"THNTW":[51.3855,1.4612],"THURB":[51.47,0.36],"TILB":[51.4549,0.3917],"TKNEW":[53.478,0.839],"TKNWW":[53.478,0.839],"TLYMW":[56.6717,-3.2944],"TORN":[55.8136,-2.0544],"TRLGW":[55.2337,-4.8074],"TULWW":[56.6623,-2.5818],"TWSHW":[55.3154,-3.9156],"USKM":[51.6112,-3.0432],"VKNGW":[60.3,-1.3],"WBUGT":[53.3637,-0.5383],"WBUPS":[53.3637,-0.5383],"WBURB":[53.3637,-0.5383],"WDNSO":[53.9238,-3.7683],"WDNSW":[53.9238,-3.7683],"WDRGW":[55.2718,-4.1761],"WHIHW":[55.3239,-4.0178],"WHILW":[55.7024,-4.043],"WHTBB":[53.76,-2.44],"WINN":[53.2662,-2.5347],"WISTW":[55.2552,-4.1412],"WLNYO":[54.044,-3.522],"WLNYW":[54.044,-3.522],"WOLVB":[52.59,-2.13],"WTGRW":[58.4395,-3.2296],"WTGTB":[53.22,-2.56],"WTMSD":[53.9432,0.6812],"WTMSO":[53.9432,0.6812],"WYLF":[53.3702,-4.4055]};
+const LOC_APPROX=new Set(["BLHLB","BLPFB","BROXB","BUSTB","CAPNB","CATHB","CLAYB","COALB","COVNB","CROYD","CUPAB","DERBY","EXETR","FERRB","HAMHB","HIRWN","ILMEB","KILSB","LIMKW","LIONB","LITRB","MKFRB","MOWWO","NEWPB","NLSTB","NTAWB","OCHLB","PILLB","SEEL","SKELB","STALB","SUNDB","TEBWB","THMRB","THURB","VKNGW","WHTBB","WOLVB","WTGTB"]);
+/* LOCATIONS:END */
+/* MAP:BEGIN (generated by scripts/build-map.mjs from Natural Earth; do not edit by hand) */
+const GB={"w":621,"h":1115,"lon0":-8,"lat1":60.95,"kx":58.07,"ky":100,"land":"M284.5 769l2.5 0.5l4.5 3.5l3.5 3.5l-1.5 4l1 2l5.5 12.5l6.5 5l0 2l-2 2l-13-4l-3.5 2l-4.5 6l-2 4.5l0.5 2l9 6l0 3l-7.5 14l1 2l6-0.5l0.5 1.5l-1 3l-8.5 3.5l-3 2l-0.5 2l0.5 2l4 4l7 3.5l2.5 3l0 4.5l-7 8.5l-1 6.5l0 5.5l2.5 6.5l3 5l3.5 3.5l2.5-0.5l4.5 1.5l8 7.5l2 3l-1 4l0.5 13.5l-4 4.5l-14 4l-6 4.5l-10 9.5l-2 1l-16-2.5l-11.5-12.5l-7.5-5l-3-1l-3 2l-7 1.5l-7-0.5l3.5-5.5l5-3.5l-11-2.5l-2.5-1.5l-3.5-4l-8.5-1l-4 1l-7 5.5l-10.5 6l-13-8l-2.5-3.5l0-7l-2-5l-3.5-2l4.5-7l5.5-4.5l12.5-4.5l18-11l10.5-4.5l9.5-8l4-5l6-15l4-6.5l-4-2l-2-5l0.5-5l2-4.5l-1.5-5.5l-3-6l1-9.5l-7.5 0l-7.5 2l-6.5 3.5l-6.5 4.5l-6 1l0-4l2.5-4.5l7-7l7-5.5l4-9l3.5-4l9.5-7.5l17.5-8.5l2.5-0.5l7 1l6.5-1l6-3l6-0.5l13 8.5zM221 763l2.5 1.5l6 0l-2 4l-7 4.5l-4.5 5l-5.5 3.5l-2.5-4.5l-3 0.5l-5-8.5l-0.5-12.5l6-3.5l8.5 0.5l7 9.5zM347.5 514l-2 1l-8.5 11l-4.5 4l-2.5 1l0 1l7 16.5l-0.5 2l-8 6.5l-8 3l-3.5 3.5l-8 11.5l-10 8.5l-5 6l-3 1l-3 3l-2.5 5.5l-20.5-0.5l-6.5 2l-6.5 5l-3.5 2l-3.5 0.5l-7 6.5l-3.5 2.5l-6.5-0.5l-3.5 0.5l-2.5-2l-2-3.5l-2.5-1l-3 1l-6 5l-6.5 2.5l-7.5-3l-9.5-5.5l-2 2l-2.5 5.5l-1 8l-7-7l-6-10l-2-6l-0.5-6.5l3.5-2.5l3.5 2l5-16l14.5-27l2.5-8l-0.5-5.5l-2.5-4.5l-9.5-10l1-17.5l4-6.5l13 0l-5-2.5l-10-8.5l0-3l2.5-8l-3.5 4.5l-4 8.5l-2.5 2l-7 2.5l-1.5 4l-1 1l-3.5 0.5l-1.5 4l-0.5 0.5l-1-4.5l0-7l1.5-6.5l2.5-5l10.5-12l-5 4l-11.5 10.5l-7.5 9.5l-0.5 4.5l2.5 12l-0.5 6l-10 38l-2 4l-1.5 2l-2 0.5l-4.5-1l-2.5-3l1-8l4-18l2-5l2.5-4.5l6-8l0-1l-4 2l-2-0.5l-1-2l1-24l3-8l1-11.5l3-10l3-7l2.5-9.5l3.5-4l1-6.5l4-6.5l3.5-7.5l-2 1l-20 18.5l-5 3.5l-7-1l-5.5-2l-4-4.5l-2-8.5l-5 0l-4.5-1.5l0-1.5l5.5-4.5l9-1.5l9-7.5l-8-5l1-1.5l6.5-4l8.5-14l1.5-13.5l-4-6l-1.5-4l-8-4.5l-1.5-5.5l1-3.5l3-3l3.5-2.5l6.5-2l-5.5-2.5l-2.5-3l-1.5-4.5l0-2.5l3-11l1.5-4.5l3.5-5.5l15 0l1.5-2.5l2 0l7.5 2.5l-1-2.5l-12.5-14l-1.5-2.5l4-7.5l-0.5-6.5l1-3l4-1l12 0l3-1.5l-4-8l-0.5-4l1.5-13.5l2.5-4.5l5.5-2.5l7 1.5l2.5 2l2.5 4.5l2.5-0.5l8-4.5l2.5-1l3.5 5.5l14.5-4l19-2l11.5-3l12-1l11.5-3.5l12 1.5l0 2l-0.5 2.5l-3 7.5l0.5 8l-0.5 2.5l-1.5 3l-4.5 6l-11.5 8l-21 19l-12.5 9l-2 4.5l-1 6.5l7.5 1l3 2l-1.5 3.5l-11.5 11l-3 9.5l8.5 0l7-2l14-6l13-5l6 0l12.5 3.5l3 0.5l5-2l5 0l35.5 1l10-2l6.5 2.5l5.5 6.5l5.5 11.5l-0.5 2l-3 5.5l-6 7l-5 9l-4 15.5l-9.5 24l-10 13.5l-4 9.5l-5.5 7.5l-5 4.5l-5.5 3l-16 3.5l-4.5 2.5l-5 4l-5.5 2l6.5 0l6.5-2.5l11.5-1l13.5 8l-1 6.5l-5.5 5.5l-12.5 0.5l-11.5 11.5l-5 3.5l-5.5 1.5l-7-0.5l-12.5-3l-5.5-3l5 5l5.5 3l32.5 6.5l12.5-7.5l13.5 0l26.5 12l7.5 9.5zM316.5 172l-6.5 0l3.5-6l4-1.5l7.5 0.5l-1.5 3l-7 4zM404 43.5l-1.5 1.5l-5.5-10.5l4-11.5l5 0.5l1 3l-0.5 2.5l-2.5 0.5l-0.5 1l1 5l-0.5 8zM388.5 41.5l1.5 7l3-2l4.5 6.5l2 0l4-2.5l-1 6.5l-5.5 25.5l-1 1l-1 11l-3 3.5l-2 8.5l-1 0.5l-3-3l4.5-20.5l-1-4l-2-3.5l-5 0l-4 1.5l-1-4.5l-1-1l-5.5 0l-2-0.5l-1-5l5-1.5l5 1l6.5-4.5l-4-13.5l-6-1l-1-1.5l1-2l3-1.5l5-7l3-1l3.5 0l-0.5 7.5zM419.5 14l-3 9.5l0 3l-4.5 0l-1-1l-1-5l1.5-6.5l1.5-0.5l1.5 1l2-2.5l1.5 0l1.5 2zM281 215.5l-3.5 1.5l-3.5 0l-5-6l-2-4l0.5-3l2-1l5 1.5l2.5 5l1 4l3 1.5l0 0.5zM294.5 221l-0.5 0l-2-1.5l-3.5-7l5.5-1l2.5 0.5l-2 9zM287 192l-1 2.5l4.5 0l6.5 2l4 0.5l3 2.5l-1.5 5l-2 1l-2 0.5l-8-5l-10 2l-2-0.5l-1-1.5l-1-6l-4 3.5l-1.5-0.5l-1-1.5l0-3.5l0-4.5l2.5-6.5l3.5-1.5l5.5 1l6 3.5l1.5 2.5l0 1.5l-2 3zM306 176.5l-5 2.5l-2-2l-0.5-6.5l-9-4.5l-2-3.5l0.5-1l4-1l6.5 5.5l2.5 5l5 1.5l0.5 0.5l-0.5 3.5zM81 436.5l-3.5 0.5l0-1.5l5.5-6.5l4-1l1 0.5l-2.5 4l-4.5 4zM168 550l-7 0l-3-0.5l-3-2.5l-3.5-14l1-4.5l3-4.5l4-0.5l4 2.5l1.5 2.5l3 9l0.5 8l-0.5 4.5zM129 460.5l-23 5.5l-8-0.5l-1-2.5l2-2l6.5-1.5l2.5-13.5l-10-6l-0.5-2l1-3l1-1l6-3.5l2.5-0.5l2 0.5l4.5 3.5l4.5 7.5l6.5 1l4.5 3.5l-1 14.5zM108.5 502l4.5 23.5l-2 3.5l-9.5 5.5l-3 0l0-1.5l2-5l-2-6l1-4.5l-1-0.5l-1.5 0.5l-7 7l-2.5 1l0-1.5l1.5-6l0.5-4l1-2l4-4l1.5-0.5l2 2l5.5-5l5-2.5zM118 513.5l-1.5 1l-3 0l-1.5-4.5l0-4.5l1.5-3l8-5l-3.5-1.5l-0.5-1.5l2-4l8.5-6.5l2-1l2 0l-4 11.5l-10 19zM104.5 258.5l-7.5 17.5l-2.5 0.5l-2.5 4.5l-8 4.5l7 0.5l1.5 1.5l0.5 3.5l-1.5 2l-9 8l-6 3l-6.5 8l-3.5 0.5l-3 5l-3 2.5l-1.5 0l-1.5-1l-4.5-5.5l7.5-5l1-3l5-3l-0.5-1l-8-4l-3-3l0-1.5l4-3l-2-0.5l-1-1.5l-2.5-1l-1-6l0.5-4l4.5-5l3.5 1l3.5 3.5l4.5-1l5 0.5l-3.5-9.5l0.5-1.5l2-2l11.5-6.5l14.5-10l3.5-2l1 1.5l1.5 5.5l-0.5 7zM100 398.5l-2 1.5l-2-0.5l-2-1.5l-3-5l6.5-3l2.5 2l1 2l0 2.5l-1 2zM107.5 344.5l-1 9.5l2 9.5l2 1.5l1.5 1.5l11 2l10-0.5l2 1.5l0.5 3l-1.5 2.5l-6 5.5l-9 10l-2 0l-1.5-0.5l-1.5-15l-7.5 2l-6-0.5l-3-1.5l-7-12.5l-13.5-4l-4-4.5l-1-3l0.5-2l2.5-3.5l4 1l2-0.5l1.5-1.5l-2-6l13.5-4l1.5-6l3-0.5l3.5 2l4.5 6.5l1 8zM46 326.5l6.5 6l-5 9l-8 0l-11.5-6.5l1-3.5l2-2l1.5 0l3 1l3.5-2l3.5 1l3.5-3zM43.5 383.5l-2.5 0.5l-3-0.5l-2-1.5l-2-6l-0.5-4l1-7l-0.5-8l7-0.5l1.5 1.5l1 25.5zM34 398.5l-5 1.5l-2-1l-0.5-1l1-3.5l4-1.5l3 2l0.5 1.5l-1 2zM309.5 932.5l-0.5-13.5l1-4l-2-3l-8-7.5l-4.5-1.5l-2.5 0.5l-3.5-3.5l-3-5l-2.5-6.5l0-5.5l1-6.5l7-8.5l0-4.5l-2.5-3l-7-3.5l-4-4l-0.5-2l0.5-2l3-2l8.5-3.5l1-3l-0.5-1.5l-6 0.5l-1-2l7.5-14l0-3l-9-6l-0.5-2l2-4.5l4.5-6l3.5-2l13 4l2-2l0-2l-6.5-5l-5.5-12.5l-1-2l1.5-4l-3.5-3.5l-4.5-3.5l-2.5-0.5l-4-13.5l6-3l8.5 12l3 1l7-1.5l-2.5-2l-3 0l-4-2l-3.5-4l-5.5-12.5l0.5-7l7.5-15l-3-1l-3-3l-1-7l1.5-6l7-5.5l2.5-8.5l1-9l-1.5-4l-7.5 0.5l-3.5 1.5l-3 3l-3.5-0.5l-9-10l-5-7.5l-9-16.5l-1.5-9.5l7.5-21l11.5-13l13-5l-2.5-0.5l2.5-5.5l3-3l3-1l5-6l10-8.5l8-11.5l3.5-3.5l8-3l8-6.5l0.5-2l-7-16.5l0-1l2.5-1l4.5-4l8.5-11l2-1l11 14l10 10l2.5 7l11 47.5l7.5 25l3.5 7l4.5 5l23 11.5l5 3.5l17.5 22.5l8 9l8.5 7l-4 4l-3 6l2.5 8l10 19.5l6.5 13.5l-5-3l-3 0.5l-3-1l-11.5-9l-11 2l-6.5-1l-5.5 0l10.5 3l11 0.5l24.5 22l8.5 13.5l4.5 17.5l-3 8l-5.5 5l-9.5 12.5l14 9.5l2.5 0l3-1.5l10.5-14l8.5-1l7 0.5l7 1.5l6.5-0.5l12.5 3.5l6.5 3l16 14l3 8l2 9.5l0 11l-6 19l-1.5 12l-3.5 7.5l-8.5 9l-5.5 4l-2.5-2l-2.5 0.5l0 2l2.5 5l0 5.5l-5 4l-5 2l-8.5-2.5l-12 8l8.5 4l2 4.5l-2 7.5l-5.5 3l-6 1.5l-6 0.5l-5 2l-5 3.5l6-2l4.5 1.5l2.5 6.5l2.5 2l11.5 2.5l7.5 0l14-1.5l7 0l2 1l-1 18.5l-1.5 2.5l-19 11l-3.5 7.5l-1 4.5l-11-1l-5 5l-9 3l-13.5 8l-5.5 1l-24-5l-14 0.5l-19.5 4.5l-5-1l-7.5-4l-7.5-3l-9-1l-7.5-4l4.5 7.5l-10.5 7.5l-5 1l-5 0l-10.5 2l-9.5-1l1.5 5l2.5 4.5l-2 2l-2 0.5l-18.5-3l-2.5 0.5l-2.5 3l-6.5-1.5l-6.5-5.5l-6.5-3.5l-7.5-1.5l-5.5 0.5l-23.5 8.5l-5 8l-2 12l-3.5 11l-5.5 8l-6.5 1l-6.5-5.5l-11.5-6.5l-4-4l-1.5-0.5l-1.5 1.5l-4.5 2l-5 0l-7 2l-13 5l-5 3.5l-11.5 9.5l-2 2.5l-4 9.5l-6.5 2l-5.5-6.5l-6.5-2l-7 2l-4 3.5l-2-2.5l0-5.5l5-6.5l13.5-5l11.5-13l5.5-7.5l2.5-4.5l2.5-3l4-1l2-4.5l16-19.5l1.5-4.5l2-15.5l13-5l6.5-16.5l1.5-1l18.5-3l13.5 0l13.5 3.5l7 0l7-1l5.5-4.5l9-15.5l17-20.5l9.5-13l-6.5 4.5l-7.5 7zM402.5 1026l-4.5 3.5l-3 5.5l-3 1l-3.5 0l-12-8l-2.5 0.5l2.5-4l7.5-3l4.5-4l9.5 4l4.5 4.5z","near":"M208.5 676.5l-12 12.5l-4.5-2l-5.5 0.5l5-15l5-4l6-11l5-3l3 1l2 12.5l-3 4.5l-1 4zM103.5 686l-5-0.5l-5.5 3.5l-14.5 0l-1-2.5l1-8l-1-2l-6-1l-2-2l-3-5.5l-1.5-6l-7.5-7.5l-2.5-0.5l-8.5 11l2.5 6l-10 10.5l-1.5 1.5l-3-1.5l-8 0l-3.5-1l-4.5-4l-10-3l-2-7l-13.5-13l-1.5-4l6-5.5l14.5-6l2.5-2.5l0-2l-8-5l-1.5-3.5l2.5-2l7.5 1l11-6l6-10.5l4-15.5l9.5-6l2 3.5l4.5 0.5l4.5-3l4.5-10.5l14.5-1l13-4.5l20 2.5l5.5 7l3 11.5l6.5 11.5l9 10l0.5 6l-10 7l0 4.5l8.5-3.5l9 1l3 4.5l3.5 12l-1 6l-2.5-2l-2.5-5.5l-6-3.5l1.5 7l-0.5 10l6 1l-3 9.5l-6 3l-7 1l-6 14.5l-5 4l-6-1l-5.5-3zM45.5 586l-9.5 6l-4 15.5l-6 10.5l-11 6l-7.5-1l-2.5 2l1.5 3.5l8 5l0 2l-2.5 2.5l-14.5 6l-6 5.5l1.5 4l13.5 13l2 7l10 3l4.5 4l3.5 1l8 0l3 1.5l1.5-1.5l10-10.5l-2.5-6l8.5-11l2.5 0.5l7.5 7.5l1.5 6l3 5.5l2 2l6 1l1 2l-1 8l1 2.5l14.5 0l5.5-3.5l5 0.5l2.5 3.5l1 4l-4.5 1l-4-0.5l-2.5 2.5l0 4.5l1.5 6l3 4l4.5 20l3 6l0.5 19l-1 2.5l6 27.5l1 16.5l-8 18.5l-3 19.5l-7.5 14.5l-7 5.5l8.5 10l-7 4l-7 1.5l-8-2.5l-5 0.5l-6 5l-1.5-1l-3-8l-2 8.5l-4.5 2.5l-8-0.5l-13 2l-5 2.5l-5.5 10.5l-14.5 6l-4.5 7l-6.5 4l-5 1l-8.5-7.5l-7 0l2.5 1.5l1.5 2.5l-0.5 11l-3 3l-4 0.5l-6.5 5.5l-8.5 1.5l-4.5 5l-28.5 8.5l-9.5-3l-16 5.5l-5.5-1l7-12l11-7.5l-3-1l-19 4.5l-6 3.5l-6.5 1l3-5.5l15.5-12.5l3-4.5l8.5-5l-28 10.5l-7.5-1.5l-1.5-2.5l-6 1l-2-7l8.5-10.5l5-4.5l11.5-6l2-4.5l-2.5-1l-17 1l-8.5-1l2-7l8.5-6.5l4.5-1l4.5 0.5l7 3.5l9.5-1l-4-4l-0.5-8.5l-3-3l8-6l7.5-8l33.5-7.5l16-6l-8-3l-4-4.5l-6.5 8.5l-4.5 3.5l-12.5 2l-9.5-4l-3.5 3l-8.5 4.5l-9 1l10.5-8l16-17.5l4-7l-1-3.5l-3-1.5l9.5-15.5l3.5-2.5l6-0.5l8-3l4-4.5l-12-4.5l-22 1l-4-3l-1-5.5l-1.5-1l-11.5 1.5l-3-2.5l4.5-5l-6-1l-6 1l-5-2l0-3l2-3.5l-3-3l-0.5-4l3.5-2l3.5 1l7-3l9-1.5l-8-3l-3-2.5l0.5-6.5l9-5.5l10-2.5l0-7.5l-10-1l-9.5 2.5l3-14l0-9l-4.5 2l-0.5-6.5l-2-4.5l-6.5 3l0-6l2-4.5l3.5-1.5l10 0.5l6.5-3l9-1l14 1l10 9l2.5-1.5l4-5.5l2-1l14.5 2.5l9.5 3.5l2.5-1l-1.5-6.5l-3-4l4-6l4.5-3.5l14-6.5l2.5-7.5l3.5-6l-19 3l-18-7l3-5l3.5-3l6.5-2.5l1-2.5l8.5-8l-2-7.5l1-5.5l4-3.5l3-9l8-1.5l7.5-3.5l12-0.5l3 1.5l-0.5-6.5l5.5-0.5l2 1l1 4.5l2.5 3l0.5 5l-4.5 6.5l3 3l-4 5.5l10.5-7.5l-3.5-15l1-5.5l3.5-3l9-2l-3.5-6l3-0.5l3.5 1l5.5 5l11.5 6.5l-5.5 6l-7 4.5l-2.5 4.5z"};
+/* MAP:END */
 const LEAD_OWNER=[[/^RWE Generation/i,'RWE'],[/^SSE (Generation|Thermal|Battery)/i,'SSE'],[/^Drax (Power|Pumped)/i,'Drax Group'],[/^SP Renewables/i,'Iberdrola (ScottishPower)'],[/^VPI /i,'Vitol (VPI)'],[/^Zenob/i,'Zenobē'],[/^Pivoted Power/i,'EDF']];
 const NOT_MAPPED='Not mapped';
 function ownersOf(key,lead){
@@ -431,6 +481,87 @@ function stName(k){
   return (SNAMES&&SNAMES[k])||k;
 }
 const ownerCsvRows=list=>list.flatMap(a=>a.held.map(h=>[a.label,h.label,h.key,Math.round(h.s*1000)/1000,h.via==='lead'?'lead party':h.via==='none'?'not mapped':'checked',r2(h.net),r2(h.off),r2(h.bid),h.lead]));
+
+/* ---------- station map ---------- */
+// GB end of each interconnector (converter station or landfall), approximate
+const LANDING={FRANCE:[51.10,0.97],IFA2:[50.83,-1.24],ELECLINK:[51.10,1.13],NEMOLINK:[51.30,1.34],BRITNED:[51.44,0.70],NSL:[55.14,-1.51],VIKINGLINK:[52.93,-0.20],EWIC:[53.23,-3.07],MOYLE:[55.07,-4.98],GREENLINK:[51.68,-4.99]};
+const mapXY=(lat,lon)=>[(lon-GB.lon0)*GB.kx,(GB.lat1-lat)*GB.ky];
+let KEYINFO=null,REGC=null;
+// station key → most common region and any interconnector, from the reference data
+function keyInfo(){
+  if(KEYINFO)return KEYINFO;if(!REF)return {};
+  const out={};
+  for(const r of Object.values(REF.by)){
+    const k=stationKey(r.ngu),o=out[k]||(out[k]={ic:null,regs:{}});
+    if(r.ic)o.ic=r.ic;const g=regionOf(r,REF);if(g)o.regs[g]=(o.regs[g]||0)+1;
+  }
+  for(const o of Object.values(out)){o.reg=Object.entries(o.regs).sort((a,b)=>b[1]-a[1])[0]?.[0]||null;delete o.regs}
+  return KEYINFO=out;
+}
+// Each region's marker sits at the median position of the located stations in that region, so it lands inside it
+function regionCentres(){
+  if(REGC)return REGC;if(!REF)return {};
+  const ki=keyInfo(),acc={},med=a=>{const s=[...a].sort((x,y)=>x-y);return s[s.length>>1]};
+  for(const [k,[lat,lon]] of Object.entries(LOC)){const g=ki[k]?.reg;if(g)(acc[g]=acc[g]||[]).push([lat,lon])}
+  const out={};for(const [g,a] of Object.entries(acc))out[g]=[med(a.map(p=>p[0])),med(a.map(p=>p[1]))];
+  return REGC=out;
+}
+// stations [{key,label,lead,off,bid,region?}] → markers. A station with a known site is drawn there; an interconnector
+// at its GB landing point; anything else is added to a dashed marker for its region, or counted as not placed.
+function placeStations(stations){
+  const ki=keyInfo(),rc=regionCentres(),pts=[],grp={},none={off:0,bid:0,n:0},Z=()=>({off:0,bid:0,net:0}),sum={site:Z(),link:Z(),reg:Z(),none:Z()};
+  const tally=(k,s)=>{sum[k].off+=Math.max(0,s.off);sum[k].bid+=Math.abs(s.bid);sum[k].net+=Math.abs(s.off+s.bid)};
+  const add=(kind,id,label,sub,lat,lon,s)=>{const g=grp[id]||(grp[id]={kind,label,sub,lat,lon,off:0,bid:0,n:0,names:[]});g.off+=s.off;g.bid+=s.bid;g.n++;g.names.push(s.label)};
+  for(const s of stations){
+    if(!s.off&&!s.bid)continue;
+    const L=LOC[s.key],info=ki[s.key]||{},g=info.reg||s.region||null;
+    if(L){pts.push({kind:'site',label:s.label,sub:s.lead||'',lat:L[0],lon:L[1],off:s.off,bid:s.bid,n:1,approx:LOC_APPROX.has(s.key)});tally('site',s)}
+    else if(info.ic&&LANDING[info.ic]){const [lat,lon]=LANDING[info.ic];add('link','ic:'+info.ic,LINKS[info.ic]||info.ic,'Interconnector, all traders',lat,lon,s);tally('link',s)}
+    else if(g&&rc[g]){const [lat,lon]=rc[g];add('reg','reg:'+g,GSP[g],'Stations without a mapped site in this region',lat,lon,s);tally('reg',s)}
+    else{none.off+=s.off;none.bid+=s.bid;none.n++;tally('none',s)}
+  }
+  for(const g of Object.values(grp)){g.names.sort();pts.push(g)}
+  return {pts,sum,none};
+}
+const MAPV={off:p=>Math.max(0,p.off),bid:p=>Math.abs(p.bid),net:p=>Math.abs(p.off+p.bid)};
+const mapCls=(p,m)=>m==='off'?'offer':m==='bid'?'bid':(p.off+p.bid>=0?'offer':'bid');
+function drawMap(el,P,m,aria){
+  const v=MAPV[m],pts=P.pts.filter(p=>v(p)>=500).sort((a,b)=>v(b)-v(a));
+  const max=Math.max(1,...pts.map(v)),R=34;
+  const r=p=>Math.max(2.2,Math.sqrt(v(p)/max)*R);
+  const dots=[...pts].reverse().map(p=>{
+    const [x,y]=mapXY(p.lat,p.lon),c=mapCls(p,m);
+    const head=p.kind==='reg'?`${p.label}: ${p.n} station${p.n>1?'s':''} without a mapped site`:p.kind==='link'?`${p.label} (${p.n} trader${p.n>1?'s':''})`:p.label;
+    const tip=`${head}\n${p.kind==='site'?p.sub+'\n':''}Offers ${fmtM(p.off)} · Bids ${fmtM(p.bid)} · Net ${fmtM(p.off+p.bid)}${p.approx?'\nLocation approximate (town)':''}${p.kind==='reg'?'\nIncludes '+p.names.slice(0,5).join(', ')+(p.n>5?` and ${p.n-5} more`:''):''}`;
+    return `<circle class="dot c-${c} s-${c}${p.kind==='reg'?' reg':''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r(p).toFixed(1)}" data-tip="${esc(tip)}"/>`;
+  }).join('');
+  // Name the biggest few, on whichever side of the circle is free; skip a name rather than overlap another
+  const FS=21,boxes=[],labs=[];
+  const hits=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+  for(const p of pts.filter(p=>p.kind!=='reg').slice(0,12)){
+    if(labs.length>=7)break;
+    const [x,y]=mapXY(p.lat,p.lon),rr=r(p),name=p.label.replace(/ \([^)]*\)$/,''),w=name.length*FS*.56+4;
+    const tries=x>GB.w*.6?['end','start']:['start','end'];
+    for(const a of tries){
+      const bx=a==='start'?x+rr+3:x-rr-3-w,b={x:bx,y:y-FS*.72,w,h:FS*.95};
+      if(bx<2||bx+w>GB.w-2||boxes.some(o=>hits(o,b)))continue;
+      boxes.push(b);labs.push(`<text class="mlab" x="${(a==='start'?x+rr+3:x-rr-3).toFixed(1)}" y="${(y+FS*.33).toFixed(1)}" text-anchor="${a}">${esc(name)}</text>`);break;
+    }
+  }
+  el.innerHTML=`<svg viewBox="0 0 ${GB.w} ${GB.h}" role="img" aria-label="${esc(aria)}"><path class="near" d="${GB.near}"/><path class="land" d="${GB.land}"/>${dots}${labs.join('')}</svg>`;
+  return {pts,max};
+}
+// Shared by the day view and the period view: map, key, top-ten list and how much the map could place
+function renderMapInto(ids,stations,m,what){
+  const P=placeStations(stations),v=MAPV[m];
+  const {pts,max}=drawMap($(ids.map),P,m,`Map of ${what}: circles sized by ${m==='off'?'offer':m==='bid'?'bid':'net'} cash`);
+  const word=m==='off'?'offer payments':m==='bid'?'bid cash':'net cash';
+  $(ids.key).innerHTML=`<span><i class="dotk" style="background:var(--${m==='bid'?'bid':'offer'})"></i>${m==='net'?'Net paid (blue) or net bids (orange)':m==='off'?'Offers':'Bids'}, area by £</span><span><i class="ring"></i>Region, no mapped site</span><span>Largest: ${esc(fmtM(max))}</span>`;
+  $(ids.list).innerHTML=pts.slice(0,10).map(p=>`<li><span><b>${esc(p.kind==='reg'?p.label+' (region)':p.label)}</b></span><span class="num">${esc(fmtM(m==='net'?p.off+p.bid:m==='bid'?p.bid:p.off))}</span><small>${esc(p.kind==='reg'?`${p.n} station${p.n>1?'s':''} without a mapped site`:p.kind==='link'?'Interconnector':p.sub)}${p.approx?' · location approximate':''}</small></li>`).join('')||'<li class="empty">Nothing to map.</li>';
+  const S=P.sum,f=k=>k[m],tot=f(S.site)+f(S.link)+f(S.reg)+f(S.none);
+  $(ids.cov).textContent=tot>0?`Of the ${word} for ${what}, ${pct(f(S.site)/tot)} is placed at a station's site${f(S.link)?`, ${pct(f(S.link)/tot)} at an interconnector's landing point`:''}, ${pct(f(S.reg)/tot)} at its region only${P.none.n?`, and ${fmtM(f(S.none))} across ${P.none.n} unit${P.none.n>1?'s':''} has no location`:''}.`:'';
+}
+let MAPM=store.get('bmw_mapm')||'off';if(!MAPV[MAPM])MAPM='off';
 
 /* ---------- day load ---------- */
 const CACHE=new Map();
@@ -690,7 +821,7 @@ function renderAll(){
     {label:['BM +','trades'],value:M.split.offSys+M.split.offEn+M.split.bidSys+M.split.bidEn+M.trdCost,total:true,cls:'c-total'}
   ]));
   mount('cols',el=>drawCols(el,M.rows));
-  renderRank();renderBids();renderRegions();renderTrades();renderHold();renderContext();
+  renderRank();renderMap();renderBids();renderRegions();renderTrades();renderHold();renderContext();
   const CTX={cfO:'offer cashflows',cfB:'bid cashflows',dis:'NESO trades',mid:'market index',sp:'system prices',fuel:'generation by fuel',wf:'wind forecast',dem:'demand',lolp:'margin and loss-of-load probability',warn:'system warnings'};
   let f=M.failed.length?` Did not load: ${M.failed.map(k=>CTX[k]||k).join(', ')}.`:'';
   if(M.stackFail)f+=` ${M.stackFail} of ${M.stackN} half-hourly acceptance pulls failed, so volumes, £/MWh and × market are understated.`;
@@ -699,6 +830,12 @@ function renderAll(){
   $('#statusText').innerHTML=`Loaded ${esc(dayLabel(M.D))}. Data created ${esc(M.created?new Date(M.created).toLocaleString('en-GB',{timeZone:'Europe/London',dateStyle:'medium',timeStyle:'short'}):'–')}. Offers by stack ${esc(fmtM(M.offCost))} vs cashflows ${esc(fmtM(M.cfOff))}.<span class="err">${esc(f)}</span>`;
 }
 
+function renderMap(){
+  const M=MODEL;
+  document.querySelectorAll('#mapTabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.m===MAPM)));
+  $('#mapLede').textContent='Each station at its site, circles sized by cash. Stations without a mapped site, mostly batteries and aggregated units, are added up at their region (dashed). Hover a circle for details.';
+  renderMapInto({map:'#map',key:'#mapKey',list:'#mapList',cov:'#mapCov'},M.stations,MAPM,dayLabel(M.D));
+}
 function renderRank(){
   if(TAB==='owner')return renderOwnerRank();
   const M=MODEL,src=TAB==='station'?M.stations:TAB==='lead'?M.leads:M.fuels;
@@ -889,7 +1026,7 @@ $('#ownForm').addEventListener('submit',async e=>{
   const bar=$('#ownBar');bar.style.width='0%';
   const paint=()=>{
     const stations=Object.entries(acc).map(([k,v])=>({key:k,label:stName(k),lead:v[2],off:v[0],bid:v[1]}));
-    OWN={a,b,days:got.length,list:byOwner(stations),off,bid,missing};renderOwn();
+    OWN={a,b,days:got.length,list:byOwner(stations),stations,off,bid,missing};renderOwn();
   };
   const t0=performance.now();let lastPaint=0;
   await Promise.all(Array.from({length:3},async()=>{
@@ -919,6 +1056,13 @@ function renderOwn(){
   const gap=Math.abs(tot.off-O.off)+Math.abs(tot.bid-O.bid);
   $('#own').innerHTML=`<thead><tr><th class="num">#</th><th>Owner group</th><th class="num">Net</th><th class="num">Offers</th><th class="num">Bids</th><th class="num hide-sm">Share of offers</th><th class="hide-sm"></th></tr></thead><tbody>${mapped.map(row).join('')}${nm?row(nm,0):''}<tr class="tot"><td></td><td>Total, ${O.days} day${O.days===1?'':'s'}${gap>1e4?` <span class="muted small">(Elexon day totals ${esc(fmtM(O.off))} offers, ${esc(fmtM(O.bid))} bids)</span>`:''}</td><td class="num">${esc(fmtM(tot.off+tot.bid))}</td><td class="num">${esc(fmtM(tot.off))}</td><td class="num">${esc(fmtM(tot.bid))}</td><td class="num hide-sm">${esc(pct(O.off?mapped.reduce((a,o)=>a+o.off,0)/O.off:NaN))} mapped</td><td class="hide-sm"></td></tr></tbody>`;
   wireExpand('#own');
+  renderOwnMap();
+}
+function renderOwnMap(){
+  const O=OWN;if(!O)return;
+  $('#ownMapWrap').hidden=!O.stations.length;if(!O.stations.length)return;
+  document.querySelectorAll('#ownMapTabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.m===MAPM)));
+  renderMapInto({map:'#ownMap',key:'#ownMapKey',list:'#ownMapList',cov:'#ownMapCov'},O.stations,MAPM,O.a===O.b?dayLabel(O.a):`${dayLabel(O.a)} to ${dayLabel(O.b)}`);
 }
 $('#ownCsv').addEventListener('click',()=>{if(!OWN)return;csv(`bm-owners-${OWN.a}-to-${OWN.b}.csv`,[['owner_group','net_gbp','offer_cashflow_gbp','bid_cashflow_gbp','stations','days'],...OWN.list.map(o=>[o.label,r2(o.net),r2(o.off),r2(o.bid),o.n,OWN.days])])});
 $('#ownStCsv').addEventListener('click',()=>{if(!OWN)return;csv(`bm-owner-stations-${OWN.a}-to-${OWN.b}.csv`,[['owner_group','station','station_key','stake','basis','net_gbp','offer_cashflow_gbp','bid_cashflow_gbp','lead_party'],...ownerCsvRows(OWN.list)])});
@@ -946,6 +1090,8 @@ $('#form').addEventListener('submit',e=>{e.preventDefault();run()});
 $('#thr').addEventListener('input',()=>{store.set('bmw_thr',$('#thr').value);if(MODEL)renderRank()});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b||!MODEL)return;TAB=b.dataset.t;store.set('bmw_tab',TAB);renderRank()});
 $('#tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const bs=[...document.querySelectorAll('#tabs button')];const i=bs.findIndex(b=>b.dataset.t===TAB);const n=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];n.focus();n.click()});
+const mapTab=e=>{const b=e.target.closest('button[data-m]');if(!b)return;MAPM=b.dataset.m;store.set('bmw_mapm',MAPM);if(MODEL)renderMap();if(OWN)renderOwnMap()};
+['#mapTabs','#ownMapTabs'].forEach(id=>$(id).addEventListener('click',mapTab));
 $('#topN').addEventListener('change',e=>{TOPN=+e.target.value;store.set('bmw_topn',TOPN);if(MODEL)renderRank()});
 ['cFrom','cTo'].forEach(id=>$('#'+id).addEventListener('change',e=>e.target.dataset.touched='1'));
 $('#copySum').addEventListener('click',async()=>{
@@ -1014,7 +1160,7 @@ if(store.get('bmw_thr'))$('#thr').value=store.get('bmw_thr');
 $('#cTo').value=dEl.value;$('#cFrom').value=shift(dEl.value,-6);
 $('#oFrom').max=today;$('#oTo').max=today;$('#oTo').value=dEl.value;
 {const y=+today.slice(0,4),m=+today.slice(5,7);$('#oFrom').value=(m>=10?y:y-1)+'-10-01'}
-if(TEST)Object.assign(TEST,{stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady});
+if(TEST)Object.assign(TEST,{stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 run();
 }
 </script>

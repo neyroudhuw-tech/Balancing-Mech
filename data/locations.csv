@@ -1,0 +1,289 @@
+station_key,name,lat,lon,basis,source
+ABERU,Aberdare District Energy,51.7112,-3.4493,site,Power Station Dictionary 10078
+ABRBO,Aberdeen Bay,57.2226,-1.9728,site,Power Station Dictionary 10294
+ABRTW,Auchrobert Wind Farm,55.6218,-3.9887,site,Power Station Dictionary 10154
+ABTH,Aberthaw B,51.3873,-3.4049,site,Power Station Dictionary 10002
+ACHLW,Achlachan,58.4479,-3.4565,site,Power Station Dictionary 10288
+ACHRW,AChruach Wind Farm,56.3429,-5.3937,site,Power Station Dictionary 10147
+AFTOW,Afton,55.3128,-4.1691,site,Power Station Dictionary 10295
+AIRSW,Airies Windfarm,54.9709,-4.7134,site,Power Station Dictionary 10149
+AKGLW,Aikengall 2 Wind Farm Generation,55.9233,-2.493,site,Power Station Dictionary 10148
+ANSUW,An Suidhe Windfarm,56.0659,-5.4492,site,Power Station Dictionary 10151
+ARCHW,Arecleoch Windfarm,55.1412,-4.6362,site,Power Station Dictionary 10152
+ASHWW,Andershaw Wind Farm,55.5149,-3.8142,site,Power Station Dictionary 10150
+ASLVW,Assel Valley Wind Farm,55.2228,-4.8257,site,Power Station Dictionary 10153
+BABAW,Baillie Wind Farm,58.4305,-4.3726,site,Power Station Dictionary 10155
+BAGE,Baglan Bay,51.7202,-5.0317,site,Power Station Dictionary 10021
+BARK,Barking 2 MGT,51.5566,0.1538,site,Power Station Dictionary 10022
+BARKB,Barking 2 MGT,51.5566,0.1538,site,Power Station Dictionary 10022
+BDCHW,Bad a Cheo,58.4194,-3.4209,site,Power Station Dictionary 10296
+BEATO,Beatrice,58.1299,-3.07,site,Power Station Dictionary 10297
+BEINW,Beinneun Wind Farm,57.1756,-4.7891,site,Power Station Dictionary 10158
+BETHW,Beinn Tharsuinn,58.0779,-4.4275,site,Power Station Dictionary 10159
+BHLAW,Bhlaraidh Windfarm 1,57.223,-4.6689,site,Power Station Dictionary 10161
+BLHLB,Blackhillock BESS,57.52,-2.93,approximate,town or substation in the BM unit name; not checked
+BLKWW,Blackcraig Windfarm,55.118,-4.034,site,Power Station Dictionary 10162
+BLLA,Black Law Wind Farm,55.5908,-3.4827,site,Power Station Dictionary 10163
+BLPFB,Bulphan Fen BESS,51.55,0.37,approximate,town or substation in the BM unit name; not checked
+BNWKW,Burn of Whilk Windfarm,58.352,-3.2143,site,Power Station Dictionary 10171
+BOWLW,Barrow Offshore Windfarm,53.9833,-3.2833,site,Power Station Dictionary 10156
+BRBEO,Burbo Bank Offshore Windfarm,53.4877,-3.1958,site,Power Station Dictionary 10169
+BRDUW,Braes of Doune,56.42,-3.3618,site,Power Station Dictionary 10166
+BRGG,Brigg,53.4423,-0.3296,site,Power Station Dictionary 10026
+BRIDU,Bridgewater District Energy,51.1275,-3.006,site,Power Station Dictionary 10080
+BRNLW,Brownieleys Windfarm,56.844,-2.3746,site,Power Station Dictionary 10168
+BROXB,Broxburn BESS,55.93,-3.47,approximate,town or substation in the BM unit name; not checked
+BRYBW,Berry Burn Windfarm,57.3621,-3.9661,site,Power Station Dictionary 10160
+BRYP,Barry,51.3718,-3.3398,site,Power Station Dictionary 10024
+BTUIW,Beinn An Tuirc 2 Windfarm,55.6838,-5.5371,site,Power Station Dictionary 10157
+BURBW,Burbo Bank Offshore Windfarm,53.4877,-3.1958,site,Power Station Dictionary 10169
+BUSTB,Bustleholme BESS,52.55,-1.97,approximate,town or substation in the BM unit name; not checked
+CAIRW,Cairn Uish / Rothes Windfarm Extension,57.505,-3.0639,site,Power Station Dictionary 10172
+CAPNB,Capenhurst BESS,53.26,-2.95,approximate,town or substation in the BM unit name; not checked
+CARR,Carrington,53.4553,-2.5049,site,Power Station Dictionary 10027
+CAS-BEU,Beauly Cascade,57.4447,-4.5526,site,Power Station Dictionary 10107
+CAS-CLU,Clunie Cascade,56.7169,-3.7784,site,Power Station Dictionary 10109
+CAS-CON,Conon Cascade,57.6192,-4.8301,site,Power Station Dictionary 10110
+CAS-GAR,Garry Cascade,57.0661,-5.2892,site,Power Station Dictionary 10118
+CAS-KIL,Killin Cascade,56.4707,-4.3078,site,Power Station Dictionary 10120
+CAS-MOR,Moriston Cascade,57.1449,-4.9625,site,Power Station Dictionary 10122
+CATHB,Cathkin BESS,55.8,-4.21,approximate,town or substation in the BM unit name; not checked
+CDCL,Cottam Development Centre Limited,53.2192,-0.8679,site,Power Station Dictionary 10032
+CGTHW,Corriegarth Wind Farm,57.1901,-4.3596,site,Power Station Dictionary 10178
+CLAC,Clachan Power Station,56.2776,-4.9187,site,Power Station Dictionary 10108
+CLAYB,Clay Tye BESS,51.55,0.33,approximate,town or substation in the BM unit name; not checked
+CLDCW,"Clyde Central Windfarm, Clyde North Windfarm, Clyde South Windfarm",55.3104,-3.3508,site,Power Station Dictionary 10177
+CLDNW,"Clyde Central Windfarm, Clyde North Windfarm, Clyde South Windfarm",55.3104,-3.3508,site,Power Station Dictionary 10177
+CLDRW,Clashindarroch Wind Farm,57.3087,-2.9224,site,Power Station Dictionary 10176
+CLDSW,"Clyde Central Windfarm, Clyde North Windfarm, Clyde South Windfarm",55.3104,-3.3508,site,Power Station Dictionary 10177
+CLFLW,Clachan Flats Windfarm,56.2831,-4.9579,site,Power Station Dictionary 10175
+CMSTW,Camster Wind Farm,58.4069,-3.2701,site,Power Station Dictionary 10173
+CNCLW,Coire Na Cloiche,57.7903,-4.3801,site,Power Station Dictionary 10289
+CNQPS,Connahs Quay,53.2319,-3.0807,site,Power Station Dictionary 10029
+COALB,Coalburn BESS,55.59,-3.92,approximate,town or substation in the BM unit name; not checked
+COCK,Cockenzie,55.9685,-2.9684,site,Power Station Dictionary 10015
+CORB,Corby,52.248,-0.8679,site,Power Station Dictionary 10030
+COSO,Coryton,51.5429,0.835,site,Power Station Dictionary 10031
+COTPS,Cottam,53.2455,-0.6482,site,Power Station Dictionary 10003
+COUWW,Cour Wind Farm,55.6807,-5.4849,site,Power Station Dictionary 10180
+COVNB,Coventry BESS,52.41,-1.51,approximate,town or substation in the BM unit name; not checked
+COWE,Cowes,50.7459,-1.2864,site,Power Station Dictionary 10091
+CRDEW,Crossdykes,55.1763,-3.1698,site,Power Station Dictionary 10298
+CREAW,Creag Riabhach Wind Farm,58.213,-4.502,site,Power Station Dictionary 10323
+CRGHW,Carraig Gheal Wind Farm,56.3896,-4.79,site,Power Station Dictionary 10174
+CRMLW,Corriemoillie Wind Farm,57.6942,-4.8385,site,Power Station Dictionary 10179
+CROYD,Croydon OCGT,51.37,-0.1,approximate,town or substation in the BM unit name; not checked
+CRUA,Crauchan,56.3653,-5.2185,site,Power Station Dictionary 10143
+CRYRW,Crystal Rig Wind Farm,55.8938,-2.395,site,Power Station Dictionary 10181
+CUPAB,Coupar Angus BESS,56.55,-3.27,approximate,town or substation in the BM unit name; not checked
+CWMD,Cwm Dyli,53.0659,-4.0115,site,Power Station Dictionary 10111
+DALQW,Dalquhandy Wind Farm,55.5845,-3.8885,site,Power Station Dictionary 10326
+DALSW,Dalswinton Wind Farm,55.1837,-3.6628,site,Power Station Dictionary 10183
+DAMC,Damhead Creek,51.4609,0.5493,site,Power Station Dictionary 10033
+DDGNO,Dudgeon Offshore Wind Farm Generator,53.249,1.39,site,Power Station Dictionary 10185
+DEEP,Deeside,53.1402,-3.208,site,Power Station Dictionary 10034
+DERBY,Derby OCGT,52.92,-1.47,approximate,town or substation in the BM unit name; not checked
+DERW,Derwent,52.9058,-1.3994,site,Power Station Dictionary 10064
+DIDC,Didcot,51.6236,-1.2676,site,Power Station Dictionary 10001
+DIDCB,Didcot,51.6236,-1.2676,site,Power Station Dictionary 10001
+DINO,Dinorwig,53.0808,-3.9661,site,Power Station Dictionary 10144
+DNGB,Dungeness B,50.9139,0.9639,site,Power Station Dictionary 10128
+DNLWW,Dun Law Extension Windfarm,55.7766,-2.2961,site,Power Station Dictionary 10186
+DOREW,Dorenell,57.3479,-3.1238,site,Power Station Dictionary 10299
+DOUGW,Douglas West Wind Farm,55.5749,-3.8558,site,Power Station Dictionary 10328
+DRAXX,Drax,53.7366,-0.9966,site,Power Station Dictionary 10004
+DRSLW,Dersalloch Windfarm,55.3113,-4.4842,site,Power Station Dictionary 10184
+DUNGW,Dunmglass Wind Farm,57.2515,-4.2558,site,Power Station Dictionary 10187
+EAAO,East Anglia,52.233,2.499,site,Power Station Dictionary 10300
+EDINW,Edinbane Windfarm,57.279,-6.2292,site,Power Station Dictionary 10188
+EECL,Enfield Energy,51.6623,-0.0228,site,Power Station Dictionary 10036
+EGGPS,Eggborough,53.7097,-0.835,site,Power Station Dictionary 10005
+ERRO,Errochty G,56.7346,-3.7903,site,Power Station Dictionary 10115
+EWHLW,Ewe Hill II Wind Farm,55.2287,-3.2051,site,Power Station Dictionary 10189
+EXETR,Exeter OCGT,50.72,-3.53,approximate,town or substation in the BM unit name; not checked
+FAARW,Farr Wind Farm,57.325,-4.0942,site,Power Station Dictionary 10191
+FALGW,Fallago Rig Wind Farm,55.9369,-2.7686,site,Power Station Dictionary 10190
+FASN,Fasnakyle G,57.3259,-4.7937,site,Power Station Dictionary 10116
+FAWL,Fawley,50.8167,-1.3289,site,Power Station Dictionary 10082
+FAWN,Fawley Cogen,50.8304,-1.3514,site,Power Station Dictionary 10065
+FDUNT,Fort Dunlop,50.8304,-1.3514,site,Power Station Dictionary 10083
+FELL,Fellside,50.8304,-1.3514,site,Power Station Dictionary 10066
+FERR,Ferrybridge C,53.7357,-1.0327,site,Power Station Dictionary 10006
+FERRB,Ferrybridge BESS,53.71,-1.28,approximate,town or substation in the BM unit name; not checked
+FFES,Ffestiniog,53.0082,-3.9771,site,Power Station Dictionary 10145
+FIDL,Fiddlers Ferry,53.3506,-2.8235,site,Power Station Dictionary 10007
+FIFE,Fife CCGT,56.1689,-3.3061,site,Power Station Dictionary 10037
+FINL,Finlarig,56.28,-3.6145,site,Power Station Dictionary 10117
+FOYE,Foyers G,57.2374,-4.3616,site,Power Station Dictionary 10146
+FSDLW,Freasdail Wind Farm,55.7808,-5.4799,site,Power Station Dictionary 10192
+GAOFO,Galloper Offshore Windfarm 1,51.893,2.035,site,Power Station Dictionary 10194
+GDSTW,Gordonstown Windfarm,57.4609,-2.4841,site,Power Station Dictionary 10200
+GFLDW,Goole Fields 1 Windfarm,53.6684,-0.8724,site,Power Station Dictionary 10198
+GLCHW,Glenchamber Wind Farm,54.9634,-4.7543,site,Power Station Dictionary 10196
+GLNDO,Glendoe,57.1541,-5.1746,site,Power Station Dictionary 10119
+GLOFW,Glens of Foudland,57.2196,-2.8784,site,Power Station Dictionary 10197
+GLWSW,Galawhistle Wind Farm,55.5343,-3.9219,site,Power Station Dictionary 10193
+GNAPW,Glen App Wind Farm,55.0214,-5.0269,site,Power Station Dictionary 10195
+GNFSW,Gunfleet Sands Windfarm,51.7394,1.1744,site,Power Station Dictionary 10204
+GORDW,Gordonbush Wind Farm,58.0663,-3.8342,site,Power Station Dictionary 10199
+GRAI,Grain,51.4745,0.7031,site,Power Station Dictionary 10067
+GRGBW,Greater Gabbard Offshore Windfarm,52.066,1.7139,site,Power Station Dictionary 10201
+GRIFW,Griffin Wind Farm,56.5292,-3.3948,site,Power Station Dictionary 10202
+GRMO,Grangemouth CHP Ltd,55.9307,-3.0322,site,Power Station Dictionary 10068
+GYAR,Great Yarmouth,52.5964,1.626,site,Power Station Dictionary 10038
+GYMRO,Gwynt y Mor Offshore Wind Farm,53.459,-3.584,site,Power Station Dictionary 10206
+GYMRW,Gwynt y Mor Offshore Wind Farm,53.459,-3.584,site,Power Station Dictionary 10206
+HADHW,Hadyard Hill Wind Farm,55.2478,-4.7021,site,Power Station Dictionary 10208
+HAMHB,Hams Hall BESS,52.52,-1.71,approximate,town or substation in the BM unit name; not checked
+HBHDW,Harburnhead Wind Farm,55.8153,-3.5475,site,Power Station Dictionary 10209
+HEYM,Heysham,54.0289,-2.9161,site,Power Station Dictionary 10131
+HINB,Hinkley Point B,51.138,-3.3179,site,Power Station Dictionary 10133
+HIRWN,Hirwaun OCGT,51.74,-3.52,approximate,town or substation in the BM unit name; not checked
+HLGLW,Hill of Glaschyle Windfarm,57.5105,-3.6156,site,Power Station Dictionary 10212
+HLTWW,Hill of Towie Windfarm,57.4863,-2.406,site,Power Station Dictionary 10213
+HMGTO,Humber Offshore Wind Farm,53.644,0.293,site,Power Station Dictionary 10214
+HOWAO,Hornsea,53.8849,1.791,site,Power Station Dictionary 10301
+HRHLW,Hare Hill Extension Wind Farm,55.4057,-4.0541,site,Power Station Dictionary 10210
+HRSTW,Harestanes Windfarm,55.229,-3.6365,site,Power Station Dictionary 10211
+HRTL,Hartlepool,54.6865,-1.0986,site,Power Station Dictionary 10130
+HUMR,Immingham CHP,53.6902,0,site,Power Station Dictionary 10070
+HUNB,Hunterston Generator,55.6466,-4.823,site,Power Station Dictionary 10134
+HYWDW,Hywind Generator 1,57.483,-1.35,site,Power Station Dictionary 10215
+ILMEB,Ilmer Lane BESS,51.73,-0.88,approximate,town or substation in the BM unit name; not checked
+INDQ,Indian Queens,50.3735,-5.0647,site,Power Station Dictionary 10097
+IRNPS,Ironbridge B,52.603,-2.5049,site,Power Station Dictionary 10018
+KEAD,Keadby,53.586,-0.4944,site,Power Station Dictionary 10039
+KEADGT,Keadby,53.586,-0.4944,site,Power Station Dictionary 10039
+KENNW,Kennoxhead Wind Farm,55.5212,-3.9239,site,Power Station Dictionary 10327
+KILBW,Kilbraur Windfarm,58.0395,-4.0564,site,Power Station Dictionary 10217
+KILLPG,Killingholme,53.6595,-0.2551,site,Power Station Dictionary 10040
+KILNS,Killingholme,53.6595,-0.2551,site,Power Station Dictionary 10040
+KILSB,Kilmarnock South BESS,55.58,-4.48,approximate,town or substation in the BM unit name; not checked
+KINCW,Kincardine,56.9835,-1.8774,site,Power Station Dictionary 10290
+KINO,Kingsnorth,51.4189,0.6027,site,Power Station Dictionary 10019
+KLGLW,Kilgallioch Wind Farm,55.05,-4.7653,site,Power Station Dictionary 10218
+KLYN-A,Kings Lynn,52.7273,0.3801,site,Power Station Dictionary 10042
+KNLCV,Kinlochleven Hydro,56.7023,-4.865,site,Power Station Dictionary 10329
+KPMRW,Kype Muir,55.6073,-4.1062,site,Power Station Dictionary 10302
+KTHLW,Keith Hill Windfarm,55.8173,-2.8255,site,Power Station Dictionary 10216
+LAGA,Langage,50.4925,-3.9661,site,Power Station Dictionary 10043
+LARYO,London Array Windfarm,51.6453,1.3623,site,Power Station Dictionary 10221
+LBAR,Little Barford,52.2211,-0.2307,site,Power Station Dictionary 10044
+LCLTW,Lochluichart Windfarm,57.7394,-4.5593,site,Power Station Dictionary 10220
+LCSMH,Lochaber Hydro,56.829,-5.073,site,Power Station Dictionary 10321
+LIMKW,Limekiln wind farm,58.53,-3.7,approximate,town or substation in the BM unit name; not checked
+LIONB,Wilton BESS,54.58,-1.1,approximate,town or substation in the BM unit name; not checked
+LITRB,Little Raith BESS,56.12,-3.32,approximate,town or substation in the BM unit name; not checked
+LITT,Littlebrook D,51.4653,0.2417,site,Power Station Dictionary 10141
+LITTD,Littlebrook D,51.4653,0.2417,site,Power Station Dictionary 10141
+LNCSO,Lincs Offshore Wind Farm,53.2652,0.5273,site,Power Station Dictionary 10219
+LNCSW,Lincs Offshore Wind Farm,53.2652,0.5273,site,Power Station Dictionary 10219
+LNMTH,Lynemouth Generator,55.2042,-1.5208,site,Power Station Dictionary 10010
+LOAN,Longannet,56.0475,-3.4387,site,Power Station Dictionary 10009
+MARK,Rothes Bio-Plant CHP,57.4804,-3.6035,site,Power Station Dictionary 10000
+MDHLW,Mid Hill Windfarm,56.9647,-2.482,site,Power Station Dictionary 10223
+MEDP,Medway,51.3786,0.8899,site,Power Station Dictionary 10046
+MIDMW,Middle Muir,55.51,-3.8093,site,Power Station Dictionary 10303
+MILWW,Millennium Wind Farm,57.2196,-4.8669,site,Power Station Dictionary 10224
+MINSW,Minsca Wind Farm,55.0406,-3.4717,site,Power Station Dictionary 10226
+MKFRB,Monk Fryston BESS,53.76,-1.24,approximate,town or substation in the BM unit name; not checked
+MKHLW,Mark Hill Windfarm,55.16,-4.823,site,Power Station Dictionary 10222
+MOWEO,Moray East,58.188,-2.72,site,Power Station Dictionary 10304
+MOWWO,Moray West,58.1,-3.05,approximate,town or substation in the BM unit name; not checked
+MOYEW,Moy Windfarm,57.3903,-4.0649,site,Power Station Dictionary 10227
+MRWD,Marchwood,50.8988,-1.4372,site,Power Station Dictionary 10045
+MYGPW,Minnygap Wind Farm,55.2488,-3.5148,site,Power Station Dictionary 10225
+NANT,Nant,56.1639,-5.2515,site,Power Station Dictionary 10123
+NEWPB,Newport BESS,51.58,-2.99,approximate,town or substation in the BM unit name; not checked
+NLSTB,Neilston BESS,55.78,-4.43,approximate,town or substation in the BM unit name; not checked
+NTAWB,North Tawton BESS,50.8,-3.9,approximate,town or substation in the BM unit name; not checked
+OCHLB,Ocker Hill BESS,52.54,-2.03,approximate,town or substation in the BM unit name; not checked
+OLDS,Oldbury,51.6489,-2.5708,site,Power Station Dictionary 10135
+OMNDD,Ormonde Windfarm,54.1,-3.4,site,Power Station Dictionary 10229
+OMNDO,Ormonde Windfarm,54.1,-3.4,site,Power Station Dictionary 10229
+OMNDW,Ormonde Windfarm,54.1,-3.4,site,Power Station Dictionary 10229
+PAUHW,Pauls Hill Windfarm,57.4519,-3.4582,site,Power Station Dictionary 10231
+PEHE,Peterhead,57.5276,-1.8677,site,Power Station Dictionary 10101
+PEMB,Pembroke Power Station -,51.6844,-4.9964,site,Power Station Dictionary 10047
+PETEM,Peterborough,52.5769,-0.2047,site,Power Station Dictionary 10048
+PGBIW,Pogbie,55.8344,-2.8533,site,Power Station Dictionary 10305
+PILLB,Pillswood BESS,53.79,-0.43,approximate,town or substation in the BM unit name; not checked
+PNYCW,Pen y Cymoedd Wind Farm,51.7107,-3.5614,site,Power Station Dictionary 10232
+RATS,Ratcliffe on Soar,52.8559,-1.2195,site,Power Station Dictionary 10011
+RATSGT,Ratcliffe on Soar,52.8559,-1.2195,site,Power Station Dictionary 10011
+RCBKO,Race Bank Offshore Wind Farm,53.276,0.841,site,Power Station Dictionary 10233
+REDGT,Redditch,52.3002,-1.9328,site,Power Station Dictionary 10087
+RHEI,Rheidol,52.3962,-3.8993,site,Power Station Dictionary 10124
+RMPNO,Rampion Offshore Windfarm,50.67,-0.27,site,Power Station Dictionary 10234
+ROCK,Rocksavage,53.3309,-2.5928,site,Power Station Dictionary 10049
+ROOS,Roosecote,54.156,-3.1531,site,Power Station Dictionary 10050
+ROTH,Rothes (Cairn Uish) Wind Farm,57.505,-3.0639,site,Power Station Dictionary 10237
+RREW,Robin Rigg,54.75,-3.7167,site,Power Station Dictionary 10235
+RRWW,Robin Rigg,54.75,-3.7167,site,Power Station Dictionary 10235
+RSHLW,Rosehall,58.0033,-4.5508,site,Power Station Dictionary 10291
+RUGGT,Rugeley B,52.7296,-1.9446,site,Power Station Dictionary 10012
+RUGPS,Rugeley B,52.7296,-1.9446,site,Power Station Dictionary 10012
+RYHPS,Rye House,51.8154,-0.2856,site,Power Station Dictionary 10051
+SAKNW,Sandy Knowe Wind Farm,55.378,-4.0259,site,Power Station Dictionary 10322
+SANQW,Sanquhar Community Wind Farm Generation,55.3227,-4.0234,site,Power Station Dictionary 10238
+SCCL,Saltend South,53.8331,-0.1318,site,Power Station Dictionary 10052
+SEAB,Seabank,51.4814,-2.6147,site,Power Station Dictionary 10053
+SEEL,Spalding Energy Expansion,52.81,-0.13,approximate,town or substation in the BM unit name; not checked
+SEVIU,Sevington District Energy,51.128,0.9075,site,Power Station Dictionary 10088
+SGRWO,Seagreen Offshore Wind Farm,56.5715,-1.9657,site,Power Station Dictionary 10318
+SHBA,South Humber Bank,53.6186,-0.1318,site,Power Station Dictionary 10056
+SHOS,Shoreham,50.8822,-0.2527,site,Power Station Dictionary 10055
+SHOT,Shotton CHP,53.2338,-3.0326,site,Power Station Dictionary 10072
+SHRSO,Sheringham Shoals Windfarm,53.135,1.147,site,Power Station Dictionary 10239
+SHRSW,Sheringham Shoals Windfarm,53.135,1.147,site,Power Station Dictionary 10239
+SIZB,Sizewell,52.215,1.6197,site,Power Station Dictionary 10136
+SKELB,Skelmersdale BESS,53.55,-2.78,approximate,town or substation in the BM unit name; not checked
+SLOY,Sloy G,56.2006,-4.7351,site,Power Station Dictionary 10125
+SOKYW,South Kyle Wind Farm,55.3247,-4.3245,site,Power Station Dictionary 10325
+SOLUU,Solutia District Energy,51.5877,-2.9983,site,Power Station Dictionary 10089
+SPLN,Spalding,52.816,-0.2527,site,Power Station Dictionary 10057
+STALB,Immingham BESS,53.62,-0.21,approximate,town or substation in the BM unit name; not checked
+STAY,Staythorpe,53.0412,-0.9888,site,Power Station Dictionary 10058
+STLGW,Stronelairg Windfarm,57.0999,-4.4613,site,Power Station Dictionary 10284
+STRNW,Strathy North Wind Farm 1,58.3853,-3.8909,site,Power Station Dictionary 10240
+SUNDB,Sundon BESS,51.93,-0.48,approximate,town or substation in the BM unit name; not checked
+SUTB,Sutton Bridge,52.6231,0.0989,site,Power Station Dictionary 10059
+SVRP,Severn Power,51.5492,-2.9734,site,Power Station Dictionary 10054
+TAYL,Taylors Lane,51.546,-0.2575,site,Power Station Dictionary 10104
+TDBNW,Toddleburn Wind Farm,55.77,-2.81,site,Power Station Dictionary 10243
+TEBWB,Tebworth BESS,51.93,-0.56,approximate,town or substation in the BM unit name; not checked
+TESI,Teesside,54.5735,-1.1302,site,Power Station Dictionary 10060
+TGP,Tilbury Green Power One,51.47,0.3326,site,Power Station Dictionary 10319
+THMRB,Thame Road BESS,51.75,-0.97,approximate,town or substation in the BM unit name; not checked
+THNTO,Thanet Offshore Windfarm,51.3855,1.4612,site,Power Station Dictionary 10242
+THNTW,Thanet Offshore Windfarm,51.3855,1.4612,site,Power Station Dictionary 10242
+THURB,Thurrock BESS,51.47,0.36,approximate,town or substation in the BM unit name; not checked
+TILB,Tilbury B,51.4549,0.3917,site,Power Station Dictionary 10020
+TKNEW,Triton Knoll,53.478,0.839,site,Power Station Dictionary 10306
+TKNWW,Triton Knoll,53.478,0.839,site,Power Station Dictionary 10306
+TLYMW,Tullymurdoch,56.6717,-3.2944,site,Power Station Dictionary 10292
+TORN,Torness Generator,55.8136,-2.0544,site,Power Station Dictionary 10138
+TRLGW,Tralorg,55.2337,-4.8074,site,Power Station Dictionary 10307
+TULWW,Tullo,56.6623,-2.5818,site,Power Station Dictionary 10244
+TWSHW,Twenty Shillings,55.3154,-3.9156,site,Power Station Dictionary 10308
+USKM,Uskmouth,51.6112,-3.0432,site,Power Station Dictionary 10013
+VKNGW,Viking (Shetland),60.3,-1.3,approximate,town or substation in the BM unit name; not checked
+WBUGT,West Burton,53.3637,-0.5383,site,Power Station Dictionary 10014
+WBUPS,West Burton,53.3637,-0.5383,site,Power Station Dictionary 10014
+WBURB,West Burton,53.3637,-0.5383,site,Power Station Dictionary 10014
+WDNSO,West of Duddon Sands,53.9238,-3.7683,site,Power Station Dictionary 10250
+WDNSW,West of Duddon Sands,53.9238,-3.7683,site,Power Station Dictionary 10250
+WDRGW,Windy Rig,55.2718,-4.1761,site,Power Station Dictionary 10309
+WHIHW,Whiteside Hill,55.3239,-4.0178,site,Power Station Dictionary 10310
+WHILW,Whitelee Wind Farm,55.7024,-4.043,site,Power Station Dictionary 10252
+WHTBB,Whitebirk BESS,53.76,-2.44,approximate,town or substation in the BM unit name; not checked
+WINN,,53.2662,-2.5347,site,Power Station Dictionary 10063
+WISTW,Brockloch Rig 2 Windfarm,55.2552,-4.1412,site,Power Station Dictionary 10167
+WLNYO,Walney Offshore Windfarm,54.044,-3.522,site,Power Station Dictionary 10246
+WLNYW,Walney Offshore Windfarm,54.044,-3.522,site,Power Station Dictionary 10246
+WOLVB,Wolverhampton West BESS,52.59,-2.13,approximate,town or substation in the BM unit name; not checked
+WTGRW,Wathegar,58.4395,-3.2296,site,Power Station Dictionary 10311
+WTGTB,Whitegate BESS,53.22,-2.56,approximate,town or substation in the BM unit name; not checked
+WTMSD,Westermost Rough Windfarm,53.9432,0.6812,site,Power Station Dictionary 10248
+WTMSO,Westermost Rough Windfarm,53.9432,0.6812,site,Power Station Dictionary 10248
+WYLF,Wylfa,53.3702,-4.4055,site,Power Station Dictionary 10139
