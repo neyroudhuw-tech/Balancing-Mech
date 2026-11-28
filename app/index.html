@@ -108,13 +108,34 @@ input[type=time]{width:8em}
 /* station map */
 .maplay{display:grid;grid-template-columns:minmax(0,calc(min(78vh,760px) * .557)) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
 .mapbox{position:relative;width:100%;max-width:calc(min(78vh,760px) * .557);aspect-ratio:621/1115}
-.mapbox>svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
-svg .land{fill:var(--mist);stroke:var(--axis);stroke-width:.8;stroke-linejoin:round}
+.mapsvg{position:absolute;inset:0;cursor:pointer;user-select:none;-webkit-user-select:none}
+.mapbox.zoomed .mapsvg{cursor:grab}.mapbox.zoomed .mapsvg:active{cursor:grabbing}
+.mapsvg>svg{display:block;width:100%;height:100%;overflow:hidden}
+svg .land{fill:var(--mist);stroke:var(--axis);stroke-width:.8;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 svg .near{fill:var(--line)}
-svg .dot{fill-opacity:.5;stroke-width:1.2}
+svg .dot{fill-opacity:.5;stroke-width:1.2;vector-effect:non-scaling-stroke;cursor:pointer}
 svg .dot.reg{fill-opacity:0;stroke-dasharray:3 2.5}
 svg .dot:hover{fill-opacity:.8}
-svg .mlab{font-size:21px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;pointer-events:none}
+svg .dot.sel{fill-opacity:.85;stroke:var(--ink);stroke-width:2.5}
+svg .mlab{font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-linejoin:round;pointer-events:none}
+.mapctl{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:4px;z-index:2}
+.mapctl button{width:36px;height:36px;min-height:0;padding:0;border-radius:8px;font-size:20px;line-height:1;background:var(--card);color:var(--ink)}
+.mapctl button:disabled{opacity:.4;cursor:default}
+.maphint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:12px;padding:4px 10px;border-radius:12px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+.maphint.on{opacity:.9}
+.mpanel{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px;background:var(--card)}
+.mpanel h3{margin:0}.mpanel h4{font-size:13px;margin:14px 0 4px;color:var(--ink2)}
+.mphead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:4px}
+.mclose{min-height:0;width:34px;height:34px;padding:0;font-size:20px;line-height:1;border-radius:8px;flex:none}
+.mfigs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.mfig{background:var(--mist);border-radius:8px;padding:8px 10px}
+.mfn{font-family:"Space Grotesk",Inter,sans-serif;font-size:22px;font-weight:600;line-height:1.15;margin:2px 0}
+.mfn.c-o{color:var(--offer)}.mfn.c-b{color:var(--bid)}
+svg.spc{display:block;max-width:100%;height:auto}
+ol.mini li.pick{cursor:pointer;border-radius:6px;padding-left:6px;padding-right:6px}ol.mini li.pick:hover,ol.mini li.pick[aria-current]{background:var(--mist)}
+ol.mini li.pick[aria-current] b{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:640px){.mfigs{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.maphint{transition:none}}
 .legend i.ring{background:transparent!important;border:1.5px dashed var(--ink2);border-radius:50%}
 .legend i.dotk{border-radius:50%}
 @media(max-width:760px){.maplay{grid-template-columns:minmax(0,1fr)}.mapbox{margin:0 auto}}
@@ -220,7 +241,7 @@ tr.nm td{color:var(--ink2)}tr.tot td{font-weight:600;border-top:1px solid var(--
   </div>
   <div class="maplay">
     <div class="mapbox" id="map"></div>
-    <div><div class="legend" id="mapKey"></div><ol class="mini" id="mapList"></ol><p class="small muted" id="mapCov"></p></div>
+    <div><div class="mpanel" id="mapPanel" role="region" aria-label="Station details" aria-live="polite" hidden></div><div class="legend" id="mapKey"></div><ol class="mini" id="mapList"></ol><p class="small muted" id="mapCov"></p></div>
   </div>
 </div></section>
 
@@ -308,7 +329,7 @@ tr.nm td{color:var(--ink2)}tr.tot td{font-weight:600;border-top:1px solid var(--
   </div>
   <div id="ownMapWrap" hidden>
     <div class="head" style="margin-top:28px">
-      <div><h3>On the map</h3><p class="lede" style="margin-bottom:0">The same period by station, sized by cash. Dashed circles add up stations without a mapped site in each region.</p></div>
+      <div><h3>On the map</h3><p class="lede" style="margin-bottom:0">The same period by station, sized by cash. Dashed circles add up stations without a mapped site in each region. Click a circle or a name for details; zoom with + and −, a double-click or Ctrl + scroll.</p></div>
       <div class="tabs" role="tablist" aria-label="Map shows" id="ownMapTabs">
         <button type="button" role="tab" data-m="off">Offers</button>
         <button type="button" role="tab" data-m="bid">Bids</button>
@@ -317,7 +338,7 @@ tr.nm td{color:var(--ink2)}tr.tot td{font-weight:600;border-top:1px solid var(--
     </div>
     <div class="maplay">
       <div class="mapbox" id="ownMap"></div>
-      <div><div class="legend" id="ownMapKey"></div><ol class="mini" id="ownMapList"></ol><p class="small muted" id="ownMapCov"></p></div>
+      <div><div class="mpanel" id="ownMapPanel" role="region" aria-label="Station details" aria-live="polite" hidden></div><div class="legend" id="ownMapKey"></div><ol class="mini" id="ownMapList"></ol><p class="small muted" id="ownMapCov"></p></div>
     </div>
   </div>
 </div></section>
@@ -421,7 +442,8 @@ const stationKey=ngu=>String(ngu).replace(/[-_]?\d+[A-Z]?$/,'')||ngu;
 const cleanName=n=>String(n||'').replace(/^BMUid for /i,'').replace(/\b(Ltd|Limited|plc|PLC|LLP)\b\.?/g,'').replace(/[\s,.]+$/,'').replace(/\s+/g,' ').trim();
 const NAMES={RYHPS:'Rye House',CNQPS:"Connah's Quay",HUMR:'VPI Immingham',SHBA:'South Humber Bank',SUTB:'Sutton Bridge',DAMC:'Damhead Creek',COSO:'Coryton',LAGA:'Langage',SHOS:'Shoreham',SEAB:'Seabank',ROCK:'Rocksavage',HIRWN:'Hirwaun',SPLN:'Spalding',WBURB:'West Burton B',STAY:'Staythorpe',SVRP:'Severn Power',CARR:'Carrington',PEMB:'Pembroke',GRAI:'Grain',DIDCB:'Didcot B',SCCL:'Saltend',KEAD:'Keadby',MRWD:'Marchwood',GYAR:'Great Yarmouth',LBAR:'Little Barford',PEHE:'Peterhead',DINO:'Dinorwig',FFES:'Ffestiniog',CRUA:'Cruachan',FOYE:'Foyers',DRAXX:'Drax',INDQ:'Indian Queens',COWE:'Cowes',DIDC:'Didcot OCGTs',PETEM:'Peterborough',DEPKG:'Deeside',EECL:'Enfield',CDCL:'Cottam',MEDP:'Medway',BRGG:'Brigg',CORB:'Corby',BAGE:'Baglan Bay',THUPG:'Thurrock'};
 const isCode=n=>!n||/^[A-Z0-9_]+(-[A-Z0-9]+)*$/.test(n);
-const unitName=(r,ngu)=>{const n=cleanName(r.name);if(!isCode(n))return n;const k=stationKey(ngu);return NAMES[k]?NAMES[k]+' ('+ngu+')':ngu};
+// Elexon's name, or when that is only a code, the page's own name or the one in data/locations.csv
+const unitName=(r,ngu)=>{const n=cleanName(r.name);if(!isCode(n))return n;const k=stationKey(ngu),nm=NAMES[k]||LOC_NAMES[k];return nm?nm+' ('+ngu+')':ngu};
 const fuelOf=(r,id)=>{if(r.fuel)return /^INT/.test(r.fuel)?'Interconnector':(FUEL[r.fuel]||r.fuel);if(/^(2__|V__|C__)/.test(id))return 'Secondary / aggregator';if(/^I_/.test(id))return 'Interconnector';return 'Other'};
 
 /* ---------- owners ---------- */
@@ -433,6 +455,7 @@ const OWNER_VIA_LEAD=new Set(["BHLAW","BLHLB","BLLA","BREDB","BROXB","BUSTB","CA
 /* LOCATIONS:BEGIN (generated from data/locations.csv by `npm run locations`; do not edit by hand) */
 const LOC={"ABERU":[51.7112,-3.4493],"ABRBO":[57.2226,-1.9728],"ABRTW":[55.6218,-3.9887],"ABTH":[51.3873,-3.4049],"ACHLW":[58.4479,-3.4565],"ACHRW":[56.3429,-5.3937],"AFTOW":[55.3128,-4.1691],"AIRSW":[54.9709,-4.7134],"AKGLW":[55.9233,-2.493],"ANSUW":[56.0659,-5.4492],"ARCHW":[55.1412,-4.6362],"ASHWW":[55.5149,-3.8142],"ASLVW":[55.2228,-4.8257],"BABAW":[58.4305,-4.3726],"BAGE":[51.7202,-5.0317],"BARK":[51.5566,0.1538],"BARKB":[51.5566,0.1538],"BDCHW":[58.4194,-3.4209],"BEATO":[58.1299,-3.07],"BEINW":[57.1756,-4.7891],"BETHW":[58.0779,-4.4275],"BHLAW":[57.223,-4.6689],"BLHLB":[57.52,-2.93],"BLKWW":[55.118,-4.034],"BLLA":[55.5908,-3.4827],"BLPFB":[51.55,0.37],"BNWKW":[58.352,-3.2143],"BOWLW":[53.9833,-3.2833],"BRBEO":[53.4877,-3.1958],"BRDUW":[56.42,-3.3618],"BRGG":[53.4423,-0.3296],"BRIDU":[51.1275,-3.006],"BRNLW":[56.844,-2.3746],"BROXB":[55.93,-3.47],"BRYBW":[57.3621,-3.9661],"BRYP":[51.3718,-3.3398],"BTUIW":[55.6838,-5.5371],"BURBW":[53.4877,-3.1958],"BUSTB":[52.55,-1.97],"CAIRW":[57.505,-3.0639],"CAPNB":[53.26,-2.95],"CARR":[53.4553,-2.5049],"CAS-BEU":[57.4447,-4.5526],"CAS-CLU":[56.7169,-3.7784],"CAS-CON":[57.6192,-4.8301],"CAS-GAR":[57.0661,-5.2892],"CAS-KIL":[56.4707,-4.3078],"CAS-MOR":[57.1449,-4.9625],"CATHB":[55.8,-4.21],"CDCL":[53.2192,-0.8679],"CGTHW":[57.1901,-4.3596],"CLAC":[56.2776,-4.9187],"CLAYB":[51.55,0.33],"CLDCW":[55.3104,-3.3508],"CLDNW":[55.3104,-3.3508],"CLDRW":[57.3087,-2.9224],"CLDSW":[55.3104,-3.3508],"CLFLW":[56.2831,-4.9579],"CMSTW":[58.4069,-3.2701],"CNCLW":[57.7903,-4.3801],"CNQPS":[53.2319,-3.0807],"COALB":[55.59,-3.92],"COCK":[55.9685,-2.9684],"CORB":[52.248,-0.8679],"COSO":[51.5429,0.835],"COTPS":[53.2455,-0.6482],"COUWW":[55.6807,-5.4849],"COVNB":[52.41,-1.51],"COWE":[50.7459,-1.2864],"CRDEW":[55.1763,-3.1698],"CREAW":[58.213,-4.502],"CRGHW":[56.3896,-4.79],"CRMLW":[57.6942,-4.8385],"CROYD":[51.37,-0.1],"CRUA":[56.3653,-5.2185],"CRYRW":[55.8938,-2.395],"CUPAB":[56.55,-3.27],"CWMD":[53.0659,-4.0115],"DALQW":[55.5845,-3.8885],"DALSW":[55.1837,-3.6628],"DAMC":[51.4609,0.5493],"DDGNO":[53.249,1.39],"DEEP":[53.1402,-3.208],"DERBY":[52.92,-1.47],"DERW":[52.9058,-1.3994],"DIDC":[51.6236,-1.2676],"DIDCB":[51.6236,-1.2676],"DINO":[53.0808,-3.9661],"DNGB":[50.9139,0.9639],"DNLWW":[55.7766,-2.2961],"DOREW":[57.3479,-3.1238],"DOUGW":[55.5749,-3.8558],"DRAXX":[53.7366,-0.9966],"DRSLW":[55.3113,-4.4842],"DUNGW":[57.2515,-4.2558],"EAAO":[52.233,2.499],"EDINW":[57.279,-6.2292],"EECL":[51.6623,-0.0228],"EGGPS":[53.7097,-0.835],"ERRO":[56.7346,-3.7903],"EWHLW":[55.2287,-3.2051],"EXETR":[50.72,-3.53],"FAARW":[57.325,-4.0942],"FALGW":[55.9369,-2.7686],"FASN":[57.3259,-4.7937],"FAWL":[50.8167,-1.3289],"FAWN":[50.8304,-1.3514],"FDUNT":[50.8304,-1.3514],"FELL":[50.8304,-1.3514],"FERR":[53.7357,-1.0327],"FERRB":[53.71,-1.28],"FFES":[53.0082,-3.9771],"FIDL":[53.3506,-2.8235],"FIFE":[56.1689,-3.3061],"FINL":[56.28,-3.6145],"FOYE":[57.2374,-4.3616],"FSDLW":[55.7808,-5.4799],"GAOFO":[51.893,2.035],"GDSTW":[57.4609,-2.4841],"GFLDW":[53.6684,-0.8724],"GLCHW":[54.9634,-4.7543],"GLNDO":[57.1541,-5.1746],"GLOFW":[57.2196,-2.8784],"GLWSW":[55.5343,-3.9219],"GNAPW":[55.0214,-5.0269],"GNFSW":[51.7394,1.1744],"GORDW":[58.0663,-3.8342],"GRAI":[51.4745,0.7031],"GRGBW":[52.066,1.7139],"GRIFW":[56.5292,-3.3948],"GRMO":[55.9307,-3.0322],"GYAR":[52.5964,1.626],"GYMRO":[53.459,-3.584],"GYMRW":[53.459,-3.584],"HADHW":[55.2478,-4.7021],"HAMHB":[52.52,-1.71],"HBHDW":[55.8153,-3.5475],"HEYM":[54.0289,-2.9161],"HINB":[51.138,-3.3179],"HIRWN":[51.74,-3.52],"HLGLW":[57.5105,-3.6156],"HLTWW":[57.4863,-2.406],"HMGTO":[53.644,0.293],"HOWAO":[53.8849,1.791],"HRHLW":[55.4057,-4.0541],"HRSTW":[55.229,-3.6365],"HRTL":[54.6865,-1.0986],"HUMR":[53.6902,0],"HUNB":[55.6466,-4.823],"HYWDW":[57.483,-1.35],"ILMEB":[51.73,-0.88],"INDQ":[50.3735,-5.0647],"IRNPS":[52.603,-2.5049],"KEAD":[53.586,-0.4944],"KEADGT":[53.586,-0.4944],"KENNW":[55.5212,-3.9239],"KILBW":[58.0395,-4.0564],"KILLPG":[53.6595,-0.2551],"KILNS":[53.6595,-0.2551],"KILSB":[55.58,-4.48],"KINCW":[56.9835,-1.8774],"KINO":[51.4189,0.6027],"KLGLW":[55.05,-4.7653],"KLYN-A":[52.7273,0.3801],"KNLCV":[56.7023,-4.865],"KPMRW":[55.6073,-4.1062],"KTHLW":[55.8173,-2.8255],"LAGA":[50.4925,-3.9661],"LARYO":[51.6453,1.3623],"LBAR":[52.2211,-0.2307],"LCLTW":[57.7394,-4.5593],"LCSMH":[56.829,-5.073],"LIMKW":[58.53,-3.7],"LIONB":[54.58,-1.1],"LITRB":[56.12,-3.32],"LITT":[51.4653,0.2417],"LITTD":[51.4653,0.2417],"LNCSO":[53.2652,0.5273],"LNCSW":[53.2652,0.5273],"LNMTH":[55.2042,-1.5208],"LOAN":[56.0475,-3.4387],"MARK":[57.4804,-3.6035],"MDHLW":[56.9647,-2.482],"MEDP":[51.3786,0.8899],"MIDMW":[55.51,-3.8093],"MILWW":[57.2196,-4.8669],"MINSW":[55.0406,-3.4717],"MKFRB":[53.76,-1.24],"MKHLW":[55.16,-4.823],"MOWEO":[58.188,-2.72],"MOWWO":[58.1,-3.05],"MOYEW":[57.3903,-4.0649],"MRWD":[50.8988,-1.4372],"MYGPW":[55.2488,-3.5148],"NANT":[56.1639,-5.2515],"NEWPB":[51.58,-2.99],"NLSTB":[55.78,-4.43],"NTAWB":[50.8,-3.9],"OCHLB":[52.54,-2.03],"OLDS":[51.6489,-2.5708],"OMNDD":[54.1,-3.4],"OMNDO":[54.1,-3.4],"OMNDW":[54.1,-3.4],"PAUHW":[57.4519,-3.4582],"PEHE":[57.5276,-1.8677],"PEMB":[51.6844,-4.9964],"PETEM":[52.5769,-0.2047],"PGBIW":[55.8344,-2.8533],"PILLB":[53.79,-0.43],"PNYCW":[51.7107,-3.5614],"RATS":[52.8559,-1.2195],"RATSGT":[52.8559,-1.2195],"RCBKO":[53.276,0.841],"REDGT":[52.3002,-1.9328],"RHEI":[52.3962,-3.8993],"RMPNO":[50.67,-0.27],"ROCK":[53.3309,-2.5928],"ROOS":[54.156,-3.1531],"ROTH":[57.505,-3.0639],"RREW":[54.75,-3.7167],"RRWW":[54.75,-3.7167],"RSHLW":[58.0033,-4.5508],"RUGGT":[52.7296,-1.9446],"RUGPS":[52.7296,-1.9446],"RYHPS":[51.8154,-0.2856],"SAKNW":[55.378,-4.0259],"SANQW":[55.3227,-4.0234],"SCCL":[53.8331,-0.1318],"SEAB":[51.4814,-2.6147],"SEEL":[52.81,-0.13],"SEVIU":[51.128,0.9075],"SGRWO":[56.5715,-1.9657],"SHBA":[53.6186,-0.1318],"SHOS":[50.8822,-0.2527],"SHOT":[53.2338,-3.0326],"SHRSO":[53.135,1.147],"SHRSW":[53.135,1.147],"SIZB":[52.215,1.6197],"SKELB":[53.55,-2.78],"SLOY":[56.2006,-4.7351],"SOKYW":[55.3247,-4.3245],"SOLUU":[51.5877,-2.9983],"SPLN":[52.816,-0.2527],"STALB":[53.62,-0.21],"STAY":[53.0412,-0.9888],"STLGW":[57.0999,-4.4613],"STRNW":[58.3853,-3.8909],"SUNDB":[51.93,-0.48],"SUTB":[52.6231,0.0989],"SVRP":[51.5492,-2.9734],"TAYL":[51.546,-0.2575],"TDBNW":[55.77,-2.81],"TEBWB":[51.93,-0.56],"TESI":[54.5735,-1.1302],"TGP":[51.47,0.3326],"THMRB":[51.75,-0.97],"THNTO":[51.3855,1.4612],"THNTW":[51.3855,1.4612],"THURB":[51.47,0.36],"TILB":[51.4549,0.3917],"TKNEW":[53.478,0.839],"TKNWW":[53.478,0.839],"TLYMW":[56.6717,-3.2944],"TORN":[55.8136,-2.0544],"TRLGW":[55.2337,-4.8074],"TULWW":[56.6623,-2.5818],"TWSHW":[55.3154,-3.9156],"USKM":[51.6112,-3.0432],"VKNGW":[60.3,-1.3],"WBUGT":[53.3637,-0.5383],"WBUPS":[53.3637,-0.5383],"WBURB":[53.3637,-0.5383],"WDNSO":[53.9238,-3.7683],"WDNSW":[53.9238,-3.7683],"WDRGW":[55.2718,-4.1761],"WHIHW":[55.3239,-4.0178],"WHILW":[55.7024,-4.043],"WHTBB":[53.76,-2.44],"WINN":[53.2662,-2.5347],"WISTW":[55.2552,-4.1412],"WLNYO":[54.044,-3.522],"WLNYW":[54.044,-3.522],"WOLVB":[52.59,-2.13],"WTGRW":[58.4395,-3.2296],"WTGTB":[53.22,-2.56],"WTMSD":[53.9432,0.6812],"WTMSO":[53.9432,0.6812],"WYLF":[53.3702,-4.4055]};
 const LOC_APPROX=new Set(["BLHLB","BLPFB","BROXB","BUSTB","CAPNB","CATHB","CLAYB","COALB","COVNB","CROYD","CUPAB","DERBY","EXETR","FERRB","HAMHB","HIRWN","ILMEB","KILSB","LIMKW","LIONB","LITRB","MKFRB","MOWWO","NEWPB","NLSTB","NTAWB","OCHLB","PILLB","SEEL","SKELB","STALB","SUNDB","TEBWB","THMRB","THURB","VKNGW","WHTBB","WOLVB","WTGTB"]);
+const LOC_NAMES={"ABERU":"Aberdare District Energy","ABRBO":"Aberdeen Bay","ABRTW":"Auchrobert Wind Farm","ABTH":"Aberthaw B","ACHLW":"Achlachan","ACHRW":"AChruach Wind Farm","AFTOW":"Afton","AIRSW":"Airies Windfarm","AKGLW":"Aikengall 2 Wind Farm Generation","ANSUW":"An Suidhe Windfarm","ARCHW":"Arecleoch Windfarm","ASHWW":"Andershaw Wind Farm","ASLVW":"Assel Valley Wind Farm","BABAW":"Baillie Wind Farm","BAGE":"Baglan Bay","BARK":"Barking 2 MGT","BARKB":"Barking 2 MGT","BDCHW":"Bad a Cheo","BEATO":"Beatrice","BEINW":"Beinneun Wind Farm","BETHW":"Beinn Tharsuinn","BHLAW":"Bhlaraidh Windfarm 1","BLHLB":"Blackhillock BESS","BLKWW":"Blackcraig Windfarm","BLLA":"Black Law Wind Farm","BLPFB":"Bulphan Fen BESS","BNWKW":"Burn of Whilk Windfarm","BOWLW":"Barrow Offshore Windfarm","BRBEO":"Burbo Bank Offshore Windfarm","BRDUW":"Braes of Doune","BRGG":"Brigg","BRIDU":"Bridgewater District Energy","BRNLW":"Brownieleys Windfarm","BROXB":"Broxburn BESS","BRYBW":"Berry Burn Windfarm","BRYP":"Barry","BTUIW":"Beinn An Tuirc 2 Windfarm","BURBW":"Burbo Bank Offshore Windfarm","BUSTB":"Bustleholme BESS","CAIRW":"Cairn Uish / Rothes Windfarm Extension","CAPNB":"Capenhurst BESS","CARR":"Carrington","CAS-BEU":"Beauly Cascade","CAS-CLU":"Clunie Cascade","CAS-CON":"Conon Cascade","CAS-GAR":"Garry Cascade","CAS-KIL":"Killin Cascade","CAS-MOR":"Moriston Cascade","CATHB":"Cathkin BESS","CDCL":"Cottam Development Centre Limited","CGTHW":"Corriegarth Wind Farm","CLAC":"Clachan Power Station","CLAYB":"Clay Tye BESS","CLDRW":"Clashindarroch Wind Farm","CLFLW":"Clachan Flats Windfarm","CMSTW":"Camster Wind Farm","CNCLW":"Coire Na Cloiche","CNQPS":"Connahs Quay","COALB":"Coalburn BESS","COCK":"Cockenzie","CORB":"Corby","COSO":"Coryton","COTPS":"Cottam","COUWW":"Cour Wind Farm","COVNB":"Coventry BESS","COWE":"Cowes","CRDEW":"Crossdykes","CREAW":"Creag Riabhach Wind Farm","CRGHW":"Carraig Gheal Wind Farm","CRMLW":"Corriemoillie Wind Farm","CROYD":"Croydon OCGT","CRUA":"Crauchan","CRYRW":"Crystal Rig Wind Farm","CUPAB":"Coupar Angus BESS","CWMD":"Cwm Dyli","DALQW":"Dalquhandy Wind Farm","DALSW":"Dalswinton Wind Farm","DAMC":"Damhead Creek","DDGNO":"Dudgeon Offshore Wind Farm Generator","DEEP":"Deeside","DERBY":"Derby OCGT","DERW":"Derwent","DIDC":"Didcot","DIDCB":"Didcot","DINO":"Dinorwig","DNGB":"Dungeness B","DNLWW":"Dun Law Extension Windfarm","DOREW":"Dorenell","DOUGW":"Douglas West Wind Farm","DRAXX":"Drax","DRSLW":"Dersalloch Windfarm","DUNGW":"Dunmglass Wind Farm","EAAO":"East Anglia","EDINW":"Edinbane Windfarm","EECL":"Enfield Energy","EGGPS":"Eggborough","ERRO":"Errochty G","EWHLW":"Ewe Hill II Wind Farm","EXETR":"Exeter OCGT","FAARW":"Farr Wind Farm","FALGW":"Fallago Rig Wind Farm","FASN":"Fasnakyle G","FAWL":"Fawley","FAWN":"Fawley Cogen","FDUNT":"Fort Dunlop","FELL":"Fellside","FERR":"Ferrybridge C","FERRB":"Ferrybridge BESS","FFES":"Ffestiniog","FIDL":"Fiddlers Ferry","FIFE":"Fife CCGT","FINL":"Finlarig","FOYE":"Foyers G","FSDLW":"Freasdail Wind Farm","GAOFO":"Galloper Offshore Windfarm 1","GDSTW":"Gordonstown Windfarm","GFLDW":"Goole Fields 1 Windfarm","GLCHW":"Glenchamber Wind Farm","GLNDO":"Glendoe","GLOFW":"Glens of Foudland","GLWSW":"Galawhistle Wind Farm","GNAPW":"Glen App Wind Farm","GNFSW":"Gunfleet Sands Windfarm","GORDW":"Gordonbush Wind Farm","GRAI":"Grain","GRGBW":"Greater Gabbard Offshore Windfarm","GRIFW":"Griffin Wind Farm","GRMO":"Grangemouth CHP Ltd","GYAR":"Great Yarmouth","GYMRO":"Gwynt y Mor Offshore Wind Farm","GYMRW":"Gwynt y Mor Offshore Wind Farm","HADHW":"Hadyard Hill Wind Farm","HAMHB":"Hams Hall BESS","HBHDW":"Harburnhead Wind Farm","HEYM":"Heysham","HINB":"Hinkley Point B","HIRWN":"Hirwaun OCGT","HLGLW":"Hill of Glaschyle Windfarm","HLTWW":"Hill of Towie Windfarm","HMGTO":"Humber Offshore Wind Farm","HOWAO":"Hornsea","HRHLW":"Hare Hill Extension Wind Farm","HRSTW":"Harestanes Windfarm","HRTL":"Hartlepool","HUMR":"Immingham CHP","HUNB":"Hunterston Generator","HYWDW":"Hywind Generator 1","ILMEB":"Ilmer Lane BESS","INDQ":"Indian Queens","IRNPS":"Ironbridge B","KEAD":"Keadby","KEADGT":"Keadby","KENNW":"Kennoxhead Wind Farm","KILBW":"Kilbraur Windfarm","KILLPG":"Killingholme","KILNS":"Killingholme","KILSB":"Kilmarnock South BESS","KINCW":"Kincardine","KINO":"Kingsnorth","KLGLW":"Kilgallioch Wind Farm","KLYN-A":"Kings Lynn","KNLCV":"Kinlochleven Hydro","KPMRW":"Kype Muir","KTHLW":"Keith Hill Windfarm","LAGA":"Langage","LARYO":"London Array Windfarm","LBAR":"Little Barford","LCLTW":"Lochluichart Windfarm","LCSMH":"Lochaber Hydro","LIMKW":"Limekiln wind farm","LIONB":"Wilton BESS","LITRB":"Little Raith BESS","LITT":"Littlebrook D","LITTD":"Littlebrook D","LNCSO":"Lincs Offshore Wind Farm","LNCSW":"Lincs Offshore Wind Farm","LNMTH":"Lynemouth Generator","LOAN":"Longannet","MARK":"Rothes Bio-Plant CHP","MDHLW":"Mid Hill Windfarm","MEDP":"Medway","MIDMW":"Middle Muir","MILWW":"Millennium Wind Farm","MINSW":"Minsca Wind Farm","MKFRB":"Monk Fryston BESS","MKHLW":"Mark Hill Windfarm","MOWEO":"Moray East","MOWWO":"Moray West","MOYEW":"Moy Windfarm","MRWD":"Marchwood","MYGPW":"Minnygap Wind Farm","NANT":"Nant","NEWPB":"Newport BESS","NLSTB":"Neilston BESS","NTAWB":"North Tawton BESS","OCHLB":"Ocker Hill BESS","OLDS":"Oldbury","OMNDD":"Ormonde Windfarm","OMNDO":"Ormonde Windfarm","OMNDW":"Ormonde Windfarm","PAUHW":"Pauls Hill Windfarm","PEHE":"Peterhead","PEMB":"Pembroke Power Station -","PETEM":"Peterborough","PGBIW":"Pogbie","PILLB":"Pillswood BESS","PNYCW":"Pen y Cymoedd Wind Farm","RATS":"Ratcliffe on Soar","RATSGT":"Ratcliffe on Soar","RCBKO":"Race Bank Offshore Wind Farm","REDGT":"Redditch","RHEI":"Rheidol","RMPNO":"Rampion Offshore Windfarm","ROCK":"Rocksavage","ROOS":"Roosecote","ROTH":"Rothes (Cairn Uish) Wind Farm","RREW":"Robin Rigg","RRWW":"Robin Rigg","RSHLW":"Rosehall","RUGGT":"Rugeley B","RUGPS":"Rugeley B","RYHPS":"Rye House","SAKNW":"Sandy Knowe Wind Farm","SANQW":"Sanquhar Community Wind Farm Generation","SCCL":"Saltend South","SEAB":"Seabank","SEEL":"Spalding Energy Expansion","SEVIU":"Sevington District Energy","SGRWO":"Seagreen Offshore Wind Farm","SHBA":"South Humber Bank","SHOS":"Shoreham","SHOT":"Shotton CHP","SHRSO":"Sheringham Shoals Windfarm","SHRSW":"Sheringham Shoals Windfarm","SIZB":"Sizewell","SKELB":"Skelmersdale BESS","SLOY":"Sloy G","SOKYW":"South Kyle Wind Farm","SOLUU":"Solutia District Energy","SPLN":"Spalding","STALB":"Immingham BESS","STAY":"Staythorpe","STLGW":"Stronelairg Windfarm","STRNW":"Strathy North Wind Farm 1","SUNDB":"Sundon BESS","SUTB":"Sutton Bridge","SVRP":"Severn Power","TAYL":"Taylors Lane","TDBNW":"Toddleburn Wind Farm","TEBWB":"Tebworth BESS","TESI":"Teesside","TGP":"Tilbury Green Power One","THMRB":"Thame Road BESS","THNTO":"Thanet Offshore Windfarm","THNTW":"Thanet Offshore Windfarm","THURB":"Thurrock BESS","TILB":"Tilbury B","TKNEW":"Triton Knoll","TKNWW":"Triton Knoll","TLYMW":"Tullymurdoch","TORN":"Torness Generator","TRLGW":"Tralorg","TULWW":"Tullo","TWSHW":"Twenty Shillings","USKM":"Uskmouth","VKNGW":"Viking (Shetland)","WBUGT":"West Burton","WBUPS":"West Burton","WBURB":"West Burton","WDNSO":"West of Duddon Sands","WDNSW":"West of Duddon Sands","WDRGW":"Windy Rig","WHIHW":"Whiteside Hill","WHILW":"Whitelee Wind Farm","WHTBB":"Whitebirk BESS","WISTW":"Brockloch Rig 2 Windfarm","WLNYO":"Walney Offshore Windfarm","WLNYW":"Walney Offshore Windfarm","WOLVB":"Wolverhampton West BESS","WTGRW":"Wathegar","WTGTB":"Whitegate BESS","WTMSD":"Westermost Rough Windfarm","WTMSO":"Westermost Rough Windfarm","WYLF":"Wylfa"};
 /* LOCATIONS:END */
 /* MAP:BEGIN (generated by scripts/build-map.mjs from Natural Earth; do not edit by hand) */
 const GB={"w":621,"h":1115,"lon0":-8,"lat1":60.95,"kx":58.07,"ky":100,"land":"M284.5 769l2.5 0.5l4.5 3.5l3.5 3.5l-1.5 4l1 2l5.5 12.5l6.5 5l0 2l-2 2l-13-4l-3.5 2l-4.5 6l-2 4.5l0.5 2l9 6l0 3l-7.5 14l1 2l6-0.5l0.5 1.5l-1 3l-8.5 3.5l-3 2l-0.5 2l0.5 2l4 4l7 3.5l2.5 3l0 4.5l-7 8.5l-1 6.5l0 5.5l2.5 6.5l3 5l3.5 3.5l2.5-0.5l4.5 1.5l8 7.5l2 3l-1 4l0.5 13.5l-4 4.5l-14 4l-6 4.5l-10 9.5l-2 1l-16-2.5l-11.5-12.5l-7.5-5l-3-1l-3 2l-7 1.5l-7-0.5l3.5-5.5l5-3.5l-11-2.5l-2.5-1.5l-3.5-4l-8.5-1l-4 1l-7 5.5l-10.5 6l-13-8l-2.5-3.5l0-7l-2-5l-3.5-2l4.5-7l5.5-4.5l12.5-4.5l18-11l10.5-4.5l9.5-8l4-5l6-15l4-6.5l-4-2l-2-5l0.5-5l2-4.5l-1.5-5.5l-3-6l1-9.5l-7.5 0l-7.5 2l-6.5 3.5l-6.5 4.5l-6 1l0-4l2.5-4.5l7-7l7-5.5l4-9l3.5-4l9.5-7.5l17.5-8.5l2.5-0.5l7 1l6.5-1l6-3l6-0.5l13 8.5zM221 763l2.5 1.5l6 0l-2 4l-7 4.5l-4.5 5l-5.5 3.5l-2.5-4.5l-3 0.5l-5-8.5l-0.5-12.5l6-3.5l8.5 0.5l7 9.5zM347.5 514l-2 1l-8.5 11l-4.5 4l-2.5 1l0 1l7 16.5l-0.5 2l-8 6.5l-8 3l-3.5 3.5l-8 11.5l-10 8.5l-5 6l-3 1l-3 3l-2.5 5.5l-20.5-0.5l-6.5 2l-6.5 5l-3.5 2l-3.5 0.5l-7 6.5l-3.5 2.5l-6.5-0.5l-3.5 0.5l-2.5-2l-2-3.5l-2.5-1l-3 1l-6 5l-6.5 2.5l-7.5-3l-9.5-5.5l-2 2l-2.5 5.5l-1 8l-7-7l-6-10l-2-6l-0.5-6.5l3.5-2.5l3.5 2l5-16l14.5-27l2.5-8l-0.5-5.5l-2.5-4.5l-9.5-10l1-17.5l4-6.5l13 0l-5-2.5l-10-8.5l0-3l2.5-8l-3.5 4.5l-4 8.5l-2.5 2l-7 2.5l-1.5 4l-1 1l-3.5 0.5l-1.5 4l-0.5 0.5l-1-4.5l0-7l1.5-6.5l2.5-5l10.5-12l-5 4l-11.5 10.5l-7.5 9.5l-0.5 4.5l2.5 12l-0.5 6l-10 38l-2 4l-1.5 2l-2 0.5l-4.5-1l-2.5-3l1-8l4-18l2-5l2.5-4.5l6-8l0-1l-4 2l-2-0.5l-1-2l1-24l3-8l1-11.5l3-10l3-7l2.5-9.5l3.5-4l1-6.5l4-6.5l3.5-7.5l-2 1l-20 18.5l-5 3.5l-7-1l-5.5-2l-4-4.5l-2-8.5l-5 0l-4.5-1.5l0-1.5l5.5-4.5l9-1.5l9-7.5l-8-5l1-1.5l6.5-4l8.5-14l1.5-13.5l-4-6l-1.5-4l-8-4.5l-1.5-5.5l1-3.5l3-3l3.5-2.5l6.5-2l-5.5-2.5l-2.5-3l-1.5-4.5l0-2.5l3-11l1.5-4.5l3.5-5.5l15 0l1.5-2.5l2 0l7.5 2.5l-1-2.5l-12.5-14l-1.5-2.5l4-7.5l-0.5-6.5l1-3l4-1l12 0l3-1.5l-4-8l-0.5-4l1.5-13.5l2.5-4.5l5.5-2.5l7 1.5l2.5 2l2.5 4.5l2.5-0.5l8-4.5l2.5-1l3.5 5.5l14.5-4l19-2l11.5-3l12-1l11.5-3.5l12 1.5l0 2l-0.5 2.5l-3 7.5l0.5 8l-0.5 2.5l-1.5 3l-4.5 6l-11.5 8l-21 19l-12.5 9l-2 4.5l-1 6.5l7.5 1l3 2l-1.5 3.5l-11.5 11l-3 9.5l8.5 0l7-2l14-6l13-5l6 0l12.5 3.5l3 0.5l5-2l5 0l35.5 1l10-2l6.5 2.5l5.5 6.5l5.5 11.5l-0.5 2l-3 5.5l-6 7l-5 9l-4 15.5l-9.5 24l-10 13.5l-4 9.5l-5.5 7.5l-5 4.5l-5.5 3l-16 3.5l-4.5 2.5l-5 4l-5.5 2l6.5 0l6.5-2.5l11.5-1l13.5 8l-1 6.5l-5.5 5.5l-12.5 0.5l-11.5 11.5l-5 3.5l-5.5 1.5l-7-0.5l-12.5-3l-5.5-3l5 5l5.5 3l32.5 6.5l12.5-7.5l13.5 0l26.5 12l7.5 9.5zM316.5 172l-6.5 0l3.5-6l4-1.5l7.5 0.5l-1.5 3l-7 4zM404 43.5l-1.5 1.5l-5.5-10.5l4-11.5l5 0.5l1 3l-0.5 2.5l-2.5 0.5l-0.5 1l1 5l-0.5 8zM388.5 41.5l1.5 7l3-2l4.5 6.5l2 0l4-2.5l-1 6.5l-5.5 25.5l-1 1l-1 11l-3 3.5l-2 8.5l-1 0.5l-3-3l4.5-20.5l-1-4l-2-3.5l-5 0l-4 1.5l-1-4.5l-1-1l-5.5 0l-2-0.5l-1-5l5-1.5l5 1l6.5-4.5l-4-13.5l-6-1l-1-1.5l1-2l3-1.5l5-7l3-1l3.5 0l-0.5 7.5zM419.5 14l-3 9.5l0 3l-4.5 0l-1-1l-1-5l1.5-6.5l1.5-0.5l1.5 1l2-2.5l1.5 0l1.5 2zM281 215.5l-3.5 1.5l-3.5 0l-5-6l-2-4l0.5-3l2-1l5 1.5l2.5 5l1 4l3 1.5l0 0.5zM294.5 221l-0.5 0l-2-1.5l-3.5-7l5.5-1l2.5 0.5l-2 9zM287 192l-1 2.5l4.5 0l6.5 2l4 0.5l3 2.5l-1.5 5l-2 1l-2 0.5l-8-5l-10 2l-2-0.5l-1-1.5l-1-6l-4 3.5l-1.5-0.5l-1-1.5l0-3.5l0-4.5l2.5-6.5l3.5-1.5l5.5 1l6 3.5l1.5 2.5l0 1.5l-2 3zM306 176.5l-5 2.5l-2-2l-0.5-6.5l-9-4.5l-2-3.5l0.5-1l4-1l6.5 5.5l2.5 5l5 1.5l0.5 0.5l-0.5 3.5zM81 436.5l-3.5 0.5l0-1.5l5.5-6.5l4-1l1 0.5l-2.5 4l-4.5 4zM168 550l-7 0l-3-0.5l-3-2.5l-3.5-14l1-4.5l3-4.5l4-0.5l4 2.5l1.5 2.5l3 9l0.5 8l-0.5 4.5zM129 460.5l-23 5.5l-8-0.5l-1-2.5l2-2l6.5-1.5l2.5-13.5l-10-6l-0.5-2l1-3l1-1l6-3.5l2.5-0.5l2 0.5l4.5 3.5l4.5 7.5l6.5 1l4.5 3.5l-1 14.5zM108.5 502l4.5 23.5l-2 3.5l-9.5 5.5l-3 0l0-1.5l2-5l-2-6l1-4.5l-1-0.5l-1.5 0.5l-7 7l-2.5 1l0-1.5l1.5-6l0.5-4l1-2l4-4l1.5-0.5l2 2l5.5-5l5-2.5zM118 513.5l-1.5 1l-3 0l-1.5-4.5l0-4.5l1.5-3l8-5l-3.5-1.5l-0.5-1.5l2-4l8.5-6.5l2-1l2 0l-4 11.5l-10 19zM104.5 258.5l-7.5 17.5l-2.5 0.5l-2.5 4.5l-8 4.5l7 0.5l1.5 1.5l0.5 3.5l-1.5 2l-9 8l-6 3l-6.5 8l-3.5 0.5l-3 5l-3 2.5l-1.5 0l-1.5-1l-4.5-5.5l7.5-5l1-3l5-3l-0.5-1l-8-4l-3-3l0-1.5l4-3l-2-0.5l-1-1.5l-2.5-1l-1-6l0.5-4l4.5-5l3.5 1l3.5 3.5l4.5-1l5 0.5l-3.5-9.5l0.5-1.5l2-2l11.5-6.5l14.5-10l3.5-2l1 1.5l1.5 5.5l-0.5 7zM100 398.5l-2 1.5l-2-0.5l-2-1.5l-3-5l6.5-3l2.5 2l1 2l0 2.5l-1 2zM107.5 344.5l-1 9.5l2 9.5l2 1.5l1.5 1.5l11 2l10-0.5l2 1.5l0.5 3l-1.5 2.5l-6 5.5l-9 10l-2 0l-1.5-0.5l-1.5-15l-7.5 2l-6-0.5l-3-1.5l-7-12.5l-13.5-4l-4-4.5l-1-3l0.5-2l2.5-3.5l4 1l2-0.5l1.5-1.5l-2-6l13.5-4l1.5-6l3-0.5l3.5 2l4.5 6.5l1 8zM46 326.5l6.5 6l-5 9l-8 0l-11.5-6.5l1-3.5l2-2l1.5 0l3 1l3.5-2l3.5 1l3.5-3zM43.5 383.5l-2.5 0.5l-3-0.5l-2-1.5l-2-6l-0.5-4l1-7l-0.5-8l7-0.5l1.5 1.5l1 25.5zM34 398.5l-5 1.5l-2-1l-0.5-1l1-3.5l4-1.5l3 2l0.5 1.5l-1 2zM309.5 932.5l-0.5-13.5l1-4l-2-3l-8-7.5l-4.5-1.5l-2.5 0.5l-3.5-3.5l-3-5l-2.5-6.5l0-5.5l1-6.5l7-8.5l0-4.5l-2.5-3l-7-3.5l-4-4l-0.5-2l0.5-2l3-2l8.5-3.5l1-3l-0.5-1.5l-6 0.5l-1-2l7.5-14l0-3l-9-6l-0.5-2l2-4.5l4.5-6l3.5-2l13 4l2-2l0-2l-6.5-5l-5.5-12.5l-1-2l1.5-4l-3.5-3.5l-4.5-3.5l-2.5-0.5l-4-13.5l6-3l8.5 12l3 1l7-1.5l-2.5-2l-3 0l-4-2l-3.5-4l-5.5-12.5l0.5-7l7.5-15l-3-1l-3-3l-1-7l1.5-6l7-5.5l2.5-8.5l1-9l-1.5-4l-7.5 0.5l-3.5 1.5l-3 3l-3.5-0.5l-9-10l-5-7.5l-9-16.5l-1.5-9.5l7.5-21l11.5-13l13-5l-2.5-0.5l2.5-5.5l3-3l3-1l5-6l10-8.5l8-11.5l3.5-3.5l8-3l8-6.5l0.5-2l-7-16.5l0-1l2.5-1l4.5-4l8.5-11l2-1l11 14l10 10l2.5 7l11 47.5l7.5 25l3.5 7l4.5 5l23 11.5l5 3.5l17.5 22.5l8 9l8.5 7l-4 4l-3 6l2.5 8l10 19.5l6.5 13.5l-5-3l-3 0.5l-3-1l-11.5-9l-11 2l-6.5-1l-5.5 0l10.5 3l11 0.5l24.5 22l8.5 13.5l4.5 17.5l-3 8l-5.5 5l-9.5 12.5l14 9.5l2.5 0l3-1.5l10.5-14l8.5-1l7 0.5l7 1.5l6.5-0.5l12.5 3.5l6.5 3l16 14l3 8l2 9.5l0 11l-6 19l-1.5 12l-3.5 7.5l-8.5 9l-5.5 4l-2.5-2l-2.5 0.5l0 2l2.5 5l0 5.5l-5 4l-5 2l-8.5-2.5l-12 8l8.5 4l2 4.5l-2 7.5l-5.5 3l-6 1.5l-6 0.5l-5 2l-5 3.5l6-2l4.5 1.5l2.5 6.5l2.5 2l11.5 2.5l7.5 0l14-1.5l7 0l2 1l-1 18.5l-1.5 2.5l-19 11l-3.5 7.5l-1 4.5l-11-1l-5 5l-9 3l-13.5 8l-5.5 1l-24-5l-14 0.5l-19.5 4.5l-5-1l-7.5-4l-7.5-3l-9-1l-7.5-4l4.5 7.5l-10.5 7.5l-5 1l-5 0l-10.5 2l-9.5-1l1.5 5l2.5 4.5l-2 2l-2 0.5l-18.5-3l-2.5 0.5l-2.5 3l-6.5-1.5l-6.5-5.5l-6.5-3.5l-7.5-1.5l-5.5 0.5l-23.5 8.5l-5 8l-2 12l-3.5 11l-5.5 8l-6.5 1l-6.5-5.5l-11.5-6.5l-4-4l-1.5-0.5l-1.5 1.5l-4.5 2l-5 0l-7 2l-13 5l-5 3.5l-11.5 9.5l-2 2.5l-4 9.5l-6.5 2l-5.5-6.5l-6.5-2l-7 2l-4 3.5l-2-2.5l0-5.5l5-6.5l13.5-5l11.5-13l5.5-7.5l2.5-4.5l2.5-3l4-1l2-4.5l16-19.5l1.5-4.5l2-15.5l13-5l6.5-16.5l1.5-1l18.5-3l13.5 0l13.5 3.5l7 0l7-1l5.5-4.5l9-15.5l17-20.5l9.5-13l-6.5 4.5l-7.5 7zM402.5 1026l-4.5 3.5l-3 5.5l-3 1l-3.5 0l-12-8l-2.5 0.5l2.5-4l7.5-3l4.5-4l9.5 4l4.5 4.5z","near":"M208.5 676.5l-12 12.5l-4.5-2l-5.5 0.5l5-15l5-4l6-11l5-3l3 1l2 12.5l-3 4.5l-1 4zM103.5 686l-5-0.5l-5.5 3.5l-14.5 0l-1-2.5l1-8l-1-2l-6-1l-2-2l-3-5.5l-1.5-6l-7.5-7.5l-2.5-0.5l-8.5 11l2.5 6l-10 10.5l-1.5 1.5l-3-1.5l-8 0l-3.5-1l-4.5-4l-10-3l-2-7l-13.5-13l-1.5-4l6-5.5l14.5-6l2.5-2.5l0-2l-8-5l-1.5-3.5l2.5-2l7.5 1l11-6l6-10.5l4-15.5l9.5-6l2 3.5l4.5 0.5l4.5-3l4.5-10.5l14.5-1l13-4.5l20 2.5l5.5 7l3 11.5l6.5 11.5l9 10l0.5 6l-10 7l0 4.5l8.5-3.5l9 1l3 4.5l3.5 12l-1 6l-2.5-2l-2.5-5.5l-6-3.5l1.5 7l-0.5 10l6 1l-3 9.5l-6 3l-7 1l-6 14.5l-5 4l-6-1l-5.5-3zM45.5 586l-9.5 6l-4 15.5l-6 10.5l-11 6l-7.5-1l-2.5 2l1.5 3.5l8 5l0 2l-2.5 2.5l-14.5 6l-6 5.5l1.5 4l13.5 13l2 7l10 3l4.5 4l3.5 1l8 0l3 1.5l1.5-1.5l10-10.5l-2.5-6l8.5-11l2.5 0.5l7.5 7.5l1.5 6l3 5.5l2 2l6 1l1 2l-1 8l1 2.5l14.5 0l5.5-3.5l5 0.5l2.5 3.5l1 4l-4.5 1l-4-0.5l-2.5 2.5l0 4.5l1.5 6l3 4l4.5 20l3 6l0.5 19l-1 2.5l6 27.5l1 16.5l-8 18.5l-3 19.5l-7.5 14.5l-7 5.5l8.5 10l-7 4l-7 1.5l-8-2.5l-5 0.5l-6 5l-1.5-1l-3-8l-2 8.5l-4.5 2.5l-8-0.5l-13 2l-5 2.5l-5.5 10.5l-14.5 6l-4.5 7l-6.5 4l-5 1l-8.5-7.5l-7 0l2.5 1.5l1.5 2.5l-0.5 11l-3 3l-4 0.5l-6.5 5.5l-8.5 1.5l-4.5 5l-28.5 8.5l-9.5-3l-16 5.5l-5.5-1l7-12l11-7.5l-3-1l-19 4.5l-6 3.5l-6.5 1l3-5.5l15.5-12.5l3-4.5l8.5-5l-28 10.5l-7.5-1.5l-1.5-2.5l-6 1l-2-7l8.5-10.5l5-4.5l11.5-6l2-4.5l-2.5-1l-17 1l-8.5-1l2-7l8.5-6.5l4.5-1l4.5 0.5l7 3.5l9.5-1l-4-4l-0.5-8.5l-3-3l8-6l7.5-8l33.5-7.5l16-6l-8-3l-4-4.5l-6.5 8.5l-4.5 3.5l-12.5 2l-9.5-4l-3.5 3l-8.5 4.5l-9 1l10.5-8l16-17.5l4-7l-1-3.5l-3-1.5l9.5-15.5l3.5-2.5l6-0.5l8-3l4-4.5l-12-4.5l-22 1l-4-3l-1-5.5l-1.5-1l-11.5 1.5l-3-2.5l4.5-5l-6-1l-6 1l-5-2l0-3l2-3.5l-3-3l-0.5-4l3.5-2l3.5 1l7-3l9-1.5l-8-3l-3-2.5l0.5-6.5l9-5.5l10-2.5l0-7.5l-10-1l-9.5 2.5l3-14l0-9l-4.5 2l-0.5-6.5l-2-4.5l-6.5 3l0-6l2-4.5l3.5-1.5l10 0.5l6.5-3l9-1l14 1l10 9l2.5-1.5l4-5.5l2-1l14.5 2.5l9.5 3.5l2.5-1l-1.5-6.5l-3-4l4-6l4.5-3.5l14-6.5l2.5-7.5l3.5-6l-19 3l-18-7l3-5l3.5-3l6.5-2.5l1-2.5l8.5-8l-2-7.5l1-5.5l4-3.5l3-9l8-1.5l7.5-3.5l12-0.5l3 1.5l-0.5-6.5l5.5-0.5l2 1l1 4.5l2.5 3l0.5 5l-4.5 6.5l3 3l-4 5.5l10.5-7.5l-3.5-15l1-5.5l3.5-3l9-2l-3.5-6l3-0.5l3.5 1l5.5 5l11.5 6.5l-5.5 6l-7 4.5l-2.5 4.5z"};
@@ -511,11 +534,11 @@ function regionCentres(){
 function placeStations(stations){
   const ki=keyInfo(),rc=regionCentres(),pts=[],grp={},none={off:0,bid:0,n:0},Z=()=>({off:0,bid:0,net:0}),sum={site:Z(),link:Z(),reg:Z(),none:Z()};
   const tally=(k,s)=>{sum[k].off+=Math.max(0,s.off);sum[k].bid+=Math.abs(s.bid);sum[k].net+=Math.abs(s.off+s.bid)};
-  const add=(kind,id,label,sub,lat,lon,s)=>{const g=grp[id]||(grp[id]={kind,label,sub,lat,lon,off:0,bid:0,n:0,names:[]});g.off+=s.off;g.bid+=s.bid;g.n++;g.names.push(s.label)};
+  const add=(kind,id,label,sub,lat,lon,s)=>{const g=grp[id]||(grp[id]={id,kind,label,sub,lat,lon,off:0,bid:0,n:0,names:[],items:[]});g.off+=s.off;g.bid+=s.bid;g.n++;g.names.push(s.label);g.items.push(s)};
   for(const s of stations){
     if(!s.off&&!s.bid)continue;
     const L=LOC[s.key],info=ki[s.key]||{},g=info.reg||s.region||null;
-    if(L){pts.push({kind:'site',label:s.label,sub:s.lead||'',lat:L[0],lon:L[1],off:s.off,bid:s.bid,n:1,approx:LOC_APPROX.has(s.key)});tally('site',s)}
+    if(L){pts.push({id:'st:'+s.key,st:s,kind:'site',label:s.label,sub:s.lead||'',lat:L[0],lon:L[1],off:s.off,bid:s.bid,n:1,approx:LOC_APPROX.has(s.key)});tally('site',s)}
     else if(info.ic&&LANDING[info.ic]){const [lat,lon]=LANDING[info.ic];add('link','ic:'+info.ic,LINKS[info.ic]||info.ic,'Interconnector, all traders',lat,lon,s);tally('link',s)}
     else if(g&&rc[g]){const [lat,lon]=rc[g];add('reg','reg:'+g,GSP[g],'Stations without a mapped site in this region',lat,lon,s);tally('reg',s)}
     else{none.off+=s.off;none.bid+=s.bid;none.n++;tally('none',s)}
@@ -525,41 +548,169 @@ function placeStations(stations){
 }
 const MAPV={off:p=>Math.max(0,p.off),bid:p=>Math.abs(p.bid),net:p=>Math.abs(p.off+p.bid)};
 const mapCls=(p,m)=>m==='off'?'offer':m==='bid'?'bid':(p.off+p.bid>=0?'offer':'bid');
-function drawMap(el,P,m,aria){
-  const v=MAPV[m],pts=P.pts.filter(p=>v(p)>=500).sort((a,b)=>v(b)-v(a));
+// One state per map (day and period): zoom, centre, selected marker and what it is showing.
+// Zoom works by narrowing the viewBox; circles and names are drawn smaller in map units as you zoom in,
+// so they keep their size on screen and close-together stations separate.
+const MAPS={},ZMAX=16;
+const mapBox=st=>{const w=GB.w/st.z,h=GB.h/st.z;return {x:st.cx-w/2,y:st.cy-h/2,w,h}};
+function clampMap(st){
+  st.z=Math.min(ZMAX,Math.max(1,st.z));
+  const w=GB.w/st.z,h=GB.h/st.z;
+  st.cx=Math.min(GB.w-w/2,Math.max(w/2,st.cx));st.cy=Math.min(GB.h-h/2,Math.max(h/2,st.cy));
+}
+// zoom by f, keeping the point at fractions (fx,fy) of the map box where it is on screen
+function zoomMap(st,f,fx=.5,fy=.5){
+  const b=mapBox(st),px=b.x+fx*b.w,py=b.y+fy*b.h;
+  st.z=Math.min(ZMAX,Math.max(1,st.z*f));
+  const w=GB.w/st.z,h=GB.h/st.z;st.cx=px-fx*w+w/2;st.cy=py-fy*h+h/2;clampMap(st);paintMapSoon(st);
+}
+function paintMapSoon(st){if(st.raf)return;st.raf=(window.requestAnimationFrame||(f=>setTimeout(f,16)))(()=>{st.raf=0;paintMap(st)})}
+function paintMap(st){
+  const {P,m}=st,v=MAPV[m],z=st.z,b=mapBox(st);
+  const pts=P.pts.filter(p=>v(p)>=500).sort((a,b)=>v(b)-v(a));
   const max=Math.max(1,...pts.map(v)),R=34;
-  const r=p=>Math.max(2.2,Math.sqrt(v(p)/max)*R);
+  const r=p=>Math.max(2.2,Math.sqrt(v(p)/max)*R)/Math.pow(z,.75); // grows a little on screen as you zoom
+  const inB=(x,y,pad)=>x>b.x-pad&&x<b.x+b.w+pad&&y>b.y-pad&&y<b.y+b.h+pad;
   const dots=[...pts].reverse().map(p=>{
-    const [x,y]=mapXY(p.lat,p.lon),c=mapCls(p,m);
+    const [x,y]=mapXY(p.lat,p.lon),rr=r(p);if(!inB(x,y,rr))return '';
+    const c=mapCls(p,m);
     const head=p.kind==='reg'?`${p.label}: ${p.n} station${p.n>1?'s':''} without a mapped site`:p.kind==='link'?`${p.label} (${p.n} trader${p.n>1?'s':''})`:p.label;
-    const tip=`${head}\n${p.kind==='site'?p.sub+'\n':''}Offers ${fmtM(p.off)} · Bids ${fmtM(p.bid)} · Net ${fmtM(p.off+p.bid)}${p.approx?'\nLocation approximate (town)':''}${p.kind==='reg'?'\nIncludes '+p.names.slice(0,5).join(', ')+(p.n>5?` and ${p.n-5} more`:''):''}`;
-    return `<circle class="dot c-${c} s-${c}${p.kind==='reg'?' reg':''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r(p).toFixed(1)}" data-tip="${esc(tip)}"/>`;
+    const tip=`${head}\n${p.kind==='site'?p.sub+'\n':''}Offers ${fmtM(p.off)} · Bids ${fmtM(p.bid)} · Net ${fmtM(p.off+p.bid)}${p.approx?'\nLocation approximate (town)':''}\nClick for details`;
+    return `<circle class="dot c-${c} s-${c}${p.kind==='reg'?' reg':''}${p.id===st.sel?' sel':''}" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${rr.toFixed(2)}" data-id="${esc(p.id)}" data-tip="${esc(tip)}"/>`;
   }).join('');
-  // Name the biggest few, on whichever side of the circle is free; skip a name rather than overlap another
-  const FS=21,boxes=[],labs=[];
-  const hits=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
-  for(const p of pts.filter(p=>p.kind!=='reg').slice(0,12)){
-    if(labs.length>=7)break;
-    const [x,y]=mapXY(p.lat,p.lon),rr=r(p),name=p.label.replace(/ \([^)]*\)$/,''),w=name.length*FS*.56+4;
-    const tries=x>GB.w*.6?['end','start']:['start','end'];
-    for(const a of tries){
-      const bx=a==='start'?x+rr+3:x-rr-3-w,b={x:bx,y:y-FS*.72,w,h:FS*.95};
-      if(bx<2||bx+w>GB.w-2||boxes.some(o=>hits(o,b)))continue;
-      boxes.push(b);labs.push(`<text class="mlab" x="${(a==='start'?x+rr+3:x-rr-3).toFixed(1)}" y="${(y+FS*.33).toFixed(1)}" text-anchor="${a}">${esc(name)}</text>`);break;
+  // Name the biggest in view, on whichever side is free; skip a name rather than overlap another.
+  // More names as you zoom in.
+  const FS=21/z,boxes=[],labs=[],cap=Math.round(7+4*Math.log2(z));
+  const hits=(a,c)=>a.x<c.x+c.w&&c.x<a.x+a.w&&a.y<c.y+c.h&&c.y<a.y+a.h;
+  for(const p of pts){
+    if(labs.length>=cap)break;
+    if(p.kind==='reg'&&p.id!==st.sel)continue;
+    const [x,y]=mapXY(p.lat,p.lon);if(!inB(x,y,0))continue;
+    const rr=r(p),name=p.label.replace(/ \([^)]*\)$/,''),w=name.length*FS*.56+4/z;
+    for(const a of x>b.x+b.w*.6?['end','start']:['start','end']){
+      const bx=a==='start'?x+rr+3/z:x-rr-3/z-w,bb={x:bx,y:y-FS*.72,w,h:FS*.95};
+      if(bx<b.x+2/z||bx+w>b.x+b.w-2/z||boxes.some(o=>hits(o,bb)))continue;
+      boxes.push(bb);labs.push(`<text class="mlab" x="${(a==='start'?x+rr+3/z:x-rr-3/z).toFixed(2)}" y="${(y+FS*.33).toFixed(2)}" text-anchor="${a}">${esc(name)}</text>`);break;
     }
   }
-  el.innerHTML=`<svg viewBox="0 0 ${GB.w} ${GB.h}" role="img" aria-label="${esc(aria)}"><path class="near" d="${GB.near}"/><path class="land" d="${GB.land}"/>${dots}${labs.join('')}</svg>`;
-  return {pts,max};
+  st.svgEl.innerHTML=`<svg viewBox="${b.x.toFixed(2)} ${b.y.toFixed(2)} ${b.w.toFixed(2)} ${b.h.toFixed(2)}" role="img" aria-label="${esc(st.aria)}"><path class="near" d="${GB.near}"/><path class="land" d="${GB.land}"/>${dots}<g class="mlabs" style="font-size:${FS.toFixed(2)}px;stroke-width:${(5/z).toFixed(2)}px">${labs.join('')}</g></svg>`;
+  st.el.style.touchAction=z>1?'none':'pan-y';
+  st.el.classList.toggle('zoomed',z>1);
+  st.el.querySelector('[data-z=out]').disabled=z<=1;st.el.querySelector('[data-z=reset]').disabled=z<=1;
+  st.el.querySelector('[data-z=in]').disabled=z>=ZMAX;
+  st.pts=pts;st.max=max;
 }
-// Shared by the day view and the period view: map, key, top-ten list and how much the map could place
-function renderMapInto(ids,stations,m,what){
-  const P=placeStations(stations),v=MAPV[m];
-  const {pts,max}=drawMap($(ids.map),P,m,`Map of ${what}: circles sized by ${m==='off'?'offer':m==='bid'?'bid':'net'} cash`);
-  const word=m==='off'?'offer payments':m==='bid'?'bid cash':'net cash';
+function mapHint(st,text){const h=st.el.querySelector('.maphint');h.textContent=text;h.classList.add('on');clearTimeout(st.hintT);st.hintT=setTimeout(()=>h.classList.remove('on'),1400)}
+function wireMap(st){
+  const el=st.el;
+  el.innerHTML=`<div class="mapsvg"></div><div class="mapctl"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="reset" aria-label="Show all of GB">⤢</button></div><div class="maphint" aria-hidden="true"></div>`;
+  st.svgEl=el.querySelector('.mapsvg');
+  el.querySelector('.mapctl').addEventListener('click',e=>{const z=e.target.closest('button')?.dataset.z;if(!z)return;
+    if(z==='reset'){st.z=1;st.cx=GB.w/2;st.cy=GB.h/2;paintMap(st)}else zoomMap(st,z==='in'?2:.5)});
+  const frac=(cx,cy)=>{const rc=st.svgEl.getBoundingClientRect();return rc.width?[(cx-rc.left)/rc.width,(cy-rc.top)/rc.height,rc]:[.5,.5,null]};
+  // Ctrl (or ⌘) + scroll zooms; a plain scroll keeps scrolling the page. Touchpad pinches arrive as Ctrl + scroll.
+  el.addEventListener('wheel',e=>{
+    if(!e.ctrlKey&&!e.metaKey){mapHint(st,'Use Ctrl + scroll to zoom the map');return}
+    e.preventDefault();const [fx,fy]=frac(e.clientX,e.clientY);zoomMap(st,Math.pow(2,-e.deltaY/300),fx,fy);
+  },{passive:false});
+  st.svgEl.addEventListener('dblclick',e=>{e.preventDefault();const [fx,fy]=frac(e.clientX,e.clientY);zoomMap(st,2,fx,fy)});
+  // Drag to pan, two fingers to pinch. A click that did not move selects a marker.
+  const ptrs=new Map();let pinch=null,moved=false;
+  st.svgEl.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=false;
+    if(ptrs.size===2){const [a,c]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-c[0],a[1]-c[1]),z:st.z}}});
+  st.svgEl.addEventListener('pointermove',e=>{
+    const last=ptrs.get(e.pointerId);if(!last)return;
+    if(ptrs.size===2&&pinch){ptrs.set(e.pointerId,[e.clientX,e.clientY]);const [a,c]=[...ptrs.values()];
+      const [fx,fy]=frac((a[0]+c[0])/2,(a[1]+c[1])/2);zoomMap(st,pinch.z*Math.hypot(a[0]-c[0],a[1]-c[1])/pinch.d/st.z,fx,fy);moved=true;return}
+    const dx=e.clientX-last[0],dy=e.clientY-last[1];if(!moved&&Math.hypot(dx,dy)<4)return;
+    if(!moved){moved=true;try{st.svgEl.setPointerCapture(e.pointerId)}catch(_){}}
+    ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+    if(st.z>1){const [,,rc]=frac(0,0);if(rc){const b=mapBox(st);st.cx-=dx/rc.width*b.w;st.cy-=dy/rc.height*b.h;clampMap(st);paintMapSoon(st)}}
+  });
+  const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null};
+  st.svgEl.addEventListener('pointerup',up);st.svgEl.addEventListener('pointercancel',up);
+  st.svgEl.addEventListener('click',e=>{if(moved)return;const c=e.target.closest('circle[data-id]');if(c)selectMap(st,c.dataset.id,false)});
+  const pick=e=>{const li=e.target.closest('li[data-id]');if(!li)return;if(e.type==='keydown'){if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault()}selectMap(st,li.dataset.id,true)};
+  $(st.ids.list).addEventListener('click',pick);$(st.ids.list).addEventListener('keydown',pick);
+  $(st.ids.panel).addEventListener('click',e=>{if(e.target.closest('[data-close]'))selectMap(st,null)});
+  $(st.ids.panel).addEventListener('keydown',e=>{if(e.key==='Escape')selectMap(st,null)});
+  el.addEventListener('keydown',e=>{if(e.key==='Escape'&&st.sel)selectMap(st,null)});
+}
+// Select a marker (or none). From the list, the map also centres on it and zooms in a little if needed.
+function selectMap(st,id,centre){
+  st.sel=id;const p=id&&st.P.pts.find(q=>q.id===id);
+  if(id&&!p)st.sel=null;
+  if(p&&centre){const [x,y]=mapXY(p.lat,p.lon);if(st.z<3)st.z=3;st.cx=x;st.cy=y;clampMap(st)}
+  paintMap(st);renderMapPanel(st);
+  for(const li of document.querySelectorAll(st.ids.list+' li[data-id]'))li.toggleAttribute('aria-current',li.dataset.id===st.sel);
+  if(p&&centre!==undefined){const pn=$(st.ids.panel);if(innerWidth<760)pn.scrollIntoView?.({block:'nearest',behavior:'smooth'});pn.querySelector('[data-close]')?.focus({preventScroll:true})}
+}
+// Small half-hour chart for one station: accepted offers above the line, bids below, one £ axis
+function spChart(units,W=320){
+  const off={},bid={};let n=48;
+  for(const u of units){for(const [s,c] of Object.entries(u.spOff||{})){off[s]=(off[s]||0)+c;n=Math.max(n,+s)}for(const [s,c] of Object.entries(u.spBid||{})){bid[s]=(bid[s]||0)+c;n=Math.max(n,+s)}}
+  const vals=[...Object.values(off),...Object.values(bid)];if(!vals.length)return '<p class="small muted">No accepted offers or bids in the settlement stack.</p>';
+  // a sliver of the other sign (a −£2 bid) shouldn't add an empty gridline
+  let hi=Math.max(0,...vals),lo=Math.min(0,...vals);const span=hi-lo;if(-lo<span*.02)lo=0;if(hi<span*.02)hi=0;
+  const H=130,pl=44,pb=16,ih=H-pb-6;
+  const tk=ticks(lo,hi,3),t0=Math.min(lo,tk[0]),t1=Math.max(hi,tk[tk.length-1]),Y=v=>6+(t1-v)/((t1-t0)||1)*ih,bw=(W-pl)/n;
+  let s=tk.map(t=>`<line class="grid" x1="${pl}" x2="${W}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}"/><text class="tick" x="${pl-4}" y="${(Y(t)+4).toFixed(1)}" text-anchor="end">${esc(shortM(t))}</text>`).join('');
+  const bar=(sp,v,cls)=>{const y0=Y(Math.max(0,v)),y1=Y(Math.min(0,v));return `<rect class="${cls}" x="${(pl+(sp-1)*bw+.5).toFixed(1)}" y="${y0.toFixed(1)}" width="${Math.max(1,bw-1).toFixed(1)}" height="${Math.max(.5,y1-y0).toFixed(1)}" data-tip="${esc(`Half-hour ${sp}: ${cls==='c-offer'?'offers':'bids'} ${fmtM(v)}`)}"/>`};
+  for(const [sp,v] of Object.entries(off))s+=bar(+sp,v,'c-offer');
+  for(const [sp,v] of Object.entries(bid))s+=bar(+sp,v,'c-bid');
+  s+=`<line class="base" x1="${pl}" x2="${W}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}"/>`;
+  for(const h of [0,6,12,18])s+=`<text class="tick" x="${(pl+h*2*bw).toFixed(1)}" y="${H-2}">${String(h).padStart(2,'0')}:00</text>`;
+  return `<svg class="spc" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Accepted offers and bids by half-hour">${s}</svg>`;
+}
+const ownerLine=(key,lead)=>ownersOf(key,lead).map(o=>`${esc(o.o)}${o.s<1?' '+esc(stakeTxt(o.s)):''}${o.via==='lead'?' <span class="tag">by lead party</span>':''}`).join(', ');
+function renderMapPanel(st){
+  const pn=$(st.ids.panel),p=st.sel&&st.P.pts.find(q=>q.id===st.sel);
+  if(!p){pn.hidden=true;pn.innerHTML='';return}
+  const net=p.off+p.bid,day=st.ctx==='day',M=MODEL,days=st.days||1;
+  const fig=(l,v,s,cls)=>`<div class="mfig"><div class="fig-l">${l}</div><div class="mfn${cls?' '+cls:''}">${esc(fmtM(v))}</div><div class="small muted">${s}</div></div>`;
+  let head,sub,body='';
+  if(p.kind==='site'){
+    const s=p.st;head=p.label;
+    sub=[s.fuel,s.region?GSP[s.region]:'',s.lead?`lead party ${s.lead}`:''].filter(Boolean).map(esc).join(' · ');
+    const us=s.units||[],bidVol=us.reduce((a,u)=>a+(u.bidVol||0),0);
+    const x=day&&M&&isFinite(s.price/M.midAvg)?(s.price/M.midAvg).toFixed(1)+'× market':'';
+    body+=`<div class="mfigs">${fig('Turn up (offers)',p.off,day&&s.vol?`${esc(fmtN(s.vol))} MWh at ${esc(fmtP(s.price))}/MWh${x?' · '+esc(x):''}`:days>1?`${esc(fmtM(p.off/days))} a day`:'paid to increase output','c-o')}
+      ${fig('Turn down (bids)',p.bid,day&&bidVol?`${esc(fmtN(Math.abs(bidVol)))} MWh · ${p.bid<0?'paid NESO back':'paid by NESO'}`:p.bid<0?'paid NESO back':p.bid>0?'paid by NESO to reduce':'none','c-b')}
+      ${fig('Net',net,days>1?`${esc(fmtM(net/days))} a day over ${days} days`:'offers plus bids','')}</div>`;
+    body+=`<p class="small"><b>Owner group:</b> ${ownerLine(s.key,s.lead)}</p>`;
+    if(day&&us.length){
+      if(isFinite(s.sysShare))body+=`<p class="small muted">${esc(pct(s.sysShare))} of accepted offer value was flagged as a system action.</p>`;
+      body+=`<h4>By half-hour</h4><div class="legend"><span><i class="c-offer" style="background:var(--offer)"></i>Offers</span><span><i style="background:var(--bid)"></i>Bids</span><span>accepted volume × price, settlement stack</span></div><div class="spwrap" data-sp></div>`;
+      const ul=us.filter(u=>u.offCF||u.bidCF||u.offCost||u.bidCost);
+      body+=`<h4>Units</h4><div class="scroll"><table class="sub"><thead><tr><th>Unit</th><th class="num">Offers</th><th class="num">Bids</th><th class="num">Net</th><th class="num">£/MWh</th></tr></thead><tbody>${ul.map(u=>`<tr><td>${esc(u.ngu)}</td><td class="num">${esc(fmtM(u.offCF))}</td><td class="num">${esc(fmtM(u.bidCF))}</td><td class="num"><b>${esc(fmtM(u.offCF+u.bidCF))}</b></td><td class="num">${esc(fmtP(u.price))}</td></tr>`).join('')}</tbody></table></div>`;
+    }else if(!day)body+=`<p class="small muted">Load a single day for this station's units and half-hours.</p>`;
+    body+=`<p class="small muted">Location: ${p.approx?'approximate, placed at the town or substation in its name':'site, from the Power Station Dictionary'}.</p>`;
+  }else{
+    head=p.kind==='reg'?`${p.label} (region)`:p.label;
+    sub=p.kind==='reg'?`${p.n} station${p.n>1?'s':''} without a mapped site, drawn at the middle of the region`:`Interconnector, ${p.n} trading unit${p.n>1?'s':''}, at its GB landing point`;
+    body+=`<div class="mfigs">${fig('Turn up (offers)',p.off,days>1?`${esc(fmtM(p.off/days))} a day`:'paid to increase flow or output','c-o')}${fig('Turn down (bids)',p.bid,p.bid<0?'paid NESO back':'paid by NESO to reduce','c-b')}${fig('Net',net,'offers plus bids','')}</div>`;
+    const it=[...p.items].sort((a,b)=>Math.abs(b.off+b.bid)-Math.abs(a.off+a.bid)),show=it.slice(0,25);
+    body+=`<div class="scroll"><table class="sub"><thead><tr><th>${p.kind==='reg'?'Station':'Unit'}</th><th class="num">Offers</th><th class="num">Bids</th><th class="num">Net</th><th class="hide-sm">Lead party</th></tr></thead><tbody>${show.map(s=>`<tr><td>${esc(s.label)}</td><td class="num">${esc(fmtM(s.off))}</td><td class="num">${esc(fmtM(s.bid))}</td><td class="num"><b>${esc(fmtM(s.off+s.bid))}</b></td><td class="hide-sm">${esc(s.lead||'')}</td></tr>`).join('')}${it.length>show.length?`<tr><td colspan="5" class="muted">…and ${it.length-show.length} more</td></tr>`:''}</tbody></table></div>`;
+  }
+  pn.innerHTML=`<div class="mphead"><div><h3>${esc(head)}</h3><div class="small muted">${sub}</div></div><button type="button" class="ghost mclose" data-close aria-label="Close details">×</button></div><div class="small muted">${esc(st.what)}</div>${body}`;
+  pn.hidden=false;
+  // the half-hour chart is drawn at the panel's own width so its text stays at normal size
+  const sp=pn.querySelector('[data-sp]');
+  if(sp)sp.innerHTML=spChart(p.st.units,Math.max(260,Math.floor(sp.clientWidth||320)));
+}
+// Shared by the day view and the period view: map, key, top-ten list, detail panel and how much the map could place
+function renderMapInto(ids,stations,m,what,ctx,days){
+  const id=ids.map;let st=MAPS[id];
+  if(!st){st=MAPS[id]={el:$(id),ids,z:1,cx:GB.w/2,cy:GB.h/2,sel:null};wireMap(st)}
+  st.P=placeStations(stations);st.m=m;st.what=what;st.ctx=ctx;st.days=days||1;
+  st.aria=`Map of ${what}: circles sized by ${m==='off'?'offer':m==='bid'?'bid':'net'} cash. Use the list beside the map to open each station's details.`;
+  if(st.sel&&!st.P.pts.some(p=>p.id===st.sel))st.sel=null;
+  paintMap(st);renderMapPanel(st);
+  const {pts,max}=st,word=m==='off'?'offer payments':m==='bid'?'bid cash':'net cash';
   $(ids.key).innerHTML=`<span><i class="dotk" style="background:var(--${m==='bid'?'bid':'offer'})"></i>${m==='net'?'Net paid (blue) or net bids (orange)':m==='off'?'Offers':'Bids'}, area by £</span><span><i class="ring"></i>Region, no mapped site</span><span>Largest: ${esc(fmtM(max))}</span>`;
-  $(ids.list).innerHTML=pts.slice(0,10).map(p=>`<li><span><b>${esc(p.kind==='reg'?p.label+' (region)':p.label)}</b></span><span class="num">${esc(fmtM(m==='net'?p.off+p.bid:m==='bid'?p.bid:p.off))}</span><small>${esc(p.kind==='reg'?`${p.n} station${p.n>1?'s':''} without a mapped site`:p.kind==='link'?'Interconnector':p.sub)}${p.approx?' · location approximate':''}</small></li>`).join('')||'<li class="empty">Nothing to map.</li>';
-  const S=P.sum,f=k=>k[m],tot=f(S.site)+f(S.link)+f(S.reg)+f(S.none);
-  $(ids.cov).textContent=tot>0?`Of the ${word} for ${what}, ${pct(f(S.site)/tot)} is placed at a station's site${f(S.link)?`, ${pct(f(S.link)/tot)} at an interconnector's landing point`:''}, ${pct(f(S.reg)/tot)} at its region only${P.none.n?`, and ${fmtM(f(S.none))} across ${P.none.n} unit${P.none.n>1?'s':''} has no location`:''}.`:'';
+  $(ids.list).innerHTML=pts.slice(0,10).map(p=>`<li class="pick" tabindex="0" role="button" data-id="${esc(p.id)}"${p.id===st.sel?' aria-current="true"':''}><span><b>${esc(p.kind==='reg'?p.label+' (region)':p.label)}</b></span><span class="num">${esc(fmtM(m==='net'?p.off+p.bid:m==='bid'?p.bid:p.off))}</span><small>${esc(p.kind==='reg'?`${p.n} station${p.n>1?'s':''} without a mapped site`:p.kind==='link'?'Interconnector':p.sub)}${p.approx?' · location approximate':''}</small></li>`).join('')||'<li class="empty">Nothing to map.</li>';
+  const S=st.P.sum,f=k=>k[m],tot=f(S.site)+f(S.link)+f(S.reg)+f(S.none);
+  $(ids.cov).textContent=tot>0?`Of the ${word} for ${what}, ${pct(f(S.site)/tot)} is placed at a station's site${f(S.link)?`, ${pct(f(S.link)/tot)} at an interconnector's landing point`:''}, ${pct(f(S.reg)/tot)} at its region only${st.P.none.n?`, and ${fmtM(f(S.none))} across ${st.P.none.n} unit${st.P.none.n>1?'s':''} has no location`:''}.`:'';
 }
 let MAPM=store.get('bmw_mapm')||'off';if(!MAPV[MAPM])MAPM='off';
 
@@ -610,7 +761,7 @@ async function loadDay(D,setProg){
 
 function compute(D,raw,ref){
   const sd=a=>(a||[]).filter(x=>x.settlementDate===D);
-  const units={};const U=id=>units[id]||(units[id]={id,offCF:0,bidCF:0,offVol:0,offCost:0,offSys:0,bidVol:0,bidCost:0,spOff:{}});
+  const units={};const U=id=>units[id]||(units[id]={id,offCF:0,bidCF:0,offVol:0,offCost:0,offSys:0,bidVol:0,bidCost:0,spOff:{},spBid:{}});
   const sps={};const S=n=>sps[n]||(sps[n]={sp:n,off:0,offSys:0,bid:0,bidSys:0,trd:0,trdVol:0});
   let nSP=0,created='';
   for(const r of raw.stack){
@@ -619,7 +770,7 @@ function compute(D,raw,ref){
     const u=U(r.id),s=S(r.settlementPeriod);nSP=Math.max(nSP,r.settlementPeriod);
     if(r.createdDateTime>created)created=r.createdDateTime;
     if(r.side==='offer'){u.offVol+=r.volume;u.offCost+=c;if(r.soFlag)u.offSys+=c;u.spOff[r.settlementPeriod]=(u.spOff[r.settlementPeriod]||0)+c;s.off+=c;if(r.soFlag)s.offSys+=c}
-    else{u.bidVol+=r.volume;u.bidCost+=c;s.bid+=c;if(r.soFlag)s.bidSys+=c}
+    else{u.bidVol+=r.volume;u.bidCost+=c;u.spBid[r.settlementPeriod]=(u.spBid[r.settlementPeriod]||0)+c;s.bid+=c;if(r.soFlag)s.bidSys+=c}
   }
   const cfLead={};
   for(const x of raw.cfO){if(!x.totalCashflow||!x.bmUnit)continue;U(x.bmUnit).offCF+=x.totalCashflow;cfLead[x.bmUnit]=x.leadPartyName;nSP=Math.max(nSP,x.settlementPeriod||0)}
@@ -833,8 +984,8 @@ function renderAll(){
 function renderMap(){
   const M=MODEL;
   document.querySelectorAll('#mapTabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.m===MAPM)));
-  $('#mapLede').textContent='Each station at its site, circles sized by cash. Stations without a mapped site, mostly batteries and aggregated units, are added up at their region (dashed). Hover a circle for details.';
-  renderMapInto({map:'#map',key:'#mapKey',list:'#mapList',cov:'#mapCov'},M.stations,MAPM,dayLabel(M.D));
+  $('#mapLede').textContent='Each station at its site, circles sized by cash. Stations without a mapped site, mostly batteries and aggregated units, are added up at their region (dashed). Click a circle or a name for its turn-up, turn-down and net figures. Zoom with the + and − buttons, a double-click or Ctrl + scroll; drag to move around.';
+  renderMapInto({map:'#map',key:'#mapKey',list:'#mapList',cov:'#mapCov',panel:'#mapPanel'},M.stations,MAPM,dayLabel(M.D),'day',1);
 }
 function renderRank(){
   if(TAB==='owner')return renderOwnerRank();
@@ -1062,7 +1213,7 @@ function renderOwnMap(){
   const O=OWN;if(!O)return;
   $('#ownMapWrap').hidden=!O.stations.length;if(!O.stations.length)return;
   document.querySelectorAll('#ownMapTabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.m===MAPM)));
-  renderMapInto({map:'#ownMap',key:'#ownMapKey',list:'#ownMapList',cov:'#ownMapCov'},O.stations,MAPM,O.a===O.b?dayLabel(O.a):`${dayLabel(O.a)} to ${dayLabel(O.b)}`);
+  renderMapInto({map:'#ownMap',key:'#ownMapKey',list:'#ownMapList',cov:'#ownMapCov',panel:'#ownMapPanel'},O.stations,MAPM,O.a===O.b?dayLabel(O.a):`${dayLabel(O.a)} to ${dayLabel(O.b)}`,'period',O.days);
 }
 $('#ownCsv').addEventListener('click',()=>{if(!OWN)return;csv(`bm-owners-${OWN.a}-to-${OWN.b}.csv`,[['owner_group','net_gbp','offer_cashflow_gbp','bid_cashflow_gbp','stations','days'],...OWN.list.map(o=>[o.label,r2(o.net),r2(o.off),r2(o.bid),o.n,OWN.days])])});
 $('#ownStCsv').addEventListener('click',()=>{if(!OWN)return;csv(`bm-owner-stations-${OWN.a}-to-${OWN.b}.csv`,[['owner_group','station','station_key','stake','basis','net_gbp','offer_cashflow_gbp','bid_cashflow_gbp','lead_party'],...ownerCsvRows(OWN.list)])});

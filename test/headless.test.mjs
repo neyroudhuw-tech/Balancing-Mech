@@ -148,7 +148,7 @@ test('day map: stations at their sites, unmapped units at their region, coverage
   assert.equal(tips.length, 5);
   assert.ok(tips.some(t => /^Seabank\nSeabank Power Limited\nOffers £/.test(t)));
   const reg = w.document.querySelector('#map circle.reg');
-  assert.match(reg.getAttribute('data-tip'), /^South Scotland: 1 station without a mapped site.*Includes Some BESS/s);
+  assert.match(reg.getAttribute('data-tip'), /^South Scotland: 1 station without a mapped site\nOffers £30k · Bids −£20k · Net £10k/);
   assert.match(text($('#mapList li')), /^Seabank/);
   assert.match(text($('#mapCov')), /^Of the offer payments for .*, \d+% is placed at a station's site, \d+% at its region only\.$/);
   $('#mapTabs button[data-m=bid]').click();
@@ -159,6 +159,63 @@ test('day map: stations at their sites, unmapped units at their region, coverage
     const x = +c.getAttribute('cx'), y = +c.getAttribute('cy');
     assert.ok(x > 0 && x < 621 && y > 0 && y < 1115, `${x},${y} inside the map`);
   }
+});
+
+test('map zooms in and out with the buttons and keeps markers the same size on screen', async () => {
+  const {$, w} = await openPage();
+  const vb = () => $('#map svg').getAttribute('viewBox').split(' ').map(Number);
+  const seabank = () => w.document.querySelector('#map circle[data-id="st:SEAB"]');
+  assert.deepEqual(vb(), [0, 0, 621, 1115]);
+  assert.equal($('#map [data-z=out]').disabled, true, 'cannot zoom out past all of GB');
+  const r1 = +seabank().getAttribute('r');
+  $('#map [data-z=in]').click(); $('#map [data-z=in]').click();
+  await new Promise(r => setTimeout(r, 40));
+  const [x, y, vw, vh] = vb();
+  assert.ok(Math.abs(vw - 621 / 4) < 0.1 && Math.abs(vh - 1115 / 4) < 0.1, `zoomed 4×: ${vb()}`);
+  assert.ok(x >= 0 && y >= 0 && x + vw <= 621.01 && y + vh <= 1115.01, 'view stays on the map');
+  // drawn smaller in map units so it doesn't swamp the zoomed view (4^0.75 ≈ 2.83)
+  if (seabank()) assert.ok(Math.abs(+seabank().getAttribute('r') - r1 / 4 ** 0.75) < 0.05);
+  assert.equal($('#map').classList.contains('zoomed'), true);
+  $('#map [data-z=reset]').click();
+  assert.deepEqual(vb(), [0, 0, 621, 1115]);
+});
+
+test('clicking a station opens its detail panel with turn up, turn down and net', async () => {
+  const {$, w, text} = await openPage();
+  assert.equal($('#mapPanel').hidden, true);
+  w.document.querySelector('#map circle[data-id="st:PEHE"]').dispatchEvent(new w.MouseEvent('click', {bubbles: true}));
+  const pn = $('#mapPanel');
+  assert.equal(pn.hidden, false);
+  const t = text(pn);
+  assert.match(t, /^Peterhead/);
+  assert.match(t, /Turn up \(offers\)£100k/);
+  assert.match(t, /Turn down \(bids\)−£400k/);
+  assert.match(t, /Net−£300k/);
+  assert.match(t, /Owner group: SSE/);
+  assert.match(t, /Location: site, from the Power Station Dictionary/);
+  assert.ok(pn.querySelector('table.sub td'), 'unit table');
+  assert.equal(w.document.querySelector('#map circle.sel').dataset.id, 'st:PEHE');
+  // switching to bids keeps the same station open
+  $('#mapTabs button[data-m=bid]').click();
+  assert.match(text($('#mapPanel')), /^Peterhead/);
+  // the close button shuts it
+  pn.querySelector('[data-close]').click();
+  assert.equal($('#mapPanel').hidden, true);
+  assert.equal(w.document.querySelector('#map circle.sel'), null);
+});
+
+test('choosing a name in the list opens it and centres the map on it; regions list their stations', async () => {
+  const {$, w, text} = await openPage();
+  const li = [...w.document.querySelectorAll('#mapList li[data-id]')].find(l => l.dataset.id === 'reg:_N');
+  li.dispatchEvent(new w.KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+  const t = text($('#mapPanel'));
+  assert.match(t, /^South Scotland \(region\)1 station without a mapped site/);
+  assert.match(t, /Some BESS£30k−£20k£10k/);
+  assert.equal(w.document.querySelector('#mapList li[aria-current]')?.dataset.id, 'reg:_N');
+  const [, , vw] = $('#map svg').getAttribute('viewBox').split(' ').map(Number);
+  assert.ok(vw <= 621 / 3 + 0.1, 'zoomed in to at least 3×');
+  $('#mapPanel').dispatchEvent(new w.KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+  assert.equal($('#mapPanel').hidden, true);
 });
 
 test('placeStations puts interconnectors at their landing point and counts what it cannot place', async () => {
@@ -188,6 +245,13 @@ test('period map shows once owners over a period has run', async () => {
   assert.ok(p.w.document.querySelectorAll('#ownMap circle').length >= 5);
   assert.match(p.text(p.$('#ownMapList li')), /^Seabank£6\.00m/);   // £1m + £2m + £3m
   assert.match(p.text(p.$('#ownMapCov')), /^Of the offer payments for Sun, 1 Nov 2026 to Tue, 3 Nov 2026,/);
+  // period panel: totals and a daily average, no unit detail
+  p.w.document.querySelector('#ownMap circle[data-id="st:SEAB"]').dispatchEvent(new p.w.MouseEvent('click', {bubbles: true}));
+  const t = p.text(p.$('#ownMapPanel'));
+  assert.match(t, /^Seabank/);
+  assert.match(t, /Turn up \(offers\)£6\.00m£2\.00m a day/);
+  assert.match(t, /Owner group: SSE 50%, CK Infrastructure group 50%/);
+  assert.match(t, /Load a single day for this station's units and half-hours/);
 });
 
 /* ---------- failures ---------- */

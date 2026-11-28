@@ -98,7 +98,19 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 
   The coverage line under the map gives each share, so nothing drops off silently.
 - Projection: longitude scaled by cos 54.5°, viewBox 621 × 1115 covering 8°W–2.7°E and 49.8–60.95°N. `mapXY` in the page and `build-map.mjs` share the constants through the `GB` block.
-- Circle area is proportional to £ (`MAPV`). Up to seven names are drawn, skipping any that would overlap.
+- Circle area is proportional to £ (`MAPV`). Names are drawn for the biggest markers in view, skipping any that would overlap (7 at full view, more when zoomed in).
+- Each map keeps its own state in `MAPS` (zoom `z`, centre `cx`/`cy`, selected marker `sel`). Zoom narrows the viewBox (1× to 16×). Circles shrink in map units as `z^0.75`, so they grow only a little on screen; strokes use `vector-effect: non-scaling-stroke`.
+- Controls:
+  - the + / − / reset buttons, double-click, and Ctrl (or ⌘) + scroll. A plain scroll still scrolls the page and shows a hint.
+  - drag to pan; pinch with two pointers on a touch screen
+  - a click that didn't move selects a marker
+  - the top-ten list beside the map is the keyboard route: Enter selects an entry, centres the map on it and zooms to at least 3×. Escape closes the panel.
+- The detail panel (`renderMapPanel`) shows turn up (offers), turn down (bids) and net.
+  - A site in the day view adds volumes, £/MWh, × market, its system-flag share, a half-hour chart from the stack (`spOff`/`spBid` per unit) and a unit table.
+  - In the period view it gives totals and a daily average.
+  - Region and interconnector markers list the stations or trading units inside them.
+  - The selection survives tab changes and reloads while that station is still on the map.
+- `LOC_NAMES` (from `locations.csv`, skipping combined names) is a fallback name where Elexon's unit name is only a code.
 - To place more stations, add rows to `data/locations.csv` (most money first), then run `npm run locations`.
 
 ## Caching
