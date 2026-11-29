@@ -6,7 +6,7 @@ Windows desktop app (Electron) that shows who got paid to balance the GB grid: B
 
 - `app/index.html`: the whole UI in one file (HTML, CSS and JS inline, no framework, no build step). Also works opened straight in a browser.
 - `main.js`: Electron main process. Single instance, tray icon, close-to-tray, start with Windows (`--hidden`), and it sets the Start menu shortcut's app ID so Windows notifications work.
-- `preload.js`: exposes `window.bmw` (`desktop`, `show`, `getLogin`, `setLogin`, `version`, `onCheck`, `logError`). The page must keep working when `window.bmw` is undefined.
+- `preload.js`: exposes `window.bmw` (`desktop`, `show`, `getLogin`, `setLogin`, `version`, `onCheck`, `logError`, and `admin`: `load`, `save`, `repoStatus`, `repoRead`, `repoWrite`, `readLog`, `clearLog`, `openLog`, `openSettings`). The page must keep working when `window.bmw` is undefined.
 - `app/fonts/`: Inter and Space Grotesk (variable woff2, latin and latin-ext, SIL OFL), so nothing loads from Google. A lone copy of `index.html` falls back to system fonts.
 - `data/owners.csv`: station → owner group mapping, one row per owner stake. This is the source of truth.
 - `scripts/sync-owners.mjs`: writes the owner map into `app/index.html` between `OWNERS:BEGIN` and `OWNERS:END`. Never hand-edit that block.
@@ -14,6 +14,9 @@ Windows desktop app (Electron) that shows who got paid to balance the GB grid: B
 - `scripts/sync-locations.mjs`: writes `LOC` and `LOC_APPROX` between `LOCATIONS:BEGIN` and `LOCATIONS:END`. It warns on coordinates outside GB and on duplicate keys.
 - `scripts/build-map.mjs`: writes the GB outline (`GB`: projected SVG paths and projection constants) between `MAP:BEGIN` and `MAP:END`, from Natural Earth's 1:50m map units GeoJSON. You only need to run it if the outline or the map's extent changes.
 - `test/headless.test.mjs`: runs the page in jsdom against a fake Elexon API (with `fake-indexeddb`). It sets `window.__bmwTest` before the page runs to shorten timeouts, skip retry waits and reach internal functions (`stationKey`, `compute`, `holdback`, `dayCache` and so on); the page exposes nothing unless that object exists.
+- `data/config.json`: extra station names, BSUoS rates (`bsuos`) and the live map's grid boundaries (`bounds`).
+- `scripts/sync-config.mjs`: validates `config.json` and writes `CFG` between `CONFIG:BEGIN` and `CONFIG:END`. `BSUOS` and `BOUNDS` in the page are `CFG.bsuos` and `CFG.bounds`.
+- `scripts/admin-write.mjs`: `mergeChanges` folds the Admin page's changes into the three data files (rows replaced in place, CSV line endings kept); `writeRepo` writes them and runs the three sync scripts. `main.js` calls it only when running from source.
 - `installer.nsi`: hand-written NSIS installer, used only when building on Linux (see Build).
 
 ## Commands
@@ -24,6 +27,7 @@ npm start            # run the app from source
 npm test             # headless page tests plus owner-map check
 npm run owners       # after editing data/owners.csv
 npm run locations    # after editing data/locations.csv
+npm run config       # after editing data/config.json
 npm run dist         # Windows installer via electron-builder (run on Windows)
 ```
 
@@ -128,11 +132,22 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 
 ## Guide tab
 
-- The header has two page tabs: **The data** (`#pgData`, everything that was there before) and **Guide: balancing and your bill** (`#pgGuide`), a plain-English guide for households. The choice is remembered as `bmw_page` (`showPage`).
+- The header has three page tabs: **The data** (`#pgData`), **Guide: balancing and your bill** (`#pgGuide`) and **Admin** (`#pgAdmin`, see below). The guide is a plain-English guide for households. The choice is remembered as `bmw_page` (`showPage`).
 - The guide explains balancing, offers and bids, constraints, how BSUoS reaches bills, why prices rise and fall, what households can do, common questions, a glossary and sources. Buttons with `data-goto` (and `data-mapm`) jump to a section of the data tab.
 - The calculator multiplies yearly kWh (default 2,700, Ofgem's typical value, remembered as `bmw_kwh`) by a BSUoS rate from `BSUOS`, and adds 5% VAT.
 - "Your share of one day" divides the loaded day's BM net plus NESO trades by that day's transmission demand (ITSDO MW × 0.5 h), then scales it to the household's daily kWh (`renderGuide`, called from `renderAll`).
-- **Keep it current:** NESO sets BSUoS every April and October. Update the `BSUOS` list (final rates replace drafts), the rate quoted in "The short version", and the "Figures checked" date. The 2024/25 cost figures, Ofgem's typical consumption and the sources are dated too.
+- **Keep it current:** NESO sets BSUoS every April and October. Update `bsuos` in `data/config.json` (final rates replace drafts; or use the Admin page and Write to repo), the rate quoted in "The short version", and the "Figures checked" date. The 2024/25 cost figures, Ofgem's typical consumption and the sources are dated too.
+
+## Admin page
+
+- A third page tab, **Admin** (`#pgAdmin`), with sections Owners, Locations, Names, BSUoS rates, Boundaries and Health (`ADS.tab`). It is never reopened at start-up.
+- Local changes (`ADMIN`: `{v:1,owners,locations,names,bsuos,bounds}`) are kept in `overrides.json` in the settings folder (desktop) or localStorage `bmw_admin` (browser). `loadAdmin` runs before the first load.
+- `BASE` is a snapshot of the built-in data. `applyAdmin` puts `BASE` back and lays `ADMIN` over it (`OWNERS`, `OWNER_VIA_LEAD`, `LOC`, `LOC_APPROX`, `LOC_NAMES`, `NAMES`, `BSUOS`, `BOUNDS`), then clears `KEYINFO`, `REGC` and `SNAMES`. `refreshViews` redraws the day, the period, the live view and the guide. Never edit those objects any other way at run time.
+- Owners: shares must be above 0 and add up to 1; `basis` is `checked` or `lead party`. Locations must sit within 49.8–61°N and 8.7°W–2.7°E. The "Needs an owner" and "Needs a location" lists come from the loaded period or day.
+- Boundaries: "Check against NESO" lists the groups in NESO's latest published day, so renamed groups show as "not found".
+- Health: data checks (`adChecks`, including a BSUoS rate more than six months old), coverage, cached days, reference data, version and (desktop) the error log.
+- Write to repo appears only when `repoStatus().source` is true (from source, with `data/` present). It asks to confirm, writes through `admin-write.mjs`, folds the changes into `BASE` and clears the local changes. Run `npm test` and commit afterwards.
+- Export and Import move `ADMIN` as JSON; import merges.
 
 ## Caching
 

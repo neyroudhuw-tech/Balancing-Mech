@@ -147,6 +147,40 @@ if (!app.requestSingleInstanceLock()) {
   ipcMain.handle('bmw:version', () => app.getVersion());
   ipcMain.on('bmw:log', (_e, msg) => logError('page', String(msg)));
 
+  // Admin page. Local changes live in <userData>\overrides.json. From source (npm start) they can also be written
+  // into data/ and synced into app/index.html by scripts/admin-write.mjs; the installed app has no data/ folder.
+  const overridesFile = () => path.join(app.getPath('userData'), 'overrides.json');
+  const repoOk = () => DEV && fs.existsSync(path.join(__dirname, 'data', 'owners.csv')) && fs.existsSync(path.join(__dirname, 'scripts', 'admin-write.mjs'));
+  const writer = () => import(require('url').pathToFileURL(path.join(__dirname, 'scripts', 'admin-write.mjs')).href);
+  ipcMain.handle('bmw:adminLoad', () => {
+    try { return JSON.parse(fs.readFileSync(overridesFile(), 'utf8')); }
+    catch (e) { if (e.code !== 'ENOENT') logError('admin', e); return null; }
+  });
+  ipcMain.handle('bmw:adminSave', (_e, o) => {
+    const f = overridesFile();
+    if (!o) { try { fs.unlinkSync(f); } catch (e) { if (e.code !== 'ENOENT') throw e; } return true; }
+    fs.writeFileSync(f + '.tmp', JSON.stringify(o, null, 1));
+    fs.renameSync(f + '.tmp', f);
+    return true;
+  });
+  ipcMain.handle('bmw:repoStatus', () => ({ source: repoOk(), root: repoOk() ? __dirname : null, settings: app.getPath('userData') }));
+  ipcMain.handle('bmw:repoRead', async () => (repoOk() ? (await writer()).readRepo() : null));
+  ipcMain.handle('bmw:repoWrite', async (_e, changes) => {
+    if (!repoOk()) throw new Error('Writing to the repo only works when the app runs from source (npm start).');
+    try { return (await writer()).writeRepo(changes); }
+    catch (e) { logError('admin: writing to the repo', e); throw e; }
+  });
+  ipcMain.handle('bmw:readLog', () => {
+    const read = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch (_) { return ''; } };
+    return (read(logFile() + '.1') + read(logFile())).slice(-64 * 1024);
+  });
+  ipcMain.handle('bmw:clearLog', () => {
+    for (const f of [logFile(), logFile() + '.1']) { try { fs.unlinkSync(f); } catch (e) { if (e.code !== 'ENOENT') logError('admin', e); } }
+    return true;
+  });
+  ipcMain.on('bmw:openLog', openLog);
+  ipcMain.on('bmw:openSettings', () => shell.openPath(app.getPath('userData')));
+
   app.on('second-instance', showWin);
   app.on('before-quit', () => { quitting = true; });
   // Keep running in the tray when the window is hidden.

@@ -208,6 +208,37 @@ tr.nm td{color:var(--ink2)}tr.tot td{font-weight:600;border-top:1px solid var(--
 @media(max-width:1000px){.figs{grid-template-columns:repeat(3,minmax(0,1fr))}.two,.half{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.quad{grid-template-columns:minmax(0,1fr)}.prog{flex-basis:120px}table{font-size:13px}.hide-sm{display:none}}
 @media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+/* admin */
+.admin code{font-size:.92em;background:var(--mist);padding:1px 5px;border-radius:4px}
+.adbar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--mist);margin:12px 0 16px}
+.adbar .grow{flex:1 1 280px}
+.adbar button,.admin .btnrow button,.admin .adcard button,.adfind button{min-height:38px;font-size:14px;font-weight:500}
+.adbar details{flex-basis:100%}.adbar details ul{margin:6px 0 0;padding-left:20px}.adbar details li{margin:4px 0}
+.adbar details button{min-height:30px;font-size:13px;padding:0 8px;margin-left:6px}
+.admsg{flex-basis:100%;margin:2px 0 0;font-size:14px}.admsg.bad{color:var(--crit)}.admsg.good{color:var(--green)}
+.adtabs{margin:4px 0 18px}
+.adgrid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:start}
+.adgrid h3{font-size:17px;margin:18px 0 4px}
+.adcard{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--card)}
+.adcard h3{margin:0;font-size:20px}
+table.adtab{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+table.adtab th{text-align:left;font-size:12px;color:var(--ink2);font-weight:600;padding:4px 6px}
+table.adtab td{padding:3px 4px;vertical-align:top}
+table.adtab input,table.adtab select,table.adtab textarea{width:100%;min-height:36px;font-size:14px;padding:0 8px}
+table.adtab textarea{padding:6px 8px;min-height:84px;font-family:inherit;resize:vertical}
+table.adtab td.ok{color:var(--green)}table.adtab td.bad{color:var(--crit)}
+.adfind{display:flex;gap:8px;align-items:flex-end;margin-bottom:6px}.adfind .f{flex:1}
+.admin .f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink2)}.admin .f input,.admin .f select{color:var(--ink);font-size:15px}
+.adform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.adwarn{color:var(--serious)}
+.admap{border:1px solid var(--line);border-radius:10px;background:var(--card);position:relative;max-width:380px;margin:6px 0 12px}
+.admap svg{display:block;width:100%;height:auto;cursor:crosshair}
+.admap .mapctl button{width:34px;height:34px;min-height:0;padding:0;font-size:18px}
+svg .admk{fill:var(--crit);stroke:var(--bg);stroke-width:2;vector-effect:non-scaling-stroke}
+svg .adot{fill:var(--ink2);opacity:.45}
+pre.adlog{max-height:380px;overflow:auto;font-size:12px;line-height:1.45;background:var(--mist);padding:10px 12px;border-radius:8px;white-space:pre-wrap;word-break:break-word;margin:8px 0}
+.adchecks{padding-left:20px}.adchecks li{margin:6px 0}
+@media(max-width:860px){.adgrid{grid-template-columns:minmax(0,1fr)}.adform{grid-template-columns:minmax(0,1fr)}}
 /* page tabs and the guide */
 .pgtabs{margin-top:14px}
 .guide h1{font-size:clamp(28px,3.6vw,44px);line-height:1.1;max-width:24ch;margin-top:6px}
@@ -254,6 +285,7 @@ tr.nm td{color:var(--ink2)}tr.tot td{font-weight:600;border-top:1px solid var(--
   <nav class="tabs pgtabs" role="tablist" aria-label="Pages" id="pgTabs">
     <button type="button" role="tab" data-pg="data" aria-controls="pgData">The data</button>
     <button type="button" role="tab" data-pg="guide" aria-controls="pgGuide">Guide: balancing and your bill</button>
+    <button type="button" role="tab" data-pg="admin" aria-controls="pgAdmin">Admin</button>
   </nav>
 </div></header>
 
@@ -595,6 +627,26 @@ tr.nm td{color:var(--ink2)}tr.tot td{font-weight:600;border-top:1px solid var(--
 </div></section>
 </main>
 
+<main id="pgAdmin" class="admin" hidden>
+<section class="band"><div class="wrap">
+  <div class="kick muted">Admin</div>
+  <h1>Manage the data behind the app</h1>
+  <p class="lede">Owner groups, station locations and names, BSUoS rates, grid boundaries, and the app's health. Changes apply straight away and are kept on this computer. When the app runs from source, they can be written into the <code>data/</code> files, ready to commit for everyone.</p>
+  <div class="adbar" id="adBar" aria-live="polite"></div>
+  <nav class="tabs adtabs" role="tablist" aria-label="Admin sections" id="adTabs">
+    <button type="button" role="tab" data-ad="owners">Owners</button>
+    <button type="button" role="tab" data-ad="locations">Locations</button>
+    <button type="button" role="tab" data-ad="names">Names</button>
+    <button type="button" role="tab" data-ad="bsuos">BSUoS rates</button>
+    <button type="button" role="tab" data-ad="bounds">Boundaries</button>
+    <button type="button" role="tab" data-ad="health">Health</button>
+  </nav>
+  <div id="adBody"></div>
+  <input type="file" id="adImport" accept=".json,application/json" hidden>
+  <datalist id="adKeys"></datalist><datalist id="adGroups"></datalist>
+</div></section>
+</main>
+
 <script>
 {
 const API='https://data.elexon.co.uk/bmrs/api/v1';
@@ -693,6 +745,10 @@ const LOC={"ABERU":[51.7112,-3.4493],"ABRBO":[57.2226,-1.9728],"ABRTW":[55.6218,
 const LOC_APPROX=new Set(["BLHLB","BLPFB","BROXB","BUSTB","CAPNB","CATHB","CLAYB","COALB","COVNB","CROYD","CUPAB","DERBY","EXETR","FERRB","HAMHB","HIRWN","ILMEB","KILSB","LIMKW","LIONB","LITRB","MKFRB","MOWWO","NEWPB","NLSTB","NTAWB","OCHLB","PILLB","SEEL","SKELB","STALB","SUNDB","TEBWB","THMRB","THURB","VKNGW","WHTBB","WOLVB","WTGTB"]);
 const LOC_NAMES={"ABERU":"Aberdare District Energy","ABRBO":"Aberdeen Bay","ABRTW":"Auchrobert Wind Farm","ABTH":"Aberthaw B","ACHLW":"Achlachan","ACHRW":"AChruach Wind Farm","AFTOW":"Afton","AIRSW":"Airies Windfarm","AKGLW":"Aikengall 2 Wind Farm Generation","ANSUW":"An Suidhe Windfarm","ARCHW":"Arecleoch Windfarm","ASHWW":"Andershaw Wind Farm","ASLVW":"Assel Valley Wind Farm","BABAW":"Baillie Wind Farm","BAGE":"Baglan Bay","BARK":"Barking 2 MGT","BARKB":"Barking 2 MGT","BDCHW":"Bad a Cheo","BEATO":"Beatrice","BEINW":"Beinneun Wind Farm","BETHW":"Beinn Tharsuinn","BHLAW":"Bhlaraidh Windfarm 1","BLHLB":"Blackhillock BESS","BLKWW":"Blackcraig Windfarm","BLLA":"Black Law Wind Farm","BLPFB":"Bulphan Fen BESS","BNWKW":"Burn of Whilk Windfarm","BOWLW":"Barrow Offshore Windfarm","BRBEO":"Burbo Bank Offshore Windfarm","BRDUW":"Braes of Doune","BRGG":"Brigg","BRIDU":"Bridgewater District Energy","BRNLW":"Brownieleys Windfarm","BROXB":"Broxburn BESS","BRYBW":"Berry Burn Windfarm","BRYP":"Barry","BTUIW":"Beinn An Tuirc 2 Windfarm","BURBW":"Burbo Bank Offshore Windfarm","BUSTB":"Bustleholme BESS","CAIRW":"Cairn Uish / Rothes Windfarm Extension","CAPNB":"Capenhurst BESS","CARR":"Carrington","CAS-BEU":"Beauly Cascade","CAS-CLU":"Clunie Cascade","CAS-CON":"Conon Cascade","CAS-GAR":"Garry Cascade","CAS-KIL":"Killin Cascade","CAS-MOR":"Moriston Cascade","CATHB":"Cathkin BESS","CDCL":"Cottam Development Centre Limited","CGTHW":"Corriegarth Wind Farm","CLAC":"Clachan Power Station","CLAYB":"Clay Tye BESS","CLDRW":"Clashindarroch Wind Farm","CLFLW":"Clachan Flats Windfarm","CMSTW":"Camster Wind Farm","CNCLW":"Coire Na Cloiche","CNQPS":"Connahs Quay","COALB":"Coalburn BESS","COCK":"Cockenzie","CORB":"Corby","COSO":"Coryton","COTPS":"Cottam","COUWW":"Cour Wind Farm","COVNB":"Coventry BESS","COWE":"Cowes","CRDEW":"Crossdykes","CREAW":"Creag Riabhach Wind Farm","CRGHW":"Carraig Gheal Wind Farm","CRMLW":"Corriemoillie Wind Farm","CROYD":"Croydon OCGT","CRUA":"Crauchan","CRYRW":"Crystal Rig Wind Farm","CUPAB":"Coupar Angus BESS","CWMD":"Cwm Dyli","DALQW":"Dalquhandy Wind Farm","DALSW":"Dalswinton Wind Farm","DAMC":"Damhead Creek","DDGNO":"Dudgeon Offshore Wind Farm Generator","DEEP":"Deeside","DERBY":"Derby OCGT","DERW":"Derwent","DIDC":"Didcot","DIDCB":"Didcot","DINO":"Dinorwig","DNGB":"Dungeness B","DNLWW":"Dun Law Extension Windfarm","DOREW":"Dorenell","DOUGW":"Douglas West Wind Farm","DRAXX":"Drax","DRSLW":"Dersalloch Windfarm","DUNGW":"Dunmglass Wind Farm","EAAO":"East Anglia","EDINW":"Edinbane Windfarm","EECL":"Enfield Energy","EGGPS":"Eggborough","ERRO":"Errochty G","EWHLW":"Ewe Hill II Wind Farm","EXETR":"Exeter OCGT","FAARW":"Farr Wind Farm","FALGW":"Fallago Rig Wind Farm","FASN":"Fasnakyle G","FAWL":"Fawley","FAWN":"Fawley Cogen","FDUNT":"Fort Dunlop","FELL":"Fellside","FERR":"Ferrybridge C","FERRB":"Ferrybridge BESS","FFES":"Ffestiniog","FIDL":"Fiddlers Ferry","FIFE":"Fife CCGT","FINL":"Finlarig","FOYE":"Foyers G","FSDLW":"Freasdail Wind Farm","GAOFO":"Galloper Offshore Windfarm 1","GDSTW":"Gordonstown Windfarm","GFLDW":"Goole Fields 1 Windfarm","GLCHW":"Glenchamber Wind Farm","GLNDO":"Glendoe","GLOFW":"Glens of Foudland","GLWSW":"Galawhistle Wind Farm","GNAPW":"Glen App Wind Farm","GNFSW":"Gunfleet Sands Windfarm","GORDW":"Gordonbush Wind Farm","GRAI":"Grain","GRGBW":"Greater Gabbard Offshore Windfarm","GRIFW":"Griffin Wind Farm","GRMO":"Grangemouth CHP Ltd","GYAR":"Great Yarmouth","GYMRO":"Gwynt y Mor Offshore Wind Farm","GYMRW":"Gwynt y Mor Offshore Wind Farm","HADHW":"Hadyard Hill Wind Farm","HAMHB":"Hams Hall BESS","HBHDW":"Harburnhead Wind Farm","HEYM":"Heysham","HINB":"Hinkley Point B","HIRWN":"Hirwaun OCGT","HLGLW":"Hill of Glaschyle Windfarm","HLTWW":"Hill of Towie Windfarm","HMGTO":"Humber Offshore Wind Farm","HOWAO":"Hornsea","HRHLW":"Hare Hill Extension Wind Farm","HRSTW":"Harestanes Windfarm","HRTL":"Hartlepool","HUMR":"Immingham CHP","HUNB":"Hunterston Generator","HYWDW":"Hywind Generator 1","ILMEB":"Ilmer Lane BESS","INDQ":"Indian Queens","IRNPS":"Ironbridge B","KEAD":"Keadby","KEADGT":"Keadby","KENNW":"Kennoxhead Wind Farm","KILBW":"Kilbraur Windfarm","KILLPG":"Killingholme","KILNS":"Killingholme","KILSB":"Kilmarnock South BESS","KINCW":"Kincardine","KINO":"Kingsnorth","KLGLW":"Kilgallioch Wind Farm","KLYN-A":"Kings Lynn","KNLCV":"Kinlochleven Hydro","KPMRW":"Kype Muir","KTHLW":"Keith Hill Windfarm","LAGA":"Langage","LARYO":"London Array Windfarm","LBAR":"Little Barford","LCLTW":"Lochluichart Windfarm","LCSMH":"Lochaber Hydro","LIMKW":"Limekiln wind farm","LIONB":"Wilton BESS","LITRB":"Little Raith BESS","LITT":"Littlebrook D","LITTD":"Littlebrook D","LNCSO":"Lincs Offshore Wind Farm","LNCSW":"Lincs Offshore Wind Farm","LNMTH":"Lynemouth Generator","LOAN":"Longannet","MARK":"Rothes Bio-Plant CHP","MDHLW":"Mid Hill Windfarm","MEDP":"Medway","MIDMW":"Middle Muir","MILWW":"Millennium Wind Farm","MINSW":"Minsca Wind Farm","MKFRB":"Monk Fryston BESS","MKHLW":"Mark Hill Windfarm","MOWEO":"Moray East","MOWWO":"Moray West","MOYEW":"Moy Windfarm","MRWD":"Marchwood","MYGPW":"Minnygap Wind Farm","NANT":"Nant","NEWPB":"Newport BESS","NLSTB":"Neilston BESS","NTAWB":"North Tawton BESS","OCHLB":"Ocker Hill BESS","OLDS":"Oldbury","OMNDD":"Ormonde Windfarm","OMNDO":"Ormonde Windfarm","OMNDW":"Ormonde Windfarm","PAUHW":"Pauls Hill Windfarm","PEHE":"Peterhead","PEMB":"Pembroke Power Station -","PETEM":"Peterborough","PGBIW":"Pogbie","PILLB":"Pillswood BESS","PNYCW":"Pen y Cymoedd Wind Farm","RATS":"Ratcliffe on Soar","RATSGT":"Ratcliffe on Soar","RCBKO":"Race Bank Offshore Wind Farm","REDGT":"Redditch","RHEI":"Rheidol","RMPNO":"Rampion Offshore Windfarm","ROCK":"Rocksavage","ROOS":"Roosecote","ROTH":"Rothes (Cairn Uish) Wind Farm","RREW":"Robin Rigg","RRWW":"Robin Rigg","RSHLW":"Rosehall","RUGGT":"Rugeley B","RUGPS":"Rugeley B","RYHPS":"Rye House","SAKNW":"Sandy Knowe Wind Farm","SANQW":"Sanquhar Community Wind Farm Generation","SCCL":"Saltend South","SEAB":"Seabank","SEEL":"Spalding Energy Expansion","SEVIU":"Sevington District Energy","SGRWO":"Seagreen Offshore Wind Farm","SHBA":"South Humber Bank","SHOS":"Shoreham","SHOT":"Shotton CHP","SHRSO":"Sheringham Shoals Windfarm","SHRSW":"Sheringham Shoals Windfarm","SIZB":"Sizewell","SKELB":"Skelmersdale BESS","SLOY":"Sloy G","SOKYW":"South Kyle Wind Farm","SOLUU":"Solutia District Energy","SPLN":"Spalding","STALB":"Immingham BESS","STAY":"Staythorpe","STLGW":"Stronelairg Windfarm","STRNW":"Strathy North Wind Farm 1","SUNDB":"Sundon BESS","SUTB":"Sutton Bridge","SVRP":"Severn Power","TAYL":"Taylors Lane","TDBNW":"Toddleburn Wind Farm","TEBWB":"Tebworth BESS","TESI":"Teesside","TGP":"Tilbury Green Power One","THMRB":"Thame Road BESS","THNTO":"Thanet Offshore Windfarm","THNTW":"Thanet Offshore Windfarm","THURB":"Thurrock BESS","TILB":"Tilbury B","TKNEW":"Triton Knoll","TKNWW":"Triton Knoll","TLYMW":"Tullymurdoch","TORN":"Torness Generator","TRLGW":"Tralorg","TULWW":"Tullo","TWSHW":"Twenty Shillings","USKM":"Uskmouth","VKNGW":"Viking (Shetland)","WBUGT":"West Burton","WBUPS":"West Burton","WBURB":"West Burton","WDNSO":"West of Duddon Sands","WDNSW":"West of Duddon Sands","WDRGW":"Windy Rig","WHIHW":"Whiteside Hill","WHILW":"Whitelee Wind Farm","WHTBB":"Whitebirk BESS","WISTW":"Brockloch Rig 2 Windfarm","WLNYO":"Walney Offshore Windfarm","WLNYW":"Walney Offshore Windfarm","WOLVB":"Wolverhampton West BESS","WTGRW":"Wathegar","WTGTB":"Whitegate BESS","WTMSD":"Westermost Rough Windfarm","WTMSO":"Westermost Rough Windfarm","WYLF":"Wylfa"};
 /* LOCATIONS:END */
+/* CONFIG:BEGIN (generated from data/config.json by `npm run config`; do not edit by hand) */
+const CFG={"names":{},"bsuos":[{"from":"2026-04-01","r":13.74,"l":"Apr to Sep 2026"},{"from":"2026-10-01","r":12.49,"l":"Oct 2026 to Mar 2027"},{"from":"2027-04-01","r":21.67,"l":"Apr to Sep 2027 (draft)"},{"from":"2027-10-01","r":18.42,"l":"Oct 2027 to Mar 2028 (draft)"}],"bounds":[{"g":"SSEN_S","short":"Highlands","l":"Highlands to Tayside (SSEN_S)","pts":[[57.05,-5.75],[57,-4.9],[56.85,-4.1],[56.7,-3.4],[56.58,-2.6]]},{"g":"SSE_SP2","short":"N Scotland","l":"North of Scotland to the central belt (SSE_SP2)","pts":[[56.05,-5.6],[56.3,-4.9],[56.25,-4],[56.12,-3.5],[56.2,-3],[56.25,-2.6]]},{"g":"SCOTEX","short":"B6 Scotland","l":"Scotland to England, boundary B6 (SCOTEX)","pts":[[54.75,-5.1],[54.95,-3.6],[55,-3],[55.2,-2.6],[55.6,-2.1],[55.8,-1.95]]},{"g":"SSHARN3","short":"B7 North","l":"Scotland and the far north to the rest of England, boundary B7 (SSHARN3)","pts":[[53.95,-3.1],[53.7,-2.75],[53.85,-2.2],[54.15,-1.8],[54.5,-1.45],[54.62,-1.05]]},{"g":"FLOWSTH","short":"B9 Midlands","l":"North to the Midlands and south, boundary B9 (FLOWSTH)","pts":[[51.75,-5.1],[51.9,-3.5],[52.05,-2.4],[52.45,-1.6],[52.8,-1],[52.75,0],[52.9,0.4]]},{"g":"SEIMPPR23","short":"Into SE","l":"Into London and the South East, LE1 (SEIMPPR23)","pts":[[51.95,1.3],[51.85,0.5],[51.75,0],[51.62,-0.45],[51.35,-0.55],[51.05,-0.35],[50.78,-0.2]],"lab":0}]};
+for(const [k,v] of Object.entries(CFG.names))NAMES[k]=v;
+/* CONFIG:END */
 /* MAP:BEGIN (generated by scripts/build-map.mjs from Natural Earth; do not edit by hand) */
 const GB={"w":621,"h":1115,"lon0":-8,"lat1":60.95,"kx":58.07,"ky":100,"land":"M284.5 769l2.5 0.5l4.5 3.5l3.5 3.5l-1.5 4l1 2l5.5 12.5l6.5 5l0 2l-2 2l-13-4l-3.5 2l-4.5 6l-2 4.5l0.5 2l9 6l0 3l-7.5 14l1 2l6-0.5l0.5 1.5l-1 3l-8.5 3.5l-3 2l-0.5 2l0.5 2l4 4l7 3.5l2.5 3l0 4.5l-7 8.5l-1 6.5l0 5.5l2.5 6.5l3 5l3.5 3.5l2.5-0.5l4.5 1.5l8 7.5l2 3l-1 4l0.5 13.5l-4 4.5l-14 4l-6 4.5l-10 9.5l-2 1l-16-2.5l-11.5-12.5l-7.5-5l-3-1l-3 2l-7 1.5l-7-0.5l3.5-5.5l5-3.5l-11-2.5l-2.5-1.5l-3.5-4l-8.5-1l-4 1l-7 5.5l-10.5 6l-13-8l-2.5-3.5l0-7l-2-5l-3.5-2l4.5-7l5.5-4.5l12.5-4.5l18-11l10.5-4.5l9.5-8l4-5l6-15l4-6.5l-4-2l-2-5l0.5-5l2-4.5l-1.5-5.5l-3-6l1-9.5l-7.5 0l-7.5 2l-6.5 3.5l-6.5 4.5l-6 1l0-4l2.5-4.5l7-7l7-5.5l4-9l3.5-4l9.5-7.5l17.5-8.5l2.5-0.5l7 1l6.5-1l6-3l6-0.5l13 8.5zM221 763l2.5 1.5l6 0l-2 4l-7 4.5l-4.5 5l-5.5 3.5l-2.5-4.5l-3 0.5l-5-8.5l-0.5-12.5l6-3.5l8.5 0.5l7 9.5zM347.5 514l-2 1l-8.5 11l-4.5 4l-2.5 1l0 1l7 16.5l-0.5 2l-8 6.5l-8 3l-3.5 3.5l-8 11.5l-10 8.5l-5 6l-3 1l-3 3l-2.5 5.5l-20.5-0.5l-6.5 2l-6.5 5l-3.5 2l-3.5 0.5l-7 6.5l-3.5 2.5l-6.5-0.5l-3.5 0.5l-2.5-2l-2-3.5l-2.5-1l-3 1l-6 5l-6.5 2.5l-7.5-3l-9.5-5.5l-2 2l-2.5 5.5l-1 8l-7-7l-6-10l-2-6l-0.5-6.5l3.5-2.5l3.5 2l5-16l14.5-27l2.5-8l-0.5-5.5l-2.5-4.5l-9.5-10l1-17.5l4-6.5l13 0l-5-2.5l-10-8.5l0-3l2.5-8l-3.5 4.5l-4 8.5l-2.5 2l-7 2.5l-1.5 4l-1 1l-3.5 0.5l-1.5 4l-0.5 0.5l-1-4.5l0-7l1.5-6.5l2.5-5l10.5-12l-5 4l-11.5 10.5l-7.5 9.5l-0.5 4.5l2.5 12l-0.5 6l-10 38l-2 4l-1.5 2l-2 0.5l-4.5-1l-2.5-3l1-8l4-18l2-5l2.5-4.5l6-8l0-1l-4 2l-2-0.5l-1-2l1-24l3-8l1-11.5l3-10l3-7l2.5-9.5l3.5-4l1-6.5l4-6.5l3.5-7.5l-2 1l-20 18.5l-5 3.5l-7-1l-5.5-2l-4-4.5l-2-8.5l-5 0l-4.5-1.5l0-1.5l5.5-4.5l9-1.5l9-7.5l-8-5l1-1.5l6.5-4l8.5-14l1.5-13.5l-4-6l-1.5-4l-8-4.5l-1.5-5.5l1-3.5l3-3l3.5-2.5l6.5-2l-5.5-2.5l-2.5-3l-1.5-4.5l0-2.5l3-11l1.5-4.5l3.5-5.5l15 0l1.5-2.5l2 0l7.5 2.5l-1-2.5l-12.5-14l-1.5-2.5l4-7.5l-0.5-6.5l1-3l4-1l12 0l3-1.5l-4-8l-0.5-4l1.5-13.5l2.5-4.5l5.5-2.5l7 1.5l2.5 2l2.5 4.5l2.5-0.5l8-4.5l2.5-1l3.5 5.5l14.5-4l19-2l11.5-3l12-1l11.5-3.5l12 1.5l0 2l-0.5 2.5l-3 7.5l0.5 8l-0.5 2.5l-1.5 3l-4.5 6l-11.5 8l-21 19l-12.5 9l-2 4.5l-1 6.5l7.5 1l3 2l-1.5 3.5l-11.5 11l-3 9.5l8.5 0l7-2l14-6l13-5l6 0l12.5 3.5l3 0.5l5-2l5 0l35.5 1l10-2l6.5 2.5l5.5 6.5l5.5 11.5l-0.5 2l-3 5.5l-6 7l-5 9l-4 15.5l-9.5 24l-10 13.5l-4 9.5l-5.5 7.5l-5 4.5l-5.5 3l-16 3.5l-4.5 2.5l-5 4l-5.5 2l6.5 0l6.5-2.5l11.5-1l13.5 8l-1 6.5l-5.5 5.5l-12.5 0.5l-11.5 11.5l-5 3.5l-5.5 1.5l-7-0.5l-12.5-3l-5.5-3l5 5l5.5 3l32.5 6.5l12.5-7.5l13.5 0l26.5 12l7.5 9.5zM316.5 172l-6.5 0l3.5-6l4-1.5l7.5 0.5l-1.5 3l-7 4zM404 43.5l-1.5 1.5l-5.5-10.5l4-11.5l5 0.5l1 3l-0.5 2.5l-2.5 0.5l-0.5 1l1 5l-0.5 8zM388.5 41.5l1.5 7l3-2l4.5 6.5l2 0l4-2.5l-1 6.5l-5.5 25.5l-1 1l-1 11l-3 3.5l-2 8.5l-1 0.5l-3-3l4.5-20.5l-1-4l-2-3.5l-5 0l-4 1.5l-1-4.5l-1-1l-5.5 0l-2-0.5l-1-5l5-1.5l5 1l6.5-4.5l-4-13.5l-6-1l-1-1.5l1-2l3-1.5l5-7l3-1l3.5 0l-0.5 7.5zM419.5 14l-3 9.5l0 3l-4.5 0l-1-1l-1-5l1.5-6.5l1.5-0.5l1.5 1l2-2.5l1.5 0l1.5 2zM281 215.5l-3.5 1.5l-3.5 0l-5-6l-2-4l0.5-3l2-1l5 1.5l2.5 5l1 4l3 1.5l0 0.5zM294.5 221l-0.5 0l-2-1.5l-3.5-7l5.5-1l2.5 0.5l-2 9zM287 192l-1 2.5l4.5 0l6.5 2l4 0.5l3 2.5l-1.5 5l-2 1l-2 0.5l-8-5l-10 2l-2-0.5l-1-1.5l-1-6l-4 3.5l-1.5-0.5l-1-1.5l0-3.5l0-4.5l2.5-6.5l3.5-1.5l5.5 1l6 3.5l1.5 2.5l0 1.5l-2 3zM306 176.5l-5 2.5l-2-2l-0.5-6.5l-9-4.5l-2-3.5l0.5-1l4-1l6.5 5.5l2.5 5l5 1.5l0.5 0.5l-0.5 3.5zM81 436.5l-3.5 0.5l0-1.5l5.5-6.5l4-1l1 0.5l-2.5 4l-4.5 4zM168 550l-7 0l-3-0.5l-3-2.5l-3.5-14l1-4.5l3-4.5l4-0.5l4 2.5l1.5 2.5l3 9l0.5 8l-0.5 4.5zM129 460.5l-23 5.5l-8-0.5l-1-2.5l2-2l6.5-1.5l2.5-13.5l-10-6l-0.5-2l1-3l1-1l6-3.5l2.5-0.5l2 0.5l4.5 3.5l4.5 7.5l6.5 1l4.5 3.5l-1 14.5zM108.5 502l4.5 23.5l-2 3.5l-9.5 5.5l-3 0l0-1.5l2-5l-2-6l1-4.5l-1-0.5l-1.5 0.5l-7 7l-2.5 1l0-1.5l1.5-6l0.5-4l1-2l4-4l1.5-0.5l2 2l5.5-5l5-2.5zM118 513.5l-1.5 1l-3 0l-1.5-4.5l0-4.5l1.5-3l8-5l-3.5-1.5l-0.5-1.5l2-4l8.5-6.5l2-1l2 0l-4 11.5l-10 19zM104.5 258.5l-7.5 17.5l-2.5 0.5l-2.5 4.5l-8 4.5l7 0.5l1.5 1.5l0.5 3.5l-1.5 2l-9 8l-6 3l-6.5 8l-3.5 0.5l-3 5l-3 2.5l-1.5 0l-1.5-1l-4.5-5.5l7.5-5l1-3l5-3l-0.5-1l-8-4l-3-3l0-1.5l4-3l-2-0.5l-1-1.5l-2.5-1l-1-6l0.5-4l4.5-5l3.5 1l3.5 3.5l4.5-1l5 0.5l-3.5-9.5l0.5-1.5l2-2l11.5-6.5l14.5-10l3.5-2l1 1.5l1.5 5.5l-0.5 7zM100 398.5l-2 1.5l-2-0.5l-2-1.5l-3-5l6.5-3l2.5 2l1 2l0 2.5l-1 2zM107.5 344.5l-1 9.5l2 9.5l2 1.5l1.5 1.5l11 2l10-0.5l2 1.5l0.5 3l-1.5 2.5l-6 5.5l-9 10l-2 0l-1.5-0.5l-1.5-15l-7.5 2l-6-0.5l-3-1.5l-7-12.5l-13.5-4l-4-4.5l-1-3l0.5-2l2.5-3.5l4 1l2-0.5l1.5-1.5l-2-6l13.5-4l1.5-6l3-0.5l3.5 2l4.5 6.5l1 8zM46 326.5l6.5 6l-5 9l-8 0l-11.5-6.5l1-3.5l2-2l1.5 0l3 1l3.5-2l3.5 1l3.5-3zM43.5 383.5l-2.5 0.5l-3-0.5l-2-1.5l-2-6l-0.5-4l1-7l-0.5-8l7-0.5l1.5 1.5l1 25.5zM34 398.5l-5 1.5l-2-1l-0.5-1l1-3.5l4-1.5l3 2l0.5 1.5l-1 2zM309.5 932.5l-0.5-13.5l1-4l-2-3l-8-7.5l-4.5-1.5l-2.5 0.5l-3.5-3.5l-3-5l-2.5-6.5l0-5.5l1-6.5l7-8.5l0-4.5l-2.5-3l-7-3.5l-4-4l-0.5-2l0.5-2l3-2l8.5-3.5l1-3l-0.5-1.5l-6 0.5l-1-2l7.5-14l0-3l-9-6l-0.5-2l2-4.5l4.5-6l3.5-2l13 4l2-2l0-2l-6.5-5l-5.5-12.5l-1-2l1.5-4l-3.5-3.5l-4.5-3.5l-2.5-0.5l-4-13.5l6-3l8.5 12l3 1l7-1.5l-2.5-2l-3 0l-4-2l-3.5-4l-5.5-12.5l0.5-7l7.5-15l-3-1l-3-3l-1-7l1.5-6l7-5.5l2.5-8.5l1-9l-1.5-4l-7.5 0.5l-3.5 1.5l-3 3l-3.5-0.5l-9-10l-5-7.5l-9-16.5l-1.5-9.5l7.5-21l11.5-13l13-5l-2.5-0.5l2.5-5.5l3-3l3-1l5-6l10-8.5l8-11.5l3.5-3.5l8-3l8-6.5l0.5-2l-7-16.5l0-1l2.5-1l4.5-4l8.5-11l2-1l11 14l10 10l2.5 7l11 47.5l7.5 25l3.5 7l4.5 5l23 11.5l5 3.5l17.5 22.5l8 9l8.5 7l-4 4l-3 6l2.5 8l10 19.5l6.5 13.5l-5-3l-3 0.5l-3-1l-11.5-9l-11 2l-6.5-1l-5.5 0l10.5 3l11 0.5l24.5 22l8.5 13.5l4.5 17.5l-3 8l-5.5 5l-9.5 12.5l14 9.5l2.5 0l3-1.5l10.5-14l8.5-1l7 0.5l7 1.5l6.5-0.5l12.5 3.5l6.5 3l16 14l3 8l2 9.5l0 11l-6 19l-1.5 12l-3.5 7.5l-8.5 9l-5.5 4l-2.5-2l-2.5 0.5l0 2l2.5 5l0 5.5l-5 4l-5 2l-8.5-2.5l-12 8l8.5 4l2 4.5l-2 7.5l-5.5 3l-6 1.5l-6 0.5l-5 2l-5 3.5l6-2l4.5 1.5l2.5 6.5l2.5 2l11.5 2.5l7.5 0l14-1.5l7 0l2 1l-1 18.5l-1.5 2.5l-19 11l-3.5 7.5l-1 4.5l-11-1l-5 5l-9 3l-13.5 8l-5.5 1l-24-5l-14 0.5l-19.5 4.5l-5-1l-7.5-4l-7.5-3l-9-1l-7.5-4l4.5 7.5l-10.5 7.5l-5 1l-5 0l-10.5 2l-9.5-1l1.5 5l2.5 4.5l-2 2l-2 0.5l-18.5-3l-2.5 0.5l-2.5 3l-6.5-1.5l-6.5-5.5l-6.5-3.5l-7.5-1.5l-5.5 0.5l-23.5 8.5l-5 8l-2 12l-3.5 11l-5.5 8l-6.5 1l-6.5-5.5l-11.5-6.5l-4-4l-1.5-0.5l-1.5 1.5l-4.5 2l-5 0l-7 2l-13 5l-5 3.5l-11.5 9.5l-2 2.5l-4 9.5l-6.5 2l-5.5-6.5l-6.5-2l-7 2l-4 3.5l-2-2.5l0-5.5l5-6.5l13.5-5l11.5-13l5.5-7.5l2.5-4.5l2.5-3l4-1l2-4.5l16-19.5l1.5-4.5l2-15.5l13-5l6.5-16.5l1.5-1l18.5-3l13.5 0l13.5 3.5l7 0l7-1l5.5-4.5l9-15.5l17-20.5l9.5-13l-6.5 4.5l-7.5 7zM402.5 1026l-4.5 3.5l-3 5.5l-3 1l-3.5 0l-12-8l-2.5 0.5l2.5-4l7.5-3l4.5-4l9.5 4l4.5 4.5z","near":"M208.5 676.5l-12 12.5l-4.5-2l-5.5 0.5l5-15l5-4l6-11l5-3l3 1l2 12.5l-3 4.5l-1 4zM103.5 686l-5-0.5l-5.5 3.5l-14.5 0l-1-2.5l1-8l-1-2l-6-1l-2-2l-3-5.5l-1.5-6l-7.5-7.5l-2.5-0.5l-8.5 11l2.5 6l-10 10.5l-1.5 1.5l-3-1.5l-8 0l-3.5-1l-4.5-4l-10-3l-2-7l-13.5-13l-1.5-4l6-5.5l14.5-6l2.5-2.5l0-2l-8-5l-1.5-3.5l2.5-2l7.5 1l11-6l6-10.5l4-15.5l9.5-6l2 3.5l4.5 0.5l4.5-3l4.5-10.5l14.5-1l13-4.5l20 2.5l5.5 7l3 11.5l6.5 11.5l9 10l0.5 6l-10 7l0 4.5l8.5-3.5l9 1l3 4.5l3.5 12l-1 6l-2.5-2l-2.5-5.5l-6-3.5l1.5 7l-0.5 10l6 1l-3 9.5l-6 3l-7 1l-6 14.5l-5 4l-6-1l-5.5-3zM45.5 586l-9.5 6l-4 15.5l-6 10.5l-11 6l-7.5-1l-2.5 2l1.5 3.5l8 5l0 2l-2.5 2.5l-14.5 6l-6 5.5l1.5 4l13.5 13l2 7l10 3l4.5 4l3.5 1l8 0l3 1.5l1.5-1.5l10-10.5l-2.5-6l8.5-11l2.5 0.5l7.5 7.5l1.5 6l3 5.5l2 2l6 1l1 2l-1 8l1 2.5l14.5 0l5.5-3.5l5 0.5l2.5 3.5l1 4l-4.5 1l-4-0.5l-2.5 2.5l0 4.5l1.5 6l3 4l4.5 20l3 6l0.5 19l-1 2.5l6 27.5l1 16.5l-8 18.5l-3 19.5l-7.5 14.5l-7 5.5l8.5 10l-7 4l-7 1.5l-8-2.5l-5 0.5l-6 5l-1.5-1l-3-8l-2 8.5l-4.5 2.5l-8-0.5l-13 2l-5 2.5l-5.5 10.5l-14.5 6l-4.5 7l-6.5 4l-5 1l-8.5-7.5l-7 0l2.5 1.5l1.5 2.5l-0.5 11l-3 3l-4 0.5l-6.5 5.5l-8.5 1.5l-4.5 5l-28.5 8.5l-9.5-3l-16 5.5l-5.5-1l7-12l11-7.5l-3-1l-19 4.5l-6 3.5l-6.5 1l3-5.5l15.5-12.5l3-4.5l8.5-5l-28 10.5l-7.5-1.5l-1.5-2.5l-6 1l-2-7l8.5-10.5l5-4.5l11.5-6l2-4.5l-2.5-1l-17 1l-8.5-1l2-7l8.5-6.5l4.5-1l4.5 0.5l7 3.5l9.5-1l-4-4l-0.5-8.5l-3-3l8-6l7.5-8l33.5-7.5l16-6l-8-3l-4-4.5l-6.5 8.5l-4.5 3.5l-12.5 2l-9.5-4l-3.5 3l-8.5 4.5l-9 1l10.5-8l16-17.5l4-7l-1-3.5l-3-1.5l9.5-15.5l3.5-2.5l6-0.5l8-3l4-4.5l-12-4.5l-22 1l-4-3l-1-5.5l-1.5-1l-11.5 1.5l-3-2.5l4.5-5l-6-1l-6 1l-5-2l0-3l2-3.5l-3-3l-0.5-4l3.5-2l3.5 1l7-3l9-1.5l-8-3l-3-2.5l0.5-6.5l9-5.5l10-2.5l0-7.5l-10-1l-9.5 2.5l3-14l0-9l-4.5 2l-0.5-6.5l-2-4.5l-6.5 3l0-6l2-4.5l3.5-1.5l10 0.5l6.5-3l9-1l14 1l10 9l2.5-1.5l4-5.5l2-1l14.5 2.5l9.5 3.5l2.5-1l-1.5-6.5l-3-4l4-6l4.5-3.5l14-6.5l2.5-7.5l3.5-6l-19 3l-18-7l3-5l3.5-3l6.5-2.5l1-2.5l8.5-8l-2-7.5l1-5.5l4-3.5l3-9l8-1.5l7.5-3.5l12-0.5l3 1.5l-0.5-6.5l5.5-0.5l2 1l1 4.5l2.5 3l0.5 5l-4.5 6.5l3 3l-4 5.5l10.5-7.5l-3.5-15l1-5.5l3.5-3l9-2l-3.5-6l3-0.5l3.5 1l5.5 5l11.5 6.5l-5.5 6l-7 4.5l-2.5 4.5z"};
 /* MAP:END */
@@ -993,16 +1049,9 @@ const IC_FUEL={INTFR:'FRANCE',INTIFA2:'IFA2',INTELEC:'ELECLINK',INTNEM:'NEMOLINK
 // far end of each link, approximate; only sets which way the arrow points
 const FAR={FRANCE:[50.89,1.77],IFA2:[49.15,-0.15],ELECLINK:[50.92,1.76],NEMOLINK:[51.27,3.23],BRITNED:[51.96,4.02],NSL:[59.5,6.6],VIKINGLINK:[55.5,9.0],EWIC:[53.47,-6.48],MOYLE:[54.84,-5.77],GREENLINK:[52.27,-6.97]};
 const GEN_FUEL=[['WIND','Wind'],['CCGT+OCGT','Gas'],['NUCLEAR','Nuclear'],['BIOMASS','Biomass'],['NPSHYD','Hydro'],['PS','Pumped storage'],['COAL','Coal'],['OIL','Oil'],['OTHER','Other']];
-// Main boundaries, traced by hand from NESO's day-ahead constraint network diagrams (October 2026), so approximate.
+// Main boundaries (data/config.json): traced by hand from NESO's day-ahead constraint network diagrams, so approximate.
 // Positive flow runs south (into the South East for SEIMPPR23). Label at point lab.
-const BOUNDS=[
-  {g:'SSEN_S',short:'Highlands',l:'Highlands to Tayside (SSEN_S)',pts:[[57.05,-5.75],[57.0,-4.9],[56.85,-4.1],[56.7,-3.4],[56.58,-2.6]]},
-  {g:'SSE_SP2',short:'N Scotland',l:'North of Scotland to the central belt (SSE_SP2)',pts:[[56.05,-5.6],[56.3,-4.9],[56.25,-4.0],[56.12,-3.5],[56.2,-3.0],[56.25,-2.6]]},
-  {g:'SCOTEX',short:'B6 Scotland',l:'Scotland to England, boundary B6 (SCOTEX)',pts:[[54.75,-5.1],[54.95,-3.6],[55.0,-3.0],[55.2,-2.6],[55.6,-2.1],[55.8,-1.95]]},
-  {g:'SSHARN3',short:'B7 North',l:'Scotland and the far north to the rest of England, boundary B7 (SSHARN3)',pts:[[53.95,-3.1],[53.7,-2.75],[53.85,-2.2],[54.15,-1.8],[54.5,-1.45],[54.62,-1.05]]},
-  {g:'FLOWSTH',short:'B9 Midlands',l:'North to the Midlands and south, boundary B9 (FLOWSTH)',pts:[[51.75,-5.1],[51.9,-3.5],[52.05,-2.4],[52.45,-1.6],[52.8,-1.0],[52.75,0.0],[52.9,0.4]]},
-  {g:'SEIMPPR23',short:'Into SE',l:'Into London and the South East, LE1 (SEIMPPR23)',pts:[[51.95,1.3],[51.85,0.5],[51.75,0.0],[51.62,-0.45],[51.35,-0.55],[51.05,-0.35],[50.78,-0.2]],lab:0}
-];
+const BOUNDS=CFG.bounds;
 const LIVE={data:null,busy:false,timer:null,err:[]};
 const isoMin=t=>new Date(t).toISOString().slice(0,16)+'Z';
 // London wall-clock half-hour starting at or before t, as NESO writes it (2026-11-28T09:00:00)
@@ -1773,8 +1822,9 @@ $('#oFrom').max=today;$('#oTo').max=today;$('#oTo').value=dEl.value;
 // Pages: the data and the household guide (remembered as bmw_page)
 let PAGE='data';
 function showPage(p){
-  PAGE=p==='guide'?'guide':'data';store.set('bmw_page',PAGE);
-  $('#pgData').hidden=PAGE!=='data';$('#pgGuide').hidden=PAGE!=='guide';
+  PAGE=p==='guide'||p==='admin'?p:'data';store.set('bmw_page',PAGE);
+  $('#pgData').hidden=PAGE!=='data';$('#pgGuide').hidden=PAGE!=='guide';$('#pgAdmin').hidden=PAGE!=='admin';
+  if(PAGE==='admin')openAdmin();
   document.querySelectorAll('#pgTabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.pg===PAGE)));
   if(PAGE==='data')for(const st of Object.values(MAPS))if(st.P)paintMap(st);
   liveTimer();
@@ -1785,14 +1835,11 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if
   showPage('data');
   if(g.dataset.mapm&&MODEL){MAPM=g.dataset.mapm;store.set('bmw_mapm',MAPM);renderMap()}
   $(g.dataset.goto)?.scrollIntoView?.({block:'start'})});
-// NESO's fixed BSUoS tariffs (final for 2026/27, draft for 2027/28). Update each April and October.
-const BSUOS=[
-  {from:'2026-04-01',r:13.74,l:'Apr to Sep 2026'},
-  {from:'2026-10-01',r:12.49,l:'Oct 2026 to Mar 2027'},
-  {from:'2027-04-01',r:21.67,l:'Apr to Sep 2027 (draft)'},
-  {from:'2027-10-01',r:18.42,l:'Oct 2027 to Mar 2028 (draft)'}];
-{const now=londonToday();let cur=0;BSUOS.forEach((t,i)=>{if(t.from<=now)cur=i});
+// NESO's fixed BSUoS tariffs (data/config.json; final for 2026/27, draft for 2027/28). Update each April and October.
+const BSUOS=CFG.bsuos;
+function fillTar(){const now=londonToday();let cur=0;BSUOS.forEach((t,i)=>{if(t.from<=now)cur=i});
  $('#gTar').innerHTML=BSUOS.map((t,i)=>`<option value="${i}"${i===cur?' selected':''}>${t.l}: £${t.r.toFixed(2)}/MWh${i===cur?' (now)':''}</option>`).join('')}
+fillTar();
 if(store.get('bmw_kwh'))$('#gKwh').value=store.get('bmw_kwh');
 const gbp=v=>'£'+fmtN(v,2),money=v=>Math.abs(v)<1?(v<0?'−':'')+fmtN(Math.abs(v)*100,1)+'p':gbp(v);
 const gKwh=()=>{const t=$('#gKwh').value,v=Number(t);return t!==''&&isFinite(v)&&v>=0&&v<=100000?v:NaN};
@@ -1814,9 +1861,420 @@ function renderGuide(){
 }
 $('#gKwh').addEventListener('input',()=>{if(isFinite(gKwh()))store.set('bmw_kwh',$('#gKwh').value);renderGuide()});
 $('#gTar').addEventListener('change',renderGuide);
-showPage(store.get('bmw_page'));renderGuide();
-if(TEST)Object.assign(TEST,{levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
-run();
+// the admin page is never reopened at start-up (and its code is not set up yet here)
+showPage(store.get('bmw_page')==='admin'?'data':store.get('bmw_page'));renderGuide();
+/* ---------- admin ---------- */
+// Local changes to the built-in data (owners, locations, names, BSUoS rates, boundaries). They are kept on this
+// computer (overrides.json in the settings folder on the desktop, localStorage bmw_admin in a browser) and applied
+// over the built-in data at start-up and whenever they change. From the source copy (npm start) they can be written
+// into data/ by scripts/admin-write.mjs, which also runs the sync scripts; then they are cleared.
+const ADM=window.bmw?.admin||null;
+const clone=o=>JSON.parse(JSON.stringify(o));
+const snapshot=()=>({owners:clone(OWNERS),via:[...OWNER_VIA_LEAD],loc:clone(LOC),approx:[...LOC_APPROX],locNames:{...LOC_NAMES},names:{...NAMES},bsuos:clone(BSUOS),bounds:clone(BOUNDS)});
+const BASE=snapshot();
+const blankAdmin=()=>({v:1,owners:{},locations:{},names:{},bsuos:null,bounds:null});
+let ADMIN=blankAdmin();
+const ADS={tab:'owners',okey:null,odraft:null,lkey:null,ldraft:null,lz:1,rdraft:null,gdraft:null,msg:null,confirm:false,undoAll:null,repo:undefined,repoData:null,neso:null,opened:false};
+const adminCount=()=>Object.keys(ADMIN.owners).length+Object.keys(ADMIN.locations).length+Object.keys(ADMIN.names).length+(ADMIN.bsuos?1:0)+(ADMIN.bounds?1:0);
+const GB_BOX={lat:[49.8,61],lon:[-8.7,2.7]};
+const inGB=(la,lo)=>la>=GB_BOX.lat[0]&&la<=GB_BOX.lat[1]&&lo>=GB_BOX.lon[0]&&lo<=GB_BOX.lon[1];
+
+// Put the built-in data back, then lay the local changes over it
+function applyAdmin(){
+  const put=(o,b)=>{for(const k of Object.keys(o))delete o[k];Object.assign(o,clone(b))},putSet=(x,a)=>{x.clear();for(const v of a)x.add(v)},putArr=(a,b)=>a.splice(0,a.length,...clone(b));
+  put(OWNERS,BASE.owners);putSet(OWNER_VIA_LEAD,BASE.via);put(LOC,BASE.loc);putSet(LOC_APPROX,BASE.approx);put(LOC_NAMES,BASE.locNames);put(NAMES,BASE.names);
+  putArr(BSUOS,ADMIN.bsuos||BASE.bsuos);putArr(BOUNDS,ADMIN.bounds||BASE.bounds);
+  for(const [k,v] of Object.entries(ADMIN.owners)){
+    if(v.del){delete OWNERS[k];OWNER_VIA_LEAD.delete(k);continue}
+    OWNERS[k]=v.rows.map(r=>[r.owner,Number(r.share)]);
+    if(v.rows.some(r=>/^lead/i.test(r.basis||'')))OWNER_VIA_LEAD.add(k);else OWNER_VIA_LEAD.delete(k);
+  }
+  for(const [k,v] of Object.entries(ADMIN.locations)){
+    if(v.del){delete LOC[k];LOC_APPROX.delete(k);continue}
+    LOC[k]=[Number(v.lat),Number(v.lon)];if(v.basis==='site')LOC_APPROX.delete(k);else LOC_APPROX.add(k);
+    if(v.name&&!v.name.includes(','))LOC_NAMES[k]=v.name;
+  }
+  for(const [k,v] of Object.entries(ADMIN.names)){if(v)NAMES[k]=v;else delete NAMES[k]}
+  KEYINFO=null;REGC=null;SNAMES=null;
+}
+// Everything already on screen picks up the change
+function refreshViews(){
+  try{
+    if(MODEL){for(const x of MODEL.stations)x.label=NAMES[x.key]||x.units?.[0]?.name||x.label;MODEL.owners=byOwner(MODEL.stations);renderAll()}
+    else renderMap();
+    if(OWN){for(const x of OWN.stations)x.label=NAMES[x.key]||x.label;OWN.list=byOwner(OWN.stations);renderOwn()}
+    if(LIVE.data){LIVE.data.stations=liveStations(LIVE.data.units);if(MAPM==='live')renderLive()}
+    fillTar();renderGuide();
+  }catch(e){logErr('admin: refreshing the views',e)}
+}
+async function loadAdmin(){
+  let o=null;
+  try{o=ADM?await ADM.load():JSON.parse(store.get('bmw_admin')||'null')}catch(e){logErr('admin: reading local changes',e)}
+  if(o&&o.v===1)ADMIN={...blankAdmin(),...o};
+  if(adminCount()){applyAdmin();fillTar();renderGuide()}
+  renderAdmin();
+}
+async function saveAdmin(note){
+  const n=adminCount();ADMIN.updated=new Date().toISOString();
+  try{
+    if(ADM)await ADM.save(n?ADMIN:null);
+    else if(n)localStorage.setItem('bmw_admin',JSON.stringify(ADMIN));else localStorage.removeItem('bmw_admin');
+    ADS.msg=note?{t:note,ok:1}:null;
+  }catch(e){logErr('admin: saving local changes',e);ADS.msg={t:`Could not save on this computer: ${e.message||e}. The change applies until the app closes.`}}
+  applyAdmin();refreshViews();renderAdmin();
+}
+
+// Every station key the app knows, with what Elexon says about it
+let ADKEYS=null;
+async function adKeys(){
+  if(ADKEYS)return ADKEYS;
+  try{await loadRef()}catch(e){logErr('admin: reference data',e)}
+  const m={};
+  if(REF)for(const r of Object.values(REF.by)){const k=stationKey(r.ngu);(m[k]=m[k]||{key:k,lead:r.lead,fuel:fuelOf(r,r.id),region:regionOf(r,REF),units:[]}).units.push(r.ngu)}
+  for(const k of [...Object.keys(OWNERS),...Object.keys(LOC)])m[k]=m[k]||{key:k,units:[]};
+  ADKEYS=m;
+  $('#adKeys').innerHTML=Object.keys(m).sort().map(k=>`<option value="${esc(k)}">${esc(stName(k))}</option>`).join('');
+  return m;
+}
+function adGroups(){
+  const g=new Set([...Object.values(OWNERS).flat().map(x=>x[0]),...LEAD_OWNER.map(x=>x[1])]);
+  $('#adGroups').innerHTML=[...g].sort().map(x=>`<option value="${esc(x)}">`).join('');
+}
+// a code, or a station name typed in full or in part
+function resolveKey(v){
+  v=String(v||'').trim();if(!v)return null;
+  const K=ADKEYS||{},up=v.toUpperCase();if(K[up]||OWNERS[up]||LOC[up])return up;
+  const lo=v.toLowerCase(),ks=Object.keys(K);
+  return ks.find(k=>stName(k).toLowerCase()===lo)||ks.find(k=>stName(k).toLowerCase().startsWith(lo))||(/^[A-Z0-9_-]{2,}$/i.test(v)?up:null);
+}
+// stations with money in the period (or the day) on the data tab, biggest first
+function adStations(){
+  const src=OWN?.stations?.length?OWN.stations:MODEL?.stations||[];
+  return src.map(x=>({key:x.key,label:x.label,lead:x.lead,v:Math.abs(x.off)+Math.abs(x.bid)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+}
+const adFrom=()=>OWN?.stations?.length?(OWN.a===OWN.b?dayLabel(OWN.a):`${dayLabel(OWN.a)} to ${dayLabel(OWN.b)}`):MODEL?dayLabel(MODEL.D):'';
+const adLi=(x,t)=>`<li class="pick" tabindex="0" role="button" data-act="edit" data-t="${t}" data-k="${esc(x.key)}"><span><b>${esc(x.label||stName(x.key))}</b></span><span class="num">${esc(fmtM(x.v))}</span><small>${esc(x.key)}${x.lead?' · '+esc(x.lead):''}</small></li>`;
+const adChanged=t=>{const ks=Object.keys(ADMIN[t]);return ks.length?`<h3>Changed here</h3><ol class="mini">${ks.map(k=>adLi({key:k,v:NaN,label:stName(k)},t)).join('')}</ol>`:''};
+const adInfo=k=>{const i=ADKEYS?.[k]||{};return [i.fuel,i.region?GSP[i.region]:'',i.lead?'lead party '+i.lead:'',i.units?.length?i.units.slice(0,6).join(', ')+(i.units.length>6?'…':''):''].filter(Boolean).map(esc).join(' · ')||"Not in Elexon's reference data"};
+const adFind=(t,ph)=>`<form class="adfind" data-t="${t}"><label class="f">Station<input name="k" list="adKeys" placeholder="${ph}" autocomplete="off"></label><button type="submit">Edit</button></form>`;
+
+/* owners */
+function startOwner(k){
+  ADS.okey=k;const ov=ADMIN.owners[k],repo=(ADS.repoData?.owners||[]).filter(r=>r.station_key===k);
+  ADS.odraft=ov&&!ov.del?clone(ov.rows):(BASE.owners[k]||[]).map(([o,sh])=>{const r=repo.find(x=>x.owner_group===o)||{};return {owner:o,share:sh,basis:r.basis||(BASE.via.includes(k)?'lead party':'checked'),source:r.source||'',note:r.note||''}});
+  if(!ADS.odraft.length)ADS.odraft.push({owner:'',share:1,basis:'checked',source:'',note:''});
+}
+const sumTxt=()=>{const t=ADS.odraft.reduce((a,r)=>a+(Number(r.share)||0),0);return Math.abs(t-1)<.001?'Shares add up to 1.':`<span class="adwarn">Shares add up to ${fmtN(t,3)}; they should add up to 1.</span>`};
+function adOwners(){
+  const need=adStations().filter(x=>ownersOf(x.key,x.lead)[0].via==='none').slice(0,15);
+  return `<div class="adgrid"><div>${adFind('owners','Name or code, e.g. SEAB')}
+    <h3>Needs an owner</h3>${need.length?`<p class="small muted">Biggest stations with no owner group in ${esc(adFrom())}.</p><ol class="mini">${need.map(x=>adLi(x,'owners')).join('')}</ol>`:`<p class="small muted">${MODEL||OWN?`Every station with money in ${esc(adFrom())} has an owner group.`:'Load a day or a period on the data tab to list stations without an owner.'}</p>`}
+    ${adChanged('owners')}</div><div>${ADS.okey?ownerEditor():'<div class="adcard"><p class="muted">Pick a station to see and change its owner groups.</p></div>'}</div></div>`;
+}
+function ownerEditor(){
+  const k=ADS.okey,info=ADKEYS?.[k]||{},cur=ownersOf(k,info.lead),ov=ADMIN.owners[k];
+  const status=ov?(ov.del?'Changed here: mapping removed':'Changed here'):BASE.owners[k]?'Built-in (data/owners.csv)':cur[0].via==='lead'?`No row: shown as ${cur[0].o} by its lead party`:'Not mapped';
+  const sel=(i,v)=>`<select data-i="${i}" data-f="basis" aria-label="Basis"><option value="checked"${/^lead/.test(v)?'':' selected'}>checked</option><option value="lead party"${/^lead/.test(v)?' selected':''}>lead party</option></select>`;
+  const rows=ADS.odraft.map((r,i)=>`<tr><td><input data-i="${i}" data-f="owner" value="${esc(r.owner)}" list="adGroups" aria-label="Owner group"></td><td style="width:92px"><input data-i="${i}" data-f="share" type="number" min="0" max="1" step="0.001" value="${esc(r.share)}" aria-label="Share"></td><td style="width:128px">${sel(i,r.basis||'')}</td><td><input data-i="${i}" data-f="source" value="${esc(r.source)}" placeholder="https://…" aria-label="Source"></td><td><input data-i="${i}" data-f="note" value="${esc(r.note)}" aria-label="Note"></td><td style="width:44px"><button type="button" class="ghost" data-act="row-del" data-i="${i}" aria-label="Remove this owner">×</button></td></tr>`).join('');
+  return `<div class="adcard"><div class="mphead"><div><h3>${esc(stName(k))} <span class="muted">${esc(k)}</span></h3><div class="small muted">${adInfo(k)}</div></div><span class="tag">${esc(status)}</span></div>
+    <div class="scroll"><table class="adtab"><thead><tr><th>Owner group</th><th>Share</th><th>Basis</th><th>Source</th><th>Note</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p><button type="button" data-act="row-add">Add an owner</button> <span id="adSum" class="small">${sumTxt()}</span></p>
+    <p class="small muted">Shares are fractions of the station (0.5 for half) and must add up to 1. "Checked" means you verified the owner against the source; "lead party" means the station's lead party belongs to the group.</p>
+    <div class="btnrow"><button type="button" class="go" data-act="own-save">Save</button>${ov?`<button type="button" data-act="undo" data-t="owners" data-k="${esc(k)}">Undo my change</button>`:''}${BASE.owners[k]&&!ov?.del?'<button type="button" data-act="own-del">Remove mapping</button>':''}<button type="button" class="ghost" data-act="close">Close</button></div></div>`;
+}
+function saveOwner(){
+  const k=ADS.okey,rows=ADS.odraft.map(r=>({owner:String(r.owner||'').trim(),share:Number(r.share),basis:r.basis||'checked',source:String(r.source||'').trim(),note:String(r.note||'').trim()})).filter(r=>r.owner);
+  if(!rows.length)return adErr('Add at least one owner group, or use Remove mapping.');
+  if(rows.some(r=>!(r.share>0&&r.share<=1)))return adErr('Each share should be above 0 and at most 1.');
+  const t=rows.reduce((a,r)=>a+r.share,0);if(Math.abs(t-1)>.001)return adErr(`The shares add up to ${fmtN(t,3)}; they should add up to 1.`);
+  if(new Set(rows.map(r=>r.owner.toLowerCase())).size<rows.length)return adErr('Each owner group should appear once.');
+  ADMIN.owners[k]={name:stName(k),rows};ADS.odraft=clone(rows);
+  saveAdmin(`Saved the owners of ${stName(k)}.`);
+}
+
+/* locations */
+function startLoc(k){
+  ADS.lkey=k;const ov=ADMIN.locations[k],P=LOC[k],repo=(ADS.repoData?.locations||[]).find(r=>r.station_key===k)||{};
+  ADS.ldraft=ov&&!ov.del?clone(ov):{name:repo.name||LOC_NAMES[k]||stName(k),lat:P?P[0]:'',lon:P?P[1]:'',basis:P?(LOC_APPROX.has(k)?'approximate':'site'):'approximate',source:repo.source||''};
+  ADS.lz=P?4:1;
+}
+function adLocations(){
+  const ki=keyInfo(),need=adStations().filter(x=>!LOC[x.key]&&!ki[x.key]?.ic).slice(0,15);
+  return `<div class="adgrid"><div>${adFind('locations','Name or code, e.g. TESLB')}
+    <h3>Needs a location</h3>${need.length?`<p class="small muted">Biggest stations in ${esc(adFrom())} drawn only at their region.</p><ol class="mini">${need.map(x=>adLi(x,'locations')).join('')}</ol>`:`<p class="small muted">${MODEL||OWN?`Every station with money in ${esc(adFrom())} has a location.`:'Load a day or a period on the data tab to list stations without a location.'}</p>`}
+    ${adChanged('locations')}</div><div>${ADS.lkey?locEditor():'<div class="adcard"><p class="muted">Pick a station to set where it sits on the map.</p></div>'}</div></div>`;
+}
+function adMapSvg(){
+  const d=ADS.ldraft,la=parseFloat(d.lat),lo=parseFloat(d.lon),has=isFinite(la)&&isFinite(lo),z=ADS.lz;
+  const [mx,my]=has?mapXY(la,lo):[GB.w/2,GB.h/2],w=GB.w/z,h=GB.h/z,x=Math.min(GB.w-w,Math.max(0,mx-w/2)),y=Math.min(GB.h-h,Math.max(0,my-h/2));
+  ADS.lbox={x,y,w,h};
+  const dots=Object.entries(LOC).filter(([k])=>k!==ADS.lkey).map(([k,[a,b]])=>{const [px,py]=mapXY(a,b);return px>=x&&px<=x+w&&py>=y&&py<=y+h?`<circle class="adot" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${(3.2/Math.pow(z,.8)).toFixed(2)}" data-tip="${esc(stName(k))}"/>`:''}).join('');
+  return `<svg viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" data-act="map-click" role="img" aria-label="Map: click to place the station"><path class="near" d="${GB.near}"/><path class="land" d="${GB.land}"/>${dots}${has?`<circle class="admk" cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${(8/Math.pow(z,.8)).toFixed(2)}"/>`:''}</svg>`;
+}
+function locEditor(){
+  const k=ADS.lkey,d=ADS.ldraft,ov=ADMIN.locations[k],ic=keyInfo()[k]?.ic;
+  const status=ov?(ov.del?'Changed here: location removed':'Changed here'):BASE.loc[k]?(BASE.approx.includes(k)?'Built-in, approximate':'Built-in site'):ic?'Interconnector: drawn at its landing point':'No location: drawn at its region';
+  const inp=(f,l,type='text',extra='')=>`<label class="f">${l}<input data-lf="${f}" type="${type}" value="${esc(d[f])}"${extra}></label>`;
+  return `<div class="adcard"><div class="mphead"><div><h3>${esc(stName(k))} <span class="muted">${esc(k)}</span></h3><div class="small muted">${adInfo(k)}</div></div><span class="tag">${esc(status)}</span></div>
+    <div class="adform">${inp('name','Name')}<label class="f">Basis<select data-lf="basis"><option value="site"${d.basis==='site'?' selected':''}>site (checked against a source)</option><option value="approximate"${d.basis!=='site'?' selected':''}>approximate (town or substation)</option></select></label>
+    ${inp('lat','Latitude','number',' step="0.0001" min="49.8" max="61"')}${inp('lon','Longitude','number',' step="0.0001" min="-8.7" max="2.7"')}</div>
+    ${inp('source','Source (link or note)')}
+    <p class="small muted">Click the map to place it, or type exact coordinates from a site plan. Grey dots are stations already placed.</p>
+    <div class="admap"><div id="adMap">${adMapSvg()}</div><div class="mapctl"><button type="button" data-act="lz" data-z="2" aria-label="Zoom in">+</button><button type="button" data-act="lz" data-z="0.5" aria-label="Zoom out">−</button></div></div>
+    <div class="btnrow"><button type="button" class="go" data-act="loc-save">Save</button>${ov?`<button type="button" data-act="undo" data-t="locations" data-k="${esc(k)}">Undo my change</button>`:''}${BASE.loc[k]&&!ov?.del?'<button type="button" data-act="loc-del">Remove location</button>':''}<button type="button" class="ghost" data-act="close">Close</button></div></div>`;
+}
+function saveLoc(){
+  const k=ADS.lkey,d=ADS.ldraft,la=parseFloat(d.lat),lo=parseFloat(d.lon);
+  if(!isFinite(la)||!isFinite(lo))return adErr('Set a latitude and longitude, or click the map.');
+  if(!inGB(la,lo))return adErr(`${la}, ${lo} is outside GB (latitude 49.8 to 61, longitude −8.7 to 2.7).`);
+  ADMIN.locations[k]={name:String(d.name||'').trim(),lat:+la.toFixed(4),lon:+lo.toFixed(4),basis:d.basis==='site'?'site':'approximate',source:String(d.source||'').trim()};
+  saveAdmin(`Saved the location of ${stName(k)}.`);
+}
+
+/* names */
+function adNames(){
+  const ks=[...new Set([...Object.keys(CFG.names),...Object.keys(ADMIN.names)])].sort();
+  return `<div class="adgrid"><div><form class="adfind" data-t="names" style="flex-wrap:wrap"><label class="f">Station<input name="k" list="adKeys" placeholder="Code, e.g. HUMR" autocomplete="off"></label><label class="f">Display name<input name="n" placeholder="e.g. VPI Immingham"></label><button type="submit">Save name</button></form>
+    <p class="small muted">The name shown for a station everywhere in the app. Use it where Elexon's name is only a code or is unclear.</p></div>
+    <div class="adcard"><h3>Names set here or in data/config.json</h3>${ks.length?`<div class="scroll"><table class="adtab"><thead><tr><th>Station</th><th>Name shown</th><th>From</th><th></th></tr></thead><tbody>${ks.map(k=>{const o=ADMIN.names[k];return `<tr><td>${esc(k)}</td><td>${esc(o??CFG.names[k])}${o===''?' <span class="muted">(name removed)</span>':''}</td><td>${o!=null?'changed here':'data/config.json'}</td><td>${o!=null?`<button type="button" class="ghost" data-act="undo" data-t="names" data-k="${esc(k)}">Undo</button>`:`<button type="button" class="ghost" data-act="name-drop" data-k="${esc(k)}">Remove</button>`}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="muted">No extra names yet. Built-in names for the big stations are in the page itself.</p>'}</div></div>`;
+}
+
+/* BSUoS rates */
+function adBsuos(){
+  if(!ADS.rdraft)ADS.rdraft=clone(BSUOS);
+  return `<div class="adcard"><h3>BSUoS rates for the guide</h3>
+    <p class="small muted">NESO fixes the balancing charge for six months at a time, from 1 April and 1 October, and publishes drafts in advance. Put "(draft)" in the label of a draft rate and the guide says so. The guide uses the latest rate that has started.</p>
+    <div class="scroll"><table class="adtab"><thead><tr><th>From</th><th>£ per MWh</th><th>Label</th><th></th></tr></thead><tbody>${ADS.rdraft.map((t,i)=>`<tr><td style="width:170px"><input type="date" data-i="${i}" data-rf="from" value="${esc(t.from)}" aria-label="From"></td><td style="width:120px"><input type="number" step="0.01" min="0" data-i="${i}" data-rf="r" value="${esc(t.r)}" aria-label="Rate"></td><td><input data-i="${i}" data-rf="l" value="${esc(t.l)}" aria-label="Label"></td><td style="width:44px"><button type="button" class="ghost" data-act="rate-del" data-i="${i}" aria-label="Remove this rate">×</button></td></tr>`).join('')}</tbody></table></div>
+    <div class="btnrow"><button type="button" data-act="rate-add">Add a rate</button><button type="button" class="go" data-act="rate-save">Save</button>${ADMIN.bsuos?'<button type="button" data-act="undo" data-t="bsuos">Undo my change</button>':''}</div></div>`;
+}
+function saveRates(){
+  const rows=ADS.rdraft.map(t=>({from:String(t.from||'').trim(),r:Number(t.r),l:String(t.l||'').trim()})).sort((a,b)=>a.from<b.from?-1:1);
+  if(!rows.length)return adErr('Keep at least one rate.');
+  for(const t of rows){if(!/^\d{4}-\d\d-\d\d$/.test(t.from))return adErr('Each rate needs a start date.');if(!(t.r>0))return adErr(`The rate from ${t.from} should be above 0.`);if(!t.l)return adErr(`The rate from ${t.from} needs a label.`)}
+  if(new Set(rows.map(t=>t.from)).size<rows.length)return adErr('Two rates start on the same day.');
+  ADMIN.bsuos=JSON.stringify(rows)===JSON.stringify(BASE.bsuos)?null:rows;ADS.rdraft=null;
+  saveAdmin('Saved the BSUoS rates.');
+}
+
+/* boundaries */
+const ptsTxt=p=>p.map(([a,b])=>`${a}, ${b}`).join('\n');
+function adBounds(){
+  if(!ADS.gdraft)ADS.gdraft=BOUNDS.map(b=>({g:b.g,short:b.short,l:b.l,pts:ptsTxt(b.pts),lab:b.lab??''}));
+  const N=ADS.neso,found=N?.groups?new Set(N.groups.map(x=>x.g)):null;
+  return `<div class="adcard"><h3>Grid boundaries on the live map</h3>
+    <p class="small muted">Each line is a NESO constraint group from its day-ahead flows and limits data. Points run west to east, one "latitude, longitude" per line, traced from NESO's network diagrams. The label sits at the last point unless you give a point number (counting from 0). NESO renames groups when outages change, so check them against NESO now and then.</p>
+    <div class="scroll"><table class="adtab"><thead><tr><th>NESO group</th><th>Short label</th><th>Description</th><th>Points</th><th>Label at</th><th>${found?`NESO ${esc(N.day)}`:''}</th><th></th></tr></thead><tbody>${ADS.gdraft.map((b,i)=>{const ok=found&&found.has(b.g);return `<tr><td style="width:130px"><input data-i="${i}" data-gf="g" value="${esc(b.g)}" aria-label="NESO group"></td><td style="width:120px"><input data-i="${i}" data-gf="short" value="${esc(b.short)}" aria-label="Short label"></td><td><input data-i="${i}" data-gf="l" value="${esc(b.l)}" aria-label="Description"></td><td style="width:170px"><textarea data-i="${i}" data-gf="pts" aria-label="Points">${esc(b.pts)}</textarea></td><td style="width:70px"><input type="number" min="0" data-i="${i}" data-gf="lab" value="${esc(b.lab)}" aria-label="Label at point"></td><td class="${found?(ok?'ok':'bad'):''}" style="width:90px">${found?(ok?'found':'not found'):''}</td><td style="width:44px"><button type="button" class="ghost" data-act="bnd-del" data-i="${i}" aria-label="Remove this boundary">×</button></td></tr>`}).join('')}</tbody></table></div>
+    <div class="btnrow"><button type="button" data-act="bnd-add">Add a boundary</button><button type="button" class="go" data-act="bnd-save">Save</button>${ADMIN.bounds?'<button type="button" data-act="undo" data-t="bounds">Undo my change</button>':''}<button type="button" data-act="neso-check">Check against NESO</button></div>
+    ${N?.err?`<p class="small err">${esc(N.err)}</p>`:N?.busy?'<p class="small muted">Asking NESO…</p>':found?`<p class="small">NESO publishes ${N.groups.length} groups for ${esc(N.day)}. Not on the map: ${N.groups.filter(x=>!ADS.gdraft.some(b=>b.g===x.g)).map(x=>`${esc(x.g)} (limit ${esc(fmtN(x.lim))} MW)`).join(', ')||'none'}.</p>`:''}</div>`;
+}
+function saveBounds(){
+  const out=[];
+  for(const b of ADS.gdraft){
+    const g=String(b.g||'').trim();if(!g)return adErr('Each boundary needs its NESO group.');
+    const pts=String(b.pts||'').split(/[\n;]+/).map(x=>x.trim()).filter(Boolean).map(x=>x.split(/[\s,]+/).map(Number));
+    if(pts.length<2||pts.some(p=>p.length!==2||!p.every(isFinite)))return adErr(`${g}: give at least two points, one "latitude, longitude" per line.`);
+    if(pts.some(([a,c])=>!(a>=49&&a<=61.5&&c>=-11&&c<=10)))return adErr(`${g}: a point is off the map.`);
+    const lab=b.lab===''||b.lab==null?null:Number(b.lab);if(lab!=null&&!(lab>=0&&lab<pts.length))return adErr(`${g}: there is no point ${b.lab}.`);
+    out.push({g,short:String(b.short||g).trim(),l:String(b.l||g).trim(),pts,...(lab!=null?{lab}:{})});
+  }
+  if(new Set(out.map(b=>b.g)).size<out.length)return adErr('A NESO group appears twice.');
+  ADMIN.bounds=JSON.stringify(out)===JSON.stringify(BASE.bounds)?null:out;ADS.gdraft=null;
+  saveAdmin('Saved the boundaries.');
+}
+async function nesoCheck(){
+  ADS.neso={busy:true};renderAdmin();
+  // the latest day NESO has published (today's day-ahead data can arrive late)
+  try{
+    const rows=await getNeso(`SELECT "Constraint Group",MAX("Limit_MW") AS lim,MAX("Date_ Time GMT_BST") AS d FROM "${BOUND_RES}" WHERE "Date_ Time GMT_BST" >= (SELECT date_trunc('day',MAX("Date_ Time GMT_BST")) FROM "${BOUND_RES}") GROUP BY 1`);
+    const day=String(rows[0]?.d||'').slice(0,10);
+    ADS.neso=rows.length?{day:day?dayLabel(day)+(day<londonToday()?' (the latest NESO has published)':''):'the latest day',groups:rows.map(r=>({g:r['Constraint Group'],lim:Number(r.lim)})).sort((a,b)=>a.g<b.g?-1:1)}:{err:'NESO returned no boundary data.'};
+  }catch(e){logErr('admin: checking boundaries with NESO',e);ADS.neso={err:`Could not reach NESO: ${e.message||e}`}}
+  renderAdmin();
+}
+
+/* health */
+function adChecks(){
+  const out=[];
+  for(const [k,v] of Object.entries(OWNERS)){const t=v.reduce((a,x)=>a+x[1],0);if(Math.abs(t-1)>.001)out.push(`Owners of ${stName(k)} (${k}) add up to ${fmtN(t,3)}, not 1.`)}
+  for(const [k,[a,b]] of Object.entries(LOC))if(!inGB(a,b))out.push(`The location of ${stName(k)} (${k}), ${a}, ${b}, is outside GB.`);
+  const today=londonToday();
+  BSUOS.forEach((t,i)=>{if(!(t.r>0))out.push(`The BSUoS rate for ${t.l} is not above 0.`);if(i&&t.from<=BSUOS[i-1].from)out.push(`BSUoS rates are out of date order at ${t.l}.`)});
+  const cur=[...BSUOS].reverse().find(t=>t.from<=today);
+  if(!cur)out.push('No BSUoS rate has started yet, so the guide uses the first one.');
+  else if(shift(cur.from,183)<today)out.push(`The latest BSUoS rate started on ${dayLabel(cur.from)}; NESO will have set a newer one. Add it under BSUoS rates.`);
+  else if(/draft/i.test(cur.l))out.push(`The BSUoS rate in use (${cur.l}) is still marked as a draft.`);
+  if(ADKEYS&&REF)for(const k of [...Object.keys(ADMIN.owners),...Object.keys(ADMIN.locations)])if(!ADKEYS[k]?.units?.length)out.push(`${k} has a local change but is not in Elexon's reference data. Check the code.`);
+  if(LIVE.err.length)out.push(`The live map's last refresh could not load: ${LIVE.err.join(', ')}.`);
+  return out;
+}
+function adHealth(){
+  const checks=adChecks(),M=MODEL;
+  let cov='';
+  if(M&&M.cfOff>0){
+    const tot=M.stations.reduce((a,x)=>a+Math.max(0,x.off),0)||1;
+    const mapped=M.stations.filter(x=>ownersOf(x.key,x.lead)[0].via!=='none').reduce((a,x)=>a+Math.max(0,x.off),0);
+    const P=placeStations(M.stations).sum,ptot=P.site.off+P.link.off+P.reg.off+P.none.off||1;
+    cov=`<ul class="adchecks"><li>${esc(pct(mapped/tot))} of offer payments are mapped to an owner group.</li><li>${esc(pct(P.site.off/ptot))} are placed at a station's site, ${esc(pct(P.link.off/ptot))} at an interconnector and ${esc(pct(P.reg.off/ptot))} only at a region.</li></ul>`;
+  }
+  return `<div class="adgrid"><div>
+    <h3>Data checks</h3>${checks.length?`<ul class="adchecks">${checks.map(c=>`<li class="adwarn">${esc(c)}</li>`).join('')}</ul>`:'<p class="small">Everything checks out: owner shares add up, locations are in GB and the BSUoS rate is current.</p>'}
+    <h3>Coverage${M?' for '+esc(dayLabel(M.D)):''}</h3>${cov||'<p class="small muted">Load a day on the data tab to see how much is mapped.</p>'}
+    <h3>Caches</h3><p class="small" id="adCache">Counting…</p>
+    <div class="btnrow"><button type="button" data-act="cache-days">Clear cached days</button><button type="button" data-act="cache-ref">Refresh reference data</button></div>
+    <p class="small muted">Cached days make "Compare days" and "Owners over a period" quick; they are fetched again when needed. Reference data (units, lead parties, fuels) is kept for 7 days.</p>
+    <h3>Version</h3><p class="small" id="adVer">${ADM?'…':'Browser copy of the page'}</p></div>
+    <div class="adcard"><div class="mphead"><div><h3>Error log</h3><div class="small muted">${ADM?'From error.log in the settings folder, newest last.':'Kept by the desktop app. In a browser, errors go to the developer console.'}</div></div></div>
+    ${ADM?`<pre class="adlog" id="adLog">Reading…</pre><div class="btnrow"><button type="button" data-act="log-read">Refresh</button><button type="button" data-act="log-open">Open the log file</button><button type="button" data-act="log-clear">Clear the log</button><button type="button" data-act="settings-open">Open the settings folder</button></div>`:''}</div></div>`;
+}
+async function adHealthAsync(){
+  try{
+    let n=0;if(await idbReady)n=await idbDo('readonly',x=>x.count());
+    let ls=0;for(let j=0;j<localStorage.length;j++)if(localStorage.key(j)?.startsWith(LKEY))ls++;
+    let ref='';try{const c=JSON.parse(store.get('bmw_ref')||'null');if(c?.t)ref=`Reference data fetched ${new Date(c.t).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})}.`}catch(_){}
+    const el=$('#adCache');if(el)el.textContent=`${n+ls} day${n+ls===1?'':'s'} cached. ${ref}`;
+  }catch(e){logErr('admin: counting the cache',e);const el=$('#adCache');if(el)el.textContent='Could not read the cache.'}
+  if(ADM){
+    readLog();
+    try{const v=await window.bmw.version(),r=ADS.repo;const el=$('#adVer');if(el)el.textContent=`BM Winners ${v}${r?.source?', running from source':''}. Settings folder: ${r?.settings||'–'}.`}catch(e){logErr('admin: version',e)}
+  }
+}
+async function readLog(){
+  try{const t=await ADM.readLog(),lines=t.trim().split(/\r?\n/).filter(Boolean);const el=$('#adLog');if(el)el.textContent=lines.length?lines.slice(-150).join('\n'):'No errors logged.';if(el)el.scrollTop=el.scrollHeight}
+  catch(e){const el=$('#adLog');if(el)el.textContent='Could not read the log: '+(e.message||e)}
+}
+async function clearDays(){
+  try{if(await idbReady)await idbDo('readwrite',x=>x.clear());const ks=[];for(let j=0;j<localStorage.length;j++){const x=localStorage.key(j);if(x?.startsWith(LKEY))ks.push(x)}ks.forEach(k=>localStorage.removeItem(k));ADS.msg={t:'Cleared the cached days.',ok:1}}
+  catch(e){logErr('admin: clearing cached days',e);ADS.msg={t:'Could not clear the cached days: '+(e.message||e)}}
+  renderAdmin();
+}
+async function refreshRef(){
+  try{localStorage.removeItem('bmw_ref')}catch(_){}
+  REF=null;ADKEYS=null;KEYINFO=null;REGC=null;SNAMES=null;
+  try{await adKeys();ADS.msg={t:`Reference data fetched again: ${Object.keys(REF?.by||{}).length} units.`,ok:1}}
+  catch(e){logErr('admin: refreshing reference data',e);ADS.msg={t:'Could not fetch the reference data: '+(e.message||e)}}
+  renderAdmin();
+}
+
+/* bar: changes, repo, import and export */
+function adErr(t){ADS.msg={t};renderAdBar()}
+function renderAdBar(){
+  const n=adminCount(),src=ADS.repo?.source;
+  const list=[...Object.keys(ADMIN.owners).map(k=>['owners',k,`Owners of ${stName(k)} (${k})${ADMIN.owners[k].del?': removed':''}`]),
+    ...Object.keys(ADMIN.locations).map(k=>['locations',k,`Location of ${stName(k)} (${k})${ADMIN.locations[k].del?': removed':''}`]),
+    ...Object.keys(ADMIN.names).map(k=>['names',k,`Name of ${k}: ${ADMIN.names[k]||'removed'}`]),
+    ...(ADMIN.bsuos?[['bsuos','','BSUoS rates']]:[]),...(ADMIN.bounds?[['bounds','','Grid boundaries']]:[])];
+  let h=`<div class="grow"><b>${n?`${n} local change${n>1?'s':''}`:'No local changes'}</b> <span class="muted small">${n?`kept on this computer${ADM?' in the settings folder':' in this browser'}`:'Everything shown is the built-in data.'}</span></div>`;
+  if(ADS.confirm)h+=`<span class="small">Write ${n} change${n>1?'s':''} into data/ and app/index.html?</span><button type="button" class="go" data-act="repo-yes">Yes, write them</button><button type="button" data-act="repo-no">Cancel</button>`;
+  else{
+    if(src)h+=`<button type="button" class="go" data-act="repo-write"${n?'':' disabled'}>Write to repo</button>`;
+    h+=`<button type="button" data-act="export"${n?'':' disabled'}>Export changes</button><button type="button" data-act="import">Import changes</button>${ADS.undoAll?'<button type="button" data-act="restore">Restore discarded changes</button>':`<button type="button" data-act="discard"${n?'':' disabled'}>Discard all</button>`}`;
+  }
+  if(n)h+=`<details class="adlist"><summary>What has changed</summary><ul>${list.map(([t,k,l])=>`<li>${esc(l)}<button type="button" class="ghost" data-act="undo" data-t="${t}" data-k="${esc(k)}">Undo</button></li>`).join('')}</ul></details>`;
+  if(ADS.repo&&!src)h+=`<p class="admsg muted">${ADM?'Writing into the repo works when the app runs from source (npm start). Here you can export the changes and import them there.':'Open the desktop app from source to write changes into the repo; here you can export them.'}</p>`;
+  if(ADS.msg)h+=`<p class="admsg ${ADS.msg.ok?'good':'bad'}">${esc(ADS.msg.t)}</p>`;
+  $('#adBar').innerHTML=h;
+}
+function renderAdmin(){
+  if(PAGE!=='admin')return;
+  renderAdBar();
+  document.querySelectorAll('#adTabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.ad===ADS.tab)));
+  $('#adBody').innerHTML=({owners:adOwners,locations:adLocations,names:adNames,bsuos:adBsuos,bounds:adBounds,health:adHealth}[ADS.tab]||adOwners)();
+  if(ADS.tab==='health')adHealthAsync();
+}
+async function openAdmin(){
+  renderAdmin();
+  if(ADS.opened)return;ADS.opened=true;
+  try{ADS.repo=ADM?await ADM.repoStatus():{source:false};if(ADS.repo?.source)ADS.repoData=await ADM.repoRead()}catch(e){logErr('admin: repo status',e);ADS.repo={source:false}}
+  await adKeys();adGroups();renderAdmin();
+}
+async function repoWrite(){
+  ADS.confirm=false;ADS.msg={t:'Writing…',ok:1};renderAdBar();
+  try{
+    const r=await ADM.repoWrite(clone(ADMIN)),keep=clone(ADMIN);
+    // the repo now holds these changes: make them the built-in data until the next reload, and clear them here
+    applyAdmin();Object.assign(BASE,snapshot());for(const [k,v] of Object.entries(keep.names))if(v)CFG.names[k]=v;else delete CFG.names[k];
+    ADMIN=blankAdmin();await ADM.save(null);
+    ADS.repoData=await ADM.repoRead();ADS.undoAll=null;
+    ADS.msg={ok:1,t:`Written into ${r.changed.join(', ')||'no files (nothing differed)'}.${r.problems.length?' Sync warnings: '+r.problems.join('; ')+'.':''} Run npm test, then commit. Local changes cleared.`};
+  }catch(e){logErr('admin: writing to the repo',e);ADS.msg={t:'Could not write to the repo: '+(e.message||e)+'. Nothing was cleared.'}}
+  renderAdmin();
+}
+function exportAdmin(){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(ADMIN,null,1)],{type:'application/json'}));
+  a.download=`bm-winners-changes-${londonToday()}.json`;document.body.appendChild(a);a.click();a.remove();
+}
+function importAdmin(text){
+  let o;try{o=JSON.parse(text)}catch(e){return adErr('That file is not valid JSON.')}
+  if(!o||o.v!==1)return adErr('That file is not a BM Winners changes export.');
+  for(const t of ['owners','locations','names'])Object.assign(ADMIN[t],o[t]||{});
+  if(o.bsuos)ADMIN.bsuos=o.bsuos;if(o.bounds)ADMIN.bounds=o.bounds;
+  ADS.odraft&&startOwner(ADS.okey);ADS.ldraft&&startLoc(ADS.lkey);ADS.rdraft=null;ADS.gdraft=null;
+  saveAdmin('Imported the changes.');
+}
+function undo(t,k){
+  if(t==='bsuos'||t==='bounds'){ADMIN[t]=null;ADS.rdraft=null;ADS.gdraft=null}else delete ADMIN[t][k];
+  saveAdmin('Undone.').then(()=>{if(t==='owners'&&ADS.okey===k)startOwner(k);if(t==='locations'&&ADS.lkey===k)startLoc(k);renderAdmin()});
+}
+
+// one set of listeners for the whole admin page
+$('#adTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-ad]');if(!b)return;ADS.tab=b.dataset.ad;ADS.msg=null;renderAdmin()});
+$('#adImport').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;f.text().then(importAdmin);e.target.value=''});
+$('#pgAdmin').addEventListener('submit',e=>{
+  const fm=e.target.closest('form.adfind');if(!fm)return;e.preventDefault();
+  const t=fm.dataset.t,k=resolveKey(fm.elements.k.value);
+  if(!k)return adErr('No station found with that name or code.');
+  if(t==='owners'){startOwner(k);ADS.msg=null;renderAdmin()}
+  else if(t==='locations'){startLoc(k);ADS.msg=null;renderAdmin()}
+  else if(t==='names'){const n=fm.elements.n.value.trim();if(!n)return adErr('Type the name to show.');ADMIN.names[k]=n;saveAdmin(`${k} is now shown as ${n}.`)}
+});
+$('#pgAdmin').addEventListener('input',e=>{
+  const x=e.target,i=+x.dataset.i;
+  if(x.dataset.f&&ADS.odraft){ADS.odraft[i][x.dataset.f]=x.value;const s=$('#adSum');if(s)s.innerHTML=sumTxt()}
+  else if(x.dataset.lf&&ADS.ldraft){ADS.ldraft[x.dataset.lf]=x.value;if(x.dataset.lf==='lat'||x.dataset.lf==='lon')$('#adMap').innerHTML=adMapSvg()}
+  else if(x.dataset.rf&&ADS.rdraft)ADS.rdraft[i][x.dataset.rf]=x.value;
+  else if(x.dataset.gf&&ADS.gdraft)ADS.gdraft[i][x.dataset.gf]=x.value;
+});
+$('#pgAdmin').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('li.pick[data-act]')){e.preventDefault();e.target.click()}});
+$('#pgAdmin').addEventListener('click',e=>{
+  const svg=e.target.closest('svg[data-act=map-click]');
+  if(svg&&ADS.ldraft&&ADS.lbox){const rc=svg.getBoundingClientRect();if(!rc.width)return;const b=ADS.lbox,mx=b.x+(e.clientX-rc.left)/rc.width*b.w,my=b.y+(e.clientY-rc.top)/rc.height*b.h;
+    ADS.ldraft.lat=+(GB.lat1-my/GB.ky).toFixed(4);ADS.ldraft.lon=+(mx/GB.kx+GB.lon0).toFixed(4);
+    for(const f of ['lat','lon']){const el=document.querySelector(`[data-lf=${f}]`);if(el)el.value=ADS.ldraft[f]}$('#adMap').innerHTML=adMapSvg();return}
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,k=b.dataset.k,i=+b.dataset.i;
+  const go={
+    edit:()=>{if(b.dataset.t==='owners')startOwner(k);else startLoc(k);ADS.msg=null;renderAdmin()},
+    close:()=>{ADS.okey=ADS.lkey=null;ADS.odraft=ADS.ldraft=null;renderAdmin()},
+    'row-add':()=>{ADS.odraft.push({owner:'',share:'',basis:'checked',source:'',note:''});renderAdmin()},
+    'row-del':()=>{ADS.odraft.splice(i,1);renderAdmin()},
+    'own-save':saveOwner,
+    'own-del':()=>{ADMIN.owners[ADS.okey]={name:stName(ADS.okey),del:true};saveAdmin(`Removed the owner groups of ${stName(ADS.okey)}; it now falls back to its lead party.`)},
+    'loc-save':saveLoc,
+    'loc-del':()=>{ADMIN.locations[ADS.lkey]={del:true};saveAdmin(`Removed the location of ${stName(ADS.lkey)}; it is drawn at its region.`)},
+    lz:()=>{ADS.lz=Math.min(32,Math.max(1,ADS.lz*Number(b.dataset.z)));$('#adMap').innerHTML=adMapSvg()},
+    'name-drop':()=>{ADMIN.names[k]='';saveAdmin(`Removed the name for ${k}.`)},
+    'rate-add':()=>{const l=ADS.rdraft[ADS.rdraft.length-1];ADS.rdraft.push({from:l?shift(l.from,183).slice(0,8)+'01':'',r:'',l:''});renderAdmin()},
+    'rate-del':()=>{ADS.rdraft.splice(i,1);renderAdmin()},
+    'rate-save':saveRates,
+    'bnd-add':()=>{ADS.gdraft.push({g:'',short:'',l:'',pts:'',lab:''});renderAdmin()},
+    'bnd-del':()=>{ADS.gdraft.splice(i,1);renderAdmin()},
+    'bnd-save':saveBounds,
+    'neso-check':nesoCheck,
+    undo:()=>undo(b.dataset.t,k),
+    'repo-write':()=>{ADS.confirm=true;renderAdBar()},
+    'repo-no':()=>{ADS.confirm=false;renderAdBar()},
+    'repo-yes':repoWrite,
+    export:exportAdmin,
+    import:()=>$('#adImport').click(),
+    discard:()=>{ADS.undoAll=clone(ADMIN);ADMIN=blankAdmin();ADS.rdraft=ADS.gdraft=null;if(ADS.okey)startOwner(ADS.okey);if(ADS.lkey)startLoc(ADS.lkey);saveAdmin('Discarded all local changes.')},
+    restore:()=>{ADMIN=ADS.undoAll;ADS.undoAll=null;if(ADS.okey)startOwner(ADS.okey);if(ADS.lkey)startLoc(ADS.lkey);saveAdmin('Restored the discarded changes.')},
+    'cache-days':clearDays,'cache-ref':refreshRef,
+    'log-read':readLog,'log-open':()=>ADM.openLog(),'settings-open':()=>ADM.openSettings(),
+    'log-clear':()=>ADM.clearLog().then(readLog)
+  }[a];
+  if(go)go();
+});
+if(TEST)Object.assign(TEST,{admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+loadAdmin().finally(()=>run());
 }
 </script>
 </body>

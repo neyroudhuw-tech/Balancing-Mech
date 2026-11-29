@@ -7,6 +7,8 @@ import {JSDOM, VirtualConsole} from 'jsdom';
 import {IDBFactory} from 'fake-indexeddb';
 import {sync} from '../scripts/sync-owners.mjs';
 import {sync as syncLocations} from '../scripts/sync-locations.mjs';
+import {sync as syncConfig} from '../scripts/sync-config.mjs';
+import {mergeChanges} from '../scripts/admin-write.mjs';
 
 const html = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
 const API = 'https://data.elexon.co.uk/bmrs/api/v1';
@@ -28,7 +30,7 @@ const BID = () => ({'T_PEHE-1': -4e5, 'T_DIDCB5': -1e4, 'E_TESLB-1': -2e4, 'T_MO
 
 // Live view: one settlement period around "now". Seabank is instructed 100 MW above its plan,
 // Moray East 200 MW below; France is importing 1,000 MW and NSL exporting 700 MW.
-const NESO_ROWS = [{'Constraint Group': 'SCOTEX', Limit_MW: 5000, Flow_MW: '6000'}, {'Constraint Group': 'FLOWSTH', Limit_MW: 10000, Flow_MW: '5000'}];
+const NESO_ROWS = [{'Constraint Group': 'SCOTEX', Limit_MW: 5000, Flow_MW: '6000', d: '2026-11-28T23:30:00'}, {'Constraint Group': 'FLOWSTH', Limit_MW: 10000, Flow_MW: '5000'}];
 const liveIso = min => new Date(Date.now() + min * 60e3).toISOString().slice(0, 19) + 'Z';
 function fakeLive(path, counts) {
   if (path.startsWith('/datasets/FUELINST')) {
@@ -323,6 +325,170 @@ test('guide tab is remembered between visits', async () => {
   const {$} = await openPage({seed: w => w.localStorage.setItem('bmw_page', 'guide')});
   assert.equal($('#pgGuide').hidden, false);
   assert.equal($('#pgData').hidden, true);
+});
+
+/* ---------- admin ---------- */
+
+test('settings in the page match data/config.json', () => {
+  const r = syncConfig({check: true});
+  assert.equal(r.changed, false, 'run npm run config');
+  assert.deepEqual(r.problems, []);
+});
+
+test('admin changes merge into the data files in place', () => {
+  const ownersCsv = 'station_key,station,owner_group,share,basis,source,note\r\nSEAB,Seabank,SSE,0.5,checked,https://a,\r\nSEAB,Seabank,CKI,0.5,checked,https://b,"JV, 50/50"\r\nROCK,Rocksavage,InterGen,1,checked,https://c,\r\n';
+  const locationsCsv = 'station_key,name,lat,lon,basis,source\nSEAB,Seabank,51.5390,-2.6690,site,psd\n';
+  const config = {about: 'x', names: {OLD: 'Old name'}, bsuos: [{from: '2026-04-01', r: 1, l: 'a'}], bounds: []};
+  const out = mergeChanges({ownersCsv, locationsCsv, config}, {
+    owners: {SEAB: {name: 'Seabank', rows: [{owner: 'SSE', share: 0.4, basis: 'checked'}, {owner: 'CKI', share: 0.6, basis: 'checked'}]}, NEWB: {name: 'New battery', rows: [{owner: 'Zenobē', share: 1, basis: 'lead party', source: 'https://z'}]}},
+    locations: {SEAB: {del: true}, TESLB: {name: 'Some BESS', lat: 55.12346, lon: -3.5, basis: 'approximate', source: ''}},
+    names: {OLD: '', HUMR: 'VPI Immingham'}, bsuos: [{from: '2026-10-01', r: 2, l: 'b'}], bounds: null});
+  // Seabank stays first, keeps its sources and the quoted note, and the file keeps CRLF
+  assert.equal(out.ownersCsv, 'station_key,station,owner_group,share,basis,source,note\r\nSEAB,Seabank,SSE,0.4,checked,https://a,\r\nSEAB,Seabank,CKI,0.6,checked,https://b,"JV, 50/50"\r\nROCK,Rocksavage,InterGen,1,checked,https://c,\r\nNEWB,New battery,Zenobē,1,lead party,https://z,\r\n');
+  assert.equal(out.locationsCsv, 'station_key,name,lat,lon,basis,source\nTESLB,Some BESS,55.1235,-3.5000,approximate,placed in the BM Winners admin page\n');
+  const c = JSON.parse(out.config);
+  assert.deepEqual(c.names, {HUMR: 'VPI Immingham'});
+  assert.deepEqual(c.bsuos, [{from: '2026-10-01', r: 2, l: 'b'}]);
+  assert.deepEqual(c.bounds, []);
+  assert.equal(out.done.length, 7);
+});
+
+const own = (T, k) => JSON.parse(JSON.stringify(T.ownersOf(k, '')));
+const openAdmin = async (opts) => {
+  const p = await openPage(opts);
+  p.$('#pgTabs button[data-pg=admin]').click();
+  await p.until(() => p.$('#adKeys').children.length > 0);
+  return p;
+};
+const field = (p, sel, v) => { const el = p.$(sel); el.value = v; el.dispatchEvent(new p.w.Event('input', {bubbles: true})); };
+const find = (p, form, k) => { p.$(`form.adfind[data-t=${form}] input[name=k]`).value = k; p.$(`form.adfind[data-t=${form}]`).dispatchEvent(new p.w.Event('submit', {bubbles: true, cancelable: true})); };
+
+test('admin: giving a station an owner applies straight away, is kept, and can be undone', async () => {
+  const p = await openAdmin(), {$, w, text, T} = p;
+  assert.equal($('#pgAdmin').hidden, false);
+  assert.match(text($('#adBar')), /^No local changes/);
+  assert.doesNotMatch(text($('#adBar')), /Write to repo/, 'only the source copy of the desktop app writes to the repo');
+  // the battery has money but no owner, so it is listed first thing
+  assert.match(text($('#adBody')), /Needs an owner.*Some BESS/);
+  w.document.querySelector('li.pick[data-k=TESLB]').click();
+  assert.match(text($('#adBody .adcard')), /Some BESS TESLB/);
+  assert.match(text($('#adBody .adcard')), /Not mapped/);
+  field(p, '[data-f=owner][data-i="0"]', 'Battery Co');
+  field(p, '[data-f=share][data-i="0"]', '0.6');
+  assert.match(text($('#adSum')), /add up to 0\.6/);
+  $('[data-act=own-save]').click();
+  assert.match(text($('#adBar')), /should add up to 1/);
+  assert.equal(T.ownersOf('TESLB', 'Tesla Motors Limited')[0].via, 'none', 'nothing saved yet');
+  $('[data-act=row-add]').click();
+  field(p, '[data-f=owner][data-i="1"]', 'Fund B');
+  field(p, '[data-f=share][data-i="1"]', '0.4');
+  $('[data-act=own-save]').click();
+  await p.until(() => /1 local change/.test(text($('#adBar'))));
+  assert.deepEqual(own(T, 'TESLB', '').map(x => [x.o, x.s]), [['Battery Co', 0.6], ['Fund B', 0.4]]);
+  assert.equal(JSON.parse(w.localStorage.getItem('bmw_admin')).owners.TESLB.rows.length, 2);
+  // the data tab already shows it
+  $('#tabs button[data-t=owner]').click();
+  assert.ok([...w.document.querySelectorAll('#rank tbody tr.click')].map(text).some(r => /Battery Co.*Some BESS 60%/.test(r)));
+  // export, then undo from the list of changes
+  $('[data-act=export]').click();
+  const ex = JSON.parse(await p.blobText());
+  assert.equal(ex.owners.TESLB.rows[0].owner, 'Battery Co');
+  w.document.querySelector('#adBar [data-act=undo][data-k=TESLB]').click();
+  await p.until(() => /No local changes/.test(text($('#adBar'))));
+  assert.equal(T.ownersOf('TESLB', '')[0].via, 'none');
+  assert.equal(w.localStorage.getItem('bmw_admin'), null);
+});
+
+test('admin: changes saved earlier apply at start-up, and discard can be restored', async () => {
+  const seed = w => w.localStorage.setItem('bmw_admin', JSON.stringify({v: 1, owners: {SEAB: {name: 'Seabank', rows: [{owner: 'Test Group', share: 1, basis: 'checked'}]}}, locations: {}, names: {SEAB: 'Seabank Test'}, bsuos: null, bounds: null}));
+  const p = await openAdmin({seed}), {$, w, text, T} = p;
+  assert.deepEqual(own(T, 'SEAB', '').map(x => x.o), ['Test Group']);
+  assert.match(text($('#adBar')), /2 local changes/);
+  $('#pgTabs button[data-pg=data]').click();
+  $('#tabs button[data-t=owner]').click();
+  assert.match(text(w.document.querySelector('#rank tbody tr.click')), /Test Group.*Seabank Test/);
+  $('#pgTabs button[data-pg=admin]').click();
+  $('[data-act=discard]').click();
+  await p.until(() => /No local changes/.test(text($('#adBar'))));
+  assert.deepEqual(own(T, 'SEAB', '').map(x => x.o), ['SSE', 'CK Infrastructure group']);
+  assert.ok(!/Test Group/.test(text($('#rank'))));
+  $('[data-act=restore]').click();
+  await p.until(() => /2 local changes/.test(text($('#adBar'))));
+  assert.deepEqual(own(T, 'SEAB', '').map(x => x.o), ['Test Group']);
+  // the built-in data underneath is untouched
+  assert.deepEqual(JSON.parse(JSON.stringify(T.adminBase().owners.SEAB)), [['SSE', 0.5], ['CK Infrastructure group', 0.5]]);
+});
+
+test('admin: placing a station moves it from its region to its site on the map', async () => {
+  const p = await openAdmin(), {$, w, text} = p;
+  $('#adTabs button[data-ad=locations]').click();
+  assert.match(text($('#adBody')), /Needs a location.*Some BESS/);
+  find(p, 'locations', 'Some BESS');
+  assert.match(text($('#adBody .adcard')), /No location: drawn at its region/);
+  field(p, '[data-lf=lat]', '62');
+  field(p, '[data-lf=lon]', '-3.6');
+  $('[data-act=loc-save]').click();
+  assert.match(text($('#adBar')), /outside GB/);
+  field(p, '[data-lf=lat]', '55.07');
+  assert.ok(w.document.querySelector('#adMap circle.admk'), 'the map shows where it will go');
+  $('[data-act=loc-save]').click();
+  await p.until(() => /1 local change/.test(text($('#adBar'))));
+  $('#pgTabs button[data-pg=data]').click();
+  $('#mapTabs button[data-m=off]').click();
+  const circles = [...w.document.querySelectorAll('#map circle')];
+  assert.ok(circles.some(c => /^Some BESS/.test(c.getAttribute('data-tip'))), 'the battery has its own circle');
+  assert.ok(!w.document.querySelector('#map circle.reg'), 'and no region circle is left');
+});
+
+test('admin: names, BSUoS rates and boundaries', async () => {
+  const p = await openAdmin(), {$, w, text} = p;
+  // a name shows everywhere
+  $('#adTabs button[data-ad=names]').click();
+  $('form.adfind[data-t=names] input[name=k]').value = 'TESLB';
+  $('form.adfind[data-t=names] input[name=n]').value = 'Test Battery';
+  $('form.adfind[data-t=names]').dispatchEvent(new w.Event('submit', {bubbles: true, cancelable: true}));
+  await p.until(() => /1 local change/.test(text($('#adBar'))));
+  assert.match(text($('#adBody')), /TESLB ?Test Battery ?changed here/);
+  assert.match(text($('#rank')), /Test Battery/);
+  // a new rate for October 2026 feeds the guide's calculator
+  $('#adTabs button[data-ad=bsuos]').click();
+  field(p, '[data-rf=r][data-i="1"]', '-2');
+  $('[data-act=rate-save]').click();
+  assert.match(text($('#adBar')), /should be above 0/);
+  field(p, '[data-rf=r][data-i="1"]', '10');
+  $('[data-act=rate-save]').click();
+  await p.until(() => /2 local changes/.test(text($('#adBar'))));
+  const tar = $('#gTar'); tar.value = '1'; tar.dispatchEvent(new w.Event('change'));
+  assert.match(text($('#gOut')), /at £10\.00 per MWh/);
+  // boundaries: bad points are refused; NESO's groups are checked against the list
+  $('#adTabs button[data-ad=bounds]').click();
+  assert.equal(w.document.querySelectorAll('#adBody textarea').length, 6);
+  field(p, '[data-gf=pts][data-i="0"]', '57.5');
+  $('[data-act=bnd-save]').click();
+  assert.match(text($('#adBar')), /at least two points/);
+  $('[data-act=neso-check]').click();
+  await p.until(() => /NESO publishes/.test(text($('#adBody'))));
+  assert.match(text($('#adBody')), /NESO publishes 2 groups for Sat, 28 Nov 2026 \(the latest NESO has published\)/);
+  assert.equal([...w.document.querySelectorAll('#adBody td.ok')].length, 2, 'SCOTEX and FLOWSTH found');
+});
+
+test('admin: the app opens on the data page even if Admin was open last time', async () => {
+  const {$, errors} = await openPage({seed: w => w.localStorage.setItem('bmw_page', 'admin')});
+  assert.equal($('#pgAdmin').hidden, true);
+  assert.equal($('#pgData').hidden, false);
+  assert.deepEqual(errors, []);
+});
+
+test('admin: health checks, coverage and caches', async () => {
+  const p = await openAdmin(), {$, w, text} = p;
+  $('#adTabs button[data-ad=health]').click();
+  assert.match(text($('#adBody')), /Everything checks out/);
+  assert.match(text($('#adBody')), /of offer payments are mapped to an owner group/);
+  await p.until(() => /cached/.test(text($('#adCache'))));
+  $('[data-act=cache-days]').click();
+  await p.until(() => /Cleared the cached days/.test(text($('#adBar'))));
+  assert.match(text($('#adVer')), /Browser copy/);
+  assert.equal($('#adLog'), null, 'the error log is a desktop feature');
 });
 
 test('map zooms in and out with the buttons and keeps markers the same size on screen', async () => {

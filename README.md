@@ -9,6 +9,7 @@ Who got paid to balance the GB grid. A small Windows app that pulls Elexon's pub
 - a map of where the money went, for a day or a period, plus a live view (every 5 minutes) of which units NESO is turning up and down, interconnector flows and how full the main grid boundaries are
 - a morning alert when yesterday was expensive
 - a plain-English guide for households: how balancing works, how it reaches electricity bills (with a calculator) and why prices rise and fall
+- an Admin page to manage the data behind it: owner groups, station locations and names, BSUoS rates, grid boundaries, caches and the error log
 
 Data comes from the Elexon Insights Solution API (data.elexon.co.uk), which is public and needs no key. Figures are indicative settlement.
 
@@ -28,6 +29,12 @@ Inter and Space Grotesk are bundled in `app/fonts` under the SIL Open Font Licen
 ## Owner mapping
 
 `data/owners.csv` maps each station to its owner groups and equity stakes, with a source for each. After editing it, run `npm run owners` to update the app.
+
+## Admin page
+
+The **Admin** tab edits owner groups and stakes, station locations (click the map to place one), station names, the BSUoS rates used by the guide and the grid boundaries on the live map. It also checks the data, shows coverage, clears caches and shows the error log.
+
+Changes apply straight away and are kept on this computer (`overrides.json` in the settings folder, or the browser's storage). Export and Import move them between computers. When the app runs from source (`npm start`), **Write to repo** puts them into `data/owners.csv`, `data/locations.csv` and `data/config.json` and runs the sync scripts; then run `npm test` and commit.
 
 ## Station locations
 
