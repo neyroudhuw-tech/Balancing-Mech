@@ -429,6 +429,16 @@ pre.adlog{max-height:380px;overflow:auto;font-size:12px;line-height:1.45;backgro
   </div>
 </div></div></section>
 
+<section class="band" id="battSec"><div class="wrap">
+  <h2>Batteries</h2>
+  <p class="lede">Grid batteries in the Balancing Mechanism: what NESO paid them, how their turning up compared with gas, and which took most for their size.</p>
+  <p class="sumline" id="battSum"></p>
+  <div class="half">
+    <div><h3>Turn up by half-hour: batteries vs gas (MWh)</h3><div class="legend"><span><i class="ln" style="background:var(--offer)"></i>Batteries</span><span><i class="ln" style="background:var(--bid)"></i>Gas (CCGT and OCGT)</span></div><div class="fig-box sm" id="cBatt"></div><p class="why"><b>Why this matters:</b> batteries respond in seconds and burn no fuel, so where they do the turning up instead of gas, balancing should cost less. When gas does most of it while batteries sit idle, the industry calls the batteries "skipped". This chart shows who did the work, not why.</p></div>
+    <div><h3>Most paid for their size</h3><div class="scroll"><table class="sub" id="battRank"></table></div><p class="small muted" id="battNote"></p></div>
+  </div>
+</div></section>
+
 <section class="band"><div class="wrap half">
   <div>
     <h2>The turn-down side</h2>
@@ -1002,7 +1012,9 @@ function wireMap(st){
     if(z==='max')setMax(st,MAXST!==st);
     else if(z==='reset'){st.z=1;st.cx=GB.w/2;st.cy=GB.h/2;paintMap(st)}else zoomMap(st,z==='in'?2:.5)});
   // profile chips filter the map and the list
-  $(st.ids.key).addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;
+  $(st.ids.key).addEventListener('click',e=>{
+    if(e.target.closest('button[data-bat]')){st.bat=!st.bat;st.P=placeStations(battOnly(st));if(st.sel&&!st.P.pts.some(p=>p.id===st.sel))st.sel=null;renderMapAll(st);$(st.ids.key).querySelector('[data-bat]')?.focus();return}
+    const b=e.target.closest('button[data-f]');if(!b)return;
     st.flt=b.dataset.f;const sel=st.sel&&st.P.pts.find(q=>q.id===st.sel);if(sel&&st.flt!=='all'&&prof(sel)!==st.flt)st.sel=null;renderMapAll(st)});
   const frac=(cx,cy)=>{const rc=st.svgEl.getBoundingClientRect();return rc.width?[(cx-rc.left)/rc.width,(cy-rc.top)/rc.height,rc]:[.5,.5,null]};
   // Ctrl (or ⌘) + scroll zooms; a plain scroll keeps scrolling the page. Touchpad pinches arrive as Ctrl + scroll.
@@ -1108,10 +1120,11 @@ function renderMapPanel(st){
   if(sp)sp.innerHTML=spChart(p.st.units,Math.max(260,Math.floor(sp.clientWidth||320)));
 }
 // Shared by the day view and the period view: map, profile filter and key, top-ten list, detail panel and coverage
+const battOnly=st=>st.bat?st.raw.filter(s=>BATT[s.key]):st.raw;
 function renderMapInto(ids,stations,m,what,ctx,days){
   const id=ids.map;let st=MAPS[id];
-  if(!st){st=MAPS[id]={el:$(id),ids,z:1,cx:GB.w/2,cy:GB.h/2,sel:null,flt:'all'};wireMap(st)}
-  st.P=placeStations(stations);st.m=m;st.what=what;st.ctx=ctx;st.days=days||1;
+  if(!st){st=MAPS[id]={el:$(id),ids,z:1,cx:GB.w/2,cy:GB.h/2,sel:null,flt:'all',bat:false};wireMap(st)}
+  st.raw=stations;st.P=placeStations(battOnly(st));st.m=m;st.what=what;st.ctx=ctx;st.days=days||1;
   st.aria=`Map of ${what}: circles sized by ${m==='pro'?'offers plus bids and coloured by which was larger':m==='off'?'offer cash':m==='bid'?'bid cash':'net cash'}. Use the list beside the map to open each station's details.`;
   if(st.sel&&!st.P.pts.some(p=>p.id===st.sel))st.sel=null;
   renderMapAll(st);
@@ -1125,12 +1138,12 @@ function renderMapAll(st){
   for(const p of st.P.pts){const v=MAPV.pro(p);if(v<mapMin(st))continue;const k=c[prof(p)];k.n++;k.v+=v}
   const chip=(f,label,sw,info)=>`<button type="button" class="pchip" data-f="${f}" aria-pressed="${st.flt===f}">${sw?`<i class="dotk" style="background:var(--${sw})"></i>`:''}${label}${info?` <span class="muted">${info}</span>`:''}</button>`;
   const size=live?'Circle area: megawatts moved from plan in the last 30 minutes, up plus down':m==='pro'?'Circle area: offers plus bids':m==='net'?'Circle area: net; blue paid, orange paid back':`Circle area: ${m==='off'?'offers':'bids'}`;
-  $(ids.key).innerHTML=`<div class="pchips" role="group" aria-label="Show stations by profile">${chip('all','All','')}${chip('up',live?'Turned up':PROF.up,'offer',`${c.up.n} · ${esc(F(c.up.v))}`)}${chip('down',live?'Turned down':PROF.down,'bid',`${c.down.n} · ${esc(F(c.down.v))}`)}</div><div class="legend"><span>${size}${m==='pro'||live?'; colour shows the larger':''}</span><span><i class="ring"></i>Region, no mapped site</span><span>Largest: ${esc(F(max))}</span>${live?'<span><i class="dotk" style="background:var(--trade)"></i>Interconnector importing</span><span><i class="dotk" style="background:var(--ink2)"></i>exporting</span><span>Dashed lines: grid boundaries, red where the forecast flow is over the limit</span>':''}</div>`;
+  $(ids.key).innerHTML=`<div class="pchips" role="group" aria-label="Show stations by profile">${chip('all','All','')}${chip('up',live?'Turned up':PROF.up,'offer',`${c.up.n} · ${esc(F(c.up.v))}`)}${chip('down',live?'Turned down':PROF.down,'bid',`${c.down.n} · ${esc(F(c.down.v))}`)}<button type="button" class="pchip" data-bat aria-pressed="${!!st.bat}">Batteries only</button></div><div class="legend"><span>${size}${m==='pro'||live?'; colour shows the larger':''}</span><span><i class="ring"></i>Region, no mapped site</span><span>Largest: ${esc(F(max))}</span>${live?'<span><i class="dotk" style="background:var(--trade)"></i>Interconnector importing</span><span><i class="dotk" style="background:var(--ink2)"></i>exporting</span><span>Dashed lines: grid boundaries, red where the forecast flow is over the limit</span>':''}</div>`;
   const val=p=>m==='pro'||live?MAPV.pro(p):m==='net'?p.off+p.bid:m==='bid'?p.bid:p.off;
   const note=p=>p.kind==='reg'?`${p.n} station${p.n>1?'s':''} without a mapped site`:p.kind==='link'?'Interconnector':p.sub;
-  $(ids.list).innerHTML=pts.slice(0,10).map(p=>`<li class="pick" tabindex="0" role="button" data-id="${esc(p.id)}"${p.id===st.sel?' aria-current="true"':''}><span><b>${esc(p.kind==='reg'?p.label+' (region)':p.label)}</b></span><span class="num">${esc(F(val(p)))}</span><small><span class="pdot ${prof(p)}"></span>${esc(live?(prof(p)==='up'?'Turned up more':'Turned down more'):PROF[prof(p)])}${m==='pro'||live?`: up ${esc(F(turnUp(p)))}, down ${esc(F(p.bid))}`:''} · ${esc(note(p))}${p.approx?' · location approximate':''}</small></li>`).join('')||`<li class="empty">${st.flt!=='all'?'No stations with this profile.':live?'No units instructed in the last 30 minutes.':'Nothing to map.'}</li>`;
+  $(ids.list).innerHTML=pts.slice(0,10).map(p=>`<li class="pick" tabindex="0" role="button" data-id="${esc(p.id)}"${p.id===st.sel?' aria-current="true"':''}><span><b>${esc(p.kind==='reg'?p.label+' (region)':p.label)}</b></span><span class="num">${esc(F(val(p)))}</span><small><span class="pdot ${prof(p)}"></span>${esc(live?(prof(p)==='up'?'Turned up more':'Turned down more'):PROF[prof(p)])}${m==='pro'||live?`: up ${esc(F(turnUp(p)))}, down ${esc(F(p.bid))}`:''} · ${esc(note(p))}${p.approx?' · location approximate':''}</small></li>`).join('')||`<li class="empty">${st.flt!=='all'?'No stations with this profile.':st.bat?'No batteries with actions here.':live?'No units instructed in the last 30 minutes.':'Nothing to map.'}</li>`;
   const S=st.P.sum,f=k=>k[live?'pro':m],tot=f(S.site)+f(S.link)+f(S.reg)+f(S.none);
-  $(ids.cov).textContent=tot>0?`Of the ${word} for ${what}, ${pct(f(S.site)/tot)} is placed at a station's site${f(S.link)?`, ${pct(f(S.link)/tot)} at an interconnector's landing point`:''}, ${pct(f(S.reg)/tot)} at its region only${st.P.none.n?`, and ${F(f(S.none))} across ${st.P.none.n} unit${st.P.none.n>1?'s':''} has no location`:''}.`:'';
+  $(ids.cov).textContent=tot>0?`${st.bat?'Batteries only. ':''}Of the ${word} for ${what}, ${pct(f(S.site)/tot)} is placed at a station's site${f(S.link)?`, ${pct(f(S.link)/tot)} at an interconnector's landing point`:''}, ${pct(f(S.reg)/tot)} at its region only${st.P.none.n?`, and ${F(f(S.none))} across ${st.P.none.n} unit${st.P.none.n>1?'s':''} has no location`:''}.`:'';
 }
 /* ---------- live view ---------- */
 // While the day map's Live tab is open (and the window is visible) this refreshes every 5 minutes:
@@ -1362,7 +1375,7 @@ async function loadDay(D,setProg){
 
 function compute(D,raw,ref){
   const sd=a=>(a||[]).filter(x=>x.settlementDate===D);
-  const units={};const U=id=>units[id]||(units[id]={id,offCF:0,bidCF:0,offVol:0,offCost:0,offSys:0,bidVol:0,bidCost:0,spOff:{},spBid:{}});
+  const units={};const U=id=>units[id]||(units[id]={id,offCF:0,bidCF:0,offVol:0,offCost:0,offSys:0,bidVol:0,bidCost:0,spOff:{},spBid:{},spOffV:{}});
   const sps={};const S=n=>sps[n]||(sps[n]={sp:n,off:0,offSys:0,bid:0,bidSys:0,trd:0,trdVol:0});
   let nSP=0,created='';
   for(const r of raw.stack){
@@ -1370,7 +1383,7 @@ function compute(D,raw,ref){
     const c=r.volume*r.originalPrice;if(!isFinite(c))continue;
     const u=U(r.id),s=S(r.settlementPeriod);nSP=Math.max(nSP,r.settlementPeriod);
     if(r.createdDateTime>created)created=r.createdDateTime;
-    if(r.side==='offer'){u.offVol+=r.volume;u.offCost+=c;if(r.soFlag)u.offSys+=c;u.spOff[r.settlementPeriod]=(u.spOff[r.settlementPeriod]||0)+c;s.off+=c;if(r.soFlag)s.offSys+=c}
+    if(r.side==='offer'){u.offVol+=r.volume;u.offCost+=c;if(r.soFlag)u.offSys+=c;u.spOff[r.settlementPeriod]=(u.spOff[r.settlementPeriod]||0)+c;u.spOffV[r.settlementPeriod]=(u.spOffV[r.settlementPeriod]||0)+r.volume;s.off+=c;if(r.soFlag)s.offSys+=c}
     else{u.bidVol+=r.volume;u.bidCost+=c;u.spBid[r.settlementPeriod]=(u.spBid[r.settlementPeriod]||0)+c;s.bid+=c;if(r.soFlag)s.bidSys+=c}
   }
   const cfLead={};
@@ -1532,6 +1545,8 @@ function drawLines(el,rows,series,fmt,zero){
 
 /* ---------- plain-English notes for jargon ---------- */
 const JT={
+  permw:"£ per MW: net pay on the day divided by the battery's maximum output, so batteries of different sizes can be compared.",
+  use:"Use: MWh accepted, up plus down, divided by the battery's maximum output. Roughly the hours of full power NESO used it for. Not the same as cycles, because how many MWh each battery holds is not published here.",
   repd:"The Renewable Energy Planning Database: the government's quarterly list of renewable and storage projects through the planning system, with site, operator, capacity and status.",
   tec:"The TEC (Transmission Entry Capacity) register: NESO's list of projects with a right to connect to the transmission network, how many MW, where and from when.",
   x:"× market: how many times the day's normal wholesale price (the market index) a station was paid per MWh on average. 1× is the going rate; 5× is five times it.",
@@ -1635,7 +1650,7 @@ function renderAll(){
     {label:['BM +','trades'],value:M.split.offSys+M.split.offEn+M.split.bidSys+M.split.bidEn+M.trdCost,total:true,cls:'c-total'}
   ]));
   mount('cols',el=>drawCols(el,M.rows));
-  renderRank();renderMap();renderBids();renderRegions();renderTrades();renderHold();renderContext();renderGuide();renderVs();renderProduct();
+  renderRank();renderMap();renderBatt();renderBids();renderRegions();renderTrades();renderHold();renderContext();renderGuide();renderVs();renderProduct();
   const CTX={cfO:'offer cashflows',cfB:'bid cashflows',dis:'NESO trades',mid:'market index',sp:'system prices',fuel:'generation by fuel',wf:'wind forecast',dem:'demand',lolp:'margin and loss-of-load probability',warn:'system warnings'};
   let f=M.failed.length?` Did not load: ${M.failed.map(k=>CTX[k]||k).join(', ')}.`:'';
   if(M.stackFail)f+=` ${M.stackFail} of ${M.stackN} half-hourly acceptance pulls failed, so volumes, £/MWh and × market are understated.`;
@@ -1697,6 +1712,40 @@ function renderRank(){
   if(!list.length)$('#rank').innerHTML='<tr><td class="empty">No offer payments for this date.</td></tr>';
 }
 
+/* ---------- batteries ---------- */
+// Battery stations are those in BATT (built from Elexon's unit list by scripts/build-batteries.mjs); gas is CCGT and OCGT.
+const isGas=u=>u.fuel===FUEL.CCGT||u.fuel===FUEL.OCGT;
+function battDay(M){
+  const st={},bat={vol:0,cost:0},gas={vol:0,cost:0},sp={};
+  for(const u of M.units){
+    const isB=!!BATT[u.station];if(!isB&&!isGas(u))continue;
+    const T=isB?bat:gas;T.vol+=u.offVol||0;T.cost+=u.offCost||0;
+    for(const [s,v] of Object.entries(u.spOffV||{})){const r=sp[s]||(sp[s]={b:0,g:0});r[isB?'b':'g']+=v}
+    if(isB&&(u.offCF||u.bidCF||u.offVol||u.bidVol)){const x=st[u.station]||(st[u.station]={key:u.station,label:isCode(stName(u.station).replace(/-\d+$/,''))?u.station:stName(u.station),b:BATT[u.station],lead:u.lead,off:0,bid:0,mwh:0});x.off+=u.offCF||0;x.bid+=u.bidCF||0;x.mwh+=Math.abs(u.offVol||0)+Math.abs(u.bidVol||0)}
+  }
+  const list=Object.values(st).map(x=>{const mw=x.b.mw||0,net=x.off+x.bid;return {...x,net,mw,perMW:mw>0?net/mw:NaN,use:mw>0?x.mwh/mw:NaN}});
+  return {list,bat,gas,sp,rows:M.rows.map(r=>({sp:r.sp,t:r.t,b:sp[r.sp]?.b||0,g:sp[r.sp]?.g||0}))};
+}
+const battOp=b=>b.r?.op||'';
+function renderBatt(){
+  const M=MODEL;if(!M)return;
+  const D=battDay(M),L=D.list,N=Object.keys(BATT).length,off=L.reduce((a,x)=>a+x.off,0),bid=L.reduce((a,x)=>a+x.bid,0),mw=L.reduce((a,x)=>a+x.mw,0);
+  const pB=D.bat.vol>0?D.bat.cost/D.bat.vol:NaN,pG=D.gas.vol>0?D.gas.cost/D.gas.vol:NaN;
+  $('#battSum').innerHTML=L.length?`On ${esc(dayLabel(M.D))}, ${L.length} of the ${N} battery stations (${esc(fmtN(mw))} MW) had accepted actions. They were paid <b>${esc(fmtM(off))}</b> to turn up, ${esc(pct(M.cfOff>0?off/M.cfOff:NaN))} of all offer money, and ${bid<0?`paid NESO back <b>${esc(fmtM(-bid))}</b>`:`were paid <b>${esc(fmtM(bid))}</b>`} on the turn-down side. `
+    +`Batteries turned up ${esc(fmtN(D.bat.vol))} MWh${isFinite(pB)?` at an average ${esc(fmtP(pB))}/MWh`:''}; gas turned up ${esc(fmtN(D.gas.vol))} MWh${isFinite(pG)?` at ${esc(fmtP(pG))}/MWh`:''}.`
+    :`No battery had accepted actions on ${esc(dayLabel(M.D))}.`;
+  mount('cBatt',el=>drawLines(el,D.rows,[{name:'Batteries',f:r=>r.b,cls:'s-offer',tipFmt:v=>fmtN(v)+' MWh'},{name:'Gas',f:r=>r.g,cls:'s-bid',tipFmt:v=>fmtN(v)+' MWh'}],v=>shortN(v),true));
+  const top=L.filter(x=>isFinite(x.perMW)).sort((a,b)=>b.perMW-a.perMW).slice(0,10);
+  $('#battRank').innerHTML=top.length?`<thead><tr><th class="num">#</th><th>Battery</th><th class="num">MW</th><th class="num">Net</th><th class="num">${jt('£ per MW','permw')}</th><th class="num">${jt('Use','use')}</th></tr></thead><tbody>${top.map((x,i)=>`<tr><td class="num">${i+1}</td><td><b>${esc(x.label)}</b><br><small class="muted">${esc(battOp(x.b)||x.lead||'')}</small></td><td class="num">${esc(fmtN(x.mw))}</td><td class="num">${esc(fmtM(x.net))}</td><td class="num"><b>£${esc(fmtN(x.perMW))}</b></td><td class="num">${isFinite(x.use)?esc(x.use.toFixed(1))+' h':'–'}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="empty">No battery had accepted actions on this day.</td></tr></tbody>';
+  $('#battNote').textContent=L.length>top.length?`The 10 highest of ${L.length} batteries by net pay per MW of export power. Operator from the planning database where linked, otherwise the lead party.`:'Operator from the planning database where linked, otherwise the lead party.';
+}
+// a suggested owner group from the planning database's operator: an existing group whose first word matches, or the cleaned name
+function suggestOwner(op){
+  const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').trim();
+  const first=norm(op).split(/\s+/)[0];
+  const groups=[...new Set([...Object.values(OWNERS).flat().map(x=>x[0]),...LEAD_OWNER.map(x=>x[1])])];
+  return (first.length>=3&&groups.find(g=>norm(g).split(/\s+/)[0]===first))||cleanName(String(op).replace(/\s*\(.*?\)\s*/g,' ').split(/\s*[&,]\s*|\s+and\s+/i)[0].replace(/\b(ltd|limited|plc|llp)\b\.?/gi,''));
+}
 function renderBids(){
   const M=MODEL;
   const li=u=>`<li><span><b>${esc(u.name)}</b> <span class="muted">${esc(u.ngu)}</span></span><span class="num">${esc(fmtM(u.bidCF))}</span><small>${esc(u.fuel)} · ${esc(u.lead)}${u.region?' · '+esc(GSP[u.region]):''}${u.bidVol<0?` · ${esc(fmtN(-u.bidVol))} MWh`:''}</small></li>`;
@@ -2315,14 +2364,23 @@ const PRODUCTS=[
     rows:(p)=>byOwner(pOwnStations(p)).filter(o=>!on(p,'owner')||o.label===PF.owner).flatMap(o=>o.held.map(h=>({owner_group:o.label,station:h.label,station_key:h.key,stake:h.s,basis:h.via==='lead'?'lead party':h.via==='none'?'not mapped':'checked',net_gbp:h.net,offers_gbp:h.off,bids_gbp:h.bid,lead_party:h.lead})))},
   draw:(el,S)=>hbars(el,S,r=>r.owner_group,r=>r.net_gbp,fmtM)},
 
-{id:'batteries',name:'Battery stations',group:'ref',anchor:'#map',host:'#mapCov',need:'ref',filters:['date','by','region','owner','lead'],chart:'html',
-  by:[['region','Region'],['owner','Owner group'],['lead','Lead party'],['status','Planning status']],
+{id:'battgas',name:'Batteries vs gas by half-hour',group:'day',anchor:'#cBatt',filters:['date','time'],chart:'svg',
+  about:'How much turning up (accepted offer volume) batteries and gas stations each did in every half-hour, and at what average price.',
+  source:'Elexon settlement stack (accepted offers); battery stations from data/batteries.csv; gas is CCGT and OCGT in Elexon reference data.',
+  notes:['Batteries are the stations in the app\'s battery list, built from Elexon\'s units; a battery added to the Balancing Mechanism since the list was built counts as neither.'],
+  summary:{grain:'One row per measure: average, lowest and highest over the half-hours shown.',fields:STATF,rows:(p,M)=>seriesStats(battDay(M).rows.filter(r=>inT(p,r.sp)),[['Batteries turn up','MWh',r=>r.b],['Gas turn up','MWh',r=>r.g],['Battery share of the two','fraction',r=>r.b+r.g>0?r.b/(r.b+r.g):null]])},
+  detail:{grain:'One row per half-hour.',fields:[...SPF,fld('battery_mwh','Batteries turn up','mwh','Accepted offer volume from battery stations.'),fld('gas_mwh','Gas turn up','mwh','Accepted offer volume from CCGT and OCGT stations.'),fld('battery_share','Battery share','share','Batteries ÷ (batteries plus gas).')],
+    rows:(p,M)=>battDay(M).rows.filter(r=>inT(p,r.sp)).map(r=>({sp:r.sp,start:r.t,battery_mwh:r.b,gas_mwh:r.g,battery_share:r.b+r.g>0?r.b/(r.b+r.g):NaN}))},
+  draw:(el,S,D)=>drawLines(el,D.map(r=>({sp:r.sp,t:r.start,b:r.battery_mwh,g:r.gas_mwh})),[{name:'Batteries',f:r=>r.b,cls:'s-offer',tipFmt:v=>fmtN(v)+' MWh'},{name:'Gas',f:r=>r.g,cls:'s-bid',tipFmt:v=>fmtN(v)+' MWh'}],v=>shortN(v),true)},
+
+{id:'batteries',name:'Battery stations',group:'ref',anchor:'#battRank',need:'ref',filters:['date','by','region','owner','lead'],chart:'html',
+  by:[['region','Region'],['owner','Owner group'],['lead','Lead party'],['status','Planning status'],['storage','Storage type']],
   about:"Every battery Elexon lists in the Balancing Mechanism with its power rating, linked where possible to its site, operator and planning status in the Renewable Energy Planning Database and to its grid connection in NESO's TEC register. With a day loaded, it adds what each battery was paid that day.",
   source:`Elexon BM unit reference data; ${BATT_META.repd} (DESNZ, Open Government Licence v3.0); ${BATT_META.tec} (NESO open data). Linked on ${dayLabel(BATT_META.built)} by scripts/build-batteries.mjs.`,
   notes:[`The registers share no ID with Elexon, so each link is matched by name, size and region. Reviewed links were checked against the registers' own details, confident ones were not checked, and ${BATT_META.probable} weaker matches are left out.`,'How long a battery can run (MWh) is not in these sources.'],
-  summary:{grain:'One row per group chosen in "Add up by" (owner groups split by stake).',fields:[fld('group','Group','text','The region, owner group, lead party or planning status.'),fld('stations','Stations','int','Battery stations in the group.'),fld('export_mw','Export power','mw','Maximum output, from Elexon (split by stake for owner groups).'),fld('import_mw','Import power','mw','Maximum charging rate, from Elexon.'),fld('linked_planning','Linked to the planning database','int','Stations with a site, operator and status.'),fld('linked_tec','Linked to the TEC register','int','Stations with a grid connection.'),fld('offers_gbp','Offers','gbp','Paid to turn up on the loaded day (empty with no day loaded).'),fld('bids_gbp','Bids','gbp','Bid cashflows on the loaded day; a battery is usually paid to charge.'),fld('net_gbp','Net','gbp','Offers plus bids.'),fld('net_per_mw','Net per MW','gbp','Net ÷ export power: what each MW of battery took on the day.')],
+  summary:{grain:'One row per group chosen in "Add up by" (owner groups split by stake).',fields:[fld('group','Group','text','The region, owner group, lead party, planning status or storage type.'),fld('stations','Stations','int','Battery stations in the group.'),fld('export_mw','Export power','mw','Maximum output, from Elexon (split by stake for owner groups).'),fld('import_mw','Import power','mw','Maximum charging rate, from Elexon.'),fld('linked_planning','Linked to the planning database','int','Stations with a site, operator and status.'),fld('linked_tec','Linked to the TEC register','int','Stations with a grid connection.'),fld('offers_gbp','Offers','gbp','Paid to turn up on the loaded day (empty with no day loaded).'),fld('bids_gbp','Bids','gbp','Bid cashflows on the loaded day; a battery is usually paid to charge.'),fld('net_gbp','Net','gbp','Offers plus bids.'),fld('net_per_mw','Net per MW','gbp','Net ÷ export power: what each MW of battery took on the day.')],
     rows:(p,M)=>{const by=PF.by[p.id]||'region',m={};
-      for(const x of pBatt(p,M)){const ws=by==='owner'?ownersOf(x.key,x.b.lp).filter(o=>!on(p,'owner')||o.o===PF.owner).map(o=>[o.o,o.s]):[[by==='lead'?x.b.lp||'Unknown':by==='status'?x.b.r?.st||'Not linked':GSP[x.rk]||'No region',1]];
+      for(const x of pBatt(p,M)){const ws=by==='owner'?ownersOf(x.key,x.b.lp).filter(o=>!on(p,'owner')||o.o===PF.owner).map(o=>[o.o,o.s]):[[by==='lead'?x.b.lp||'Unknown':by==='status'?x.b.r?.st||'Not linked':by==='storage'?x.b.r?.ty||'Not linked':GSP[x.rk]||'No region',1]];
         for(const [k,w] of ws){const g=m[k]||(m[k]={group:k,stations:0,export_mw:0,import_mw:0,linked_planning:0,linked_tec:0,offers_gbp:M?0:NaN,bids_gbp:M?0:NaN});g.stations++;g.export_mw+=(x.b.mw||0)*w;g.import_mw+=(x.b.imw||0)*w;g.linked_planning+=!!x.b.r;g.linked_tec+=!!x.b.t;if(M){g.offers_gbp+=x.off*w;g.bids_gbp+=x.bid*w}}}
       return Object.values(m).map(g=>({...g,net_gbp:g.offers_gbp+g.bids_gbp,net_per_mw:g.export_mw>0?(g.offers_gbp+g.bids_gbp)/g.export_mw:NaN})).sort((a,b)=>b.export_mw-a.export_mw)}},
   detail:{grain:'One row per battery station.',fields:[fld('station_key','Station key','text','The unit code without its trailing number.'),fld('station','Station','text',"Elexon's name for it."),fld('bm_units','BM units','text',"Elexon's codes for its units."),fld('lead_party','Lead party','text','The company registered to trade it, often a route-to-market provider rather than the owner.'),fld('region','Region','text','Grid region (GSP group), or the region most linked to its loss factor.'),fld('owner_groups','Owner groups','text','Who owns it, where mapped.'),
@@ -2330,11 +2388,11 @@ const PRODUCTS=[
     fld('planning_link','Planning database link','text','reviewed, confident or empty (not linked).'),fld('planning_id','Planning database ID','text','Ref ID in the Renewable Energy Planning Database.'),fld('planning_site','Planning site','text','The site name as it appears in the planning database.'),fld('operator','Operator or developer','text','As listed in the planning database; it may be the developer that got consent.'),fld('planning_mw','Planning MW','mw','Installed capacity in the planning database; may cover one phase only.'),fld('planning_status','Planning status','text','Development status in the planning database, which can lag behind the site.'),fld('operating_since','Operating since','text','Date it started operating, as in the planning database.'),fld('storage_type','Storage type','text','Stand-alone, or sharing a site with renewables or a fossil fuel plant.'),fld('county','County','text','From the planning database.'),fld('postcode','Postcode','text','From the planning database, where given.'),
     fld('latitude','Latitude','num','Where the app places it on the map.'),fld('longitude','Longitude','num','Where the app places it on the map.'),fld('location_basis','Location basis','text','planning database, Power Station Dictionary, approximate, or none.'),
     fld('tec_link','TEC register link','text','reviewed, confident or empty (not linked).'),fld('tec_project','TEC project','text',"The project's name in NESO's TEC register."),fld('connection_holder','Connection holder','text','The company holding the connection agreement.'),fld('connection_site','Connection site','text','The substation it connects at.'),fld('tec_mw','TEC MW','mw','Capacity in the register, which can include later phases or other plant on the site.'),fld('tec_status','TEC status','text','Project status in the register.'),
-    fld('offers_gbp','Offers','gbp','Paid to turn up on the loaded day.'),fld('bids_gbp','Bids','gbp','Bid cashflows on the loaded day.'),fld('net_gbp','Net','gbp','Offers plus bids.'),fld('net_per_mw','Net per MW','gbp','Net ÷ export power.')],
-    rows:(p,M)=>pBatt(p,M).map(({key:k,b,rk,off,bid})=>{const r=b.r||{},t=b.t||{},l=LOC[k],net=off+bid;return {station_key:k,station:b.n,bm_units:b.u.join(' '),lead_party:b.lp,region:GSP[rk]||'',owner_groups:ownTxt({station:k,lead:b.lp}),export_mw:b.mw??NaN,import_mw:b.imw??NaN,
+    fld('offers_gbp','Offers','gbp','Paid to turn up on the loaded day.'),fld('bids_gbp','Bids','gbp','Bid cashflows on the loaded day.'),fld('net_gbp','Net','gbp','Offers plus bids.'),fld('net_per_mw','Net per MW','gbp','Net ÷ export power.'),fld('use_hours','Use','num','MWh accepted up plus down ÷ export power: roughly the hours of full power NESO used on the day.')],
+    rows:(p,M)=>pBatt(p,M).map(({key:k,b,rk,off,bid,mwh})=>{const r=b.r||{},t=b.t||{},l=LOC[k],net=off+bid;return {station_key:k,station:b.n,bm_units:b.u.join(' '),lead_party:b.lp,region:GSP[rk]||'',owner_groups:ownTxt({station:k,lead:b.lp}),export_mw:b.mw??NaN,import_mw:b.imw??NaN,
       planning_link:r.m||'',planning_id:r.id||'',planning_site:r.s||'',operator:r.op||'',planning_mw:r.mw??NaN,planning_status:r.st||'',operating_since:r.od||'',storage_type:r.ty||'',county:r.co||'',postcode:r.pc||'',
       latitude:l?l[0]:NaN,longitude:l?l[1]:NaN,location_basis:!l?'none':LOC_APPROX.has(k)?'approximate':LOC_REPD.has(k)?'planning database':'Power Station Dictionary',
-      tec_link:t.m||'',tec_project:t.p||'',connection_holder:t.c||'',connection_site:t.cs||'',tec_mw:t.mw??NaN,tec_status:t.st||'',offers_gbp:off,bids_gbp:bid,net_gbp:net,net_per_mw:b.mw>0?net/b.mw:NaN}})},
+      tec_link:t.m||'',tec_project:t.p||'',connection_holder:t.c||'',connection_site:t.cs||'',tec_mw:t.mw??NaN,tec_status:t.st||'',offers_gbp:off,bids_gbp:bid,net_gbp:net,net_per_mw:b.mw>0?net/b.mw:NaN,use_hours:b.mw>0?mwh/b.mw:NaN}})},
   draw:(el,S)=>hbars(el,S,r=>r.group,r=>r.export_mw,v=>fmtN(v)+' MW')}
 ];
 
@@ -2349,8 +2407,8 @@ function pTrades(p,M){
 }
 function pBatt(p,M){
   const ki=keyInfo(),mon={};
-  if(M)for(const u of M.units){if(!BATT[u.station])continue;const m=mon[u.station]||(mon[u.station]={off:0,bid:0});m.off+=u.offCF||0;m.bid+=u.bidCF||0}
-  return Object.entries(BATT).map(([key,b])=>({key,b,rk:ki[key]?.reg||b.g||'UN',off:M?mon[key]?.off||0:NaN,bid:M?mon[key]?.bid||0:NaN}))
+  if(M)for(const u of M.units){if(!BATT[u.station])continue;const m=mon[u.station]||(mon[u.station]={off:0,bid:0,mwh:0});m.off+=u.offCF||0;m.bid+=u.bidCF||0;m.mwh+=Math.abs(u.offVol||0)+Math.abs(u.bidVol||0)}
+  return Object.entries(BATT).map(([key,b])=>({key,b,rk:ki[key]?.reg||b.g||'UN',off:M?mon[key]?.off||0:NaN,bid:M?mon[key]?.bid||0:NaN,mwh:M?mon[key]?.mwh||0:NaN}))
     .filter(x=>(!on(p,'region')||x.rk===PF.region)&&(!on(p,'lead')||x.b.lp===PF.lead)&&(!on(p,'owner')||ownersOf(x.key,x.b.lp).some(o=>o.o===PF.owner)))
     .sort((a,b)=>(b.b.mw||0)-(a.b.mw||0));
 }
@@ -2572,7 +2630,13 @@ function adOwners(){
   const need=adStations().filter(x=>ownersOf(x.key,x.lead)[0].via==='none').slice(0,15);
   return `<div class="adgrid"><div>${adFind('owners','Name or code, e.g. SEAB')}
     <h3>Needs an owner</h3>${need.length?`<p class="small muted">Biggest stations with no owner group in ${esc(adFrom())}.</p><ol class="mini">${need.map(x=>adLi(x,'owners')).join('')}</ol>`:`<p class="small muted">${MODEL||OWN?`Every station with money in ${esc(adFrom())} has an owner group.`:'Load a day or a period on the data tab to list stations without an owner.'}</p>`}
-    ${adChanged('owners')}</div><div>${ADS.okey?ownerEditor():'<div class="adcard"><p class="muted">Pick a station to see and change its owner groups.</p></div>'}</div></div>`;
+    ${adBattSug()}${adChanged('owners')}</div><div>${ADS.okey?ownerEditor():'<div class="adcard"><p class="muted">Pick a station to see and change its owner groups.</p></div>'}</div></div>`;
+}
+// batteries with no row in the owner list whose planning-database entry names an operator or developer
+function adBattSug(){
+  const L=Object.entries(BATT).filter(([k,b])=>b.r?.op&&!OWNERS[k]).sort((a,b)=>(b[1].mw||0)-(a[1].mw||0));
+  if(!L.length)return '';
+  return `<h3>Batteries with a suggested owner</h3><p class="small muted">${L.length} batteries have no owner row, and the planning database names an operator or developer. Open one to check the suggestion before saving.</p><ol class="mini">${L.slice(0,20).map(([k,b])=>`<li class="pick" tabindex="0" role="button" data-act="edit" data-t="owners" data-k="${esc(k)}"><span><b>${esc(stName(k))}</b></span><span class="num">${esc(fmtN(b.mw||0))} MW</span><small>${esc(k)} · suggested ${esc(suggestOwner(b.r.op))} · lead party ${esc(b.lp||'')}</small></li>`).join('')}</ol>${L.length>20?`<p class="small muted">…and ${L.length-20} more; search by name to open them.</p>`:''}`;
 }
 function ownerEditor(){
   const k=ADS.okey,info=ADKEYS?.[k]||{},cur=ownersOf(k,info.lead),ov=ADMIN.owners[k];
@@ -2581,6 +2645,7 @@ function ownerEditor(){
   const rows=ADS.odraft.map((r,i)=>`<tr><td><input data-i="${i}" data-f="owner" value="${esc(r.owner)}" list="adGroups" aria-label="Owner group"></td><td style="width:92px"><input data-i="${i}" data-f="share" type="number" min="0" max="1" step="0.001" value="${esc(r.share)}" aria-label="Share"></td><td style="width:128px">${sel(i,r.basis||'')}</td><td><input data-i="${i}" data-f="source" value="${esc(r.source)}" placeholder="https://…" aria-label="Source"></td><td><input data-i="${i}" data-f="note" value="${esc(r.note)}" aria-label="Note"></td><td style="width:44px"><button type="button" class="ghost" data-act="row-del" data-i="${i}" aria-label="Remove this owner">×</button></td></tr>`).join('');
   return `<div class="adcard"><div class="mphead"><div><h3>${esc(stName(k))} <span class="muted">${esc(k)}</span></h3><div class="small muted">${adInfo(k)}</div></div><span class="tag">${esc(status)}</span></div>
     <div class="scroll"><table class="adtab"><thead><tr><th>Owner group</th><th>Share</th><th>Basis</th><th>Source</th><th>Note</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${BATT[k]?.r?.op&&!BASE.owners[k]?`<div class="note small"><b>Planning database:</b> ${esc(BATT[k].r.op)} is the operator or developer of ${esc(BATT[k].r.s)} (${esc(BATT[k].r.st)}, Ref ID ${esc(BATT[k].r.id)}). This is often the developer that got consent, not today's owner, so check it first. <button type="button" data-act="own-suggest">Use ${esc(suggestOwner(BATT[k].r.op))} as the owner</button></div>`:''}
     <p><button type="button" data-act="row-add">Add an owner</button> <span id="adSum" class="small">${sumTxt()}</span></p>
     <p class="small muted">Shares are fractions of the station (0.5 for half) and must add up to 1. "Checked" means you verified the owner against the source; "lead party" means the station's lead party belongs to the group.</p>
     <div class="btnrow"><button type="button" class="go" data-act="own-save">Save</button>${ov?`<button type="button" data-act="undo" data-t="owners" data-k="${esc(k)}">Undo my change</button>`:''}${BASE.owners[k]&&!ov?.del?'<button type="button" data-act="own-del">Remove mapping</button>':''}<button type="button" class="ghost" data-act="close">Close</button></div></div>`;
@@ -2847,6 +2912,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   const go={
     edit:()=>{if(b.dataset.t==='owners')startOwner(k);else startLoc(k);ADS.msg=null;renderAdmin()},
     close:()=>{ADS.okey=ADS.lkey=null;ADS.odraft=ADS.ldraft=null;renderAdmin()},
+    'own-suggest':()=>{const r=BATT[ADS.okey]?.r;if(!r)return;ADS.odraft=[{owner:suggestOwner(r.op),share:1,basis:'checked',source:`Renewable Energy Planning Database, Ref ID ${r.id} (${BATT_META.repd})`,note:`Operator or developer in the planning database: ${r.op}`}];renderAdmin()},
     'row-add':()=>{ADS.odraft.push({owner:'',share:'',basis:'checked',source:'',note:''});renderAdmin()},
     'row-del':()=>{ADS.odraft.splice(i,1);renderAdmin()},
     'own-save':saveOwner,
@@ -2876,7 +2942,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{BATT,battBlock,PRODUCTS,PF,openProduct,pdata:()=>PDATA,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>

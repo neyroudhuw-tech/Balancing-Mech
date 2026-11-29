@@ -831,6 +831,71 @@ test('battery data product: every battery without a day, money and filters once 
   assert.match(T.battBlock({n: 'X', u: ['X'], mw: 10}), /Not found in the planning database or the TEC register/);
 });
 
+const SOME_BESS = {n: 'Some BESS', u: ['E_TESLB-1'], lp: 'Tesla Motors Limited', g: '_N', mw: 50, imw: 50,
+  r: {m: 'reviewed', id: '123', s: 'Some Farm - Battery Storage', op: 'Zenobe Energy Limited', mw: 49.9, st: 'Operational', ty: 'Stand-alone Storage', od: '', co: 'Dumfries', pc: ''}};
+
+test('batteries on the dashboard: totals, batteries vs gas by half-hour, and pay per MW', async () => {
+  const {$, text, T} = await openPage();
+  assert.match(text($('#battSum')), /No battery had accepted actions/, 'the fake day has no battery from the real list');
+  T.BATT.TESLB = SOME_BESS;
+  T.renderBatt();
+  assert.match(text($('#battSum')), /^On .*, 1 of the \d+ battery stations \(50 MW\) had accepted actions\. They were paid £/);
+  assert.match(text($('#battSum')), /gas turned up [\d,]+ MWh/);
+  const rows = [...$('#battRank').querySelectorAll('tbody tr')];
+  assert.equal(rows.length, 1);
+  assert.match(text(rows[0]), /Some BESS.*Zenobe Energy Limited.*50/);
+  assert.match(text(rows[0]), / h$/);
+  assert.ok($('#cBatt.fig-box'));
+  // the half-hour product adds up the same volumes
+  T.openProduct('battgas');
+  const D = T.pdata().D;
+  assert.ok(D.length > 0 && D.every((r, i) => !i || r.sp > D[i - 1].sp), 'one row per half-hour');
+  // volumes by half-hour from the units (the fake stack has no volumes, so build a day by hand)
+  const M = {rows: [{sp: 1, t: '00:00'}, {sp: 2, t: '00:30'}], units: [
+    {station: 'TESLB', fuel: 'Other (incl. batteries)', lead: 'x', offCF: 100, bidCF: -50, offVol: 10, bidVol: -5, offCost: 900, spOffV: {1: 4, 2: 6}},
+    {station: 'SEAB', fuel: 'Gas (CCGT)', offVol: 30, offCost: 3600, spOffV: {2: 30}},
+    {station: 'MOWEO', fuel: 'Wind', offVol: 99, offCost: 1, spOffV: {1: 99}}]};
+  const B = JSON.parse(JSON.stringify(T.battDay(M)));
+  assert.deepEqual(B.rows.map(r => [r.b, r.g]), [[4, 0], [6, 30]]);
+  assert.deepEqual([B.bat.cost / B.bat.vol, B.gas.cost / B.gas.vol], [90, 120]);
+  assert.equal(B.list[0].perMW, 1);
+  assert.equal(B.list[0].use, 0.3);
+  assert.ok(D.every(r => r.battery_share >= 0 && r.battery_share <= 1 || Number.isNaN(r.battery_share)));
+});
+
+test('map: batteries only, in the money views and the live view', async () => {
+  const {$, w, T} = await openPage();
+  T.BATT.TESLB = SOME_BESS;
+  const st = T.MAPS['#map'];
+  const all = st.P.pts.length;
+  $('#mapKey [data-bat]').click();
+  assert.equal($('#mapKey [data-bat]').getAttribute('aria-pressed'), 'true');
+  assert.ok(st.P.pts.length >= 1 && st.P.pts.length < all);
+  for (const p of st.P.pts) for (const s of p.kind === 'site' ? [p.st] : p.items) assert.ok(T.BATT[s.key], `${s.key} is a battery`);
+  assert.match($('#mapCov').textContent, /^Batteries only\. Of the /);
+  $('#mapKey [data-bat]').click();
+  assert.equal(st.P.pts.length, all);
+  assert.equal($('#mapKey [data-bat]').getAttribute('aria-pressed'), 'false');
+  assert.ok(w.document.activeElement === $('#mapKey [data-bat]'), 'focus stays on the button');
+});
+
+test('admin: batteries get an owner suggestion from the planning database, checked before saving', async () => {
+  const p = await openAdmin(), {$, w, text, T} = p;
+  assert.equal(T.suggestOwner('Zenobe Energy Limited'), 'Zenobē', 'matches an existing group despite the accent');
+  assert.equal(T.suggestOwner('Statera Energy & Dollymans Storage'), 'Statera Energy');
+  assert.equal(T.suggestOwner('SSE Renewables'), 'SSE');
+  assert.equal(T.suggestOwner('Constantine Energy Storage ltd'), 'Constantine Energy Storage');
+  assert.equal(T.suggestOwner('Gresham House Asset Management Limited'), 'Gresham House Asset Management');
+  assert.match(text($('#adBody')), /Batteries with a suggested owner/);
+  T.BATT.TESLB = SOME_BESS;
+  w.document.querySelector('li.pick[data-k=TESLB]').click();
+  assert.match(text($('#adBody .adcard')), /Planning database: Zenobe Energy Limited is the operator or developer of Some Farm/);
+  $('#adBody [data-act=own-suggest]').click();
+  assert.equal($('[data-f=owner][data-i="0"]').value, 'Zenobē');
+  assert.match($('[data-f=source][data-i="0"]').value, /Ref ID 123/);
+  assert.equal(JSON.parse(JSON.stringify(T.admin().owners)).TESLB, undefined, 'nothing is saved until Save');
+});
+
 /* ---------- explanations and comparisons ---------- */
 
 test('main figures compare with the day before and the 7-day average', async () => {
