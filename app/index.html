@@ -60,10 +60,32 @@ button:disabled{opacity:.5;cursor:progress}
 .hero .kick{font-weight:600;font-size:15px}
 .hero .sub{font-size:17px;max-width:70ch;margin-top:10px}
 .figs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin-top:26px;background:rgba(3,20,11,.18);border-radius:12px;overflow:hidden}
-.fig{background:var(--green);padding:14px 16px}
+.fig{background:var(--green);padding:14px 16px;display:flex;flex-direction:column}
 .fig-l{font-size:13px;font-weight:600}
 .fig-n{font-size:clamp(24px,2.4vw,32px);line-height:1.1;margin-top:4px;white-space:nowrap}
 .fig-s{font-size:13px;opacity:.85;margin-top:2px}
+.fig-cmp{margin-top:auto;padding-top:8px;font-size:12.5px;line-height:1.4}
+.fig-cmp>span{display:block;white-space:nowrap}
+#figNote{font-size:13px;margin:10px 0 0;opacity:.85}
+.jt{border-bottom:1px dotted currentColor;cursor:help}
+.jt:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hint{flex-basis:100%;margin:0;font-size:12.5px;line-height:1.4;color:var(--ink2);max-width:62ch}
+.sumline{font-size:17px;font-weight:500;color:var(--ink);margin:0 0 14px;max-width:62ch}
+.note{font-size:14px;color:var(--ink2);background:var(--mist);border-radius:10px;padding:12px 14px;margin:16px 0 0;max-width:72ch}
+.note b{color:var(--ink)}
+.why{font-size:13.5px;line-height:1.5;color:var(--ink2);margin:10px 0 0;max-width:62ch}
+.why b{color:var(--ink);font-weight:600}
+.rankctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.rankctl[hidden]{display:none}
+.rankctl input{flex:1 1 260px;max-width:440px}
+.medal{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-weight:700;font-size:13px;color:var(--bg);background:var(--offer)}
+.medal.m2{background:color-mix(in srgb,var(--offer) 68%,var(--bg))}
+.medal.m3{background:color-mix(in srgb,var(--offer) 40%,var(--bg));color:var(--ink)}
+th .sorth{all:unset;cursor:pointer;border-bottom:1px dotted transparent}
+th .sorth:hover,th .sorth:focus-visible{border-bottom-color:currentColor}
+th .sorth:focus-visible{outline:2px solid var(--offer);outline-offset:2px}
+th[aria-sort] .sorth::after{content:" ↓"}
+th[aria-sort=ascending] .sorth::after{content:" ↑"}
 .hero .acts{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
 .hero button{background:transparent;color:var(--onGreen);border-color:rgba(3,20,11,.45);min-height:40px}
 /* layout */
@@ -180,12 +202,12 @@ body.mapmax{overflow:hidden}
 .legend i.dotk{border-radius:50%}
 @media(max-width:760px){.maplay{grid-template-columns:minmax(0,1fr)}.mapbox{margin:0 auto}}
 /* region rows */
-.rg{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) minmax(0,1fr);gap:2px 8px;align-items:center;font-size:13px}
-.rg .l{text-align:right;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rg{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) minmax(0,1fr);gap:4px 10px;align-items:center;font-size:15px}
+.rg .l{text-align:right;color:var(--ink);line-height:1.2}
 .rg .dn{display:flex;justify-content:flex-end}.rg .dn span{background:var(--bid);border-radius:4px 0 0 4px}
 .rg .up span{background:var(--offer);border-radius:0 4px 4px 0}
-.rg span{display:block;height:18px}
-.rg .hd{font-size:12px;font-weight:600;color:var(--ink2)}
+.rg span{display:block;height:22px}
+.rg .hd{font-size:14px;font-weight:600;color:var(--ink2)}
 .rg .row{display:contents}
 /* lists */
 ol.mini{list-style:none;margin:0;padding:0}
@@ -277,8 +299,9 @@ pre.adlog{max-height:380px;overflow:auto;font-size:12px;line-height:1.45;backgro
     <div class="brand"><b>Who got paid to balance the grid</b><div class="muted small">GB Balancing Mechanism and NESO trades, from Elexon's public Insights API</div></div>
     <form class="ctrl" id="form">
       <label class="f">Settlement date<input type="date" id="date" required></label>
-      <label class="f">Flag at × market<input type="number" id="thr" min="1" max="50" step="0.5" value="5"></label>
+      <label class="f"><span>Flag at <span class="jt" tabindex="0" data-jt="x">× market</span></span><input type="number" id="thr" min="1" max="50" step="0.5" value="5" aria-describedby="thrHint"></label>
       <button class="go" id="go" type="submit">Load day</button>
+      <p class="hint" id="thrHint">Marks stations in orange when their average offer price is at least this many times the day's normal wholesale price. 5 means five times.</p>
     </form>
   </div>
   <div class="status" id="status"><div class="prog"><i id="progbar"></i></div><span id="statusText">Ready.</span></div>
@@ -296,6 +319,7 @@ pre.adlog{max-height:380px;overflow:auto;font-size:12px;line-height:1.45;backgro
   <h1 id="finding">Pulling the day's balancing data</h1>
   <p class="sub" id="subline"></p>
   <div class="figs" id="figs"></div>
+  <p id="figNote" aria-live="polite"></p>
   <div class="acts"><button type="button" id="copySum">Copy summary</button><span class="small" id="copied"></span></div>
 </div></section>
 
@@ -326,6 +350,10 @@ pre.adlog{max-height:380px;overflow:auto;font-size:12px;line-height:1.45;backgro
       </div>
       <select id="topN" aria-label="Rows to show"><option value="10">Top 10</option><option value="25">Top 25</option><option value="50">Top 50</option></select>
     </div>
+  </div>
+  <div class="rankctl" id="rankCtl">
+    <input type="search" id="rankQ" placeholder="Search by station, code, owner or lead party" aria-label="Search stations" autocomplete="off">
+    <select id="rankSort" aria-label="Sort stations by"><option value="paid">Sort by: paid</option><option value="owner">Sort by: owner</option><option value="x">Sort by: × market</option><option value="price">Sort by: average £/MWh</option><option value="vol">Sort by: MWh</option><option value="name">Sort by: name</option></select>
   </div>
   <div class="scroll"><table id="rank"></table></div>
   <div class="btnrow" style="margin-top:12px">
@@ -358,14 +386,17 @@ pre.adlog{max-height:380px;overflow:auto;font-size:12px;line-height:1.45;backgro
   <div>
     <h2>The turn-down side</h2>
     <p class="lede">Bid cashflows. Positive means NESO paid the unit to reduce output; negative means the unit paid NESO back.</p>
+    <p class="sumline" id="bidSum"></p>
     <div class="half" style="gap:24px">
       <div><h3>NESO paid them</h3><ol class="mini" id="bidPaid"></ol></div>
       <div><h3>They paid NESO</h3><ol class="mini" id="bidPaidBack"></ol></div>
     </div>
+    <p class="note"><b>Why would a station pay NESO?</b> When NESO turns a station down, the station buys back power it had already sold. If producing less saves it money, as a gas or biomass station saves fuel, it pays NESO roughly what it saved. If producing less costs it money, as a wind farm can lose subsidy on every unit it doesn't produce, NESO pays it instead. So the same kind of station can be on either side, depending on its costs and its subsidy contract.</p>
   </div>
   <div>
     <h2>North–south pattern</h2>
     <p class="lede">Accepted volume by region, north at the top. Region is the unit's GSP group, or its transmission loss-factor zone.</p>
+    <p class="sumline" id="rgSum"></p>
     <div class="rg" id="regions"></div>
   </div>
 </div></section>
@@ -389,10 +420,10 @@ pre.adlog{max-height:380px;overflow:auto;font-size:12px;line-height:1.45;backgro
   <h2>What the system looked like</h2>
   <p class="lede" id="ctxLede"></p>
   <div class="quad">
-    <div><h3>Wind: day-ahead forecast vs outturn (MW)</h3><div class="legend"><span><i class="ln" style="background:var(--offer)"></i>Outturn</span><span><i class="ln dash" style="color:var(--bid);background:var(--bid)"></i>Forecast</span></div><div class="fig-box sm" id="cWind"></div></div>
-    <div><h3>Net interconnector flow (MW, + import)</h3><div class="legend"><span><i class="ln" style="background:var(--trade)"></i>Net flow</span></div><div class="fig-box sm" id="cIc"></div></div>
-    <div><h3>System buy price vs market index (£/MWh)</h3><div class="legend"><span><i class="ln" style="background:var(--bid)"></i>System buy price</span><span><i class="ln" style="background:var(--offer)"></i>Market index</span></div><div class="fig-box sm" id="cPrice"></div></div>
-    <div><h3>De-rated margin, latest forecast (MW)</h3><div class="legend"><span><i class="ln" style="background:var(--ink2)"></i>De-rated margin</span></div><div class="fig-box sm" id="cMargin"></div></div>
+    <div><h3>Wind: day-ahead forecast vs outturn (MW)</h3><div class="legend"><span><i class="ln" style="background:var(--offer)"></i>Outturn</span><span><i class="ln dash" style="color:var(--bid);background:var(--bid)"></i>Forecast</span></div><div class="fig-box sm" id="cWind"></div><p class="why"><b>Why this matters:</b> when less wind turns up than forecast, NESO has to turn up other stations at short notice, usually gas, which is expensive. When more turns up, Scottish wind farms are often paid to turn down because the lines south can't carry it all.</p></div>
+    <div><h3>Net interconnector flow (MW, + import)</h3><div class="legend"><span><i class="ln" style="background:var(--trade)"></i>Net flow</span></div><div class="fig-box sm" id="cIc"></div><p class="why"><b>Why this matters:</b> importing from Europe is often a cheaper way to fill a gap than starting a gas station here. Below zero, GB is exporting; if that happens when the grid is tight, NESO may pay traders to reduce or reverse the flow (the NESO trades above).</p></div>
+    <div><h3>System buy price vs market index (£/MWh)</h3><div class="legend"><span><i class="ln" style="background:var(--bid)"></i>System buy price</span><span><i class="ln" style="background:var(--offer)"></i>Market index</span></div><div class="fig-box sm" id="cPrice"></div><p class="why"><b>Why this matters:</b> the system buy price comes from what NESO paid to balance the grid. When it sits well above the market index (the normal wholesale price), balancing that half-hour cost well over the going rate, and suppliers who bought too little for their customers pay that higher price too.</p></div>
+    <div><h3>De-rated margin, latest forecast (MW)</h3><div class="legend"><span><i class="ln" style="background:var(--ink2)"></i>De-rated margin</span></div><div class="fig-box sm" id="cMargin"></div><p class="why"><b>Why this matters:</b> this is the spare capacity NESO expects to have after allowing for breakdowns. The lower it gets, the fewer cheap options NESO has to fill a gap, and if it gets very thin NESO issues the warnings listed below.</p></div>
   </div>
   <h3 style="margin-top:28px">System warnings published the day before and on the day</h3>
   <div id="warns"></div>
@@ -1366,7 +1397,7 @@ function holdback(D,u,pn){
 /* ---------- charts ---------- */
 const OBS={};
 function mount(id,draw){const el=document.getElementById(id);OBS[id]?.disconnect();const ro=new ResizeObserver(()=>draw(el));ro.observe(el);OBS[id]=ro;draw(el)}
-function ticks(lo,hi,n){const span=hi-lo||Math.abs(hi)||1;const raw=span/n,pw=10**Math.floor(Math.log10(raw)),f=raw/pw,st=(f<1.5?1:f<3?2:f<7?5:10)*pw;const out=[];for(let v=Math.floor(lo/st)*st;v<=hi+st*.001;v+=st)out.push(+v.toFixed(10));return out}
+function ticks(lo,hi,n){const span=hi-lo||Math.abs(hi)||1;const raw=span/n,pw=10**Math.floor(Math.log10(raw)),f=raw/pw,st=(f<1.5?1:f<3?2:f<7?5:10)*pw;const out=[];for(let v=Math.floor(lo/st)*st;;v+=st){out.push(+v.toFixed(10));if(v>=hi-st*.001||out.length>50)break}return out}
 
 function drawWaterfall(el,items){
   const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
@@ -1433,6 +1464,65 @@ function drawLines(el,rows,series,fmt,zero){
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img">${s}</svg>`;
 }
 
+/* ---------- plain-English notes for jargon ---------- */
+const JT={
+  x:"× market: how many times the day's normal wholesale price (the market index) a station was paid per MWh on average. 1× is the going rate; 5× is five times it.",
+  system:"System: the share of a station's offers that NESO flagged as system actions, taken to sort out the grid's limits (such as a line that is full) rather than to balance supply and demand overall.",
+  bids:"Bids: money for turning down, when NESO asks a station to produce less (or a battery to charge). A station that saves fuel by producing less pays NESO; one that loses subsidy by producing less is paid by NESO.",
+  offers:"Offers: payments to turn up, made when NESO asks a station to produce more (or a battery or factory to use less).",
+  bm:"BM net cost: offers plus bids in the Balancing Mechanism, NESO's main tool for matching supply and demand second by second.",
+  trades:"NESO trades: deals NESO makes outside the Balancing Mechanism, mostly buying or selling power on the interconnectors to Europe.",
+  wind:"Wind vs forecast: how much more (+) or less (−) wind power there was than forecast the day before, averaged over the 16:00–19:00 peak, when a shortfall is most expensive.",
+  mid:"Market index: the average price of electricity traded on the day in the normal wholesale market, the yardstick for × market.",
+  price:"Average £/MWh: what NESO paid per megawatt-hour of turn up, on average.",
+  paid:"Paid: what NESO paid the station to turn up (indicative offer cashflows).",
+  share:"Share: this station's part of all the money paid to turn up that day.",
+  net:"Net: offers plus bids. Bids paid back to NESO reduce it.",
+  owner:"Owner: the group that owns the station, split by equity stake for joint ventures. 'Not mapped' means it isn't in the owner list yet."
+};
+const jt=(text,key)=>JT[key]?`<span class="jt" tabindex="0" data-tip="${esc(JT[key])}">${esc(text)}</span>`:esc(text);
+// notes written into the HTML by key, so the wording lives in one place
+const fillJt=root=>root.querySelectorAll('[data-jt]').forEach(el=>{if(JT[el.dataset.jt])el.setAttribute('data-tip',JT[el.dataset.jt])});
+
+/* ---------- comparison with the days before ---------- */
+// Light pulls of days still being revised are kept in memory for an hour, so loading a day again doesn't refetch them
+const LMEM=new Map();
+let VS=null;
+async function loadVs(M){
+  VS=null;if(TEST&&!TEST.compare)return;if(!(M.cfOff>0))return;
+  const days=Array.from({length:7},(_,i)=>shift(M.D,-1-i)),C=VS={D:M.D,days:[],fail:[],done:0,n:days.length};
+  renderVs();
+  for(const d of days){
+    if(VS!==C)return;
+    try{const c=await loadLight(d);if(c.off>0)C.days.push({D:d,off:c.off,bid:c.bid,trd:c.trd,trdOk:c.trdOk!==false});else C.fail.push(d)}
+    catch(e){logErr(`comparing with ${d}`,e);C.fail.push(d)}
+    C.done++;if(VS===C)renderVs();
+  }
+}
+function renderVs(){
+  const M=MODEL,C=VS,note=$('#figNote');
+  if(!M||!C||C.D!==M.D){if(note)note.textContent='';return}
+  const prev=C.days.find(x=>x.D===shift(M.D,-1));
+  const cur={off:M.cfOff,bid:M.cfBid,net:M.cfOff+M.cfBid,trd:M.trdOk?M.trdCost:NaN};
+  const val=(x,k)=>k==='net'?x.off+x.bid:k==='trd'?(x.trdOk?x.trd:NaN):x[k];
+  const vs=(c,b,label,tip)=>{
+    if(!isFinite(c)||!isFinite(b))return '';
+    // the percentage when both days have the same sign, otherwise the change in money; the hover tip has both
+    const d=c-b,up=d>=0,same=Math.abs(b)>=1e3&&Math.sign(b)===Math.sign(c),amt=same?Math.round(Math.abs(d/b)*100)+'%':fmtM(Math.abs(d));
+    return `<span data-tip="${esc(`${tip}: ${fmtM(b)}
+This day: ${fmtM(c)}
+Change: ${d>=0?'+':''}${fmtM(d)}`)}"><span aria-hidden="true">${up?'▲':'▼'}</span><span class="vh">${up?'up':'down'}</span> ${esc(amt)} ${esc(label)}</span>`;
+  };
+  for(const el of document.querySelectorAll('#figs [data-cmp]')){
+    const k=el.dataset.cmp,c=cur[k],ok=C.days.filter(x=>isFinite(val(x,k)));
+    const avg=ok.length?ok.reduce((a,x)=>a+val(x,k),0)/ok.length:NaN;
+    el.innerHTML=(prev?vs(c,val(prev,k),'vs day before',dayLabel(prev.D))+'':'')+(ok.length>=3&&C.done===C.n?vs(c,avg,`vs ${ok.length}-day avg`,`Average of the ${ok.length} days before`):'');
+  }
+  const a=dayLabel(shift(M.D,-1)),b=dayLabel(shift(M.D,-7));
+  note.textContent=C.done<C.n?`Comparing with the 7 days before (${C.done} of ${C.n} loaded)…`
+    :`▲ and ▼ compare with the day before (${a}) and the average of the 7 days before (${b} to ${a}).${C.fail.length?` ${C.fail.length} of those days did not load, so the average uses ${C.n-C.fail.length}.`:''}`;
+}
+
 /* ---------- rendering ---------- */
 let MODEL=null,TAB=store.get('bmw_tab')||'station',TOPN=+(store.get('bmw_topn')||10);
 const thr=()=>Math.max(1,+$('#thr').value||5);
@@ -1450,19 +1540,20 @@ function renderAll(){
   if(M.cfOff<=0&&!M.trdCost){
     $('#finding').textContent='No balancing data published for this date yet';
     $('#subline').textContent='Indicative data usually appears the morning after the settlement day.';
-    $('#figs').innerHTML='';
+    $('#figs').innerHTML='';$('#figNote').textContent='';
   }else{
     $('#finding').textContent=`NESO paid ${fmtM(M.cfOff)} to turn plant up; ${M.stations.length>=8?'eight stations took '+pct(M.top8Share):'the top stations took most of it'}`;
     $('#subline').textContent=`${st?`Biggest earner: ${st.label} (${fmtM(st.off)}, lead party ${st.lead}). `:''}${ownTop?`Largest owner group: ${ownTop.label}, ${fmtM(ownTop.net)} net of bids (${fmtM(ownTop.off)} in offers). `:''}${M.trdOk?`On top of the Balancing Mechanism, NESO spent ${fmtM(M.trdCost)} on trades${M.trdVol>0?` at an average ${fmtP(M.trdCost/M.trdVol)}/MWh`:''}.`:'NESO trade data did not load.'}`;
+    // label, jargon note, figure, line under it, comparison key
     const F=[
-      ['Paid to turn up',fmtM(M.cfOff),`${fmtN(M.offVol)} MWh at avg ${fmtP(M.avgOffer)}/MWh`],
-      ['Turn-down (bids)',fmtM(M.cfBid),M.cfBid<0?'net receipt to NESO':'net payment by NESO'],
-      ['BM net cost',fmtM(bmNet),'offers + bids, Enact-style'],
-      ['NESO trades',M.trdOk?fmtM(M.trdCost):'–',M.trdOk?`${fmtN(M.trdVol)} MWh outside the BM`:'did not load'],
-      ['Wind vs forecast, 16:00–19:00',isFinite(windMiss)?(windMiss<0?'−':'+')+fmtN(Math.abs(windMiss)/1000,1)+' GW':'–','outturn minus day-ahead forecast'],
-      ['Market index',isFinite(M.midAvg)?fmtP(M.midAvg):'–',`£/MWh day average · peak SBP ${isFinite(peakSbp)?fmtP(peakSbp):'–'}`]
+      ['Paid to turn up','offers',fmtM(M.cfOff),`${fmtN(M.offVol)} MWh at avg ${fmtP(M.avgOffer)}/MWh`,'off'],
+      ['Turn-down (bids)','bids',fmtM(M.cfBid),M.cfBid<0?'net receipt to NESO':'net payment by NESO','bid'],
+      ['BM net cost','bm',fmtM(bmNet),'offers + bids, Enact-style','net'],
+      ['NESO trades','trades',M.trdOk?fmtM(M.trdCost):'–',M.trdOk?`${fmtN(M.trdVol)} MWh outside the BM`:'did not load','trd'],
+      ['Wind vs forecast','wind',isFinite(windMiss)?(windMiss<0?'−':'+')+fmtN(Math.abs(windMiss)/1000,1)+' GW':'–','16:00–19:00 average, outturn minus day-ahead forecast'],
+      ['Market index','mid',isFinite(M.midAvg)?fmtP(M.midAvg):'–',`£/MWh day average · peak ${isFinite(peakSbp)?fmtP(peakSbp):'–'} system buy price`]
     ];
-    $('#figs').innerHTML=F.map(f=>`<div class="fig"><div class="fig-l">${esc(f[0])}</div><div class="fig-n">${esc(f[1])}</div><div class="fig-s">${esc(f[2])}</div></div>`).join('');
+    $('#figs').innerHTML=F.map(f=>`<div class="fig"><div class="fig-l">${jt(f[0],f[1])}</div><div class="fig-n">${esc(f[2])}</div><div class="fig-s">${esc(f[3])}</div>${f[4]?`<div class="fig-cmp" data-cmp="${f[4]}"></div>`:''}</div>`).join('');
   }
   MODEL.summary=`${dayLabel(M.D)}: ${$('#finding').textContent}. ${$('#subline').textContent} BM net cost ${fmtM(bmNet)}; BM + trades ${fmtM(total)}. Source: Elexon Insights (indicative).`;
 
@@ -1476,7 +1567,7 @@ function renderAll(){
     {label:['BM +','trades'],value:M.split.offSys+M.split.offEn+M.split.bidSys+M.split.bidEn+M.trdCost,total:true,cls:'c-total'}
   ]));
   mount('cols',el=>drawCols(el,M.rows));
-  renderRank();renderMap();renderBids();renderRegions();renderTrades();renderHold();renderContext();renderGuide();
+  renderRank();renderMap();renderBids();renderRegions();renderTrades();renderHold();renderContext();renderGuide();renderVs();
   const CTX={cfO:'offer cashflows',cfB:'bid cashflows',dis:'NESO trades',mid:'market index',sp:'system prices',fuel:'generation by fuel',wf:'wind forecast',dem:'demand',lolp:'margin and loss-of-load probability',warn:'system warnings'};
   let f=M.failed.length?` Did not load: ${M.failed.map(k=>CTX[k]||k).join(', ')}.`:'';
   if(M.stackFail)f+=` ${M.stackFail} of ${M.stackN} half-hourly acceptance pulls failed, so volumes, £/MWh and × market are understated.`;
@@ -1494,16 +1585,45 @@ function renderMap(){
   $('#mapLede').textContent='Each station at its site. Profile sizes circles by offers plus bids and colours them by which was larger: blue where turn up (offers) was larger, orange where turn down (bids) was. Use the chips to show one profile at a time. Stations without a mapped site are added up at their region (dashed). Click a circle or a name for details; zoom with + and −, a double-click or Ctrl + scroll; the corner button fills the window.';
   renderMapInto({map:'#map',key:'#mapKey',list:'#mapList',cov:'#mapCov',panel:'#mapPanel'},M.stations,MAPM,dayLabel(M.D),'day',1);
 }
+const RS={q:'',sort:store.get('bmw_rsort')||'paid'};
+const ownText=r=>{const os=ownersOf(r.key,r.lead);return os[0].via==='none'?'':os.map(x=>x.o+(x.s<1?' '+Math.round(x.s*100)+'%':'')).join(', ')};
+const RSORT={
+  paid:(a,b)=>b.off-a.off,
+  owner:(a,b)=>(!a.own-!b.own)||a.own.localeCompare(b.own)||b.off-a.off,
+  x:(a,b)=>(isFinite(b.price)-isFinite(a.price))||b.price-a.price,
+  price:(a,b)=>(isFinite(b.price)-isFinite(a.price))||b.price-a.price,
+  vol:(a,b)=>b.vol-a.vol,
+  name:(a,b)=>a.label.localeCompare(b.label)
+};
+function renderStationRank(){
+  const M=MODEL,T=thr(),q=RS.q.trim().toLowerCase();
+  const all=M.stations.filter(r=>r.off>0).map((r,i)=>({...r,rank:i+1,own:ownText(r)}));
+  let list=q?all.filter(r=>[r.label,r.code,r.sub,r.key,r.own].join(' ').toLowerCase().includes(q)):all.slice(0,TOPN);
+  list=[...list].sort(RSORT[RS.sort]||RSORT.paid);
+  const max=all[0]?.off||1,flagged=all.filter(r=>r.price/M.midAvg>=T).length;
+  $('#rankLede').textContent=`Offer cashflows by station. ${flagged} stations averaged ${T}× the market index or more (${fmtP(M.midAvg*T)}/MWh). ${q?`${list.length} of ${all.length} stations match "${RS.q.trim()}".`:`Showing the top ${Math.min(TOPN,all.length)} by money paid; search to find any station.`} The top three are marked 1, 2 and 3.`;
+  $('#rankSort').value=RS.sort;
+  const th=(k,label,cls='',j)=>`<th class="${cls}"${RS.sort===k?` aria-sort="${k==='owner'||k==='name'?'ascending':'descending'}"`:''}><button type="button" class="sorth" data-sort="${k}">${esc(label)}</button>${j?' '+`<span class="jt" tabindex="0" data-tip="${esc(JT[j])}" aria-label="What is ${esc(label)}?">?</span>`:''}</th>`;
+  const medal=n=>n<=3?`<span class="medal m${n}" data-tip="${['','Paid the most','Paid the second most','Paid the third most'][n]} to turn up on ${esc(dayLabel(M.D))}">${n}</span>`:n;
+  $('#rank').innerHTML=`<thead><tr><th class="num">#</th>${th('name','Station')}${th('owner','Owner','',  'owner')}<th class="hide-sm">Lead party · region</th>${th('paid','Paid','num','paid')}<th class="num">${jt('Share','share')}</th>${th('vol','MWh','num')}${th('price','Avg £/MWh','num','price')}${th('x','× market','num','x')}<th class="num hide-sm">${jt('System','system')}</th><th class="hide-sm"></th></tr></thead><tbody>${
+    list.map(r=>{const x=r.price/M.midAvg;return `<tr${r.rank<=3?' class="top"':''}><td class="num">${medal(r.rank)}</td><td><b>${esc(r.label)}</b>${r.code?`<span class="code">${esc(r.code)}</span>`:''}</td><td>${r.own?esc(r.own):'<span class="muted">Not mapped</span>'}</td><td class="hide-sm">${esc(r.sub)}</td><td class="num"><b>${esc(fmtM(r.off))}</b></td><td class="num">${esc(pct(r.off/M.cfOff))}</td><td class="num">${esc(fmtN(r.vol))}</td><td class="num">${esc(fmtP(r.price))}</td><td class="num">${isFinite(x)?(x>=T?`<span class="flag">${esc(x.toFixed(1))}×</span>`:esc(x.toFixed(1))+'×'):'–'}</td><td class="num hide-sm">${esc(pct(r.sysShare))}</td><td class="barcell hide-sm"><span class="hbar" style="width:${(r.off/max*100).toFixed(1)}%"></span></td></tr>`}).join('')
+  }</tbody>`;
+  if(!all.length)$('#rank').innerHTML='<tr><td class="empty">No offer payments for this date.</td></tr>';
+  else if(!list.length)$('#rank tbody').innerHTML=`<tr><td class="empty" colspan="11">No station matches "${esc(RS.q.trim())}".</td></tr>`;
+}
 function renderRank(){
+  $('#rankCtl').hidden=TAB!=='station';
+  const hint=$('#thrHint');if(hint&&MODEL&&isFinite(MODEL.midAvg))hint.textContent=`Marks stations in orange when their average offer price is at least this many times the day's normal wholesale price. At ${thr()}× that is ${fmtP(MODEL.midAvg*thr())}/MWh or more on ${dayLabel(MODEL.D)}.`;
   if(TAB==='owner')return renderOwnerRank();
-  const M=MODEL,src=TAB==='station'?M.stations:TAB==='lead'?M.leads:M.fuels;
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===TAB)));
   $('#topN').value=String(TOPN);
+  if(TAB==='station')return renderStationRank();
+  const M=MODEL,src=TAB==='lead'?M.leads:M.fuels;
   const list=src.filter(r=>r.off>0).slice(0,TOPN),max=list[0]?.off||1,T=thr();
   const flagged=src.filter(r=>r.off>0&&r.price/M.midAvg>=T);
-  $('#rankLede').textContent=`Offer cashflows by ${TAB==='station'?'station':TAB==='lead'?'lead party':'fuel'}. ${flagged.length} ${TAB==='station'?'stations':TAB==='lead'?'lead parties':'fuels'} averaged ${T}× the market index or more (${fmtP(M.midAvg*T)}/MWh).`;
+  $('#rankLede').textContent=`Offer cashflows by ${TAB==='lead'?'lead party':'fuel'}. ${flagged.length} ${TAB==='station'?'stations':TAB==='lead'?'lead parties':'fuels'} averaged ${T}× the market index or more (${fmtP(M.midAvg*T)}/MWh).`;
   const subH=TAB==='station'?'Lead party · region':TAB==='lead'?'Stations':'Units';
-  $('#rank').innerHTML=`<thead><tr><th class="num">#</th><th>${TAB==='station'?'Station':TAB==='lead'?'Lead party':'Fuel'}</th><th class="hide-sm">${subH}</th><th class="num">Paid</th><th class="num">Share</th><th class="num">MWh</th><th class="num">Avg £/MWh</th><th class="num">× market</th><th class="num hide-sm">System</th><th class="hide-sm"></th></tr></thead><tbody>${
+  $('#rank').innerHTML=`<thead><tr><th class="num">#</th><th>${TAB==='station'?'Station':TAB==='lead'?'Lead party':'Fuel'}</th><th class="hide-sm">${subH}</th><th class="num">${jt('Paid','paid')}</th><th class="num">${jt('Share','share')}</th><th class="num">MWh</th><th class="num">${jt('Avg £/MWh','price')}</th><th class="num">${jt('× market','x')}</th><th class="num hide-sm">${jt('System','system')}</th><th class="hide-sm"></th></tr></thead><tbody>${
     list.map((r,i)=>{const x=r.price/M.midAvg;return `<tr><td class="num">${i+1}</td><td><b>${esc(r.label)}</b>${r.code?`<span class="code">${esc(r.code)}</span>`:''}</td><td class="hide-sm">${esc(r.sub)}</td><td class="num"><b>${esc(fmtM(r.off))}</b></td><td class="num">${esc(pct(r.off/M.cfOff))}</td><td class="num">${esc(fmtN(r.vol))}</td><td class="num">${esc(fmtP(r.price))}</td><td class="num">${isFinite(x)?(x>=T?`<span class="flag">${esc(x.toFixed(1))}×</span>`:esc(x.toFixed(1))+'×'):'–'}</td><td class="num hide-sm">${esc(pct(r.sysShare))}</td><td class="barcell hide-sm"><span class="hbar" style="width:${(r.off/max*100).toFixed(1)}%"></span></td></tr>`}).join('')
   }</tbody>`;
   if(!list.length)$('#rank').innerHTML='<tr><td class="empty">No offer payments for this date.</td></tr>';
@@ -1514,12 +1634,26 @@ function renderBids(){
   const li=u=>`<li><span><b>${esc(u.name)}</b> <span class="muted">${esc(u.ngu)}</span></span><span class="num">${esc(fmtM(u.bidCF))}</span><small>${esc(u.fuel)} · ${esc(u.lead)}${u.region?' · '+esc(GSP[u.region]):''}${u.bidVol<0?` · ${esc(fmtN(-u.bidVol))} MWh`:''}</small></li>`;
   const paid=M.units.filter(u=>u.bidCF>0).sort((a,b)=>b.bidCF-a.bidCF).slice(0,8);
   const back=M.units.filter(u=>u.bidCF<0).sort((a,b)=>a.bidCF-b.bidCF).slice(0,8);
+  const pos=M.units.filter(u=>u.bidCF>0),neg=M.units.filter(u=>u.bidCF<0),ps=pos.reduce((a,u)=>a+u.bidCF,0),ns=-neg.reduce((a,u)=>a+u.bidCF,0),n=k=>`${k} unit${k===1?'':'s'}`;
+  $('#bidSum').textContent=!pos.length&&!neg.length?'No turn-down payments recorded for this day.'
+    :`NESO paid ${n(pos.length)} ${fmtM(ps)} to turn down, and ${n(neg.length)} paid NESO ${fmtM(ns)} back, so turn-down ${ps>=ns?`cost NESO ${fmtM(ps-ns)}`:`brought NESO ${fmtM(ns-ps)}`} overall.`;
   $('#bidPaid').innerHTML=paid.length?paid.map(li).join(''):'<li class="empty">None</li>';
   $('#bidPaidBack').innerHTML=back.length?back.map(li).join(''):'<li class="empty">None</li>';
 }
 
+function regionSentence(R){
+  const tot=k=>R.reduce((a,r)=>a+r[k],0),dn=tot('down'),up=tot('up');
+  const top=k=>R.reduce((a,r)=>r[k]>(a?.[k]??0)?r:a,null);
+  const where=r=>r.k==='IC'?'at the interconnectors':r.k==='UN'?'among units without a region':'in '+r.label;
+  const part=(r,total,word,cash,cashWord)=>{const sh=r[word]/total;return `${sh>=.5?'most':'the biggest share'} of the turn-${word} was ${where(r)} (${pct(sh)} of the MWh${Math.abs(r[cash])>=500?`, ${fmtM(Math.abs(r[cash]))} ${r[cash]<0&&word==='down'?'paid back to NESO':cashWord}`:''})`};
+  const d=dn>0.5?top('down'):null,u=up>0.5?top('up'):null;
+  if(!d&&!u)return 'No accepted volume by region for this day.';
+  const s=[d&&part(d,dn,'down','downCost','in bids'),u&&part(u,up,'up','upCost','in offers')].filter(Boolean).join(', and ');
+  return s[0].toUpperCase()+s.slice(1)+'.';
+}
 function renderRegions(){
   const R=MODEL.regions,max=Math.max(1,...R.map(r=>Math.max(r.up,r.down)));
+  $('#rgSum').textContent=regionSentence(R);
   $('#regions').innerHTML=`<span class="hd" style="text-align:right">Region</span><span class="hd" style="text-align:right">Turned down (MWh)</span><span class="hd">Turned up (MWh)</span>`+R.map(r=>{
     const tip=`${r.label}\nTurned down ${fmtN(r.down)} MWh (bids ${fmtM(r.downCost)})\nTurned up ${fmtN(r.up)} MWh (offers ${fmtM(r.upCost)})`;
     return `<span class="l" data-tip="${esc(tip)}">${esc(r.label)}</span><span class="dn" data-tip="${esc(tip)}"><span style="width:${(r.down/max*100).toFixed(1)}%"></span></span><span class="up" data-tip="${esc(tip)}"><span style="width:${(r.up/max*100).toFixed(1)}%"></span></span>`}).join('');
@@ -1565,7 +1699,7 @@ function renderOwnerRank(){
   const cov=M.cfOff>0?mapped.reduce((a,o)=>a+o.off,0)/M.cfOff:NaN;
   $('#rankLede').textContent=`Net Balancing Mechanism cash by owner group (offers plus bids), joint ventures split by equity stake. ${pct(cov)} of offer payments are mapped to an owner. Click a row for its stations.`;
   const row=(o,i)=>{const x=o.price/M.midAvg;return `<tr class="click${o.mapped?'':' nm'}" tabindex="0" aria-expanded="false"><td class="num">${o.mapped?i+1:''}</td><td><span class="chev">›</span><b>${esc(o.label)}</b><span class="code">${esc(o.sub)}</span></td><td class="num"><b>${esc(fmtM(o.net))}</b></td><td class="num">${esc(fmtM(o.off))}</td><td class="num">${esc(fmtM(o.bid))}</td><td class="num">${esc(pct(o.off/M.cfOff))}</td><td class="num hide-sm">${esc(fmtP(o.price))}</td><td class="num">${isFinite(x)?(x>=T?`<span class="flag">${esc(x.toFixed(1))}×</span>`:esc(x.toFixed(1))+'×'):'–'}</td><td class="barcell hide-sm"><span class="hbar${o.net<0?' bid':''}" style="width:${(Math.abs(o.net)/max*100).toFixed(1)}%"></span></td></tr><tr class="det" hidden><td colspan="9">${ownerDetail(o,!o.mapped)}</td></tr>`};
-  $('#rank').innerHTML=`<thead><tr><th class="num">#</th><th>Owner group</th><th class="num">Net</th><th class="num">Offers</th><th class="num">Bids</th><th class="num">Share of offers</th><th class="num hide-sm">Avg £/MWh</th><th class="num">× market</th><th class="hide-sm"></th></tr></thead><tbody>${list.map(row).join('')}${nm&&(nm.off||nm.bid)?row(nm,0):''}</tbody>`;
+  $('#rank').innerHTML=`<thead><tr><th class="num">#</th><th>Owner group</th><th class="num">${jt('Net','net')}</th><th class="num">${jt('Offers','offers')}</th><th class="num">${jt('Bids','bids')}</th><th class="num">${jt('Share of offers','share')}</th><th class="num hide-sm">${jt('Avg £/MWh','price')}</th><th class="num">${jt('× market','x')}</th><th class="hide-sm"></th></tr></thead><tbody>${list.map(row).join('')}${nm&&(nm.off||nm.bid)?row(nm,0):''}</tbody>`;
   if(!list.length)$('#rank').innerHTML='<tr><td class="empty">No payments for this date.</td></tr>';
   wireExpand('#rank');
 }
@@ -1633,6 +1767,7 @@ try{for(let j=localStorage.length-1;j>=0;j--){const x=localStorage.key(j);if(x&&
 async function loadLight(D){
   const stable=D<=shift(londonToday(),-3);
   if(stable){const c=await dayCache.get(D);if(c&&c.D===D&&c.st)return c}
+  else{const m=LMEM.get(D);if(m&&Date.now()-m.t<36e5)return m.v}
   const ref=await loadRef();
   const [o,b,dis]=await Promise.all([get(`/balancing/settlement/indicative/cashflows/all/offer/${D}`),get(`/balancing/settlement/indicative/cashflows/all/bid/${D}`),getDis(D).then(x=>x,()=>null)]);
   const st={},leads=[],li={};let off=0,bid=0,trd=0;
@@ -1643,6 +1778,7 @@ async function loadLight(D){
   for(const x of dis||[])if(x.settlementDate===D)trd+=x.cost;
   const res={D,off,bid,trd,trdOk:!!dis,st,leads};
   if(stable&&off>0&&dis)await dayCache.put(D,res);
+  else if(off>0&&dis)LMEM.set(D,{t:Date.now(),v:res});
   return res;
 }
 function lightSummary(c){
@@ -1736,7 +1872,7 @@ async function run(){
   const t0=performance.now();
   try{
     MODEL=await loadDay(D,setProg);
-    renderAll();
+    VS=null;renderAll();loadVs(MODEL);
     $('#statusText').insertAdjacentText('afterbegin',`${((performance.now()-t0)/1000).toFixed(1)}s. `);
     const to=$('#cTo');if(!to.dataset.touched){to.value=D;$('#cFrom').value=shift(D,-6)}
   }catch(err){
@@ -1768,6 +1904,22 @@ document.addEventListener('pointermove',e=>{
   tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,y)+'px';
 });
 document.addEventListener('pointerleave',()=>tip.hidden=true);
+document.addEventListener('focusin',e=>{
+  const t=e.target.closest&&e.target.closest('.jt[data-tip]');if(!t)return;
+  tip.textContent=t.getAttribute('data-tip');tip.hidden=false;
+  const r=t.getBoundingClientRect();
+  tip.style.left=Math.max(8,Math.min(r.left,innerWidth-tip.offsetWidth-8))+'px';
+  tip.style.top=(r.bottom+8+tip.offsetHeight>innerHeight?r.top-tip.offsetHeight-8:r.bottom+8)+'px';
+});
+document.addEventListener('focusout',e=>{if(e.target.closest&&e.target.closest('.jt'))tip.hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tip.hidden=true});
+fillJt(document);
+
+/* station table controls */
+$('#rankQ').addEventListener('input',e=>{RS.q=e.target.value;if(MODEL&&TAB==='station')renderStationRank()});
+const setSort=k=>{RS.sort=RSORT[k]?k:'paid';store.set('bmw_rsort',RS.sort);if(MODEL&&TAB==='station')renderStationRank()};
+$('#rankSort').addEventListener('change',e=>setSort(e.target.value));
+$('#rank').addEventListener('click',e=>{const b=e.target.closest('button.sorth');if(b){setSort(b.dataset.sort);$(`#rank button.sorth[data-sort="${b.dataset.sort}"]`)?.focus()}});
 
 /* ---------- morning alert ---------- */
 const A={get cost(){return Math.max(1,+$('#aCost').value||40)},get x(){return Math.max(1,+$('#aX').value||8)},get time(){return $('#aTime').value||'08:00'},get on(){return $('#aOn').checked}};
@@ -2273,7 +2425,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>

@@ -76,7 +76,7 @@ async function openPage(opts = {}) {
   virtualConsole.on('error', m => logs.push(String(m)));
   virtualConsole.on('jsdomError', e => errors.push(e.message));
   const dom = new JSDOM(html, {url: 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(w) {
-    w.__bmwTest = {timeout: 100, backoff: 0};
+    w.__bmwTest = {timeout: 100, backoff: 0, compare: !!opts.compare};
     w.ResizeObserver = class { observe() {} disconnect() {} };
     w.URL.createObjectURL = b => { w.__lastBlob = b; return 'blob:x'; };
     w.URL.revokeObjectURL = () => {};
@@ -666,6 +666,90 @@ test('day cache uses IndexedDB and moves days cached by earlier versions out of 
 });
 
 /* ---------- calculations ---------- */
+
+/* ---------- explanations and comparisons ---------- */
+
+test('main figures compare with the day before and the 7-day average', async () => {
+  const p = await openPage({compare: true}), {$, w, text, until, T} = p;
+  await until(() => /compare with the day before/.test(text($('#figNote'))));
+  const D = T.vs().D, prev = new Date(D + 'T12:00:00Z'); prev.setUTCDate(prev.getUTCDate() - 1);
+  // offers are Seabank's £1m × day of the month plus £830k from the rest, so the day before is £1m lower (unless it is the 1st)
+  const cmp = [...w.document.querySelectorAll('#figs .fig-cmp')].map(text);
+  assert.equal(cmp.length, 4, 'offers, bids, BM net and trades');
+  assert.match(cmp[0], /^[▲▼] ?(up|down) [\d,]+% vs day before ?[▲▼] ?(up|down) [\d,]+% vs 7-day avg$/);
+  if (+D.slice(8) > 1) assert.match(cmp[0], /^▲ ?up/);
+  assert.match(cmp[3], /^▲ ?up 0% vs day before/, 'trades are the same every day');
+  const tipTxt = w.document.querySelector('#figs .fig-cmp span').getAttribute('data-tip');
+  assert.match(tipTxt, /^\w{3}, \d+ \w{3} \d{4}: £[\d.]+m\nThis day: £[\d.]+m\nChange: \+£/);
+  assert.match(text($('#figNote')), /^▲ and ▼ compare with the day before \(.+\) and the average of the 7 days before \(.+ to .+\)\.$/);
+  // loading another day starts again
+  const before = p.counts.cashflows;
+  $('#form').dispatchEvent(new w.Event('submit', {cancelable: true}));
+  await until(() => !$('#go').disabled && /Loaded/.test($('#statusText').textContent));
+  await until(() => /compare with the day before/.test(text($('#figNote'))));
+  assert.equal(p.counts.cashflows - before, 0, 'the day and the days before come from memory the second time');
+});
+
+test('jargon has plain-English notes on hover and keyboard focus', async () => {
+  const {$, w, text} = await openPage();
+  const tips = [...w.document.querySelectorAll('#rank thead [data-tip]')].map(x => x.getAttribute('data-tip'));
+  assert.ok(tips.some(t => /^× market: how many times/.test(t)));
+  assert.ok(tips.some(t => /^System: the share/.test(t)));
+  assert.match($('#figs .fig-l .jt').getAttribute('data-tip'), /^Offers:/);
+  assert.match(w.document.querySelectorAll('#figs .fig-l .jt')[1].getAttribute('data-tip'), /^Bids:/);
+  assert.match(w.document.querySelector('label .jt[data-jt=x]').getAttribute('data-tip'), /^× market:/);
+  // the fake API has no market index, so the hint keeps its general wording
+  assert.match(text($('#thrHint')), /^Marks stations in orange when their average offer price is at least this many times/);
+  // keyboard: focusing a term shows its note, Escape hides it
+  const term = w.document.querySelector('#rank thead .jt');
+  term.focus();
+  assert.equal($('#tip').hidden, false);
+  assert.equal($('#tip').textContent, term.getAttribute('data-tip'));
+  w.document.dispatchEvent(new w.KeyboardEvent('keydown', {key: 'Escape'}));
+  assert.equal($('#tip').hidden, true);
+  // the wind label is short enough not to wrap mid-time
+  assert.equal(text(w.document.querySelectorAll('#figs .fig-l')[4]), 'Wind vs forecast');
+});
+
+test('summaries above the turn-down lists and the north-south chart', async () => {
+  const {$, text, T} = await openPage();
+  // bids: Peterhead −£400k, Didcot B −£10k, the battery −£20k, Moray East −£600k, all paying NESO back
+  assert.equal(text($('#bidSum')), 'NESO paid 0 units £0 to turn down, and 4 units paid NESO £1.03m back, so turn-down brought NESO £1.03m overall.');
+  assert.match(text($('.note')), /^Why would a station pay NESO\?/);
+  assert.equal(text($('#rgSum')), 'No accepted volume by region for this day.', 'the fake stack has no volumes');
+  const R = [{k: '_P', label: 'North Scotland', up: 10, down: 900, upCost: 1e3, downCost: 2e6}, {k: '_J', label: 'South Eastern', up: 300, down: 100, upCost: 3e6, downCost: -1e5}, {k: 'IC', label: 'Interconnectors', up: 400, down: 0, upCost: 4e6, downCost: 0}];
+  assert.equal(T.regionSentence(R), 'Most of the turn-down was in North Scotland (90% of the MWh, £2.00m in bids), and most of the turn-up was at the interconnectors (56% of the MWh, £4.00m in offers).');
+  R[0].up = 300; R[1].up = 350;   // now no region has half the turn-up: 400 of 1,050 MWh at the interconnectors
+  assert.match(T.regionSentence(R), /and the biggest share of the turn-up was at the interconnectors \(38% of the MWh, £4\.00m in offers\)\.$/);
+  assert.equal(T.regionSentence([]), 'No accepted volume by region for this day.');
+});
+
+test('station table: search, sort by owner and the top three marked', async () => {
+  const {$, w, text} = await openPage();
+  const names = () => [...w.document.querySelectorAll('#rank tbody tr')].map(r => text(r.cells[1].querySelector('b')));
+  assert.equal(w.document.querySelectorAll('#rank .medal').length, 3);
+  assert.equal(text($('#rank tbody tr .medal.m1')), '1');
+  assert.match(text($('#rank tbody tr')), /Seabank.*SSE 50%, CK Infrastructure group 50%/);
+  // sort by owner, from the header: CK/SSE (Seabank), RWE (Didcot B, Great Yarmouth), SSE (Peterhead), then not mapped
+  w.document.querySelector('#rank button.sorth[data-sort=owner]').click();
+  assert.equal($('#rankSort').value, 'owner');
+  assert.equal(w.localStorage.getItem('bmw_rsort'), 'owner');
+  assert.deepEqual(names(), ['Didcot B', 'Great Yarmouth', 'Peterhead', 'Seabank', 'Some BESS']);
+  assert.equal(w.document.querySelector('#rank th[aria-sort]').textContent.startsWith('Owner'), true);
+  // the top-three marker stays with the station whatever the order
+  assert.match(text(w.document.querySelectorAll('#rank tbody tr')[3]), /^1Seabank/);
+  // search matches owners as well as names, and says when nothing matches
+  const q = $('#rankQ'); q.value = 'rwe'; q.dispatchEvent(new w.Event('input'));
+  assert.deepEqual(names(), ['Didcot B', 'Great Yarmouth']);
+  assert.match(text($('#rankLede')), /2 of 5 stations match "rwe"/);
+  q.value = 'nothing here'; q.dispatchEvent(new w.Event('input'));
+  assert.match(text($('#rank tbody')), /No station matches "nothing here"/);
+  // other tabs hide the controls
+  $('#tabs button[data-t=lead]').click();
+  assert.equal($('#rankCtl').hidden, true);
+  $('#tabs button[data-t=station]').click();
+  assert.equal($('#rankCtl').hidden, false);
+});
 
 test('stationKey strips the trailing unit number only', async () => {
   const {T} = await openPage();

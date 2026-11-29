@@ -93,6 +93,14 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - `logErr(where, err)` writes to the console and, in the desktop app, to `error.log` in the settings folder (`%APPDATA%\BM Winners\`, or `BM Winners (dev)` from source). It rolls over to `error.log.1` at 1 MB. The tray menu has "Open error log". Use `logErr` in any new `catch` that would otherwise swallow an error.
 - If the page process crashes, `main.js` logs it and reloads the window.
 
+## Explanations on the data page
+
+- **Comparisons** (`loadVs`, `renderVs`, `VS`): after a day loads, the hero figures for offers, bids, BM net and NESO trades get ▲/▼ against the day before and the average of the 7 days before. They come from `loadLight`, one day at a time, in the background. Days still being revised are kept in memory for an hour (`LMEM`), so loading a day again does not refetch them. The tests switch comparisons on only with `openPage({compare: true})`, so request counts elsewhere are unaffected.
+- **Jargon notes** (`JT`, `jt(text, key)`): dotted-underlined terms with a `data-tip`, shown on hover and on keyboard focus (Escape hides). Static HTML uses `data-jt="key"`, filled by `fillJt`. Add new terms to `JT` rather than writing tips inline.
+- **Summaries:** `#bidSum` (turn-down totals), `#rgSum` (`regionSentence`: "most" at 50% or more, otherwise "the biggest share") and the "Why this matters" notes under each system chart.
+- **Station table** (`renderStationRank`, `RS`): search across name, code, lead party and owner; sort from the select or the column headers (remembered as `bmw_rsort`); an Owner column; the top three by money paid are marked 1, 2 and 3 whatever the order.
+- `ticks()` always extends past the data, so the top and bottom of every chart have a label.
+
 ## Station map
 
 - The day view has a map section, and "Owners over a period" shows one under its table once a period has been added up. Both use `renderMapInto`, with Offers, Bids and Net tabs that share one remembered setting (`bmw_mapm`).
