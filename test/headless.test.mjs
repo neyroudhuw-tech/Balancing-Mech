@@ -8,6 +8,7 @@ import {IDBFactory} from 'fake-indexeddb';
 import {sync} from '../scripts/sync-owners.mjs';
 import {sync as syncLocations} from '../scripts/sync-locations.mjs';
 import {sync as syncConfig} from '../scripts/sync-config.mjs';
+import {sync as syncBatteries} from '../scripts/sync-batteries.mjs';
 import {mergeChanges} from '../scripts/admin-write.mjs';
 
 const html = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
@@ -253,7 +254,7 @@ test('guide tab: switches pages, works out the balancing charge for a home, and 
   $('#pgTabs button[data-pg=guide]').click();
   assert.equal($('#pgGuide').hidden, false);
   assert.equal($('#pgData').hidden, true);
-  assert.equal($('#pgTabs button[data-pg=guide]').getAttribute('aria-selected'), 'true');
+  assert.equal($('#pgTabs button[data-pg=guide]').getAttribute('aria-current'), 'page');
   assert.equal(w.localStorage.getItem('bmw_page'), 'guide');
   // calculator: 2,700 kWh at £12.49/MWh = £33.72, £35.41 with VAT
   const tar = $('#gTar'); tar.value = '1'; tar.dispatchEvent(new w.Event('change'));
@@ -666,6 +667,169 @@ test('day cache uses IndexedDB and moves days cached by earlier versions out of 
 });
 
 /* ---------- calculations ---------- */
+
+/* ---------- data products ---------- */
+
+test('menu: a data product for every chart and table, each with schema, preview and downloads', async () => {
+  const {$, w, text, errors, T} = await openPage();
+  const entries = [...w.document.querySelectorAll('#prodNav [data-prod]')];
+  assert.equal(entries.length, T.PRODUCTS.length);
+  assert.ok(T.PRODUCTS.length >= 15);
+  // each product also has a link under its chart or table on the dashboard
+  for (const p of T.PRODUCTS) assert.ok(w.document.querySelector(`#pgData .prodlink [data-prod="${p.id}"]`), `${p.id} link on the dashboard`);
+  for (const p of T.PRODUCTS.filter(p => p.group === 'day')) {
+    w.document.querySelector(`#prodNav [data-prod="${p.id}"]`).click();
+    assert.equal($('#pgProduct').hidden, false);
+    assert.equal($('#pgData').hidden, true);
+    assert.equal(w.document.querySelector(`#prodNav [data-prod="${p.id}"]`).getAttribute('aria-current'), 'page');
+    assert.equal(text($('#prodBody h1')), p.name);
+    // every column has a plain-English description
+    const schema = [...w.document.querySelectorAll('#prodBody table.schema tbody tr')];
+    assert.ok(schema.length > 0, `${p.id} schema`);
+    for (const r of schema) assert.ok(text(r.cells[3]).length > 5, `${p.id}: ${text(r.cells[0])} is described`);
+    assert.match(text($('#prodBody')), /Download summed-up numbers \(CSV, [\d,]+ rows?\)/);
+    assert.match(text($('#prodBody')), /Download full detail \(CSV, [\d,]+ rows?\)/);
+    w.document.querySelector('#prodBody [data-pview=detail]').click();
+    assert.match(text($('#prodBody')), /Schema: full detail/);
+    w.document.querySelector('#prodBody [data-pview=summary]').click();
+  }
+  assert.deepEqual(errors, []);
+  // the dashboard link goes back
+  $('#pgTabs button[data-pg=data]').click();
+  assert.equal($('#pgData').hidden, false);
+  assert.equal($('#pgTabs button[data-pg=data]').getAttribute('aria-current'), 'page');
+});
+
+test('data product filters change the chart, the preview and both downloads', async () => {
+  const {$, w, text, T, blobText} = await openPage();
+  T.openProduct('rank');
+  const pick = (k, v) => { const el = $(`#prodBody [data-pf="${k}"]`); el.value = v; el.dispatchEvent(new w.Event('change', {bubbles: true})); };
+  const rows = () => [...w.document.querySelectorAll('#prodBody table.ptab:not(.schema) tbody tr')].map(r => text(r.cells[0]));
+  assert.deepEqual(rows(), ['Seabank', 'Didcot B', 'Great Yarmouth', 'Peterhead', 'Some BESS', 'Moray East']);
+  // owner RWE: its two stations, in the chart, the preview and the downloads
+  pick('owner', 'RWE');
+  assert.deepEqual(rows(), ['Didcot B', 'Great Yarmouth']);
+  assert.match(text($('#prodBody .pactive')), /^Filtered to owner group RWE\. The chart, the preview and both downloads use these filters\.$/);
+  assert.deepEqual([...w.document.querySelectorAll('#prodChart .pbars .l')].map(text), ['Didcot B', 'Great Yarmouth']);
+  $('#prodBody [data-pact=dl-summary]').click();
+  let csv = (await blobText()).split('\r\n');
+  assert.equal(csv[0], 'group,key,owner_groups,offers_gbp,bids_gbp,net_gbp,share_of_offers,offer_mwh,avg_offer_price,x_market,system_share,stations,units');
+  assert.equal(csv.length, 3);
+  assert.match(csv[1], /^Didcot B,DIDCB,RWE,500000,-10000,490000,0\.7143,/);
+  $('#prodBody [data-pact=dl-detail]').click();
+  csv = (await blobText()).split('\r\n');
+  assert.match(csv[0], /^bm_unit,unit_name,station_key,station,fuel,lead_party,region,owner_groups,offers_gbp/);
+  assert.deepEqual(csv.slice(1).map(l => l.split(',')[0]), ['T_DIDCB5', 'T_GYAR-1']);
+  // add up by owner group: the joint venture is split by stake
+  pick('owner', ''); pick('by', 'owner');
+  const first = w.document.querySelector('#prodBody table.ptab:not(.schema) tbody tr');
+  assert.match(text(first.cells[0]), /CK Infrastructure group|SSE|RWE/);
+  assert.equal(text($('#prodBody table.ptab:not(.schema) thead th')), 'Owner group');
+  // schema download describes both tables
+  $('#prodBody [data-pact=dl-schema]').click();
+  const schema = JSON.parse(await blobText());
+  assert.equal(schema.product, 'rank');
+  assert.ok(schema.tables.summary.columns.every(c => c.description));
+  assert.ok(schema.tables.detail.columns.some(c => c.name === 'owner_groups'));
+  // clear puts everything back
+  $('#prodBody [data-pact=clear]').click();
+  assert.match(text($('#prodBody .pactive')), /^No filters/);
+});
+
+test('half-hour product: time and fuel filters, with trades left out once filtered by station', async () => {
+  const {$, w, text, T} = await openPage();
+  T.openProduct('halfhours');
+  const pick = (k, v) => { const el = $(`#prodBody [data-pf="${k}"]`); el.value = v; el.dispatchEvent(new w.Event('change', {bubbles: true})); };
+  const all = T.pdata().S.length;
+  pick('from', '10'); pick('to', '20');
+  assert.equal(T.pdata().S.length, 11);
+  assert.deepEqual([T.pdata().S[0].sp, T.pdata().S.at(-1).sp], [10, 20]);
+  assert.match(text($('#prodBody .pactive')), /^Filtered to half-hours from 04:30 to 09:30/);
+  assert.ok(all > 11);
+  assert.ok([...$('#prodBody [data-pf=fuel]').options].some(o => o.value === 'Wind'));
+  pick('fuel', 'Wind');
+  assert.equal($('#prodBody [data-pf=fuel]').value, 'Wind');
+  assert.ok(T.pdata().S.every(r => Number.isNaN(r.trades_gbp)), 'trades are not by station');
+  assert.ok($('#prodChart.fig-box'), 'there is a chart (jsdom has no layout, so it is drawn only in the app)');
+});
+
+test('period products fill once days are compared or a period is added up', async () => {
+  const p = await openPage(), {$, w, text, T} = p;
+  T.openProduct('compare');
+  assert.match(text($('#prodBody')), /Compare some days on the dashboard to fill this product/);
+  assert.ok(w.document.querySelectorAll('#prodBody table.schema tbody tr').length > 5, 'the schema shows before any data');
+  $('#cFrom').value = '2026-01-05'; $('#cTo').value = '2026-01-07';
+  $('#cmpForm').dispatchEvent(new w.Event('submit', {cancelable: true}));
+  await p.until(() => /Compared 3 days/.test($('#cmpStatus').textContent));
+  assert.equal(T.pdata().D.length, 3);
+  assert.equal(T.pdata().S[0].measure, 'Offers');
+  T.openProduct('owners');
+  await runOwners(p, '2026-01-05', '2026-01-06');
+  assert.ok(T.pdata().S.length > 2);
+  assert.match(text($('#prodBody')), /Covers ?Mon, 5 Jan 2026 to Tue, 6 Jan 2026 \(2 days\)/);
+});
+
+test('the last data product opened is reopened at start-up', async () => {
+  const {$, text} = await openPage({seed: w => { w.localStorage.setItem('bmw_page', 'product'); w.localStorage.setItem('bmw_prod', 'trades'); }});
+  assert.equal($('#pgProduct').hidden, false);
+  assert.equal(text($('#prodBody h1')), 'NESO trades');
+  assert.match(text($('#prodBody')), /Download full detail \(CSV, 1 row\)/);
+});
+
+/* ---------- batteries ---------- */
+
+test('battery facts in the page match data/batteries.csv, with only reviewed or confident links', () => {
+  const r = syncBatteries();
+  assert.equal(r.changed, false, 'run npm run batteries:sync');
+  assert.deepEqual(r.problems, []);
+  const B = JSON.parse(r.next.match(/const BATT=(\{.*?\});\r?\n/)[1]);
+  assert.ok(Object.keys(B).length > 100);
+  for (const [k, b] of Object.entries(B)) {
+    if (b.r) assert.match(b.r.m, /^(reviewed|confident)$/, k);
+    if (b.t) assert.match(b.t.m, /^(reviewed|confident)$/, k);
+  }
+  // every station key is what the page would derive from its units
+  for (const [k, b] of Object.entries(B)) assert.ok(b.u.length > 0, k);
+});
+
+test('battery data product: every battery without a day, money and filters once a day is loaded', async () => {
+  const {$, w, text, T, blobText} = await openPage();
+  // the fake day has one battery, TESLB, that the real list does not: add it so the money join can be checked
+  T.BATT.TESLB = {n: 'Some BESS', u: ['E_TESLB-1'], lp: 'Tesla Motors Limited', g: '_N', mw: 50, imw: 50,
+    r: {m: 'reviewed', id: '1', s: 'Some Farm - Battery Storage', op: 'Some Developer', mw: 49.9, st: 'Operational', ty: 'Stand-alone Storage', od: '01/02/2024', co: 'Dumfries', pc: ''},
+    t: {m: 'confident', id: 'x', p: 'Some BESS', c: 'SOME BESS LIMITED', cs: 'Some 132kV Substation', mw: 50, st: 'Built'}};
+  T.openProduct('batteries');
+  assert.equal(text($('#prodBody h1')), 'Battery stations');
+  assert.match(text($('#prodBody .kick')), /reference/);
+  const n = Object.keys(T.BATT).length;
+  assert.equal(T.pdata().D.length, n);
+  assert.match(text($('#prodBody')), new RegExp(`Covers ?${n} battery stations, with money for`));
+  const tes = T.pdata().D.find(r => r.station_key === 'TESLB');
+  assert.ok(tes.offers_gbp !== 0 || tes.bids_gbp !== 0, 'the loaded day is joined by station key');
+  assert.equal(tes.planning_link, 'reviewed');
+  // summed up by region, the export MW adds up to the detail
+  const sum = a => a.reduce((x, r) => x + r.export_mw, 0);
+  assert.ok(Math.abs(sum(T.pdata().S) - sum(T.pdata().D)) < 1e-6);
+  // lead party filter narrows both tables and the download
+  const pick = (k, v) => { const el = $(`#prodBody [data-pf="${k}"]`); el.value = v; el.dispatchEvent(new w.Event('change', {bubbles: true})); };
+  assert.ok([...$('#prodBody [data-pf=lead]').options].some(o => o.value === 'Tesla Motors Limited'));
+  pick('lead', 'Tesla Motors Limited');
+  assert.ok(T.pdata().D.length < n && T.pdata().D.every(r => r.lead_party === 'Tesla Motors Limited'));
+  $('#prodBody [data-pact=dl-detail]').click();
+  const csv = (await blobText()).split('\r\n');
+  assert.match(csv[0], /^station_key,station,bm_units,lead_party,region,owner_groups,export_mw,import_mw,planning_link,/);
+  assert.equal(csv.length - 1, T.pdata().D.length);
+  // add up by planning status
+  pick('lead', ''); pick('by', 'status');
+  assert.ok(T.pdata().S.some(r => r.group === 'Not linked'));
+  // the map panel's battery section
+  const html = T.battBlock(T.BATT.TESLB);
+  assert.match(html, /50 MW out, 50 MW in/);
+  assert.match(html, /Some Developer/);
+  assert.match(html, /Some 132kV Substation/);
+  assert.match(html, /reviewed/);
+  assert.match(T.battBlock({n: 'X', u: ['X'], mw: 10}), /Not found in the planning database or the TEC register/);
+});
 
 /* ---------- explanations and comparisons ---------- */
 

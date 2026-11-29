@@ -15,7 +15,7 @@ const END = '/* LOCATIONS:END */';
 const BOX = {lat: [49.8, 61], lon: [-8.7, 2.7]};
 
 export function buildBlock(records, eol = '\n') {
-  const loc = {}, approx = [], names = {}, problems = [];
+  const loc = {}, approx = [], repd = [], names = {}, problems = [];
   for (const r of records) {
     const k = r.station_key, lat = Number(r.lat), lon = Number(r.lon);
     if (!k) { problems.push(`missing station_key: ${JSON.stringify(r)}`); continue; }
@@ -24,11 +24,13 @@ export function buildBlock(records, eol = '\n') {
     if (!['site', 'approximate'].includes(r.basis)) problems.push(`${k}: basis "${r.basis}" should be site or approximate`);
     loc[k] = [+lat.toFixed(4), +lon.toFixed(4)];
     if (r.basis === 'approximate') approx.push(k);
+    if (/^REPD /.test(r.source || '')) repd.push(k);
     // used only where Elexon's own unit name is just a code; skip combined names ("A, B and C")
     if (r.name && !r.name.includes(',')) names[k] = r.name.trim();
   }
   const js = 'const LOC=' + JSON.stringify(loc) + ';' + eol
     + 'const LOC_APPROX=new Set(' + JSON.stringify(approx.sort()) + ');' + eol
+    + 'const LOC_REPD=new Set(' + JSON.stringify(repd.sort()) + ');' + eol
     + 'const LOC_NAMES=' + JSON.stringify(names) + ';' + eol;
   return {js, problems, stations: Object.keys(loc).length};
 }

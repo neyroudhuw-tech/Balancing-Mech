@@ -10,8 +10,10 @@ Windows desktop app (Electron) that shows who got paid to balance the GB grid: B
 - `app/fonts/`: Inter and Space Grotesk (variable woff2, latin and latin-ext, SIL OFL), so nothing loads from Google. A lone copy of `index.html` falls back to system fonts.
 - `data/owners.csv`: station → owner group mapping, one row per owner stake. This is the source of truth.
 - `scripts/sync-owners.mjs`: writes the owner map into `app/index.html` between `OWNERS:BEGIN` and `OWNERS:END`. Never hand-edit that block.
-- `data/locations.csv`: station → latitude and longitude, one row per station key. `basis` is `site` (from the Power Station Dictionary, MIT licence in `data/locations-LICENSE.txt`) or `approximate` (placed by hand at the town or substation in the unit's name; not checked).
+- `data/locations.csv`: station → latitude and longitude, one row per station key. `basis` is `site` (from the Power Station Dictionary, MIT licence in `data/locations-LICENSE.txt`, or from REPD where `source` is `REPD <id>`; those keys become `LOC_REPD`) or `approximate` (placed by hand at the town or substation in the unit's name; not checked).
 - `scripts/sync-locations.mjs`: writes `LOC` and `LOC_APPROX` between `LOCATIONS:BEGIN` and `LOCATIONS:END`. It warns on coordinates outside GB and on duplicate keys.
+- `data/batteries.csv`: one row per battery station (from Elexon's unit list) with proposed links to REPD and the TEC register; see Batteries. Built by `scripts/build-batteries.mjs`; `data/batteries-review.csv` holds verdicts on single links; `data/batteries-meta.json` the register editions; `data/batteries-SOURCES.txt` the licences.
+- `scripts/sync-batteries.mjs`: writes `BATT` and `BATT_META` between `BATTERIES:BEGIN` and `BATTERIES:END`, with only links marked `reviewed` or `confident`.
 - `scripts/build-map.mjs`: writes the GB outline (`GB`: projected SVG paths and projection constants) between `MAP:BEGIN` and `MAP:END`, from Natural Earth's 1:50m map units GeoJSON. You only need to run it if the outline or the map's extent changes.
 - `test/headless.test.mjs`: runs the page in jsdom against a fake Elexon API (with `fake-indexeddb`). It sets `window.__bmwTest` before the page runs to shorten timeouts, skip retry waits and reach internal functions (`stationKey`, `compute`, `holdback`, `dayCache` and so on); the page exposes nothing unless that object exists.
 - `data/config.json`: extra station names, BSUoS rates (`bsuos`) and the live map's grid boundaries (`bounds`).
@@ -28,6 +30,8 @@ npm test             # headless page tests plus owner-map check
 npm run owners       # after editing data/owners.csv
 npm run locations    # after editing data/locations.csv
 npm run config       # after editing data/config.json
+npm run batteries    # re-download REPD, the TEC register and Elexon units and re-link batteries
+npm run batteries:sync   # after editing data/batteries.csv or the review file
 npm run dist         # Windows installer via electron-builder (run on Windows)
 ```
 
@@ -93,6 +97,15 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - `logErr(where, err)` writes to the console and, in the desktop app, to `error.log` in the settings folder (`%APPDATA%\BM Winners\`, or `BM Winners (dev)` from source). It rolls over to `error.log.1` at 1 MB. The tray menu has "Open error log". Use `logErr` in any new `catch` that would otherwise swallow an error.
 - If the page process crashes, `main.js` logs it and reloads the window.
 
+## Data products
+
+- `PRODUCTS` lists one product per chart and table: 13 for the loaded day, plus Compare days and Owners over a period. Each has `about`, `source`, `notes`, `filters`, a `summary` (the summed-up numbers behind the chart) and a `detail` (full detail). Each of those has a `grain`, `fields` (column name, label, type and a plain-English description) and `rows(p, M)`. Most products also have `draw` for the chart.
+- `renderProduct` draws the page: what it covers, the filters, the chart redrawn from the filtered summary, the downloads (summary CSV, detail CSV, schema JSON), a preview (first 100 rows) and the schema for the chosen table.
+- Filters live in `PF` and are shared between products, but each product only applies the ones in its `filters` list. The kinds are `date` (loads that day), `time`, `region`, `owner`, `fuel`, `lead`, `link`, `party`, `by` (what to add up by), `days` (within compared days) and `period` (adds up a new period). The chart, preview and downloads all use the same filtered rows (`PDATA`).
+- An owner filter keeps stations the group has any stake in, with whole-station figures; only "add up by owner group" splits by stake. NESO trades are dropped from the half-hour product once it is filtered by station attributes.
+- Each product also gets a "Data product: …" link under its chart or table on the dashboard (`anchor`, or `host` where the link should go elsewhere). The last product opened is remembered (`bmw_page` = `product`, `bmw_prod`).
+- To add a product, add an entry to `PRODUCTS` with a description for every field. The menu entry and dashboard link appear by themselves, and the test checks every column has a description.
+
 ## Explanations on the data page
 
 - **Comparisons** (`loadVs`, `renderVs`, `VS`): after a day loads, the hero figures for offers, bids, BM net and NESO trades get ▲/▼ against the day before and the average of the 7 days before. They come from `loadLight`, one day at a time, in the background. Days still being revised are kept in memory for an hour (`LMEM`), so loading a day again does not refetch them. The tests switch comparisons on only with `openPage({compare: true})`, so request counts elsewhere are unaffected.
@@ -140,7 +153,7 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 
 ## Guide tab
 
-- The header has three page tabs: **The data** (`#pgData`), **Guide: balancing and your bill** (`#pgGuide`) and **Admin** (`#pgAdmin`, see below). The guide is a plain-English guide for households. The choice is remembered as `bmw_page` (`showPage`).
+- The left-hand menu (`#side`) links **Dashboard** (`#pgData`), **Guide: balancing and your bill** (`#pgGuide`), **Admin** (`#pgAdmin`, see below) and each data product (`#pgProduct`). Below 900 px wide it slides in from a Menu button. The guide is a plain-English guide for households. The choice is remembered as `bmw_page` (`showPage`).
 - The guide explains balancing, offers and bids, constraints, how BSUoS reaches bills, why prices rise and fall, what households can do, common questions, a glossary and sources. Buttons with `data-goto` (and `data-mapm`) jump to a section of the data tab.
 - The calculator multiplies yearly kWh (default 2,700, Ofgem's typical value, remembered as `bmw_kwh`) by a BSUoS rate from `BSUOS`, and adds 5% VAT.
 - "Your share of one day" divides the loaded day's BM net plus NESO trades by that day's transmission demand (ITSDO MW × 0.5 h), then scales it to the household's daily kWh (`renderGuide`, called from `renderAll`).
@@ -156,6 +169,19 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - Health: data checks (`adChecks`, including a BSUoS rate more than six months old), coverage, cached days, reference data, version and (desktop) the error log.
 - Write to repo appears only when `repoStatus().source` is true (from source, with `data/` present). It asks to confirm, writes through `admin-write.mjs`, folds the changes into `BASE` and clears the local changes. Run `npm test` and commit afterwards.
 - Export and Import move `ADMIN` as JSON; import merges.
+
+## Batteries
+
+- Battery stations are Elexon units named as batteries (batt, bess, storage), plus code-only units whose code ends in B, that can import and whose fuel is empty or OTHER. Pumped storage is excluded. They are grouped by `stationKey`.
+- Neither REPD (DESNZ Renewable Energy Planning Database, quarterly, OGL v3) nor NESO's TEC register shares an ID with Elexon. `build-batteries.mjs` scores each pair:
+  - name: IDF-weighted word overlap after dropping words like battery, storage and energy
+  - MW: smaller ÷ larger
+  - region: Elexon GSP group against the REPD region; transmission units have no GSP group, so their region counts as unknown
+  - planning or TEC status
+  It then keeps the best one-to-one pairs, each labelled `confident`, `probable` or `none` with the reasons in `*_why`.
+- `data/batteries-review.csv` (`station_key, register, id, verdict, note, by`): `yes` fixes a link as `reviewed`; `no` stops the script proposing it again, so the next candidate can surface (review those too). The 2026-11-29 review used the registers' own fields only (operator against lead party, county against region, connection site), not site visits.
+- Only `reviewed` and `confident` links reach the app. REPD coordinates (British National Grid, converted to WGS84 in the script) for those were added to `data/locations.csv` as `site` rows with `source` `REPD <id>`.
+- The app shows a Battery section in the map's detail panel (`battBlock`) and a "Battery stations" data product in the menu's Reference group (`need: 'ref'`: available without a loaded day; money is added when one is loaded). Neither source gives energy capacity (MWh).
 
 ## Caching
 
@@ -175,5 +201,6 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 
 - Tray, notifications and start-with-Windows on a real Windows machine.
 - Mapping more owners: batteries and aggregated units, where the lead party is a route-to-market provider.
-- Checking the `approximate` rows in `data/locations.csv` against site plans or REPD, and adding sites for newer batteries.
+- Checking the remaining `approximate` rows in `data/locations.csv` against site plans.
+- The 13 `probable` battery links left in `data/batteries.csv` (Thurrock, Iron Acton, Brentwood, Hutton and others), and the 21 code-only battery stations nothing matched (SHETB, NWPTB, PINFB, DANKB and others).
 - Code signing and auto-update.

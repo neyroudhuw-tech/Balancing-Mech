@@ -1,0 +1,12 @@
+data/batteries.csv is built by scripts/build-batteries.mjs from three public sources:
+
+- Elexon BM unit reference data (/reference/bmunits/all), Elexon Insights API, under the Elexon data licence (BMRS).
+- Renewable Energy Planning Database (REPD), Department for Energy Security and Net Zero, quarterly extract.
+  Contains public sector information licensed under the Open Government Licence v3.0:
+  https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+- Transmission Entry Capacity (TEC) register, National Energy System Operator (NESO) Data Portal, under the NESO Open Data Licence.
+
+The registers share no identifier with Elexon. Every repd_* and tec_* value is a scored guess from the name, the MW
+and the region, labelled confident or probable in repd_match and tec_match, with the reasons in repd_why and tec_why.
+Links checked by hand are marked reviewed, with the reasoning in data/batteries-review.csv. Coordinates are converted from British
+National Grid and are as accurate as REPD's own grid reference.

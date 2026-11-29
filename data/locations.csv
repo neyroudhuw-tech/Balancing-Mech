@@ -21,10 +21,10 @@ BEATO,Beatrice,58.1299,-3.07,site,Power Station Dictionary 10297
 BEINW,Beinneun Wind Farm,57.1756,-4.7891,site,Power Station Dictionary 10158
 BETHW,Beinn Tharsuinn,58.0779,-4.4275,site,Power Station Dictionary 10159
 BHLAW,Bhlaraidh Windfarm 1,57.223,-4.6689,site,Power Station Dictionary 10161
-BLHLB,Blackhillock BESS,57.52,-2.93,approximate,town or substation in the BM unit name; not checked
+BLHLB,Blackhillock BESS,57.5184,-2.9475,site,REPD 9723
 BLKWW,Blackcraig Windfarm,55.118,-4.034,site,Power Station Dictionary 10162
 BLLA,Black Law Wind Farm,55.5908,-3.4827,site,Power Station Dictionary 10163
-BLPFB,Bulphan Fen BESS,51.55,0.37,approximate,town or substation in the BM unit name; not checked
+BLPFB,Bulphan Fen BESS,51.5392,0.3399,site,REPD 8027
 BNWKW,Burn of Whilk Windfarm,58.352,-3.2143,site,Power Station Dictionary 10171
 BOWLW,Barrow Offshore Windfarm,53.9833,-3.2833,site,Power Station Dictionary 10156
 BRBEO,Burbo Bank Offshore Windfarm,53.4877,-3.1958,site,Power Station Dictionary 10169
@@ -37,9 +37,9 @@ BRYBW,Berry Burn Windfarm,57.3621,-3.9661,site,Power Station Dictionary 10160
 BRYP,Barry,51.3718,-3.3398,site,Power Station Dictionary 10024
 BTUIW,Beinn An Tuirc 2 Windfarm,55.6838,-5.5371,site,Power Station Dictionary 10157
 BURBW,Burbo Bank Offshore Windfarm,53.4877,-3.1958,site,Power Station Dictionary 10169
-BUSTB,Bustleholme BESS,52.55,-1.97,approximate,town or substation in the BM unit name; not checked
+BUSTB,Bustleholme BESS,52.5532,-1.957,site,REPD 7907
 CAIRW,Cairn Uish / Rothes Windfarm Extension,57.505,-3.0639,site,Power Station Dictionary 10172
-CAPNB,Capenhurst BESS,53.26,-2.95,approximate,town or substation in the BM unit name; not checked
+CAPNB,Capenhurst BESS,53.2679,-2.9503,site,REPD 9377
 CARR,Carrington,53.4553,-2.5049,site,Power Station Dictionary 10027
 CAS-BEU,Beauly Cascade,57.4447,-4.5526,site,Power Station Dictionary 10107
 CAS-CLU,Clunie Cascade,56.7169,-3.7784,site,Power Station Dictionary 10109
@@ -60,13 +60,13 @@ CLFLW,Clachan Flats Windfarm,56.2831,-4.9579,site,Power Station Dictionary 10175
 CMSTW,Camster Wind Farm,58.4069,-3.2701,site,Power Station Dictionary 10173
 CNCLW,Coire Na Cloiche,57.7903,-4.3801,site,Power Station Dictionary 10289
 CNQPS,Connahs Quay,53.2319,-3.0807,site,Power Station Dictionary 10029
-COALB,Coalburn BESS,55.59,-3.92,approximate,town or substation in the BM unit name; not checked
+COALB,Coalburn BESS,55.6106,-3.8486,site,REPD 11034
 COCK,Cockenzie,55.9685,-2.9684,site,Power Station Dictionary 10015
 CORB,Corby,52.248,-0.8679,site,Power Station Dictionary 10030
 COSO,Coryton,51.5429,0.835,site,Power Station Dictionary 10031
 COTPS,Cottam,53.2455,-0.6482,site,Power Station Dictionary 10003
 COUWW,Cour Wind Farm,55.6807,-5.4849,site,Power Station Dictionary 10180
-COVNB,Coventry BESS,52.41,-1.51,approximate,town or substation in the BM unit name; not checked
+COVNB,Coventry BESS,52.4544,-1.4643,site,REPD 7885
 COWE,Cowes,50.7459,-1.2864,site,Power Station Dictionary 10091
 CRDEW,Crossdykes,55.1763,-3.1698,site,Power Station Dictionary 10298
 CREAW,Creag Riabhach Wind Farm,58.213,-4.502,site,Power Station Dictionary 10323
@@ -75,7 +75,7 @@ CRMLW,Corriemoillie Wind Farm,57.6942,-4.8385,site,Power Station Dictionary 1017
 CROYD,Croydon OCGT,51.37,-0.1,approximate,town or substation in the BM unit name; not checked
 CRUA,Crauchan,56.3653,-5.2185,site,Power Station Dictionary 10143
 CRYRW,Crystal Rig Wind Farm,55.8938,-2.395,site,Power Station Dictionary 10181
-CUPAB,Coupar Angus BESS,56.55,-3.27,approximate,town or substation in the BM unit name; not checked
+CUPAB,Coupar Angus BESS,56.5421,-3.2733,site,REPD 16137
 CWMD,Cwm Dyli,53.0659,-4.0115,site,Power Station Dictionary 10111
 DALQW,Dalquhandy Wind Farm,55.5845,-3.8885,site,Power Station Dictionary 10326
 DALSW,Dalswinton Wind Farm,55.1837,-3.6628,site,Power Station Dictionary 10183
@@ -134,7 +134,7 @@ GYAR,Great Yarmouth,52.5964,1.626,site,Power Station Dictionary 10038
 GYMRO,Gwynt y Mor Offshore Wind Farm,53.459,-3.584,site,Power Station Dictionary 10206
 GYMRW,Gwynt y Mor Offshore Wind Farm,53.459,-3.584,site,Power Station Dictionary 10206
 HADHW,Hadyard Hill Wind Farm,55.2478,-4.7021,site,Power Station Dictionary 10208
-HAMHB,Hams Hall BESS,52.52,-1.71,approximate,town or substation in the BM unit name; not checked
+HAMHB,Hams Hall BESS,52.5359,-1.7153,site,REPD 9427
 HBHDW,Harburnhead Wind Farm,55.8153,-3.5475,site,Power Station Dictionary 10209
 HEYM,Heysham,54.0289,-2.9161,site,Power Station Dictionary 10131
 HINB,Hinkley Point B,51.138,-3.3179,site,Power Station Dictionary 10133
@@ -158,7 +158,7 @@ KENNW,Kennoxhead Wind Farm,55.5212,-3.9239,site,Power Station Dictionary 10327
 KILBW,Kilbraur Windfarm,58.0395,-4.0564,site,Power Station Dictionary 10217
 KILLPG,Killingholme,53.6595,-0.2551,site,Power Station Dictionary 10040
 KILNS,Killingholme,53.6595,-0.2551,site,Power Station Dictionary 10040
-KILSB,Kilmarnock South BESS,55.58,-4.48,approximate,town or substation in the BM unit name; not checked
+KILSB,Kilmarnock South BESS,55.5782,-4.4675,site,REPD 9696
 KINCW,Kincardine,56.9835,-1.8774,site,Power Station Dictionary 10290
 KINO,Kingsnorth,51.4189,0.6027,site,Power Station Dictionary 10019
 KLGLW,Kilgallioch Wind Farm,55.05,-4.7653,site,Power Station Dictionary 10218
@@ -172,7 +172,7 @@ LBAR,Little Barford,52.2211,-0.2307,site,Power Station Dictionary 10044
 LCLTW,Lochluichart Windfarm,57.7394,-4.5593,site,Power Station Dictionary 10220
 LCSMH,Lochaber Hydro,56.829,-5.073,site,Power Station Dictionary 10321
 LIMKW,Limekiln wind farm,58.53,-3.7,approximate,town or substation in the BM unit name; not checked
-LIONB,Wilton BESS,54.58,-1.1,approximate,town or substation in the BM unit name; not checked
+LIONB,Wilton BESS,54.5727,-1.1296,site,REPD 14729
 LITRB,Little Raith BESS,56.12,-3.32,approximate,town or substation in the BM unit name; not checked
 LITT,Littlebrook D,51.4653,0.2417,site,Power Station Dictionary 10141
 LITTD,Littlebrook D,51.4653,0.2417,site,Power Station Dictionary 10141
@@ -186,7 +186,7 @@ MEDP,Medway,51.3786,0.8899,site,Power Station Dictionary 10046
 MIDMW,Middle Muir,55.51,-3.8093,site,Power Station Dictionary 10303
 MILWW,Millennium Wind Farm,57.2196,-4.8669,site,Power Station Dictionary 10224
 MINSW,Minsca Wind Farm,55.0406,-3.4717,site,Power Station Dictionary 10226
-MKFRB,Monk Fryston BESS,53.76,-1.24,approximate,town or substation in the BM unit name; not checked
+MKFRB,Monk Fryston BESS,53.7544,-1.2651,site,REPD 19593
 MKHLW,Mark Hill Windfarm,55.16,-4.823,site,Power Station Dictionary 10222
 MOWEO,Moray East,58.188,-2.72,site,Power Station Dictionary 10304
 MOWWO,Moray West,58.1,-3.05,approximate,town or substation in the BM unit name; not checked
@@ -195,9 +195,9 @@ MRWD,Marchwood,50.8988,-1.4372,site,Power Station Dictionary 10045
 MYGPW,Minnygap Wind Farm,55.2488,-3.5148,site,Power Station Dictionary 10225
 NANT,Nant,56.1639,-5.2515,site,Power Station Dictionary 10123
 NEWPB,Newport BESS,51.58,-2.99,approximate,town or substation in the BM unit name; not checked
-NLSTB,Neilston BESS,55.78,-4.43,approximate,town or substation in the BM unit name; not checked
-NTAWB,North Tawton BESS,50.8,-3.9,approximate,town or substation in the BM unit name; not checked
-OCHLB,Ocker Hill BESS,52.54,-2.03,approximate,town or substation in the BM unit name; not checked
+NLSTB,Neilston BESS,55.8455,-4.4267,site,REPD 8830
+NTAWB,North Tawton BESS,50.7968,-3.9123,site,REPD 9275
+OCHLB,Ocker Hill BESS,52.542,-2.0335,site,REPD 9183
 OLDS,Oldbury,51.6489,-2.5708,site,Power Station Dictionary 10135
 OMNDD,Ormonde Windfarm,54.1,-3.4,site,Power Station Dictionary 10229
 OMNDO,Ormonde Windfarm,54.1,-3.4,site,Power Station Dictionary 10229
@@ -207,7 +207,7 @@ PEHE,Peterhead,57.5276,-1.8677,site,Power Station Dictionary 10101
 PEMB,Pembroke Power Station -,51.6844,-4.9964,site,Power Station Dictionary 10047
 PETEM,Peterborough,52.5769,-0.2047,site,Power Station Dictionary 10048
 PGBIW,Pogbie,55.8344,-2.8533,site,Power Station Dictionary 10305
-PILLB,Pillswood BESS,53.79,-0.43,approximate,town or substation in the BM unit name; not checked
+PILLB,Pillswood BESS,53.8013,-0.4151,site,REPD 7005
 PNYCW,Pen y Cymoedd Wind Farm,51.7107,-3.5614,site,Power Station Dictionary 10232
 RATS,Ratcliffe on Soar,52.8559,-1.2195,site,Power Station Dictionary 10011
 RATSGT,Ratcliffe on Soar,52.8559,-1.2195,site,Power Station Dictionary 10011
@@ -246,12 +246,12 @@ STALB,Immingham BESS,53.62,-0.21,approximate,town or substation in the BM unit n
 STAY,Staythorpe,53.0412,-0.9888,site,Power Station Dictionary 10058
 STLGW,Stronelairg Windfarm,57.0999,-4.4613,site,Power Station Dictionary 10284
 STRNW,Strathy North Wind Farm 1,58.3853,-3.8909,site,Power Station Dictionary 10240
-SUNDB,Sundon BESS,51.93,-0.48,approximate,town or substation in the BM unit name; not checked
+SUNDB,Sundon BESS,51.9311,-0.4988,site,REPD 9315
 SUTB,Sutton Bridge,52.6231,0.0989,site,Power Station Dictionary 10059
 SVRP,Severn Power,51.5492,-2.9734,site,Power Station Dictionary 10054
 TAYL,Taylors Lane,51.546,-0.2575,site,Power Station Dictionary 10104
 TDBNW,Toddleburn Wind Farm,55.77,-2.81,site,Power Station Dictionary 10243
-TEBWB,Tebworth BESS,51.93,-0.56,approximate,town or substation in the BM unit name; not checked
+TEBWB,Tebworth BESS,51.9215,-0.5775,site,REPD 8895
 TESI,Teesside,54.5735,-1.1302,site,Power Station Dictionary 10060
 TGP,Tilbury Green Power One,51.47,0.3326,site,Power Station Dictionary 10319
 THMRB,Thame Road BESS,51.75,-0.97,approximate,town or substation in the BM unit name; not checked
@@ -270,20 +270,62 @@ USKM,Uskmouth,51.6112,-3.0432,site,Power Station Dictionary 10013
 VKNGW,Viking (Shetland),60.3,-1.3,approximate,town or substation in the BM unit name; not checked
 WBUGT,West Burton,53.3637,-0.5383,site,Power Station Dictionary 10014
 WBUPS,West Burton,53.3637,-0.5383,site,Power Station Dictionary 10014
-WBURB,West Burton,53.3637,-0.5383,site,Power Station Dictionary 10014
+WBURB,West Burton,53.3645,-0.7984,site,REPD 6920
 WDNSO,West of Duddon Sands,53.9238,-3.7683,site,Power Station Dictionary 10250
 WDNSW,West of Duddon Sands,53.9238,-3.7683,site,Power Station Dictionary 10250
 WDRGW,Windy Rig,55.2718,-4.1761,site,Power Station Dictionary 10309
 WHIHW,Whiteside Hill,55.3239,-4.0178,site,Power Station Dictionary 10310
 WHILW,Whitelee Wind Farm,55.7024,-4.043,site,Power Station Dictionary 10252
-WHTBB,Whitebirk BESS,53.76,-2.44,approximate,town or substation in the BM unit name; not checked
+WHTBB,Whitebirk BESS,53.754,-2.4454,site,REPD 9563
 WINN,,53.2662,-2.5347,site,Power Station Dictionary 10063
 WISTW,Brockloch Rig 2 Windfarm,55.2552,-4.1412,site,Power Station Dictionary 10167
 WLNYO,Walney Offshore Windfarm,54.044,-3.522,site,Power Station Dictionary 10246
 WLNYW,Walney Offshore Windfarm,54.044,-3.522,site,Power Station Dictionary 10246
 WOLVB,Wolverhampton West BESS,52.59,-2.13,approximate,town or substation in the BM unit name; not checked
 WTGRW,Wathegar,58.4395,-3.2296,site,Power Station Dictionary 10311
-WTGTB,Whitegate BESS,53.22,-2.56,approximate,town or substation in the BM unit name; not checked
+WTGTB,Whitegate BESS,53.5322,-2.1658,site,REPD 10690
 WTMSD,Westermost Rough Windfarm,53.9432,0.6812,site,Power Station Dictionary 10248
 WTMSO,Westermost Rough Windfarm,53.9432,0.6812,site,Power Station Dictionary 10248
 WYLF,Wylfa,53.3702,-4.4055,site,Power Station Dictionary 10139
+MNFRB,Monk Fryston BESS,53.7536,-1.2676,site,REPD 15164
+SANDB,Sheaf BESS,51.312,1.3468,site,REPD 11201
+USKMB,Uskmouth Battery,51.5485,-2.9492,site,REPD 10936
+BLWNB,Thornton Battery,53.8972,-0.8171,site,REPD 18852
+CLVHB,Cleve Hill BESS,51.3388,0.9139,site,REPD 7856
+LKSDB,Lakeside BESS,53.7327,-0.9896,site,REPD 8268
+DOLLB,Dollymans Storage,51.5937,0.5638,site,REPD 7088
+FBPG,Wormald Green BESS,54.0752,-1.5232,site,REPD 10893
+RICHB,Richborough Energy Park,51.312,1.343,site,REPD 9626
+ENDRB,Enderby BESS,52.5993,-1.2159,site,REPD 8037
+NTRVB,Native River,53.2649,-2.9461,site,REPD 8283
+LARKB,Larks Green Battery Storage,51.5779,-2.4774,site,REPD 8052
+NEWTB,Newton wood BESS,53.1391,-1.3219,site,REPD 7780
+BREDB,BREDBURY BESS,53.4138,-2.1339,site,REPD 9653
+WISHB,Wishaw BESS,55.7691,-3.9384,site,REPD 9522
+KEMB,Pivot Power Kemsley,51.3668,0.7425,site,REPD 7368
+COWB,Cowley,51.7176,-1.186,site,REPD 7571
+WHLWB,Whitelee 1 Battery,55.6955,-4.1714,site,REPD 7174
+CHAPB,Chapel Farm BESS,51.9258,-0.5,site,REPD 7058
+COYLB,Coylton Greener Grid Park,55.4463,-4.4284,site,REPD 8527
+ROARB,Roaring Hill BESS,56.2075,-3.2033,site,REPD 9224
+BFENB,Bicker Fen Battery,52.9224,-0.2109,site,REPD 12118
+JAMBB,Jamesfield 1 Battery Storage,56.3477,-3.2984,site,REPD 10863
+OVRHB,Overhill BESS,57.4035,-2.5217,site,REPD 11590
+ROOSB,Roosecote BESS,54.1052,-3.19,site,REPD 6912
+TOLLB,Tollgate Energy Storage,51.7352,-0.2372,site,REPD 7335
+NURSB,Nursling Battery Storage,50.9492,-1.4718,site,REPD 9673
+INDQB,INDIAN QUEENS BESS,50.3909,-4.895,site,REPD 11725
+DALMB,Dalmarnock_BESS,55.8364,-4.2071,site,REPD 8507
+SHILB,Shilton Lane BESS,55.9126,-4.476,site,REPD 7012
+POTES,Port of Tyne Energy Storage,54.9773,-1.4559,site,REPD 6976
+ARBRB,Arbroath Battery Storage,56.5651,-2.6205,site,REPD 7163
+STSDB,Suttieside BESS,56.6565,-2.875,site,REPD 12214
+CRSSB,Carnegie Road,53.4199,-2.9276,site,REPD 7155
+GRCRB,Gerrards Cross BESS,51.5785,-0.531,site,REPD 8271
+WNCHB,Winchester,51.0369,-1.3668,site,REPD 20401
+BROAB,Broadditch Battery,51.4134,0.3288,site,REPD 20328
+CAMFB,Camblesforth BESS,53.7359,-1.0205,site,REPD 21493
+GLSBB,Glassenbury B,51.0916,0.5163,site,REPD 18392
+BHOLB,Holes Bay Battery,50.7263,-1.9902,site,REPD 7688
+AG-CBS,Brigg Battery,53.541,-0.5057,site,REPD 9848
+PNYCB,Pen y Cymoedd Battery,51.6555,-3.6957,site,REPD 6927
