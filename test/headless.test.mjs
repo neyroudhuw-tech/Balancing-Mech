@@ -873,7 +873,16 @@ test('map: batteries only, in the money views and the live view', async () => {
   assert.ok(st.P.pts.length >= 1 && st.P.pts.length < all);
   for (const p of st.P.pts) for (const s of p.kind === 'site' ? [p.st] : p.items) assert.ok(T.BATT[s.key], `${s.key} is a battery`);
   assert.match($('#mapCov').textContent, /^Batteries only\. Of the /);
+  // the list notes each battery's power; Size by MW sizes and ranks by it
+  assert.match($('#mapList').textContent, /50 MW/);
+  $('#mapKey [data-bmw]').click();
+  assert.equal($('#mapKey [data-bmw]').getAttribute('aria-pressed'), 'true');
+  assert.match($('#mapKey').textContent, /Circle area: battery power \(MW out, from Elexon\).*Largest: 50 MW/);
+  assert.match($('#mapList li .num').textContent, /^50 MW$/);
+  $('#mapKey [data-bmw]').click();
+  assert.match($('#mapList li .num').textContent, /£/);
   $('#mapKey [data-bat]').click();
+  assert.equal($('#mapKey [data-bmw]'), null, 'Size by MW shows only with Batteries only');
   assert.equal(st.P.pts.length, all);
   assert.equal($('#mapKey [data-bat]').getAttribute('aria-pressed'), 'false');
   assert.ok(w.document.activeElement === $('#mapKey [data-bat]'), 'focus stays on the button');

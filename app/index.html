@@ -946,6 +946,10 @@ const MAPWORD={pro:'turn-up and turn-down cash',live:'megawatts moved away from 
 // the live view counts megawatts, every other view pounds
 const fmtMW=v=>isFinite(v)?(v<-.5?'−':'')+fmtN(Math.abs(v))+' MW':'–';
 const mapFmt=st=>st.m==='live'?fmtMW:fmtM,mapMin=st=>st.m==='live'?1:500;
+// battery power (export MW, from Elexon) of a marker; with Batteries only and Size by MW on, circles are sized by it
+const battMW=p=>p.kind==='site'?(BATT[p.st.key]?.mw||0):(p.items||[]).reduce((a,s)=>a+(BATT[s.key]?.mw||0),0);
+const byMW=st=>!!(st.bat&&st.bmw);
+const mapVal=st=>byMW(st)?battMW:MAPV[st.m],mapMinV=st=>byMW(st)?.5:mapMin(st);
 const mapCls=(p,m)=>m==='pro'||m==='live'?(prof(p)==='up'?'offer':'bid'):m==='off'?'offer':m==='bid'?'bid':(p.off+p.bid>=0?'offer':'bid');
 // One state per map (day and period): zoom, centre, selected marker and what it is showing.
 // Zoom works by narrowing the viewBox; circles and names are drawn smaller in map units as you zoom in,
@@ -965,8 +969,8 @@ function zoomMap(st,f,fx=.5,fy=.5){
 }
 function paintMapSoon(st){if(st.raf)return;st.raf=(window.requestAnimationFrame||(f=>setTimeout(f,16)))(()=>{st.raf=0;paintMap(st)})}
 function paintMap(st){
-  const {P,m}=st,v=MAPV[m],z=st.z,b=mapBox(st),F=mapFmt(st);
-  const pts=P.pts.filter(p=>v(p)>=mapMin(st)&&(st.flt==='all'||prof(p)===st.flt)).sort((a,b)=>v(b)-v(a));
+  const {P,m}=st,v=mapVal(st),z=st.z,b=mapBox(st),F=mapFmt(st);
+  const pts=P.pts.filter(p=>v(p)>=mapMinV(st)&&(st.flt==='all'||prof(p)===st.flt)).sort((a,b)=>v(b)-v(a));
   const max=Math.max(1,...pts.map(v)),R=34;
   const r=p=>Math.max(2.2,Math.sqrt(v(p)/max)*R)/Math.pow(z,.75); // grows a little on screen as you zoom
   const inB=(x,y,pad)=>x>b.x-pad&&x<b.x+b.w+pad&&y>b.y-pad&&y<b.y+b.h+pad;
@@ -974,7 +978,7 @@ function paintMap(st){
     const [x,y]=mapXY(p.lat,p.lon),rr=r(p);if(!inB(x,y,rr))return '';
     const c=mapCls(p,m);
     const head=p.kind==='reg'?`${p.label}: ${p.n} station${p.n>1?'s':''} without a mapped site`:p.kind==='link'?`${p.label} (${p.n} trader${p.n>1?'s':''})`:p.label;
-    const tip=`${head}\n${p.kind==='site'?p.sub+'\n':''}${m==='live'?`Turned up ${F(p.off)} · turned down ${F(p.bid)} from plan`:`Offers ${F(p.off)} · Bids ${F(p.bid)} · Net ${F(p.off+p.bid)}`}\n${m==='live'?(prof(p)==='up'?'Turned up more':'Turned down more'):PROF[prof(p)]}${p.approx?'\nLocation approximate (town)':''}\nClick for details`;
+    const tip=`${head}\n${p.kind==='site'?p.sub+'\n':''}${battMW(p)?`Battery power ${fmtMW(battMW(p))}\n`:''}${m==='live'?`Turned up ${F(p.off)} · turned down ${F(p.bid)} from plan`:`Offers ${F(p.off)} · Bids ${F(p.bid)} · Net ${F(p.off+p.bid)}`}\n${m==='live'?(prof(p)==='up'?'Turned up more':'Turned down more'):PROF[prof(p)]}${p.approx?'\nLocation approximate (town)':''}\nClick for details`;
     return `<circle class="dot c-${c} s-${c}${p.kind==='reg'?' reg':''}${p.id===st.sel?' sel':''}" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${rr.toFixed(2)}" data-id="${esc(p.id)}" data-tip="${esc(tip)}"/>`;
   }).join('');
   // Name the biggest in view, on whichever side is free; skip a name rather than overlap another.
@@ -1013,6 +1017,7 @@ function wireMap(st){
     else if(z==='reset'){st.z=1;st.cx=GB.w/2;st.cy=GB.h/2;paintMap(st)}else zoomMap(st,z==='in'?2:.5)});
   // profile chips filter the map and the list
   $(st.ids.key).addEventListener('click',e=>{
+    if(e.target.closest('button[data-bmw]')){st.bmw=!st.bmw;renderMapAll(st);$(st.ids.key).querySelector('[data-bmw]')?.focus();return}
     if(e.target.closest('button[data-bat]')){st.bat=!st.bat;st.P=placeStations(battOnly(st));if(st.sel&&!st.P.pts.some(p=>p.id===st.sel))st.sel=null;renderMapAll(st);$(st.ids.key).querySelector('[data-bat]')?.focus();return}
     const b=e.target.closest('button[data-f]');if(!b)return;
     st.flt=b.dataset.f;const sel=st.sel&&st.P.pts.find(q=>q.id===st.sel);if(sel&&st.flt!=='all'&&prof(sel)!==st.flt)st.sel=null;renderMapAll(st)});
@@ -1132,16 +1137,16 @@ function renderMapInto(ids,stations,m,what,ctx,days){
 function renderMapAll(st){
   const {ids,m,what}=st;
   paintMap(st);renderMapPanel(st);
-  const {pts,max}=st,word=MAPWORD[m],F=mapFmt(st),live=m==='live';
+  const {pts,max}=st,word=MAPWORD[m],F=mapFmt(st),live=m==='live',mw=byMW(st),FV=mw?fmtMW:F;
   // profile chips: count and £ (turn up plus turn down) of each profile, and they filter the map and list
   const c={up:{n:0,v:0},down:{n:0,v:0}};
   for(const p of st.P.pts){const v=MAPV.pro(p);if(v<mapMin(st))continue;const k=c[prof(p)];k.n++;k.v+=v}
   const chip=(f,label,sw,info)=>`<button type="button" class="pchip" data-f="${f}" aria-pressed="${st.flt===f}">${sw?`<i class="dotk" style="background:var(--${sw})"></i>`:''}${label}${info?` <span class="muted">${info}</span>`:''}</button>`;
-  const size=live?'Circle area: megawatts moved from plan in the last 30 minutes, up plus down':m==='pro'?'Circle area: offers plus bids':m==='net'?'Circle area: net; blue paid, orange paid back':`Circle area: ${m==='off'?'offers':'bids'}`;
-  $(ids.key).innerHTML=`<div class="pchips" role="group" aria-label="Show stations by profile">${chip('all','All','')}${chip('up',live?'Turned up':PROF.up,'offer',`${c.up.n} · ${esc(F(c.up.v))}`)}${chip('down',live?'Turned down':PROF.down,'bid',`${c.down.n} · ${esc(F(c.down.v))}`)}<button type="button" class="pchip" data-bat aria-pressed="${!!st.bat}">Batteries only</button></div><div class="legend"><span>${size}${m==='pro'||live?'; colour shows the larger':''}</span><span><i class="ring"></i>Region, no mapped site</span><span>Largest: ${esc(F(max))}</span>${live?'<span><i class="dotk" style="background:var(--trade)"></i>Interconnector importing</span><span><i class="dotk" style="background:var(--ink2)"></i>exporting</span><span>Dashed lines: grid boundaries, red where the forecast flow is over the limit</span>':''}</div>`;
-  const val=p=>m==='pro'||live?MAPV.pro(p):m==='net'?p.off+p.bid:m==='bid'?p.bid:p.off;
-  const note=p=>p.kind==='reg'?`${p.n} station${p.n>1?'s':''} without a mapped site`:p.kind==='link'?'Interconnector':p.sub;
-  $(ids.list).innerHTML=pts.slice(0,10).map(p=>`<li class="pick" tabindex="0" role="button" data-id="${esc(p.id)}"${p.id===st.sel?' aria-current="true"':''}><span><b>${esc(p.kind==='reg'?p.label+' (region)':p.label)}</b></span><span class="num">${esc(F(val(p)))}</span><small><span class="pdot ${prof(p)}"></span>${esc(live?(prof(p)==='up'?'Turned up more':'Turned down more'):PROF[prof(p)])}${m==='pro'||live?`: up ${esc(F(turnUp(p)))}, down ${esc(F(p.bid))}`:''} · ${esc(note(p))}${p.approx?' · location approximate':''}</small></li>`).join('')||`<li class="empty">${st.flt!=='all'?'No stations with this profile.':st.bat?'No batteries with actions here.':live?'No units instructed in the last 30 minutes.':'Nothing to map.'}</li>`;
+  const size=mw?'Circle area: battery power (MW out, from Elexon)':live?'Circle area: megawatts moved from plan in the last 30 minutes, up plus down':m==='pro'?'Circle area: offers plus bids':m==='net'?'Circle area: net; blue paid, orange paid back':`Circle area: ${m==='off'?'offers':'bids'}`;
+  $(ids.key).innerHTML=`<div class="pchips" role="group" aria-label="Show stations by profile">${chip('all','All','')}${chip('up',live?'Turned up':PROF.up,'offer',`${c.up.n} · ${esc(F(c.up.v))}`)}${chip('down',live?'Turned down':PROF.down,'bid',`${c.down.n} · ${esc(F(c.down.v))}`)}<button type="button" class="pchip" data-bat aria-pressed="${!!st.bat}">Batteries only</button>${st.bat?`<button type="button" class="pchip" data-bmw aria-pressed="${!!st.bmw}">Size by MW</button>`:''}</div><div class="legend"><span>${size}${m==='pro'||live?'; colour shows the larger':''}</span><span><i class="ring"></i>Region, no mapped site</span><span>Largest: ${esc(FV(max))}</span>${live?'<span><i class="dotk" style="background:var(--trade)"></i>Interconnector importing</span><span><i class="dotk" style="background:var(--ink2)"></i>exporting</span><span>Dashed lines: grid boundaries, red where the forecast flow is over the limit</span>':''}</div>`;
+  const val=p=>mw?battMW(p):m==='pro'||live?MAPV.pro(p):m==='net'?p.off+p.bid:m==='bid'?p.bid:p.off;
+  const note=p=>(p.kind==='reg'?`${p.n} station${p.n>1?'s':''} without a mapped site`:p.kind==='link'?'Interconnector':p.sub)+(!mw&&battMW(p)?` · ${fmtMW(battMW(p))}`:'');
+  $(ids.list).innerHTML=pts.slice(0,10).map(p=>`<li class="pick" tabindex="0" role="button" data-id="${esc(p.id)}"${p.id===st.sel?' aria-current="true"':''}><span><b>${esc(p.kind==='reg'?p.label+' (region)':p.label)}</b></span><span class="num">${esc(FV(val(p)))}</span><small><span class="pdot ${prof(p)}"></span>${esc(live?(prof(p)==='up'?'Turned up more':'Turned down more'):PROF[prof(p)])}${m==='pro'||live?`: up ${esc(F(turnUp(p)))}, down ${esc(F(p.bid))}`:''} · ${esc(note(p))}${p.approx?' · location approximate':''}</small></li>`).join('')||`<li class="empty">${st.flt!=='all'?'No stations with this profile.':st.bat?'No batteries with actions here.':live?'No units instructed in the last 30 minutes.':'Nothing to map.'}</li>`;
   const S=st.P.sum,f=k=>k[live?'pro':m],tot=f(S.site)+f(S.link)+f(S.reg)+f(S.none);
   $(ids.cov).textContent=tot>0?`${st.bat?'Batteries only. ':''}Of the ${word} for ${what}, ${pct(f(S.site)/tot)} is placed at a station's site${f(S.link)?`, ${pct(f(S.link)/tot)} at an interconnector's landing point`:''}, ${pct(f(S.reg)/tot)} at its region only${st.P.none.n?`, and ${F(f(S.none))} across ${st.P.none.n} unit${st.P.none.n>1?'s':''} has no location`:''}.`:'';
 }
