@@ -186,6 +186,16 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - Admin, Owners: "Batteries with a suggested owner" lists BATT stations with no owner row whose REPD entry names an operator; the editor offers "Use … as the owner" (`suggestOwner`: an existing group with the same first word, otherwise the cleaned first name). It only fills the form; nothing is saved until Save.
 - The app shows a Battery section in the map's detail panel (`battBlock`) and a "Battery stations" data product in the menu's Reference group (`need: 'ref'`: available without a loaded day; money is added when one is loaded). Neither source gives energy capacity (MWh).
 
+## Balancing costs and the evidence page
+
+- **Balancing costs and your bill** (`#costSec`, `loadCosts`, `renderCosts`, `COSTS`): 12 months of NESO's daily balancing costs by category (`COST_CATS`), its constraint breakdown and the BSUoS fixed tariffs, all from the NESO data portal, plus Elexon's daily demand (`/demand/outturn/daily`). Loaded once per session after the first day (or when the evidence page opens).
+  - NESO adds a resource per financial year, so `nesoYears` finds the latest two by name through `package_show`. NESO's SQL endpoint refuses `UNION` (HTTP 403), so each year is queried separately.
+  - Ranges of 30 days, 90 days or 12 months (`bmw_crange`). A household figure is £/MWh × the guide's kWh (`homeKwh`) × 1.05 VAT.
+  - Early warning (`costGauge`): cost per MWh since the current fixed tariff began, against the rate, and the next published rate (final, else draft, else initial forecast) with its effect on a household. Read the direction, not the exact gap: the rate covers other costs and a different demand base.
+  - In the tests it loads only with `openPage({costs: true})` (fake NESO in `fakeCosts`); `costsFail` checks the error path.
+- **What needs fixing: the evidence** (`#pgEvidence`, `renderEvidence`, menu entry): five findings, each with a number from the data, "What it points to" and "What the data can't show", plus what the data can't settle. Constraints (12 months, NESO), north–south on the loaded day (`evNorthSouth`), batteries vs gas (`battDay`), payments at the station table's × market threshold or more by owner group (`evHigh`), and the household figure. A finding with no data for the day is left out, and headings follow the numbers. Keep the wording neutral: the findings point, they don't prove.
+- The `costs` data product (group period, `need: 'costs'`) gives the cost by category and by day for the chosen range.
+
 ## Caching
 
 - The day cache for "Compare days" and "Owners over a period" (day totals plus offers and bids by station) lives in IndexedDB: database `bmw`, object store `l2`, keyed by date. Where IndexedDB is unavailable it falls back to localStorage `bmw_l2_<date>`, where `putLight` evicts the oldest days if storage fills.

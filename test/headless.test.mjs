@@ -71,13 +71,28 @@ function fakeApi(path, counts) {
 
 // opts.status(path) → HTTP status to return; opts.hang(path) → never answer (until aborted);
 // opts.idb → an IndexedDB for the page (default: a fresh fake one; false: none, as in some browsers); opts.seed(window) → runs before the page script
+// NESO's daily balancing costs, constraint breakdown and BSUoS tariffs, for 400 days to 23 Nov 2026
+const COST_DAYS = Array.from({length: 400}, (_, i) => new Date(Date.UTC(2026, 10, 23 - 399 + i)).toISOString().slice(0, 10));
+function fakeCosts(url) {
+  const u = decodeURIComponent(url);
+  if (u.includes('package_show?id=daily-balancing-costs')) return {resources: [{id: 'c25', name: 'Daily Balancing Costs 2025-2026', datastore_active: true}, {id: 'c26', name: 'Daily Balancing Costs 2026-2027', datastore_active: true}]};
+  if (u.includes('package_show?id=constraint-breakdown')) return {resources: [{id: 'k26', name: 'Constraint Breakdown 2026-2027', datastore_active: true}]};
+  if (u.includes('package_show?id=bsuos-fixed-tariffs')) return {resources: [{id: 't', name: ' Balancing Services Use of System Charges (BSUoS) Tariffs', datastore_active: true}]};
+  if (u.includes('SETT_DATE')) { if (/UNION/i.test(u)) return null; const yr = u.includes('"c25"') ? COST_DAYS.filter(d => d < '2026-04-01') : COST_DAYS.filter(d => d >= '2026-04-01'); return {records: yr.map(d => ({d, c0: 10000, c1: 0, c2: 5000, c3: 100000, c4: 0, c5: 0, n: 48}))}; }
+  if (u.includes('Thermal')) return {records: COST_DAYS.map(d => ({d, th: 90000, vo: 10000, ine: 0, ll: 0}))};
+  if (u.includes('resource_id=t')) return {records: [
+    {Publication: 'Draft', 'Fixed Tariff Title': 'Fixed Tariff 8', 'Fixed Tariff Start Date': '2026-10-01', 'Fixed Tariff End Date': '2027-03-31', 'Fixed Tariff_GBP per MWh': 11.93},
+    {Publication: 'Final', 'Fixed Tariff Title': 'Fixed Tariff 8', 'Fixed Tariff Start Date': '2026-10-01', 'Fixed Tariff End Date': '2027-03-31', 'Fixed Tariff_GBP per MWh': 12.49},
+    {Publication: 'Draft', 'Fixed Tariff Title': 'Fixed Tariff 9', 'Fixed Tariff Start Date': '2027-04-01', 'Fixed Tariff End Date': '2027-09-30', 'Fixed Tariff_GBP per MWh': 21.67}]};
+  return null;
+}
 async function openPage(opts = {}) {
   const counts = {cashflows: 0}, errors = [], logs = [];
   const virtualConsole = new VirtualConsole();
   virtualConsole.on('error', m => logs.push(String(m)));
   virtualConsole.on('jsdomError', e => errors.push(e.message));
   const dom = new JSDOM(html, {url: 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(w) {
-    w.__bmwTest = {timeout: 100, backoff: 0, compare: !!opts.compare};
+    w.__bmwTest = {timeout: 100, backoff: 0, compare: !!opts.compare, costs: !!opts.costs};
     w.ResizeObserver = class { observe() {} disconnect() {} };
     w.URL.createObjectURL = b => { w.__lastBlob = b; return 'blob:x'; };
     w.URL.revokeObjectURL = () => {};
@@ -86,9 +101,12 @@ async function openPage(opts = {}) {
     w.fetch = (url, init = {}) => {
       if (url.startsWith('https://api.neso.energy/')) {
         counts.neso = (counts.neso || 0) + 1;
+        const fc = opts.costs && !opts.costsFail && fakeCosts(url);
+        if (fc) return Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result: fc})});
         return Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result: {records: opts.neso || NESO_ROWS}})});
       }
       const path = url.replace(API, '');
+        if (opts.costs && path.startsWith('/demand/outturn/daily')) return Promise.resolve({ok: true, status: 200, json: async () => ({data: COST_DAYS.map(D => ({settlementDate: D, demand: 800000}))})});
       if (opts.hang?.(path)) return new Promise((_, rej) => init.signal?.addEventListener('abort', () => rej(new w.DOMException('aborted', 'AbortError'))));
       const status = opts.status?.(path) || 200;
       return Promise.resolve({ok: status < 300, status, json: async () => ({data: status < 300 ? fakeApi(path, counts) : []})});
@@ -903,6 +921,60 @@ test('admin: batteries get an owner suggestion from the planning database, check
   assert.equal($('[data-f=owner][data-i="0"]').value, 'Zenobē');
   assert.match($('[data-f=source][data-i="0"]').value, /Ref ID 123/);
   assert.equal(JSON.parse(JSON.stringify(T.admin().owners)).TESLB, undefined, 'nothing is saved until Save');
+});
+
+/* ---------- balancing costs, your bill and the evidence ---------- */
+
+test('balancing costs and your bill: 12 months from NESO, per home, constraints and the early warning', async () => {
+  const p = await openPage({costs: true}), {$, w, text, T} = p;
+  await p.until(() => /balancing the grid cost/.test(text($('#costBody'))));
+  const sum = text($('#costBody .sumline'));
+  // 365 days × £115k; constraints £100k a day; demand 800,000 MWh a day
+  assert.match(sum, /balancing the grid cost £42\.0m, of which constraints, as NESO categorises them, were £36\.5m \(87%\)/);
+  assert.match(sum, /that is £0\.14 per MWh, or about £0 a year for a home using 2,700 kWh/);
+  assert.match(text($('#costBody')), /Since Thu, 1 Oct 2026, when the current fixed rate of £12\.49\/MWh began/, 'the final rate wins over the draft');
+  assert.match(text($('#costBody')), /below the rate/);
+  // (21.67 − 12.49) × 2.7 MWh × 1.05 = £26
+  assert.match(text($('#costBody')), /draft rate from Thu, 1 Apr 2027 is £21\.67\/MWh, up from £12\.49\. For a home using 2,700 kWh a year that is about £26 a year more/);
+  w.document.querySelector('#costBody [data-crange="30"]').click();
+  assert.match(text($('#costBody .sumline')), /cost £3\.45m/);
+  assert.equal(w.localStorage.getItem('bmw_crange'), '30');
+  // the household figure follows the guide's kWh
+  $('#gKwh').value = '27000'; $('#gKwh').dispatchEvent(new w.Event('input', {bubbles: true}));
+  assert.match(text($('#costBody .sumline')), /about £4 a year for a home using 27,000 kWh/);
+  // and it is a data product
+  T.openProduct('costs');
+  assert.equal(T.pdata().D.length, 30);
+  assert.deepEqual(T.pdata().S.map(r => r.category).at(-1), 'All balancing');
+  assert.equal(Math.round(T.pdata().S.find(r => r.category === 'Constraints').share * 100), 87);
+});
+
+test('costs do not load in the tests unless asked, and a NESO failure is named', async () => {
+  const p = await openPage(), {$, text} = p;
+  assert.match(text($('#costBody')), /load from NESO after the first day/);
+  // NESO answering with something unexpected: named, logged, and a way to retry
+  const q = await openPage({costs: true, costsFail: true});
+  await q.until(() => /Could not load/.test(text(q.$('#costBody'))));
+  assert.match(text(q.$('#costBody')), /Could not load NESO's balancing costs: .+ Try again/);
+  assert.ok(q.logs.some(l => /balancing costs from NESO/.test(l)));
+});
+
+test('evidence page: each finding with a number, what it points to and what the data cannot show', async () => {
+  const p = await openPage({costs: true}), {$, w, text} = p;
+  await p.until(() => /balancing the grid cost/.test(text($('#costBody'))));
+  $('#pgTabs button[data-pg=evidence]').click();
+  assert.equal($('#pgEvidence').hidden, false);
+  assert.equal($('#pgTabs button[data-pg=evidence]').getAttribute('aria-current'), 'page');
+  const t = text($('#evBody'));
+  assert.match(t, /1\. Constraints are the largest balancing cost ?Constraints cost £36\.5m in the 12 months to Mon, 23 Nov 2026: 87% of all balancing costs/);
+  assert.match(t, /Lines running full \(thermal constraints\) were 90%/);
+  assert.match(t, /2\. Paying the north to turn down and the south to turn up ?On .*, NESO paid no unit in Scotland to turn down, and £[\d.]+[km]? to stations in England and Wales to turn up/);
+  // the fake day has no stack volumes or market index, so findings 3 and 4 are left out rather than shown empty
+  assert.doesNotMatch(t, /3\. |4\. High prices/);
+  assert.match(t, /5\. What it means for a household/);
+  assert.equal(w.document.querySelectorAll('#evBody .evcard').length, 4);
+  for (const c of w.document.querySelectorAll('#evBody .evcard')) if (!/can't settle/.test(text(c))) assert.match(text(c), /What it points to.*What the data can't show/s);
+  assert.ok(w.document.querySelectorAll('#evMon .pbars .l').length >= 12, 'constraint cost by month');
 });
 
 /* ---------- explanations and comparisons ---------- */

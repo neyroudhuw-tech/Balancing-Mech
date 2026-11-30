@@ -270,6 +270,15 @@ table.ptab.schema th{cursor:auto}table.ptab.schema td:last-child{min-width:28ch}
 }
 .bfacts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 12px;font-size:13.5px;margin:6px 0 4px}
 .bfacts dt{color:var(--ink2)}.bfacts dd{margin:0;overflow-wrap:anywhere}
+.cfigs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cfigs .mfn{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-size:24px;font-weight:600}
+@media(max-width:900px){.cfigs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#costBody .pchips{margin:4px 0 10px}
+#costBody h3{margin:22px 0 6px}
+.evidence h1{font-size:clamp(28px,3vw,40px);margin:4px 0 8px}
+.evcard{border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:20px 0;background:var(--card);max-width:110ch}
+.evcard h2{font-size:22px;margin:0 0 8px}.evcard h3{font-size:15px;margin:16px 0 4px}
+.evcard .big{font-size:17px;line-height:1.5;margin:0}
 /* admin */
 .admin code{font-size:.92em;background:var(--mist);padding:1px 5px;border-radius:4px}
 .adbar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--mist);margin:12px 0 16px}
@@ -338,6 +347,7 @@ pre.adlog{max-height:380px;overflow:auto;font-size:12px;line-height:1.45;backgro
   <nav aria-label="Pages" id="pgTabs">
     <button type="button" data-pg="data">Dashboard</button>
     <button type="button" data-pg="guide">Guide: balancing and your bill</button>
+    <button type="button" data-pg="evidence">What needs fixing: the evidence</button>
     <button type="button" data-pg="admin">Admin</button>
   </nav>
   <div class="sidehd" id="prodHd">Data products</div>
@@ -368,6 +378,12 @@ pre.adlog{max-height:380px;overflow:auto;font-size:12px;line-height:1.45;backgro
   <div class="figs" id="figs"></div>
   <p id="figNote" aria-live="polite"></p>
   <div class="acts"><button type="button" id="copySum">Copy summary</button><span class="small" id="copied"></span></div>
+</div></section>
+
+<section class="band" id="costSec"><div class="wrap">
+  <h2>Balancing costs and your bill</h2>
+  <p class="lede">Everything NESO spent balancing the grid, not just the Balancing Mechanism shown below: what it comes to for a household, how much went on constraints, and an early warning on which way the BSUoS part of bills is heading.</p>
+  <div id="costBody"></div>
 </div></section>
 
 <section class="band"><div class="wrap two">
@@ -735,6 +751,9 @@ pre.adlog{max-height:380px;overflow:auto;font-size:12px;line-height:1.45;backgro
 </div></section>
 </main>
 
+<main id="pgEvidence" class="evidence" hidden>
+<section class="band"><div class="wrap" id="evBody"></div></section>
+</main>
 <main id="pgProduct" class="product" hidden>
 <section class="band"><div class="wrap" id="prodBody"></div></section>
 </main>
@@ -753,7 +772,7 @@ window.addEventListener('unhandledrejection',e=>logErr('unhandled promise',e.rea
 const TEST=window.__bmwTest||null; // set only by test/headless.test.mjs
 const fmtN=(v,d=0)=>isFinite(v)?Number(v).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
 const sign=v=>v<0?'−':'';
-const fmtM=v=>{if(!isFinite(v))return '–';const a=Math.abs(v);if(a<0.5)return '£0';if(a>=1e6)return sign(v)+'£'+(a/1e6).toFixed(a>=1e8?0:a>=1e7?1:2)+'m';if(a>=1e3)return sign(v)+'£'+Math.round(a/1e3)+'k';return sign(v)+'£'+Math.round(a)};
+const fmtM=v=>{if(!isFinite(v))return '–';const a=Math.abs(v);if(a<0.5)return '£0';if(a>=1e9)return sign(v)+'£'+(a/1e9).toFixed(2)+'bn';if(a>=1e6)return sign(v)+'£'+(a/1e6).toFixed(a>=1e8?0:a>=1e7?1:2)+'m';if(a>=1e3)return sign(v)+'£'+Math.round(a/1e3)+'k';return sign(v)+'£'+Math.round(a)};
 const fmtP=v=>isFinite(v)?'£'+fmtN(v):'–';
 const pct=v=>isFinite(v)?Math.round(v*100)+'%':'–';
 const shortM=v=>{const a=Math.abs(v);if(a<0.5)return '£0';return a>=1e6?sign(v)+'£'+(a/1e6).toFixed(a>=1e7?0:1)+'m':a>=1e3?sign(v)+'£'+Math.round(a/1e3)+'k':sign(v)+'£'+Math.round(a)};
@@ -1655,7 +1674,7 @@ function renderAll(){
     {label:['BM +','trades'],value:M.split.offSys+M.split.offEn+M.split.bidSys+M.split.bidEn+M.trdCost,total:true,cls:'c-total'}
   ]));
   mount('cols',el=>drawCols(el,M.rows));
-  renderRank();renderMap();renderBatt();renderBids();renderRegions();renderTrades();renderHold();renderContext();renderGuide();renderVs();renderProduct();
+  renderCosts();loadCosts();renderEvidence();renderRank();renderMap();renderBatt();renderBids();renderRegions();renderTrades();renderHold();renderContext();renderGuide();renderVs();renderProduct();
   const CTX={cfO:'offer cashflows',cfB:'bid cashflows',dis:'NESO trades',mid:'market index',sp:'system prices',fuel:'generation by fuel',wf:'wind forecast',dem:'demand',lolp:'margin and loss-of-load probability',warn:'system warnings'};
   let f=M.failed.length?` Did not load: ${M.failed.map(k=>CTX[k]||k).join(', ')}.`:'';
   if(M.stackFail)f+=` ${M.stackFail} of ${M.stackN} half-hourly acceptance pulls failed, so volumes, £/MWh and × market are understated.`;
@@ -1750,6 +1769,160 @@ function suggestOwner(op){
   const first=norm(op).split(/\s+/)[0];
   const groups=[...new Set([...Object.values(OWNERS).flat().map(x=>x[0]),...LEAD_OWNER.map(x=>x[1])])];
   return (first.length>=3&&groups.find(g=>norm(g).split(/\s+/)[0]===first))||cleanName(String(op).replace(/\s*\(.*?\)\s*/g,' ').split(/\s*[&,]\s*|\s+and\s+/i)[0].replace(/\b(ltd|limited|plc|llp)\b\.?/gi,''));
+}
+/* ---------- balancing costs and your bill (12 months, from NESO) ---------- */
+// NESO's daily balancing costs (every balancing service, by category), its constraint breakdown and the BSUoS fixed
+// tariffs, with Elexon's daily demand. Loaded once per session, after the first day loads (or when the evidence page opens).
+const NESO_API='https://api.neso.energy/api/3/action/';
+const COST_CATS=['Energy Imbalance','Frequency Control','Positive Reserve','Constraints','Negative Reserve','Other'];
+const COSTS={d:null,tar:null,err:'',busy:false,rng:+(store.get('bmw_crange')||365)};
+async function nesoAction(action){
+  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),TIMEOUT);
+  try{const r=await fetch(NESO_API+action,{signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status+' from NESO');
+    const j=await r.json();if(!j.success)throw new Error('NESO request failed');return j.result}
+  catch(e){throw ac.signal.aborted?new Error(`NESO did not respond within ${TIMEOUT/1000}s`):e}
+  finally{clearTimeout(timer)}
+}
+// NESO adds a resource for each financial year, so the latest two are found by name
+const nesoYears=async(pkg,re)=>(await nesoAction('package_show?id='+pkg)).resources.filter(r=>r.datastore_active&&re.test(r.name)).sort((a,b)=>a.name.localeCompare(b.name)).slice(-2).map(r=>r.id);
+async function loadCosts(){
+  if(COSTS.d||COSTS.busy||(TEST&&!TEST.costs))return;
+  COSTS.busy=true;COSTS.err='';renderCosts();
+  try{
+    const [cIds,kIds,tIds]=await Promise.all([nesoYears('daily-balancing-costs-balancing-services-use-of-system',/^Daily Balancing Costs \d{4}-\d{4}$/),nesoYears('constraint-breakdown',/^Constraint Breakdown \d{4}-\d{4}$/),nesoYears('bsuos-fixed-tariffs',/Tariffs/)]);
+    if(!cIds.length)throw new Error('NESO daily balancing costs not found');
+    const sel=COST_CATS.map((c,i)=>`SUM("${c}") AS c${i}`).join(',');
+    // one query per year: NESO's SQL endpoint refuses UNION
+    const each=(ids,sql)=>Promise.all(ids.map(id=>getNeso(sql(id)))).then(a=>a.flat());
+    const cQ=id=>`SELECT "SETT_DATE" AS d,${sel},COUNT(*) AS n FROM "${id}" GROUP BY "SETT_DATE"`;
+    const kQ=id=>`SELECT "Date" AS d,"Thermal constraints cost" AS th,"Voltage constraints cost" AS vo,"Increasing system inertia cost" AS ine,"Reducing largest loss cost" AS ll FROM "${id}"`;
+    const to=londonToday(),from=shift(to,-400);
+    const [cR,kR,tR,dR]=await Promise.all([each(cIds,cQ),each(kIds,kQ).catch(e=>{logErr('constraint breakdown',e);return []}),tIds.length?nesoAction(`datastore_search?resource_id=${tIds[0]}&limit=200`).then(r=>r.records).catch(e=>{logErr('BSUoS tariffs',e);return []}):[],get(`/demand/outturn/daily?settlementDateFrom=${from}&settlementDateTo=${to}`)]);
+    const dem={},k={};for(const r of dR)if(r.settlementDate)dem[r.settlementDate]=+r.demand;
+    for(const r of kR){const D=String(r.d).slice(0,10);k[D]={th:+r.th||0,vo:+r.vo||0,ine:+r.ine||0,ll:+r.ll||0}}
+    const days=cR.map(r=>{const D=String(r.d).slice(0,10),c=COST_CATS.map((_,i)=>+r['c'+i]||0);return {D,c,tot:c.reduce((a,v)=>a+v,0),n:+r.n,dem:dem[D]??NaN,k:k[D]||null}})
+      .filter(x=>x.n>=46).sort((a,b)=>a.D.localeCompare(b.D));
+    // the tariff in force: the final rate where published, else the draft, else the initial forecast
+    const rank={Final:3,Draft:2},by={};
+    for(const r of tR){const t=r['Fixed Tariff Title'],x={title:t,pub:String(r.Publication||'').trim(),from:String(r['Fixed Tariff Start Date']).slice(0,10),to:String(r['Fixed Tariff End Date']).slice(0,10),rate:+r['Fixed Tariff_GBP per MWh']};
+      if(!by[t]||(rank[x.pub]||1)>(rank[by[t].pub]||1))by[t]=x}
+    COSTS.d=days;COSTS.tar=Object.values(by).sort((a,b)=>a.from.localeCompare(b.from));
+  }catch(e){COSTS.err=e.message||String(e);logErr('balancing costs from NESO',e)}
+  COSTS.busy=false;renderCosts();renderEvidence();if(PAGE==='product')renderProduct();
+}
+const homeKwh=()=>{const v=typeof gKwh==='function'?gKwh():NaN;return isFinite(v)?v:2700};
+// the last n days of NESO data, and what they add up to
+function costSpan(n){
+  const all=COSTS.d||[],last=all.at(-1)?.D;if(!last)return null;
+  const from=shift(last,-(n-1)),ds=all.filter(x=>x.D>=from);
+  const sum=f=>ds.reduce((a,x)=>a+f(x),0),withDem=ds.filter(x=>isFinite(x.dem));
+  const tot=sum(x=>x.tot),cat=COST_CATS.map((_,i)=>sum(x=>x.c[i])),perMWh=withDem.length?withDem.reduce((a,x)=>a+x.tot,0)/withDem.reduce((a,x)=>a+x.dem,0):NaN;
+  return {ds,from:ds[0]?.D,to:last,tot,cat,perMWh,home:perMWh*homeKwh()/1000*1.05,cons:cat[3],consShare:tot>0?cat[3]/tot:NaN,days:ds.length};
+}
+function tariffNow(){
+  const T=COSTS.tar||[],last=COSTS.d?.at(-1)?.D;if(!T.length||!last)return {};
+  const cur=T.find(t=>t.from<=last&&t.to>=last),next=cur&&T.find(t=>t.from>cur.to);
+  return {cur,next};
+}
+// early warning: what balancing has cost per MWh since the current fixed tariff began, against the rate
+function costGauge(){
+  const {cur,next}=tariffNow();if(!cur)return null;
+  const ds=(COSTS.d||[]).filter(x=>x.D>=cur.from&&isFinite(x.dem)),dem=ds.reduce((a,x)=>a+x.dem,0);
+  return {cur,next,days:ds.length,perMWh:dem>0?ds.reduce((a,x)=>a+x.tot,0)/dem:NaN};
+}
+const fmtR=v=>isFinite(v)?'£'+v.toFixed(2):'–';
+const shortGBP=v=>{const a=Math.abs(v);return sign(v)+'£'+(a>=1e6?(a/1e6).toFixed(a>=1e7||a%1e6===0?0:1)+'m':a>=1e3?Math.round(a/1e3)+'k':Math.round(a))};
+function renderCosts(){
+  const el=$('#costBody');if(!el)return;
+  if(!COSTS.d){el.innerHTML=`<p class="small muted">${COSTS.busy?'Loading 12 months of balancing costs from NESO…':COSTS.err?`Could not load NESO's balancing costs: ${esc(COSTS.err)}. <button type="button" class="linkbtn" data-act="costs-retry">Try again</button>`:'Balancing costs load from NESO after the first day.'}</p>`;return}
+  const S=costSpan(COSTS.rng);if(!S){el.innerHTML='<p class="empty">NESO has published no balancing costs yet.</p>';return}
+  const kwh=homeKwh(),G=costGauge();
+  const fig=(l,v,s)=>`<div class="mfig"><div class="fig-l">${l}</div><div class="mfn">${esc(v)}</div><div class="small muted">${s}</div></div>`;
+  let gauge='';
+  if(G){
+    const over=G.perMWh/G.cur.rate-1;
+    gauge=`<h3>Early warning: costs against the BSUoS rate</h3><p>Since ${esc(dayLabel(G.cur.from))}, when the current fixed rate of <b>${fmtR(G.cur.rate)}/MWh</b> began, balancing has cost <b>${fmtR(G.perMWh)}</b> per MWh of demand (${G.days} days). `
+      +(isFinite(over)?(over>0?`That is ${esc(pct(over))} above the rate. When costs run above it, NESO collects the shortfall through later tariffs, so this points to upward pressure.`:`That is ${esc(pct(-over))} below the rate, so this period should not add to later tariffs.`):'')+`</p>`;
+    if(G.next){const d=(G.next.rate-G.cur.rate)*kwh/1000*1.05;
+      gauge+=`<p>NESO's ${esc(G.next.pub.toLowerCase()||'published')} rate from ${esc(dayLabel(G.next.from))} is <b>${fmtR(G.next.rate)}/MWh</b>, ${G.next.rate>=G.cur.rate?'up':'down'} from ${fmtR(G.cur.rate)}. For a home using ${esc(fmtN(kwh))} kWh a year that is about <b>£${esc(Math.abs(d).toFixed(0))} a year ${d>=0?'more':'less'}</b> on the balancing part of the bill, including VAT. Ofgem's price cap allows for BSUoS using NESO's published rates, so this shows which way that part of the cap will move.</p>`}
+    gauge+=`<p class="small muted">The fixed rate also covers costs outside this data, such as NESO's own running costs, and is charged on a slightly different measure of demand, so read the direction rather than the exact gap. BSUoS is a few per cent of an electricity bill: wholesale prices, which this app does not see, drive most of the price cap.</p>`;
+  }
+  el.innerHTML=`<div class="pchips" role="group" aria-label="Period">${[[30,'Last 30 days'],[90,'Last 90 days'],[365,'Last 12 months']].map(([n,l])=>`<button type="button" class="pchip" data-crange="${n}" aria-pressed="${COSTS.rng===n}">${l}</button>`).join('')}</div>
+    <p class="sumline">From ${esc(dayLabel(S.from))} to ${esc(dayLabel(S.to))}, balancing the grid cost <b>${esc(fmtM(S.tot))}</b>, of which constraints, as NESO categorises them, were <b>${esc(fmtM(S.cons))}</b> (${esc(pct(S.consShare))}). Spread over the electricity used, that is ${fmtR(S.perMWh)} per MWh, or about <b>£${esc(isFinite(S.home)?S.home.toFixed(0):'–')} a year</b> for a home using ${esc(fmtN(kwh))} kWh, including VAT.</p>
+    <div class="mfigs cfigs">${fig('Balancing cost',fmtM(S.tot),`${S.days} days, all balancing services`)}${fig('Per MWh used',fmtR(S.perMWh),'cost ÷ demand')}${fig('A typical home, a year',isFinite(S.home)?'£'+S.home.toFixed(0):'–',`at ${fmtN(kwh)} kWh, with VAT`)}${fig('Constraints',pct(S.consShare),esc(fmtM(S.cons)))}</div>
+    <h3>Daily cost, 7-day average</h3><div class="legend"><span><i class="ln" style="background:var(--bid)"></i>All balancing</span><span><i class="ln" style="background:var(--offer)"></i>Constraints</span></div><div class="fig-box sm" id="cCost"></div>
+    <p class="why"><b>Why this matters:</b> constraints are what NESO pays when the network can't carry power from where it is made to where it is used, mostly Scottish wind turned down and stations further south turned up. It is the part of balancing that more transmission capacity would cut.</p>
+    ${gauge}
+    <p class="small muted">Source: NESO daily balancing costs, constraint breakdown and BSUoS fixed tariffs (NESO data portal); demand from Elexon. NESO publishes these a few days behind, so the latest day here is ${esc(dayLabel(S.to))}.</p>`;
+  const ds=S.ds,avg=(i,f)=>{const w=ds.slice(Math.max(0,i-6),i+1);return w.reduce((a,x)=>a+f(x),0)/w.length};
+  const lab=ds.length>120?(x=>x.D.slice(8)==='01'&&+x.D.slice(5,7)%2===1):ds.length>40?(x=>['01','15'].includes(x.D.slice(8))):((x,i)=>i%5===0);
+  const rows=ds.map((x,i)=>({sp:lab(x,i)?1:2,t:dayLabel(x.D),all:avg(i,y=>y.tot),con:avg(i,y=>y.c[3])}));
+  mount('cCost',el=>drawLines(el,rows,[{name:'All balancing',f:r=>r.all,cls:'s-bid',tipFmt:fmtM},{name:'Constraints',f:r=>r.con,cls:'s-offer',tipFmt:fmtM}],shortGBP,true));
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-crange]');if(b){COSTS.rng=+b.dataset.crange;store.set('bmw_crange',String(COSTS.rng));renderCosts();renderEvidence();if(PAGE==='product')renderProduct();return}
+  if(e.target.closest('[data-act=costs-retry]')){COSTS.err='';loadCosts()}
+});
+
+/* ---------- the evidence: what needs fixing ---------- */
+// Each finding: a number from the data, what it points to, and what the data can't show. It points; it doesn't prove.
+const SCOT=new Set(['_N','_P']);
+function evNorthSouth(M){
+  const ki=keyInfo();let down=0,up=0,downN=0;
+  for(const u of M.units){const g=ki[u.station]?.reg||u.region;if(u.fuel==='Interconnector')continue;
+    if(SCOT.has(g)){if(u.bidCF>0){down+=u.bidCF;downN++}}else up+=Math.max(0,u.offCF||0)}
+  return {down,up,downN};
+}
+function evHigh(M){
+  const T=thr(),hi=M.stations.filter(r=>r.off>0&&isFinite(r.price)&&M.midAvg>0&&r.price/M.midAvg>=T),tot=hi.reduce((a,r)=>a+r.off,0),g={};
+  for(const r of hi)for(const o of ownersOf(r.key,r.lead))g[o.o]=(g[o.o]||0)+r.off*o.s;
+  const top=Object.entries(g).sort((a,b)=>b[1]-a[1]);
+  return {T,n:hi.length,tot,share:M.cfOff>0?tot/M.cfOff:NaN,top};
+}
+function renderEvidence(){
+  const el=$('#evBody');if(!el||PAGE!=='evidence')return;
+  const M=MODEL,S=COSTS.d?costSpan(365):null,G=COSTS.d?costGauge():null;
+  const card=(h,num,points,cant,extra='')=>`<article class="evcard"><h2>${h}</h2><p class="big">${num}</p>${extra}<h3>What it points to</h3><p>${points}</p><h3>What the data can't show</h3><p class="small muted">${cant}</p></article>`;
+  const wait=(what)=>`<p class="small muted">${what}</p>`;
+  let html=`<div class="kick muted">The evidence</div><h1>What needs fixing</h1><p class="lede">What the balancing data shows about where the money goes and why, and what each finding points to. The findings point to problems; on their own they don't prove causes or choose between remedies.</p>`;
+  // 1 constraints, 12 months
+  if(S){
+    const k=S.ds.filter(x=>x.k),th=k.reduce((a,x)=>a+x.k.th,0),vo=k.reduce((a,x)=>a+x.k.vo,0),kt=k.reduce((a,x)=>a+x.k.th+x.k.vo+x.k.ine+x.k.ll,0);
+    const all=COSTS.d,prev=all.filter(x=>x.D>=shift(S.from,-365)&&x.D<shift(S.to,-364)),prevCons=prev.reduce((a,x)=>a+x.c[3],0),yoy=prev.length>=300?S.cons/prevCons-1:NaN;
+    html+=card(S.consShare>=.5?'1. Constraints are the largest balancing cost':'1. Constraints',`Constraints cost <b>${esc(fmtM(S.cons))}</b> in the 12 months to ${esc(dayLabel(S.to))}: <b>${esc(pct(S.consShare))}</b> of all balancing costs${isFinite(yoy)?`, ${yoy>=0?'up':'down'} ${esc(pct(Math.abs(yoy)))} on the year before`:''}.${kt>0?` Lines running full (thermal constraints) were ${esc(pct(th/kt))} of the constraint costs NESO broke down; voltage ${esc(pct(vo/kt))}.`:''}`,
+      'Not enough network to carry power from where it is made (Scottish and North Sea wind) to where it is used. The remedies are building transmission faster (for example the Eastern Green Link cables), connecting new generation and storage where the network has room, and using flexible demand and storage on the far side of a constraint.',
+      "Whether a particular line is worth its cost, or how quickly it can be built. Those are network-planning cost-benefit questions for NESO and Ofgem.",
+      `<h3>Constraint cost by month</h3><div id="evMon"></div>`);
+  }else html+=`<article class="evcard"><h2>1. Constraints</h2>${wait(COSTS.busy?'Loading 12 months of balancing costs from NESO…':COSTS.err?'NESO\'s balancing costs did not load: '+esc(COSTS.err):'Loading NESO\'s balancing costs…')}</article>`;
+  // 2 north-south, loaded day
+  if(M){const N=evNorthSouth(M);
+    html+=card('2. Paying the north to turn down and the south to turn up',`On ${esc(dayLabel(M.D))}, NESO ${N.downN?`paid <b>${esc(fmtM(N.down))}</b> to ${N.downN} unit${N.downN>1?"s":""} in Scotland to turn down`:"paid no unit in Scotland to turn down"}, and <b>${esc(fmtM(N.up))}</b> to stations in England and Wales to turn up.`,
+      "The same shortage of north–south network capacity, paid for twice: once to stop power in Scotland and again to replace it further south. A single national wholesale price gives no signal about where generation or demand should be; in 2025 the government chose to keep national pricing and reform it rather than move to zonal prices, so locational signals have to come from network charges and connection reform.",
+      "How much of each day's turn-down and turn-up was caused by constraints rather than ordinary balancing. The map's Live view shows the boundaries; NESO's constraint breakdown (finding 1) gives the total. One day is not a trend: add up a period on the dashboard to check.")}
+  else html+=`<article class="evcard"><h2>2. North and south</h2>${wait('Load a day on the dashboard to fill this.')}</article>`;
+  // 3 batteries vs gas
+  if(M){const B=battDay(M),bv=B.bat.vol,gv=B.gas.vol,pB=bv>0?B.bat.cost/bv:NaN,pG=gv>0?B.gas.cost/gv:NaN;
+    if(bv+gv>0)html+=card(bv>=gv?'3. Batteries and gas':'3. Gas still does most of the turning up',`On ${esc(dayLabel(M.D))}, batteries did <b>${esc(pct(bv+gv>0?bv/(bv+gv):NaN))}</b> of the turning up that batteries and gas did between them (${esc(fmtN(bv))} MWh against ${esc(fmtN(gv))} MWh)${isFinite(pB)&&isFinite(pG)?`, at an average ${esc(fmtP(pB))}/MWh against ${esc(fmtP(pG))}/MWh for gas`:''}.`,
+      "Whether NESO's control room can use batteries as fully as their offers allow. Batteries passed over for dearer gas are called \"skipped\"; NESO has been upgrading its dispatch systems (the Open Balancing Platform) to instruct many small units at once.",
+      "Whether a battery was actually skipped. That needs the prices each battery offered, not just the ones accepted (Elexon's bid-offer data), which the app doesn't load yet. Gas also provides things batteries can't, such as running for many hours or holding voltage, so some of the gap is legitimate.")}
+  // 4 high prices
+  if(M&&isFinite(M.midAvg)){const H=evHigh(M);
+    const top3=H.top.slice(0,3).reduce((a,x)=>a+x[1],0);
+    html+=card('4. Payments at many times the market price',H.n?`On ${esc(dayLabel(M.D))}, ${H.n} station${H.n>1?'s were':' was'} paid an average of ${H.T}× the market price or more for turning up: <b>${esc(fmtM(H.tot))}</b>, ${esc(pct(H.share))} of all offer money. The three largest owner groups among them took ${esc(pct(H.tot>0?top3/H.tot:NaN))} of it: ${H.top.slice(0,3).map(([o,v])=>`${esc(o)} ${esc(fmtM(v))}`).join(', ')}.`
+      :`On ${esc(dayLabel(M.D))}, no station was paid an average of ${H.T}× the market price or more for turning up. Change the threshold above the station table, or load other days: these payments come in bursts when the network is tight.`,
+      "Market power where only one or two stations can solve a local problem, so they can name their price. Ofgem's licence condition against excessive prices during constraints (the Transmission Constraint Licence Condition) exists for this; contracting for constraint services in advance and more network competition both reduce it.",
+      "Whether any price was excessive. A high average can reflect start-up costs, short runs or a station's real costs, and cashflow isn't profit. Ofgem judges that case by case with information this app doesn't have.")}
+  // 5 households
+  if(S){const kwh=homeKwh();
+    html+=card('5. What it means for a household',`Balancing cost about <b>£${esc(S.home.toFixed(0))} a year</b> for a home using ${esc(fmtN(kwh))} kWh over the last 12 months (${fmtR(S.perMWh)}/MWh, with VAT); constraints were ${esc(pct(S.consShare))} of it.${G?.next?` NESO's ${esc(G.next.pub.toLowerCase())} rate from ${esc(dayLabel(G.next.from))} is ${fmtR(G.next.rate)}/MWh against ${fmtR(G.cur.rate)} now.`:''}`,
+      "Cutting constraint costs is the biggest lever on this part of the bill. It is a small part of the whole bill, though: wholesale energy, network charges and policy costs are larger.",
+      "The rest of the bill. This app sees balancing, not the forward wholesale prices that drive the price cap.")}
+  html+=`<article class="evcard"><h2>What the data can't settle</h2><ul class="small"><li>Network build costs money now to save money later; whether a project is worth it depends on forecasts of demand, wind and prices.</li><li>Every remedy moves costs between groups: generators, suppliers, billpayers in different regions and taxpayers.</li><li>All figures are indicative or as NESO first publishes them, and later settlement runs move them. Cashflow is not profit.</li></ul></article>`;
+  el.innerHTML=html;
+  if(S&&$('#evMon')){const mon={};for(const x of S.ds){const m=x.D.slice(0,7);mon[m]=(mon[m]||0)+x.c[3]}
+    // months the period only partly covers are labelled, so they don't read as cheap months
+    const part=m=>(m===S.from.slice(0,7)&&S.from.slice(8)!=='01')||(m===S.to.slice(0,7)&&shift(S.to,1).slice(8)!=='01');
+    hbars($('#evMon'),Object.entries(mon).map(([m,v])=>({m,v})),r=>new Date(r.m+'-01T12:00Z').toLocaleDateString('en-GB',{month:'short',year:'numeric'})+(part(r.m)?' (part)':''),r=>r.v,fmtM,13)}
 }
 function renderBids(){
   const M=MODEL;
@@ -2098,12 +2271,13 @@ $('#oFrom').max=today;$('#oTo').max=today;$('#oTo').value=dEl.value;
 // Pages: the data and the household guide (remembered as bmw_page)
 let PAGE='data';
 function showPage(p){
-  PAGE=['guide','admin','product'].includes(p)?p:'data';store.set('bmw_page',PAGE);
-  for(const [id,k] of [['#pgData','data'],['#pgGuide','guide'],['#pgAdmin','admin'],['#pgProduct','product']])$(id).hidden=PAGE!==k;
+  PAGE=['guide','admin','product','evidence'].includes(p)?p:'data';store.set('bmw_page',PAGE);
+  for(const [id,k] of [['#pgData','data'],['#pgGuide','guide'],['#pgAdmin','admin'],['#pgProduct','product'],['#pgEvidence','evidence']])$(id).hidden=PAGE!==k;
   document.querySelectorAll('#pgTabs button').forEach(b=>{if(b.dataset.pg===PAGE)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   navMark();closeSide();
   if(PAGE==='admin')openAdmin();
   if(PAGE==='product')renderProduct();
+  if(PAGE==='evidence'){renderEvidence();loadCosts()}
   if(PAGE==='data')for(const st of Object.values(MAPS))if(st.P)paintMap(st);
   liveTimer();
 }
@@ -2137,7 +2311,7 @@ function renderGuide(){
     ${isFinite(perDay)?`<div class="gbig">${esc(money(perDay))}</div><p class="small">for that day, for a home using ${esc(fmtN(kwh))} kWh a year (${esc(fmtN(kwh/365,1))} kWh a day), before VAT.</p>`:''}
     <p class="small muted">${perMWh>t.r?'That is more than':'That is less than'} the £${t.r.toFixed(2)} per MWh BSUoS rate, which averages over months of busy and quiet days and also covers costs not shown in this app, such as reserve contracts. You don't pay a day's cost directly: it is pooled into future rates.</p>`;
 }
-$('#gKwh').addEventListener('input',()=>{if(isFinite(gKwh()))store.set('bmw_kwh',$('#gKwh').value);renderGuide()});
+$('#gKwh').addEventListener('input',()=>{if(isFinite(gKwh()))store.set('bmw_kwh',$('#gKwh').value);renderGuide();renderCosts()});
 $('#gTar').addEventListener('change',renderGuide);
 /* ---------- data products ---------- */
 // Every chart and table on the dashboard as a data product: a page with what it is, every column in plain English,
@@ -2350,6 +2524,17 @@ const PRODUCTS=[
   detail:{grain:'One row per warning.',fields:[fld('published','Published','text','When NESO published it (UK time).'),fld('type','Kind','text','As NESO labels it.'),fld('text','Text','text','The warning as published.')],
     rows:(p,M)=>M.warns.map(w=>({published:new Date(w.t).toLocaleString('en-GB',{timeZone:'Europe/London',dateStyle:'medium',timeStyle:'short'}),type:w.type,text:w.text}))}},
 
+{id:'costs',name:'Balancing costs and your bill',group:'period',anchor:'#costSec',host:'#costBody',need:'costs',filters:[],chart:'html',
+  about:"Everything NESO spent balancing the grid each day, by category, with demand and the cost per MWh. The period is the one chosen on the dashboard (30 days, 90 days or 12 months).",
+  source:"NESO daily balancing costs (BSUoS cost data) and constraint breakdown, from the NESO data portal; daily demand from Elexon (/demand/outturn/daily).",
+  notes:['Costs are as NESO first publishes them, a few days behind; they are revised later.','Demand here is Elexon\'s daily outturn, close to but not the same as the demand BSUoS is charged on.'],
+  summary:{grain:'One row per balancing cost category, plus a total.',fields:[fld('category','Category','text',"NESO's category: energy imbalance, frequency control, positive and negative reserve, constraints, other."),fld('cost_gbp','Cost','gbp','Added up over the period.'),fld('share','Share','share','Part of the total.'),fld('per_mwh','Per MWh of demand','price','Cost ÷ demand over the period.'),fld('home_per_year_gbp','A typical home, a year','gbp','Per MWh × the household kWh set in the guide (2,700 by default) ÷ 1,000, plus 5% VAT.')],
+    rows:()=>{const S=costSpan(COSTS.rng);if(!S)return [];const dem=S.ds.filter(x=>isFinite(x.dem)).reduce((a,x)=>a+x.dem,0),k=homeKwh()/1000*1.05;
+      return [...COST_CATS.map((c,i)=>[c,S.cat[i]]),['All balancing',S.tot]].map(([category,v])=>({category,cost_gbp:v,share:S.tot?v/S.tot:NaN,per_mwh:dem>0?v/dem:NaN,home_per_year_gbp:dem>0?v/dem*k:NaN}))}},
+  detail:{grain:'One row per day.',fields:[fld('date','Date','date','Settlement day.'),...COST_CATS.map((c,i)=>fld(['energy_imbalance','frequency_control','positive_reserve','constraints','negative_reserve','other'][i]+'_gbp',c,'gbp',`NESO's ${c.toLowerCase()} cost for the day.`)),fld('total_gbp','All balancing','gbp','All categories.'),fld('thermal_constraints_gbp','Thermal constraints','gbp','From NESO\'s constraint breakdown: lines running full.'),fld('voltage_constraints_gbp','Voltage constraints','gbp','From the constraint breakdown: holding voltage.'),fld('demand_mwh','Demand','mwh','Elexon daily demand outturn.'),fld('per_mwh','Per MWh','price','All balancing ÷ demand.')],
+    rows:()=>(costSpan(COSTS.rng)?.ds||[]).map(x=>{const o={date:x.D};['energy_imbalance','frequency_control','positive_reserve','constraints','negative_reserve','other'].forEach((k,i)=>o[k+'_gbp']=x.c[i]);return {...o,total_gbp:x.tot,thermal_constraints_gbp:x.k?x.k.th:NaN,voltage_constraints_gbp:x.k?x.k.vo:NaN,demand_mwh:x.dem,per_mwh:x.dem>0?x.tot/x.dem:NaN}})},
+  draw:(el,S)=>hbars(el,S.filter(r=>r.category!=='All balancing'),r=>r.category,r=>r.cost_gbp,fmtM)},
+
 {id:'compare',name:'Compare days',group:'period',anchor:'#cmp',need:'cmp',filters:['days'],chart:'html',
   about:'Day-by-day totals for a run of days: offers, bids, NESO trades and the top earners.',
   source:'Elexon indicative cashflows and DISBSAD, one day at a time (days three or more days old are kept on this computer).',
@@ -2425,7 +2610,7 @@ function pOwnStations(p){
 }
 
 /* the product page */
-const pAvail=p=>p.need==='ref'?true:(p.need||'day')==='day'?!!MODEL:p.need==='cmp'?!!CMPRES?.some(r=>!r.err):!!OWN?.stations?.length;
+const pAvail=p=>p.need==='ref'?true:p.need==='costs'?!!COSTS.d?.length:(p.need||'day')==='day'?!!MODEL:p.need==='cmp'?!!CMPRES?.some(r=>!r.err):!!OWN?.stations?.length;
 const pFields=t=>typeof t.fields==='function'?t.fields():t.fields;
 function pOptions(p,M){
   const opt=(v,l,sel)=>`<option value="${esc(v)}"${String(v)===String(sel)?' selected':''}>${esc(l)}</option>`;
@@ -2459,6 +2644,7 @@ function pActive(p,M){
   return a;
 }
 function pCovers(p,M){
+  if(p.need==='costs'){const S=COSTS.d&&costSpan(COSTS.rng);return S?`${dayLabel(S.from)} to ${dayLabel(S.to)} (${S.days} days)`:COSTS.busy?'Loading from NESO…':'Not loaded yet'}
   if(p.need==='ref')return `${Object.keys(BATT).length} battery stations${M?`, with money for ${dayLabel(M.D)}`:'; load a day to add what each was paid'}`;
   if((p.need||'day')==='day')return M?dayLabel(M.D):'No day loaded yet';
   if(p.need==='cmp'){const d=pDays(p);return d.length?`${dayLabel(d[0].D)} to ${dayLabel(d.at(-1).D)} (${d.length} day${d.length>1?'s':''})`:'No days compared yet'}
@@ -2474,7 +2660,7 @@ function renderProduct(){
   if(ok){try{S=p.summary.rows(p,M);D=p.detail.rows(p,M)}catch(e){logErr(`data product ${p.id}`,e)}}
   PDATA={p,S,D};
   const view=PVIEW==='detail'?p.detail:p.summary,rows=PVIEW==='detail'?D:S,fs=pFields(view),N=100,act=pActive(p,M);
-  const go={day:['Load a day on the dashboard','#hero'],cmp:['Compare some days on the dashboard','#cmp'],own:['Add up a period on the dashboard','#own']}[p.need||'day'];
+  const go={costs:['Wait for NESO\'s balancing costs to load on the dashboard','#costSec'],day:['Load a day on the dashboard','#hero'],cmp:['Compare some days on the dashboard','#cmp'],own:['Add up a period on the dashboard','#own']}[p.need||'day'];
   $('#prodBody').innerHTML=`<div class="kick muted">Data product · ${p.group==='day'?'one day':p.group==='ref'?'reference':'over a period'}</div>
     <h1>${esc(p.name)}</h1><p class="lede">${esc(p.about)}</p>
     <dl class="pmeta"><dt>Covers</dt><dd>${esc(pCovers(p,M))}</dd><dt>Source</dt><dd>${esc(p.source)}</dd><dt>Summed-up numbers</dt><dd>${esc(p.summary.grain)}</dd><dt>Full detail</dt><dd>${esc(p.detail.grain)}</dd><dt>Note</dt><dd>${esc(SYS_NOTE)}${(p.notes||[]).map(n=>' '+esc(n)).join('')}</dd></dl>
@@ -2493,7 +2679,7 @@ function renderProduct(){
 }
 function pDownload(kind){
   const {p,S,D}=PDATA||{};if(!p)return;
-  const M=MODEL,stamp=p.need==='ref'?(M?.D||BATT_META.built):(p.need||'day')==='day'?M?.D:p.need==='cmp'?`${pDays(p)[0]?.D}-to-${pDays(p).at(-1)?.D}`:`${OWN?.a}-to-${OWN?.b}`;
+  const M=MODEL,stamp=p.need==='costs'?(()=>{const S=costSpan(COSTS.rng);return `${S?.from}-to-${S?.to}`})():p.need==='ref'?(M?.D||BATT_META.built):(p.need||'day')==='day'?M?.D:p.need==='cmp'?`${pDays(p)[0]?.D}-to-${pDays(p).at(-1)?.D}`:`${OWN?.a}-to-${OWN?.b}`;
   const slug=pActive(p,M).join('-').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
   const base=`bm-${p.id}-${kind}-${stamp}${slug?'-'+slug:''}`;
   if(kind==='schema'){
@@ -2947,7 +3133,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
