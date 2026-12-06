@@ -17,7 +17,7 @@ const proj = ([lon, lat]) => [(lon - VIEW.lon0) * VIEW.kx, (VIEW.lat1 - lat) * V
 
 // Douglas–Peucker. A closed ring starts and ends on the same point, so it is split at the point farthest
 // from the start and each half simplified on its own.
-function simplifyRing(ring, tol) {
+export function simplifyRing(ring, tol) {
   const [x0, y0] = ring[0]; let far = 0, fd = -1;
   ring.forEach(([x, y], i) => { const d = Math.hypot(x - x0, y - y0); if (d > fd) { fd = d; far = i; } });
   return [...simplify(ring.slice(0, far + 1), tol), ...simplify(ring.slice(far), tol).slice(1)];
@@ -34,7 +34,7 @@ function simplify(pts, tol) {
   }
   return pts.filter((_, i) => keep[i]);
 }
-const area = r => Math.abs(r.reduce((s, [x, y], i) => { const [x2, y2] = r[(i + 1) % r.length]; return s + x * y2 - x2 * y; }, 0)) / 2;
+export const area = r => Math.abs(r.reduce((s, [x, y], i) => { const [x2, y2] = r[(i + 1) % r.length]; return s + x * y2 - x2 * y; }, 0)) / 2;
 const inView = r => r.some(([x, y]) => x > -40 && x < VIEW.w + 40 && y > -40 && y < VIEW.h + 40);
 
 function pathFor(features, tol, minArea) {

@@ -9,6 +9,14 @@ contextBridge.exposeInMainWorld('bmw', {
   version: () => ipcRenderer.invoke('bmw:version'),
   logError: (msg) => ipcRenderer.send('bmw:log', String(msg)),
   onCheck: (cb) => ipcRenderer.on('bmw:check', () => cb()),
+  // Europe page: ENTSO-E queries go through the main process, which holds the token
+  europe: {
+    status: () => ipcRenderer.invoke('bmw:euStatus'),
+    setKey: (tok) => ipcRenderer.invoke('bmw:euSetKey', String(tok || '')),
+    query: (params) => ipcRenderer.invoke('bmw:euQuery', params),
+    // open sources with no CORS headers, fetched by the main process from an allow-list
+    fetchJson: (src, path, q) => ipcRenderer.invoke('bmw:euOpen', String(src), String(path), q || {})
+  },
   // Admin page: local changes, the repo (source copy only) and the error log
   admin: {
     load: () => ipcRenderer.invoke('bmw:adminLoad'),

@@ -1,7 +1,8 @@
 // BM Winners: desktop shell (window, tray, single instance, start with Windows)
-const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell, Notification } = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell, Notification, safeStorage } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const europe = require('./europe');
 
 const DEV = !app.isPackaged;
 const APP_ID = DEV ? 'com.huwneyroud.bmwinners.dev' : 'com.huwneyroud.bmwinners';
@@ -180,6 +181,23 @@ if (!app.requestSingleInstanceLock()) {
   });
   ipcMain.on('bmw:openLog', openLog);
   ipcMain.on('bmw:openSettings', () => shell.openPath(app.getPath('userData')));
+
+  // Europe page: ENTSO-E Transparency Platform queries, made here because they need the user's token and
+  // ENTSO-E sends no CORS headers. The token stays in <userData>\entsoe.json, encrypted where Windows allows.
+  const euTok = europe.tokenStore(fs, path.join(app.getPath('userData'), 'entsoe.json'), safeStorage);
+  const euLimit = europe.limiter();
+  ipcMain.handle('bmw:euStatus', () => { try { return { set: !!euTok.get(), encrypted: euTok.encrypted() }; } catch (e) { logError('europe: token', e); return { set: false, encrypted: false }; } });
+  ipcMain.handle('bmw:euSetKey', (_e, tok) => { euTok.set(tok); return { set: !!euTok.get(), encrypted: euTok.encrypted() }; });
+  ipcMain.handle('bmw:euQuery', async (_e, params) => {
+    try { return await europe.query(params, euTok.get(), { limit: euLimit }); }
+    catch (e) { return { error: e.message, code: e.code || '' }; }
+  });
+  // open European sources that send no CORS headers (Energinet, Nord Pool's outage messages): no token involved
+  const openLimit = europe.limiter(120, 4);
+  ipcMain.handle('bmw:euOpen', async (_e, src, p, q) => {
+    try { return await europe.openJson(src, p, q, { limit: openLimit }); }
+    catch (e) { return { error: e.message }; }
+  });
 
   app.on('second-instance', showWin);
   app.on('before-quit', () => { quitting = true; });

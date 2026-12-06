@@ -10,6 +10,7 @@ Who got paid to balance the GB grid. A small Windows app that pulls Elexon's pub
 - a morning alert when yesterday was expensive
 - a plain-English guide for households: how balancing works, how it reaches electricity bills (with a calculator) and why prices rise and fall
 - data products: each chart and table has its own page, reached from the left-hand menu, with a description of every column, filters (date, time, region, owner, fuel, lead party and more), a preview, and downloads of the full detail and the summed-up chart numbers
+- Europe: for every bidding zone in continental Europe, the Nordics, the Baltics and Ireland, one market day's prices, generation by fuel and demand, where prices split between neighbours (a sign of a full link), and for each zone the units that generated, cross-border flows, imbalance prices and power station outages (needs a free ENTSO-E token, see below)
 - an Admin page to manage the data behind it: owner groups, station locations and names, BSUoS rates, grid boundaries, caches and the error log
 
 Data comes from the Elexon Insights Solution API (data.elexon.co.uk), which is public and needs no key. Figures are indicative settlement.
@@ -26,6 +27,22 @@ npm start
 If something goes wrong, right-click the tray icon and choose **Open error log**.
 
 Inter and Space Grotesk are bundled in `app/fonts` under the SIL Open Font License (see the `OFL-*.txt` files there).
+
+## Europe
+
+The Europe page uses the [ENTSO-E Transparency Platform](https://transparency.entsoe.eu/), which needs a free personal security token:
+
+1. Register at transparency.entsoe.eu.
+2. Email transparency@entsoe.eu with the subject "Restful API access", giving the email address you registered with.
+3. Once they have switched it on, sign in, open My Account Settings and generate a security token.
+4. Paste it into the Europe page. It is kept in the app's settings folder (encrypted by Windows) and only sent to ENTSO-E.
+
+Before the token arrives, choosing a zone still shows two things that need no key:
+
+- outage messages from Nord Pool's REMIT platform (which company has which plant or line out, and why), for every zone
+- live figures from the national system operator for Denmark (Energinet), Belgium (Elia), France (RTE), Spain (Red Eléctrica) and Germany and Luxembourg (SMARD)
+
+ENTSO-E only works in the desktop app, since it doesn't let web pages call it directly; the same goes for Nord Pool and Energinet. Great Britain stays on Elexon and NESO, since ENTSO-E has had no GB data since 2021. The outline of Europe is from Natural Earth (public domain).
 
 ## Owner mapping
 

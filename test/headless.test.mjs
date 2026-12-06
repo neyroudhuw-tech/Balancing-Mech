@@ -92,7 +92,8 @@ async function openPage(opts = {}) {
   virtualConsole.on('error', m => logs.push(String(m)));
   virtualConsole.on('jsdomError', e => errors.push(e.message));
   const dom = new JSDOM(html, {url: 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(w) {
-    w.__bmwTest = {timeout: 100, backoff: 0, compare: !!opts.compare, costs: !!opts.costs};
+    w.__bmwTest = {timeout: 100, backoff: 0, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe};
+    if (opts.bmw) w.bmw = opts.bmw(w);
     w.ResizeObserver = class { observe() {} disconnect() {} };
     w.URL.createObjectURL = b => { w.__lastBlob = b; return 'blob:x'; };
     w.URL.revokeObjectURL = () => {};
@@ -104,6 +105,11 @@ async function openPage(opts = {}) {
         const fc = opts.costs && !opts.costsFail && fakeCosts(url);
         if (fc) return Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result: fc})});
         return Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result: {records: opts.neso || NESO_ROWS}})});
+      }
+      if (!url.startsWith(API)) {
+        counts.open = (counts.open || 0) + 1;
+        const j = opts.open?.(url);
+        return Promise.resolve(j ? {ok: true, status: 200, json: async () => j} : {ok: false, status: 404, json: async () => ({})});
       }
       const path = url.replace(API, '');
         if (opts.costs && path.startsWith('/demand/outturn/daily')) return Promise.resolve({ok: true, status: 200, json: async () => ({data: COST_DAYS.map(D => ({settlementDate: D, demand: 800000}))})});
@@ -694,7 +700,7 @@ test('menu: a data product for every chart and table, each with schema, preview 
   assert.equal(entries.length, T.PRODUCTS.length);
   assert.ok(T.PRODUCTS.length >= 15);
   // each product also has a link under its chart or table on the dashboard
-  for (const p of T.PRODUCTS) assert.ok(w.document.querySelector(`#pgData .prodlink [data-prod="${p.id}"]`), `${p.id} link on the dashboard`);
+  for (const p of T.PRODUCTS) assert.ok(w.document.querySelector(`${p.group === 'europe' ? '#pgEurope' : '#pgData'} .prodlink [data-prod="${p.id}"]`), `${p.id} link on its page`);
   for (const p of T.PRODUCTS.filter(p => p.group === 'day')) {
     w.document.querySelector(`#prodNav [data-prod="${p.id}"]`).click();
     assert.equal($('#pgProduct').hidden, false);
@@ -1061,6 +1067,16 @@ test('station table: search, sort by owner and the top three marked', async () =
   assert.equal($('#rankCtl').hidden, false);
 });
 
+test('the specification download lists the pages, sections, every data product and the data sources', async () => {
+  const p = await openPage(), {$, w} = p;
+  assert.ok($('#specBtn'));
+  const html = await w.__bmwTest.specDoc();
+  assert.match(html, /^<!doctype html>/);
+  for (const t of ['What it does', 'Pages', 'Dashboard sections', 'Data products', 'Data used', 'Things to bear in mind', 'Elexon Insights API', 'NESO data portal'])
+    assert.ok(html.includes(t), t);
+  for (const pr of w.__bmwTest.PRODUCTS) assert.ok(html.includes(pr.name.replace(/&/g, '&amp;').replace(/'/g, '&#39;')), pr.name);
+});
+
 test('stationKey strips the trailing unit number only', async () => {
   const {T} = await openPage();
   const cases = {'SEAB-1': 'SEAB', 'DIDCB5': 'DIDCB', 'CNQPS-4': 'CNQPS', 'KLYN-A-1': 'KLYN-A', 'MOWEO-2': 'MOWEO', 'DRAXX-12': 'DRAXX', 'ABC': 'ABC'};
@@ -1118,4 +1134,378 @@ test('holdback counts offer half-hours with a zero physical notification', async
   assert.equal(h.mel, 120);
   assert.equal(h.share, 500 / 800);
   assert.equal(T.holdback(D, u, null), null);
+});
+
+/* ---------- Europe (ENTSO-E) ---------- */
+import {createRequire} from 'node:module';
+import {deflateRawSync} from 'node:zlib';
+const europe = createRequire(import.meta.url)('../europe.js');
+
+// One CET market day: 30 Nov 2026 runs 29 Nov 23:00 UTC to 30 Nov 23:00 UTC
+const EU_D = '2026-11-30', EU_T0 = '2026-11-29T23:00Z', EU_T1 = '2026-11-30T23:00Z';
+const pts = (vals, tag = 'quantity', extra = () => '') => vals.map((v, i) => v == null ? '' : `<Point><position>${i + 1}</position><${tag}>${v}</${tag}>${extra(i)}</Point>`).join('');
+const period = (vals, res = 'PT60M', tag, extra) => `<Period><timeInterval><start>${EU_T0}</start><end>${EU_T1}</end></timeInterval><resolution>${res}</resolution>${pts(vals, tag, extra)}</Period>`;
+const doc = (root, series) => `<?xml version="1.0" encoding="UTF-8"?><${root} xmlns="urn:iec62325.351:tc57wg16:451-6:x:7:3"><mRID>x</mRID>${series}</${root}>`;
+const h24 = v => Array.from({length: 24}, (_, i) => typeof v === 'function' ? v(i) : v);
+const EIC = {DE: '10Y1001A1001A82H', FR: '10YFR-RTE------C', NL: '10YNL----------L', ES: '10YES-REE------0', PT: '10YPT-REN------W'};
+const PRICES = {[EIC.DE]: h24(100), [EIC.FR]: h24(i => i >= 18 && i <= 20 ? 150 : 100), [EIC.ES]: h24(50), [EIC.PT]: h24(50)};
+const outage = (id, rev, status, kind, unit, nom, avail, reason) => doc('Unavailability_MarketDocument', `<revisionNumber>${rev}</revisionNumber><docStatus><value>${status}</value></docStatus><TimeSeries><businessType>${kind}</businessType><start_DateAndOrTime.date>2026-11-30</start_DateAndOrTime.date><start_DateAndOrTime.time>06:00:00Z</start_DateAndOrTime.time><end_DateAndOrTime.date>2026-12-02</end_DateAndOrTime.date><end_DateAndOrTime.time>00:00:00Z</end_DateAndOrTime.time><production_RegisteredResource.name>${unit} site</production_RegisteredResource.name><production_RegisteredResource.pSRType.psrType>B05</production_RegisteredResource.pSRType.psrType><production_RegisteredResource.pSRType.powerSystemResources.name>${unit}</production_RegisteredResource.pSRType.powerSystemResources.name><production_RegisteredResource.pSRType.powerSystemResources.nominalP unit="MAW">${nom}</production_RegisteredResource.pSRType.powerSystemResources.nominalP><Available_Period><timeInterval><start>2026-11-30T06:00Z</start><end>2026-12-02T00:00Z</end></timeInterval><resolution>PT1M</resolution><Point><position>1</position><quantity>${avail}</quantity></Point></Available_Period></TimeSeries><Reason><code>B18</code><text>${reason}</text></Reason>`).replace('<mRID>x</mRID>', `<mRID>${id}</mRID>`);
+// a fake of what the main process returns: {texts} or {error, code}
+function fakeEntsoe(q, calls) {
+  calls.push(q);
+  if (q.periodStart !== '202611292300' || q.periodEnd !== '202611302300') return {texts: []};
+  const ts = (inner, vals, res, tag, extra) => `<TimeSeries>${inner}${period(vals, res, tag, extra)}</TimeSeries>`;
+  switch (q.documentType) {
+    case 'A44': {
+      if (q.in_Domain === EIC.NL) return {texts: [doc('Publication_MarketDocument', ts('', Array.from({length: 96}, (_, i) => i % 2 ? 110 : 90), 'PT15M', 'price.amount'))]};
+      const v = PRICES[q.in_Domain]; if (!v) return {texts: []};
+      // France uses curve type A03: repeated prices are left out and must be filled forward
+      if (q.in_Domain === EIC.FR) return {texts: [doc('Publication_MarketDocument', ts('<curveType>A03</curveType>', v.map((x, i) => i && x === v[i - 1] ? null : x), 'PT60M', 'price.amount'))]};
+      return {texts: [doc('Publication_MarketDocument', ts('', v, 'PT60M', 'price.amount'))]};
+    }
+    case 'A75':
+      if (q.in_Domain === EIC.DE) return {texts: [doc('GL_MarketDocument',
+        ts(`<inBiddingZone_Domain.mRID>${EIC.DE}</inBiddingZone_Domain.mRID><MktPSRType><psrType>B19</psrType></MktPSRType>`, h24(20000)) +
+        ts(`<inBiddingZone_Domain.mRID>${EIC.DE}</inBiddingZone_Domain.mRID><MktPSRType><psrType>B04</psrType></MktPSRType>`, h24(10000)) +
+        ts(`<outBiddingZone_Domain.mRID>${EIC.DE}</outBiddingZone_Domain.mRID><MktPSRType><psrType>B10</psrType></MktPSRType>`, h24(1000)))]};
+      if (q.in_Domain === EIC.FR) return {texts: [doc('GL_MarketDocument', ts(`<inBiddingZone_Domain.mRID>${EIC.FR}</inBiddingZone_Domain.mRID><MktPSRType><psrType>B14</psrType></MktPSRType>`, h24(40000)))]};
+      return {texts: []};
+    case 'A65':
+      if (q.outBiddingZone_Domain === EIC.DE) return {texts: [doc('GL_MarketDocument', ts('', h24(35000)))]};
+      if (q.outBiddingZone_Domain === EIC.FR) return {texts: [doc('GL_MarketDocument', ts('', h24(38000)))]};
+      return {texts: []};
+    case 'A73': {
+      const u = (code, name, psr, mw) => ts(`<MktPSRType><psrType>${psr}</psrType><PowerSystemResources><mRID>${code}</mRID><name>${name}</name></PowerSystemResources></MktPSRType>`, h24(mw));
+      return {texts: [doc('GL_MarketDocument', u('11WD1', 'Big Lignite 1', 'B02', 900) + u('11WD2', 'Coast Wind', 'B18', i => i < 12 ? 300 : 0))]};
+    }
+    case 'A85': {
+      const cat = c => () => `<imbalance_Price.category>${c}</imbalance_Price.category>`;
+      return {texts: [doc('Balancing_MarketDocument', ts('', h24(i => i === 18 ? 900 : 120), 'PT60M', 'imbalance_Price.amount', cat('A05')) + ts('', h24(80), 'PT60M', 'imbalance_Price.amount', cat('A04')))]};
+    }
+    case 'A86': return {texts: [doc('Balancing_MarketDocument', ts('<flowDirection.direction>A01</flowDirection.direction>', h24(200)) + ts('<flowDirection.direction>A02</flowDirection.direction>', h24(50)))]};
+    case 'A80': return {texts: [
+      outage('out1', 1, 'A05', 'A54', 'Big Lignite 2', 800, 400, 'Boiler leak'),
+      outage('out1', 2, 'A05', 'A54', 'Big Lignite 2', 800, 0, 'Boiler leak, unit off'),
+      outage('out2', 1, 'A09', 'A54', 'Cancelled Unit', 500, 0, 'Cancelled'),
+      outage('out3', 1, 'A05', 'A53', 'Gas Plant', 400, 100, 'Maintenance')]};
+    case 'A11':
+      if (q.in_Domain === EIC.DE && q.out_Domain === EIC.FR) return {texts: [doc('Publication_MarketDocument', ts('', h24(2000)))]};
+      if (q.in_Domain === EIC.FR && q.out_Domain === EIC.DE) return {texts: [doc('Publication_MarketDocument', ts('', h24(500)))]};
+      return {texts: []};
+  }
+  return {texts: []};
+}
+const euBridge = (calls, opts = {}) => () => ({europe: {
+  status: async () => ({set: opts.key !== false, encrypted: true}),
+  setKey: async t => { if (t && t.length < 20) throw new Error("Error invoking remote method 'bmw:euSetKey': Error: That does not look like an ENTSO-E security token"); opts.key = !!t; return {set: !!t, encrypted: true}; },
+  query: async q => opts.query ? opts.query(q, calls) : fakeEntsoe(q, calls)
+}});
+const openEurope = async (opts = {}) => {
+  const calls = [], p = await openPage({europe: true, bmw: euBridge(calls, opts), ...opts});
+  p.$('#euDate').value = EU_D;
+  p.$('#pgTabs button[data-pg=europe]').click();
+  return {...p, calls};
+};
+
+test('europe: the market day follows Brussels time, with 23 and 25 hours when the clocks change', async () => {
+  const {T} = await openPage();
+  const d = T.euDay(EU_D);
+  assert.equal(new Date(d.start).toISOString(), '2026-11-29T23:00:00.000Z');
+  assert.equal(d.n, 24);
+  assert.equal(T.euDay('2026-03-29').n, 23);
+  assert.equal(T.euDay('2026-10-25').n, 25);
+  assert.equal(new Date(T.euDay('2026-07-01').start).toISOString(), '2026-06-30T22:00:00.000Z');
+});
+
+test('europe: without the desktop app the page explains why, and asks for no token', async () => {
+  const {$, text} = await openPage();
+  $('#pgTabs button[data-pg=europe]').click();
+  assert.equal($('#pgEurope').hidden, false);
+  assert.match(text($('#euKey')), /Most of the Europe page needs the desktop app/);
+  assert.match(text($('#euStatus')), /ENTSO-E data needs the desktop app/);
+});
+
+test('europe: with no token it shows how to get one, and saving one loads the day', async () => {
+  const p = await openEurope({key: false}), {$, w, text, until, calls} = p;
+  await until(() => /free ENTSO-E security token/.test(text($('#euKey'))));
+  assert.match(text($('#euKey')), /transparency@entsoe\.eu.*Restful API access/);
+  assert.equal(calls.length, 0, 'nothing is fetched without a token');
+  $('#euKeyIn').value = 'short';
+  $('#euKeyForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
+  await until(() => /does not look like/.test(text($('#euKey'))));
+  assert.doesNotMatch(text($('#euKey')), /Error invoking/);
+  $('#euKeyIn').value = 'abcdef12-3456-7890-abcd-ef1234567890';
+  $('#euKeyForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
+  await until(() => /^Loaded/.test(text($('#euStatus'))));
+  assert.match(text($('#euKey')), /token saved on this computer, encrypted by Windows/);
+});
+
+test('europe: prices, generation and demand for every zone, splits between neighbours and the map', async () => {
+  const p = await openEurope(), {$, w, text, until, calls, T} = p;
+  await until(() => /^Loaded/.test(text($('#euStatus'))));
+  const st = text($('#euStatus'));
+  assert.match(st, /Loaded Mon, 30 Nov 2026 \(market day, Central European Time\) for 5 of 45 zones/);
+  assert.match(st, /No day-ahead prices published for .*AT/);
+  // three overview queries per zone, all for the CET day
+  assert.equal(calls.filter(q => ['A44', 'A75', 'A65'].includes(q.documentType)).length, 45 * 3);
+  const de = T.euSum('DE-LU'), fr = T.euSum('FR'), nl = T.euSum('NL');
+  assert.equal(de.gen, 720000, 'wind 480,000 + gas 240,000 MWh; pumping is not generation');
+  assert.equal(de.load, 840000);
+  assert.equal(de.net, 120000);
+  assert.equal(Math.round(de.vre * 100), 67);
+  assert.equal(Math.round(de.fossil * 100), 33);
+  assert.equal(nl.avg, 100, '15-minute prices');
+  assert.equal(T.EU.Z.NL.price.h[0], 100, 'averaged to the hour');
+  assert.equal(fr.max, 150);
+  assert.equal(T.EU.Z.FR.price.h[5], 100, 'curve A03 gaps filled forward');
+  // borders: France split from Germany for 3 hours, Spain from France every hour, Spain and Portugal never
+  const sp = T.euSplits(), b = (a, c) => sp.find(x => (x.a === a && x.b === c) || (x.a === c && x.b === a));
+  assert.equal(b('FR', 'DE-LU').split, 3);
+  assert.equal(b('FR', 'DE-LU').high, 'FR');
+  assert.equal(b('FR', 'ES').split, 24);
+  assert.equal(b('ES', 'PT').split, 0);
+  assert.match(text($('#euSplits')), /Prices split on 2 of \d+ borders/);
+  // the map: a circle per zone, split lines, and the table sorted by price
+  assert.equal(w.document.querySelectorAll('#euMap g.euz').length, 45);
+  assert.equal(w.document.querySelectorAll('#euMap line.eusplit').length, 2);
+  assert.match(text($('#euLegend')), /Average day-ahead price/);
+  w.document.querySelector('#euMapTabs [data-eum=net]').click();
+  assert.match(text($('#euLegend')), /Importing/);
+  assert.equal(w.localStorage.getItem('bmw_eum'), 'net');
+  const rows = [...w.document.querySelectorAll('#euTable tbody tr')];
+  assert.equal(rows.length, 45);
+  assert.match(text(rows[0]), /France/);
+  assert.match(text(rows.find(r => /Germany/.test(text(r)))), /€100\.00 ?€100\.00 ?€100\.00 ?0 ?720 GWh ?840 GWh ?120 GWh ?67% ?33% ?Wind onshore/);
+});
+
+test('europe: one zone in detail: units, flows, imbalance, outages and signs of strain', async () => {
+  const p = await openEurope(), {$, w, text, until, T} = p;
+  await until(() => T.EU.det['DE-LU']?.done);
+  assert.equal(text($('#euZoneH')), 'Germany and Luxembourg');
+  // units of 100 MW or more
+  assert.match(text($('#euUnits')), /2 units .* reported output, 4% of the zone's generation/);
+  assert.match(text($('#euUnits')), /Big Lignite 1 ?Lignite ?21,600 MWh ?900 MW ?24/);
+  assert.match(text($('#euUnits')), /Coast Wind ?Wind offshore ?3,600 MWh ?300 MW ?12/);
+  // flows with France: 48 GWh in, 12 GWh out
+  assert.match(text($('#euFlows')), /France ?48\.0 GWh ?12\.0 GWh ?36\.0 GWh ?3 of 24/);
+  // imbalance: two prices (long and short) and both directions
+  assert.match(text($('#euImb')), /system was short \(deficit\): average €152\.50\/MWh, from €120\.00 to €900\.00 \(at 18:00\)/);
+  assert.match(text($('#euImb')), /4,800 MWh in the up direction, 1,200 MWh down/);
+  // outages: the latest version wins, the cancelled one is dropped
+  const out = text($('#euOut'));
+  assert.match(out, /Big Lignite 2 ?Hard coal ?Forced ?800 MW ?800 MW/);
+  assert.match(out, /Boiler leak, unit off/);
+  assert.doesNotMatch(out, /Cancelled Unit/);
+  assert.match(out, /Gas Plant ?Hard coal ?Planned ?300 MW ?400 MW/);
+  // signs of strain
+  const why = text($('#euWhy'));
+  assert.match(why, /averaged €100\.00\/MWh, the same all day/);
+  assert.match(why, /Prices split from France in 3 hours \(lower here\)/);
+  assert.match(why, /Demand was 120 GWh more than the zone generated \(14% of demand\)/);
+  assert.match(why, /1 forced outage took up to 800 MW out of service, the largest at Big Lignite 2 \(800 MW: Boiler leak, unit off\); planned outages took up to 300 MW/);
+  assert.match(why, /imbalance price, .*peaked at €900\.00\/MWh at 18:00, well above the day-ahead peak/);
+  // choosing another zone loads its detail and is remembered
+  w.document.querySelector('#euTable tr[data-euz=FR]').click();
+  assert.equal(text($('#euZoneH')), 'France');
+  assert.equal(w.localStorage.getItem('bmw_euzone'), 'FR');
+  await until(() => T.EU.det.FR?.done);
+  assert.match(text($('#euWhy')), /Prices split from Spain in 24 hours \(higher here\), Germany and Luxembourg in 3 hours \(higher here\)/);
+});
+
+test('europe: data products for the zones and for the chosen zone, with downloads', async () => {
+  const p = await openEurope(), {$, w, text, until, T, blobText} = p;
+  await until(() => T.EU.det['DE-LU']?.done);
+  assert.ok(w.document.querySelector('#prodNav [data-prod="eu-zones"]'));
+  T.openProduct('eu-zones');
+  assert.equal(T.pdata().S.length, 45);
+  assert.equal(T.pdata().D.length, 45 * 24);
+  assert.match(text($('#prodBody')), /From the ENTSO-E Transparency Platform/);
+  assert.doesNotMatch(text($('#prodBody .pmeta')), /Elexon/);
+  // the zone filter on the generation mix
+  T.openProduct('eu-mix');
+  assert.deepEqual(Array.from(T.pdata().S, r => r.fuel), ['Nuclear', 'Wind onshore', 'Gas']);
+  const sel = $('#prodBody [data-pf=zone]'); sel.value = 'DE-LU'; sel.dispatchEvent(new w.Event('change', {bubbles: true}));
+  assert.deepEqual(Array.from(T.pdata().S, r => r.fuel), ['Wind onshore', 'Gas']);
+  assert.ok(T.pdata().D.some(r => r.fuel === 'Pumped storage' && r.consumption_mwh === 24000));
+  w.document.querySelector('#prodBody [data-pact="dl-detail"]').click();
+  const csvText = await blobText();
+  assert.match(csvText.split('\n')[0], /zone,zone_name,fuel,psr_code,generation_mwh,consumption_mwh,share_of_zone/);
+  // detail products follow the chosen zone
+  T.openProduct('eu-outages');
+  assert.equal(T.pdata().D.length, 2);
+  assert.match(text($('#prodBody')), /Covers ?Germany and Luxembourg, Mon, 30 Nov 2026/);
+  T.openProduct('eu-imbalance');
+  assert.deepEqual(Array.from(T.pdata().S, r => r.measure), ['Day-ahead price', 'Imbalance price, system short', 'Imbalance price, system long', 'Imbalance volume, up', 'Imbalance volume, down']);
+  assert.equal(T.pdata().S[1].maximum_at, '18:00');
+  T.openProduct('eu-units');
+  assert.equal(T.pdata().D.length, 48);
+  // every column of every Europe product is described
+  for (const pr of T.PRODUCTS.filter(x => x.group === 'europe')) {
+    T.openProduct(pr.id);
+    for (const r of w.document.querySelectorAll('#prodBody table.schema tbody tr')) assert.ok(text(r.cells[3]).length > 5, `${pr.id}: ${text(r.cells[0])}`);
+  }
+});
+
+test('europe: a refused token stops the load and says so; a failed zone is named and logged', async () => {
+  const bad = await openEurope({query: () => ({error: 'ENTSO-E did not accept the security token (HTTP 401). Check it on the Europe page.', code: 'BADKEY'})});
+  await bad.until(() => /did not accept/.test(bad.text(bad.$('#euStatus'))));
+  await bad.until(() => !bad.T.EU.busy);
+  assert.ok(bad.calls.length < 45 * 3, 'stops early');
+  assert.equal(bad.T.EU.Z, null);
+  const some = await openEurope({query: (q, calls) => q.documentType === 'A75' && q.in_Domain === EIC.FR ? {error: 'HTTP 503 from ENTSO-E'} : fakeEntsoe(q, calls)});
+  await some.until(() => /^Loaded/.test(some.text(some.$('#euStatus'))));
+  assert.match(some.text(some.$('#euStatus')), /Did not load: France generation\. Load again to retry/);
+  assert.ok(some.logs.some(l => /Europe: generation for France/.test(l)));
+});
+
+test('europe module: checks queries, reads ZIP files, treats "no matching data" as empty and keeps the token safe', async () => {
+  assert.throws(() => europe.checkParams({documentType: 'A44', periodStart: '202611292300', periodEnd: '202611302300', securityToken: 'x'}), /not allowed/);
+  assert.throws(() => europe.checkParams({documentType: 'A99', periodStart: '202611292300', periodEnd: '202611302300'}), /not allowed/);
+  assert.throws(() => europe.checkParams({documentType: 'A44', in_Domain: 'a&b', periodStart: '202611292300', periodEnd: '202611302300'}), /Bad value/);
+  // a ZIP with one deflated and one stored file
+  const entry = (name, data, deflate) => {
+    const body = deflate ? deflateRawSync(data) : data, n = Buffer.from(name), lh = Buffer.alloc(30), ch = Buffer.alloc(46);
+    lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt16LE(deflate ? 8 : 0, 8); lh.writeUInt32LE(body.length, 18); lh.writeUInt32LE(data.length, 22); lh.writeUInt16LE(n.length, 26);
+    ch.writeUInt32LE(0x02014b50, 0); ch.writeUInt16LE(deflate ? 8 : 0, 10); ch.writeUInt32LE(body.length, 20); ch.writeUInt32LE(data.length, 24); ch.writeUInt16LE(n.length, 28);
+    return {local: Buffer.concat([lh, n, body]), central: ch, name: n};
+  };
+  const files = [entry('a.xml', Buffer.from('<a>first</a>'), true), entry('b.xml', Buffer.from('<b>second</b>'), false)];
+  let off = 0; const locals = [], centrals = [];
+  for (const f of files) { f.central.writeUInt32LE(off, 42); locals.push(f.local); centrals.push(Buffer.concat([f.central, f.name])); off += f.local.length; }
+  const cd = Buffer.concat(centrals), end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(2, 8); end.writeUInt16LE(2, 10); end.writeUInt32LE(cd.length, 12); end.writeUInt32LE(off, 16);
+  const zip = Buffer.concat([...locals, cd, end]);
+  assert.deepEqual(europe.unzip(zip).map(f => f.data.toString()), ['<a>first</a>', '<b>second</b>']);
+  const q = {documentType: 'A85', controlArea_Domain: EIC.DE, periodStart: '202611292300', periodEnd: '202611302300'};
+  const res = (status, body) => async url => { res.url = url; return {status, ok: status < 300, arrayBuffer: async () => body}; };
+  assert.deepEqual((await europe.query(q, 'tok', {fetch: res(200, zip)})).texts, ['<a>first</a>', '<b>second</b>']);
+  assert.match(res.url, /^https:\/\/web-api\.tp\.entsoe\.eu\/api\?securityToken=tok&documentType=A85&controlArea_Domain=10Y1001A1001A82H/);
+  const ack = t => Buffer.from(`<Acknowledgement_MarketDocument><Reason><code>999</code><text>${t}</text></Reason></Acknowledgement_MarketDocument>`);
+  assert.deepEqual(await europe.query(q, 'tok', {fetch: res(200, ack('No matching data found for Data item ...'))}), {texts: []});
+  await assert.rejects(europe.query(q, 'tok', {fetch: res(400, ack('The amount of requested data exceeds allowed limit'))}), /ENTSO-E: The amount of requested data/);
+  await assert.rejects(europe.query(q, 'tok', {fetch: res(401, Buffer.from('Unauthorized'))}), e => e.code === 'BADKEY');
+  await assert.rejects(europe.query(q, '', {fetch: res(200, zip)}), e => e.code === 'NOKEY');
+  // the token store: encrypted when Windows allows, refused if it doesn't look like a token
+  const disk = {}, fs = {readFileSync: f => { if (!(f in disk)) throw Object.assign(new Error('no'), {code: 'ENOENT'}); return disk[f]; }, writeFileSync: (f, d) => { disk[f] = d; }, renameSync: (a, b) => { disk[b] = disk[a]; delete disk[a]; }, unlinkSync: f => { delete disk[f]; }};
+  const safe = {isEncryptionAvailable: () => true, encryptString: s => Buffer.from([...s].reverse().join('')), decryptString: b => [...b.toString()].reverse().join('')};
+  const st = europe.tokenStore(fs, 'k.json', safe), tok = 'abcdef12-3456-7890-abcd-ef1234567890';
+  assert.equal(st.get(), '');
+  st.set(tok);
+  assert.ok(!disk['k.json'].includes(tok), 'not kept in plain text');
+  assert.equal(st.get(), tok);
+  assert.throws(() => st.set('not a token!'), /does not look like/);
+  st.set('');
+  assert.equal(st.get(), '');
+});
+
+/* ---------- Europe: open sources with no key ---------- */
+const cetToday = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Brussels'}).format(Date.now());
+const ummMsg = (o) => ({messageType: 1, unavailabilityType: 1, unavailabilityReason: 'Technical failure', remarks: '', eventStatus: 1, messageId: 'm' + o.n, version: 2, publicationDate: '2026-11-30T08:00:00Z', publisherName: 'Publisher', marketParticipants: [{name: o.who}],
+  productionUnits: o.unit ? [{name: o.unit, fuelType: o.fuel || 5, areaName: 'DE-LU', installedCapacity: o.size, timePeriods: [{unavailableCapacity: o.off, eventStart: '2026-11-30T05:00:00Z', eventStop: '2026-12-03T00:00:00Z'}, {unavailableCapacity: 9999, eventStart: '2027-01-01T00:00:00Z', eventStop: '2027-01-02T00:00:00Z'}]}] : [], ...o.extra});
+const UMM_ITEMS = [
+  ummMsg({n: 1, who: 'Big Utility AG', unit: 'Block A', size: 900, off: 900}),
+  ummMsg({n: 2, who: 'Big Utility AG', unit: 'Block B', size: 500, off: 250}),
+  ummMsg({n: 3, who: 'Small Power GmbH', unit: 'Gas 1', fuel: 4, size: 400, off: 400, extra: {unavailabilityType: 2, unavailabilityReason: 'Maintenance'}}),
+  ummMsg({n: 4, who: 'Grid TSO', extra: {messageType: 3, unavailabilityType: 2, unavailabilityReason: 'Line works', transmissionUnits: [{name: 'Line 380', inAreaName: 'DE-LU', outAreaName: 'PL', installedCapacity: 1500, timePeriods: [{unavailableCapacity: 700, eventStart: '2026-11-29T00:00:00Z', eventStop: '2026-12-01T00:00:00Z'}]}]}}),
+  ummMsg({n: 5, who: 'Big Utility AG', extra: {messageType: 5, unavailabilityType: undefined, unavailabilityReason: '', remarks: 'Strike notice at our plants', areas: [{name: 'DE-LU'}], eventStart: '2026-11-30T00:00:00Z', eventStop: '2026-12-01T00:00:00Z'}})];
+function fakeOpenProxy(src, path, q, calls) {
+  calls.push({src, path, q});
+  if (src === 'umm') return {json: {items: UMM_ITEMS, total: 250}};
+  if (src === 'energinet' && path === 'PowerSystemRightNow') return {json: {records: [{Minutes1UTC: '2026-12-06T18:27:00', CO2Emission: 131.8, ProductionGe100MW: 1400, ProductionLt100MW: 700, SolarPower: 50, OffshoreWindPower: 150, OnshoreWindPower: 100, Exchange_DK1_DE: -369, Exchange_DK1_NO: 1137, Exchange_DK2_SE: 1153, aFRR_ActivatedDK1: 36.5}]}};
+  if (src === 'energinet' && path === 'ImbalancePrice') return {json: {records: [0, 1, 2, 3].map(i => ({TimeUTC: `${cetToday()}T0${i}:00:00`, PriceArea: 'DK1', SpotPriceEUR: 100 + i, ImbalancePriceEUR: i === 3 ? null : 150 + i}))}};
+  return {error: 'unexpected'};
+}
+function fakeOpenDirect(url) {
+  const today = cetToday();
+  if (url.includes('ods162')) return {results: [0, 1, 2].map(i => ({datetime: `${today}T0${i}:00:00+00:00`, imbalanceprice: [120, 480, 90][i], marginalincrementalprice: [120, 480, 95][i], marginaldecrementalprice: 60, systemimbalance: -50}))};
+  if (url.includes('ods169')) return {results: [{datetime: `${today}T02:59:00+00:00`, systemimbalance: -123.4}]};
+  if (url.includes('eco2mix')) return {results: [0, 1].map(i => ({date_heure: `${today}T0${i}:00:00+00:00`, consommation: 60000 + i * 1000, prevision_j: 61000, taux_co2: 40, nucleaire: 45000, eolien: 3000, solaire: 0, hydraulique: 8000, gaz: 4000, charbon: 0, fioul: 100, bioenergies: 900, destockage_batterie: 10, ech_physiques: -9000, ech_comm_angleterre: -2000, ech_comm_espagne: 1500, ech_comm_italie: -3000, ech_comm_suisse: -2500, ech_comm_allemagne_belgique: -3000}))};
+  if (url.includes('apidatos.ree.es')) return {included: [{type: 'Real', attributes: {values: [{value: 28000, datetime: `${today}T00:00:00.000+01:00`}, {value: 30000, datetime: `${today}T00:05:00.000+01:00`}]}}, {type: 'Forecasted', attributes: {values: [{value: 29000, datetime: `${today}T00:00:00.000+01:00`}, {value: 29500, datetime: `${today}T00:05:00.000+01:00`}, {value: 31000, datetime: `${today}T00:10:00.000+01:00`}]}}]};
+  if (url.includes('smard.de')) {
+    const t0 = Date.parse(`${today}T00:00:00+01:00`) - 3 * 864e5;
+    if (url.includes('index_quarterhour')) return {timestamps: [t0 - 7 * 864e5, t0, Date.now() + 864e5]};
+    const start = new Date(new Date().toLocaleString('en-US', {timeZone: 'Europe/Brussels'})).setHours(0, 0, 0, 0) - 0, base = Date.parse(`${today}T00:00:00Z`) - 3600e3;
+    const q = n => Array.from({length: n}, (_, i) => base + i * 900e3);
+    if (url.includes('/4169/')) return {series: q(8).map((t, i) => [t, 80 + i])};
+    if (url.includes('/410/')) return {series: q(4).map(t => [t, 12000])};
+    if (url.includes('/4067/')) return {series: [...q(4).map(t => [t, 2500]), [base + 4 * 900e3, null]]};
+    if (url.includes('/4071/')) return {series: q(4).map(t => [t, 1000])};
+    return {series: []};
+  }
+  return null;
+}
+const openExtras = async (opts = {}) => {
+  const calls = [], entsoe = [];
+  const p = await openPage({europe: true, open: fakeOpenDirect, bmw: opts.noDesktop ? undefined : () => ({europe: {
+    status: async () => ({set: !!opts.key, encrypted: true}), setKey: async () => ({set: true}),
+    query: async q => fakeEntsoe(q, entsoe), fetchJson: async (src, path, q) => fakeOpenProxy(src, path, q, calls)}}), seed: w => { w.localStorage.setItem('bmw_euzone', opts.zone || 'DE-LU'); }});
+  p.$('#euDate').value = EU_D;
+  p.$('#pgTabs button[data-pg=europe]').click();
+  return {...p, calls, entsoe};
+};
+
+test('europe without a token: Nord Pool outage messages by company and live data, with no ENTSO-E calls', async () => {
+  const p = await openExtras(), {$, w, text, until, T, calls, entsoe} = p;
+  await until(() => T.EX['DE-LU']?.umm?.rows && T.EX['DE-LU']?.nat?.data);
+  assert.equal(entsoe.length, 0, 'no token, no ENTSO-E');
+  assert.match(text($('#euStatus')), /need an ENTSO-E token/);
+  assert.equal(text($('#euGo')), 'Load outage messages');
+  // Nord Pool: the day's window, every message type, active only
+  const q = calls.find(c => c.src === 'umm').q;
+  assert.deepEqual(Array.from(q.MessageTypes), ['1', '2', '3', '4', '5']);
+  assert.equal(q.EventStartDate, '2026-11-29T23:00:00.000Z');
+  assert.equal(q.Areas, '10Y1001A1001A82H');
+  const um = text($('#euUmm'));
+  assert.match(um, /The first 5 of 250 messages/);
+  assert.match(um, /Big Utility AG ?Block A ?Hard coal ?Unplanned ?900 MW ?900 MW/);
+  assert.match(um, /Grid TSO ?Line 380 \(DE-LU to PL\)/);
+  assert.match(um, /Market notices ?Big Utility AG: Strike notice at our plants/);
+  assert.doesNotMatch(um, /9,999/, 'periods outside the day are ignored');
+  assert.match(text($('#euWhy')), /2 unplanned outages reported to Nord Pool, up to 1,150 MW, from Big Utility AG \(1,150 MW\); 1 message about lines or links out of service/);
+  // SMARD live panel for Germany: MWh per quarter-hour × 4 = MW
+  const nat = text($('#euNat'));
+  assert.match(nat, /From SMARD \(Bundesnetzagentur\), Germany and Luxembourg/);
+  assert.match(nat, /Consumption \(grid load\) ?48,000 MW/);
+  assert.match(nat, /Generating now ?Wind onshore ?10,000 MW ?Gas ?4,000 MW/);
+  // data products
+  T.openProduct('eu-umm');
+  assert.deepEqual(Array.from(T.pdata().S, r => [r.company, r.unplanned, r.unplanned_mw, r.planned]), [['Big Utility AG', 2, 1150, 0], ['Grid TSO', 0, 0, 1], ['Small Power GmbH', 0, 0, 1]]);
+  assert.equal(T.pdata().D.length, 5);
+  T.openProduct('eu-live');
+  assert.ok(T.pdata().S.length >= 2);
+  for (const pr of ['eu-umm', 'eu-live']) { T.openProduct(pr); for (const r of w.document.querySelectorAll('#prodBody table.schema tbody tr')) assert.ok(text(r.cells[3]).length > 5, `${pr}: ${text(r.cells[0])}`); }
+});
+
+test('europe live data: Denmark, Belgium, France and Spain from their system operators', async () => {
+  const p = await openExtras({zone: 'DK1'}), {$, text, until, T, calls} = p;
+  await until(() => T.EX.DK1?.nat?.data);
+  const dk = text($('#euNat'));
+  assert.match(dk, /Generation, latest minute ?2,400 MW/);
+  assert.match(dk, /Imbalance price, latest published ?€152\.00\/MWh/);
+  assert.match(dk, /Exchanges now ?Germany ?−369 MW ?Norway ?\+1,137 MW/);
+  assert.doesNotMatch(dk, /Sweden/, "DK2's borders are left out of DK1");
+  assert.match(calls.find(c => c.path === 'ImbalancePrice').q.filter, /"PriceArea":\["DK1"\]/);
+  for (const [id, re] of [['BE', /System imbalance, latest minute ?−123 MW.*Highest imbalance price today ?€480\.00\/MWh/], ['FR', /Consumption ?61,000 MW.*Carbon intensity ?40 g CO₂\/kWh.*Physical exchanges ?9,000 MW out.*Nuclear ?45,000 MW.*Italy ?−3,000 MW/], ['ES', /Demand ?30,000 MW ?Forecast for this time: 29,500 MW \(\+500 MW\)/]]) {
+    T.EU.sel = id; await T.loadNat(id); T.euSelect(id);
+    assert.match(text($('#euNat')), re, id);
+  }
+  // a zone with no national source says so
+  T.euSelect('PL');
+  assert.match(text($('#euNat')), /No national live source is connected for this zone yet/);
+});
+
+test('europe in a browser copy: live data from sources that allow it, and Nord Pool named as needing the desktop app', async () => {
+  const p = await openExtras({noDesktop: true, zone: 'BE'}), {$, text, until, T} = p;
+  await until(() => T.EX.BE?.nat?.data && T.EX.BE?.umm?.err);
+  assert.match(text($('#euNat')), /From Elia/);
+  assert.match(text($('#euUmm')), /Nord Pool's messages need the desktop app/);
+  assert.equal(p.logs.filter(l => /Nord Pool/.test(l)).length, 0, 'not logged as an error');
+});
+
+test('europe module: open sources are limited to their hosts, paths and parameters', () => {
+  assert.equal(europe.openUrl('energinet', 'ImbalancePrice', {limit: '5', filter: '{"PriceArea":["DK1"]}'}), 'https://api.energidataservice.dk/dataset/ImbalancePrice?limit=5&filter=%7B%22PriceArea%22%3A%5B%22DK1%22%5D%7D');
+  assert.throws(() => europe.openUrl('energinet', 'SomethingElse'), /not allowed/);
+  assert.throws(() => europe.openUrl('elsewhere', 'messages'), /not allowed/);
+  assert.throws(() => europe.openUrl('umm', 'messages', {token: 'x'}), /not allowed/);
+  assert.throws(() => europe.openUrl('umm', 'messages', {Areas: 'a\nb'}), /Bad value/);
 });

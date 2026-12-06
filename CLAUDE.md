@@ -1,12 +1,13 @@
 # BM Winners
 
-Windows desktop app (Electron) that shows who got paid to balance the GB grid: Balancing Mechanism offers and bids by station, lead party, fuel and owner group, plus NESO trades, from Elexon's public Insights API. Owner: Huw Neyroud (BA, GB energy market data).
+Windows desktop app (Electron) that shows who got paid to balance the GB grid: Balancing Mechanism offers and bids by station, lead party, fuel and owner group, plus NESO trades, from Elexon's public Insights API. A Europe page covers the other European bidding zones from the ENTSO-E Transparency Platform. Owner: Huw Neyroud (BA, GB energy market data).
 
 ## Layout
 
 - `app/index.html`: the whole UI in one file (HTML, CSS and JS inline, no framework, no build step). Also works opened straight in a browser.
 - `main.js`: Electron main process. Single instance, tray icon, close-to-tray, start with Windows (`--hidden`), and it sets the Start menu shortcut's app ID so Windows notifications work.
-- `preload.js`: exposes `window.bmw` (`desktop`, `show`, `getLogin`, `setLogin`, `version`, `onCheck`, `logError`, and `admin`: `load`, `save`, `repoStatus`, `repoRead`, `repoWrite`, `readLog`, `clearLog`, `openLog`, `openSettings`). The page must keep working when `window.bmw` is undefined.
+- `europe.js`: ENTSO-E queries for the main process (no Electron imports, so the tests load it): allowed parameters, the token store, a rate limiter and a ZIP reader. See Europe.
+- `preload.js`: exposes `window.bmw` (`desktop`, `show`, `getLogin`, `setLogin`, `version`, `onCheck`, `logError`, `europe`: `status`, `setKey`, `query`, and `admin`: `load`, `save`, `repoStatus`, `repoRead`, `repoWrite`, `readLog`, `clearLog`, `openLog`, `openSettings`). The page must keep working when `window.bmw` is undefined.
 - `app/fonts/`: Inter and Space Grotesk (variable woff2, latin and latin-ext, SIL OFL), so nothing loads from Google. A lone copy of `index.html` falls back to system fonts.
 - `data/owners.csv`: station → owner group mapping, one row per owner stake. This is the source of truth.
 - `scripts/sync-owners.mjs`: writes the owner map into `app/index.html` between `OWNERS:BEGIN` and `OWNERS:END`. Never hand-edit that block.
@@ -15,6 +16,7 @@ Windows desktop app (Electron) that shows who got paid to balance the GB grid: B
 - `data/batteries.csv`: one row per battery station (from Elexon's unit list) with proposed links to REPD and the TEC register; see Batteries. Built by `scripts/build-batteries.mjs`; `data/batteries-review.csv` holds verdicts on single links; `data/batteries-meta.json` the register editions; `data/batteries-SOURCES.txt` the licences.
 - `scripts/sync-batteries.mjs`: writes `BATT` and `BATT_META` between `BATTERIES:BEGIN` and `BATTERIES:END`, with only links marked `reviewed` or `confident`.
 - `scripts/build-map.mjs`: writes the GB outline (`GB`: projected SVG paths and projection constants) between `MAP:BEGIN` and `MAP:END`, from Natural Earth's 1:50m map units GeoJSON. You only need to run it if the outline or the map's extent changes.
+- `scripts/build-europe-map.mjs`: writes the Europe outline (`EUMAP`) between `EUMAP:BEGIN` and `EUMAP:END`, from the same Natural Earth file, clipped to the view. Run it only if the outline or the extent changes (`npm run europe-map -- <geojson>`).
 - `test/headless.test.mjs`: runs the page in jsdom against a fake Elexon API (with `fake-indexeddb`). It sets `window.__bmwTest` before the page runs to shorten timeouts, skip retry waits and reach internal functions (`stationKey`, `compute`, `holdback`, `dayCache` and so on); the page exposes nothing unless that object exists.
 - `data/config.json`: extra station names, BSUoS rates (`bsuos`) and the live map's grid boundaries (`bounds`).
 - `scripts/sync-config.mjs`: validates `config.json` and writes `CFG` between `CONFIG:BEGIN` and `CONFIG:END`. `BSUOS` and `BOUNDS` in the page are `CFG.bsuos` and `CFG.bounds`.
@@ -32,6 +34,7 @@ npm run locations    # after editing data/locations.csv
 npm run config       # after editing data/config.json
 npm run batteries    # re-download REPD, the TEC register and Elexon units and re-link batteries
 npm run batteries:sync   # after editing data/batteries.csv or the review file
+npm run europe-map -- <ne_50m_admin_0_map_units.geojson>   # only if the Europe outline changes
 npm run dist         # Windows installer via electron-builder (run on Windows)
 ```
 
@@ -105,6 +108,7 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - An owner filter keeps stations the group has any stake in, with whole-station figures; only "add up by owner group" splits by stake. NESO trades are dropped from the half-hour product once it is filtered by station attributes.
 - Each product also gets a "Data product: …" link under its chart or table on the dashboard (`anchor`, or `host` where the link should go elsewhere). The last product opened is remembered (`bmw_page` = `product`, `bmw_prod`).
 - To add a product, add an entry to `PRODUCTS` with a description for every field. The menu entry and dashboard link appear by themselves, and the test checks every column has a description.
+- **Download specification** (menu, About; `#specBtn`, `SPEC`, `specDoc`): saves `bm-winners-specification.html`, a plain breakdown of the pages, dashboard sections, data products (from `PRODUCTS`) and data sources, with caveats. Update `SPEC` when a page, section or data source is added.
 
 ## Explanations on the data page
 
@@ -196,6 +200,40 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - **What needs fixing: the evidence** (`#pgEvidence`, `renderEvidence`, menu entry): five findings, each with a number from the data, "What it points to" and "What the data can't show", plus what the data can't settle. Constraints (12 months, NESO), north–south on the loaded day (`evNorthSouth`), batteries vs gas (`battDay`), payments at the station table's × market threshold or more by owner group (`evHigh`), and the household figure. A finding with no data for the day is left out, and headings follow the numbers. Keep the wording neutral: the findings point, they don't prove.
 - The `costs` data product (group period, `need: 'costs'`) gives the cost by category and by day for the chosen range.
 
+## Europe (ENTSO-E)
+
+- Page **Europe** (`#pgEurope`, menu entry under Dashboard): one market day (midnight to midnight Brussels time, `euDay`; 23 or 25 hours when the clocks change) for the 45 bidding zones in `EU_ZONES` (id, name, EIC code, marker position). GB is left out: ENTSO-E has had no GB data since 2021.
+- Source: the ENTSO-E Transparency Platform (`https://web-api.tp.entsoe.eu/api`). It needs a personal security token and sends no CORS headers, so the page never calls it. `window.bmw.europe.query(params)` goes to `europe.js` in the main process, which:
+  - accepts only the document types and parameters the app uses (`DOCS`, `KEYS`)
+  - adds the token, kept in `entsoe.json` in the settings folder, encrypted with Electron's `safeStorage` where Windows allows
+  - stays under 300 requests a minute and 6 at a time (ENTSO-E allows 400 a minute and blocks the token for 10 minutes beyond that)
+  - unpacks ZIP answers (imbalance and outage documents) and treats "No matching data found" as no data
+  - returns `{texts}` or `{error, code}` (`NOKEY`, `BADKEY`)
+- Without `window.bmw` (a browser copy) the page explains that it needs the desktop app. With no token it shows how to get one (register, email transparency@entsoe.eu with the subject "Restful API access", generate the token under My Account Settings) and a box to paste it in.
+- Overview (`loadEurope`): per zone, day-ahead prices (A44), generation per production type (A75; series with only `outBiddingZone_Domain` are pumping or charging, not generation) and load (A65). Where a zone publishes two resolutions the finer one is used (`finest`); curve type A03 gaps are filled forward (`euSeries`); everything is averaged to CET hours (`hourly`).
+- Zone detail (`loadZone`, on choosing a zone): units of 100 MW or more (A73), imbalance prices (A85, split by category A04 long / A05 short where published) and volumes (A86), outages of generation units (A80; latest revision per notice, cancelled A09 and withdrawn A13 dropped), and physical flows (A11, both directions) with each neighbour in `EU_BORDERS`.
+- Price splits (`euSplits`): a border's hourly prices differing by 50 cents/MWh or more. In coupled markets that means the link was full. Drawn as red lines on the map (`renderEuMap`, views Price, Wind and solar, Imports and exports, remembered as `bmw_eum`).
+- "Signs of strain" (`euWhy`) lists what the data shows for the zone (price range, negative hours, splits, demand minus generation, forced outages, imbalance peak). Keep it neutral: signs, not causes.
+- Seven data products in the menu's Europe group (`EU_PRODUCTS`, `need: 'eu'` or `'eudet'`, filters `eudate`, `zone`, `zsel`). They carry their own note (`sysNote`) instead of the Elexon one. Prices are in € (`eur` type), times in CET (`cet` type).
+- Failures are named in the status line (`EU.fail`, zone detail `d.fail`) and logged; a refused token stops the load (`EU.stop`).
+- Not cached between sessions yet: each load refetches (about 135 requests for the overview, 10 to 25 per zone).
+- Tests: `openPage({europe: true, bmw: …})` with `fakeEntsoe`; the `europe.js` test covers parameters, ZIP, acknowledgements and the token store.
+
+### Europe without a token: national operators and Nord Pool (phase 2)
+
+- The zone detail has two panels that need no ENTSO-E token, loaded by `loadExtras(id)` when a zone is chosen (state per zone in `EX[id]`: `nat`, `umm`):
+  - **Live now from the national system operator** (`#euNat`, `NAT`, `loadNat`, `renderNat`, refreshed every 5 minutes while shown, `NAT_EVERY`). Each adapter returns `{src, link, asOf, scope, figs, chart, mix, ex, exNote}`:
+    - DK1, DK2: Energinet Energi Data Service (`PowerSystemRightNow` per minute, `ImbalancePrice`). Exchanges above zero are into Denmark. Generation and carbon are for Denmark as a whole.
+    - BE: Elia Open Data (Opendatasoft `ods162` quarter-hour imbalance prices, `ods169` minute system imbalance; above zero means the grid was long).
+    - FR: RTE éCO2mix from ODRE (`eco2mix-national-tr`): consumption against forecast, mix, scheduled commercial exchanges (above zero into France).
+    - ES: Red Eléctrica REData `demanda-tiempo-real` (Real, Forecasted, Programmed, 5-minute).
+    - DE-LU: SMARD chart data (`index_quarterhour.json` then a week file per series; MWh per quarter-hour ×4 gives MW; price filter 4169). Fuels publish at different lags, so the mix is taken at the latest time every fuel has a value. Nuclear (1224) is left out: its files stopped in 2023.
+  - **Outage messages by company (Nord Pool)** (`#euUmm`, `loadUmm`, `ummRows`, `renderUmm`, `ummWhy`): REMIT urgent market messages from `ummapi.nordpoolgroup.com/messages` for the chosen market day (types 1–5, `Status=1`, `Limit=200`), filtered to periods that overlap the day. This gives the company names (the "who"). Italy is one area there (`ummArea`). The no-token "why" list uses it too.
+- Calls: Elia, ODRE, REE and SMARD send CORS headers, so the page calls them itself (`directJson`; hosts added to the CSP `connect-src`). Energinet and Nord Pool don't, so they go through the main process: `window.bmw.europe.fetchJson(src, path, q)` → `bmw:euOpen` → `europe.openJson`, which only allows the hosts, paths and parameters in `OPEN` (rate-limited to 120 a minute, 4 at a time). In a browser copy those two panels say they need the desktop app (`proxyJson` throws `NODESK`).
+- Without a token the Load button reads "Load outage messages" and loads only the Nord Pool messages for the day.
+- Products `eu-umm` (need `umm`: by company, and per asset) and `eu-live` (need `nat`) carry `EX_NOTE`.
+- Tests: `openExtras({zone, noDesktop, key})` with `fakeOpenProxy` and `fakeOpenDirect`. On 2026-12-06 every adapter and Nord Pool was also run once against the real APIs with a throwaway jsdom script (not in the repo).
+
 ## Caching
 
 - The day cache for "Compare days" and "Owners over a period" (day totals plus offers and bids by station) lives in IndexedDB: database `bmw`, object store `l2`, keyed by date. Where IndexedDB is unavailable it falls back to localStorage `bmw_l2_<date>`, where `putLight` evicts the oldest days if storage fills.
@@ -211,6 +249,10 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - Commits and documents are authored by Huw. Commit messages are plain, with no co-author or tool attribution lines.
 
 ## Not yet tested or done
+
+- The Europe page against the real ENTSO-E API: built and tested against a fake from the documented formats only, since no token was available. Check each document type with a real token, especially A73 and A80 for DE-LU, A85/A86 for zones whose control area differs from the bidding zone, and the A80 200-document limit.
+- Europe phase 2 sign conventions were checked only against what the live figures looked like on one evening, not against each operator's documentation: Elia's system imbalance, Energinet's exchanges, éCO2mix exchanges. Nord Pool's 200-message limit is not paged (`Skip`), so a busy zone could be cut short. Other REMIT platforms (EEX, EPEX) are not read.
+- Europe phase 3: sources needing accounts (Fingrid, ESIOS, TenneT, Netztransparenz redispatch by plant) and a European owner map.
 
 - Tray, notifications and start-with-Windows on a real Windows machine.
 - Mapping more owners: batteries and aggregated units, where the lead party is a route-to-market provider.
