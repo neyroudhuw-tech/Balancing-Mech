@@ -1,0 +1,65 @@
+pattern,applies_to,owner_group,country,basis,source,note
+^Electrabel\b,company,ENGIE,BE,known,ENGIE annual report,Electrabel is ENGIE's Belgian generation company
+\bENGIE\b,company,ENGIE,FR,name,,French state holds about a quarter
+Ørsted|\bOrsted\b,company,Ørsted,DK,name,,Danish state holds just over half
+\bVattenfall\b,company,Vattenfall,SE,name,,Owned by the Swedish state
+^Fortum\b,company,Fortum,FI,name,,Finnish state holds just over half
+\bStatkraft\b,company,Statkraft,NO,name,,Owned by the Norwegian state
+\bEquinor\b,company,Equinor,NO,name,,Norwegian state holds about two thirds
+\bRWE\b,company,RWE,DE,name,,
+\bUniper\b,company,Uniper,DE,name,,About 99% owned by the German state
+^Sydkraft\b,company,Uniper,SE,known,Uniper annual report,Uniper's Swedish generation company
+\bEnBW\b,company,EnBW,DE,name,,Owned mainly by Baden-Württemberg and its municipal association OEW
+\bLEAG\b|Lausitz Energie,company,LEAG,DE,name,,Ownership not checked here
+\bSTEAG\b,company,STEAG,DE,name,,
+\bEDF\b|[EÉ]lectricit[eé] de France,company,EDF,FR,name,,Owned by the French state
+^Edison\b,company,EDF,IT,known,EDF annual report,EDF holds nearly all of Edison
+\bEnel\b,company,Enel,IT,name,,Italian state is the largest shareholder
+\bEndesa\b,company,Enel,ES,known,Enel annual report,Enel holds about 70% of Endesa
+\bIberdrola\b,company,Iberdrola,ES,name,,
+\bNaturgy\b,company,Naturgy,ES,name,,
+\bRepsol\b,company,Repsol,ES,name,,
+\bTotalEnergies\b,company,TotalEnergies,FR,name,,
+\bA2A\b,company,A2A,IT,name,,
+\bAxpo\b,company,Axpo,CH,name,,Owned by Swiss cantons and their utilities
+\bAlpiq\b,company,Alpiq,CH,name,,
+\bVerbund\b,company,Verbund,AT,name,,Austrian state holds just over half
+ČEZ\b|\bCEZ\b,company,ČEZ,CZ,name,,Czech state holds about 70%
+\bPGE\b,company,PGE,PL,name,,Polish state holds about 60%
+\bTauron\b,company,Tauron,PL,name,,
+\bEnea\b,company,Enea,PL,name,,
+\bOrlen\b,company,Orlen,PL,name,,
+\bEnerga\b,company,Orlen,PL,known,Orlen annual report,Orlen holds nearly all of Energa
+\bEPH\b|^EP Produzione|^EP Power,company,EPH,CZ,name,,
+\bHafslund\b,company,Hafslund,NO,name,,
+\bEviny\b,company,Eviny,NO,name,,
+^Lyse\b,company,Lyse,NO,name,,
+^Å Energi\b,company,Å Energi,NO,name,,
+^Helen\b,company,Helen,FI,name,,Owned by the City of Helsinki
+Pohjolan Voima|\bPVO\b,company,Pohjolan Voima,FI,name,,
+Teollisuuden Voima|\bTVO\b,company,TVO,FI,name,,Owned by Pohjolan Voima (most) and Fortum
+^UPM\b,company,UPM,FI,name,,
+^Hydro (Energi|Aluminium)\b|^Norsk Hydro,company,Norsk Hydro,NO,name,,Norwegian state holds about a third
+^Ringhals AB,company,Vattenfall,SE,known,Vattenfall annual report,Vattenfall's company for the Ringhals nuclear station; Uniper holds a minority
+^NUCS$,company,Nordic grid operators,NO,tso,,NUCS publishes on behalf of the Nordic grid operators
+^Energinet\b,company,Energinet,DK,tso,,
+^Statnett\b,company,Statnett,NO,tso,,
+Svenska [Kk]raftn[äa]t,company,Svenska kraftnät,SE,tso,,
+^Fingrid\b,company,Fingrid,FI,tso,,
+^Elia\b,company,Elia,BE,tso,,
+\b50Hertz\b,company,50Hertz,DE,tso,,
+\bTenneT\b,company,TenneT,NL,tso,,
+\bAmprion\b,company,Amprion,DE,tso,,
+\bTransnetBW\b,company,TransnetBW,DE,tso,,
+^Elering\b,company,Elering,EE,tso,,
+^Litgrid\b,company,Litgrid,LT,tso,,
+Tihange|\bDoel\b,plant,ENGIE,BE,known,ENGIE annual report,Belgian nuclear stations
+J[äa]nschwalde|\bBoxberg\b|Schwarze Pumpe,plant,LEAG,DE,known,LEAG website,Lignite stations
+\bNeurath\b|Niederau(ß|ss)em|\bWeisweiler\b|\bEmsland\b|Gersteinwerk,plant,RWE,DE,known,RWE annual report,
+\bDatteln\b,plant,Uniper,DE,known,Uniper annual report,
+\bRheinhafen\b,plant,EnBW,DE,known,EnBW annual report,Karlsruhe
+\bRinghals\b|\bForsmark\b,plant,Vattenfall,SE,known,Vattenfall annual report,Majority owner and operator; Uniper and Fortum hold the rest
+\bOskarshamn\b,plant,Uniper,SE,known,Uniper annual report,Majority owner through Sydkraft; Fortum holds the rest
+\bOlkiluoto\b,plant,TVO,FI,known,TVO annual report,
+\bLoviisa\b,plant,Fortum,FI,known,Fortum annual report,
+Flamanville|Gravelines|Cattenom|\bPaluel\b|\bPenly\b|Tricastin|Blayais|\bBugey\b|\bChinon\b|\bCivaux\b|\bChooz\b|\bCruas\b|Dampierre|\bGolfech\b|Nogent|Belleville|Saint-Alban|Saint-Laurent,plant,EDF,FR,known,EDF annual report,French nuclear stations are all EDF's

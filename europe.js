@@ -155,4 +155,101 @@ async function openJson(src, path, q, {fetch = globalThis.fetch, timeout = 60000
   return limit ? limit(run) : run();
 }
 
-module.exports = {query, unzip, limiter, checkParams, tokenStore, BASE, openUrl, openJson, OPEN};
+// Sources that need the user's own free key or login (phase 3). Each key is kept in <userData>\keys.json,
+// encrypted with safeStorage where available, and only ever sent to its own source.
+//   fingrid: Fingrid Open Data (Finland), header x-api-key, JSON
+//   tennet:  TenneT (Netherlands) publications API, header apikey, CSV
+//   ntp:     Netztransparenz.de (the four German TSOs), OAuth2 client credentials, semicolon CSV
+const STAMP = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/;
+const KEYED = {
+  fingrid: {fields: ['key'], base: 'https://data.fingrid.fi/api/', paths: ['data'], keys: ['datasets', 'startTime', 'endTime', 'pageSize', 'sortBy', 'sortOrder'], as: 'json'},
+  tennet: {fields: ['key'], base: 'https://api.tennet.eu/publications/v1/', paths: ['settlement-prices', 'balance-delta-high-res', 'balance-delta-high-res/latest', 'settled-imbalance-volumes', 'frequency-restoration-reserve-activations'], keys: ['date_from', 'date_to'], as: 'text'},
+  // paths take /{from}/{to} in UTC (yyyy-MM-ddTHH:mm:ss), given as q.from and q.to
+  ntp: {fields: ['id', 'secret'], base: 'https://ds.netztransparenz.de/api/v1/data/', paths: ['redispatch', 'NrvSaldo/NRVSaldo/Betrieblich'], keys: ['from', 'to'], as: 'text', token: 'https://identity.netztransparenz.de/users/connect/token'}
+};
+const KEYVAL = /^[A-Za-z0-9._~+\/=-]{8,200}$/;
+
+function keyStore(fs, file, safe) {
+  const enc = () => !!safe?.isEncryptionAvailable?.();
+  const read = () => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') throw e; return {}; } };
+  const open = v => v?.enc ? (enc() ? safe.decryptString(Buffer.from(v.enc, 'base64')) : '') : (v?.plain || '');
+  return {
+    // {fingrid: {key: '...'}, ...}, or null when a source has no complete set
+    get(src) { const o = read()[src]; if (!o || !KEYED[src]) return null; const out = {}; for (const f of KEYED[src].fields) { out[f] = open(o[f]); if (!out[f]) return null; } return out; },
+    set(src, vals) {
+      if (!KEYED[src]) throw new Error(`Unknown source ${src}`);
+      const all = read();
+      if (!vals) delete all[src];
+      else {
+        const o = {};
+        for (const f of KEYED[src].fields) {
+          const v = String(vals[f] || '').trim();
+          if (!KEYVAL.test(v)) throw new Error('That does not look like a key: letters, numbers and - . _ ~ + / = only, 8 to 200 characters.');
+          o[f] = enc() ? {enc: safe.encryptString(v).toString('base64')} : {plain: v};
+        }
+        all[src] = o;
+      }
+      fs.writeFileSync(file + '.tmp', JSON.stringify(all)); fs.renameSync(file + '.tmp', file);
+    },
+    status() { const o = {}; for (const s of Object.keys(KEYED)) o[s] = !!this.get(s); o.encrypted = enc(); return o; }
+  };
+}
+
+function keyedUrl(src, path, q = {}) {
+  const o = KEYED[src];
+  if (!o) throw new Error(`Source ${src} is not allowed`);
+  if (!o.paths.includes(path)) throw new Error(`Path ${path} is not allowed for ${src}`);
+  for (const k of Object.keys(q || {})) if (!o.keys.includes(k)) throw new Error(`Parameter ${k} is not allowed for ${src}`);
+  for (const v of Object.values(q || {})) if (/[\r\n]/.test(String(v)) || String(v).length > 300) throw new Error('Bad parameter value');
+  if (src === 'ntp') {
+    if (!STAMP.test(q.from || '') || !STAMP.test(q.to || '')) throw new Error('from and to must be yyyy-MM-ddTHH:mm:ss');
+    return o.base + path + '/' + q.from + '/' + q.to;
+  }
+  const qs = new URLSearchParams(q || {}).toString();
+  return o.base + path + (qs ? '?' + qs : '');
+}
+
+// Returns a function (src, path, q) => {json} or {text}. Netztransparenz tokens are cached until a minute before expiry.
+function keyedFetcher(keys, {fetch = globalThis.fetch, timeout = 60000, limit} = {}) {
+  let ntpTok = null;
+  const err = (m, code) => Object.assign(new Error(m), {code, final: true});
+  const ntpToken = async k => {
+    if (ntpTok && ntpTok.k === k.id && Date.now() < ntpTok.until) return ntpTok.t;
+    const r = await fetch(KEYED.ntp.token, {method: 'POST', headers: {'content-type': 'application/x-www-form-urlencoded'},
+      body: new URLSearchParams({grant_type: 'client_credentials', client_id: k.id, client_secret: k.secret}).toString()});
+    if (r.status === 400 || r.status === 401) throw err('Netztransparenz did not accept the client ID and secret.', 'BADKEY');
+    if (!r.ok) throw new Error(`HTTP ${r.status} from Netztransparenz sign-in`);
+    const j = await r.json();
+    ntpTok = {k: k.id, t: j.access_token, until: Date.now() + ((+j.expires_in || 3600) - 60) * 1000};
+    return ntpTok.t;
+  };
+  return async (src, path, q) => {
+    const url = keyedUrl(src, path, q), o = KEYED[src], k = keys.get(src);
+    if (!k) throw err(`No key saved for ${src}`, 'NOKEY');
+    const run = async () => {
+      let last;
+      for (let a = 0; a < 3; a++) {
+        const ac = new AbortController(), timer = setTimeout(() => ac.abort(), timeout);
+        try {
+          const headers = {accept: o.as === 'json' ? 'application/json' : 'text/csv'};
+          if (src === 'fingrid') headers['x-api-key'] = k.key;
+          if (src === 'tennet') headers.apikey = k.key;
+          if (src === 'ntp') headers.authorization = 'Bearer ' + await ntpToken(k);
+          const r = await fetch(url, {signal: ac.signal, headers});
+          if (r.status === 401 || r.status === 403) { if (src === 'ntp') ntpTok = null; throw err(`${src} did not accept the key (HTTP ${r.status}).`, 'BADKEY'); }
+          if (r.status === 404 || r.status === 204) return o.as === 'json' ? {json: {data: []}} : {text: ''};
+          if (r.status === 429 || r.status >= 500) { last = new Error(`HTTP ${r.status} from ${src}`); await new Promise(f => setTimeout(f, 2000 * (a + 1))); continue; }
+          if (!r.ok) throw err(`HTTP ${r.status} from ${src}`);
+          return o.as === 'json' ? {json: await r.json()} : {text: await r.text()};
+        } catch (e) {
+          last = ac.signal.aborted ? new Error(`${src} did not respond within ${timeout / 1000}s`) : e;
+          if (e.final) throw e;
+        } finally { clearTimeout(timer); }
+      }
+      throw last;
+    };
+    return limit ? limit(run) : run();
+  };
+}
+
+module.exports = {query, unzip, limiter, checkParams, tokenStore, BASE, openUrl, openJson, OPEN, KEYED, keyStore, keyedUrl, keyedFetcher};

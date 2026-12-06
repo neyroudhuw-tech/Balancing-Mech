@@ -15,7 +15,11 @@ contextBridge.exposeInMainWorld('bmw', {
     setKey: (tok) => ipcRenderer.invoke('bmw:euSetKey', String(tok || '')),
     query: (params) => ipcRenderer.invoke('bmw:euQuery', params),
     // open sources with no CORS headers, fetched by the main process from an allow-list
-    fetchJson: (src, path, q) => ipcRenderer.invoke('bmw:euOpen', String(src), String(path), q || {})
+    fetchJson: (src, path, q) => ipcRenderer.invoke('bmw:euOpen', String(src), String(path), q || {}),
+    // sources that need the user's own key: status, save (null removes) and fetch ({json} or {text})
+    keys: () => ipcRenderer.invoke('bmw:euKeys'),
+    setKeys: (src, vals) => ipcRenderer.invoke('bmw:euSetKeys', String(src), vals || null),
+    fetchKeyed: (src, path, q) => ipcRenderer.invoke('bmw:euKeyed', String(src), String(path), q || {})
   },
   // Admin page: local changes, the repo (source copy only) and the error log
   admin: {

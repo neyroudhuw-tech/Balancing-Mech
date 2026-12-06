@@ -1284,8 +1284,8 @@ test('europe: one zone in detail: units, flows, imbalance, outages and signs of 
   assert.equal(text($('#euZoneH')), 'Germany and Luxembourg');
   // units of 100 MW or more
   assert.match(text($('#euUnits')), /2 units .* reported output, 4% of the zone's generation/);
-  assert.match(text($('#euUnits')), /Big Lignite 1 ?Lignite ?21,600 MWh ?900 MW ?24/);
-  assert.match(text($('#euUnits')), /Coast Wind ?Wind offshore ?3,600 MWh ?300 MW ?12/);
+  assert.match(text($('#euUnits')), /Big Lignite 1 ?– ?Lignite ?21,600 MWh ?900 MW ?24/);
+  assert.match(text($('#euUnits')), /Coast Wind ?– ?Wind offshore ?3,600 MWh ?300 MW ?12/);
   // flows with France: 48 GWh in, 12 GWh out
   assert.match(text($('#euFlows')), /France ?48\.0 GWh ?12\.0 GWh ?36\.0 GWh ?3 of 24/);
   // imbalance: two prices (long and short) and both directions
@@ -1457,8 +1457,8 @@ test('europe without a token: Nord Pool outage messages by company and live data
   assert.equal(q.Areas, '10Y1001A1001A82H');
   const um = text($('#euUmm'));
   assert.match(um, /The first 5 of 250 messages/);
-  assert.match(um, /Big Utility AG ?Block A ?Hard coal ?Unplanned ?900 MW ?900 MW/);
-  assert.match(um, /Grid TSO ?Line 380 \(DE-LU to PL\)/);
+  assert.match(um, /Big Utility AG ?– ?Block A ?Hard coal ?Unplanned ?900 MW ?900 MW/);
+  assert.match(um, /Grid TSO ?– ?Line 380 \(DE-LU to PL\)/);
   assert.match(um, /Market notices ?Big Utility AG: Strike notice at our plants/);
   assert.doesNotMatch(um, /9,999/, 'periods outside the day are ignored');
   assert.match(text($('#euWhy')), /2 unplanned outages reported to Nord Pool, up to 1,150 MW, from Big Utility AG \(1,150 MW\); 1 message about lines or links out of service/);
@@ -1508,4 +1508,157 @@ test('europe module: open sources are limited to their hosts, paths and paramete
   assert.throws(() => europe.openUrl('elsewhere', 'messages'), /not allowed/);
   assert.throws(() => europe.openUrl('umm', 'messages', {token: 'x'}), /not allowed/);
   assert.throws(() => europe.openUrl('umm', 'messages', {Areas: 'a\nb'}), /Bad value/);
+});
+
+/* ---------- Europe: sources that need the user's own key (phase 3) ---------- */
+import {sync as syncEuOwners} from '../scripts/sync-eu-owners.mjs';
+const T0 = Math.floor(Date.now() / 900e3) * 900e3 - 900e3;
+const fgPts = (id, vals) => vals.map((value, i) => ({datasetId: id, startTime: new Date(T0 + i * 180e3).toISOString(), endTime: new Date(T0 + (i + 1) * 180e3).toISOString(), value}));
+const RD_CSV = ['BEGINN_DATUM;BEGINN_UHRZEIT;ZEITZONE_VON;ENDE_DATUM;ENDE_UHRZEIT;ZEITZONE_BIS;GRUND_DER_MASSNAHME;RICHTUNG;MITTLERE_LEISTUNG_MW;MAXIMALE_LEISTUNG_MW;GESAMTE_ARBEIT_MWH;ANWEISENDER_UENB;ANFORDERNDER_UENB;BETROFFENE_ANLAGE;PRIMAERENERGIEART',
+  '30.11.2026;06:00;UTC;30.11.2026;10:00;UTC;Strombedingter Redispatch;Wirkleistungseinspeisung reduzieren;250,5;300;1.002;TenneT DE;TenneT DE;Kraftwerk Jänschwalde;Braunkohle',
+  '30.11.2026;06:00;UTC;30.11.2026;10:00;UTC;Strombedingter Redispatch;Wirkleistungseinspeisung erhöhen;200;200;800;Amprion;TenneT DE;Gersteinwerk;Erdgas',
+  '30.11.2026;22:00;UTC;01.12.2026;02:00;UTC;Spannungsbedingter Redispatch;Wirkleistungseinspeisung erhöhen;100;100;400;50Hertz;50Hertz;Some Plant;Steinkohle',
+  '01.12.2026;05:00;UTC;01.12.2026;06:00;UTC;Strombedingter Redispatch;Wirkleistungseinspeisung erhöhen;100;100;100;50Hertz;50Hertz;Later Plant;Erdgas'].join('\r\n');
+function fakeKeyed(src, path, q, calls, keys) {
+  calls.push({src, path, q});
+  if (!keys[src]) return {error: `No key saved for ${src}`, code: 'NOKEY'};
+  if (src === 'fingrid') return {json: {data: [...fgPts(192, [9000, 9100]), ...fgPts(193, [10000, 10500]), ...fgPts(181, [3000]), ...fgPts(188, [4000]), ...fgPts(191, [1500]), ...fgPts(319, [55.5]), ...fgPts(87, [-800]), ...fgPts(180, [600])]}};
+  if (src === 'tennet' && path === 'settlement-prices') return {text: '"Timeinterval Start Loc","Timeinterval End Loc","Isp","Currency Unit Name","Price Measurement Unit Name","Incident Reserve Up","Incident Reserve Down","Price Dispatch Up","Price Dispatch Down","Price Shortage","Price Surplus","Regulation State","Regulating Condition"\n' +
+    [[100, 100, 1], [450.5, 450.5, 2], [80, 70, -1]].map(([a, b, s], i) => `"x","y",${i + 1},"EUR","MWH","","","","",${a},${b},${s},""`).join('\n')};
+  if (src === 'tennet') return {text: 'Timeinterval Start Utc,Timeinterval End Utc,Isp,Power In Activated Afrr,Power Out Activated Afrr,Mid Price\n2026-12-06T18:00:00Z,2026-12-06T18:00:12Z,73,120,0,90\n'};
+  if (src === 'ntp') return {text: RD_CSV};
+  return {error: 'unexpected'};
+}
+const openKeyed = async (opts = {}) => {
+  const calls = [], saved = [], keys = {...(opts.keys || {})};
+  const p = await openPage({europe: true, open: fakeOpenDirect, bmw: () => ({europe: {
+    status: async () => ({set: false, encrypted: true}), setKey: async () => ({set: true}), query: async () => ({texts: []}),
+    fetchJson: async (src, path, q) => fakeOpenProxy(src, path, q, []),
+    keys: async () => ({fingrid: !!keys.fingrid, tennet: !!keys.tennet, ntp: !!keys.ntp, encrypted: true}),
+    setKeys: async (src, vals) => { saved.push([src, vals]); keys[src] = !!vals; return {fingrid: !!keys.fingrid, tennet: !!keys.tennet, ntp: !!keys.ntp, encrypted: true}; },
+    fetchKeyed: async (src, path, q) => fakeKeyed(src, path, q, calls, keys)}}), seed: w => { w.localStorage.setItem('bmw_euzone', opts.zone || 'FI'); }});
+  p.$('#euDate').value = EU_D;
+  p.$('#pgTabs button[data-pg=europe]').click();
+  return {...p, calls, saved};
+};
+
+test('europe keys: Finland from Fingrid and the Netherlands from TenneT', async () => {
+  const p = await openKeyed({keys: {fingrid: true, tennet: true}}), {$, text, until, T, calls} = p;
+  await until(() => T.EX.FI?.nat?.data);
+  const fi = text($('#euNat'));
+  assert.match(fi, /From Fingrid Open Data, Finland/);
+  assert.match(fi, /Generation ?9,100 MW/);
+  assert.match(fi, /Consumption ?10,500 MW ?Importing about 1,400 MW/);
+  assert.match(fi, /Imbalance price ?€55\.50\/MWh/);
+  assert.match(fi, /Generating now ?Nuclear ?4,000 MW ?Wind ?3,000 MW ?Hydro ?1,500 MW ?Other \(combined heat and power, solar and the rest\) ?600 MW/);
+  assert.match(fi, /Sweden \(SE1\) ?\+800 MW.*Estonia ?−600 MW/, 'flipped so above zero is into Finland');
+  const fq = calls.find(c => c.src === 'fingrid').q;
+  assert.equal(calls.filter(c => c.src === 'fingrid').length, 1, 'one request for every dataset');
+  assert.match(fq.datasets, /^192,193,/);
+  assert.match(fq.startTime, /Z$/);
+  T.euSelect('NL');
+  await until(() => T.EX.NL?.nat?.data);
+  const nl = text($('#euNat'));
+  assert.match(nl, /From TenneT, the Netherlands/);
+  assert.match(nl, /Imbalance price, latest quarter-hour ?€80\.00 short, €70\.00 long \/MWh ?From 00:30; the grid needed turn down/);
+  assert.match(nl, /Highest imbalance price today ?€450\.50\/MWh/);
+  assert.match(nl, /Quarter-hours so far ?1 up, 1 down, 1 both/);
+  assert.match(nl, /Automatic reserve \(aFRR\) in use now ?120 MW up, 0 MW down/);
+  const d = cetToday().split('-');
+  assert.equal(calls.find(c => c.path === 'settlement-prices').q.date_from, `${d[2]}-${d[1]}-${d[0]} 00:00:00`);
+  assert.equal(p.logs.length, 0, p.logs.join('\n'));
+});
+
+test('europe keys: German redispatch by power station, with owner groups and the day cut at midnight', async () => {
+  const p = await openKeyed({zone: 'DE-LU', keys: {ntp: true}}), {$, w, text, until, T, calls} = p;
+  await until(() => T.EX['DE-LU']?.rd?.rows);
+  const q = calls.find(c => c.src === 'ntp').q;
+  assert.deepEqual({...q}, {from: '2026-11-29T23:00:00', to: '2026-11-30T23:00:00'});
+  assert.equal($('#euRdWrap').hidden, false);
+  const rd = text($('#euRd'));
+  assert.match(rd, /3 instructions, 1,002 MWh down and 900 MWh up/);
+  assert.match(rd, /Kraftwerk Jänschwalde ?LEAG ?Lignite ?1,002 MWh ?– ?1 ?TenneT DE/);
+  assert.match(rd, /Gersteinwerk ?RWE ?Gas ?– ?800 MWh/);
+  assert.match(rd, /Some Plant ?– ?Hard coal ?– ?100 MWh/, 'a quarter of the instruction falls inside the day');
+  assert.doesNotMatch(rd, /Later Plant/);
+  assert.match(text($('#euWhy')), /Redispatch: the grid operators turned plants down by 1,002 MWh and up by 900 MWh in 3 instructions, mostly for grid congestion; the most at Kraftwerk Jänschwalde \(LEAG\), 1,002 MWh/);
+  T.openProduct('eu-redispatch');
+  assert.deepEqual(Array.from(T.pdata().S, r => [r.plant, r.owner_group, r.down_mwh, r.up_mwh]), [['Kraftwerk Jänschwalde', 'LEAG', 1002, 0], ['Gersteinwerk', 'RWE', 0, 800], ['Some Plant', '', 0, 100]]);
+  assert.equal(T.pdata().D[2].reason, 'Voltage support');
+  for (const r of w.document.querySelectorAll('#prodBody table.schema tbody tr')) assert.ok(text(r.cells[3]).length > 5, text(r.cells[0]));
+  // other zones don't show it
+  T.euSelect('FR');
+  assert.equal($('#euRdWrap').hidden, true);
+});
+
+test('europe keys: without keys each panel says which free key it needs; saving one loads it', async () => {
+  const p = await openKeyed({zone: 'FI'}), {$, text, until, T, calls, saved} = p;
+  await until(() => T.EX.FI?.nat?.err);
+  assert.match(text($('#euNat')), /Needs a free Fingrid key: add it under “Keys for national sources”/);
+  assert.match(text($('#euKeys')), /Keys for national sources \(optional, free\)/);
+  assert.equal(p.logs.length, 0, 'a missing key is not an error');
+  const f = $('#euKeys form[data-ksrc=fingrid]');
+  f.elements.key.value = 'abc123def456';
+  f.dispatchEvent(new p.w.Event('submit', {bubbles: true, cancelable: true}));
+  await until(() => T.EX.FI?.nat?.data);
+  assert.equal(JSON.stringify(saved[0]), JSON.stringify(['fingrid', {key: 'abc123def456'}]));
+  assert.match(text($('#euKeys')), /Fingrid key saved/);
+  assert.match(text($('#euKeys')), /: Fingrid saved/);
+  T.euSelect('DE-LU');
+  await until(() => T.EX['DE-LU']?.rd?.err);
+  assert.match(text($('#euRd')), /Needs a free Netztransparenz key/);
+  assert.ok(calls.some(c => c.src === 'ntp'));
+});
+
+test('europe owner map: in step with data/eu-owners.csv, matching companies and plants', async () => {
+  const r = syncEuOwners();
+  assert.equal(r.changed, false, 'run npm run eu-owners');
+  assert.deepEqual(r.problems, []);
+  const {T} = await openPage({europe: true});
+  for (const [n, k, g] of [['Electrabel SA', 'company', 'ENGIE'], ['ČEZ, a. s.', 'company', 'ČEZ'], ['Ørsted Bioenergy & Thermal Power A/S', 'company', 'Ørsted'], ['NUCS', 'company', 'Nordic grid operators'], ['Kraftwerk Jänschwalde', 'plant', 'LEAG'], ['RWE Power AG Block K', 'plant', 'RWE'], ['FLAMANVILLE 3', 'plant', 'EDF']]) assert.equal(T.euOwner(n, k)?.g, g, n);
+  assert.equal(T.euOwner('Fjernvarme Fyn'), null);
+  assert.equal(T.euOwner('Tihange 1', 'company'), null, 'plant names are only matched as plants');
+});
+
+test('europe module: keyed sources keep to their hosts, send each key only to its own source and reuse the sign-in', async () => {
+  assert.equal(europe.keyedUrl('ntp', 'redispatch', {from: '2026-11-29T23:00:00', to: '2026-11-30T23:00:00'}), 'https://ds.netztransparenz.de/api/v1/data/redispatch/2026-11-29T23:00:00/2026-11-30T23:00:00');
+  assert.throws(() => europe.keyedUrl('ntp', 'redispatch', {from: '2026-11-29', to: 'x'}), /yyyy-MM-dd/);
+  assert.throws(() => europe.keyedUrl('ntp', '../secret', {}), /not allowed/);
+  assert.throws(() => europe.keyedUrl('tennet', 'settlement-prices', {apikey: 'x'}), /not allowed/);
+  assert.equal(europe.keyedUrl('tennet', 'settlement-prices', {date_from: '30-11-2026 00:00:00'}), 'https://api.tennet.eu/publications/v1/settlement-prices?date_from=30-11-2026+00%3A00%3A00');
+  // the store: encrypted, per source, both parts needed for Netztransparenz
+  const files = {}, fs = {readFileSync: f => { if (!(f in files)) throw Object.assign(new Error('no'), {code: 'ENOENT'}); return files[f]; }, writeFileSync: (f, d) => { files[f] = d; }, renameSync: (a, b) => { files[b] = files[a]; delete files[a]; }};
+  const safe = {isEncryptionAvailable: () => true, encryptString: s => Buffer.from('E' + s), decryptString: b => b.toString().slice(1)};
+  const ks = europe.keyStore(fs, 'keys.json', safe);
+  assert.deepEqual(ks.status(), {fingrid: false, tennet: false, ntp: false, encrypted: true});
+  ks.set('fingrid', {key: 'fingrid-key-123'});
+  ks.set('ntp', {id: 'client-id-1', secret: 'client-secret-1'});
+  assert.doesNotMatch(files['keys.json'], /fingrid-key-123|client-secret-1/, 'not kept in plain text');
+  assert.deepEqual(ks.get('ntp'), {id: 'client-id-1', secret: 'client-secret-1'});
+  assert.throws(() => ks.set('tennet', {key: 'bad key with spaces'}), /does not look like a key/);
+  assert.throws(() => ks.set('ntp', {id: 'client-id-1'}), /does not look like a key/);
+  ks.set('fingrid', null);
+  assert.equal(ks.get('fingrid'), null);
+  // the fetcher: token once, keys only where they belong
+  const seen = [];
+  const fetch = async (url, o = {}) => {
+    seen.push({url, o});
+    if (url.includes('identity.netztransparenz')) return {ok: true, status: 200, json: async () => ({access_token: 'tok', expires_in: 3600})};
+    return {ok: true, status: 200, text: async () => 'A;B\n1;2', json: async () => ({data: []})};
+  };
+  const get = europe.keyedFetcher(ks, {fetch});
+  const q = {from: '2026-11-29T23:00:00', to: '2026-11-30T23:00:00'};
+  assert.equal((await get('ntp', 'redispatch', q)).text, 'A;B\n1;2');
+  await get('ntp', 'redispatch', q);
+  assert.equal(seen.filter(s => s.url.includes('identity')).length, 1, 'signs in once');
+  assert.match(seen[0].o.body, /grant_type=client_credentials&client_id=client-id-1&client_secret=client-secret-1/);
+  assert.equal(seen[1].o.headers.authorization, 'Bearer tok');
+  await assert.rejects(get('fingrid', 'data', {}), e => e.code === 'NOKEY');
+  ks.set('tennet', {key: 'tennet-key-123'});
+  await get('tennet', 'settlement-prices', {});
+  const t = seen.at(-1);
+  assert.equal(t.o.headers.apikey, 'tennet-key-123');
+  assert.equal(t.o.headers.authorization, undefined);
+  const refuse = europe.keyedFetcher(ks, {fetch: async () => ({ok: false, status: 401})});
+  await assert.rejects(refuse('tennet', 'settlement-prices', {}), e => e.code === 'BADKEY');
 });

@@ -17,7 +17,8 @@
     "config": "node scripts/sync-config.mjs",
     "batteries": "node scripts/build-batteries.mjs",
     "batteries:sync": "node scripts/sync-batteries.mjs",
-    "europe-map": "node scripts/build-europe-map.mjs"
+    "europe-map": "node scripts/build-europe-map.mjs",
+    "eu-owners": "node scripts/sync-eu-owners.mjs"
   },
   "devDependencies": {
     "electron": "45.5.0",

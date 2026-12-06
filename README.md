@@ -42,7 +42,15 @@ Before the token arrives, choosing a zone still shows two things that need no ke
 - outage messages from Nord Pool's REMIT platform (which company has which plant or line out, and why), for every zone
 - live figures from the national system operator for Denmark (Energinet), Belgium (Elia), France (RTE), Spain (Red Eléctrica) and Germany and Luxembourg (SMARD)
 
-ENTSO-E only works in the desktop app, since it doesn't let web pages call it directly; the same goes for Nord Pool and Energinet. Great Britain stays on Elexon and NESO, since ENTSO-E has had no GB data since 2021. The outline of Europe is from Natural Earth (public domain).
+Owner groups for the companies and plants named come from the app's own European owner map (`data/eu-owners.csv`).
+
+Three more sources need a free key of your own, entered on the Europe page under "Keys for national sources". Each key is kept encrypted in the settings folder and only sent to its own source:
+
+- Fingrid (Finland): live generation, consumption, flows and the imbalance price
+- TenneT (the Netherlands): imbalance prices per quarter-hour and the automatic reserve in use
+- Netztransparenz (Germany): redispatch by power station, meaning which plant the grid operators told to turn up or down, how much and why
+
+ENTSO-E only works in the desktop app, since it doesn't let web pages call it directly; the same goes for Nord Pool, Energinet and the three keyed sources. Great Britain stays on Elexon and NESO, since ENTSO-E has had no GB data since 2021. The outline of Europe is from Natural Earth (public domain).
 
 ## Owner mapping
 

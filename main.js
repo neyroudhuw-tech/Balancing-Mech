@@ -198,6 +198,16 @@ if (!app.requestSingleInstanceLock()) {
     try { return await europe.openJson(src, p, q, { limit: openLimit }); }
     catch (e) { return { error: e.message }; }
   });
+  // sources that need the user's own free key (Fingrid, TenneT, Netztransparenz); keys stay in <userData>\keys.json
+  const euKeys = europe.keyStore(fs, path.join(app.getPath('userData'), 'keys.json'), safeStorage);
+  // Fingrid allows one request every two seconds per key, so keyed calls run one at a time, 25 a minute
+  const keyed = europe.keyedFetcher(euKeys, { limit: europe.limiter(25, 1) });
+  ipcMain.handle('bmw:euKeys', () => { try { return euKeys.status(); } catch (e) { logError('europe: keys', e); return {}; } });
+  ipcMain.handle('bmw:euSetKeys', (_e, src, vals) => { euKeys.set(String(src), vals || null); return euKeys.status(); });
+  ipcMain.handle('bmw:euKeyed', async (_e, src, p, q) => {
+    try { return await keyed(String(src), String(p), q || {}); }
+    catch (e) { return { error: e.message, code: e.code || '' }; }
+  });
 
   app.on('second-instance', showWin);
   app.on('before-quit', () => { quitting = true; });
