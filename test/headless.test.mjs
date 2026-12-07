@@ -626,6 +626,49 @@ test('period map shows once owners over a period has run', async () => {
   assert.match(t, /Load a single day for this station's units and half-hours/);
 });
 
+test('period against a year earlier: week by week, regions, map layers and the report', async () => {
+  const p = await openPage(), {$, w, text, T} = p;
+  $('#oYoY').checked = true; $('#oYoY').dispatchEvent(new w.Event('change'));
+  assert.equal(w.localStorage.getItem('bmw_oyoy'), '1');
+  const before = p.counts.cashflows;
+  await runOwners(p, '2026-11-01', '2026-11-10');
+  assert.equal(p.counts.cashflows - before, 40, '10 days and the same 10 a year earlier, offers and bids');
+  assert.match(text($('#ownStatus')), /10 days added up, and 10 from a year earlier/);
+  // the fake pays the same each year, so every change is 1.0×
+  assert.match(text($('#own thead')), /Net, a year earlierChange/);
+  assert.match(text($('#own tbody tr.click')), /^1›CK Infrastructure group.*1\.0×/);
+  const rep = text($('#ownRep'));
+  assert.match(rep, /The Balancing Mechanism cost £[\d.]+m net over Sun, 1 Nov 2026 to Tue, 10 Nov 2026, 1\.0× the same days a year earlier/);
+  assert.match(rep, /A year earlier: Sat, 1 Nov 2025 to Mon, 10 Nov 2025, 10 days/);
+  assert.match(rep, /Week by week.*Weeks run from the first day of the period; the last has 3 days/);
+  assert.match(rep, /What would help, and where.*Reinforce the grid/);
+  const O = T.getOwn(), W = T.periodWeeks(O);
+  assert.equal(JSON.stringify(W.map(x => [x.ws, x.days, x.got])), JSON.stringify([['2026-11-01', 7, 7], ['2026-11-08', 3, 3]]));
+  assert.equal(W[0].net, W[0].prev);
+  // paid to turn down counts positive bids only, day by day; Scotland is the South and North Scotland regions
+  const R = T.periodRegions([{key: 'MOWEO', off: 0, bid: -1e5, down: 6e5}, {key: 'NOWHERE', off: 2e6, bid: 0, down: 0}]);
+  assert.equal(R.down, 6e5); assert.equal(R.scotDown, 6e5); assert.equal(R.up, 2e6);
+  assert.equal(R.rows.at(-1).region, 'No region');
+  // the period map draws the boundaries and battery sites; both can be switched off
+  const bnd = () => w.document.querySelectorAll('#ownMap path.bnd.st').length;
+  assert.equal(bnd(), T.BOUNDS.length);
+  assert.ok(w.document.querySelectorAll('#ownMap rect.bsite').length > 50, 'battery sites');
+  assert.match(text($('#ownMapKey')), /Grid boundary \(approximate\).*Battery site, size by MW/);
+  $('#ownMapKey [data-bnd]').click();
+  assert.equal(bnd(), 0);
+  // the standalone report: no scripts, the tables, the week chart and the map
+  $('#ownRepBtn').click();
+  const html = await p.blobText();
+  assert.match(html, /^<!DOCTYPE html>/);
+  assert.doesNotMatch(html, /<script/i);
+  assert.match(html, /Who got paid to balance Britain's grid/);
+  assert.match(html, /<th class="n">A year earlier<\/th>/);
+  assert.match(html, /<h2>Week by week<\/h2>.*<svg viewBox="0 0 760 240"/s);
+  assert.match(html, /<h2>Where constraints bite<\/h2>.*stroke-dasharray="7 5"/s);
+  assert.match(html, /Made with BM Winners from public data/);
+  assert.deepEqual(p.errors, []);
+});
+
 /* ---------- failures ---------- */
 
 test('failed half-hourly pulls are reported, logged and not cached', async () => {
@@ -1013,7 +1056,8 @@ test('evidence page: each finding with a number, what it points to and what the 
   // the fake day has no stack volumes or market index, so findings 3 and 4 are left out rather than shown empty
   assert.doesNotMatch(t, /3\. |4\. High prices/);
   assert.match(t, /5\. What it means for a household/);
-  assert.equal(w.document.querySelectorAll('#evBody .evcard').length, 4);
+  assert.match(t, /6\. What would help, and where ?Over .*, NESO paid £0 to turn plant down, and £[\d.]+[km]? to turn plant up.*Reinforce the grid.*Batteries and storage.*Plant and demand that would gain/);
+  assert.equal(w.document.querySelectorAll('#evBody .evcard').length, 5);
   for (const c of w.document.querySelectorAll('#evBody .evcard')) if (!/can't settle/.test(text(c))) assert.match(text(c), /What it points to.*What the data can't show/s);
   assert.ok(w.document.querySelectorAll('#evMon .pbars .l').length >= 12, 'constraint cost by month');
 });

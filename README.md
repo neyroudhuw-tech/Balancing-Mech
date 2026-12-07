@@ -64,6 +64,16 @@ Three more sources need a free key of your own, entered on the Europe page under
 
 ENTSO-E doesn't let web pages call it directly, so it needs the desktop app or the proxy (see In a browser); the same goes for Nord Pool, Energinet and the three keyed sources. Great Britain stays on Elexon and NESO, since ENTSO-E has had no GB data since 2021. The outline of Europe is from Natural Earth (public domain).
 
+## A period against a year earlier
+
+Under "Owners over a period", tick "Against the same days a year earlier" before adding up. The app then loads the same dates a year before and shows, under the owners table, how this period compares, the net cost week by week, what NESO paid stations to turn down and to turn up in each region beside the batteries each region has, and pointers to what would help where (grid, storage, and plant or demand). The map below it can show the main grid boundaries and every battery site. "Download report (HTML)" saves all of it as one page that opens in any browser and can be sent on.
+
+From the command line, the same report against the real Elexon API (it takes a while: about 14 MB a day, twice):
+
+```
+npm run report -- 2026-10-01 2026-12-06
+```
+
 ## Price cap and tariffs
 
 `data/pricecap.csv` holds Ofgem's price cap for every period since January 2019 (GB average: unit rates, standing charges and the bill split by what it pays for), taken from Ofgem's price cap model. Ofgem announces each new cap in late February, May, August and November and publishes a new "default tariff cap level" workbook on [its price cap page](https://www.ofgem.gov.uk/energy-regulation/domestic-and-non-domestic/energy-pricing-rules/energy-price-cap/energy-price-cap-default-tariff-levels). Download it, then:

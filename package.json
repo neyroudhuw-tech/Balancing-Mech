@@ -21,7 +21,8 @@
     "eu-owners": "node scripts/sync-eu-owners.mjs",
     "web": "node scripts/serve.mjs",
     "pricecap": "node scripts/build-pricecap.mjs",
-    "pricecap:sync": "node scripts/sync-pricecap.mjs"
+    "pricecap:sync": "node scripts/sync-pricecap.mjs",
+    "report": "node scripts/period-report.mjs"
   },
   "devDependencies": {
     "electron": "45.5.0",

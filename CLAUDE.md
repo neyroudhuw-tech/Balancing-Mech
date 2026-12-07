@@ -44,6 +44,7 @@ npm run europe-map -- <ne_50m_admin_0_map_units.geojson>   # only if the Europe 
 npm run eu-owners    # after editing data/eu-owners.csv
 npm run pricecap -- <default-tariff-cap-level.xlsx> <url>   # after each Ofgem cap announcement
 npm run pricecap:sync    # after editing data/pricecap.csv
+npm run report -- <from> <to> [folder]   # the period report (HTML) and owners CSV, against the real Elexon API
 npm run dist         # Windows installer via electron-builder (run on Windows)
 npm run web          # browser copy with the proxy at http://localhost:8787
 ```
@@ -112,7 +113,7 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 
 ## Data products
 
-- `PRODUCTS` lists one product per chart and table: 13 for the loaded day, plus Compare days and Owners over a period. Each has `about`, `source`, `notes`, `filters`, a `summary` (the summed-up numbers behind the chart) and a `detail` (full detail). Each of those has a `grain`, `fields` (column name, label, type and a plain-English description) and `rows(p, M)`. Most products also have `draw` for the chart.
+- `PRODUCTS` lists one product per chart and table: 13 for the loaded day, plus Compare days, Owners over a period, and its week-by-week and by-region products. Each has `about`, `source`, `notes`, `filters`, a `summary` (the summed-up numbers behind the chart) and a `detail` (full detail). Each of those has a `grain`, `fields` (column name, label, type and a plain-English description) and `rows(p, M)`. Most products also have `draw` for the chart.
 - `renderProduct` draws the page: what it covers, the filters, the chart redrawn from the filtered summary, the downloads (summary CSV, detail CSV, schema JSON), a preview (first 100 rows) and the schema for the chosen table.
 - Filters live in `PF` and are shared between products, but each product only applies the ones in its `filters` list. The kinds are `date` (loads that day), `time`, `region`, `owner`, `fuel`, `lead`, `link`, `party`, `by` (what to add up by), `days` (within compared days) and `period` (adds up a new period). The chart, preview and downloads all use the same filtered rows (`PDATA`).
 - An owner filter keeps stations the group has any stake in, with whole-station figures; only "add up by owner group" splits by stake. NESO trades are dropped from the half-hour product once it is filtered by station attributes.
@@ -144,6 +145,14 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - **Octopus Energy** (`api.octopus.energy/v1`, public, no key, CORS open, in the CSP; `octGet` follows `next` pages): products are found by `display_name` (`Flexible Octopus`, `Agile Octopus`, import, not prepay), because Octopus versions the codes. Flexible: unit rates and standing charges for electricity and gas, tariff code `E-1R-{code}-{letter}` / `G-1R-…` where the letter is the GSP group without `_`; payment `DIRECT_DEBIT` or `NON_DIRECT_DEBIT` (none shown for prepayment). Agile (`loadAgile`): the London day's half-hours in time order; a day before the current product's `available_from` looks up `/products/?available_at=`. Loaded once per session after the first day, like costs (`TEST.tariffs` in the tests, `openPage({tariffs: true})` with `fakeOctopus`).
 - Findings (`agilePoints`, neutral): Agile's day average against the cap, cheapest and dearest half-hours, the 16:00–19:00 peak, half-hours at or below zero, and how closely it moved with the system buy price.
 
+## A period against a year earlier
+
+- "Owners over a period" has a tick box, **Against the same days a year earlier** (`#oYoY`, remembered as `bmw_oyoy`). With it on, the add-up also loads the same dates a year before (`yearBefore`; 29 February has none) into `OWN.prev`. Each side keeps day totals (`byDay`) and, per station, `down`: bids added up only on days they were above zero (NESO paid the station to turn down).
+- The owners table gains "Net, a year earlier" and "Change" (`times`: a ratio only when both are above zero). The block under it (`#ownRep`, `renderOwnRep`): the period against a year earlier (a change only where both have the same sign), week by week from the first day (`periodWeeks`, drawn with `drawLines`), turn-down paid, turn-up, net and battery MW by region north to south (`periodRegions`, `REG_ORDER`), and "What would help, and where" (`helpNotes`).
+- **Download report (HTML)** (`#ownRepBtn`, `periodReport`): a standalone page with inline styles and no scripts (headline, the year-earlier table, week chart, owner groups, top 15 stations, a static map with boundaries, battery sites and turn-up and turn-down circles on one £ scale, regions, what would help, method). `npm run report -- <from> <to>` (`scripts/period-report.mjs`) drives the page in jsdom against the real API and saves the same report plus the owners CSV in `reports/` (git-ignored).
+- Products `oweeks` and `oregions` (group period, need `own`, links under `#ownRepLinks`).
+- "What would help" is pointers from where the money went (grid across the Scotland–England boundaries, storage north of them and near the turned-up plant south of them, demand and flexible supply that would gain), not a network model. Keep it neutral.
+
 ## Station map
 
 - The day view has a map section, and "Owners over a period" shows one under its table once a period has been added up. Both use `renderMapInto`, with Offers, Bids and Net tabs that share one remembered setting (`bmw_mapm`).
@@ -160,6 +169,7 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
   - The profile chips (All / Turn up larger / Turn down larger, each with a count and £) filter the map and the list in every view (`st.flt`, not remembered).
   - The detail panel shows the profile and the up/down split.
 - The full-window button (top of the map controls) pins the section's `.mapwrap` (heading, tabs, map, chips, panel, list) over the whole window (`setMax`, `MAXST`). The page behind stops scrolling, and `--mh` sizes the map to the window height. Escape closes an open panel first, then leaves full-window.
+- **Grid boundaries** and **Battery sites** chips (`st.bnd`, `st.bsite`, on by default for the period map, off for the day map; not shown in Live, which draws its own boundaries): `staticBounds` draws `BOUNDS` as dashed lines with their short names; `battSites` draws every `BATT` station with a site as a square sized by export MW, paid or not.
 - **Live** (day map only; the period map shows Profile instead) is in megawatts, not £ (`fmtMW`, `mapFmt`, `mapMin`).
   - `loadLive` refreshes every 5 minutes while the tab is open on the data page and the window is visible (`liveTimer`). Nothing live is fetched otherwise.
   - Units: BOALF acceptances from the last 30 minutes. Each unit's latest acceptance level is compared with its PN at the same moment (`liveUnits`, `levelAt`). PN is fetched per settlement period touched. Units back on plan (within 1 MW) are dropped.
@@ -224,7 +234,7 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
   - Ranges of 30 days, 90 days or 12 months (`bmw_crange`). A household figure is £/MWh × the guide's kWh (`homeKwh`) × 1.05 VAT.
   - Early warning (`costGauge`): cost per MWh since the current fixed tariff began, against the rate, and the next published rate (final, else draft, else initial forecast) with its effect on a household. Read the direction, not the exact gap: the rate covers other costs and a different demand base.
   - In the tests it loads only with `openPage({costs: true})` (fake NESO in `fakeCosts`); `costsFail` checks the error path.
-- **What needs fixing: the evidence** (`#pgEvidence`, `renderEvidence`, menu entry): five findings, each with a number from the data, "What it points to" and "What the data can't show", plus what the data can't settle. Constraints (12 months, NESO), north–south on the loaded day (`evNorthSouth`), batteries vs gas (`battDay`), payments at the station table's × market threshold or more by owner group (`evHigh`), and the household figure. A finding with no data for the day is left out, and headings follow the numbers. Keep the wording neutral: the findings point, they don't prove.
+- **What needs fixing: the evidence** (`#pgEvidence`, `renderEvidence`, menu entry): six findings, each with a number from the data, "What it points to" and "What the data can't show", plus what the data can't settle. Constraints (12 months, NESO), north–south on the loaded day (`evNorthSouth`), batteries vs gas (`battDay`), payments at the station table's × market threshold or more by owner group (`evHigh`), the household figure, and "What would help, and where" (`periodRegions` and `helpNotes`, from the period added up under Owners over a period, otherwise the loaded day). A finding with no data for the day is left out, and headings follow the numbers. Keep the wording neutral: the findings point, they don't prove.
 - The `costs` data product (group period, `need: 'costs'`) gives the cost by category and by day for the chosen range.
 
 ## Europe (ENTSO-E)
