@@ -125,6 +125,13 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - **Station table** (`renderStationRank`, `RS`): search across name, code, lead party and owner; sort from the select or the column headers (remembered as `bmw_rsort`); an Owner column; the top three by money paid are marked 1, 2 and 3 whatever the order.
 - `ticks()` always extends past the data, so the top and bottom of every chart have a label.
 
+## Fuel mix
+
+- Dashboard section **Fuel mix: what kept the lights on** (`#mixSec`, `renderMix`, `mixPoints`, `drawMix`) and the product `fuelmix` (`MIX_PRODUCT`). `buildMix(D, raw, M)` runs in `loadDay` and gives `M.mix`: per half-hour MW by group (`MIXG`: FUELHH codes to gas, nuclear, wind, solar, biomass, hydro, pumped storage, coal, oil, other, imports; colours `--f-*`), exports and pumping kept apart, day totals in MWh, carbon intensity, and balancing by group (`bm`: each unit's `fuelOf` mapped through `BMG`).
+- Sources: FUELHH (already part of the day load), Elexon's solar estimate (`/generation/actual/per-type/wind-and-solar`, `sol`; FUELHH has no solar) and the Carbon Intensity API (`api.carbonintensity.org.uk/intensity/date/{D}`, `ci`, `carbonDay`; CORS open, in the CSP). Carbon is matched to settlement periods on the system prices' start times. Either can fail without stopping the day; it is named in the status line.
+- Findings (`mixPoints`, keep them neutral): the biggest source and its peak, the low-carbon share and its range, gas's share of generation against its share of turn-up money, wind turned down as a share of what it could have generated, turn-up cost in the 10 gassiest half-hours against the 10 least gassy, imports and exports, and carbon intensity.
+- Tests: the fake API serves FUELHH, solar and carbon (`noCarbon` to fail it). jsdom has no layout, so the chart is checked by calling `drawMix` on a sized stand-in.
+
 ## Station map
 
 - The day view has a map section, and "Owners over a period" shows one under its table once a period has been added up. Both use `renderMapInto`, with Offers, Bids and Net tabs that share one remembered setting (`bmw_mapm`).

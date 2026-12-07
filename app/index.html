@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' http://localhost:* http://127.0.0.1:* https://*.workers.dev https://data.elexon.co.uk https://api.neso.energy https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' http://localhost:* http://127.0.0.1:* https://*.workers.dev https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.neso.energy https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
 <title>BM Winners</title>
 <style>
 /* Fonts ship with the app (app/fonts, SIL Open Font License), so nothing is fetched from Google and the page
@@ -26,7 +26,9 @@ LAYOUT: control bar, green finding band, two charts, ranked tables, then context
 --line:light-dark(#e7e7e7,#1d3127);--axis:light-dark(#c2c2c2,#3a4f44);--mist:light-dark(#eafaf2,#0c2117);
 --card:light-dark(#ffffff,#0a1a12);--green:#00a862;--onGreen:#03140b;
 --offer:light-dark(#257de0,#338ced);--bid:light-dark(#f47230,#e76624);--trade:light-dark(#00b894,#00a888);
---total:light-dark(#0b0b10,#e9f1ec);--serious:#f18a59;--crit:#dc3c3d}
+--total:light-dark(#0b0b10,#e9f1ec);
+--f-gas:light-dark(#8b6cf0,#9d84ff);--f-nuc:light-dark(#d0549c,#e26aae);--f-wind:light-dark(#2aa3d8,#3db4e6);--f-solar:light-dark(#f2b705,#f5c437);--f-bio:light-dark(#6f9a2e,#86b43d);
+--f-hydro:light-dark(#1e5fa8,#4d86cc);--f-ps:light-dark(#7fa7c9,#8fb4d4);--f-coal:light-dark(#4a4a4a,#8a8a8a);--f-oil:light-dark(#8b5a2b,#a8733f);--f-other:light-dark(#a3a8b0,#7d848c);--serious:#f18a59;--crit:#dc3c3d}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 h1,h2,h3,.fig-n{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.01em;margin:0}
@@ -243,6 +245,8 @@ body{display:grid;grid-template-columns:248px minmax(0,1fr);align-items:start}
 .side nav button:focus-visible{outline:2px solid var(--offer);outline-offset:-2px}
 .menubtn{display:none}
 .prodlink{margin:8px 0 0}
+.mixpts{margin:6px 0 18px;padding-left:20px;max-width:80ch}.mixpts li{margin:4px 0}
+.mixsw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px;vertical-align:-1px}
 .pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin:10px 0 26px}
 .pcard{display:flex;flex-direction:column;gap:6px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card);color:inherit;font:inherit;cursor:pointer}
 .pcard:hover,.pcard:focus-visible{border-color:var(--ink2)}
@@ -509,6 +513,20 @@ form.euks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:1
   <h2>Running only on NESO's instruction</h2>
   <p class="lede">For the top offer earners: how much of their offer income came in half-hours where their final physical notification was zero, so they had not been scheduled through the market but were available and were turned up in the Balancing Mechanism.</p>
   <div class="scroll"><table id="hold"></table></div>
+</div></section>
+
+<section class="band" id="mixSec"><div class="wrap">
+  <h2>Fuel mix: what kept the lights on</h2>
+  <p class="lede" id="mixLede"></p>
+  <ul class="mixpts" id="mixPts"></ul>
+  <h3>Generation by fuel, each half-hour</h3>
+  <div class="legend" id="mixLeg"></div>
+  <div class="fig-box" id="cMix"></div>
+  <p class="why"><b>Why this matters:</b> balancing follows the mix. When wind is high, wind farms in Scotland are often paid to turn down and gas plants further south to turn up, because the grid can't carry all the wind south. When gas sets the pace, balancing costs tend to follow the price of gas.</p>
+  <div id="ciWrap"><h3 style="margin-top:22px">Carbon intensity (g CO₂ per kWh)</h3><div class="fig-box sm" id="cCi"></div></div>
+  <h3 style="margin-top:22px">Each fuel's share of the electricity and of balancing</h3>
+  <div class="scroll"><table class="sub" id="mixTab"></table></div>
+  <p class="small muted">Generation is Elexon's transmission-metered figure by fuel, plus Elexon's solar estimate. Most solar, and some wind, is on local networks. "Other" includes batteries. Balancing figures are for the whole day, by each unit's registered fuel. Carbon intensity is from the Carbon Intensity API (NESO).</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -1443,6 +1461,8 @@ async function loadDay(D,setProg){
     mid:get(`/balancing/pricing/market-index?${win}`),
     sp:get(`/balancing/settlement/system-prices/${D}`),
     fuel:get(`/datasets/FUELHH?settlementDateFrom=${D}&settlementDateTo=${D}`),
+    sol:get(`/generation/actual/per-type/wind-and-solar?from=${D}&to=${D}&settlementPeriodFrom=1&settlementPeriodTo=50`),
+    ci:carbonDay(D),
     wf:get(`/forecast/generation/wind/history?publishTime=${prev}T09:00Z`),
     dem:get(`/demand/outturn?settlementDateFrom=${D}&settlementDateTo=${D}`),
     lolp:get(`/forecast/system/loss-of-load?${win}`),
@@ -1462,6 +1482,7 @@ async function loadDay(D,setProg){
   if(failed.includes('cfO')&&!stack.length)throw new Error('Elexon returned no balancing data for this date.');
   const M=compute(D,raw,ref);
   M.failed=failed;M.trdOk=!failed.includes('dis');M.stackFail=stackFail;M.stackN=tasks.length;
+  M.mix=buildMix(D,raw,M);
   // physical notifications for the top offer earners
   const top=M.units.filter(u=>/^(T_|E_)/.test(u.id)&&u.offCost>0).sort((a,b)=>b.offCost-a.offCost).slice(0,12);
   let pnErr=null;
@@ -1756,8 +1777,8 @@ function renderAll(){
     {label:['BM +','trades'],value:M.split.offSys+M.split.offEn+M.split.bidSys+M.split.bidEn+M.trdCost,total:true,cls:'c-total'}
   ]));
   mount('cols',el=>drawCols(el,M.rows));
-  renderCosts();loadCosts();renderEvidence();renderRank();renderMap();renderBatt();renderBids();renderRegions();renderTrades();renderHold();renderContext();renderGuide();renderVs();renderProduct();
-  const CTX={cfO:'offer cashflows',cfB:'bid cashflows',dis:'NESO trades',mid:'market index',sp:'system prices',fuel:'generation by fuel',wf:'wind forecast',dem:'demand',lolp:'margin and loss-of-load probability',warn:'system warnings'};
+  renderCosts();loadCosts();renderEvidence();renderRank();renderMap();renderBatt();renderBids();renderRegions();renderTrades();renderHold();renderMix();renderContext();renderGuide();renderVs();renderProduct();
+  const CTX={cfO:'offer cashflows',cfB:'bid cashflows',dis:'NESO trades',mid:'market index',sp:'system prices',fuel:'generation by fuel',sol:'solar estimate',ci:'carbon intensity',wf:'wind forecast',dem:'demand',lolp:'margin and loss-of-load probability',warn:'system warnings'};
   let f=M.failed.length?` Did not load: ${M.failed.map(k=>CTX[k]||k).join(', ')}.`:'';
   if(M.stackFail)f+=` ${M.stackFail} of ${M.stackN} half-hourly acceptance pulls failed, so volumes, £/MWh and × market are understated.`;
   if(M.pnFail)f+=` Physical notifications did not load for ${M.pnFail} unit${M.pnFail>1?'s':''}, so the "Running only on NESO's instruction" table is incomplete.`;
@@ -2051,6 +2072,97 @@ function renderHold(){
   $('#hold').innerHTML=`<thead><tr><th>Unit</th><th class="hide-sm">Lead party</th><th class="num">Offers (stack)</th><th class="num">From zero PN</th><th class="num">Share</th><th class="num">Half-hours</th><th class="num hide-sm">Avg MEL (MW)</th></tr></thead><tbody>${H.map(h=>`<tr><td><b>${esc(h.u.name)}</b><span class="code">${esc(h.u.ngu)} · ${esc(h.u.fuel)}</span></td><td class="hide-sm">${esc(h.u.lead)}</td><td class="num">${esc(fmtM(h.u.offCost))}</td><td class="num"><b>${esc(fmtM(h.bmOnly))}</b></td><td class="num">${h.share>=.5?`<span class="flag">${esc(pct(h.share))}</span>`:esc(pct(h.share))}</td><td class="num">${h.hh} of ${h.hhAll}</td><td class="num hide-sm">${esc(fmtN(h.mel))}</td></tr>`).join('')}</tbody>`;
 }
 
+/* ---------- fuel mix: what generated the day's electricity, and how that compares with balancing ---------- */
+// Elexon FUELHH (transmission-metered generation by fuel, half-hour average MW; interconnectors as INT…),
+// Elexon's solar estimate (/generation/actual/per-type/wind-and-solar: most solar is on local networks, so FUELHH
+// has none) and the national carbon intensity (api.carbonintensity.org.uk, from NESO with Oxford and WWF).
+const MIXG=[['gas','Gas',['CCGT','OCGT'],'--f-gas'],['nuclear','Nuclear',['NUCLEAR'],'--f-nuc'],['wind','Wind',['WIND'],'--f-wind'],['solar','Solar (estimate)',[],'--f-solar'],
+  ['biomass','Biomass',['BIOMASS'],'--f-bio'],['hydro','Hydro',['NPSHYD'],'--f-hydro'],['ps','Pumped storage',['PS'],'--f-ps'],['coal','Coal',['COAL'],'--f-coal'],['oil','Oil',['OIL'],'--f-oil'],
+  ['other','Other (incl. batteries)',['OTHER'],'--f-other'],['imports','Imports',[],'--trade']];
+const MIXK=Object.fromEntries(MIXG.flatMap(([k,,c])=>c.map(x=>[x,k]))),MIXN=Object.fromEntries(MIXG.map(([k,l])=>[k,l])),MIXC=Object.fromEntries(MIXG.map(([k,,,c])=>[k,c]));
+const MIXSTACK=['nuclear','biomass','hydro','wind','solar','gas','coal','oil','ps','other','imports'];
+const LOWC=['wind','solar','nuclear','hydro'];
+// a Balancing Mechanism unit's fuel (fuelOf) to its fuel-mix group; anything else counts as other
+const BMG={'Gas (CCGT)':'gas','Gas (OCGT)':'gas',Nuclear:'nuclear',Wind:'wind',Biomass:'biomass',Hydro:'hydro','Pumped storage':'ps',Coal:'coal',OIL:'oil',Oil:'oil',Interconnector:'imports'};
+async function carbonDay(D){const j=await directJson(`https://api.carbonintensity.org.uk/intensity/date/${D}`,'the Carbon Intensity API');return j?.data||[]}
+function buildMix(D,raw,M){
+  const sd=a=>(a||[]).filter(x=>x.settlementDate===D),sp={};
+  const S=n=>sp[n]||(sp[n]={sp:n,exports:0,pumping:0,ci:null,...Object.fromEntries(MIXG.map(([k])=>[k,0]))});
+  for(const x of sd(raw.fuel)){const v=+x.generation;if(!isFinite(v))continue;const s=S(x.settlementPeriod);
+    if(/^INT/.test(x.fuelType)){if(v>0)s.imports+=v;else s.exports-=v}
+    else if(x.fuelType==='PS'){if(v>0)s.ps+=v;else s.pumping-=v}
+    else s[MIXK[x.fuelType]||'other']+=Math.max(0,v)}
+  if(!Object.keys(sp).length)return null;
+  let solar=false;for(const x of sd(raw.sol))if(x.psrType==='Solar'&&isFinite(+x.quantity)&&sp[x.settlementPeriod]){sp[x.settlementPeriod].solar+=+x.quantity;solar=true}
+  // carbon intensity comes by start time (UTC); settlement periods are matched on the system prices' start times
+  const start={};for(const x of sd(raw.sp))start[Date.parse(x.startTime)]=x.settlementPeriod;
+  (raw.ci||[]).forEach((x,i)=>{const n=start[Date.parse(x.from)]??(i+1),v=x.intensity?.actual??x.intensity?.forecast;if(sp[n]&&v!=null&&isFinite(v))sp[n].ci=+v});
+  const tOf={};for(const r of M.rows)tOf[r.sp]=r.t;
+  const rows=Object.values(sp).sort((a,b)=>a.sp-b.sp).map(s=>{s.t=tOf[s.sp]||String(Math.floor((s.sp-1)/2)).padStart(2,'0')+':'+((s.sp-1)%2?'30':'00');s.supply=MIXG.reduce((a,[k])=>a+s[k],0);return s});
+  const tot={};for(const [k] of MIXG)tot[k]=rows.reduce((a,r)=>a+r[k],0)/2;
+  const supply=Object.values(tot).reduce((a,b)=>a+b,0);
+  const bm={};for(const [k] of MIXG)bm[k]={up:0,upGbp:0,down:0,downGbp:0};
+  for(const u of M.units){const g=bm[BMG[u.fuel]||'other'];g.up+=u.offVol||0;g.upGbp+=u.offCF||0;g.down+=-(u.bidVol||0);g.downGbp+=u.bidCF||0}
+  const cis=rows.filter(r=>r.ci!=null);
+  const ci=cis.length?{avg:cis.reduce((a,r)=>a+r.ci,0)/cis.length,lo:cis.reduce((a,r)=>r.ci<a.ci?r:a),hi:cis.reduce((a,r)=>r.ci>a.ci?r:a),n:cis.length}:null;
+  return {rows,tot,supply,exports:rows.reduce((a,r)=>a+r.exports,0)/2,pumping:rows.reduce((a,r)=>a+r.pumping,0)/2,bm,ci,solar};
+}
+// the plain-English findings under the heading; neutral: what the data shows, not why
+function mixPoints(M,X){
+  const sh=k=>X.supply?X.tot[k]/X.supply:NaN,pts=[];
+  const order=MIXG.map(([k])=>k).filter(k=>X.tot[k]>0.5).sort((a,b)=>X.tot[b]-X.tot[a]);if(!order.length)return pts;
+  const top=order[0],pk=X.rows.reduce((a,r)=>r[top]>a[top]?r:a);
+  pts.push(`${MIXN[top]} was the biggest source: ${pct(sh(top))} of the electricity (${fmtN(X.tot[top]/1000,1)} GWh), peaking at ${fmtN(pk[top]/1000,1)} GW at ${pk.t}.`);
+  const lows=X.rows.filter(r=>r.supply>0).map(r=>LOWC.reduce((a,k)=>a+r[k],0)/r.supply);
+  pts.push(`Wind, solar, nuclear and hydro made ${pct(LOWC.reduce((a,k)=>a+X.tot[k],0)/X.supply)} of it together${lows.length>1?`, from ${pct(Math.min(...lows))} to ${pct(Math.max(...lows))} across the day`:''}.`);
+  const upAll=Object.values(X.bm).reduce((a,g)=>a+Math.max(0,g.upGbp),0),g=X.bm.gas;
+  if(upAll>0&&X.tot.gas>0.5)pts.push(`Gas made ${pct(sh('gas'))} of the electricity and received ${pct(Math.max(0,g.upGbp)/upAll)} of the money paid to turn plant up (${fmtM(g.upGbp)}).`);
+  const w=X.bm.wind;
+  if(w.down>0.5&&X.tot.wind>0.5)pts.push(`Wind farms were turned down by ${fmtN(w.down)} MWh through the Balancing Mechanism, about ${pct(w.down/(X.tot.wind+w.down))} of what they could have generated; their turn-down (bids) came to ${fmtM(w.downGbp)}.`);
+  const off={};for(const r of M.rows)off[r.sp]=r.off||0;
+  const R=X.rows.filter(r=>r.supply>0).map(r=>({g:r.gas/r.supply,off:off[r.sp]||0}));
+  if(R.length>=20&&X.tot.gas>0.5){const s=[...R].sort((a,b)=>b.g-a.g),n=10,av=a=>a.reduce((x,y)=>x+y.off,0)/a.length,hi=s.slice(0,n),lo=s.slice(-n);
+    pts.push(`In the ${n} half-hours with the most gas (${pct(hi.at(-1).g)} or more of supply), turn-up cost averaged ${fmtM(av(hi))} a half-hour; in the ${n} with the least (${pct(lo[0].g)} or less), ${fmtM(av(lo))}.`)}
+  if(X.tot.imports>0.5){const pi=X.rows.reduce((a,r)=>r.imports>a.imports?r:a);
+    pts.push(`Imports met ${pct(sh('imports'))} of supply, up to ${fmtN(pi.imports/1000,1)} GW at ${pi.t}${X.exports>0.5?`, while ${fmtN(X.exports/1000,1)} GWh went the other way as exports`:''}.`)}
+  if(X.ci)pts.push(`Carbon intensity averaged ${fmtN(X.ci.avg)} g CO₂ per kWh, from ${fmtN(X.ci.lo.ci)} at ${X.ci.lo.t} to ${fmtN(X.ci.hi.ci)} at ${X.ci.hi.t}.`);
+  return pts;
+}
+function renderMix(){
+  const M=MODEL;if(!M||!$('#mixSec'))return;const X=M.mix;
+  if(!X){for(const id of ['#mixPts','#mixLeg','#mixTab','#cMix','#cCi'])$(id).innerHTML='';$('#ciWrap').hidden=true;
+    $('#mixLede').textContent=M.failed.includes('fuel')?'Generation by fuel did not load for this day. Load the day again to retry.':'Elexon has not published generation by fuel for this day yet.';return}
+  const sh=k=>X.supply?X.tot[k]/X.supply:NaN,upAll=Object.values(X.bm).reduce((a,g)=>a+Math.max(0,g.upGbp),0);
+  $('#mixLede').textContent=`${fmtN(X.supply/1000)} GWh was generated or imported. Which fuels made it, half-hour by half-hour, and how each fuel's share of the electricity compares with its share of the money for balancing.`;
+  $('#mixPts').innerHTML=mixPoints(M,X).map(p=>`<li>${esc(p)}</li>`).join('');
+  $('#mixLeg').innerHTML=MIXSTACK.filter(k=>X.tot[k]>0.5).map(k=>`<span><i style="background:var(${MIXC[k]})"></i>${esc(MIXN[k])}</span>`).join('');
+  mount('cMix',el=>drawMix(el,X));
+  $('#ciWrap').hidden=!X.ci;
+  if(X.ci)mount('cCi',el=>drawLines(el,X.rows,[{name:'Carbon intensity',f:r=>r.ci,cls:'s-bid',tipFmt:v=>fmtN(v)+' g/kWh'}],v=>fmtN(v),true));
+  const T=MIXG.map(([k])=>k).filter(k=>X.tot[k]>0.5||X.bm[k].up>0.5||X.bm[k].down>0.5).sort((a,b)=>X.tot[b]-X.tot[a]);
+  $('#mixTab').innerHTML=`<thead><tr><th>Fuel</th><th class="num">Generated</th><th class="num">Share of electricity</th><th class="num">Turned up</th><th class="num">Paid to turn up</th><th class="num">Share of turn-up money</th><th class="num">Turned down</th><th class="num">Turn-down (bids)</th></tr></thead>
+    <tbody>${T.map(k=>{const b=X.bm[k];return `<tr><td><i class="mixsw" style="background:var(${MIXC[k]})"></i>${esc(MIXN[k])}</td><td class="num">${fmtN(X.tot[k])} MWh</td><td class="num">${pct(sh(k))}</td><td class="num">${b.up>0.5?fmtN(b.up)+' MWh':'–'}</td><td class="num">${Math.abs(b.upGbp)>=0.5?fmtM(b.upGbp):'–'}</td><td class="num">${upAll>0&&b.upGbp>0?pct(b.upGbp/upAll):'–'}</td><td class="num">${b.down>0.5?fmtN(b.down)+' MWh':'–'}</td><td class="num">${Math.abs(b.downGbp)>=0.5?fmtM(b.downGbp):'–'}</td></tr>`}).join('')}</tbody>`;
+}
+function drawMix(el,X){
+  const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+  const rows=X.rows,m={l:50,r:6,t:10,b:26};
+  let hi=Math.max(1,...rows.map(r=>r.supply));const t=ticks(0,hi,4);hi=Math.max(hi,t[t.length-1]);
+  const iw=W-m.l-m.r,ih=H-m.t-m.b,y=v=>m.t+ih*(hi-v)/hi,bw=iw/rows.length,gw=Math.max(1,bw-1);
+  let s='';
+  for(const v of t)s+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/><text class="tick" x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${esc(fmtN(v/1000)+' GW')}</text>`;
+  rows.forEach((r,i)=>{
+    const x=m.l+i*bw+0.5;let acc=0,g='';
+    for(const k of MIXSTACK){const v=r[k];if(!(v>0))continue;g+=`<rect x="${x}" y="${y(acc+v)}" width="${gw}" height="${Math.max(0,y(acc)-y(acc+v))}" style="fill:var(${MIXC[k]})"/>`;acc+=v}
+    const tip=`${r.t} (SP ${r.sp})\n`+MIXSTACK.filter(k=>r[k]>0.5).map(k=>`${MIXN[k]} ${fmtN(r[k])} MW`).join('\n')+(r.exports>0.5?`\nExports ${fmtN(r.exports)} MW`:'')+(r.pumping>0.5?`\nPumping ${fmtN(r.pumping)} MW`:'')+(r.ci!=null?`\nCarbon intensity ${fmtN(r.ci)} g/kWh`:'');
+    s+=`<g class="hov">${g}<rect class="hit" x="${m.l+i*bw}" y="${m.t}" width="${bw}" height="${ih}" data-tip="${esc(tip)}"/></g>`;
+    if((r.sp-1)%(W<520?16:8)===0)s+=`<text class="tick" x="${x+gw/2}" y="${H-8}" text-anchor="middle">${esc(r.t)}</text>`;
+  });
+  s+=`<line class="base" x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}"/>`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Generation by fuel, each half-hour">${s}</svg>`;
+}
+const mixFuelRows=M=>{const X=M?.mix;if(!X)return [];const upAll=Object.values(X.bm).reduce((a,g)=>a+Math.max(0,g.upGbp),0);
+  return MIXG.map(([k])=>k).filter(k=>X.tot[k]>0.5||X.bm[k].up>0.5||X.bm[k].down>0.5).map(k=>{const b=X.bm[k];return {fuel:MIXN[k],generated_mwh:X.tot[k],share:X.supply?X.tot[k]/X.supply:NaN,
+    turned_up_mwh:b.up,turn_up_gbp:b.upGbp,turn_up_money_share:upAll>0?Math.max(0,b.upGbp)/upAll:NaN,turned_down_mwh:b.down,turn_down_gbp:b.downGbp}}).sort((a,b)=>b.generated_mwh-a.generated_mwh)};
 function renderContext(){
   const M=MODEL,R=M.rows;
   const w=R.filter(r=>r.wind!=null&&r.wf!=null);
@@ -3541,7 +3653,18 @@ const EU_PRODUCTS=[
     rows:()=>(EU.det[EU.sel].out||[]).map(o=>({unit:o.unit,site:o.site,fuel:psrName(o.psr),kind:o.kind,size_mw:o.nom,available_mw:o.avail,out_of_service_mw:o.off,from:euWhen(o.from),to:euWhen(o.to),reason:o.reason,notice_id:o.id}))},
   draw:(el,S)=>hbars(el,S,r=>`${r.fuel}, ${r.kind.toLowerCase()} (${r.outages})`,r=>r.out_of_service_mw,v=>fmtN(v)+' MW',20)}
 ];
-PRODUCTS.push(...EU_PRODUCTS,...EX_PRODUCTS,...RD_PRODUCTS);
+const MIX_PRODUCT={id:'fuelmix',name:'Fuel mix and balancing',group:'day',anchor:'#cMix',filters:['date','time'],chart:'svg',
+  about:"Which fuels generated the day's electricity, half-hour by half-hour, with imports, the carbon intensity, and each fuel's share of the electricity set against its share of the money paid for balancing.",
+  source:'Elexon generation by fuel (/datasets/FUELHH) and solar estimate (/generation/actual/per-type/wind-and-solar); Elexon settlement cashflows and stack for balancing; carbon intensity from the Carbon Intensity API (api.carbonintensity.org.uk, NESO).',
+  notes:['FUELHH is metered on the transmission network, so most solar and some wind on local networks are missing from it; solar is added from Elexon\'s estimate.','"Other" includes batteries. Pumping and exports are left out of generation.','Turn-down for wind counts what wind farms were turned down by against what they generated, as a share of what they could have generated.'],
+  summary:{grain:'One row per fuel for the day (or the half-hours chosen).',fields:[fld('fuel','Fuel','text','The fuel, as Elexon groups it; imports are all interconnectors together.'),fld('generated_mwh','Generated','mwh','Electricity generated (or imported), from the half-hour averages.'),fld('share','Share of electricity','share','This fuel\'s share of all generation and imports.'),fld('turned_up_mwh','Turned up','mwh','Energy NESO accepted to turn this fuel\'s units up in the Balancing Mechanism (whole day).'),fld('turn_up_gbp','Paid to turn up','gbp','Offer cashflows for this fuel\'s units (whole day).'),fld('turn_up_money_share','Share of turn-up money','share','This fuel\'s share of all money paid to turn plant up.'),fld('turned_down_mwh','Turned down','mwh','Energy NESO accepted to turn this fuel\'s units down (whole day).'),fld('turn_down_gbp','Turn-down (bids)','gbp','Bid cashflows for this fuel\'s units (whole day).')],
+    rows:(p,M)=>{const X=M?.mix;if(!X)return [];const rs=X.rows.filter(r=>r.sp>=PF.from&&r.sp<=PF.to);if(rs.length===X.rows.length)return mixFuelRows(M);
+      const sup=rs.reduce((a,r)=>a+r.supply,0)/2;return mixFuelRows(M).map(f=>{const k=MIXG.find(g=>g[1]===f.fuel)[0],mwh=rs.reduce((a,r)=>a+r[k],0)/2;return {...f,generated_mwh:mwh,share:sup?mwh/sup:NaN}})}},
+  detail:{grain:'One row per half-hour and fuel.',fields:[...SPF,fld('fuel','Fuel','text','The fuel, as Elexon groups it; imports are all interconnectors together.'),fld('mw','Average MW','mw','Average generation (or imports) over the half-hour.'),fld('mwh','MWh','mwh','Energy over the half-hour: average MW × 0.5.'),fld('carbon_g_per_kwh','Carbon intensity','num','Grams of CO₂ per kWh for Great Britain in that half-hour (Carbon Intensity API; blank if it did not load).')],
+    rows:(p,M)=>{const X=M?.mix;if(!X)return [];return X.rows.filter(r=>r.sp>=PF.from&&r.sp<=PF.to).flatMap(r=>MIXSTACK.filter(k=>r[k]>0).map(k=>({sp:r.sp,start:r.t,fuel:MIXN[k],mw:r[k],mwh:r[k]/2,carbon_g_per_kwh:r.ci??NaN})))}},
+  draw:(el,S,D)=>{const X=MODEL?.mix;if(X)drawMix(el,{...X,rows:X.rows.filter(r=>r.sp>=PF.from&&r.sp<=PF.to)})}};
+
+PRODUCTS.push(MIX_PRODUCT,...EU_PRODUCTS,...EX_PRODUCTS,...RD_PRODUCTS);
 
 // filtered inputs shared by several products
 function pStations(p,M){
@@ -3691,14 +3814,17 @@ const SPEC={
     ['North–south pattern','Accepted volume by region, north at the top.'],
     ['Interconnector and other NESO trades','Trades NESO made outside the Balancing Mechanism.'],
     ['Running only on NESO\'s instruction','How much of the top earners\' offer income came when they had not planned to run.'],
+    ['Fuel mix: what kept the lights on','Generation by fuel each half-hour (gas, nuclear, wind, solar, biomass, hydro, imports and the rest), plain-English findings, the carbon intensity, and each fuel\'s share of the electricity set against its share of the money paid for balancing.'],
     ['What the system looked like','Wind forecast against outturn, interconnector flows, the system buy price against the market price, the spare-capacity margin, and system warnings.'],
     ['Morning alert','A Windows notification after an expensive day (desktop app only).'],
     ['Compare days','Day totals side by side for up to 31 days.'],
     ['Owners over a period','What each owner group took between two dates, with joint ventures split by stake.']],
   sources:[
+    ['Carbon Intensity API (api.carbonintensity.org.uk)','Public, no key needed. From NESO with the University of Oxford and WWF.',['Great Britain\'s carbon intensity each half-hour, in grams of CO₂ per kWh']],
     ['Elexon Insights API (data.elexon.co.uk)','Public, no key needed.',[
       'Indicative settlement cashflows for offers and bids, per unit and half-hour',
       'The bid-offer acceptance stack: volumes, prices and the system flag',
+      'Generation by fuel each half-hour (FUELHH) and the solar estimate (wind and solar outturn)',
       'NESO trades (DISBSAD)',
       'BM unit reference data: lead party, fuel type, region',
       'Physical notifications (PN) and maximum export limits (MELS)',
@@ -4211,7 +4337,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{showPage,renderCatalog,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{showPage,renderCatalog,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>

@@ -62,6 +62,16 @@ function fakeApi(path, counts) {
   if ((m = path.match(/demand\/outturn\?settlementDateFrom=(\d{4}-\d\d-\d\d)/))) {
     return Array.from({length: 48}, (_, i) => ({settlementDate: m[1], settlementPeriod: i + 1, initialTransmissionSystemDemandOutturn: 25000}));
   }
+  // generation by fuel: gas and wind swap at midday; France importing, NSL exporting; pumping before 03:00
+  if ((m = path.match(/^\/datasets\/FUELHH\?settlementDateFrom=(\d{4}-\d\d-\d\d)/))) {
+    const D = m[1];
+    return Array.from({length: 48}, (_, i) => i + 1).flatMap(sp => [['CCGT', sp <= 24 ? 10000 : 4000], ['WIND', sp <= 24 ? 3000 : 9000], ['NUCLEAR', 4000], ['INTFR', 1000], ['INTNSL', -500], ['PS', sp < 6 ? -200 : 300]]
+      .map(([fuelType, generation]) => ({settlementDate: D, settlementPeriod: sp, fuelType, generation})));
+  }
+  if ((m = path.match(/^\/generation\/actual\/per-type\/wind-and-solar\?from=(\d{4}-\d\d-\d\d)/))) {
+    const D = m[1];
+    return Array.from({length: 11}, (_, i) => ({settlementDate: D, settlementPeriod: 20 + i, psrType: 'Solar', quantity: 500}));
+  }
   if (path.startsWith('/datasets/DISBSAD')) {
     const D = path.match(/from=(\d{4}-\d\d-\d\d)/)[1];
     return [{settlementDate: D, settlementPeriod: 30, assetId: 'IFG-1', partyId: 'Trader A', cost: 1e5, volume: 100, service: 'Energy', soFlag: true}];
@@ -107,6 +117,11 @@ async function openPage(opts = {}) {
         return Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result: {records: opts.neso || NESO_ROWS}})});
       }
       if (opts.proxy && url.includes('/proxy/')) return opts.proxy(url, init);
+      if (url.startsWith('https://api.carbonintensity.org.uk/')) {
+        if (opts.noCarbon) return Promise.resolve({ok: false, status: 503, json: async () => ({})});
+        const D = url.match(/(\d{4}-\d\d-\d\d)/)[1], t0 = Date.parse(D + 'T00:00Z');
+        return Promise.resolve({ok: true, status: 200, json: async () => ({data: Array.from({length: 48}, (_, i) => ({from: new Date(t0 + i * 18e5).toISOString().slice(0, 16) + 'Z', intensity: {forecast: 0, actual: 200 - i}}))})});
+      }
       if (!url.startsWith(API)) {
         counts.open = (counts.open || 0) + 1;
         const j = opts.open?.(url);
@@ -1833,4 +1848,48 @@ test('public web copies leave out Admin; the desktop app and this computer keep 
   const desk = await openPage({bmw: () => ({desktop: true, onCheck() {}, getLogin: async () => false}), seed: w => { w.__bmwTest.publicWeb = true; }});
   assert.ok(desk.$('#pgTabs button[data-pg=admin]'));
   for (const p of [pub, local, desk]) p.w.close();
+});
+
+/* ---------- fuel mix ---------- */
+test('fuel mix: what generated the day, findings in plain English, the share of balancing money and the carbon intensity', async () => {
+  const {$, w, text, T, errors} = await openPage();
+  const X = T.MODEL().mix;
+  assert.equal(X.rows.length, 48);
+  assert.equal(X.tot.gas, 168000);
+  assert.equal(X.tot.wind, 144000);
+  assert.equal(X.tot.solar, 2750, 'solar from the estimate');
+  assert.equal(X.tot.imports, 24000, 'exports are not counted as supply');
+  assert.equal(X.exports, 12000);
+  assert.equal(X.tot.ps, 6450, 'pumping is not generation');
+  const pts = text($('#mixPts'));
+  assert.match(pts, /Gas was the biggest source: 38% of the electricity \(168\.0 GWh\), peaking at 10\.0 GW at 00:00/);
+  assert.match(pts, /Wind, solar, nuclear and hydro made 55% of it together, from 38% to 72% across the day/);
+  assert.match(pts, /Gas made 38% of the electricity and received \d+% of the money paid to turn plant up/);
+  assert.match(pts, /Imports met 5% of supply, up to 1\.0 GW at 00:00, while 12\.0 GWh went the other way as exports/);
+  assert.match(pts, /Carbon intensity averaged 17[67] g CO₂ per kWh, from 153 at 23:30 to 200 at 00:00/);
+  const box = {clientWidth: 900, clientHeight: 300, innerHTML: ''};
+  T.drawMix(box, X);
+  assert.ok((box.innerHTML.match(/<rect [^>]*style="fill:var\(--f-/g) || []).length > 48 * 3, 'stacked bars drawn');
+  assert.match(box.innerHTML, /Gas 10,000 MW/);
+  assert.match(text($('#mixLeg')), /Nuclear.*Wind.*Solar \(estimate\).*Gas.*Pumped storage.*Imports/);
+  const tab = text($('#mixTab'));
+  assert.match(tab, /Gas ?168,000 MWh ?38%/);
+  assert.match(tab, /Wind ?144,000 MWh ?33%/);
+  assert.equal($('#ciWrap').hidden, false);
+  // the data product
+  T.openProduct('fuelmix');
+  assert.equal(T.pdata().S[0].fuel, 'Gas');
+  assert.equal(T.pdata().D.filter(r => r.sp === 1).length, 4, 'gas, wind, nuclear and imports in the first half-hour');
+  for (const r of w.document.querySelectorAll('#prodBody table.schema tbody tr')) assert.ok(text(r.cells[3]).length > 5);
+  assert.deepEqual(errors, []);
+});
+
+test('fuel mix: carbon intensity is optional, and a missing day says so', async () => {
+  const {$, text, T} = await openPage({noCarbon: true});
+  assert.equal($('#ciWrap').hidden, true);
+  assert.doesNotMatch(text($('#mixPts')), /Carbon intensity/);
+  assert.match(text($('#statusText')), /carbon intensity/);
+  assert.ok(T.MODEL().mix.tot.gas > 0, 'the rest still loads');
+  const none = await openPage({status: p => p.startsWith('/datasets/FUELHH') ? 404 : 200});
+  assert.match(none.text(none.$('#mixLede')), /Generation by fuel did not load/);
 });
