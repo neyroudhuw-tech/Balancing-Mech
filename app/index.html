@@ -2907,8 +2907,9 @@ function webBridge(){
 }
 // url: the proxy's address (the page's own origin for npm run web, or a Worker's). save: remember it in this browser.
 async function webProxy(url,save){
-  url=String(url||'').trim().replace(/\/+$/,'');
-  if(!/^https:\/\/[^\s/]+$|^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(url))throw new Error('Give the proxy\'s address, such as https://bm-winners-proxy.yourname.workers.dev');
+  url=String(url||'').trim().replace(/\/+$/,'').replace(/\/proxy$/,'');
+  if(url&&!/^[a-z]+:\/\//i.test(url))url=(/^(localhost|127\.0\.0\.1)(:|$)/.test(url)?'http://':'https://')+url;  // pasted without https://
+  if(!/^https:\/\/[^\s/]+$|^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(url))throw new Error('Give the proxy\'s address, such as https://balancing-mech.neyroudhuw.workers.dev');
   const base=url+'/proxy/',ac=new AbortController(),timer=setTimeout(()=>ac.abort(),15000);
   let j=null;try{j=await (await fetch(base+'ping',{signal:ac.signal})).json()}catch(e){}finally{clearTimeout(timer)}
   if(!j?.ok)throw new Error(`No BM Winners proxy answered at ${url}.`);
@@ -2944,7 +2945,7 @@ function euStatus(){
 function renderEuKey(){
   const el=$('#euKey');if(!el)return;
   if(!window.bmw?.europe){el.innerHTML=`<div class="note">Most of the Europe page needs the desktop app or the BM Winners proxy. ENTSO-E asks each user for a personal security token and doesn't let web pages call it directly, so something outside the page has to make the requests. Either open BM Winners from the Start menu, run <code>npm run web</code> and use <a href="http://localhost:8787">localhost:8787</a>, or deploy the proxy in the project's <code>worker</code> folder to Cloudflare (free) and give its address here.</div>
-    <form class="ctrl" id="euProxyForm"><label class="f">Proxy address<input type="url" id="euProxyIn" autocomplete="off" spellcheck="false" placeholder="https://bm-winners-proxy.yourname.workers.dev" style="width:24em" value="${esc(store.get('bmw_proxy')||'')}"></label><button type="submit" class="go">Use proxy</button></form>${WEB.err?`<p class="admsg bad">${esc(WEB.err)}</p>`:''}`;return}
+    <form class="ctrl" id="euProxyForm"><label class="f">Proxy address<input type="url" id="euProxyIn" autocomplete="off" spellcheck="false" placeholder="https://balancing-mech.neyroudhuw.workers.dev" style="width:24em" value="${esc(store.get('bmw_proxy')||'')}"></label><button type="submit" class="go">Use proxy</button></form>${WEB.err?`<p class="admsg bad">${esc(WEB.err)}</p>`:''}`;return}
   const m=EU.keyMsg?`<p class="admsg ${EU.keyMsg.ok?'good':'bad'}">${esc(EU.keyMsg.t)}</p>`:'';
   if(window.bmw.europe.web){
     const px=`<p class="small muted">Using the BM Winners proxy at ${esc(WEB.url)}.${WEB.saved?' <button type="button" class="linkbtn" id="euProxyDel">Stop using it</button>':''}</p>`;
