@@ -50,6 +50,19 @@ function fakeLive(path, counts) {
   if (path.startsWith('/system/frequency')) return [{measurementTime: liveIso(-1), frequency: 50.012}];
   return null;
 }
+// Demand and weather for the demand section: temperature follows the season and the hour; demand rises as it gets colder,
+// has a daytime hump and is lower at weekends (settlement periods treated as UTC half-hours, close enough for the fakes)
+const fakeTemp = (D, h) => { const doy = (Date.parse(D + 'T12:00Z') - Date.parse(D.slice(0, 4) + '-01-01T12:00Z')) / 864e5; return 10 - 6 * Math.cos(2 * Math.PI * (doy - 15) / 365) + 3 * Math.sin(2 * Math.PI * (h - 9) / 24); };
+const fakeDemand = (D, sp) => { const d = new Date(D + 'T12:00Z').getUTCDay(); return Math.round(26000 + 7000 * Math.sin(Math.PI * sp / 49) - 500 * fakeTemp(D, (sp - 1) / 2) - (d === 0 || d === 6 ? 3000 : 0)); };
+function fakeMeteo(url) {
+  if (!url.includes('open-meteo.com/')) return null;
+  const q = new URL(url).searchParams, day = k => new Date(Date.now() + k * 864e5).toISOString().slice(0, 10);
+  const [a, b] = q.get('start_date') ? [q.get('start_date'), q.get('end_date')] : [day(-q.get('past_days')), day(+q.get('forecast_days') - 1)];
+  const time = [], T = [], R = [], V = [];
+  for (let D = a; D <= b; D = new Date(Date.parse(D + 'T12:00Z') + 864e5).toISOString().slice(0, 10))
+    for (let h = 0; h < 24; h++) { time.push(`${D}T${String(h).padStart(2, '0')}:00`); T.push(fakeTemp(D, h)); R.push(h > 7 && h < 17 ? 200 : 0); V.push(8); }
+  return Array.from({length: 7}, () => ({hourly: {time, temperature_2m: T, shortwave_radiation: R, wind_speed_100m: V}}));
+}
 function fakeApi(path, counts) {
   let m;
   const live = fakeLive(path, counts); if (live) return live;
@@ -59,8 +72,16 @@ function fakeApi(path, counts) {
     const src = m[1] === 'offer' ? OFFER(m[2]) : BID(m[2]);
     return Object.entries(src).map(([bmUnit, v]) => ({bmUnit, leadPartyName: 'x', settlementPeriod: 20, totalCashflow: v}));
   }
-  if ((m = path.match(/demand\/outturn\?settlementDateFrom=(\d{4}-\d\d-\d\d)/))) {
-    return Array.from({length: 48}, (_, i) => ({settlementDate: m[1], settlementPeriod: i + 1, initialTransmissionSystemDemandOutturn: 25000}));
+  if ((m = path.match(/demand\/outturn\?settlementDateFrom=(\d{4}-\d\d-\d\d)&settlementDateTo=(\d{4}-\d\d-\d\d)/))) {
+    const out = [];
+    for (let D = m[1]; D <= m[2]; D = new Date(Date.parse(D + 'T12:00Z') + 864e5).toISOString().slice(0, 10))
+      for (let sp = 1; sp <= 48; sp++) out.push({settlementDate: D, settlementPeriod: sp, initialTransmissionSystemDemandOutturn: 25000, initialDemandOutturn: fakeDemand(D, sp)});
+    return out;
+  }
+  // NESO's day-ahead forecast: the day after the publish time, 500 MW high
+  if ((m = path.match(/^\/forecast\/demand\/day-ahead\/history\?publishTime=(\d{4}-\d\d-\d\d)/))) {
+    const D = new Date(Date.parse(m[1] + 'T12:00Z') + 864e5).toISOString().slice(0, 10);
+    return Array.from({length: 48}, (_, i) => ({settlementDate: D, settlementPeriod: i + 1, nationalDemand: fakeDemand(D, i + 1) + 500}));
   }
   // generation by fuel: gas and wind swap at midday; France importing, NSL exporting; pumping before 03:00
   if ((m = path.match(/^\/datasets\/FUELHH\?settlementDateFrom=(\d{4}-\d\d-\d\d)/))) {
@@ -102,7 +123,7 @@ async function openPage(opts = {}) {
   virtualConsole.on('error', m => logs.push(String(m)));
   virtualConsole.on('jsdomError', e => errors.push(e.message));
   const dom = new JSDOM(html, {url: opts.url || 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(w) {
-    w.__bmwTest = {timeout: 100, backoff: 0, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs};
+    w.__bmwTest = {timeout: 100, backoff: 0, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, demDays: opts.demDays, demFc: opts.demFc};
     if (opts.bmw) w.bmw = opts.bmw(w);
     w.ResizeObserver = class { observe() {} disconnect() {} };
     w.URL.createObjectURL = b => { w.__lastBlob = b; return 'blob:x'; };
@@ -779,7 +800,7 @@ test('data products page: every product with its title and summary, by group, ea
   assert.ok(T.PRODUCTS.length >= 15);
   // each product also has a link under its chart or table on the dashboard
   for (const p of T.PRODUCTS) assert.ok(w.document.querySelector(`${p.group === 'europe' ? '#pgEurope' : '#pgData'} .prodlink [data-prod="${p.id}"]`), `${p.id} link on its page`);
-  for (const p of T.PRODUCTS.filter(p => p.group === 'day')) {
+  for (const p of T.PRODUCTS.filter(p => p.group === 'day' && p.need !== 'dem')) { // demand loads on its own (see the demand test)
     $('#pgTabs button[data-pg=products]').click();
     w.document.querySelector(`#catBody [data-prod="${p.id}"]`).click();
     assert.equal($('#pgProduct').hidden, false);
@@ -2102,5 +2123,52 @@ test('tariffs: Octopus failing is named, and nothing is fetched from Octopus unl
   const calls = [], q = await openPage({open: u => fakeOctopus(u, calls)});
   assert.equal(calls.length, 0);
   assert.match(q.text(q.$('#tarBody')), /Octopus Energy's tariffs load after the first day/);
+  q.w.close();
+});
+
+test('demand: the day against typical and forecast, profiles by season, tomorrow, and a notebook for Python', async () => {
+  const p = await openPage({demand: true, demDays: 120, demFc: 20, costs: true, open: fakeMeteo}), {$, w, text, until, T, errors, blobText} = p;
+  await until(() => T.DEM.act && !T.DEM.busy && /Forecasts: NESO against our model/.test(text($('#demBody'))), 10000);
+  const body = text($('#demBody'));
+  assert.equal(Object.keys(T.DEM.act).length, 120);
+  assert.equal(Object.keys(T.DEM.fc).length, 21, '20 days back and tomorrow');
+  assert.match(body, /: the day against a typical (weekday|Saturday|Sunday or holiday)/);
+  assert.match(body, /National demand peaked at [\d.]+ GW at \d\d:\d\d/);
+  assert.match(body, /NESO's day-ahead forecast was off by 500 MW on average/);
+  assert.match(body, /Tomorrow \(.+\), with Open-Meteo's forecast weather, our model expects a peak of [\d.]+ GW/);
+  assert.match(body, /Profile curves: an average weekday by season/);
+  assert.doesNotMatch(body, /Did not load/);
+  // the model learns the fake demand closely; NESO's fake is 500 MW out
+  const B = T.demBacktest();
+  assert.equal(B.length, 28);
+  const ours = B.reduce((a, x) => a + x.ours, 0) / B.length;
+  assert.ok(ours < 500, `our model missed by ${ours} MW`);
+  const nb5 = B.filter(x => isFinite(x.neso)); assert.equal(nb5.length, 20, 'NESO forecasts only for the last 20 days'); assert.ok(nb5.every(x => Math.abs(x.neso - 500) < 1e-9));
+  // misses against cost
+  assert.match(body, /Do forecast misses cost money\?/);
+  // the products, and the notebook for Python
+  T.openProduct('demand');
+  assert.equal(T.pdata().D.length, 48);
+  for (const r of w.document.querySelectorAll('#prodBody table.schema tbody tr')) assert.ok(text(r.cells[3]).length > 5);
+  w.document.querySelector('[data-pact=dl-python]').click();
+  const nb = JSON.parse(await blobText());
+  assert.equal(nb.nbformat, 4);
+  const src = nb.cells.map(c => [].concat(c.source).join('')).join('\n');
+  assert.match(src, /pd\.read_csv/);
+  assert.match(src, /demand_mw/);
+  T.openProduct('demfc');
+  assert.equal(T.pdata().S.length, 20);
+  assert.ok(T.pdata().S.every(r => Math.abs(r.forecast_miss_mw - 500) < 1e-9));
+  assert.deepEqual(errors, []);
+  p.w.close();
+});
+
+test('demand: nothing loads unless switched on, and a failed load offers to try again', async () => {
+  const p = await openPage({open: fakeMeteo});
+  assert.equal(p.T.DEM.act, null);
+  p.w.close();
+  const q = await openPage({demand: true, open: fakeMeteo, status: path => { const m = path.match(/outturn.settlementDateFrom=([-0-9]+)&settlementDateTo=([-0-9]+)/); return m && m[1] !== m[2] ? 500 : 0; }});
+  await q.until(() => /Demand did not load/.test(q.text(q.$('#demBody'))), 10000);
+  assert.ok(q.$('#demBody [data-act=dem-retry]'));
   q.w.close();
 });

@@ -8,10 +8,11 @@ Who got paid to balance the GB grid. A small Windows app that pulls Elexon's pub
 - owner-group totals over any period, such as winter to date
 - the fuel mix each half-hour (gas, nuclear, wind, solar, imports and the rest) with the carbon intensity, and how each fuel's share of the electricity compares with its share of balancing money
 - what households pay: Ofgem's price cap since 2019 (unit rates, standing charges and what the bill pays for), Octopus Energy's Flexible tariff by region against it, and Agile Octopus's half-hourly prices on the day against the system price
+- national demand: the day against a typical day of the same kind, an average weekday by season, NESO's day-ahead forecast against a weather-based model of our own, tomorrow's forecast, and whether forecast misses go with dearer balancing
 - a map of where the money went, for a day or a period, plus a live view (every 5 minutes) of which units NESO is turning up and down, interconnector flows and how full the main grid boundaries are
 - a morning alert when yesterday was expensive
 - a plain-English guide for households: how balancing works, how it reaches electricity bills (with a calculator) and why prices rise and fall
-- data products: a Data products page lists every chart and table, Great Britain and Europe, with its title and what it covers; each opens its own page with a description of every column, filters (date, time, region, owner, fuel, lead party and more), a preview, and downloads of the full detail and the summed-up chart numbers
+- data products: a Data products page lists every chart and table, Great Britain and Europe, with its title and what it covers; each opens its own page with a description of every column, filters (date, time, region, owner, fuel, lead party and more), a preview, downloads of the full detail and the summed-up chart numbers, and "Open in Python": a Jupyter notebook with both tables inside it
 - Europe: for every bidding zone in continental Europe, the Nordics, the Baltics and Ireland, one market day's prices, generation by fuel and demand, where prices split between neighbours (a sign of a full link), and for each zone the units that generated, cross-border flows, imbalance prices and power station outages (needs a free ENTSO-E token, see below)
 - an Admin page to manage the data behind it: owner groups, station locations and names, BSUoS rates, grid boundaries, caches and the error log
 
@@ -73,6 +74,12 @@ From the command line, the same report against the real Elexon API (it takes a w
 ```
 npm run report -- 2026-10-01 2026-12-06
 ```
+
+## Demand and forecasts
+
+The dashboard's demand section loads a year of national demand from Elexon (half-hourly), NESO's day-ahead demand forecast for the last 60 days (as published by noon the day before) and hourly weather from [Open-Meteo](https://open-meteo.com/) (free, no key) for seven points across Great Britain weighted by population. Our own model fits each half-hour of the day on temperature, sunshine, wind, day type, time of year and recent similar days. It is a benchmark rather than a rival: on real data to 6 December 2026 it missed by about 1.0 GW a half-hour on average against NESO's 0.6 GW, and it was given the weather that actually happened.
+
+Every data product can be downloaded as a Jupyter notebook ("Open in Python"), with the data inside it, so it opens in Jupyter, VS Code or Google Colab with nothing else to fetch.
 
 ## Price cap and tariffs
 

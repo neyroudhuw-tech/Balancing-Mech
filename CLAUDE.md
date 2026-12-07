@@ -76,7 +76,7 @@ claude
 
 ## Data: Elexon Insights API
 
-Base `https://data.elexon.co.uk/bmrs/api/v1`. Public, no key, CORS open. The page's CSP allows `connect-src https://data.elexon.co.uk https://api.neso.energy` (plus the Europe, carbon and Octopus hosts) (NESO only for the live boundary flows) and fonts from `'self'`, so any new host must be added there.
+Base `https://data.elexon.co.uk/bmrs/api/v1`. Public, no key, CORS open. The page's CSP allows `connect-src https://data.elexon.co.uk https://api.neso.energy` (plus the Europe, carbon, Octopus and Open-Meteo hosts) (NESO only for the live boundary flows) and fonts from `'self'`, so any new host must be added there.
 
 Live view: `/datasets/FUELINST` (5-minute generation and interconnector flows), `/datasets/BOALF` (acceptances), `/datasets/PN?settlementDate=&settlementPeriod=` (all units' plans for one period, about 2,800 rows), `/system/frequency`.
 
@@ -113,7 +113,7 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 
 ## Data products
 
-- `PRODUCTS` lists one product per chart and table: 13 for the loaded day, plus Compare days, Owners over a period, and its week-by-week and by-region products. Each has `about`, `source`, `notes`, `filters`, a `summary` (the summed-up numbers behind the chart) and a `detail` (full detail). Each of those has a `grain`, `fields` (column name, label, type and a plain-English description) and `rows(p, M)`. Most products also have `draw` for the chart.
+- `PRODUCTS` lists one product per chart and table: 14 for the loaded day, plus Compare days, demand forecast misses, Owners over a period, and its week-by-week and by-region products. Each has `about`, `source`, `notes`, `filters`, a `summary` (the summed-up numbers behind the chart) and a `detail` (full detail). Each of those has a `grain`, `fields` (column name, label, type and a plain-English description) and `rows(p, M)`. Most products also have `draw` for the chart.
 - `renderProduct` draws the page: what it covers, the filters, the chart redrawn from the filtered summary, the downloads (summary CSV, detail CSV, schema JSON), a preview (first 100 rows) and the schema for the chosen table.
 - Filters live in `PF` and are shared between products, but each product only applies the ones in its `filters` list. The kinds are `date` (loads that day), `time`, `region`, `owner`, `fuel`, `lead`, `link`, `party`, `by` (what to add up by), `days` (within compared days) and `period` (adds up a new period). The chart, preview and downloads all use the same filtered rows (`PDATA`).
 - An owner filter keeps stations the group has any stake in, with whole-station figures; only "add up by owner group" splits by stake. NESO trades are dropped from the half-hour product once it is filtered by station attributes.
@@ -136,6 +136,23 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - Sources: FUELHH (already part of the day load), Elexon's solar estimate (`/generation/actual/per-type/wind-and-solar`, `sol`; FUELHH has no solar) and the Carbon Intensity API (`api.carbonintensity.org.uk/intensity/date/{D}`, `ci`, `carbonDay`; CORS open, in the CSP). Carbon is matched to settlement periods on the system prices' start times. Either can fail without stopping the day; it is named in the status line.
 - Findings (`mixPoints`, keep them neutral): the biggest source and its peak, the low-carbon share and its range, gas's share of generation against its share of turn-up money, wind turned down as a share of what it could have generated, turn-up cost in the 10 gassiest half-hours against the 10 least gassy, imports and exports, and carbon intensity.
 - Tests: the fake API serves FUELHH, solar and carbon (`noCarbon` to fail it). jsdom has no layout, so the chart is checked by calling `drawMix` on a sized stand-in.
+
+## Demand and forecasts
+
+- Dashboard section **Demand: profiles and forecasts** (`#demSec`, `renderDemand`, `DEM`), before Tariffs. Loaded once per session after the first day (`loadDemand`), like costs; in the tests only with `openPage({demand: true})` (`demDays`, `demFc` shorten it; `fakeMeteo` and the fake `/demand/outturn` and `/forecast/demand/day-ahead/history`).
+- Sources:
+  - Elexon `/demand/outturn` (INDO, `initialDemandOutturn`; at most 28 days a call), a year (`DEM_DAYS`).
+  - NESO's day-ahead national demand forecast (NDF, `nationalDemand`) from `/forecast/demand/day-ahead/history?publishTime=`: for day D, the one published by noon UTC on D−1, for the last 60 days (`DEM_FC`), plus the latest for tomorrow.
+  - Open-Meteo (no key, CORS open, both hosts in the CSP): `archive-api` up to five days ago, `api` (`past_days=10&forecast_days=3`) for the rest and tomorrow. Temperature, sunshine and wind at 100 m for seven points weighted by population (`WX_PTS`), averaged per UTC hour (`omGet`).
+- Day types (`dayType`, `DTYPE`): weekday, Saturday, Sunday or holiday (England and Wales bank holidays in `BANKHOL`, plus 24 December to 1 January). Add each year's bank holidays to `BANKHOL`.
+- Model (`demX0`, `demFit`, `demPredict`): one ridge least-squares fit per settlement period on heating and cooling degrees (now and over the last 24 hours), sunshine, wind and its square, day type, time of year, the latest same-type day at least two days back and the day a week before (each with how the weather differed). Trained only on days before the cut-off; Christmas is left out of training. On real data (28 days to 6 Dec 2026) it missed by about 1.0 GW a half-hour against NESO's 0.6 GW. It is given the weather that happened, and the page says so: it is a benchmark, not a rival.
+- The section: the loaded day against a typical day (`demTypical`: the median of the same day type in the four weeks before), NESO's forecast and the model (`demDay`, `demPoints`); an average weekday by season (`demSeasons`); tomorrow; the 28-day backtest (`demBacktest`); and NESO's daily forecast miss against its balancing cost (`demErrCost`, from `COSTS`, scatter `drawScatter`). Keep it neutral: going together is not causing.
+- Products `demand` (day) and `demfc` (period), need `dem`.
+
+## Python notebooks
+
+- Every data product's page has **Open in Python (notebook)** (`data-pact="dl-python"`, `notebook`): a Jupyter notebook (nbformat 4) with the summary and the detail as CSV inside it (read with `pd.read_csv(io.StringIO(...))`), the column descriptions, the notes and a first look in pandas. Nothing else to fetch, so it opens in Jupyter, VS Code or Colab.
+- Not done: running Python in the page itself (Pyodide).
 
 ## Tariffs and the price cap
 

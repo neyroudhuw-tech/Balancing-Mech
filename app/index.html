@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' http://localhost:* http://127.0.0.1:* https://*.workers.dev https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' http://localhost:* http://127.0.0.1:* https://*.workers.dev https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
 <title>BM Winners</title>
 <style>
 /* Fonts ship with the app (app/fonts, SIL Open Font License), so nothing is fetched from Google and the page
@@ -183,6 +183,7 @@ ol.mini li.pick[aria-current] b{text-decoration:underline;text-underline-offset:
 svg .bnd{fill:none;stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:7 5}
 svg .bnd.ok{stroke:var(--ink2);opacity:.55}svg .bnd.near{stroke:var(--serious)}svg .bnd.over{stroke:var(--crit)}
 svg .bhit{fill:none;stroke:transparent;stroke-width:16;vector-effect:non-scaling-stroke}
+svg .sdot{fill:var(--offer);opacity:.7}svg .sdot:hover{opacity:1}
 svg .bnd.st{stroke:var(--crit);opacity:.75;stroke-width:2.2}svg .bsite{fill:var(--ink);opacity:.45}svg .bsite:hover{opacity:.8}
 .legend i.bndk{background:transparent!important;width:16px;height:0;border-top:2px dashed var(--crit);border-radius:0;vertical-align:3px}.legend i.bsq{background:var(--ink);opacity:.5;border-radius:1px}
 .yoy td.up{color:var(--crit)}.yoy td.down{color:var(--ok,var(--ink2))}
@@ -415,6 +416,12 @@ form.euks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:1
   <h2>Balancing costs and your bill</h2>
   <p class="lede">Everything NESO spent balancing the grid, not just the Balancing Mechanism shown below: what it comes to for a household, how much went on constraints, and an early warning on which way the BSUoS part of bills is heading.</p>
   <div id="costBody"></div>
+</div></section>
+
+<section class="band" id="demSec"><div class="wrap">
+  <h2>Demand: profiles and forecasts</h2>
+  <p class="lede">How much electricity Great Britain used through the day, against a typical day, NESO's day-ahead forecast and a simple weather-based model of our own; how the shape of a day changes with the seasons; and whether the days NESO's forecast missed most cost more to balance.</p>
+  <div id="demBody"></div>
 </div></section>
 
 <section class="band" id="tarSec"><div class="wrap">
@@ -1813,7 +1820,7 @@ function renderAll(){
     {label:['BM +','trades'],value:M.split.offSys+M.split.offEn+M.split.bidSys+M.split.bidEn+M.trdCost,total:true,cls:'c-total'}
   ]));
   mount('cols',el=>drawCols(el,M.rows));
-  renderCosts();loadCosts();renderTariffs();loadTariffs();renderEvidence();renderRank();renderMap();renderBatt();renderBids();renderRegions();renderTrades();renderHold();renderMix();renderContext();renderGuide();renderVs();renderProduct();
+  renderCosts();loadCosts();renderTariffs();loadTariffs();renderDemand();loadDemand();renderEvidence();renderRank();renderMap();renderBatt();renderBids();renderRegions();renderTrades();renderHold();renderMix();renderContext();renderGuide();renderVs();renderProduct();
   const CTX={cfO:'offer cashflows',cfB:'bid cashflows',dis:'NESO trades',mid:'market index',sp:'system prices',fuel:'generation by fuel',sol:'solar estimate',ci:'carbon intensity',wf:'wind forecast',dem:'demand',lolp:'margin and loss-of-load probability',warn:'system warnings'};
   let f=M.failed.length?` Did not load: ${M.failed.map(k=>CTX[k]||k).join(', ')}.`:'';
   if(M.stackFail)f+=` ${M.stackFail} of ${M.stackN} half-hourly acceptance pulls failed, so volumes, £/MWh and × market are understated.`;
@@ -2171,6 +2178,200 @@ document.addEventListener('change',e=>{
   else if(e.target.id==='tPay'){TAR.pay=e.target.value;store.set('bmw_tpay',TAR.pay);renderTariffs()}
 });
 document.addEventListener('click',e=>{if(e.target.closest('[data-act=tar-retry]')){TAR.err='';loadTariffs()}});
+
+/* ---------- demand: profiles and forecasts ---------- */
+// National demand (INDO: what the transmission system supplies to GB, without station load, pumping or exports) for a year,
+// NESO's day-ahead forecast of it (NDF, the forecast published by noon the day before) for the last 60 days, and weather
+// from Open-Meteo for a weather-and-recent-demand model of our own. Loaded once per session after the first day.
+const DEM={act:null,fc:{},wx:null,fwx:null,tom:null,busy:false,err:'',fail:[],from:null,to:null};
+const DEM_DAYS=TEST?.demDays||365,DEM_FC=TEST?.demFc||60,DEM_BACK=28;
+// Weather points, weighted roughly by population, for one GB temperature and sunshine figure
+const WX_PTS=[[51.51,-0.13,.30],[52.48,-1.9,.18],[53.48,-2.24,.16],[54.97,-1.61,.08],[53.8,-1.55,.08],[55.86,-4.25,.12],[51.48,-3.18,.08]];
+const OM_ARCHIVE='https://archive-api.open-meteo.com/v1/archive',OM_FC='https://api.open-meteo.com/v1/forecast';
+// England and Wales bank holidays; 24 December to 1 January also counts as a holiday for demand
+const BANKHOL=new Set(['2025-01-01','2025-04-18','2025-04-21','2025-05-05','2025-05-26','2025-08-25','2025-12-25','2025-12-26','2026-01-01','2026-04-03','2026-04-06','2026-05-04','2026-05-25','2026-08-31','2026-12-25','2026-12-28','2027-01-01','2027-03-26','2027-03-29','2027-05-03','2027-05-31','2027-08-30','2027-12-27','2027-12-28']);
+const isHol=D=>BANKHOL.has(D)||D.slice(5)>='12-24'||D.slice(5)<='01-01';
+const dow=D=>new Date(D+'T12:00Z').getUTCDay();
+const dayType=D=>isHol(D)||dow(D)===0?'sun':dow(D)===6?'sat':'wk';
+const DTYPE={wk:'weekday',sat:'Saturday',sun:'Sunday or holiday'};
+const SEASON=D=>{const m=+D.slice(5,7);return m===12||m<=2?'Winter':m<=5?'Spring':m<=8?'Summer':'Autumn'};
+// UTC hour key (YYYY-MM-DDTHH) for settlement period sp of London day D
+function spHour(D,sp){const off=new Date(D+'T12:00Z').toLocaleString('en-GB',{timeZone:'Europe/London',hour:'2-digit',hourCycle:'h23'})==='13'?1:0;
+  return new Date(Date.parse(D+'T00:00Z')-off*36e5+(sp-1)*18e5).toISOString().slice(0,13)}
+const spClock=sp=>`${String((sp-1)>>1).padStart(2,'0')}:${sp%2?'00':'30'}`;
+async function omGet(base,q){
+  const u=`${base}?latitude=${WX_PTS.map(p=>p[0]).join(',')}&longitude=${WX_PTS.map(p=>p[1]).join(',')}&hourly=temperature_2m,shortwave_radiation,wind_speed_100m&timezone=UTC&${q}`;
+  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),TIMEOUT);
+  try{const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status+' from Open-Meteo');
+    let j=await r.json();if(!Array.isArray(j))j=[j];
+    const out={};
+    j.forEach((loc,i)=>{const w=WX_PTS[i][2],H=loc.hourly||{};(H.time||[]).forEach((t,k)=>{const T=H.temperature_2m?.[k],R=H.shortwave_radiation?.[k],V=H.wind_speed_100m?.[k];if(T==null)return;const o=out[t.slice(0,13)]||(out[t.slice(0,13)]={t:0,r:0,v:0,w:0});o.t+=T*w;o.r+=(R||0)*w;o.v+=(V||0)*w;o.w+=w})});
+    for(const k in out){const o=out[k];out[k]={t:o.t/o.w,r:o.r/o.w,v:o.v/o.w}}
+    return out}
+  catch(e){throw ac.signal.aborted?new Error(`Open-Meteo did not respond within ${TIMEOUT/1000}s`):e}
+  finally{clearTimeout(timer)}
+}
+async function loadDemand(){
+  if(DEM.act||DEM.busy||(TEST&&!TEST.demand))return;
+  DEM.busy=true;DEM.err='';DEM.fail=[];renderDemand();
+  const to=shift(londonToday(),-1),from=shift(to,-(DEM_DAYS-1)),fail=(w,e)=>{logErr('demand: '+w,e);DEM.fail.push(w)};
+  try{
+    const chunks=[];for(let a=from;a<=to;a=shift(a,28))chunks.push([a,shift(a,27)<to?shift(a,27):to]);
+    const act={};
+    await Promise.all(chunks.map(([a,b])=>get(`/demand/outturn?settlementDateFrom=${a}&settlementDateTo=${b}`).then(rows=>{for(const r of rows){if(!r.settlementDate||!(r.initialDemandOutturn>0))continue;(act[r.settlementDate]=act[r.settlementDate]||[])[r.settlementPeriod]=r.initialDemandOutturn}})));
+    if(!Object.keys(act).length)throw new Error('Elexon returned no demand');
+    DEM.act=act;DEM.from=from;DEM.to=to;
+    // weather: the archive lags a few days, so the last ten days and the next three come from the forecast service
+    const [wa,wf]=await Promise.all([omGet(OM_ARCHIVE,`start_date=${from}&end_date=${shift(to,-5)}`).catch(e=>fail('weather history (Open-Meteo)',e)),omGet(OM_FC,'past_days=10&forecast_days=3').catch(e=>fail('weather forecast (Open-Meteo)',e))]);
+    DEM.wx={...(wa||{}),...(wf||{})};DEM.fwx=wf;XC.clear();for(const k in DMODEL)delete DMODEL[k];
+    // NESO's day-ahead forecast for each of the last 60 days, as published by noon UTC the day before, and the latest for tomorrow
+    const days=[];for(let d=shift(to,-(DEM_FC-1));d<=to;d=shift(d,1))days.push(d);
+    let i=0,nf=0;const tom=shift(londonToday(),1);
+    const one=(D,pt)=>get(`/forecast/demand/day-ahead/history?publishTime=${pt}`).then(rows=>{const a=[];for(const r of rows)if(r.settlementDate===D&&r.nationalDemand>0)a[r.settlementPeriod]=r.nationalDemand;if(a.length)DEM.fc[D]=a});
+    await Promise.all(Array.from({length:6},async()=>{while(i<days.length){const D=days[i++];await one(D,shift(D,-1)+'T12:00:00Z').catch(e=>{nf++;logErr(`demand forecast ${D}`,e)})}}));
+    if(nf)DEM.fail.push(`NESO forecasts for ${nf} day${nf>1?'s':''}`);
+    await one(tom,new Date().toISOString().slice(0,19)+'Z').catch(e=>fail("NESO's forecast for tomorrow",e));
+  }catch(e){DEM.err=e.message||String(e);logErr('demand',e)}
+  DEM.busy=false;renderDemand();renderEvidence();if(PAGE==='product')renderProduct();
+}
+// Model: one least-squares fit per half-hour of the day, on temperature (heating and cooling degrees, now and over the last
+// day), sunshine, wind, day type and time of year, plus recent demand: the latest day of the same type at least two days
+// back, and the week before, each with how the weather differed. Trained only on days before the one it predicts.
+// Checked on real data (28 days to 6 Dec 2026): about 1.0 GW average miss against NESO's 0.6 GW.
+const XC=new Map();
+function demX(D,sp,wx){
+  const ck=D+sp+(wx===DEM.wx?'':'f');if(XC.has(ck))return XC.get(ck);const v=demX0(D,sp,wx);XC.set(ck,v);return v;
+}
+function demX0(D,sp,wx){
+  const h=spHour(D,sp),w=wx[h];if(!w)return null;
+  let s=0,n=0;for(let k=1;k<=24;k++){const p=wx[new Date(Date.parse(h+':00Z')-k*36e5).toISOString().slice(0,13)];if(p){s+=p.t;n++}}
+  const t24=n?s/n:w.t,doy=(Date.parse(D+'T12:00Z')-Date.parse(D.slice(0,4)+'-01-01T12:00Z'))/864e5,ty=dayType(D),hdd=x=>Math.max(0,15.5-x.t),v=w.v||0;
+  let l=null,lw=null;for(let k=2;k<=14;k++){const d=shift(D,-k);if(dayType(d)===ty&&DEM.act?.[d]?.[sp]>0){l=DEM.act[d][sp];lw=wx[spHour(d,sp)];break}}
+  const d7=shift(D,-7),l7=DEM.act?.[d7]?.[sp],w7=wx[spHour(d7,sp)];
+  if(!(l>0)||!lw||!(l7>0)||!w7)return null;
+  return [1,hdd(w),Math.max(0,w.t-18),Math.max(0,15.5-t24),w.r/100,ty==='sat'?1:0,ty==='sun'?1:0,Math.cos(2*Math.PI*doy/365.25),Math.sin(2*Math.PI*doy/365.25),v/10,(v/10)**2,
+    l/1000,hdd(w)-hdd(lw),(w.r-lw.r)/100,(v-(lw.v||0))/10,l7/1000,hdd(w)-hdd(w7),(w.r-w7.r)/100];
+}
+function solve(A,b){ // Gaussian elimination with partial pivoting
+  const n=b.length,M=A.map((r,i)=>[...r,b[i]]);
+  for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];if(Math.abs(M[c][c])<1e-12)return null;
+    for(let r=c+1;r<n;r++){const f=M[r][c]/M[c][c];for(let k=c;k<=n;k++)M[r][k]-=f*M[c][k]}}
+  const x=Array(n).fill(0);for(let r=n-1;r>=0;r--){let s=M[r][n];for(let k=r+1;k<n;k++)s-=M[r][k]*x[k];x[r]=s/M[r][r]}return x;
+}
+const DMODEL={};
+// fit on every complete day before D (cached per cut-off date)
+function demFit(before){
+  if(DMODEL[before])return DMODEL[before];
+  const wx=DEM.wx||{},P=18,beta=[];
+  for(let sp=1;sp<=48;sp++){
+    const A=Array.from({length:P},()=>Array(P).fill(0)),b=Array(P).fill(0);let n=0;
+    for(const [D,a] of Object.entries(DEM.act||{})){if(D>=before||a.length!==49||isHol(D)&&D.slice(5)>='12-24')continue;const y=a[sp],x=demX(D,sp,wx);if(!x||!(y>0))continue;n++;
+      for(let i=0;i<P;i++){b[i]+=x[i]*y;for(let j=0;j<P;j++)A[i][j]+=x[i]*x[j]}}
+    if(n<40){beta[sp]=null;continue}
+    for(let i=1;i<P;i++)A[i][i]+=n*1e-3; // a little ridge, so rare features stay steady
+    beta[sp]=solve(A,b);
+  }
+  return DMODEL[before]=beta;
+}
+function demPredict(D,wx,before=D){
+  const beta=demFit(before),out=[];
+  for(let sp=1;sp<=48;sp++){const x=demX(D,sp,wx||DEM.wx||{}),bb=beta[sp];out[sp]=x&&bb?x.reduce((a,v,i)=>a+v*bb[i],0):NaN}
+  return out;
+}
+const mae=(a,b)=>{let s=0,n=0;for(let sp=1;sp<=48;sp++)if(a?.[sp]>0&&isFinite(b?.[sp])){s+=Math.abs(b[sp]-a[sp]);n++}return n?s/n:NaN};
+const meanOf=a=>{const v=a.filter(isFinite);return v.length?v.reduce((x,y)=>x+y,0)/v.length:NaN};
+// typical curve for a day: the median, half-hour by half-hour, of the same day type in the four weeks before it
+function demTypical(D){
+  const ty=dayType(D),pool=[];for(let k=1;k<=28;k++){const d=shift(D,-k),a=DEM.act?.[d];if(a&&a.length===49&&dayType(d)===ty)pool.push(a)}
+  if(pool.length<2)return null;
+  const out=[];for(let sp=1;sp<=48;sp++){const v=pool.map(a=>a[sp]).filter(x=>x>0).sort((x,y)=>x-y);out[sp]=v.length?v[v.length>>1]:NaN}
+  return {curve:out,n:pool.length,ty};
+}
+// average weekday curve by season over the year loaded
+function demSeasons(){
+  const acc={};
+  for(const [D,a] of Object.entries(DEM.act||{})){if(a.length!==49||dayType(D)!=='wk')continue;const s=acc[SEASON(D)]||(acc[SEASON(D)]={n:0,v:Array(49).fill(0)});s.n++;for(let sp=1;sp<=48;sp++)s.v[sp]+=a[sp]||0}
+  const out={};for(const [k,s] of Object.entries(acc))out[k]=s.v.map(v=>v/s.n);return {curves:out,n:Object.fromEntries(Object.entries(acc).map(([k,s])=>[k,s.n]))};
+}
+// the last 28 days: NESO's day-ahead forecast against our model trained only on earlier days (with the weather that happened)
+function demBacktest(){
+  const out=[];for(let D=shift(DEM.to,-(DEM_BACK-1));D<=DEM.to;D=shift(D,1)){const a=DEM.act[D];if(!a)continue;const ours=demPredict(D,DEM.wx,shift(DEM.to,-(DEM_BACK-1)));out.push({D,neso:mae(a,DEM.fc[D]),ours:mae(a,ours),act:a,nf:DEM.fc[D],pr:ours})}
+  return out;
+}
+// day by day: how far NESO's day-ahead forecast missed, beside NESO's balancing cost that day
+function demErrCost(){
+  const cost={};for(const x of COSTS.d||[])cost[x.D]=x.tot;
+  return Object.keys(DEM.fc).filter(D=>DEM.act?.[D]).sort().map(D=>{const a=DEM.act[D],f=DEM.fc[D];let s=0,n=0,b=0;for(let sp=1;sp<=48;sp++)if(a[sp]>0&&f[sp]>0){s+=Math.abs(f[sp]-a[sp]);b+=f[sp]-a[sp];n++}
+    return {D,mae:n?s/n:NaN,bias:n?b/n:NaN,cost:cost[D]??NaN,peak:Math.max(...a.filter(v=>v>0))}});
+}
+function corr(xs,ys){const n=xs.length;if(n<5)return NaN;const mx=meanOf(xs),my=meanOf(ys);let a=0,b=0,c=0;for(let i=0;i<n;i++){a+=(xs[i]-mx)*(ys[i]-my);b+=(xs[i]-mx)**2;c+=(ys[i]-my)**2}return b&&c?a/Math.sqrt(b*c):NaN}
+const fmtGW=v=>isFinite(v)?(v/1000).toFixed(1)+' GW':'–',fmtMWr=v=>isFinite(v)?fmtN(Math.round(v))+' MW':'–';
+// Everything the section and the products show for day D
+function demDay(D){
+  if(!DEM.act)return null;
+  const a=DEM.act[D]||null,typ=demTypical(D),ours=demPredict(D,DEM.wx,D),f=DEM.fc[D]||null,wx=DEM.wx||{};
+  const rows=[];for(let sp=1;sp<=48;sp++){const w=wx[spHour(D,sp)];rows.push({sp,t:spClock(sp),a:a?.[sp]||NaN,typ:typ?.curve[sp]??NaN,f:f?.[sp]||NaN,m:ours[sp],temp:w?.t??NaN,rad:w?.r??NaN})}
+  return {D,a,typ,ours,f,rows};
+}
+function demPoints(X){
+  const P=[],a=X.rows.filter(r=>r.a>0);
+  if(a.length){const pk=a.reduce((m,r)=>r.a>m.a?r:m),tp=X.typ?Math.max(...X.typ.curve.filter(v=>v>0)):NaN,ea=a.reduce((s,r)=>s+r.a/2,0),et=X.typ?X.rows.reduce((s,r)=>s+(r.typ>0?r.typ/2:0),0):NaN;
+    P.push(`National demand peaked at <b>${esc(fmtGW(pk.a))}</b> at ${pk.t}${isFinite(tp)?`, against ${esc(fmtGW(tp))} on a typical ${DTYPE[X.typ.ty]} of the four weeks before`:''}. Over the day it was ${isFinite(et)?`<b>${esc(pct(Math.abs(ea/et-1)))}</b> ${ea>=et?'above':'below'} typical (${esc(fmtN(ea/1000))} GWh)`:`${esc(fmtN(ea/1000))} GWh`}.`);
+    const tmin=Math.min(...X.rows.map(r=>r.temp).filter(isFinite)),tmax=Math.max(...X.rows.map(r=>r.temp).filter(isFinite));
+    if(isFinite(tmin))P.push(`Temperature across Great Britain (population-weighted) ran from ${tmin.toFixed(1)}°C to ${tmax.toFixed(1)}°C.`);
+    const ef=a.filter(r=>r.f>0);
+    if(ef.length){const m=meanOf(ef.map(r=>Math.abs(r.f-r.a))),big=ef.reduce((m,r)=>Math.abs(r.f-r.a)>Math.abs(m.f-m.a)?r:m);
+      P.push(`NESO's day-ahead forecast was off by <b>${esc(fmtMWr(m))}</b> on average (${esc(pct(m/meanOf(ef.map(r=>r.a))))}); its biggest miss was at ${big.t}, when it ${big.f>big.a?'over':'under'}-forecast by ${esc(fmtMWr(Math.abs(big.f-big.a)))}.`)}
+    const em=a.filter(r=>isFinite(r.m));
+    if(em.length)P.push(`Our model, trained only on days before this one and given the weather that actually happened, was off by ${esc(fmtMWr(meanOf(em.map(r=>Math.abs(r.m-r.a)))))} on average.`);
+  }else P.push('Elexon has no demand outturn for this day yet.');
+  return P;
+}
+function renderDemand(){
+  const el=$('#demBody');if(!el)return;
+  if(!DEM.act){el.innerHTML=DEM.busy?'<p class="small muted">Loading a year of demand from Elexon, weather from Open-Meteo and NESO\'s forecasts…</p>':DEM.err?`<p class="err">Demand did not load: ${esc(DEM.err)}. <button type="button" class="linkbtn" data-act="dem-retry">Try again</button></p>`:'<p class="small muted">Loads after the first day.</p>';return}
+  const M=MODEL,D=M&&DEM.act[M.D]?M.D:DEM.to,X=demDay(D),S=demSeasons(),B=demBacktest(),E=demErrCost(),tom=shift(londonToday(),1),T=DEM.fwx?demPredict(tom,DEM.wx,tom):null,NT=DEM.fc[tom];
+  const bn=meanOf(B.map(x=>x.neso)),bo=meanOf(B.map(x=>x.ours));
+  const ec=E.filter(x=>isFinite(x.cost)&&isFinite(x.mae)),r=corr(ec.map(x=>x.mae),ec.map(x=>x.cost));
+  const srt=[...ec].sort((x,y)=>y.mae-x.mae),k=Math.min(10,Math.floor(srt.length/3)),worst=srt.slice(0,k),best=srt.slice(-k);
+  const tp=T?Math.max(...T.filter(isFinite)):NaN,tpi=T?T.indexOf(tp):0,np=NT?Math.max(...NT.filter(v=>v>0)):NaN;
+  el.innerHTML=`<h3>${esc(dayLabel(D))}: the day against a typical ${esc(X.typ?DTYPE[X.typ.ty]:'day')}</h3>
+<ul class="mixpts">${demPoints(X).map(p=>`<li>${p}</li>`).join('')}</ul>
+<div class="legend"><span><i class="ln" style="background:var(--offer)"></i>Actual</span><span><i class="ln dash" style="color:var(--ink2)"></i>Typical (median, same day type, 4 weeks before)</span><span><i class="ln dash" style="color:var(--bid)"></i>NESO day-ahead forecast</span><span><i class="ln" style="background:var(--trade)"></i>Our model</span></div>
+<div class="fig-box sm" id="cDemDay"></div>
+<h3>Profile curves: an average weekday by season</h3>
+<p class="small">National demand on weekdays over the last 12 months. Winter adds an evening peak; in summer, rooftop solar (which the grid doesn't see) pulls the middle of the day down.</p>
+<div class="legend">${['Winter','Spring','Summer','Autumn'].filter(s=>S.curves[s]).map(s=>`<span><i class="ln${s==='Spring'||s==='Autumn'?' dash':''}" style="${s==='Spring'||s==='Autumn'?'color':'background'}:var(${DSEAS[s]})"></i>${s} (${S.n[s]} days)</span>`).join('')}</div>
+<div class="fig-box sm" id="cDemSeason"></div>
+<h3>Forecasts: NESO against our model</h3>
+<p>Over the last ${B.length} days, NESO's day-ahead forecast was off by <b>${esc(fmtMWr(bn))}</b> a half-hour on average; our model, trained only on the days before them, by <b>${esc(fmtMWr(bo))}</b>. That flatters our model: it was given the weather that happened, while NESO forecast a day ahead with forecast weather.</p>
+${T&&isFinite(tp)?`<p>Tomorrow (${esc(dayLabel(tom))}), with Open-Meteo's forecast weather, our model expects a peak of <b>${esc(fmtGW(tp))}</b> at ${spClock(tpi)}${isFinite(np)?`; NESO's latest forecast peak is ${esc(fmtGW(np))}`:''}.</p><div class="legend"><span><i class="ln" style="background:var(--trade)"></i>Our forecast</span>${NT?'<span><i class="ln dash" style="color:var(--bid)"></i>NESO\'s latest forecast</span>':''}</div><div class="fig-box sm" id="cDemTom"></div>`:''}
+<h3>Do forecast misses cost money?</h3>
+${ec.length>=10?`<p>Over ${ec.length} days with both, NESO's daily forecast miss and its balancing cost that day moved together with a correlation of <b>${isFinite(r)?r.toFixed(2):'–'}</b> (1 is in step, 0 unrelated). On the ${k} days it missed most (${esc(fmtMWr(meanOf(worst.map(x=>x.mae))))} on average), balancing cost <b>${esc(fmtM(meanOf(worst.map(x=>x.cost))))}</b> a day; on the ${k} it missed least (${esc(fmtMWr(meanOf(best.map(x=>x.mae))))}), <b>${esc(fmtM(meanOf(best.map(x=>x.cost))))}</b>.</p>
+<p class="small muted">This shows whether the two go together, not that one causes the other: windy, cold or unsettled days are both harder to forecast and dearer to balance for other reasons, such as constraints. Most of a day's balancing cost is not about demand at all.</p>
+<div class="fig-box sm" id="cDemErr"></div>`:`<p class="small muted">${COSTS.d?'Not enough days with both a forecast and NESO\'s cost yet.':COSTS.busy?'Waiting for NESO\'s balancing costs…':'Needs NESO\'s balancing costs (above) to load.'}</p>`}
+${DEM.fail.length?`<p class="small err">Did not load: ${esc(DEM.fail.join(', '))}.</p>`:''}
+<p class="small muted">Demand: Elexon initial national demand outturn (INDO), ${esc(dayLabel(DEM.from))} to ${esc(dayLabel(DEM.to))}. Forecast: NESO's national demand forecast (NDF) as published by noon the day before. Weather: Open-Meteo, seven points across Great Britain weighted by population. Our model fits each half-hour of the day separately on temperature, sunshine, wind, day type, time of year and the demand of recent similar days; it is a simple benchmark, not a replacement for NESO's.</p>`;
+  const MW=v=>fmtGW(v);
+  mount('cDemDay',x=>drawLines(x,X.rows,[{name:'Actual',f:r=>r.a,cls:'s-offer',tipFmt:fmtMWr},{name:'Typical',f:r=>r.typ,cls:'s-ink',dash:true,tipFmt:fmtMWr},{name:'NESO forecast',f:r=>r.f,cls:'s-bid',dash:true,tipFmt:fmtMWr},{name:'Our model',f:r=>r.m,cls:'s-trade',tipFmt:fmtMWr}],MW,false));
+  const srows=[];for(let sp=1;sp<=48;sp++)srows.push({sp,t:spClock(sp),...Object.fromEntries(Object.entries(S.curves).map(([s,c])=>[s,c[sp]]))});
+  mount('cDemSeason',x=>drawLines(x,srows,['Winter','Spring','Summer','Autumn'].filter(s=>S.curves[s]).map(s=>({name:s,f:r=>r[s],cls:DSEASC[s],dash:s==='Spring'||s==='Autumn',tipFmt:fmtMWr})),MW,false));
+  if(T&&$('#cDemTom')){const tr=[];for(let sp=1;sp<=48;sp++)tr.push({sp,t:spClock(sp),m:T[sp],f:NT?.[sp]||NaN});mount('cDemTom',x=>drawLines(x,tr,[{name:'Our forecast',f:r=>r.m,cls:'s-trade',tipFmt:fmtMWr},...(NT?[{name:'NESO forecast',f:r=>r.f,cls:'s-bid',dash:true,tipFmt:fmtMWr}]:[])],MW,false))}
+  if($('#cDemErr'))mount('cDemErr',x=>drawScatter(x,ec.map(e=>({x:e.mae,y:e.cost,t:`${dayLabel(e.D)}\nForecast miss ${fmtMWr(e.mae)} a half-hour\nBalancing cost ${fmtM(e.cost)}`})),'NESO forecast miss, average MW a half-hour',fmtMWr,fmtM));
+}
+const DSEAS={Winter:'--offer',Spring:'--trade',Summer:'--bid',Autumn:'--ink2'},DSEASC={Winter:'s-offer',Spring:'s-trade',Summer:'s-bid',Autumn:'s-ink'};
+// one dot per point; one y-axis
+function drawScatter(el,pts,xlab,fx,fy){
+  const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+  const P=pts.filter(p=>isFinite(p.x)&&isFinite(p.y));if(!P.length){el.innerHTML='<p class="empty">Nothing to show.</p>';return}
+  const m={l:56,r:10,t:8,b:34},tx=ticks(Math.min(...P.map(p=>p.x)),Math.max(...P.map(p=>p.x)),4),ty=ticks(Math.min(0,...P.map(p=>p.y)),Math.max(...P.map(p=>p.y)),4);
+  const x0=tx[0],x1=tx.at(-1),y0=ty[0],y1=ty.at(-1),X=v=>m.l+(W-m.l-m.r)*(v-x0)/((x1-x0)||1),Y=v=>m.t+(H-m.t-m.b)*(y1-v)/((y1-y0)||1);
+  let s=ty.map(v=>`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tick" x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${esc(shortM(v))}</text>`).join('');
+  s+=tx.map(v=>`<text class="tick" x="${X(v)}" y="${H-18}" text-anchor="middle">${esc(fmtN(v))}</text>`).join('')+`<text class="tick" x="${(m.l+W-m.r)/2}" y="${H-3}" text-anchor="middle">${esc(xlab)}</text>`;
+  s+=P.map(p=>`<circle class="sdot" cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="4" data-tip="${esc(p.t)}"/>`).join('');
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Each day: forecast miss against balancing cost">${s}</svg>`;
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-act=dem-retry]')){DEM.err='';loadDemand()}});
 
 /* ---------- the evidence: what needs fixing ---------- */
 // Each finding: a number from the data, what it points to, and what the data can't show. It points; it doesn't prove.
@@ -4023,7 +4224,50 @@ const TAR_PRODUCTS=[
   detail:{grain:'One row per half-hour of the loaded day: Agile Octopus against the system buy price and the cap.',fields:[...SPF,fld('agile_p_kwh','Agile Octopus','pence','Pence per kWh for that half-hour in the chosen region, including VAT.'),fld('system_buy_p_kwh','System buy price','pence','Elexon\'s system buy price in pence per kWh (£/MWh ÷ 10): what balancing cost in that half-hour.'),fld('cap_p_kwh','Price cap unit rate','pence','The cap\'s GB average electricity unit rate that day, for the chosen payment method.')],
     rows:(p,M)=>{const A=M&&TAR.ag[M.D+'|'+TAR.reg];if(!A?.rows)return [];const c=capAt(M.D,TAR.pay,'elec');return A.rows.map(a=>{const r=M.rows.find(x=>x.sp===a.sp);return {sp:a.sp,start:a.t,agile_p_kwh:a.p,system_buy_p_kwh:isFinite(r?.sbp)?r.sbp/10:NaN,cap_p_kwh:c?.unit??NaN}})}},
   draw:el=>{const R=tarMonths();drawLines(el,R,[{name:'Electricity, price cap',f:r=>r.ce,cls:'s-bid',tipFmt:fmtPk},{name:'Electricity, Flexible Octopus',f:r=>r.fe,cls:'s-offer',dash:true,tipFmt:fmtPk},{name:'Gas, price cap',f:r=>r.cg,cls:'s-gas',tipFmt:fmtPk},{name:'Gas, Flexible Octopus',f:r=>r.fg,cls:'s-trade',dash:true,tipFmt:fmtPk}],v=>fmtN(v)+'p',true)}}];
-PRODUCTS.push(MIX_PRODUCT,...TAR_PRODUCTS,...EU_PRODUCTS,...EX_PRODUCTS,...RD_PRODUCTS);
+// demand products: the loaded day half-hour by half-hour, and NESO's forecast against what happened day by day
+const DEM_PRODUCTS=[
+{id:'demand',name:'Demand: the day against typical and forecast',group:'day',anchor:'#demSec',need:'dem',filters:['time'],chart:'svg',
+  about:'National demand for the loaded day half-hour by half-hour, beside a typical day of the same kind, NESO\'s day-ahead forecast, our weather-based model and the temperature across Great Britain.',
+  source:'Elexon initial national demand outturn (INDO) and NESO\'s day-ahead national demand forecast (NDF) from the Insights API; weather from Open-Meteo.',
+  notes:['National demand is what the transmission system supplies to Great Britain, without station load, pumping or exports. Rooftop solar and other small generation lower it, since the grid doesn\'t see them.','Our model is trained only on days before this one and is given the weather that happened, so it has an advantage NESO\'s day-ahead forecast did not.'],
+  summary:{grain:'One row per measure: average, lowest and highest over the half-hours shown.',fields:STATF,
+    rows:(p)=>{const X=demDay(MODEL&&DEM.act[MODEL.D]?MODEL.D:DEM.to);return seriesStats(X.rows.filter(r=>inT(p,r.sp)),[['National demand','MW',r=>r.a],['Typical','MW',r=>r.typ],['NESO day-ahead forecast','MW',r=>r.f],['Our model','MW',r=>r.m],['Temperature','°C',r=>r.temp]])}},
+  detail:{grain:'One row per half-hour.',fields:[...SPF,fld('demand_mw','National demand','mw','Elexon initial national demand outturn (INDO), average MW over the half-hour.'),fld('typical_mw','Typical','mw','Median of the same half-hour on days of the same type (weekday, Saturday, Sunday or holiday) in the four weeks before.'),fld('neso_forecast_mw','NESO day-ahead forecast','mw','NESO\'s national demand forecast as published by noon (UTC) the day before.'),fld('model_mw','Our model','mw','Our model\'s estimate, trained on earlier days only, with the weather that happened.'),fld('temperature_c','Temperature','num','Population-weighted air temperature across seven GB points (°C), from Open-Meteo.'),fld('sunshine_wm2','Sunshine','num','Population-weighted solar radiation reaching the ground (W/m²), from Open-Meteo.')],
+    rows:(p)=>demDay(MODEL&&DEM.act[MODEL.D]?MODEL.D:DEM.to).rows.filter(r=>inT(p,r.sp)).map(r=>({sp:r.sp,start:r.t,demand_mw:r.a,typical_mw:r.typ,neso_forecast_mw:r.f,model_mw:r.m,temperature_c:r.temp,sunshine_wm2:r.rad}))},
+  draw:(el,S,D)=>drawLines(el,D.map(r=>({sp:r.sp,t:r.start,a:r.demand_mw,typ:r.typical_mw,f:r.neso_forecast_mw,m:r.model_mw})),[{name:'Actual',f:r=>r.a,cls:'s-offer',tipFmt:fmtMWr},{name:'Typical',f:r=>r.typ,cls:'s-ink',dash:true,tipFmt:fmtMWr},{name:'NESO forecast',f:r=>r.f,cls:'s-bid',dash:true,tipFmt:fmtMWr},{name:'Our model',f:r=>r.m,cls:'s-trade',tipFmt:fmtMWr}],fmtGW,false)},
+{id:'demfc',name:'Demand forecast misses and balancing cost',group:'period',anchor:'#demSec',need:'dem',filters:[],chart:'html',
+  about:'For each of the last 60 days: how far NESO\'s day-ahead demand forecast missed, which way, the day\'s peak demand and NESO\'s balancing cost that day.',
+  source:'Elexon INDO and NDF from the Insights API; NESO daily balancing costs from the NESO data portal.',
+  notes:['Forecast misses and costs going together does not show that one causes the other: windy, cold or unsettled days are harder to forecast and dearer to balance for other reasons.','Balancing cost is blank until NESO has published that day (usually two weeks behind).'],
+  summary:{grain:'One row per day.',fields:[fld('date','Date','date','Settlement day.'),fld('forecast_miss_mw','Forecast miss','mw','Average absolute difference between NESO\'s day-ahead forecast and national demand, MW a half-hour.'),fld('forecast_bias_mw','Forecast bias','mw','Average of forecast minus actual: above zero means NESO forecast too high.'),fld('peak_mw','Peak demand','mw','Highest half-hour of national demand.'),fld('balancing_cost_gbp','Balancing cost','gbp','NESO\'s total balancing cost that day.')],
+    rows:()=>demErrCost().map(x=>({date:x.D,forecast_miss_mw:x.mae,forecast_bias_mw:x.bias,peak_mw:x.peak,balancing_cost_gbp:x.cost}))},
+  detail:{grain:'One row per day and half-hour.',fields:[fld('date','Date','date','Settlement day.'),...SPF,fld('demand_mw','National demand','mw','Elexon INDO.'),fld('neso_forecast_mw','NESO day-ahead forecast','mw','NDF as published by noon (UTC) the day before.'),fld('error_mw','Forecast minus actual','mw','Above zero: NESO forecast too high.')],
+    rows:()=>Object.keys(DEM.fc).filter(D=>DEM.act?.[D]).sort().flatMap(D=>{const a=DEM.act[D],f=DEM.fc[D],o=[];for(let sp=1;sp<a.length;sp++)if(a[sp]>0)o.push({date:D,sp,start:spClock(sp),demand_mw:a[sp],neso_forecast_mw:f[sp]||NaN,error_mw:f[sp]>0?f[sp]-a[sp]:NaN});return o})},
+  draw:(el,S)=>hbars(el,[...S].reverse(),r=>shortDay(r.date),r=>r.forecast_miss_mw,fmtMWr,60)},
+];
+// "Open in Python": a Jupyter notebook with both tables inside it, the schema as notes, and a first look in pandas
+function notebook(p,S,D,base){
+  const tab=(t,rows)=>{const fs=pFields(t);return [fs.map(f=>f.k),...rows.map(r=>fs.map(f=>rawV(f.type,r[f.k])))].map(r=>r.map(v=>{const s=v==null?'':String(v);return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\n')};
+  // CSV inside a Python raw triple-quoted string: break up any ''' so the string can't end early
+  const py=s=>"r'''"+s.replace(/'''/g,"'' '")+"'''";
+  const dates=t=>pFields(t).filter(f=>f.type==='date').map(f=>`'${f.k}'`);
+  const md=(...l)=>({cell_type:'markdown',metadata:{},source:l.join('\n')});
+  const code=(...l)=>({cell_type:'code',metadata:{},execution_count:null,outputs:[],source:l.join('\n')});
+  const schema=t=>['| Column | Type | What it means |','|---|---|---|',...pFields(t).map(f=>`| \`${f.k}\` | ${TYPEWORD[f.type]} | ${f.desc.replace(/\|/g,'/')} |`)].join('\n');
+  const num=pFields(p.detail).filter(f=>!['text','time','cet','date','bool'].includes(f.type)).map(f=>f.k);
+  const x=pFields(p.detail).find(f=>f.k==='start'||f.type==='date'||f.k==='sp')?.k;
+  const cells=[
+    md(`# ${p.name}`,'',p.about,'',`**Covers:** ${pCovers(p,MODEL)}  `,`**Source:** ${p.source}  `,`**Made:** ${new Date().toISOString().slice(0,16).replace('T',' ')} UTC by BM Winners`,'',...[p.sysNote||SYS_NOTE,...(p.notes||[])].map(n=>'- '+n)),
+    md('## Summed-up numbers',p.summary.grain,'',schema(p.summary)),
+    code('import io','import pandas as pd','',`summary = pd.read_csv(io.StringIO(${py(tab(p.summary,S))})${dates(p.summary).length?`, parse_dates=[${dates(p.summary)}]`:''})`,'summary'),
+    md('## Full detail',p.detail.grain,'',schema(p.detail)),
+    code(`detail = pd.read_csv(io.StringIO(${py(tab(p.detail,D))})${dates(p.detail).length?`, parse_dates=[${dates(p.detail)}]`:''})`,'detail.describe()'),
+    ...(num.length?[md('## A first chart','Needs matplotlib (`pip install matplotlib`).'),code(`ax = detail.plot(${x?`x='${x}', `:''}y=[${num.slice(0,4).map(k=>`'${k}'`).join(', ')}], figsize=(10, 4))`,`ax.set_title(${JSON.stringify(p.name)})`)]:[])
+  ];
+  return JSON.stringify({cells,metadata:{kernelspec:{name:'python3',display_name:'Python 3',language:'python'},language_info:{name:'python'}},nbformat:4,nbformat_minor:5},null,1);
+}
+
+PRODUCTS.push(MIX_PRODUCT,...TAR_PRODUCTS,...DEM_PRODUCTS,...EU_PRODUCTS,...EX_PRODUCTS,...RD_PRODUCTS);
 
 // filtered inputs shared by several products
 function pStations(p,M){
@@ -4049,7 +4293,7 @@ function pOwnStations(p){
 }
 
 /* the product page */
-const pAvail=p=>p.need==='rd'?!!exOf('DE-LU').rd?.rows:p.need==='umm'?!!exOf(EU.sel).umm?.rows:p.need==='nat'?!!exOf(EU.sel).nat?.data:p.need==='eu'?!!EU.Z:p.need==='eudet'?!!(EU.Z&&EU.det[EU.sel]?.done):p.need==='ref'||p.need==='cap'?true:p.need==='tar'?!!TAR.flex[TAR.reg]:p.need==='costs'?!!COSTS.d?.length:(p.need||'day')==='day'?!!MODEL:p.need==='cmp'?!!CMPRES?.some(r=>!r.err):!!OWN?.stations?.length;
+const pAvail=p=>p.need==='dem'?!!DEM.act:p.need==='rd'?!!exOf('DE-LU').rd?.rows:p.need==='umm'?!!exOf(EU.sel).umm?.rows:p.need==='nat'?!!exOf(EU.sel).nat?.data:p.need==='eu'?!!EU.Z:p.need==='eudet'?!!(EU.Z&&EU.det[EU.sel]?.done):p.need==='ref'||p.need==='cap'?true:p.need==='tar'?!!TAR.flex[TAR.reg]:p.need==='costs'?!!COSTS.d?.length:(p.need||'day')==='day'?!!MODEL:p.need==='cmp'?!!CMPRES?.some(r=>!r.err):!!OWN?.stations?.length;
 const pFields=t=>typeof t.fields==='function'?t.fields():t.fields;
 function pOptions(p,M){
   const opt=(v,l,sel)=>`<option value="${esc(v)}"${String(v)===String(sel)?' selected':''}>${esc(l)}</option>`;
@@ -4092,6 +4336,7 @@ function pCovers(p,M){
   if(p.need==='nat'){const n=exOf(EU.sel).nat;return n?.data?`${EUZ[EU.sel].name}, today so far (latest ${euWhen(n.data.asOf)} CET)`:NAT[EU.sel]?'Not loaded yet':`${EUZ[EU.sel].name}: no national live source connected yet`}
   if(p.need==='eu')return EU.Z?`${dayLabel(EU.D)}, market day in Central European Time, ${EU_ZONES.length} bidding zones`:EU.busy?'Loading from ENTSO-E…':'No day loaded on the Europe page yet';
   if(p.need==='eudet')return EU.Z?`${EUZ[EU.sel].name}, ${dayLabel(EU.D)} (market day, Central European Time)${EU.det[EU.sel]?.busy?': loading…':''}`:'No day loaded on the Europe page yet';
+  if(p.need==='dem')return DEM.act?(p.group==='day'?`${dayLabel(MODEL&&DEM.act[MODEL.D]?MODEL.D:DEM.to)}, with a year of demand (${dayLabel(DEM.from)} to ${dayLabel(DEM.to)}) behind it`:`${Object.keys(DEM.fc).length} days of NESO forecasts to ${dayLabel(DEM.to)}`):DEM.busy?'Loading from Elexon and Open-Meteo…':'Not loaded yet';
   if(p.need==='costs'){const S=COSTS.d&&costSpan(COSTS.rng);return S?`${dayLabel(S.from)} to ${dayLabel(S.to)} (${S.days} days)`:COSTS.busy?'Loading from NESO…':'Not loaded yet'}
   if(p.need==='cap'){const ps=capPeriods();return `Great Britain average, ${dayLabel(ps[0])} to ${dayLabel(CAP.rows.reduce((a,r)=>r[1]>a?r[1]:a,''))} (${ps.length} cap periods)`}
   if(p.need==='tar'){const F=TAR.flex[TAR.reg];return F?`Flexible Octopus in ${GSP[TAR.reg]} since ${dayLabel(F.eu[0]?.from.slice(0,10))}${M?`; Agile Octopus for ${dayLabel(M.D)}`:''}`:TAR.busy?'Loading from Octopus Energy…':TAR.err?'Could not load from Octopus Energy':'Not loaded yet'}
@@ -4112,14 +4357,14 @@ function renderProduct(){
   if(ok){try{S=p.summary.rows(p,M);D=p.detail.rows(p,M)}catch(e){logErr(`data product ${p.id}`,e)}}
   PDATA={p,S,D};
   const view=PVIEW==='detail'?p.detail:p.summary,rows=PVIEW==='detail'?D:S,fs=pFields(view),N=100,act=pActive(p,M);
-  const go={umm:['Choose a zone on the Europe page','#euZone'],nat:['Choose Denmark, Belgium, France, Spain, Germany, Finland or the Netherlands on the Europe page','#euZone'],rd:['Add a Netztransparenz key and choose Germany and Luxembourg on the Europe page','#euZone'],eu:['Load a day on the Europe page','#euHero'],eudet:['Choose a zone on the Europe page','#euZone'],costs:['Wait for NESO\'s balancing costs to load on the dashboard','#costSec'],tar:['Wait for Octopus Energy\'s tariffs to load on the dashboard','#tarSec'],day:['Load a day on the dashboard','#hero'],cmp:['Compare some days on the dashboard','#cmp'],own:['Add up a period on the dashboard','#own']}[p.need||'day'];
+  const go={umm:['Choose a zone on the Europe page','#euZone'],nat:['Choose Denmark, Belgium, France, Spain, Germany, Finland or the Netherlands on the Europe page','#euZone'],rd:['Add a Netztransparenz key and choose Germany and Luxembourg on the Europe page','#euZone'],eu:['Load a day on the Europe page','#euHero'],eudet:['Choose a zone on the Europe page','#euZone'],costs:['Wait for NESO\'s balancing costs to load on the dashboard','#costSec'],dem:['Wait for demand to load on the dashboard','#demSec'],tar:['Wait for Octopus Energy\'s tariffs to load on the dashboard','#tarSec'],day:['Load a day on the dashboard','#hero'],cmp:['Compare some days on the dashboard','#cmp'],own:['Add up a period on the dashboard','#own']}[p.need||'day'];
   $('#prodBody').innerHTML=`<p class="small"><button type="button" class="linkbtn" data-pg-go="products">‹ All data products</button></p><div class="kick muted">Data product · ${p.group==='day'?'one day':p.group==='ref'?'reference':p.group==='europe'?'Europe, one market day':'over a period'}</div>
     <h1>${esc(p.name)}</h1><p class="lede">${esc(p.about)}</p>
     <dl class="pmeta"><dt>Covers</dt><dd>${esc(pCovers(p,M))}</dd><dt>Source</dt><dd>${esc(p.source)}</dd><dt>Summed-up numbers</dt><dd>${esc(p.summary.grain)}</dd><dt>Full detail</dt><dd>${esc(p.detail.grain)}</dd><dt>Note</dt><dd>${esc(p.sysNote||SYS_NOTE)}${(p.notes||[]).map(n=>' '+esc(n)).join('')}</dd></dl>
     <div class="pfilters" role="group" aria-label="Filters">${pOptions(p,M)}${p.filters.some(f=>!['date','period','by','eudate','zsel'].includes(f))?'<button type="button" class="ghost" data-pact="clear">Clear filters</button>':''}</div>
     <p class="pactive" aria-live="polite">${act.length?`Filtered to ${esc(act.join(', '))}. The chart, the preview and both downloads use these filters.`:'No filters: showing everything. The chart, the preview and both downloads match what is shown here.'}</p>
     ${ok?`${p.chart?`<div class="pchart">${p.chart==='svg'?'<div class="fig-box" id="prodChart"></div>':'<div id="prodChart"></div>'}</div>`:''}
-    <div class="btnrow pdl"><button type="button" class="go" data-pact="dl-summary">Download summed-up numbers (CSV, ${fmtN(S.length)} row${S.length===1?'':'s'})</button><button type="button" data-pact="dl-detail">Download full detail (CSV, ${fmtN(D.length)} row${D.length===1?'':'s'})</button><button type="button" class="ghost" data-pact="dl-schema">Download schema (JSON)</button><button type="button" class="ghost" data-goto="${p.anchor}">${p.group==='europe'?'See it on the Europe page':'See it on the dashboard'}</button></div>`
+    <div class="btnrow pdl"><button type="button" class="go" data-pact="dl-summary">Download summed-up numbers (CSV, ${fmtN(S.length)} row${S.length===1?'':'s'})</button><button type="button" data-pact="dl-detail">Download full detail (CSV, ${fmtN(D.length)} row${D.length===1?'':'s'})</button><button type="button" class="ghost" data-pact="dl-schema">Download schema (JSON)</button><button type="button" class="ghost" data-pact="dl-python" data-tip="A Jupyter notebook with both tables inside it and the column descriptions, ready to open in Python (pandas)">Open in Python (notebook)</button><button type="button" class="ghost" data-goto="${p.anchor}">${p.group==='europe'?'See it on the Europe page':'See it on the dashboard'}</button></div>`
     :`<p class="note">${go[0]} to fill this product. The schema below describes what it will contain.</p><p><button type="button" class="go" data-goto="${go[1]}">${esc(go[0])}</button></p>`}
     <div class="tabs pview" role="tablist" aria-label="Table"><button type="button" role="tab" data-pview="summary" aria-selected="${PVIEW!=='detail'}">Summed-up numbers</button><button type="button" role="tab" data-pview="detail" aria-selected="${PVIEW==='detail'}">Full detail</button></div>
     ${ok?`<h2>Preview</h2><p class="small muted">${rows.length?`${rows.length>N?`The first ${N} of ${fmtN(rows.length)} rows.`:`All ${fmtN(rows.length)} row${rows.length>1?'s':''}.`} The download has every row.`:'No rows match these filters.'}</p>
@@ -4131,9 +4376,12 @@ function renderProduct(){
 }
 function pDownload(kind){
   const {p,S,D}=PDATA||{};if(!p)return;
-  const M=MODEL,stamp=p.need==='rd'?`${exOf('DE-LU').rd?.D}-DE-LU`:p.need==='umm'?`${exOf(EU.sel).umm?.D}-${EU.sel}`:p.need==='nat'?`${cetDate()}-${EU.sel}`:p.need==='eu'?EU.D:p.need==='eudet'?`${EU.D}-${EU.sel}`:p.need==='costs'?(()=>{const S=costSpan(COSTS.rng);return `${S?.from}-to-${S?.to}`})():p.need==='cap'?capPeriods().at(-1):p.need==='tar'?`${TAR.reg.slice(1)}-${M?.D||londonToday()}`:p.need==='ref'?(M?.D||BATT_META.built):(p.need||'day')==='day'?M?.D:p.need==='cmp'?`${pDays(p)[0]?.D}-to-${pDays(p).at(-1)?.D}`:`${OWN?.a}-to-${OWN?.b}`;
+  const M=MODEL,stamp=p.need==='rd'?`${exOf('DE-LU').rd?.D}-DE-LU`:p.need==='umm'?`${exOf(EU.sel).umm?.D}-${EU.sel}`:p.need==='nat'?`${cetDate()}-${EU.sel}`:p.need==='eu'?EU.D:p.need==='eudet'?`${EU.D}-${EU.sel}`:p.need==='dem'?(p.group==='day'?(MODEL&&DEM.act?.[MODEL.D]?MODEL.D:DEM.to):`${Object.keys(DEM.fc).sort()[0]}-to-${DEM.to}`):p.need==='costs'?(()=>{const S=costSpan(COSTS.rng);return `${S?.from}-to-${S?.to}`})():p.need==='cap'?capPeriods().at(-1):p.need==='tar'?`${TAR.reg.slice(1)}-${M?.D||londonToday()}`:p.need==='ref'?(M?.D||BATT_META.built):(p.need||'day')==='day'?M?.D:p.need==='cmp'?`${pDays(p)[0]?.D}-to-${pDays(p).at(-1)?.D}`:`${OWN?.a}-to-${OWN?.b}`;
   const slug=pActive(p,M).join('-').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
   const base=`bm-${p.id}-${kind}-${stamp}${slug?'-'+slug:''}`;
+  if(kind==='python'){
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([notebook(p,S,D,base)],{type:'application/x-ipynb+json'}));a.download=`bm-${p.id}-${stamp}${slug?'-'+slug:''}.ipynb`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);return;
+  }
   if(kind==='schema'){
     const meta={product:p.id,name:p.name,description:p.about,source:p.source,covers:pCovers(p,M),notes:[p.sysNote||SYS_NOTE,...(p.notes||[])],filters:pActive(p,M),generated:new Date().toISOString(),
       tables:{summary:{file:`bm-${p.id}-summary-…csv`,grain:p.summary.grain,columns:pFields(p.summary).map(f=>({name:f.k,label:f.label,type:TYPEWORD[f.type],description:f.desc}))},detail:{file:`bm-${p.id}-detail-…csv`,grain:p.detail.grain,columns:pFields(p.detail).map(f=>({name:f.k,label:f.label,type:TYPEWORD[f.type],description:f.desc}))}}};
@@ -4162,10 +4410,11 @@ const SPEC={
     ['Guide: balancing and your bill','A plain-English guide for households: what balancing is, offers and bids, constraints, how the cost reaches bills, a calculator and a glossary.'],
     ['What needs fixing: the evidence','Six findings drawn from the data (constraints, north and south, batteries and gas, very high prices, the household figure, and what would help where), each with what it points to and what the data cannot show.'],
     ['Europe','One market day for every bidding zone in continental Europe, the Nordics, the Baltics and Ireland: day-ahead prices, generation by fuel, demand and where prices split between neighbours, on a map and in a table; then, for one zone, the units of 100 MW or more that generated, cross-border flows, imbalance prices and volumes, power station outages and a list of signs of strain. Needs the desktop app and a free ENTSO-E security token. Without a token, each zone still shows outage messages by company from Nord Pool, with owner groups from the European owner map built into the app, and, for Denmark, Belgium, France, Spain and Germany, live data from the national system operator. With a free key of their own, Finland (Fingrid) and the Netherlands (TenneT) get live data too, and Germany gets redispatch by power station (Netztransparenz).'],
-    ['Data products','A page listing every data product, Great Britain and Europe, with its title, what it is and what it covers now. Choosing one opens its own page, with filters, downloads (CSV and a schema), a preview and a description of every column.'],
+    ['Data products','A page listing every data product, Great Britain and Europe, with its title, what it is and what it covers now. Choosing one opens its own page, with filters, downloads (CSV, a schema, and a Jupyter notebook with the data inside for Python), a preview and a description of every column.'],
     ['Admin','Keeps the app\'s own reference data up to date: station owners, locations, names, BSUoS rates and grid boundaries, plus health checks. In the desktop app and on this computer only; the public web copies leave it out.']],
   sections:[
     ['Headline figures','Offers, bids, Balancing Mechanism net and NESO trades for the day, with arrows against the day before and the 7-day average.'],
+    ['Demand: profiles and forecasts','National demand for the loaded day against a typical day of the same kind, NESO\'s day-ahead forecast and a weather-based model of our own; average weekday curves by season over the last year; how NESO\'s forecast and ours compared over 28 days; tomorrow\'s forecast; and whether NESO\'s forecast misses went with higher balancing costs over 60 days.'],
     ['Tariffs and the price cap','Ofgem\'s price cap since January 2019 (unit rates, standing charges and what the bill pays for), Octopus Energy\'s Flexible tariff for a chosen region against it, and Agile Octopus half-hourly prices on the loaded day against the system price.'],
     ['Balancing costs and your bill','All of NESO\'s balancing costs over 30 days, 90 days or 12 months, by category, what they come to for a typical home, and an early warning on which way the BSUoS charge is heading.'],
     ['Where the money went','How the day\'s total builds up from offers, bids and NESO trades.'],
@@ -4183,6 +4432,7 @@ const SPEC={
     ['Compare days','Day totals side by side for up to 31 days.'],
     ['Owners over a period','What each owner group took between two dates, with joint ventures split by stake; optionally against the same days a year earlier, with the net cost week by week, turn-down and turn-up money and battery power by region, what would help where, and a standalone report to download (HTML). Its map can show the main grid boundaries and every battery site.']],
   sources:[
+    ['Open-Meteo (open-meteo.com)','Public, no key needed. Free for non-commercial use.',['Hourly temperature and solar radiation at seven points across Great Britain, history and three-day forecast']],
     ['Octopus Energy (api.octopus.energy)','Public, no key needed. The only large supplier that publishes its tariffs as open data.',['Flexible Octopus unit rates and standing charges by region since November 2022','Agile Octopus prices for every half-hour, by region']],
     ['Carbon Intensity API (api.carbonintensity.org.uk)','Public, no key needed. From NESO with the University of Oxford and WWF.',['Great Britain\'s carbon intensity each half-hour, in grams of CO₂ per kWh']],
     ['Elexon Insights API (data.elexon.co.uk)','Public, no key needed.',[
@@ -4194,7 +4444,8 @@ const SPEC={
       'Physical notifications (PN) and maximum export limits (MELS)',
       'Generation by fuel (FUELHH, FUELINST), demand outturn, market index prices, system prices and system warnings',
       'Day-ahead wind forecast and the de-rated margin forecast',
-      'Live acceptances (BOALF) and grid frequency']],
+      'Live acceptances (BOALF) and grid frequency',
+      'NESO\'s day-ahead national demand forecast (NDF)']],
     ['NESO data portal (api.neso.energy)','Public, no key needed.',[
       'Daily balancing costs by category (BSUoS cost data)',
       'Constraint cost breakdown',
@@ -4702,7 +4953,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
