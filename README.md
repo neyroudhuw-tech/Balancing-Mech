@@ -7,6 +7,7 @@ Who got paid to balance the GB grid. A small Windows app that pulls Elexon's pub
 - stations paid well above the market index, and units running only on NESO's instruction
 - owner-group totals over any period, such as winter to date
 - the fuel mix each half-hour (gas, nuclear, wind, solar, imports and the rest) with the carbon intensity, and how each fuel's share of the electricity compares with its share of balancing money
+- Insights: short written pieces on what the data shows, with key numbers and a plain commentary, such as who earned what from constraints over the winter by owner group; each can be saved as a report to send on or copied as text
 - what households pay: Ofgem's price cap since 2019 (unit rates, standing charges and what the bill pays for), Octopus Energy's Flexible tariff by region against it, and Agile Octopus's half-hourly prices on the day against the system price
 - national demand: the day against a typical day of the same kind, an average weekday by season, NESO's day-ahead forecast against a weather-based model of our own, tomorrow's forecast, and whether forecast misses go with dearer balancing
 - a map of where the money went, for a day or a period, plus a live view (every 5 minutes) of which units NESO is turning up and down, interconnector flows and how full the main grid boundaries are

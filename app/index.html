@@ -293,6 +293,8 @@ table.ptab.schema th{cursor:auto}table.ptab.schema td:last-child{min-width:28ch}
 #tarBody .tarctl{margin:4px 0 10px}
 #costBody h3{margin:22px 0 6px}
 .evidence h1{font-size:clamp(28px,3vw,40px);margin:4px 0 8px}
+.instabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 18px}.instabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 13px;font:inherit;font-size:14px;cursor:pointer}.instabs button[aria-selected=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.inspiece{border:1px solid var(--line);border-radius:12px;padding:18px 22px;background:var(--card);max-width:110ch}.inspiece h2{font-size:24px;line-height:1.25;margin:0 0 8px}.inspiece h3{font-size:17px;margin:22px 0 6px}.inspiece .stand{font-size:18px;line-height:1.5;color:var(--ink2)}.inspiece .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}.inspiece .mfn{font-size:19px;font-weight:700}.inspiece .btnrow{margin-top:18px;align-items:center}
 .evcard{border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:20px 0;background:var(--card);max-width:110ch}
 .evcard h2{font-size:22px;margin:0 0 8px}.evcard h3{font-size:15px;margin:16px 0 4px}
 .evcard .big{font-size:17px;line-height:1.5;margin:0}
@@ -376,6 +378,7 @@ form.euks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:1
   <div class="sidebrand">BM Winners</div>
   <nav aria-label="Pages" id="pgTabs">
     <button type="button" data-pg="data">Dashboard</button>
+    <button type="button" data-pg="insights">Insights</button>
     <button type="button" data-pg="europe">Europe</button>
     <button type="button" data-pg="guide">Guide: balancing and your bill</button>
     <button type="button" data-pg="evidence">What needs fixing: the evidence</button>
@@ -812,6 +815,9 @@ form.euks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:1
 </div></section>
 </main>
 
+<main id="pgInsights" class="insights" hidden>
+<section class="band"><div class="wrap" id="insBody"></div></section>
+</main>
 <main id="pgEvidence" class="evidence" hidden>
 <section class="band"><div class="wrap" id="evBody"></div></section>
 </main>
@@ -1820,7 +1826,7 @@ function renderAll(){
     {label:['BM +','trades'],value:M.split.offSys+M.split.offEn+M.split.bidSys+M.split.bidEn+M.trdCost,total:true,cls:'c-total'}
   ]));
   mount('cols',el=>drawCols(el,M.rows));
-  renderCosts();loadCosts();renderTariffs();loadTariffs();renderDemand();loadDemand();renderEvidence();renderRank();renderMap();renderBatt();renderBids();renderRegions();renderTrades();renderHold();renderMix();renderContext();renderGuide();renderVs();renderProduct();
+  renderCosts();loadCosts();renderTariffs();loadTariffs();renderDemand();loadDemand();renderEvidence();renderInsights();renderRank();renderMap();renderBatt();renderBids();renderRegions();renderTrades();renderHold();renderMix();renderContext();renderGuide();renderVs();renderProduct();
   const CTX={cfO:'offer cashflows',cfB:'bid cashflows',dis:'NESO trades',mid:'market index',sp:'system prices',fuel:'generation by fuel',sol:'solar estimate',ci:'carbon intensity',wf:'wind forecast',dem:'demand',lolp:'margin and loss-of-load probability',warn:'system warnings'};
   let f=M.failed.length?` Did not load: ${M.failed.map(k=>CTX[k]||k).join(', ')}.`:'';
   if(M.stackFail)f+=` ${M.stackFail} of ${M.stackN} half-hourly acceptance pulls failed, so volumes, £/MWh and × market are understated.`;
@@ -1954,7 +1960,7 @@ async function loadCosts(){
       if(!by[t]||(rank[x.pub]||1)>(rank[by[t].pub]||1))by[t]=x}
     COSTS.d=days;COSTS.tar=Object.values(by).sort((a,b)=>a.from.localeCompare(b.from));
   }catch(e){COSTS.err=e.message||String(e);logErr('balancing costs from NESO',e)}
-  COSTS.busy=false;renderCosts();renderEvidence();if(PAGE==='product')renderProduct();
+  COSTS.busy=false;renderCosts();renderEvidence();renderInsights();if(PAGE==='product')renderProduct();
 }
 const homeKwh=()=>{const v=typeof gKwh==='function'?gKwh():NaN;return isFinite(v)?v:2700};
 // the last n days of NESO data, and what they add up to
@@ -2232,7 +2238,7 @@ async function loadDemand(){
     if(nf)DEM.fail.push(`NESO forecasts for ${nf} day${nf>1?'s':''}`);
     await one(tom,new Date().toISOString().slice(0,19)+'Z').catch(e=>fail("NESO's forecast for tomorrow",e));
   }catch(e){DEM.err=e.message||String(e);logErr('demand',e)}
-  DEM.busy=false;renderDemand();renderEvidence();if(PAGE==='product')renderProduct();
+  DEM.busy=false;renderDemand();renderEvidence();renderInsights();if(PAGE==='product')renderProduct();
 }
 // Model: one least-squares fit per half-hour of the day, on temperature (heating and cooling degrees, now and over the last
 // day), sunshine, wind, day type and time of year, plus recent demand: the latest day of the same type at least two days
@@ -2372,6 +2378,205 @@ function drawScatter(el,pts,xlab,fx,fy){
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Each day: forecast miss against balancing cost">${s}</svg>`;
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-act=dem-retry]')){DEM.err='';loadDemand()}});
+
+/* ---------- insights: written pieces from the data ---------- */
+// Each piece is built from data the app already has (a period added up, NESO's costs, the loaded day, demand) into one
+// shape, {ready, kick, title, stand, keys, parts, cant, method}, drawn on the Insights page and saved as a standalone report.
+// The commentary is generated from the numbers. Keep it neutral: it says what the data shows, not who is to blame.
+let INS=store.get('bmw_ins')||'constraints',STFUEL=null,STFUEL_REF=null;
+// a station's fuel: the most common fuel among its units
+function stFuel(k){
+  if(!REF)return '';
+  if(STFUEL_REF!==REF){STFUEL={};STFUEL_REF=REF;const c={};
+    for(const r of Object.values(REF.by)){const s=stationKey(r.ngu),f=fuelOf(r,r.id),x=c[s]||(c[s]={});x[f]=(x[f]||0)+1}
+    for(const [s,x] of Object.entries(c))STFUEL[s]=Object.entries(x).sort((a,b)=>b[1]-a[1])[0][0]}
+  return STFUEL[k]||'';
+}
+const andList=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):a[0]||'';
+const winterStart=()=>{const t=londonToday(),y=+t.slice(0,4);return (+t.slice(5,7)>=10?y:y-1)+'-10-01'};
+// "winter 2026/27 to date" when the period is a winter from 1 October, otherwise the dates
+function perTitle(O){
+  const y=+O.a.slice(0,4),end=`${y+1}-03-31`;
+  return O.a.slice(5)==='10-01'&&O.b<=end?`winter ${y}/${String(y+1).slice(2)}${O.b<end?' to date':''}`:perLabel(O);
+}
+// Constraint money in a period: turn-down paid by region and fuel, turn-up in England and Wales, by owner group (split by stake)
+function insCons(O){
+  const ki=keyInfo(),G={},tot={down:0,scot:0,up:0,upEW:0,wind:0,gasUp:0},S=[];
+  for(const s of O.stations){
+    const i=ki[s.key]||{},g=i.reg,scot=SCOT.has(g),ew=!!g&&!scot&&!!GSP[g]&&!i.ic,down=s.down||0,up=Math.max(0,s.off),f=stFuel(s.key);
+    tot.down+=down;tot.up+=up;
+    if(scot){tot.scot+=down;if(f==='Wind')tot.wind+=down}
+    if(ew){tot.upEW+=up;if(/^Gas/.test(f))tot.gasUp+=up}
+    S.push({key:s.key,label:s.label,lead:s.lead,fuel:f,scot,ew,down,up});
+    for(const {o,s:sh} of ownersOf(s.key,s.lead)){
+      const x=G[o]||(G[o]={o,mapped:o!==NOT_MAPPED,scot:0,downElse:0,upEW:0,n:0});
+      if(scot)x.scot+=down*sh;else x.downElse+=down*sh;if(ew)x.upEW+=up*sh;if(scot&&down>0)x.n++;
+    }
+  }
+  const groups=Object.values(G).filter(x=>x.scot>0.5||x.downElse>0.5||x.upEW>0.5);
+  return {tot,S,groups,byScot:groups.filter(x=>x.mapped&&x.scot>0.5).sort((a,b)=>b.scot-a.scot),byUp:groups.filter(x=>x.mapped&&x.upEW>0.5).sort((a,b)=>b.upEW-a.upEW),nm:G[NOT_MAPPED]};
+}
+const insOwn=(k,lead)=>ownersOf(k,lead).map(o=>o.o+(o.s<1?' '+stakeTxt(o.s):'')).join(', ');
+function pieceCons(){
+  const O=OWN,busy=!!$('#ownGo')?.disabled,st=$('#ownStatus')?.textContent||'';
+  const base={id:'constraints',title:'Who earned what from constraints, by owner group'};
+  if(!O||!O.stations.length){
+    const a=winterStart(),b=shift(londonToday(),-1);
+    return {...base,ready:false,need:busy?`<p>Adding up the period… ${esc(st)}</p>`:`<p>This piece is written from a period added up under "Owners over a period" on the dashboard. Add up winter to date here (${esc(dayLabel(a))} to ${esc(dayLabel(b))}), or choose other dates there. Days are kept once loaded, so the next time is quicker.</p>`,
+      act:busy?null:{k:'winter',label:'Add up winter to date'}};
+  }
+  const C=insCons(O),T=C.tot,P=O.prev&&O.prev.stations.length?insCons(O.prev):null,PT=P?.tot;
+  const top=C.byScot.slice(0,3),top3=top.reduce((a,x)=>a+x.scot,0),per=perTitle(O);
+  const PG=P?Object.fromEntries(P.groups.map(x=>[x.o,x.scot])):null;
+  const stS=C.S.filter(s=>s.scot&&s.down>0).sort((a,b)=>b.down-a.down),upS=C.S.filter(s=>s.ew&&s.up>0).sort((a,b)=>b.up-a.up);
+  const kc=COSTS.d?COSTS.d.filter(x=>x.D>=O.a&&x.D<=O.b):[],kcost=kc.reduce((a,x)=>a+x.c[3],0);
+  const ps1=[],ps2=[],ps3=[],ps4=[];
+  ps1.push(`Over ${esc(perLabel(O))} (${O.days} day${O.days===1?'':'s'}), NESO paid <b>${esc(fmtM(T.down))}</b> in the Balancing Mechanism to turn plant down${T.down>0?`, and <b>${esc(fmtM(T.scot))}</b> of it (${esc(pct(T.scot/T.down))}) went to stations in Scotland`:''}. Turning plant down in Scotland is the clearest sign of constraints in this data: the power could be made, but the network could not carry it south.`);
+  if(T.scot>0)ps1.push(`${esc(pct(T.wind/T.scot))} of the Scottish turn-down money went to wind farms.${PT&&PT.scot>0?` Over the same days a year earlier it was ${esc(fmtM(PT.scot))}, so this period's figure is ${esc(times(T.scot,PT.scot))} that.`:''}`);
+  if(kc.length)ps1.push(`NESO's own figures put all constraint costs at ${esc(fmtM(kcost))} over the ${kc.length} of these days it has published, including actions outside the Balancing Mechanism such as trades and contracts.${kcost>2*T.scot?' That is far more than the turn-down paid in Scotland here, because it also counts replacing that power elsewhere and actions outside the Balancing Mechanism.':''}`);
+  if(top.length){
+    ps2.push(`<b>${esc(top[0].o)}</b> received the most for turning down in Scotland: ${esc(fmtM(top[0].scot))}, ${esc(pct(top[0].scot/T.scot))} of the total${top.length>1?`, followed by ${andList(top.slice(1).map(x=>`${esc(x.o)} (${esc(fmtM(x.scot))})`))}`:''}. ${top.length>2?`The three together took <b>${esc(pct(top3/T.scot))}</b>.`:''}`);
+    if(C.nm&&C.nm.scot>0.5)ps2.push(`${esc(fmtM(C.nm.scot))} (${esc(pct(C.nm.scot/T.scot))}) went to stations not yet in the owner map, mostly traded by route-to-market companies.`);
+    if(PG){const ch=C.byScot.map(x=>({o:x.o,d:x.scot-(PG[x.o]||0)})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d))[0];
+      if(ch&&Math.abs(ch.d)>=5e5)ps2.push(`Against a year earlier, ${esc(ch.o)} moved most: ${ch.d>0?'up':'down'} ${esc(fmtM(Math.abs(ch.d)))}${PG[ch.o]>0?` (${esc(times(ch.d+PG[ch.o],PG[ch.o]))} the year before)`:''}.`)}
+  }
+  if(stS.length)ps3.push(`The station paid most to turn down was <b>${esc(stS[0].label)}</b> (${esc(insOwn(stS[0].key,stS[0].lead))}): ${esc(fmtM(stS[0].down))}.${stS.length>1?` The ten largest took ${esc(pct(stS.slice(0,10).reduce((a,s)=>a+s.down,0)/T.scot))} of the Scottish total.`:''}`);
+  if(T.upEW>0){
+    ps4.push(`On the other side of the boundaries, NESO paid <b>${esc(fmtM(T.upEW))}</b> to turn plant up in England and Wales, ${esc(pct(T.gasUp/T.upEW))} of it to gas.${C.byUp.length?` The largest recipients were ${andList(C.byUp.slice(0,3).map(x=>`${esc(x.o)} (${esc(fmtM(x.upEW))})`))}.`:''}`);
+    ps4.push('Not all of that turn-up replaced power turned down in Scotland: some is ordinary balancing, reserve or voltage support. The data does not split it, so read it as the other side of the picture, not a sum of constraint costs.');
+  }
+  const pv=(x)=>PG?[esc(fmtM(PG[x.o]||0)),esc(times(x.scot,PG[x.o]))]:[];
+  const rows=C.byScot.slice(0,12).map((x,i)=>[String(i+1),esc(x.o),esc(fmtM(x.scot)),esc(pct(x.scot/T.scot)),...pv(x),esc(fmtM(x.downElse)),esc(fmtM(x.upEW))]);
+  if(C.nm&&(C.nm.scot>0.5||C.nm.upEW>0.5))rows.push(['',esc(NOT_MAPPED),esc(fmtM(C.nm.scot)),esc(pct(C.nm.scot/T.scot)),...pv(C.nm),esc(fmtM(C.nm.downElse)),esc(fmtM(C.nm.upEW))]);
+  return {...base,ready:true,kick:`Insight · ${per}`,title:`Who earned what from constraints, ${per}, by owner group`,
+    stand:`NESO paid ${fmtM(T.scot)} to turn plant down in Scotland over ${perLabel(O)}${top.length?`; ${top[0].o} received the most${top.length>2?`, and three owner groups took ${pct(top3/T.scot)} between them`:''}`:''}.`,
+    keys:[['Paid to turn down in Scotland',fmtM(T.scot),T.down>0?`${pct(T.scot/T.down)} of all turn-down`:''],
+      ...(top.length?[['Received the most',top[0].o,`${fmtM(top[0].scot)}, ${pct(top[0].scot/T.scot)}`]]:[]),
+      ...(top.length>2?[['Top three owner groups',pct(top3/T.scot),'of Scottish turn-down']]:[]),
+      ...(PT&&PT.scot>0?[['Against a year earlier',times(T.scot,PT.scot),`${fmtM(PT.scot)} the same days a year before`]]:[['Paid to turn up in England and Wales',fmtM(T.upEW),T.upEW>0?`${pct(T.gasUp/T.upEW)} to gas`:'']])],
+    parts:[{h:'What happened',ps:ps1},
+      {h:'Who received it',ps:ps2,bars:{rows:C.byScot.slice(0,10).map(x=>({l:x.o,v:x.scot})),fmt:fmtM,cap:'Paid to turn down in Scotland, by owner group (joint ventures split by stake)'},
+        table:{head:['#','Owner group','Turn-down, Scotland','Share',...(PG?['A year earlier','Change']:[]),'Turn-down, elsewhere','Turn-up, England and Wales'],rows,num:[0,2,3,4,5,6,7]}},
+      {h:'The stations',ps:ps3,table:{head:['Station','Owner groups','Fuel','Paid to turn down'],rows:stS.slice(0,10).map(s=>[esc(s.label),esc(insOwn(s.key,s.lead)),esc(s.fuel||'–'),esc(fmtM(s.down))]),num:[3]}},
+      {h:'The other side: turning up in England and Wales',ps:ps4,table:upS.length?{head:['Station','Owner groups','Fuel','Paid to turn up'],rows:upS.slice(0,10).map(s=>[esc(s.label),esc(insOwn(s.key,s.lead)),esc(s.fuel||'–'),esc(fmtM(s.up))]),num:[3]}:null}],
+    cant:['Profit. These are payments, not profit. A wind farm\'s price to turn down often reflects the subsidy it gives up by not generating (Contracts for Difference or Renewables Obligation Certificates), so a large payment is not a windfall in itself.',
+      'Which actions were for constraints. The Balancing Mechanism does not label each action; in Scotland most turn-down is for constraints, but some is ordinary energy balancing.',
+      'Actions outside the Balancing Mechanism (NESO trades and constraint contracts) are not split by owner here.',
+      'Ownership comes from public sources (data/owners.csv). Stations not listed fall back to the lead party; some are traded by route-to-market companies and show as Not mapped.'],
+    method:[`Paid to turn down: each station's bids that NESO paid for (bids above zero), added up day by day, from Elexon's indicative settlement cashflows for ${perLabel(O)}${O.missing.length?` (${O.missing.length} day${O.missing.length===1?'':'s'} had no data)`:''}. Paid to turn up: each station's offers.`,
+      'Scotland is the North and South Scotland regions, from each station\'s grid connection; England and Wales is the other 12 regions, without interconnectors. Fuel is the most common fuel of the station\'s units in Elexon\'s unit list.',
+      'Owner groups split joint ventures by stake. All figures are indicative settlement and will move in later runs.'],
+    file:`bm-insight-constraints-${O.a}-to-${O.b}`};
+}
+function pieceCosts(){
+  const base={id:'costs',title:'What balancing cost over the last 12 months'};
+  if(!COSTS.d)return {...base,ready:false,need:`<p>${COSTS.busy?'Loading 12 months of balancing costs from NESO…':COSTS.err?`NESO's balancing costs did not load: ${esc(COSTS.err)}.`:'This piece is written from NESO\'s daily balancing costs, which load after the first day.'}</p>`,act:COSTS.busy?null:{k:'costs',label:'Load NESO\'s balancing costs'}};
+  const S=costSpan(365);if(!S)return {...base,ready:false,need:'<p>NESO has published no balancing costs yet.</p>'};
+  const G=costGauge(),all=COSTS.d,prev=all.filter(x=>x.D>=shift(S.from,-365)&&x.D<shift(S.to,-364)),pc=prev.reduce((a,x)=>a+x.c[3],0),yoy=prev.length>=300&&pc>0?S.cons/pc-1:NaN;
+  const mon={};for(const x of S.ds){const m=x.D.slice(0,7),r=mon[m]||(mon[m]={m,tot:0,cons:0,n:0});r.tot+=x.tot;r.cons+=x.c[3];r.n++}
+  const M=Object.values(mon),full=M.filter(r=>r.n>=28),peak=full.length?full.reduce((a,r)=>r.tot>a.tot?r:a):null;
+  const mName=m=>new Date(m+'-15T12:00Z').toLocaleDateString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'});
+  const order=COST_CATS.map((c,i)=>({c,v:S.cat[i]})).sort((a,b)=>b.v-a.v);
+  const ps1=[`In the 12 months to ${esc(dayLabel(S.to))}, NESO spent <b>${esc(fmtM(S.tot))}</b> balancing the grid. Constraints were <b>${esc(pct(S.consShare))}</b> of it (${esc(fmtM(S.cons))})${isFinite(yoy)?`, ${yoy>=0?'up':'down'} ${esc(pct(Math.abs(yoy)))} on the 12 months before`:''}. After constraints, the largest categories were ${andList(order.filter(x=>x.c!=='Constraints').slice(0,2).map(x=>`${esc(x.c.toLowerCase())} (${esc(fmtM(x.v))})`))}.`];
+  if(peak)ps1.push(`The dearest month was <b>${esc(mName(peak.m))}</b>, at ${esc(fmtM(peak.tot))}, ${esc(pct(peak.cons/peak.tot))} of it constraints.`);
+  const ps2=[`That came to <b>${fmtR(S.perMWh)}</b> per MWh of demand. For a home using ${esc(fmtN(homeKwh()))} kWh a year, that is about <b>£${esc(fmtN(Math.round(S.home)))}</b> a year with VAT. Households pay it through the BSUoS charge in their unit rate, not as a separate line on the bill.`];
+  if(G&&isFinite(G.perMWh))ps2.push(`Since ${esc(dayLabel(G.cur.from))}, balancing has cost ${fmtR(G.perMWh)} per MWh against the current fixed rate of ${fmtR(G.cur.rate)}/MWh, so costs are running ${G.perMWh>G.cur.rate?'above':'below'} it.${G.next?` The next rate${G.next.pub?` (${esc(String(G.next.pub).toLowerCase())})`:''} is ${fmtR(G.next.rate)}/MWh from ${esc(dayLabel(G.next.from))}.`:''} Read the direction rather than the gap: the rate also covers other costs and a different demand base.`);
+  return {...base,ready:true,kick:`Insight · 12 months to ${dayLabel(S.to)}`,title:`What balancing the grid cost: the 12 months to ${dayLabel(S.to)}`,
+    stand:`NESO spent ${fmtM(S.tot)} balancing the grid in 12 months; constraints were ${pct(S.consShare)} of it, about £${fmtN(Math.round(S.home))} a year for a typical home.`,
+    keys:[['Balancing costs, 12 months',fmtM(S.tot),`${S.days} days`],['Constraints',pct(S.consShare),fmtM(S.cons)],...(isFinite(yoy)?[['Constraints against a year before',(yoy>=0?'+':'−')+pct(Math.abs(yoy)),'']]:[]),['For a typical home',`£${fmtN(Math.round(S.home))} a year`,`${fmtN(homeKwh())} kWh, with VAT`]],
+    parts:[{h:'Where the money went',ps:ps1,bars:{rows:M.map(r=>({l:mName(r.m)+(r.n<28?' (part)':''),v:r.cons})),fmt:fmtM,cap:'Constraint costs by month'},
+        table:{head:['Category','Cost','Share'],rows:order.map(x=>[esc(x.c),esc(fmtM(x.v)),esc(pct(S.tot?x.v/S.tot:NaN))]),num:[1,2]}},
+      {h:'What it means for bills',ps:ps2}],
+    cant:['Why each category moved. Weather, outages and network work all play a part; the daily totals don\'t say which.','The exact household cost: BSUoS is charged per MWh across all demand, and suppliers pass it on in different ways.','NESO revises recent days; the last two weeks or so are not yet published.'],
+    method:['NESO\'s daily balancing costs by category, from the NESO data portal (one resource per financial year). Per MWh uses Elexon\'s daily demand. The household figure is per MWh × the yearly kWh set in the guide × 1.05 for VAT.'],
+    file:`bm-insight-costs-${S.from}-to-${S.to}`};
+}
+function pieceDay(){
+  const M=MODEL,base={id:'day',title:'The day in balancing'};
+  if(!M)return {...base,ready:false,need:'<p>This piece is written from the day loaded on the dashboard. Load a day there first.</p>'};
+  const net=M.cfOff+M.cfBid,own=M.owners.filter(o=>o.mapped&&o.off>0.5).sort((a,b)=>b.off-a.off),topS=[...M.stations].sort((a,b)=>b.off-a.off)[0],N=evNorthSouth(M),H=isFinite(M.midAvg)?evHigh(M):null,B=battDay(M);
+  const bv=B.bat.vol,gv=B.gas.vol;
+  const ps1=[`On ${esc(dayLabel(M.D))}, NESO paid <b>${esc(fmtM(M.cfOff))}</b> to turn plant up and ${M.cfBid<0?`received ${esc(fmtM(-M.cfBid))} from plant turned down`:`paid <b>${esc(fmtM(M.cfBid))}</b> to turn plant down`}: <b>${esc(fmtM(net))}</b> net in the Balancing Mechanism${isFinite(M.trdCost)&&M.trdCost?`, plus ${esc(fmtM(M.trdCost))} in trades`:''}.`];
+  if(own[0])ps1.push(`The owner group paid most to turn up was <b>${esc(own[0].label)}</b>, at ${esc(fmtM(own[0].off))}${own[1]?`, ahead of ${andList(own.slice(1,3).map(o=>`${esc(o.label)} (${esc(fmtM(o.off))})`))}`:''}.${topS&&topS.off>0?` The station paid most to turn up was ${esc(topS.label)} (${esc(fmtM(topS.off))}${insOwn(topS.key,topS.lead)===NOT_MAPPED?', not yet in the owner map':`, ${esc(insOwn(topS.key,topS.lead))}`}).`:''}${(()=>{const nm=M.owners.find(o=>!o.mapped);return nm&&own[0]&&nm.off>own[0].off?` Stations not yet in the owner map were paid ${esc(fmtM(nm.off))} to turn up between them, more than any mapped group.`:''})()}`);
+  const ps2=[];
+  if(N.downN&&N.down>=Math.max(1e5,N.up*.1))ps2.push(`NESO paid <b>${esc(fmtM(N.down))}</b> to ${N.downN} unit${N.downN>1?'s':''} in Scotland to turn down, and ${esc(fmtM(N.up))} to stations in England and Wales to turn up. That pattern is what constraints on the Scotland–England boundaries look like in the data.`);
+  else ps2.push(`${N.downN?`NESO paid only ${esc(fmtM(N.down))} to turn plant down in Scotland`:'NESO paid no unit in Scotland to turn down'}, so constraints on the Scotland–England boundaries were not a large part of the day.`);
+  if(H&&H.n)ps2.push(`${H.n} station${H.n>1?'s were':' was'} paid ${H.T}× the market price or more for turning up: ${esc(fmtM(H.tot))}, ${esc(pct(H.share))} of all offer money.`);
+  if(bv+gv>0)ps2.push(`Batteries did ${esc(pct(bv/(bv+gv)))} of the turning up that batteries and gas did between them (${esc(fmtN(bv))} MWh against ${esc(fmtN(gv))} MWh).`);
+  const ps3=M.mix?mixPoints(M,M.mix).map(esc):[];
+  return {...base,ready:true,kick:`Insight · ${dayLabel(M.D)}`,title:`The day in balancing: ${dayLabel(M.D)}`,
+    stand:`${net>=0?`The Balancing Mechanism cost ${fmtM(net)} net`:`NESO took in ${fmtM(-net)} net in the Balancing Mechanism`} on ${dayLabel(M.D)}${own[0]?`; ${own[0].label} was paid most to turn up`:''}.`,
+    keys:[['Balancing Mechanism, net',fmtM(net),`offers ${fmtM(M.cfOff)}, bids ${fmtM(M.cfBid)}`],...(own[0]?[['Paid most to turn up',own[0].label,fmtM(own[0].off)]]:[]),['Turn-down in Scotland',fmtM(N.down),`${N.downN} unit${N.downN===1?'':'s'}`],...(bv+gv>0?[['Batteries\' share of turn-up',pct(bv/(bv+gv)),'against gas, by MWh']]:[])],
+    parts:[{h:'The money',ps:ps1,bars:{rows:own.slice(0,10).map(o=>({l:o.label,v:o.off})),fmt:fmtM,cap:'Paid to turn up, by owner group (joint ventures split by stake)'}},
+      {h:'What shaped it',ps:ps2},...(ps3.length?[{h:'What kept the lights on',ps:ps3}]:[])],
+    cant:['One day is not a trend: add up a period under "Owners over a period" for that.','Cashflow is not profit, and the data does not say why each action was taken.'],
+    method:['Elexon\'s indicative settlement cashflows and the bid-offer acceptance stack for the day; generation by fuel from FUELHH, solar from Elexon\'s estimate and carbon intensity from the Carbon Intensity API.'],
+    file:`bm-insight-day-${M.D}`};
+}
+function pieceDemand(){
+  const base={id:'demand',title:'How close NESO\'s demand forecasts get'};
+  if(!DEM.act)return {...base,ready:false,need:`<p>${DEM.busy?'Loading a year of demand, weather and NESO\'s forecasts…':DEM.err?`Demand did not load: ${esc(DEM.err)}.`:'This piece is written from the demand section, which loads after the first day.'}</p>`};
+  const B=demBacktest().filter(x=>isFinite(x.neso)),E=demErrCost().filter(x=>isFinite(x.mae));
+  if(!E.length)return {...base,ready:false,need:'<p>No days with both NESO\'s forecast and the outturn yet.</p>'};
+  const mae=meanOf(E.map(x=>x.mae)),bias=meanOf(E.map(x=>x.bias)),worst=E.reduce((a,x)=>x.mae>a.mae?x:a),bo=meanOf(B.map(x=>x.ours)),bn=meanOf(B.map(x=>x.neso));
+  const ec=E.filter(x=>isFinite(x.cost)),r=corr(ec.map(x=>x.mae),ec.map(x=>x.cost)),srt=[...ec].sort((x,y)=>y.mae-x.mae),k=Math.min(10,Math.floor(srt.length/3));
+  const ps1=[`Over the last ${E.length} days, NESO's day-ahead national demand forecast was off by <b>${esc(fmtMWr(mae))}</b> a half-hour on average, about ${esc(pct(mae/meanOf(E.map(x=>x.peak))))} of peak demand. On average it forecast ${bias>=0?'high':'low'} by ${esc(fmtMWr(Math.abs(bias)))}.`,
+    `Its biggest miss was on <b>${esc(dayLabel(worst.D))}</b>: ${esc(fmtMWr(worst.mae))} a half-hour, ${worst.bias>=0?'too high':'too low'} on average.`];
+  if(B.length&&isFinite(bo))ps1.push(`A simple weather model of our own, trained only on earlier days but given the weather that actually happened, missed by ${esc(fmtMWr(bo))} over the last ${B.length} of those days, against NESO's ${esc(fmtMWr(bn))}. NESO forecast a day ahead without knowing the weather for certain, so its forecast is the harder job.`);
+  const ps2=[];
+  if(k>=3)ps2.push(`Across ${ec.length} days with NESO's published cost, the forecast miss and that day's balancing cost moved together with a correlation of <b>${isFinite(r)?r.toFixed(2):'–'}</b> (1 is in step, 0 unrelated). On the ${k} days with the biggest misses, balancing cost ${esc(fmtM(meanOf(srt.slice(0,k).map(x=>x.cost))))} a day on average, against ${esc(fmtM(meanOf(srt.slice(-k).map(x=>x.cost))))} on the ${k} with the smallest.`);
+  else ps2.push('Not enough days yet with both a forecast and NESO\'s published balancing cost to compare them.');
+  ps2.push('Going together is not causing: cold, windy or unsettled days are both harder to forecast and dearer to balance for other reasons, and most balancing cost is not about demand at all.');
+  return {...base,ready:true,kick:`Insight · ${dayLabel(E[0].D)} to ${dayLabel(E.at(-1).D)}`,title:'How close NESO\'s demand forecasts get, and whether misses cost money',
+    stand:`NESO's day-ahead demand forecast missed by ${fmtMWr(mae)} a half-hour on average over ${E.length} days${isFinite(r)&&k>=3?`; misses and balancing costs went together only ${Math.abs(r)<.3?'weakly':Math.abs(r)<.6?'moderately':'strongly'}`:''}.`,
+    keys:[['Average forecast miss',fmtMWr(mae),'a half-hour'],['Biggest miss',fmtMWr(worst.mae),dayLabel(worst.D)],['Bias',`${bias>=0?'+':'−'}${fmtMWr(Math.abs(bias))}`,bias>=0?'forecast high on average':'forecast low on average'],...(isFinite(r)&&k>=3?[['Misses against cost',r.toFixed(2),'correlation']]:[])],
+    parts:[{h:'How close',ps:ps1,bars:{rows:[...E].sort((a,b)=>b.mae-a.mae).slice(0,10).map(x=>({l:dayLabel(x.D),v:x.mae})),fmt:fmtMWr,cap:'The ten biggest daily misses, average MW a half-hour'}},{h:'Do misses cost money?',ps:ps2}],
+    cant:['Which forecast weather NESO used, or how much of each miss came from weather rather than demand itself.','Rooftop solar lowers the demand the grid sees, so sunny days are harder to forecast for reasons outside the data.'],
+    method:['Outturn is Elexon\'s initial national demand outturn (INDO); the forecast is NESO\'s national demand forecast (NDF) as published by noon UTC the day before. Costs are NESO\'s daily balancing costs.'],
+    file:`bm-insight-demand-${E.at(-1).D}`};
+}
+const INS_PIECES=[{id:'constraints',tab:'Constraints by owner group',build:pieceCons},{id:'costs',tab:'Balancing costs, 12 months',build:pieceCosts},{id:'day',tab:'The day in balancing',build:pieceDay},{id:'demand',tab:'Demand forecasts',build:pieceDemand}];
+// one piece as HTML: for the page (classes) or for a standalone report (inline styles, no scripts)
+function insHtml(X,alone){
+  const bars=b=>{const R=b.rows.filter(r=>isFinite(r.v)&&r.v!==0),max=Math.max(1,...R.map(r=>Math.abs(r.v)));if(!R.length)return '';
+    return alone?`<p class="m">${esc(b.cap)}</p><table class="bars">${R.map(r=>`<tr><td>${esc(r.l)}</td><td style="width:55%"><div style="background:${r.v<0?'#e8743b':'#2f7ed8'};height:12px;width:${(Math.abs(r.v)/max*100).toFixed(1)}%"></div></td><td class="n">${esc(b.fmt(r.v))}</td></tr>`).join('')}</table>`
+      :`<p class="small muted">${esc(b.cap)}</p><div class="pbars">${R.map(r=>`<span class="l">${esc(r.l)}</span><span class="b"><i class="${r.v<0?'neg':''}" style="width:${(Math.abs(r.v)/max*100).toFixed(1)}%"></i></span><span class="v">${esc(b.fmt(r.v))}</span>`).join('')}</div>`};
+  const table=t=>!t||!t.rows.length?'':`<div class="scroll"><table class="instab"><thead><tr>${t.head.map((h,i)=>`<th${t.num.includes(i)?` class="${alone?'n':'num'}"`:''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map((c,i)=>`<td${t.num.includes(i)?` class="${alone?'n':'num'}"`:''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<p class="${alone?'k':'kick muted'}">${esc(X.kick)}</p><h${alone?1:2}>${esc(X.title)}</h${alone?1:2}><p class="stand">${esc(X.stand)}</p>
+<div class="keys">${X.keys.map(([l,v,s])=>`<div class="mfig"><div class="fig-l">${esc(l)}</div><div class="mfn">${esc(v)}</div>${s?`<div class="small muted">${esc(s)}</div>`:''}</div>`).join('')}</div>
+${X.parts.filter(p=>p.ps.length||p.bars?.rows.length||p.table?.rows.length).map(p=>`<h3>${esc(p.h)}</h3>${p.ps.map(x=>`<p>${x}</p>`).join('')}${p.bars?bars(p.bars):''}${table(p.table)}`).join('')}
+<h3>What the data can't show</h3><ul>${X.cant.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
+<h3>Method and sources</h3>${X.method.map(m=>`<p class="${alone?'m':'small muted'}">${esc(m)}</p>`).join('')}`;
+}
+function insReport(X){
+  return `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>${esc(X.title)}</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font:15px/1.55 system-ui,Segoe UI,sans-serif;color:#1d2329;max-width:860px;margin:32px auto;padding:0 18px}h1{font-size:27px;line-height:1.25;margin:0 0 8px}h3{font-size:18px;margin:28px 0 6px}.k{color:#5c6670;font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin:0 0 4px}.m{color:#5c6670;font-size:13px}.stand{font-size:18px;color:#3a434c}.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:16px 0}.mfig{background:#f2f4f6;border-radius:8px;padding:8px 10px}.fig-l{font-size:12px;color:#5c6670}.mfn{font-size:20px;font-weight:700}.small{font-size:12.5px}.muted{color:#5c6670}table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums;margin:8px 0}th,td{padding:5px 7px;border-bottom:1px solid #e3e6ea;text-align:left;vertical-align:top}th{color:#5c6670;font-weight:600}.n{text-align:right;white-space:nowrap}table.bars td{border:0;padding:3px 6px}footer{margin-top:36px;border-top:1px solid #e3e6ea;padding-top:10px}</style></head>
+<body>${insHtml(X,true)}<footer class="m">BM Winners, generated ${esc(dayLabel(londonToday()))}. Data: Elexon Insights API, NESO data portal${X.id==='demand'?', Open-Meteo':''}. All Balancing Mechanism figures are indicative settlement.</footer></body></html>`;
+}
+// the piece as plain text, for pasting into an email or a document
+function insText(X){
+  const t=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/\s+/g,' ').trim()};
+  return [X.title,'',X.stand,'',...X.keys.map(([l,v,s])=>`${l}: ${v}${s?' ('+s+')':''}`),...X.parts.flatMap(p=>['',p.h.toUpperCase(),...p.ps.map(t)]),'',"WHAT THE DATA CAN'T SHOW",...X.cant.map(c=>'- '+c),'','METHOD AND SOURCES',...X.method].join('\n');
+}
+let INSX=null;
+function renderInsights(){
+  const el=$('#insBody');if(!el||PAGE!=='insights')return;
+  const P=INS_PIECES.find(p=>p.id===INS)||INS_PIECES[0],X=INSX=P.build();
+  el.innerHTML=`<div class="kick muted">Insights</div><h1>What the data shows</h1><p class="lede">Short written pieces on what the balancing data shows, with the key numbers, a plain commentary, and what the data can't show. Each is written from data loaded in the app, so it updates with it, and can be saved as a report to send on or copied as text.</p>
+<div class="instabs" role="tablist" aria-label="Pieces">${INS_PIECES.map(p=>`<button type="button" role="tab" data-ins="${p.id}" aria-selected="${p===P}">${esc(p.tab)}</button>`).join('')}</div>
+<article class="inspiece">${X.ready?`${insHtml(X,false)}<div class="btnrow"><button type="button" class="go" data-ins-act="report">Download as a report (HTML)</button><button type="button" class="ghost" data-ins-act="copy">Copy as text</button><span class="small muted" id="insMsg" role="status"></span></div>`
+  :`<h2>${esc(X.title)}</h2>${X.need}${X.act?`<div class="btnrow"><button type="button" class="go" data-ins-act="${X.act.k}">${esc(X.act.label)}</button></div>`:''}`}</article>`;
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-ins]');if(t){INS=t.dataset.ins;store.set('bmw_ins',INS);renderInsights();return}
+  const b=e.target.closest('[data-ins-act]');if(!b)return;const a=b.dataset.insAct,X=INSX;
+  if(a==='winter'){$('#oFrom').value=winterStart();$('#oTo').value=shift(londonToday(),-1);$('#ownForm').dispatchEvent(new Event('submit',{cancelable:true}));renderInsights()}
+  else if(a==='costs'){COSTS.err='';loadCosts();renderInsights()}
+  else if(a==='report'&&X?.ready){const u=URL.createObjectURL(new Blob([insReport(X)],{type:'text/html'})),l=document.createElement('a');l.href=u;l.download=X.file+'.html';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+  else if(a==='copy'&&X?.ready){const m=$('#insMsg'),txt=insText(X);
+    if(!navigator.clipboard?.writeText){m.textContent='Copying is not available here: use Download instead.';return}
+    navigator.clipboard.writeText(txt).then(()=>{m.textContent='Copied.'},err=>{logErr('insights: copy',err);m.textContent='Could not copy: use Download instead.'})}
+});
 
 /* ---------- the evidence: what needs fixing ---------- */
 // Each finding: a number from the data, what it points to, and what the data can't show. It points; it doesn't prove.
@@ -2752,7 +2957,7 @@ $('#ownForm').addEventListener('submit',async e=>{
   paint();
   const secs=((performance.now()-t0)/1000).toFixed(0),miss=X[0].missing,pmiss=X[1].missing;
   $('#ownStatus').textContent=`${dayLabel(a)} to ${dayLabel(b)}: ${X[0].got.length} day${X[0].got.length===1?'':'s'} added up${yoy?`, and ${X[1].got.length} from a year earlier`:''} in ${secs}s.${ownStop?' Stopped early.':''}${days.length===184&&shift(a,183)<b?' Capped at 184 days.':''}${miss.length?` No data for ${miss.length} day${miss.length===1?'':'s'} (${miss.sort().slice(0,3).map(dayLabel).join(', ')}${miss.length>3?'…':''}).`:''}${pmiss.length?` No data for ${pmiss.length} day${pmiss.length===1?'':'s'} a year earlier.`:''}${yoy&&pdays.length<days.length?' 29 February has no day a year earlier.':''}`;
-  $('#ownGo').disabled=false;$('#ownStop').hidden=true;$('#ownCsv').disabled=!OWN.list.length;$('#ownStCsv').disabled=!OWN.list.length;$('#ownRepBtn').disabled=!OWN.list.length;
+  $('#ownGo').disabled=false;$('#ownStop').hidden=true;renderInsights();$('#ownCsv').disabled=!OWN.list.length;$('#ownStCsv').disabled=!OWN.list.length;$('#ownRepBtn').disabled=!OWN.list.length;
 });
 function renderOwn(){
   const O=OWN;if(!O)return;
@@ -2766,7 +2971,7 @@ function renderOwn(){
   const gap=Math.abs(tot.off-O.off)+Math.abs(tot.bid-O.bid);
   $('#own').innerHTML=`<thead><tr><th class="num">#</th><th>Owner group</th><th class="num">Net</th><th class="num">Offers</th><th class="num">Bids</th>${PV?`<th class="num" data-tip="Net over ${esc(dayLabel(O.prev.a))} to ${esc(dayLabel(O.prev.b))}">Net, a year earlier</th><th class="num">Change</th>`:''}<th class="num hide-sm">Share of offers</th><th class="hide-sm"></th></tr></thead><tbody>${mapped.map(row).join('')}${nm?row(nm,0):''}<tr class="tot"><td></td><td>Total, ${O.days} day${O.days===1?'':'s'}${gap>1e4?` <span class="muted small">(Elexon day totals ${esc(fmtM(O.off))} offers, ${esc(fmtM(O.bid))} bids)</span>`:''}</td><td class="num">${esc(fmtM(tot.off+tot.bid))}</td><td class="num">${esc(fmtM(tot.off))}</td><td class="num">${esc(fmtM(tot.bid))}</td>${PV?`<td class="num">${esc(fmtM(O.prev.off+O.prev.bid))}</td><td class="num">${esc(times(O.off+O.bid,O.prev.off+O.prev.bid))}</td>`:''}<td class="num hide-sm">${esc(pct(O.off?mapped.reduce((a,o)=>a+o.off,0)/O.off:NaN))} mapped</td><td class="hide-sm"></td></tr></tbody>`;
   wireExpand('#own');
-  renderOwnRep();
+  renderOwnRep();renderInsights();
   renderOwnMap();
 }
 // "2.3×" when both are above zero, otherwise a dash
@@ -2983,8 +3188,8 @@ const ADMIN_ON=!!window.bmw?.desktop||location.protocol==='file:'||/^(localhost|
 if(!ADMIN_ON)$('#admBtn').remove();
 function showPage(p){
   if(p==='admin'&&!ADMIN_ON)p='data';
-  PAGE=['guide','admin','product','products','evidence','europe'].includes(p)?p:'data';store.set('bmw_page',PAGE);
-  for(const [id,k] of [['#pgData','data'],['#pgGuide','guide'],['#pgAdmin','admin'],['#pgProduct','product'],['#pgProducts','products'],['#pgEvidence','evidence'],['#pgEurope','europe']])$(id).hidden=PAGE!==k;
+  PAGE=['guide','admin','product','products','evidence','europe','insights'].includes(p)?p:'data';store.set('bmw_page',PAGE);
+  for(const [id,k] of [['#pgData','data'],['#pgGuide','guide'],['#pgAdmin','admin'],['#pgProduct','product'],['#pgProducts','products'],['#pgEvidence','evidence'],['#pgEurope','europe'],['#pgInsights','insights']])$(id).hidden=PAGE!==k;
   document.body.classList.toggle('pg-europe',PAGE==='europe');
   document.querySelectorAll('#pgTabs button').forEach(b=>{if(b.dataset.pg===(PAGE==='product'?'products':PAGE))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   closeSide();
@@ -2992,6 +3197,7 @@ function showPage(p){
   if(PAGE==='product')renderProduct();
   if(PAGE==='products')renderCatalog();
   if(PAGE==='evidence'){renderEvidence();loadCosts()}
+  if(PAGE==='insights'){renderInsights();if(MODEL)loadCosts()}
   if(PAGE==='europe')openEurope();
   if(PAGE==='data')for(const st of Object.values(MAPS))if(st.P)paintMap(st);
   liveTimer();
@@ -4408,6 +4614,7 @@ const SPEC={
   pages:[
     ['Dashboard','One settlement day at a time: who was paid to balance the grid, how much, where and why. Most sections below are on this page.'],
     ['Guide: balancing and your bill','A plain-English guide for households: what balancing is, offers and bids, constraints, how the cost reaches bills, a calculator and a glossary.'],
+    ['Insights','Short written pieces on what the data shows, each with key numbers, a plain commentary, what the data can\'t show, and method: who earned what from constraints over a period by owner group (with a year earlier where added up), balancing costs over 12 months, the loaded day, and how close NESO\'s demand forecasts get. Each can be saved as a standalone report (HTML) or copied as text.'],
     ['What needs fixing: the evidence','Six findings drawn from the data (constraints, north and south, batteries and gas, very high prices, the household figure, and what would help where), each with what it points to and what the data cannot show.'],
     ['Europe','One market day for every bidding zone in continental Europe, the Nordics, the Baltics and Ireland: day-ahead prices, generation by fuel, demand and where prices split between neighbours, on a map and in a table; then, for one zone, the units of 100 MW or more that generated, cross-border flows, imbalance prices and volumes, power station outages and a list of signs of strain. Needs the desktop app and a free ENTSO-E security token. Without a token, each zone still shows outage messages by company from Nord Pool, with owner groups from the European owner map built into the app, and, for Denmark, Belgium, France, Spain and Germany, live data from the national system operator. With a free key of their own, Finland (Fingrid) and the Netherlands (TenneT) get live data too, and Germany gets redispatch by power station (Netztransparenz).'],
     ['Data products','A page listing every data product, Great Britain and Europe, with its title, what it is and what it covers now. Choosing one opens its own page, with filters, downloads (CSV, a schema, and a Jupyter notebook with the data inside for Python), a preview and a description of every column.'],
@@ -4953,7 +5160,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>

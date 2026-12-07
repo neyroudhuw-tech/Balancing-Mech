@@ -2172,3 +2172,54 @@ test('demand: nothing loads unless switched on, and a failed load offers to try 
   assert.ok(q.$('#demBody [data-act=dem-retry]'));
   q.w.close();
 });
+
+test('insights: written pieces from the data, a report to send on and text to copy', async () => {
+  const p = await openPage({costs: true, seed: w => Object.defineProperty(w.navigator, 'clipboard', {configurable: true, value: {writeText: async t => { w.__copied = t; }}})}), {$, w, text, until, T, blobText, errors} = p;
+  $('#pgTabs button[data-pg=insights]').click();
+  assert.equal($('#pgInsights').hidden, false);
+  assert.equal(w.localStorage.getItem('bmw_page'), 'insights');
+  const piece = () => text($('#insBody .inspiece'));
+  // constraints: needs a period added up first, and offers to add up winter to date
+  assert.match(piece(), /Who earned what from constraints, by owner group.*Add up winter to date/);
+  $('#oYoY').checked = true;
+  await runOwners(p, '2026-11-01', '2026-11-03');
+  // the fake pays no unit to turn down, so give Moray East (Scotland, joint venture) some: 6 this period, 3 a year earlier
+  const O = T.getOwn();
+  O.stations.find(s => s.key === 'MOWEO').down = 6e5; O.prev.stations.find(s => s.key === 'MOWEO').down = 3e5;
+  T.renderInsights();
+  const c = piece();
+  assert.match(c, /Insight · Sun, 1 Nov 2026 to Tue, 3 Nov 2026/);
+  assert.match(c, /Who earned what from constraints, Sun, 1 Nov 2026 to Tue, 3 Nov 2026, by owner group/);
+  assert.match(c, /Paid to turn down in Scotland£600k100% of all turn-down/);
+  assert.match(c, /Against a year earlier2\.0×/);
+  assert.match(c, /Ocean Winds \(EDPR\/Engie\) received the most for turning down in Scotland: £240k, 40% of the total, followed by Diamond Green/);
+  assert.match(c, /100% of the Scottish turn-down money went to wind farms/);
+  assert.match(c, /The station paid most to turn down was Moray East/);
+  assert.match(c, /What the data can't show.*Profit\./);
+  assert.doesNotMatch(c, /NaN|undefined/);
+  const C = T.insCons(O);
+  assert.equal(C.byScot.reduce((a, x) => a + x.scot, 0), 6e5, 'stakes add up to the whole');
+  // the report opens anywhere: no scripts
+  $('#insBody [data-ins-act=report]').click();
+  const rep = await blobText();
+  assert.match(rep, /^<!DOCTYPE html>/);
+  assert.doesNotMatch(rep, /<script/i);
+  assert.match(rep, /<h1>Who earned what from constraints/);
+  $('#insBody [data-ins-act=copy]').click();
+  await until(() => w.__copied);
+  assert.match(w.__copied, /^Who earned what from constraints/);
+  assert.match(w.__copied, /WHAT THE DATA CAN'T SHOW\n- Profit/);
+  assert.doesNotMatch(w.__copied, /<b>|&amp;/);
+  // the other pieces
+  $('#insBody [data-ins=costs]').click();
+  assert.equal(w.localStorage.getItem('bmw_ins'), 'costs');
+  await until(() => /What balancing the grid cost/.test(piece()));
+  assert.match(piece(), /Constraints were \d+% of it/);
+  $('#insBody [data-ins=day]').click();
+  assert.match(piece(), /The day in balancing: .+ 2026/);
+  assert.match(piece(), /The owner group paid most to turn up was/);
+  $('#insBody [data-ins=demand]').click();
+  assert.match(piece(), /which loads after the first day/);
+  assert.deepEqual(errors, []);
+  p.w.close();
+});

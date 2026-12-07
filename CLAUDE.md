@@ -122,6 +122,18 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - To add a product, add an entry to `PRODUCTS` with a description for every field. Its card and dashboard link appear by themselves, and the test checks every column has a description.
 - **Download specification** (menu, About; `#specBtn`, `SPEC`, `specDoc`): saves `bm-winners-specification.html`, a plain breakdown of the pages, dashboard sections, data products (from `PRODUCTS`) and data sources, with caveats. Update `SPEC` when a page, section or data source is added.
 
+## Insights
+
+- Page **Insights** (`#pgInsights`, `renderInsights`, menu entry under Dashboard, `bmw_page` = `insights`; the chosen piece is `bmw_ins`): short written pieces, each built from data already in the app into one shape (`{ready, kick, title, stand, keys, parts: [{h, ps, bars, table}], cant, method, file}`), drawn by `insHtml`. A piece that isn't ready says what it needs and offers the step (`act`).
+- Pieces (`INS_PIECES`):
+  - **Who earned what from constraints, by owner group** (`pieceCons`, `insCons`): from the period under "Owners over a period" (`OWN`; "Add up winter to date" fills the form and runs it). Turn-down paid (positive bids, day by day) in North and South Scotland by owner group, split by stake, with wind's share, the year earlier where added up, the top stations, NESO's own constraint cost for the published days (`COSTS`), and turn-up in England and Wales (other 12 regions, no interconnectors) with gas's share. Station fuel is the most common fuel of its units (`stFuel`). The title says "winter 2026/27 to date" when the period starts on 1 October (`perTitle`).
+  - **What balancing cost over the last 12 months** (`pieceCosts`): `costSpan(365)`, constraints by month, categories, the household figure and the early warning.
+  - **The day in balancing** (`pieceDay`): the loaded day: owner groups by money paid to turn up, Scotland turn-down (called constraints only when it is £100k or more and at least a tenth of turn-up south), high prices, batteries against gas, and the fuel mix findings.
+  - **How close NESO's demand forecasts get** (`pieceDemand`): from `DEM`.
+- "Download as a report (HTML)" (`insReport`: inline styles, no scripts) and "Copy as text" (`insText`, clipboard; says so where there is none).
+- The commentary is generated from the numbers. Keep it neutral, and keep "What the data can't show" with each piece (cashflow is not profit; a wind farm's bid often reflects the subsidy it gives up; the BM does not label constraint actions).
+- To add a piece, add a builder to `INS_PIECES` and call `renderInsights` wherever its data changes.
+
 ## Explanations on the data page
 
 - **Comparisons** (`loadVs`, `renderVs`, `VS`): after a day loads, the hero figures for offers, bids, BM net and NESO trades get ▲/▼ against the day before and the average of the 7 days before. They come from `loadLight`, one day at a time, in the background. Days still being revised are kept in memory for an hour (`LMEM`), so loading a day again does not refetch them. The tests switch comparisons on only with `openPage({compare: true})`, so request counts elsewhere are unaffected.
@@ -210,7 +222,7 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 
 ## Guide tab
 
-- The left-hand menu (`#side`) links **Dashboard** (`#pgData`), **Guide: balancing and your bill** (`#pgGuide`), **Data products** (`#pgProducts`, then each product's `#pgProduct`) and **Admin** (`#pgAdmin`, see below). Below 900 px wide it slides in from a Menu button. The guide is a plain-English guide for households. The choice is remembered as `bmw_page` (`showPage`).
+- The left-hand menu (`#side`) links **Dashboard** (`#pgData`), **Insights** (`#pgInsights`), **Guide: balancing and your bill** (`#pgGuide`), **Data products** (`#pgProducts`, then each product's `#pgProduct`) and **Admin** (`#pgAdmin`, see below). Below 900 px wide it slides in from a Menu button. The guide is a plain-English guide for households. The choice is remembered as `bmw_page` (`showPage`).
 - The guide explains balancing, offers and bids, constraints, how BSUoS reaches bills, why prices rise and fall, what households can do, common questions, a glossary and sources. Buttons with `data-goto` (and `data-mapm`) jump to a section of the data tab.
 - The calculator multiplies yearly kWh (default 2,700, Ofgem's typical value, remembered as `bmw_kwh`) by a BSUoS rate from `BSUOS`, and adds 5% VAT.
 - "Your share of one day" divides the loaded day's BM net plus NESO trades by that day's transmission demand (ITSDO MW × 0.5 h), then scales it to the household's daily kWh (`renderGuide`, called from `renderAll`).
