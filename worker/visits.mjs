@@ -1,0 +1,39 @@
+// Visit counting for the Cloudflare copy, with no cookies and nothing added to the page.
+// Each page load (the page itself, not its fonts or proxy calls) writes one data point to Workers Analytics Engine
+// (dataset bmw_visits, binding VISITS in wrangler.toml):
+//   blobs:   [path, country, visitor, kind]   kind is 'person' or 'bot' (from the user agent)
+//   doubles: [1]
+// "visitor" is the first 16 hex characters of SHA-256(salt | date | IP address | user agent): the same person on the
+// same day gives the same value, so unique visitors a day can be counted, but the address is never stored, and with
+// the date in it the same person can't be followed from one day to the next. The salt is the Worker secret
+// VISIT_SALT; without it, visits are still counted but unique visitors are not.
+// Read the counts with `npm run visits` (scripts/visits.mjs).
+
+const PAGES = new Set(['/', '/index.html']);
+export const isBot = ua => !ua || /bot|crawl|spider|slurp|preview|monitor|uptime|curl|wget|python|headless|httpclient|okhttp|go-http|java\//i.test(ua);
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+
+export async function visitPoint(req, salt, now = new Date()) {
+  const day = now.toISOString().slice(0, 10), ip = req.headers.get('cf-connecting-ip') || '', ua = req.headers.get('user-agent') || '';
+  const visitor = salt && ip ? hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${salt}|${day}|${ip}|${ua}`))).slice(0, 16) : '';
+  return {blobs: [new URL(req.url).pathname, req.cf?.country || '', visitor, isBot(ua) ? 'bot' : 'person'], doubles: [1], indexes: [visitor || 'anon']};
+}
+
+// a page load: GET of the page itself that the browser shows as a document
+export const isPageLoad = (req, res) => req.method === 'GET' && PAGES.has(new URL(req.url).pathname) && res.status === 200 &&
+  (req.headers.get('sec-fetch-dest') === 'document' || /text\/html/.test(req.headers.get('accept') || ''));
+
+// The Worker's fetch: the page and its files come from app/ (env.ASSETS), everything else goes to the proxy.
+// wrangler.toml runs the Worker first only for the page itself, so fonts and the like never reach this code.
+export async function route(req, env, ctx, proxyHandle) {
+  const path = new URL(req.url).pathname;
+  if (env.ASSETS && !path.startsWith('/proxy/')) {
+    const res = await env.ASSETS.fetch(req);
+    if (env.VISITS && isPageLoad(req, res)) {
+      const p = visitPoint(req, env.VISIT_SALT).then(d => env.VISITS.writeDataPoint(d)).catch(e => console.error('visits:', e));
+      ctx?.waitUntil ? ctx.waitUntil(p) : await p;
+    }
+    return res;
+  }
+  return proxyHandle(req, {origins: env.ALLOWED_ORIGINS});
+}

@@ -9,6 +9,16 @@ compatibility_flags = ["nodejs_compat"]
 
 [assets]
 directory = "app"
+binding = "ASSETS"
+# run the Worker first only for the page itself, so it can count page loads (worker/visits.mjs); fonts and other
+# files are served straight from app/
+run_worker_first = ["/", "/index.html"]
+
+# Page loads for `npm run visits`. Set the secret VISIT_SALT once (npx wrangler secret put VISIT_SALT, any long
+# random text) so unique visitors can be counted without storing addresses.
+[[analytics_engine_datasets]]
+binding = "VISITS"
+dataset = "bmw_visits"
 
 [vars]
 # Extra pages allowed to use the proxy, comma-separated. The GitHub Pages copy, localhost and the Worker's own

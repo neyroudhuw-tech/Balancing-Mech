@@ -42,6 +42,24 @@ The whole app is one page, `app/index.html`, so it also runs in Chrome or any ot
 
 In a browser, the ENTSO-E token and the national keys are kept in that browser's storage (not encrypted) and sent with each request to the proxy, which stores nothing and passes each only to its own source. Windows notifications, start with Windows, the error log file and Write to repo stay desktop-only. The Admin page is left out of the public web copies; it is there in the desktop app and with `npm run web`, where its changes are kept in the browser.
 
+### Who is using the Cloudflare copy
+
+The Worker counts page loads without cookies and without adding anything to the page. For each load it keeps the country and a one-way code made from that day's date, the visitor's address and browser, and a secret, so people can be counted per day but the address is never stored and nobody can be followed from day to day. Set the secret once, as any long random text:
+
+```
+npx wrangler secret put VISIT_SALT
+```
+
+Then, with an API token that can read account analytics (Cloudflare dashboard, My Profile > API Tokens > Create Token, permission Account > Account Analytics > Read) and your account ID:
+
+```
+$env:CF_ACCOUNT_ID = "<account id>"
+$env:CF_API_TOKEN = "<token>"
+npm run visits
+```
+
+It prints page loads and unique visitors for each of the last 30 days (`npm run visits -- 7` for a week), loads in the last 5 minutes, and the top countries. Bots and monitoring scripts are counted apart. The GitHub Pages copy and the desktop app are not counted.
+
 ## Europe
 
 The Europe page uses the [ENTSO-E Transparency Platform](https://transparency.entsoe.eu/), which needs a free personal security token:

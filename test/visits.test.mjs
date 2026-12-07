@@ -1,0 +1,71 @@
+// Visit counting in the Cloudflare Worker (worker/visits.mjs) and the script that reads it (scripts/visits.mjs)
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {visitPoint, isPageLoad, isBot, route} from '../worker/visits.mjs';
+import {summarise, visits, SQL} from '../scripts/visits.mjs';
+
+const CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36';
+const page = (ip = '203.0.113.7', ua = CHROME, path = '/', h = {}) => {
+  const r = new Request('https://balancing-mech.example.workers.dev' + path, {headers: {'cf-connecting-ip': ip, 'user-agent': ua, accept: 'text/html,application/xhtml+xml', 'sec-fetch-dest': 'document', ...h}});
+  Object.defineProperty(r, 'cf', {value: {country: 'GB'}});
+  return r;
+};
+
+test('visits: one data point a page load, with a daily hash and never the address', async () => {
+  const d1 = new Date('2026-12-07T10:00:00Z'), d2 = new Date('2026-12-08T10:00:00Z');
+  const a = await visitPoint(page(), 'salt', d1), b = await visitPoint(page(), 'salt', d1), c = await visitPoint(page(), 'salt', d2);
+  assert.deepEqual(a.blobs.slice(0, 2), ['/', 'GB']);
+  assert.match(a.blobs[2], /^[0-9a-f]{16}$/);
+  assert.equal(a.blobs[2], b.blobs[2], 'same person, same day');
+  assert.notEqual(a.blobs[2], c.blobs[2], 'not followed from day to day');
+  assert.notEqual(a.blobs[2], (await visitPoint(page('203.0.113.8'), 'salt', d1)).blobs[2]);
+  assert.notEqual(a.blobs[2], (await visitPoint(page(), 'other salt', d1)).blobs[2]);
+  assert.ok(!JSON.stringify(a).includes('203.0.113.7'));
+  assert.equal(a.blobs[3], 'person');
+  // no salt: counted, but nobody is told apart
+  assert.equal((await visitPoint(page(), undefined, d1)).blobs[2], '');
+  assert.equal(isBot('Googlebot/2.1'), true); assert.equal(isBot('curl/8.4'), true); assert.equal(isBot(''), true); assert.equal(isBot(CHROME), false);
+  assert.equal((await visitPoint(page(undefined, 'Mozilla/5.0 (compatible; bingbot/2.0)'), 's', d1)).blobs[3], 'bot');
+});
+
+test('visits: the Worker counts page loads only, and the proxy still answers', async () => {
+  const written = [], waits = [];
+  const env = {VISIT_SALT: 's', ALLOWED_ORIGINS: '', VISITS: {writeDataPoint: d => written.push(d)}, ASSETS: {fetch: async req => new Response(new URL(req.url).pathname === '/missing' ? 'no' : '<!DOCTYPE html>', {status: new URL(req.url).pathname === '/missing' ? 404 : 200})}};
+  const ctx = {waitUntil: p => waits.push(p)}, proxied = [];
+  const proxy = async (req, o) => { proxied.push([new URL(req.url).pathname, o.origins]); return new Response('{}'); };
+  const res = await route(page(), env, ctx, proxy);
+  assert.equal(await res.text(), '<!DOCTYPE html>');
+  await Promise.all(waits);
+  assert.equal(written.length, 1);
+  // not page loads: a fetch of the page by script, a font, a missing page, a POST
+  await route(page(undefined, undefined, '/', {accept: '*/*', 'sec-fetch-dest': 'empty'}), env, ctx, proxy);
+  await route(page(undefined, undefined, '/fonts/inter.woff2', {'sec-fetch-dest': 'font', accept: '*/*'}), env, ctx, proxy);
+  await route(page(undefined, undefined, '/missing'), env, ctx, proxy);
+  await Promise.all(waits);
+  assert.equal(written.length, 1);
+  assert.equal(isPageLoad(new Request('https://x.test/', {method: 'POST', headers: {accept: 'text/html'}}), new Response('', {status: 200})), false);
+  // the proxy routes skip the assets and the counter
+  await route(page(undefined, undefined, '/proxy/ping'), env, ctx, proxy);
+  assert.deepEqual(proxied, [['/proxy/ping', '']]);
+  assert.equal(written.length, 1);
+  // a failing counter never breaks the page
+  const bad = {...env, VISITS: {writeDataPoint: () => { throw new Error('quota'); }}}, errs = [], ce = console.error;
+  console.error = (...a) => errs.push(a.join(' '));
+  try { const r = await route(page(), bad, undefined, proxy); assert.equal(r.status, 200); } finally { console.error = ce; }
+  assert.match(errs[0], /visits: Error: quota/);
+});
+
+test('visits: the script adds up people per day and asks Cloudflare with the token', async () => {
+  const rows = [{day: '2026-12-07 00:00:00', visitor: 'a', kind: 'person', n: 3}, {day: '2026-12-07 00:00:00', visitor: 'b', kind: 'person', n: 1},
+    {day: '2026-12-07 00:00:00', visitor: 'c', kind: 'bot', n: 9}, {day: '2026-12-06 00:00:00', visitor: '', kind: 'person', n: 2}];
+  assert.deepEqual(summarise(rows), [{day: '2026-12-06', visits: 2, unique: null, bots: 0}, {day: '2026-12-07', visits: 4, unique: 2, bots: 9}]);
+  assert.match(SQL.days(7), /FROM bmw_visits WHERE timestamp > NOW\(\) - INTERVAL '7' DAY/);
+  const calls = [];
+  const fetch = async (url, init) => { calls.push([url, init.headers.authorization, init.body]); return new Response(JSON.stringify({data: init.body.includes('MINUTE') ? [{visitor: 'a', n: 2}] : init.body.includes('country') ? [{country: 'GB', n: 4}] : rows})); };
+  const V = await visits(30, {account: 'acc', token: 'tok', fetch});
+  assert.equal(calls.length, 3);
+  assert.ok(calls.every(([u, a]) => u === 'https://api.cloudflare.com/client/v4/accounts/acc/analytics_engine/sql' && a === 'Bearer tok'));
+  assert.deepEqual(V.now, {visits: 2, people: 1});
+  assert.equal(V.days.at(-1).unique, 2);
+  await assert.rejects(visits(30, {account: 'acc', token: 'bad', fetch: async () => new Response('{"errors":[{"message":"Authentication error"}]}', {status: 401})}), /HTTP 401.*Authentication error/);
+});

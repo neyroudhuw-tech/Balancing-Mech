@@ -25,7 +25,7 @@ Windows desktop app (Electron) that shows who got paid to balance the GB grid: B
 - `data/config.json`: extra station names, BSUoS rates (`bsuos`) and the live map's grid boundaries (`bounds`).
 - `scripts/sync-config.mjs`: validates `config.json` and writes `CFG` between `CONFIG:BEGIN` and `CONFIG:END`. `BSUOS` and `BOUNDS` in the page are `CFG.bsuos` and `CFG.bounds`.
 - `scripts/admin-write.mjs`: `mergeChanges` folds the Admin page's changes into the three data files (rows replaced in place, CSV line endings kept); `writeRepo` writes them and runs the three sync scripts. `main.js` calls it only when running from source.
-- `proxy.js`: the BM Winners proxy for the browser copy (see Browser copy). Stateless; reuses `europe.js`'s allow-lists. Runs from `scripts/serve.mjs` (`npm run web`) or as the Cloudflare Worker `balancing-mech` (`wrangler.toml` at the top, `worker/index.js`), which also serves `app/` as static files. Cloudflare's Workers Builds deploys it from GitHub on every push to `main`, so `wrangler.toml` must stay at the top of the repo and keep the name `balancing-mech`.
+- `proxy.js`: the BM Winners proxy for the browser copy (see Browser copy). `worker/visits.mjs` counts page loads on the Worker (see Browser copy, Visits). Stateless; reuses `europe.js`'s allow-lists. Runs from `scripts/serve.mjs` (`npm run web`) or as the Cloudflare Worker `balancing-mech` (`wrangler.toml` at the top, `worker/index.js`), which also serves `app/` as static files. Cloudflare's Workers Builds deploys it from GitHub on every push to `main`, so `wrangler.toml` must stay at the top of the repo and keep the name `balancing-mech`.
 - `.github/workflows/pages.yml`: on every push to `main`, runs `npm test` and publishes `app/` to GitHub Pages.
 - `installer.nsi`: hand-written NSIS installer, used only when building on Linux (see Build).
 
@@ -47,6 +47,7 @@ npm run pricecap:sync    # after editing data/pricecap.csv
 npm run report -- <from> <to> [folder]   # the period report (HTML) and owners CSV, against the real Elexon API
 npm run dist         # Windows installer via electron-builder (run on Windows)
 npm run web          # browser copy with the proxy at http://localhost:8787
+npm run visits [-- 7]   # visits to the Cloudflare copy (needs CF_ACCOUNT_ID and CF_API_TOKEN)
 ```
 
 `npm start` runs as "BM Winners (dev)", with its own settings, cache and tray icon, so it can run beside the installed app. It never registers itself to start with Windows.
@@ -326,6 +327,7 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - The CSP's `connect-src` allows `'self'`, `http://localhost:*`, `http://127.0.0.1:*` and `https://*.workers.dev` for the proxy. A proxy on another host would need adding there.
 - GitHub Pages: `.github/workflows/pages.yml` publishes `app/`. Pages has to be switched on once (Settings > Pages > Source: GitHub Actions), and needs a public repository or a paid plan.
 - Tests: `openPage({url, proxy})` sends `/proxy/` calls through the real `proxy.handle` with a fake upstream (`fakeUpstream`, `viaProxy`); the proxy and `serve.mjs` have their own tests.
+- **Visits** (Cloudflare copy only): `wrangler.toml` runs the Worker first for the page itself (`run_worker_first` `/` and `/index.html`; fonts are served straight from `app/`), and `worker/visits.mjs` (`route`) serves it from `env.ASSETS` and writes one Workers Analytics Engine data point per page load (dataset `bmw_visits`, binding `VISITS`): path, country, a visitor hash and person or bot. The hash is SHA-256 of the secret `VISIT_SALT`, the date, the IP address and the user agent, cut to 16 characters: unique visitors a day without cookies, nothing added to the page and no address stored. Without the secret, visits are counted but not people. `npm run visits` (`scripts/visits.mjs`) reads them through Cloudflare's SQL API with `CF_ACCOUNT_ID` and `CF_API_TOKEN` (Account Analytics Read), never committed. "Just now" is page loads in the last 5 minutes. A failing counter never stops the page. Tests: `test/visits.test.mjs`.
 - The Worker needs `nodejs_compat` for `Buffer` and `zlib`; checked with `wrangler dev` against the real ENTSO-E API, including ZIP answers (2026-12-07).
 
 ## Caching
