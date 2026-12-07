@@ -113,7 +113,8 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - Filters live in `PF` and are shared between products, but each product only applies the ones in its `filters` list. The kinds are `date` (loads that day), `time`, `region`, `owner`, `fuel`, `lead`, `link`, `party`, `by` (what to add up by), `days` (within compared days) and `period` (adds up a new period). The chart, preview and downloads all use the same filtered rows (`PDATA`).
 - An owner filter keeps stations the group has any stake in, with whole-station figures; only "add up by owner group" splits by stake. NESO trades are dropped from the half-hour product once it is filtered by station attributes.
 - Each product also gets a "Data product: …" link under its chart or table on the dashboard (`anchor`, or `host` where the link should go elsewhere). The last product opened is remembered (`bmw_page` = `product`, `bmw_prod`).
-- To add a product, add an entry to `PRODUCTS` with a description for every field. The menu entry and dashboard link appear by themselves, and the test checks every column has a description.
+- **Data products page** (`#pgProducts`, `renderCatalog`, `CAT_GROUPS`, menu entry "Data products", `bmw_page` = `products`): every product as a card with its name, `about` and what it covers now (`pCovers`, marked ready when `pAvail`), grouped Great Britain one day, over a period, Reference and Europe. A card opens the product's page (`openProduct`), which has "‹ All data products" back (`data-pg-go`). The menu lists no products itself.
+- To add a product, add an entry to `PRODUCTS` with a description for every field. Its card and dashboard link appear by themselves, and the test checks every column has a description.
 - **Download specification** (menu, About; `#specBtn`, `SPEC`, `specDoc`): saves `bm-winners-specification.html`, a plain breakdown of the pages, dashboard sections, data products (from `PRODUCTS`) and data sources, with caveats. Update `SPEC` when a page, section or data source is added.
 
 ## Explanations on the data page
@@ -163,7 +164,7 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 
 ## Guide tab
 
-- The left-hand menu (`#side`) links **Dashboard** (`#pgData`), **Guide: balancing and your bill** (`#pgGuide`), **Admin** (`#pgAdmin`, see below) and each data product (`#pgProduct`). Below 900 px wide it slides in from a Menu button. The guide is a plain-English guide for households. The choice is remembered as `bmw_page` (`showPage`).
+- The left-hand menu (`#side`) links **Dashboard** (`#pgData`), **Guide: balancing and your bill** (`#pgGuide`), **Data products** (`#pgProducts`, then each product's `#pgProduct`) and **Admin** (`#pgAdmin`, see below). Below 900 px wide it slides in from a Menu button. The guide is a plain-English guide for households. The choice is remembered as `bmw_page` (`showPage`).
 - The guide explains balancing, offers and bids, constraints, how BSUoS reaches bills, why prices rise and fall, what households can do, common questions, a glossary and sources. Buttons with `data-goto` (and `data-mapm`) jump to a section of the data tab.
 - The calculator multiplies yearly kWh (default 2,700, Ofgem's typical value, remembered as `bmw_kwh`) by a BSUoS rate from `BSUOS`, and adds 5% VAT.
 - "Your share of one day" divides the loaded day's BM net plus NESO trades by that day's transmission demand (ITSDO MW × 0.5 h), then scales it to the household's daily kWh (`renderGuide`, called from `renderAll`).
@@ -171,7 +172,8 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 
 ## Admin page
 
-- A third page tab, **Admin** (`#pgAdmin`), with sections Owners, Locations, Names, BSUoS rates, Boundaries and Health (`ADS.tab`). It is never reopened at start-up.
+- A page, **Admin** (`#pgAdmin`), with sections Owners, Locations, Names, BSUoS rates, Boundaries and Health (`ADS.tab`). It is never reopened at start-up.
+- Shown only where `ADMIN_ON`: the desktop app, `file:` and localhost copies (`npm run web`), and the tests (unless `TEST.publicWeb`). The public web copies (GitHub Pages, Cloudflare) remove the menu entry and `showPage('admin')` goes to the dashboard.
 - Local changes (`ADMIN`: `{v:1,owners,locations,names,bsuos,bounds}`) are kept in `overrides.json` in the settings folder (desktop) or localStorage `bmw_admin` (browser). `loadAdmin` runs before the first load.
 - `BASE` is a snapshot of the built-in data. `applyAdmin` puts `BASE` back and lays `ADMIN` over it (`OWNERS`, `OWNER_VIA_LEAD`, `LOC`, `LOC_APPROX`, `LOC_NAMES`, `NAMES`, `BSUOS`, `BOUNDS`), then clears `KEYINFO`, `REGC` and `SNAMES`. `refreshViews` redraws the day, the period, the live view and the guide. Never edit those objects any other way at run time.
 - Owners: shares must be above 0 and add up to 1; `basis` is `checked` or `lead party`. Locations must sit within 49.8–61°N and 8.7°W–2.7°E. The "Needs an owner" and "Needs a location" lists come from the loaded period or day.

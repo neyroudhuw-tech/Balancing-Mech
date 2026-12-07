@@ -243,6 +243,13 @@ body{display:grid;grid-template-columns:248px minmax(0,1fr);align-items:start}
 .side nav button:focus-visible{outline:2px solid var(--offer);outline-offset:-2px}
 .menubtn{display:none}
 .prodlink{margin:8px 0 0}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin:10px 0 26px}
+.pcard{display:flex;flex-direction:column;gap:6px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card);color:inherit;font:inherit;cursor:pointer}
+.pcard:hover,.pcard:focus-visible{border-color:var(--ink2)}
+.pcard b{font-size:15.5px}.pcard .about{color:var(--ink2);font-size:13.5px;line-height:1.45}
+.pcard .cov{font-size:12.5px;color:var(--ink2);margin-top:auto;padding-top:4px}.pcard .cov.ok::before{content:'● ';color:var(--good,#2a7)}
+.pcard .cov.no::before{content:'○ '}
+.catgrp p{margin:2px 0 0;max-width:72ch}
 .linkbtn{border:0;background:none;padding:0;min-height:0;font-size:14px;font-weight:500;color:var(--offer);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .product h1{font-size:clamp(28px,3vw,40px);margin:4px 0 8px}
 .product h2{margin-top:30px}
@@ -362,10 +369,9 @@ form.euks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:1
     <button type="button" data-pg="europe">Europe</button>
     <button type="button" data-pg="guide">Guide: balancing and your bill</button>
     <button type="button" data-pg="evidence">What needs fixing: the evidence</button>
-    <button type="button" data-pg="admin">Admin</button>
+    <button type="button" data-pg="products">Data products</button>
+    <button type="button" data-pg="admin" id="admBtn">Admin</button>
   </nav>
-  <div class="sidehd" id="prodHd">Data products</div>
-  <nav aria-labelledby="prodHd" id="prodNav"></nav>
   <div class="sidehd" id="aboutHd">About</div>
   <nav aria-labelledby="aboutHd"><button type="button" id="specBtn">Download specification</button></nav>
 </aside>
@@ -816,6 +822,9 @@ form.euks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:1
   <h3 class="euh">Outage messages by company (Nord Pool)</h3><div id="euUmm"></div>
   <div id="euRdWrap" hidden><h3 class="euh">Redispatch by power station (Netztransparenz)</h3><div id="euRd"></div></div>
 </div></section>
+</main>
+<main id="pgProducts" class="product" hidden>
+<section class="band"><div class="wrap" id="catBody"></div></section>
 </main>
 <main id="pgProduct" class="product" hidden>
 <section class="band"><div class="wrap" id="prodBody"></div></section>
@@ -2343,14 +2352,20 @@ $('#oFrom').max=today;$('#oTo').max=today;$('#oTo').value=dEl.value;
 {const y=+today.slice(0,4),m=+today.slice(5,7);$('#oFrom').value=(m>=10?y:y-1)+'-10-01'}
 // Pages: the data and the household guide (remembered as bmw_page)
 let PAGE='data';
+// Admin is for whoever keeps the data: the desktop app, a copy on this computer (npm run web or the file itself)
+// and the tests. The public web copies (GitHub Pages, Cloudflare) leave it out.
+const ADMIN_ON=!!window.bmw?.desktop||location.protocol==='file:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||!!(TEST&&!TEST.publicWeb);
+if(!ADMIN_ON)$('#admBtn').remove();
 function showPage(p){
-  PAGE=['guide','admin','product','evidence','europe'].includes(p)?p:'data';store.set('bmw_page',PAGE);
-  for(const [id,k] of [['#pgData','data'],['#pgGuide','guide'],['#pgAdmin','admin'],['#pgProduct','product'],['#pgEvidence','evidence'],['#pgEurope','europe']])$(id).hidden=PAGE!==k;
+  if(p==='admin'&&!ADMIN_ON)p='data';
+  PAGE=['guide','admin','product','products','evidence','europe'].includes(p)?p:'data';store.set('bmw_page',PAGE);
+  for(const [id,k] of [['#pgData','data'],['#pgGuide','guide'],['#pgAdmin','admin'],['#pgProduct','product'],['#pgProducts','products'],['#pgEvidence','evidence'],['#pgEurope','europe']])$(id).hidden=PAGE!==k;
   document.body.classList.toggle('pg-europe',PAGE==='europe');
-  document.querySelectorAll('#pgTabs button').forEach(b=>{if(b.dataset.pg===PAGE)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  navMark();closeSide();
+  document.querySelectorAll('#pgTabs button').forEach(b=>{if(b.dataset.pg===(PAGE==='product'?'products':PAGE))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  closeSide();
   if(PAGE==='admin')openAdmin();
   if(PAGE==='product')renderProduct();
+  if(PAGE==='products')renderCatalog();
   if(PAGE==='evidence'){renderEvidence();loadCosts()}
   if(PAGE==='europe')openEurope();
   if(PAGE==='data')for(const st of Object.values(MAPS))if(st.P)paintMap(st);
@@ -3603,8 +3618,9 @@ function pCovers(p,M){
 }
 let PDATA=null;
 function renderProduct(){
+  if(PAGE==='products'){renderCatalog();return}
   if(PAGE!=='product')return;
-  const p=PRODUCTS.find(x=>x.id===PROD)||PRODUCTS[0];PROD=p.id;navMark();
+  const p=PRODUCTS.find(x=>x.id===PROD)||PRODUCTS[0];PROD=p.id;
   const M=MODEL,ok=pAvail(p),focus=document.activeElement?.dataset?.pf;
   if(M&&PF.from>M.nSP)PF.from=1;
   let S=[],D=[];
@@ -3612,7 +3628,7 @@ function renderProduct(){
   PDATA={p,S,D};
   const view=PVIEW==='detail'?p.detail:p.summary,rows=PVIEW==='detail'?D:S,fs=pFields(view),N=100,act=pActive(p,M);
   const go={umm:['Choose a zone on the Europe page','#euZone'],nat:['Choose Denmark, Belgium, France, Spain, Germany, Finland or the Netherlands on the Europe page','#euZone'],rd:['Add a Netztransparenz key and choose Germany and Luxembourg on the Europe page','#euZone'],eu:['Load a day on the Europe page','#euHero'],eudet:['Choose a zone on the Europe page','#euZone'],costs:['Wait for NESO\'s balancing costs to load on the dashboard','#costSec'],day:['Load a day on the dashboard','#hero'],cmp:['Compare some days on the dashboard','#cmp'],own:['Add up a period on the dashboard','#own']}[p.need||'day'];
-  $('#prodBody').innerHTML=`<div class="kick muted">Data product · ${p.group==='day'?'one day':p.group==='ref'?'reference':p.group==='europe'?'Europe, one market day':'over a period'}</div>
+  $('#prodBody').innerHTML=`<p class="small"><button type="button" class="linkbtn" data-pg-go="products">‹ All data products</button></p><div class="kick muted">Data product · ${p.group==='day'?'one day':p.group==='ref'?'reference':p.group==='europe'?'Europe, one market day':'over a period'}</div>
     <h1>${esc(p.name)}</h1><p class="lede">${esc(p.about)}</p>
     <dl class="pmeta"><dt>Covers</dt><dd>${esc(pCovers(p,M))}</dd><dt>Source</dt><dd>${esc(p.source)}</dd><dt>Summed-up numbers</dt><dd>${esc(p.summary.grain)}</dd><dt>Full detail</dt><dd>${esc(p.detail.grain)}</dd><dt>Note</dt><dd>${esc(p.sysNote||SYS_NOTE)}${(p.notes||[]).map(n=>' '+esc(n)).join('')}</dd></dl>
     <div class="pfilters" role="group" aria-label="Filters">${pOptions(p,M)}${p.filters.some(f=>!['date','period','by','eudate','zsel'].includes(f))?'<button type="button" class="ghost" data-pact="clear">Clear filters</button>':''}</div>
@@ -3642,7 +3658,18 @@ function pDownload(kind){
   csv(base+'.csv',[fs.map(f=>f.k),...rows.map(r=>fs.map(f=>rawV(f.type,r[f.k])))]);
 }
 function openProduct(id){if(!PRODUCTS.some(p=>p.id===id))return;PROD=id;store.set('bmw_prod',id);showPage('product');document.documentElement.scrollTop=0}
-function navMark(){document.querySelectorAll('#prodNav [data-prod]').forEach(b=>{if(PAGE==='product'&&b.dataset.prod===PROD)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
+// The data products page: every product with its title, what it is and what it covers now, by group.
+// Choosing one opens it (openProduct). GB and Europe alike.
+const CAT_GROUPS=[['day','Great Britain: one day','From the day loaded on the dashboard.'],['period','Great Britain: over a period','From days compared, a period added up on the dashboard, or NESO\'s balancing costs.'],
+  ['ref','Reference','Available without loading a day.'],['europe','Europe','From the Europe page: the market day loaded, the zone chosen and the national sources.']];
+function renderCatalog(){
+  const el=$('#catBody');if(!el)return;const M=MODEL;
+  el.innerHTML=`<div class="kick muted">Data products</div><h1>Data products</h1>
+    <p class="lede">Every chart and table in BM Winners as a data product: what it covers, where it comes from, filters, a preview, a description of every column, and downloads of the summed-up numbers and the full detail. Choose one to see the data behind it.</p>
+    ${CAT_GROUPS.map(([g,l,d])=>{const ps=PRODUCTS.filter(p=>p.group===g);if(!ps.length)return '';
+      return `<section class="catgrp" aria-label="${esc(l)}"><h2>${esc(l)}</h2><p class="small muted">${esc(d)}</p><div class="pcards">${ps.map(p=>{const ok=pAvail(p);
+        return `<button type="button" class="pcard" data-prod="${p.id}"><b>${esc(p.name)}</b><span class="about">${esc(p.about)}</span><span class="cov ${ok?'ok':'no'}">${ok?'Ready: ':''}${esc(pCovers(p,M))}</span></button>`}).join('')}</div></section>`}).join('')}`;
+}
 /* ---------- specification download: a plain breakdown of what the app shows and where the data comes from ---------- */
 const SPEC={
   pages:[
@@ -3650,8 +3677,8 @@ const SPEC={
     ['Guide: balancing and your bill','A plain-English guide for households: what balancing is, offers and bids, constraints, how the cost reaches bills, a calculator and a glossary.'],
     ['What needs fixing: the evidence','Five findings drawn from the data (constraints, north and south, batteries and gas, very high prices, the household figure), each with what it points to and what the data cannot show.'],
     ['Europe','One market day for every bidding zone in continental Europe, the Nordics, the Baltics and Ireland: day-ahead prices, generation by fuel, demand and where prices split between neighbours, on a map and in a table; then, for one zone, the units of 100 MW or more that generated, cross-border flows, imbalance prices and volumes, power station outages and a list of signs of strain. Needs the desktop app and a free ENTSO-E security token. Without a token, each zone still shows outage messages by company from Nord Pool, with owner groups from the European owner map built into the app, and, for Denmark, Belgium, France, Spain and Germany, live data from the national system operator. With a free key of their own, Finland (Fingrid) and the Netherlands (TenneT) get live data too, and Germany gets redispatch by power station (Netztransparenz).'],
-    ['Admin','Keeps the app\'s own reference data up to date: station owners, locations, names, BSUoS rates and grid boundaries, plus health checks.'],
-    ['Data products','One page per chart or table, with filters, downloads (CSV and a schema), a preview and a description of every column.']],
+    ['Data products','A page listing every data product, Great Britain and Europe, with its title, what it is and what it covers now. Choosing one opens its own page, with filters, downloads (CSV and a schema), a preview and a description of every column.'],
+    ['Admin','Keeps the app\'s own reference data up to date: station owners, locations, names, BSUoS rates and grid boundaries, plus health checks. In the desktop app and on this computer only; the public web copies leave it out.']],
   sections:[
     ['Headline figures','Offers, bids, Balancing Mechanism net and NESO trades for the day, with arrows against the day before and the 7-day average.'],
     ['Balancing costs and your bill','All of NESO\'s balancing costs over 30 days, 90 days or 12 months, by category, what they come to for a typical home, and an early warning on which way the BSUoS charge is heading.'],
@@ -3742,7 +3769,7 @@ async function downloadSpec(){
 }
 $('#specBtn').addEventListener('click',downloadSpec);
 // the menu entries, and a link under each chart and table on the dashboard
-$('#prodNav').innerHTML=[['day','One day'],['period','Over a period'],['ref','Reference'],['europe','Europe']].map(([g,l])=>`<div class="sidegrp">${l}</div>${PRODUCTS.filter(p=>p.group===g).map(p=>`<button type="button" data-prod="${p.id}">${esc(p.name)}</button>`).join('')}`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pg-go]');if(b){e.preventDefault();showPage(b.dataset.pgGo);document.documentElement.scrollTop=0}});
 for(const p of PRODUCTS){const el=$(p.host||p.anchor);if(!el)continue;let host=p.host?el:el.closest('.scroll,.fig-box,.rg,ol,#warns')||el;if(host.nextElementSibling?.classList.contains('why'))host=host.nextElementSibling;host.insertAdjacentHTML('afterend',`<p class="prodlink"><button type="button" class="linkbtn" data-prod="${p.id}">Data product: ${esc(p.name)} ›</button></p>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-prod]');if(b){e.preventDefault();openProduct(b.dataset.prod)}});
 $('#prodBody').addEventListener('click',e=>{
@@ -4184,7 +4211,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{showPage,renderCatalog,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>

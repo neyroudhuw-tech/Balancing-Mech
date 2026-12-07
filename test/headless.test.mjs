@@ -695,18 +695,37 @@ test('day cache uses IndexedDB and moves days cached by earlier versions out of 
 
 /* ---------- data products ---------- */
 
-test('menu: a data product for every chart and table, each with schema, preview and downloads', async () => {
+test('data products page: every product with its title and summary, by group, each opening its own page', async () => {
   const {$, w, text, errors, T} = await openPage();
-  const entries = [...w.document.querySelectorAll('#prodNav [data-prod]')];
-  assert.equal(entries.length, T.PRODUCTS.length);
+  assert.equal(w.document.querySelectorAll('#side [data-prod]').length, 0, 'the menu has one entry, not a list');
+  $('#pgTabs button[data-pg=products]').click();
+  assert.equal($('#pgProducts').hidden, false);
+  assert.equal($('#pgTabs button[data-pg=products]').getAttribute('aria-current'), 'page');
+  const cards = [...w.document.querySelectorAll('#catBody .pcard[data-prod]')];
+  assert.equal(cards.length, T.PRODUCTS.length);
+  assert.deepEqual([...w.document.querySelectorAll('#catBody h2')].map(text), ['Great Britain: one day', 'Great Britain: over a period', 'Reference', 'Europe']);
+  for (const p of T.PRODUCTS) {
+    const c = w.document.querySelector(`#catBody .pcard[data-prod="${p.id}"]`);
+    assert.equal(text(c.querySelector('b')), p.name);
+    assert.equal(text(c.querySelector('.about')), p.about);
+  }
+  // a loaded day's products say they are ready; Europe ones say what they need
+  assert.match(text(w.document.querySelector('#catBody .pcard[data-prod="trades"] .cov')), /Ready: /);
+  assert.match(text(w.document.querySelector('#catBody .pcard[data-prod="eu-zones"] .cov')), /No day loaded on the Europe page yet/);
+  w.document.querySelector('#catBody .pcard[data-prod="trades"]').click();
+  assert.equal($('#pgProduct').hidden, false);
+  assert.equal($('#pgTabs button[data-pg=products]').getAttribute('aria-current'), 'page');
+  w.document.querySelector('#prodBody [data-pg-go=products]').click();
+  assert.equal($('#pgProducts').hidden, false);
+  const entries = cards;
   assert.ok(T.PRODUCTS.length >= 15);
   // each product also has a link under its chart or table on the dashboard
   for (const p of T.PRODUCTS) assert.ok(w.document.querySelector(`${p.group === 'europe' ? '#pgEurope' : '#pgData'} .prodlink [data-prod="${p.id}"]`), `${p.id} link on its page`);
   for (const p of T.PRODUCTS.filter(p => p.group === 'day')) {
-    w.document.querySelector(`#prodNav [data-prod="${p.id}"]`).click();
+    $('#pgTabs button[data-pg=products]').click();
+    w.document.querySelector(`#catBody [data-prod="${p.id}"]`).click();
     assert.equal($('#pgProduct').hidden, false);
     assert.equal($('#pgData').hidden, true);
-    assert.equal(w.document.querySelector(`#prodNav [data-prod="${p.id}"]`).getAttribute('aria-current'), 'page');
     assert.equal(text($('#prodBody h1')), p.name);
     // every column has a plain-English description
     const schema = [...w.document.querySelectorAll('#prodBody table.schema tbody tr')];
@@ -1323,7 +1342,8 @@ test('europe: one zone in detail: units, flows, imbalance, outages and signs of 
 test('europe: data products for the zones and for the chosen zone, with downloads', async () => {
   const p = await openEurope(), {$, w, text, until, T, blobText} = p;
   await until(() => T.EU.det['DE-LU']?.done);
-  assert.ok(w.document.querySelector('#prodNav [data-prod="eu-zones"]'));
+  $('#pgTabs button[data-pg=products]').click();
+  assert.match(text(w.document.querySelector('#catBody .pcard[data-prod="eu-zones"] .cov')), /Ready: .*45 bidding zones/);
   T.openProduct('eu-zones');
   assert.equal(T.pdata().S.length, 45);
   assert.equal(T.pdata().D.length, 45 * 24);
@@ -1799,4 +1819,18 @@ test('GitHub Pages workflow tests the app and publishes app/', () => {
   assert.match(y, /npm test/);
   assert.match(y, /path: app/);
   assert.match(y, /actions\/deploy-pages/);
+});
+
+test('public web copies leave out Admin; the desktop app and this computer keep it', async () => {
+  const pub = await openPage({url: 'https://balancing-mech.example.workers.dev/', seed: w => { w.__bmwTest.publicWeb = true; w.localStorage.setItem('bmw_page', 'admin'); }});
+  assert.equal(pub.$('#pgTabs button[data-pg=admin]'), null);
+  assert.equal(pub.$('#pgAdmin').hidden, true);
+  pub.T.showPage('admin');
+  assert.equal(pub.$('#pgAdmin').hidden, true, 'cannot be reached another way');
+  assert.equal(pub.$('#pgData').hidden, false);
+  const local = await openPage({url: 'http://localhost:8787/', seed: w => { w.__bmwTest.publicWeb = true; }});
+  assert.ok(local.$('#pgTabs button[data-pg=admin]'));
+  const desk = await openPage({bmw: () => ({desktop: true, onCheck() {}, getLogin: async () => false}), seed: w => { w.__bmwTest.publicWeb = true; }});
+  assert.ok(desk.$('#pgTabs button[data-pg=admin]'));
+  for (const p of [pub, local, desk]) p.w.close();
 });

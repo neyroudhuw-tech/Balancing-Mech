@@ -9,7 +9,7 @@ Who got paid to balance the GB grid. A small Windows app that pulls Elexon's pub
 - a map of where the money went, for a day or a period, plus a live view (every 5 minutes) of which units NESO is turning up and down, interconnector flows and how full the main grid boundaries are
 - a morning alert when yesterday was expensive
 - a plain-English guide for households: how balancing works, how it reaches electricity bills (with a calculator) and why prices rise and fall
-- data products: each chart and table has its own page, reached from the left-hand menu, with a description of every column, filters (date, time, region, owner, fuel, lead party and more), a preview, and downloads of the full detail and the summed-up chart numbers
+- data products: a Data products page lists every chart and table, Great Britain and Europe, with its title and what it covers; each opens its own page with a description of every column, filters (date, time, region, owner, fuel, lead party and more), a preview, and downloads of the full detail and the summed-up chart numbers
 - Europe: for every bidding zone in continental Europe, the Nordics, the Baltics and Ireland, one market day's prices, generation by fuel and demand, where prices split between neighbours (a sign of a full link), and for each zone the units that generated, cross-border flows, imbalance prices and power station outages (needs a free ENTSO-E token, see below)
 - an Admin page to manage the data behind it: owner groups, station locations and names, BSUoS rates, grid boundaries, caches and the error log
 
@@ -36,7 +36,7 @@ The whole app is one page, `app/index.html`, so it also runs in Chrome or any ot
 - **On the web:** every push to `main` runs the tests and publishes `app/` to GitHub Pages (`.github/workflows/pages.yml`). Turn it on once under the repository's Settings > Pages > Source: GitHub Actions; the address is then https://neyroudhuw-tech.github.io/Balancing-Mech/. GitHub Pages is free only for public repositories (a private one needs a paid plan), and the published site is public. The GB pages, the guide and Belgium, France, Spain and Germany's live data work straight away. For the rest of the Europe page, use the Cloudflare copy below, or paste its address into **Proxy address** on the Europe page.
 - **On the web, with everything:** a free Cloudflare Worker (`wrangler.toml`, `worker/index.js`) serves the page and the proxy together, at https://balancing-mech.<your subdomain>.workers.dev. There the page finds the proxy by itself, so only the ENTSO-E token is needed. The Worker is connected to this repository in Cloudflare (Workers Builds), so every push to `main` deploys it; `npx wrangler deploy` at the top of the repo does the same by hand.
 
-In a browser, the ENTSO-E token and the national keys are kept in that browser's storage (not encrypted) and sent with each request to the proxy, which stores nothing and passes each only to its own source. Windows notifications, start with Windows, the error log file and Write to repo stay desktop-only; Admin changes are kept in the browser.
+In a browser, the ENTSO-E token and the national keys are kept in that browser's storage (not encrypted) and sent with each request to the proxy, which stores nothing and passes each only to its own source. Windows notifications, start with Windows, the error log file and Write to repo stay desktop-only. The Admin page is left out of the public web copies; it is there in the desktop app and with `npm run web`, where its changes are kept in the browser.
 
 ## Europe
 
