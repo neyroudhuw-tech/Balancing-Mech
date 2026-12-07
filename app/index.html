@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src https://data.elexon.co.uk https://api.neso.energy https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' http://localhost:* http://127.0.0.1:* https://*.workers.dev https://data.elexon.co.uk https://api.neso.energy https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
 <title>BM Winners</title>
 <style>
 /* Fonts ship with the app (app/fonts, SIL Open Font License), so nothing is fetched from Google and the page
@@ -2873,6 +2873,56 @@ function euSum(id){
   const x=EU.Z?.[id];if(!x)return null;const p=x.price||{},g=x.gen,l=x.load;
   return {id,name:EUZ[id].name,avg:p.avg??NaN,min:p.min??NaN,max:p.max??NaN,minAt:p.minAt,maxAt:p.maxAt,neg:x.price?p.neg:NaN,gen:g?g.mwh:NaN,load:l?l.mwh:NaN,net:g&&l?l.mwh-g.mwh:NaN,vre:g?g.vre:NaN,fossil:g?g.fossil:NaN,top:g?.top||''};
 }
+/* ---------- Browser copy: the BM Winners proxy ---------- */
+// A browser has no window.bmw. With the proxy (npm run web on this computer, or the Cloudflare Worker in worker/
+// for the GitHub Pages copy), window.bmw.europe is filled in here and talks to it, so the Europe page works as in
+// the app. The token and keys are then kept in this browser (localStorage, not encrypted) and sent with each
+// request to the proxy, which stores nothing and passes each only to its own source (proxy.js).
+const WEB={url:'',base:'',err:'',saved:false};
+const TOKRE=/^[A-Za-z0-9-]{20,64}$/,KEYRE=/^[A-Za-z0-9._~+\/=-]{8,200}$/;
+const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+async function proxyPost(route,body){
+  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),TIMEOUT*4);
+  try{const r=await fetch(WEB.base+route,{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify(body),signal:ac.signal});
+    const j=await r.json().catch(()=>null);if(!j)throw new Error(`HTTP ${r.status}`);return j}
+  catch(e){return {error:ac.signal.aborted?'The proxy did not respond in time':`Could not reach the proxy: ${e.message||e}`,code:''}}
+  finally{clearTimeout(timer)}
+}
+function webBridge(){
+  const tok=()=>store.get('bmw_entsoe')||'',keys=()=>{try{return JSON.parse(store.get('bmw_eukeys')||'{}')||{}}catch(e){return {}}};
+  const st=()=>({set:!!tok(),encrypted:false,browser:true});
+  const kst=()=>{const K=keys(),o={encrypted:false,browser:true};for(const s of Object.keys(KEYSRC))o[s]=!!K[s];return o};
+  return {web:true,status:async()=>st(),
+    setKey:async t=>{t=String(t||'').trim();if(!t){lsDel('bmw_entsoe');return st()}
+      if(!TOKRE.test(t))throw new Error('That does not look like an ENTSO-E security token (letters, numbers and dashes).');store.set('bmw_entsoe',t);return st()},
+    query:p=>proxyPost('entsoe',{params:p,token:tok()}),
+    fetchJson:(src,path,q)=>proxyPost('open',{src,path,q}),
+    keys:async()=>kst(),
+    setKeys:async(s,vals)=>{
+      if(!KEYSRC[s])throw new Error(`Unknown source ${s}`);const K=keys();
+      if(!vals)delete K[s];
+      else{const o={};for(const [f] of KEYSRC[s].fields){const v=String(vals[f]||'').trim();if(!KEYRE.test(v))throw new Error('That does not look like a key: letters, numbers and - . _ ~ + / = only, 8 to 200 characters.');o[f]=v}K[s]=o}
+      store.set('bmw_eukeys',JSON.stringify(K));return kst()},
+    fetchKeyed:(src,path,q)=>proxyPost('keyed',{src,path,q,key:keys()[src]||null})};
+}
+// url: the proxy's address (the page's own origin for npm run web, or a Worker's). save: remember it in this browser.
+async function webProxy(url,save){
+  url=String(url||'').trim().replace(/\/+$/,'');
+  if(!/^https:\/\/[^\s/]+$|^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(url))throw new Error('Give the proxy\'s address, such as https://bm-winners-proxy.yourname.workers.dev');
+  const base=url+'/proxy/',ac=new AbortController(),timer=setTimeout(()=>ac.abort(),15000);
+  let j=null;try{j=await (await fetch(base+'ping',{signal:ac.signal})).json()}catch(e){}finally{clearTimeout(timer)}
+  if(!j?.ok)throw new Error(`No BM Winners proxy answered at ${url}.`);
+  Object.assign(WEB,{url,base,err:'',saved:!!save||WEB.saved});if(save)store.set('bmw_proxy',url);
+  window.bmw={europe:webBridge()};
+  EU.key=undefined;EU.err='';for(const k in EX)delete EX[k];
+  if(PAGE==='europe')openEurope();else renderEurope();
+}
+function webForget(){lsDel('bmw_proxy');WEB.saved=false;WEB.url=WEB.base='';if(window.bmw?.europe?.web)window.bmw=undefined;EU.key=null;EU.Z=null;EU.det={};for(const k in EX)delete EX[k];renderEurope()}
+if(!window.bmw&&!TEST?.noProxy){
+  const saved=store.get('bmw_proxy'),local=/^https?:$/.test(location.protocol)&&/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  WEB.saved=!!saved;
+  if(saved||local)setTimeout(()=>webProxy(saved||location.origin,false).catch(e=>{WEB.err=saved?e.message:'';renderEurope()}),0);
+}
 async function euKeyStatus(){
   if(!window.bmw?.europe){EU.key=null;return}
   try{EU.key=await window.bmw.europe.status()}catch(e){logErr('Europe: token status',e);EU.key={set:false}}
@@ -2881,7 +2931,7 @@ async function euKeyStatus(){
 function euStatus(){
   const t=$('#euStatus'),bar=$('#euBar');if(!t)return;
   bar.style.width=(EU.busy?Math.round(EU.prog*100):EU.Z?100:0)+'%';
-  if(!window.bmw?.europe){t.textContent='ENTSO-E data needs the desktop app. Live data for Belgium, France, Spain and Germany works here; choose a zone further down.';return}
+  if(!window.bmw?.europe){t.textContent='ENTSO-E data needs the desktop app or the BM Winners proxy (below). Live data for Belgium, France, Spain and Germany works here; choose a zone further down.';return}
   if(EU.err){t.innerHTML=`<span class="err">${esc(EU.err)}</span>`;return}
   if(EU.busy){t.textContent=`Loading ${dayLabel(EU.D)} from ENTSO-E… ${Math.round(EU.prog*100)}%`;return}
   if(!EU.Z){t.textContent=EU.key?.set?'Choose a market day and load it.':'Prices, generation and flows need an ENTSO-E token (below). Meanwhile, choose a zone further down for live data and outage messages, which need no token.';return}
@@ -2892,8 +2942,15 @@ function euStatus(){
 }
 function renderEuKey(){
   const el=$('#euKey');if(!el)return;
-  if(!window.bmw?.europe){el.innerHTML=`<p class="note">Most of the Europe page needs the desktop app. ENTSO-E asks each user for a personal security token and doesn't let web pages call it directly, so the app makes the requests itself. Open BM Winners from the Start menu (or <code>npm start</code>) to use it.</p>`;return}
+  if(!window.bmw?.europe){el.innerHTML=`<div class="note">Most of the Europe page needs the desktop app or the BM Winners proxy. ENTSO-E asks each user for a personal security token and doesn't let web pages call it directly, so something outside the page has to make the requests. Either open BM Winners from the Start menu, run <code>npm run web</code> and use <a href="http://localhost:8787">localhost:8787</a>, or deploy the proxy in the project's <code>worker</code> folder to Cloudflare (free) and give its address here.</div>
+    <form class="ctrl" id="euProxyForm"><label class="f">Proxy address<input type="url" id="euProxyIn" autocomplete="off" spellcheck="false" placeholder="https://bm-winners-proxy.yourname.workers.dev" style="width:24em" value="${esc(store.get('bmw_proxy')||'')}"></label><button type="submit" class="go">Use proxy</button></form>${WEB.err?`<p class="admsg bad">${esc(WEB.err)}</p>`:''}`;return}
   const m=EU.keyMsg?`<p class="admsg ${EU.keyMsg.ok?'good':'bad'}">${esc(EU.keyMsg.t)}</p>`:'';
+  if(window.bmw.europe.web){
+    const px=`<p class="small muted">Using the BM Winners proxy at ${esc(WEB.url)}.${WEB.saved?' <button type="button" class="linkbtn" id="euProxyDel">Stop using it</button>':''}</p>`;
+    const form=`<form class="ctrl" id="euKeyForm"><label class="f">ENTSO-E security token<input type="password" id="euKeyIn" autocomplete="off" spellcheck="false" placeholder="Paste it here" style="width:24em"></label><button type="submit" class="go">Save token</button>${EU.key?.set?'<button type="button" class="ghost" id="euKeyDel">Remove token</button>':''}</form>`;
+    if(EU.key?.set){el.innerHTML=`<details><summary>ENTSO-E token saved in this browser. Change it</summary>${form}</details>${px}${m}`;return}
+    el.innerHTML=`<div class="note"><b>You need a free ENTSO-E security token.</b><ol class="small"><li>Register at <a href="https://transparency.entsoe.eu/" target="_blank" rel="noopener">transparency.entsoe.eu</a>.</li><li>Email <b>transparency@entsoe.eu</b> with the subject “Restful API access”, giving the email address you registered with.</li><li>Once they have turned it on (usually within a few working days), sign in, open My Account Settings and generate a security token.</li><li>Paste it here. It is kept in this browser (not encrypted), and sent with each request to the proxy, which passes it to ENTSO-E alone and stores nothing.</li></ol></div>${form}${px}${m}`;return;
+  }
   const form=`<form class="ctrl" id="euKeyForm"><label class="f">ENTSO-E security token<input type="password" id="euKeyIn" autocomplete="off" spellcheck="false" placeholder="Paste it here" style="width:24em"></label><button type="submit" class="go">Save token</button>${EU.key?.set?'<button type="button" class="ghost" id="euKeyDel">Remove token</button>':''}</form>`;
   if(EU.key?.set){el.innerHTML=`<details><summary>ENTSO-E token saved on this computer${EU.key.encrypted?', encrypted by Windows':''}. Change it</summary>${form}</details>${m}`;return}
   el.innerHTML=`<div class="note"><b>You need a free ENTSO-E security token.</b><ol class="small"><li>Register at <a href="https://transparency.entsoe.eu/" target="_blank" rel="noopener">transparency.entsoe.eu</a>.</li><li>Email <b>transparency@entsoe.eu</b> with the subject “Restful API access”, giving the email address you registered with.</li><li>Once they have turned it on (usually within a few working days), sign in, open My Account Settings and generate a security token.</li><li>Paste it here. It is kept in the app's settings folder${EU.key?.encrypted===false?'':', encrypted by Windows'}, and only the desktop app sends it, to ENTSO-E alone.</li></ol></div>${form}${m}`;
@@ -3018,9 +3075,14 @@ $('#euKey').addEventListener('submit',async e=>{
   try{EU.key=await window.bmw.europe.setKey($('#euKeyIn').value);EU.err='';EU.keyMsg={ok:true,t:'Token saved. Loading the day to check it works…'};renderEurope();loadEurope($('#euDate').value)}
   catch(err){EU.keyMsg={ok:false,t:String(err.message||err).replace(/^Error invoking remote method '[^']+': (Error: )?/,'')};renderEuKey()}
 });
+$('#euKey').addEventListener('submit',async e=>{
+  if(e.target.id!=='euProxyForm')return;e.preventDefault();
+  try{await webProxy($('#euProxyIn').value,true)}catch(err){WEB.err=err.message||String(err);renderEuKey()}
+});
 $('#euKey').addEventListener('click',async e=>{
+  if(e.target.id==='euProxyDel'){webForget();return}
   if(e.target.id!=='euKeyDel')return;
-  try{EU.key=await window.bmw.europe.setKey('');EU.keyMsg={ok:true,t:'Token removed from this computer.'};EU.Z=null;EU.det={};renderEurope()}catch(err){logErr('Europe: removing token',err)}
+  try{EU.key=await window.bmw.europe.setKey('');EU.keyMsg={ok:true,t:EU.key?.browser?'Token removed from this browser.':'Token removed from this computer.'};EU.Z=null;EU.det={};renderEurope()}catch(err){logErr('Europe: removing token',err)}
 });
 
 /* ---------- Europe: open sources with no key ---------- */
@@ -3174,7 +3236,7 @@ function renderNat(id){
   const n=exOf(id).nat;
   if(!n||n.busy){el.innerHTML='<p class="empty">Loading live data from the national system operator…</p>';return}
   if(n.err&&n.src&&n.code){el.innerHTML=`<p class="empty">${esc(keyNote(n.src,n.code))}${n.code==='BADKEY'?' <button type="button" class="linkbtn" data-nat="refresh">Try again</button>':''}</p>`;return}
-  if(n.err){el.innerHTML=`<p class="empty">${n.err==='needs the desktop app'?'This source needs the desktop app.':`Could not load: ${esc(n.err)}.`} <button type="button" class="linkbtn" data-nat="refresh">Try again</button></p>`;return}
+  if(n.err){el.innerHTML=`<p class="empty">${n.err==='needs the desktop app'?'This source needs the desktop app or the BM Winners proxy (see the top of the page).':`Could not load: ${esc(n.err)}.`} <button type="button" class="linkbtn" data-nat="refresh">Try again</button></p>`;return}
   const d=n.data;if(!d){el.innerHTML='<p class="empty">Nothing published yet today.</p>';return}
   const bars=(rows,fmt)=>`<div class="pbars">${rows.map(([l,v])=>{const max=Math.max(1,...rows.map(r=>Math.abs(r[1])));return `<span class="l">${esc(l)}</span><span class="b"><i class="${v<0?'neg':''}" style="width:${(Math.abs(v)/max*100).toFixed(1)}%"></i></span><span class="v">${esc(fmt(v))}</span>`}).join('')}</div>`;
   el.innerHTML=`<p class="small muted">From <a href="${esc(d.link)}" target="_blank" rel="noopener">${esc(d.src)}</a>, ${esc(d.scope)}. Latest data ${isFinite(d.asOf)?esc(euWhen(d.asOf))+' CET':'time not given'}; fetched ${esc(hhmm(new Date(n.t).toISOString()))} UK time. <button type="button" class="linkbtn" data-nat="refresh">Refresh</button></p>
@@ -3188,7 +3250,7 @@ function renderUmm(id){
   const el=$('#euUmm');if(!el)return;
   const u=exOf(id).umm;
   if(!u||u.busy){el.innerHTML='<p class="empty">Loading Nord Pool\'s outage messages…</p>';return}
-  if(u.err){el.innerHTML=`<p class="empty">${u.err==='needs the desktop app'?'Nord Pool\'s messages need the desktop app.':`Could not load Nord Pool's messages: ${esc(u.err)}.`} <button type="button" class="linkbtn" data-umm="refresh">Try again</button></p>`;return}
+  if(u.err){el.innerHTML=`<p class="empty">${u.err==='needs the desktop app'?'Nord Pool\'s messages need the desktop app or the BM Winners proxy (see the top of the page).':`Could not load Nord Pool's messages: ${esc(u.err)}.`} <button type="button" class="linkbtn" data-umm="refresh">Try again</button></p>`;return}
   const R=u.rows.filter(r=>r.type!=='Market information'),M=u.rows.filter(r=>r.type==='Market information');
   el.innerHTML=`<p class="small muted">Messages that power companies and grid operators must publish under REMIT when plant or a line is out, from Nord Pool's platform, for ${esc(dayLabel(u.D))}${id.startsWith('IT-')?' (all of Italy: Nord Pool does not split it into zones)':''}. ${u.total>u.n?`The first ${u.n} of ${fmtN(u.total)} messages.`:`${u.n} message${u.n===1?'':'s'}.`} Other platforms (EEX, EPEX) carry more for some countries.</p>`+
     (R.length?`<div class="scroll"><table><thead><tr><th>Company</th><th>Owner group</th><th>Asset</th><th>Kind</th><th class="num">Out of service</th><th class="num">Size</th><th>From</th><th>To</th><th>Reason given</th></tr></thead><tbody>${R.slice(0,25).map(r=>`<tr><td>${esc(r.who)}</td><td>${esc(r.owner||'–')}</td><td>${esc(r.asset)}${r.fuel?` <span class="tag">${esc(r.fuel)}</span>`:''}</td><td>${r.kind==='Unplanned'?'<b>Unplanned</b>':esc(r.kind)}${r.type!=='Production'?` <span class="small muted">${esc(r.type.toLowerCase())}</span>`:''}</td><td class="num">${isFinite(r.off)?esc(fmtN(r.off))+' MW':'–'}</td><td class="num">${isFinite(r.size)?esc(fmtN(r.size))+' MW':'–'}</td><td>${esc(euWhen(r.from))}</td><td>${esc(euWhen(r.to))}</td><td class="small">${esc(r.reason||'–')}</td></tr>`).join('')}</tbody></table></div>${R.length>25?`<p class="small muted">The 25 largest of ${R.length}; the data product has them all.</p>`:''}`:'<p class="empty">No outages of plant or lines reported to Nord Pool for this zone on the day.</p>')+
@@ -3239,7 +3301,7 @@ async function euKeysStatus(){
   try{EU.keys=await window.bmw.europe.keys()}catch(e){logErr('Europe: key status',e);EU.keys={}}
 }
 // what a missing, refused or desktop-only key means for a panel
-const keyNote=(src,code)=>code==='NODESK'?`${KEYSRC[src].name}'s data needs the desktop app.`:code==='BADKEY'?`${KEYSRC[src].name} did not accept the saved key. Check it under “Keys for national sources” near the top of the page.`:
+const keyNote=(src,code)=>code==='NODESK'?`${KEYSRC[src].name}'s data needs the desktop app or the BM Winners proxy (see the top of the page).`:code==='BADKEY'?`${KEYSRC[src].name} did not accept the saved key. Check it under “Keys for national sources” near the top of the page.`:
   `Needs a free ${KEYSRC[src].name} key: add it under “Keys for national sources” near the top of the page.`;
 function renderEuKeys(){
   const el=$('#euKeys');if(!el)return;
@@ -3247,7 +3309,7 @@ function renderEuKeys(){
   const K=EU.keys||{},set=Object.keys(KEYSRC).filter(s=>K[s]);
   const m=EU.keysMsg?`<p class="admsg ${EU.keysMsg.ok?'good':'bad'}">${esc(EU.keysMsg.t)}</p>`:'';
   el.innerHTML=`<details${EU.keysOpen?' open':''}><summary>Keys for national sources (optional, free)${set.length?`: ${esc(set.map(s=>KEYSRC[s].name).join(', '))} saved`:''}</summary>
-    <p class="small muted">Each adds detail for one country that ENTSO-E doesn't carry. Keys are kept in the app's settings folder${K.encrypted===false?'':', encrypted by Windows'}, and each is only sent to its own source.</p>
+    <p class="small muted">Each adds detail for one country that ENTSO-E doesn't carry. Keys are kept ${K.browser?'in this browser (not encrypted)':`in the app's settings folder${K.encrypted===false?'':', encrypted by Windows'}`}, and each is only sent to its own source.</p>
     ${Object.entries(KEYSRC).map(([s,k])=>`<form class="ctrl euks" data-ksrc="${s}"><div><b>${esc(k.name)}</b>${K[s]?' <span class="tag">saved</span>':''}<br><span class="small">${esc(k.what)}.</span><br><span class="small muted">${k.how}</span></div>
       ${k.fields.map(([f,l])=>`<label class="f">${esc(l)}<input type="password" name="${f}" autocomplete="off" spellcheck="false" placeholder="${K[s]?'Saved; paste to replace':'Paste it here'}"></label>`).join('')}
       <button type="submit" class="go">Save</button>${K[s]?`<button type="button" class="ghost" data-kdel="${s}">Remove</button>`:''}</form>`).join('')}${m}</details>`;
@@ -3261,7 +3323,7 @@ $('#euKeys').addEventListener('submit',async e=>{
 });
 $('#euKeys').addEventListener('click',async e=>{
   const b=e.target.closest('[data-kdel]');if(!b)return;const s=b.dataset.kdel;
-  try{EU.keys=await window.bmw.europe.setKeys(s,null);EU.keysMsg={ok:true,t:`${KEYSRC[s].name} key removed from this computer.`};renderEuKeys();keyReload(s)}catch(err){logErr('Europe: removing key',err)}
+  try{EU.keys=await window.bmw.europe.setKeys(s,null);EU.keysMsg={ok:true,t:`${KEYSRC[s].name} key removed from ${EU.keys?.browser?'this browser':'this computer'}.`};renderEuKeys();keyReload(s)}catch(err){logErr('Europe: removing key',err)}
 });
 // after a key changes, reload the panel that uses it
 function keyReload(s){const id=s==='fingrid'?'FI':s==='tennet'?'NL':'DE-LU';if(s==='ntp')loadRd(id,true);else loadNat(id,true);if(EU.sel!==id)euSelect(id)}
@@ -3619,22 +3681,22 @@ const SPEC={
       'Constraint cost breakdown',
       'BSUoS fixed tariffs',
       'Day-ahead forecast flows and limits for grid boundaries (live map only)']],
-    ['ENTSO-E Transparency Platform (web-api.tp.entsoe.eu)','Free, but needs a personal security token. Called from the desktop app, never the page, and kept under the limit of 400 requests a minute.',[
+    ['ENTSO-E Transparency Platform (web-api.tp.entsoe.eu)','Free, but needs a personal security token. Called from the desktop app or the BM Winners proxy (browser copy), never the page itself, and kept under the limit of 400 requests a minute.',[
       'Day-ahead prices for every bidding zone (12.1.D)',
       'Actual generation per production type (16.1.B&C) and per unit of 100 MW or more (16.1.A)',
       'Actual total load (6.1.A)',
       'Cross-border physical flows (12.1.G)',
       'Imbalance prices (17.1.G) and total imbalance volumes (17.1.H)',
       'Unavailability of generation units (15.1.A&B)']],
-    ['Nord Pool UMM (ummapi.nordpoolgroup.com)','Public, no key needed. Called from the desktop app.',[
+    ['Nord Pool UMM (ummapi.nordpoolgroup.com)','Public, no key needed. Called from the desktop app or the BM Winners proxy.',[
       'Outage messages (REMIT urgent market messages) for production, consumption, transmission and other assets, with the company, MW, times and reason, for every zone']],
-    ['National system operators','Public, no key needed. Elia, ODRE, REE and SMARD are called from the page; Energinet from the desktop app.',[
+    ['National system operators','Public, no key needed. Elia, ODRE, REE and SMARD are called from the page; Energinet from the desktop app or the BM Winners proxy.',[
       'Energinet Energi Data Service (Denmark): the power system every minute, and imbalance prices',
       'Elia Open Data (Belgium): imbalance prices per quarter-hour and the current system imbalance',
       'RTE éCO2mix through ODRE (France): consumption against forecast, generation by fuel, exchanges and carbon intensity',
       'Red Eléctrica REData (Spain): demand against forecast',
       'SMARD, Bundesnetzagentur (Germany and Luxembourg): day-ahead prices, grid load and generation by fuel']],
-    ['Sources that need your own free key','Optional. Keys are entered on the Europe page, kept encrypted in the settings folder and only sent to their own source, from the desktop app.',[
+    ['Sources that need your own free key','Optional. Keys are entered on the Europe page, kept encrypted in the settings folder (in the browser copy, in the browser) and only sent to their own source, from the desktop app or the BM Winners proxy.',[
       'Fingrid Open Data (Finland): generation, consumption, wind, nuclear and hydro, flows to each neighbour and the imbalance price',
       'TenneT (the Netherlands): imbalance (settlement) prices per quarter-hour and the automatic reserve in use',
       'Netztransparenz.de (Germany): redispatch instructions by power station, with reason, direction, energy and the grid operator']],

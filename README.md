@@ -22,11 +22,20 @@ npm install
 npm start
 ```
 
-`npm test` runs the page headless against a fake API. `npm run dist` builds the Windows installer (run on Windows).
+`npm test` runs the page headless against a fake API. `npm run web` runs the browser copy (below). `npm run dist` builds the Windows installer (run on Windows).
 
 If something goes wrong, right-click the tray icon and choose **Open error log**.
 
 Inter and Space Grotesk are bundled in `app/fonts` under the SIL Open Font License (see the `OFL-*.txt` files there).
+
+## In a browser
+
+The whole app is one page, `app/index.html`, so it also runs in Chrome or any other browser. Two ways:
+
+- **On this computer, with everything:** run `npm run web` and open http://localhost:8787. This serves the page and a small proxy (`proxy.js`) that makes the requests the Europe page can't make from a browser (ENTSO-E, Nord Pool, Energinet and the keyed sources). The page finds the proxy by itself.
+- **On the web:** every push to `main` runs the tests and publishes `app/` to GitHub Pages (`.github/workflows/pages.yml`). Turn it on once under the repository's Settings > Pages > Source: GitHub Actions; the address is then https://neyroudhuw-tech.github.io/Balancing-Mech/. GitHub Pages is free only for public repositories (a private one needs a paid plan), and the published site is public. The GB pages, the guide and Belgium, France, Spain and Germany's live data work straight away. For the rest of the Europe page, deploy the proxy as a free Cloudflare Worker (`cd worker`, then `npx wrangler deploy`) and paste its address into **Proxy address** on the Europe page.
+
+In a browser, the ENTSO-E token and the national keys are kept in that browser's storage (not encrypted) and sent with each request to the proxy, which stores nothing and passes each only to its own source. Windows notifications, start with Windows, the error log file and Write to repo stay desktop-only; Admin changes are kept in the browser.
 
 ## Europe
 
@@ -50,7 +59,7 @@ Three more sources need a free key of your own, entered on the Europe page under
 - TenneT (the Netherlands): imbalance prices per quarter-hour and the automatic reserve in use
 - Netztransparenz (Germany): redispatch by power station, meaning which plant the grid operators told to turn up or down, how much and why
 
-ENTSO-E only works in the desktop app, since it doesn't let web pages call it directly; the same goes for Nord Pool, Energinet and the three keyed sources. Great Britain stays on Elexon and NESO, since ENTSO-E has had no GB data since 2021. The outline of Europe is from Natural Earth (public domain).
+ENTSO-E doesn't let web pages call it directly, so it needs the desktop app or the proxy (see In a browser); the same goes for Nord Pool, Energinet and the three keyed sources. Great Britain stays on Elexon and NESO, since ENTSO-E has had no GB data since 2021. The outline of Europe is from Natural Earth (public domain).
 
 ## Owner mapping
 

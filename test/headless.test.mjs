@@ -2,7 +2,7 @@
 // without a network connection or a window. Run with: npm test
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync, readdirSync} from 'node:fs';
 import {JSDOM, VirtualConsole} from 'jsdom';
 import {IDBFactory} from 'fake-indexeddb';
 import {sync} from '../scripts/sync-owners.mjs';
@@ -91,7 +91,7 @@ async function openPage(opts = {}) {
   const virtualConsole = new VirtualConsole();
   virtualConsole.on('error', m => logs.push(String(m)));
   virtualConsole.on('jsdomError', e => errors.push(e.message));
-  const dom = new JSDOM(html, {url: 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(w) {
+  const dom = new JSDOM(html, {url: opts.url || 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(w) {
     w.__bmwTest = {timeout: 100, backoff: 0, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe};
     if (opts.bmw) w.bmw = opts.bmw(w);
     w.ResizeObserver = class { observe() {} disconnect() {} };
@@ -106,6 +106,7 @@ async function openPage(opts = {}) {
         if (fc) return Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result: fc})});
         return Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result: {records: opts.neso || NESO_ROWS}})});
       }
+      if (opts.proxy && url.includes('/proxy/')) return opts.proxy(url, init);
       if (!url.startsWith(API)) {
         counts.open = (counts.open || 0) + 1;
         const j = opts.open?.(url);
@@ -1668,4 +1669,134 @@ test('europe module: keyed sources keep to their hosts, send each key only to it
   assert.equal(t.o.headers.authorization, undefined);
   const refuse = europe.keyedFetcher(ks, {fetch: async () => ({ok: false, status: 401})});
   await assert.rejects(refuse('tennet', 'settlement-prices', {}), e => e.code === 'BADKEY');
+});
+
+/* ---------- browser copy: the BM Winners proxy ---------- */
+const proxy = createRequire(import.meta.url)('../proxy.js');
+// a fake internet behind the proxy: ENTSO-E answers from fakeEntsoe, Nord Pool and Fingrid from their fakes
+function fakeUpstream(seen) {
+  return async (url, o = {}) => {
+    const u = new URL(url);
+    seen.push({host: u.host, url: String(url), headers: o.headers || {}});
+    const res = (body, status = 200) => new Response(typeof body === 'string' ? body : JSON.stringify(body), {status});
+    if (u.host === 'web-api.tp.entsoe.eu') {
+      const q = Object.fromEntries(u.searchParams); delete q.securityToken;
+      const r = fakeEntsoe(q, []);
+      return res(r.texts.length ? r.texts[0] : '<Acknowledgement_MarketDocument><Reason><text>No matching data found</text></Reason></Acknowledgement_MarketDocument>');
+    }
+    if (u.host === 'ummapi.nordpoolgroup.com') return res({items: UMM_ITEMS, total: 250});
+    if (u.host === 'data.fingrid.fi') return res(fakeKeyed('fingrid', 'data', {}, [], {fingrid: true}).json);
+    return res('not found', 404);
+  };
+}
+const viaProxy = (seen, origin) => async (url, init) => {
+  const r = await proxy.handle(new Request(url, {method: init.method || 'GET', headers: {origin, ...(init.headers || {})}, body: init.body}), {fetch: fakeUpstream(seen)});
+  return {ok: r.ok, status: r.status, json: () => r.json()};
+};
+
+test('browser copy: on localhost the Europe page finds the proxy and works as in the app, with the token kept in the browser', async () => {
+  const seen = [];
+  const p = await openPage({europe: true, url: 'http://localhost:8787/', open: fakeOpenDirect, proxy: viaProxy(seen, 'http://localhost:8787'), seed: w => { w.localStorage.setItem('bmw_euzone', 'FI'); }});
+  const {$, w, text, until, T} = p;
+  $('#euDate').value = EU_D;
+  $('#pgTabs button[data-pg=europe]').click();
+  await until(() => w.bmw?.europe?.web && /free ENTSO-E security token/.test(text($('#euKey'))));
+  assert.match(text($('#euKey')), /kept in this browser \(not encrypted\).*passes it to ENTSO-E alone/);
+  assert.match(text($('#euKey')), /Using the BM Winners proxy at http:\/\/localhost:8787/);
+  // Nord Pool goes through the proxy, with no token needed
+  await until(() => T.EX.FI?.umm?.rows);
+  assert.ok(seen.some(s => s.host === 'ummapi.nordpoolgroup.com'));
+  // the token: checked, kept in localStorage, sent to ENTSO-E through the proxy
+  $('#euKeyIn').value = 'short';
+  $('#euKeyForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
+  await until(() => /does not look like/.test(text($('#euKey'))));
+  $('#euKeyIn').value = 'abcdef12-3456-7890-abcd-ef1234567890';
+  $('#euKeyForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
+  await until(() => /^Loaded/.test(text($('#euStatus'))), 20000);
+  assert.equal(w.localStorage.getItem('bmw_entsoe'), 'abcdef12-3456-7890-abcd-ef1234567890');
+  assert.match(text($('#euKey')), /token saved in this browser/);
+  assert.ok(T.euSum('DE-LU').avg > 0, 'German prices through the proxy');
+  const ent = seen.filter(s => s.host === 'web-api.tp.entsoe.eu');
+  assert.ok(ent.length > 40 && ent.every(s => s.url.includes('securityToken=abcdef12-')));
+  // a Fingrid key: kept in the browser and sent only to Fingrid
+  const f = $('#euKeys form[data-ksrc=fingrid]');
+  f.elements.key.value = 'fingrid-key-123456';
+  f.dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
+  await until(() => T.EX.FI?.nat?.data);
+  assert.match(text($('#euNat')), /From Fingrid Open Data, Finland/);
+  assert.match(text($('#euKeys')), /in this browser \(not encrypted\)/);
+  assert.deepEqual(JSON.parse(w.localStorage.getItem('bmw_eukeys')), {fingrid: {key: 'fingrid-key-123456'}});
+  assert.ok(seen.filter(s => JSON.stringify(s).includes('fingrid-key-123456')).every(s => s.host === 'data.fingrid.fi'));
+  assert.equal(p.errors.length, 0, p.errors.join('\n'));
+});
+
+test('browser copy: elsewhere the page asks for a proxy address, remembers it and can forget it', async () => {
+  const seen = [];
+  const p = await openPage({europe: true, open: fakeOpenDirect, proxy: viaProxy(seen, 'https://neyroudhuw-tech.github.io')});
+  const {$, w, text, until} = p;
+  $('#pgTabs button[data-pg=europe]').click();
+  await until(() => $('#euProxyForm'));
+  assert.equal(w.bmw, undefined, 'no proxy looked for away from localhost');
+  $('#euProxyIn').value = 'not a url';
+  $('#euProxyForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
+  await until(() => /Give the proxy's address/.test(text($('#euKey'))));
+  $('#euProxyIn').value = 'https://bm-winners-proxy.example.workers.dev/';
+  $('#euProxyForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
+  await until(() => w.bmw?.europe?.web && /free ENTSO-E security token/.test(text($('#euKey'))));
+  assert.equal(w.localStorage.getItem('bmw_proxy'), 'https://bm-winners-proxy.example.workers.dev');
+  $('#euProxyDel').click();
+  await until(() => $('#euProxyForm'));
+  assert.equal(w.localStorage.getItem('bmw_proxy'), null);
+  assert.equal(w.bmw, undefined);
+});
+
+test('proxy: only allowed pages, only allowed requests, stores nothing and passes each key to its own source', async () => {
+  const seen = [], fetch = fakeUpstream(seen);
+  const call = (route, body, origin = 'http://localhost:8787', method = 'POST') => proxy.handle(new Request('http://localhost:8787/proxy/' + route, {method, headers: {origin}, body: body && JSON.stringify(body)}), {fetch});
+  assert.deepEqual(await (await call('ping', null, undefined, 'GET')).json(), {ok: true, v: 1});
+  const pre = await call('entsoe', null, 'https://neyroudhuw-tech.github.io', 'OPTIONS');
+  assert.equal(pre.status, 204);
+  assert.equal(pre.headers.get('access-control-allow-origin'), 'https://neyroudhuw-tech.github.io');
+  const evil = await call('open', {src: 'umm', path: 'messages', q: {}}, 'https://evil.example');
+  assert.equal(evil.status, 403);
+  assert.equal(seen.length, 0);
+  assert.ok(proxy.allowed('https://my.example', 'https://my.example, https://other.example'));
+  // ENTSO-E: no token, a bad token, a parameter outside the list
+  assert.equal((await (await call('entsoe', {params: {documentType: 'A44'}})).json()).code, 'NOKEY');
+  assert.equal((await (await call('entsoe', {params: {}, token: 'x"&url=evil'})).json()).code, 'BADKEY');
+  assert.match((await (await call('entsoe', {token: 'abcdef12-3456-7890-abcd-ef1234567890', params: {documentType: 'A44', securityToken: 'x', periodStart: '202611292300', periodEnd: '202611302300'}})).json()).error, /not allowed/);
+  // open sources keep to their allow-list
+  assert.match((await (await call('open', {src: 'evil', path: 'x'})).json()).error, /not allowed/);
+  assert.equal((await (await call('open', {src: 'umm', path: 'messages', q: {Limit: '5'}})).json()).json.total, 250);
+  // keyed: no key, a key for another source, and the right one
+  assert.equal((await (await call('keyed', {src: 'fingrid', path: 'data', q: {datasets: '192'}})).json()).code, 'NOKEY');
+  assert.equal((await (await call('keyed', {src: 'fingrid', path: 'data', q: {datasets: '192'}, key: {id: 'a', secret: 'b'}})).json()).code, 'NOKEY');
+  const ok = await (await call('keyed', {src: 'fingrid', path: 'data', q: {datasets: '192'}, key: {key: 'fingrid-key-123456'}})).json();
+  assert.ok(ok.json.data.length > 0);
+  assert.equal(seen.at(-1).headers['x-api-key'], 'fingrid-key-123456');
+  assert.equal((await (await call('nowhere', {})).json()).error, 'Unknown route');
+});
+
+test('npm run web serves the page and the proxy, and nothing outside app/', async () => {
+  const {server} = await import('../scripts/serve.mjs');
+  const s = server();
+  await new Promise(r => s.listen(0, '127.0.0.1', r));
+  const base = 'http://127.0.0.1:' + s.address().port;
+  try {
+    const page = await fetch(base + '/');
+    assert.equal(page.status, 200);
+    assert.match(page.headers.get('content-type'), /text\/html/);
+    assert.match(await page.text(), /BM Winners/);
+    assert.equal((await fetch(base + '/fonts/' + readdirSync(new URL('../app/fonts/', import.meta.url)).find(f => f.endsWith('.woff2')))).headers.get('content-type'), 'font/woff2');
+    assert.notEqual((await fetch(base + '/..%2Fpackage.json')).status, 200);
+    assert.notEqual((await fetch(base + '/%2e%2e/package.json')).status, 200);
+    assert.deepEqual(await (await fetch(base + '/proxy/ping')).json(), {ok: true, v: 1});
+  } finally { s.close(); }
+});
+
+test('GitHub Pages workflow tests the app and publishes app/', () => {
+  const y = readFileSync(new URL('../.github/workflows/pages.yml', import.meta.url), 'utf8');
+  assert.match(y, /npm test/);
+  assert.match(y, /path: app/);
+  assert.match(y, /actions\/deploy-pages/);
 });
