@@ -1161,6 +1161,8 @@ function fakeEntsoe(q, calls) {
       const v = PRICES[q.in_Domain]; if (!v) return {texts: []};
       // France uses curve type A03: repeated prices are left out and must be filled forward
       if (q.in_Domain === EIC.FR) return {texts: [doc('Publication_MarketDocument', ts('<curveType>A03</curveType>', v.map((x, i) => i && x === v[i - 1] ? null : x), 'PT60M', 'price.amount'))]};
+      // Germany also publishes a second auction (classification position 2), which must be ignored
+      if (q.in_Domain === EIC.DE) return {texts: [doc('Publication_MarketDocument', ts('<classificationSequence_AttributeInstanceComponent.position>2</classificationSequence_AttributeInstanceComponent.position>', v.map(() => 9999), 'PT60M', 'price.amount') + ts('<classificationSequence_AttributeInstanceComponent.position>1</classificationSequence_AttributeInstanceComponent.position>', v, 'PT60M', 'price.amount'))]};
       return {texts: [doc('Publication_MarketDocument', ts('', v, 'PT60M', 'price.amount'))]};
     }
     case 'A75':
@@ -1175,6 +1177,8 @@ function fakeEntsoe(q, calls) {
       if (q.outBiddingZone_Domain === EIC.FR) return {texts: [doc('GL_MarketDocument', ts('', h24(38000)))]};
       return {texts: []};
     case 'A73': {
+      // Germany publishes per grid operator's control area: only TenneT's has units here
+      if (/^10YDE-(VE|RWENET|ENBW)/.test(q.in_Domain)) return {texts: []};
       const u = (code, name, psr, mw) => ts(`<MktPSRType><psrType>${psr}</psrType><PowerSystemResources><mRID>${code}</mRID><name>${name}</name></PowerSystemResources></MktPSRType>`, h24(mw));
       return {texts: [doc('GL_MarketDocument', u('11WD1', 'Big Lignite 1', 'B02', 900) + u('11WD2', 'Coast Wind', 'B18', i => i < 12 ? 300 : 0))]};
     }
@@ -1182,7 +1186,10 @@ function fakeEntsoe(q, calls) {
       const cat = c => () => `<imbalance_Price.category>${c}</imbalance_Price.category>`;
       return {texts: [doc('Balancing_MarketDocument', ts('', h24(i => i === 18 ? 900 : 120), 'PT60M', 'imbalance_Price.amount', cat('A05')) + ts('', h24(80), 'PT60M', 'imbalance_Price.amount', cat('A04')))]};
     }
-    case 'A86': return {texts: [doc('Balancing_MarketDocument', ts('<flowDirection.direction>A01</flowDirection.direction>', h24(200)) + ts('<flowDirection.direction>A02</flowDirection.direction>', h24(50)))]};
+    case 'A86':
+      if (q.controlArea_Domain === '10YDE-VE-------2') return {texts: [doc('Balancing_MarketDocument', ts('<flowDirection.direction>A01</flowDirection.direction>', h24(100)))]};
+      if (/^10YDE-(RWENET|ENBW)/.test(q.controlArea_Domain)) return {texts: []};
+      return {texts: [doc('Balancing_MarketDocument', ts('<flowDirection.direction>A01</flowDirection.direction>', h24(200)) + ts('<flowDirection.direction>A02</flowDirection.direction>', h24(50)))]};
     case 'A80': return {texts: [
       outage('out1', 1, 'A05', 'A54', 'Big Lignite 2', 800, 400, 'Boiler leak'),
       outage('out1', 2, 'A05', 'A54', 'Big Lignite 2', 800, 0, 'Boiler leak, unit off'),
@@ -1290,7 +1297,7 @@ test('europe: one zone in detail: units, flows, imbalance, outages and signs of 
   assert.match(text($('#euFlows')), /France ?48\.0 GWh ?12\.0 GWh ?36\.0 GWh ?3 of 24/);
   // imbalance: two prices (long and short) and both directions
   assert.match(text($('#euImb')), /system was short \(deficit\): average €152\.50\/MWh, from €120\.00 to €900\.00 \(at 18:00\)/);
-  assert.match(text($('#euImb')), /4,800 MWh in the up direction, 1,200 MWh down/);
+  assert.match(text($('#euImb')), /7,200 MWh in the up direction, 1,200 MWh down/);
   // outages: the latest version wins, the cancelled one is dropped
   const out = text($('#euOut'));
   assert.match(out, /Big Lignite 2 ?Hard coal ?Forced ?800 MW ?800 MW/);

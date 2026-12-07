@@ -219,7 +219,14 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - "Signs of strain" (`euWhy`) lists what the data shows for the zone (price range, negative hours, splits, demand minus generation, forced outages, imbalance peak). Keep it neutral: signs, not causes.
 - Seven data products in the menu's Europe group (`EU_PRODUCTS`, `need: 'eu'` or `'eudet'`, filters `eudate`, `zone`, `zsel`). They carry their own note (`sysNote`) instead of the Elexon one. Prices are in € (`eur` type), times in CET (`cet` type).
 - Failures are named in the status line (`EU.fail`, zone detail `d.fail`) and logged; a refused token stops the load (`EU.stop`).
-- Not cached between sessions yet: each load refetches (about 135 requests for the overview, 10 to 25 per zone).
+- Not cached between sessions yet: each load refetches (about 135 requests for the overview, 10 to 30 per zone). Against the real API the overview takes about 5 minutes (A75 alone is about 3 MB a day) and a zone 30 to 90 seconds.
+- What the real data needed (checked 2026-12-07 with a real token, market days 2 and 6 December):
+  - Germany, Austria and Denmark West publish a second auction under A44 with contract type A01 (`classificationSequence_AttributeInstanceComponent.position` 2, most likely EXAA). `euPrice` keeps the lowest position, which is the European day-ahead coupling price.
+  - Germany publishes unit output (A73) and imbalance volumes (A86) per grid operator's control area, not for the bidding zone, so `EU_AREAS` lists the four areas and `areasOf` queries each; volumes are summed (`sumImbV`). Germany publishes no imbalance price (A85).
+  - Unit output (A73) is published up to five days after the event, so a recent day is empty or partial. The units table says how far it goes (`end` per unit) and leaves out the share of generation when partial.
+  - Outage reasons often come as codes only; `EU_REASON` gives the words. `euWhen` adds the year when it differs from the market day's.
+  - Not published: day-ahead prices for Bosnia (no market), generation by fuel (A75) for DK1 and DK2 (the Energinet live panel covers Denmark), load (A65) for IE-SEM (only Ireland publishes, so SEM's net is left blank).
+  - Price splits are real: with 15-minute day-ahead prices, about 70 of 83 borders differed by €0.50 or more in some hours on a tight winter day, and most by several euros.
 - Tests: `openPage({europe: true, bmw: …})` with `fakeEntsoe`; the `europe.js` test covers parameters, ZIP, acknowledgements and the token store.
 
 ### Europe without a token: national operators and Nord Pool (phase 2)
@@ -264,7 +271,7 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 
 ## Not yet tested or done
 
-- The Europe page against the real ENTSO-E API: built and tested against a fake from the documented formats only, since no token was available. Check each document type with a real token, especially A73 and A80 for DE-LU, A85/A86 for zones whose control area differs from the bidding zone, and the A80 200-document limit.
+- ENTSO-E was checked with a real token on 2026-12-07 for the overview (all 45 zones) and zone detail for DE-LU, FR, NL, NO2 and AT (see Europe). Not yet checked: the A80 200-document limit, A85/A86 for the Italian, Nordic and Baltic zones, and caching the day between sessions.
 - Europe phase 2 sign conventions were checked only against what the live figures looked like on one evening, not against each operator's documentation: Elia's system imbalance, Energinet's exchanges, éCO2mix exchanges. Nord Pool's 200-message limit is not paged (`Skip`), so a busy zone could be cut short. Other REMIT platforms (EEX, EPEX) are not read.
 - Europe phase 3 was built from open-source clients' code and probes of the live endpoints (which confirmed the hosts, paths and how each key is sent), not with real keys. Check with real keys: Fingrid's `/data` response shape and dataset ids, TenneT's CSV column names and whether "Power In" is upward, Netztransparenz's direction and reason wording and the time-zone labels.
 - ESIOS (Spain) and a fuller European owner map: more `known` rows with sources, and owners for wind and solar farms.

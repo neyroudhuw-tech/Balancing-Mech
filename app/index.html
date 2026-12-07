@@ -2687,6 +2687,14 @@ const EU_ZONES=[
   ['AL','Albania','10YAL-KESH-----5',41.1,20.0]];
 const EUZ=Object.fromEntries(EU_ZONES.map(([id,name,eic,lat,lon])=>[id,{id,name,eic,lat,lon}]));
 // neighbouring zones with a link between them (GB links left out), each pair once
+// Germany publishes unit output and imbalance volumes per grid operator's control area, not for the bidding zone
+const EU_AREAS={'DE-LU':['10YDE-EON------1','10YDE-VE-------2','10YDE-RWENET---I','10YDE-ENBW-----N']};
+const areasOf=id=>EU_AREAS[id]||[EUZ[id].eic];
+function sumImbV(list){
+  const out={};
+  for(const v of list)for(const [k,x] of Object.entries(v||{})){const o=out[k]||(out[k]={mwh:0,h:x.h.map(()=>NaN)});o.mwh+=x.mwh||0;x.h.forEach((y,i)=>{if(isFinite(y))o.h[i]=(isFinite(o.h[i])?o.h[i]:0)+y})}
+  return Object.keys(out).length?out:null;
+}
 const EU_BORDERS=[['AT','DE-LU'],['AT','CZ'],['AT','HU'],['AT','SI'],['AT','IT-N'],['AT','CH'],['BE','FR'],['BE','NL'],['BE','DE-LU'],['FR','DE-LU'],['FR','CH'],['FR','IT-N'],['FR','ES'],
   ['NL','DE-LU'],['NL','NO2'],['NL','DK1'],['DE-LU','CH'],['DE-LU','CZ'],['DE-LU','PL'],['DE-LU','DK1'],['DE-LU','DK2'],['DE-LU','SE4'],['DE-LU','NO2'],['DK1','DK2'],['DK1','NO2'],['DK1','SE3'],
   ['DK2','SE4'],['NO1','NO2'],['NO1','NO3'],['NO1','NO5'],['NO1','SE3'],['NO2','NO5'],['NO3','NO4'],['NO3','NO5'],['NO3','SE2'],['NO4','SE1'],['NO4','SE2'],['NO4','FI'],['SE1','SE2'],['SE1','FI'],
@@ -2756,7 +2764,10 @@ function flat(S,W){const F=finest(S),pts=inDay(dedupe(F.flatMap(x=>x.pts)),W);re
 const mwhOf=({pts,res})=>pts.reduce((a,p)=>a+p.v*res/60,0);
 function extremes(pts){if(!pts.length)return {};let lo=pts[0],hi=pts[0],s=0;for(const p of pts){if(p.v<lo.v)lo=p;if(p.v>hi.v)hi=p;s+=p.v}return {avg:s/pts.length,min:lo.v,minAt:lo.t,max:hi.v,maxAt:hi.t}}
 
-function euPrice(texts,W){const f=flat(euSeries(texts,'price.amount'),W);if(!f.pts.length)return null;const h=hourly(f.pts,W);return {h,res:f.res,...extremes(f.pts),neg:h.filter(v=>v<0).length}}
+// Germany, Austria and Denmark West also publish a second auction's prices under A01 (classification position 2);
+// the single European day-ahead coupling price is position 1, or the only series.
+function euPrice(texts,W){let S=euSeries(texts,'price.amount');const sq=s=>+(s.get('classificationSequence_AttributeInstanceComponent.position')||1);
+  if(S.length){const m=Math.min(...S.map(sq));S=S.filter(s=>sq(s)===m)}const f=flat(S,W);if(!f.pts.length)return null;const h=hourly(f.pts,W);return {h,res:f.res,...extremes(f.pts),neg:h.filter(v=>v<0).length}}
 function euGen(texts,W){
   const g={};
   for(const s of euSeries(texts,'quantity')){const c=s.get('psrType')||'B20',cons=!s.get('inBiddingZone_Domain.mRID')&&!!s.get('outBiddingZone_Domain.mRID');(g[(cons?'-':'')+c]||(g[(cons?'-':'')+c]=[])).push(s)}
@@ -2772,7 +2783,7 @@ function euUnits(texts,W){
   const u={};
   for(const s of euSeries(texts,'quantity')){const code=xtext(xnodes(s.ts,'PowerSystemResources')[0],'mRID')||s.get('registeredResource.mRID');if(!code)continue;
     (u[code]||(u[code]={code,name:xtext(xnodes(s.ts,'PowerSystemResources')[0],'name')||code,psr:s.get('psrType'),S:[]})).S.push(s)}
-  return Object.values(u).map(x=>{const f=flat(x.S,W),h=hourly(f.pts,W);return {code:x.code,name:x.name,psr:x.psr,mwh:mwhOf(f),peak:f.pts.length?Math.max(...f.pts.map(p=>p.v)):NaN,run:h.filter(v=>v>1).length,h}})
+  return Object.values(u).map(x=>{const f=flat(x.S,W),h=hourly(f.pts,W);return {code:x.code,name:x.name,psr:x.psr,end:f.pts.length?f.pts.at(-1).t+f.res*6e4:NaN,mwh:mwhOf(f),peak:f.pts.length?Math.max(...f.pts.map(p=>p.v)):NaN,run:h.filter(v=>v>1).length,h}})
     .filter(x=>x.h.some(isFinite)).sort((a,b)=>b.mwh-a.mwh);
 }
 function euImbPrice(texts,W){
@@ -2786,12 +2797,14 @@ function euImbVol(texts,W){
   const out={};for(const [k,S] of Object.entries(d)){const f=flat(S,W);if(f.pts.length)out[k]={mwh:mwhOf(f),h:hourly(f.pts,W)}}
   return Object.keys(out).length?out:null;
 }
+// ENTSO-E's reason codes, where a notice gives no text
+const EU_REASON={A95:'Complementary information',B16:'Tests',B18:'Failure',B19:'Foreseen maintenance',B20:'Shutdown'};
 // outages: one document per outage and version; the latest version wins, cancelled and withdrawn ones are dropped
 function euOutages(texts,W){
   const by=new Map();
   for(const t of texts){
     const doc=xmlDoc(t),root=doc.documentElement,id=xtext(root,'mRID'),rev=+xtext(root,'revisionNumber')||0,status=xtext(root,'docStatus');
-    const reasons=[...new Set(xnodes(doc,'Reason').map(r=>xtext(r,'text')||xtext(r,'code')).filter(Boolean))].join('; ');
+    const reasons=[...new Set(xnodes(doc,'Reason').map(r=>xtext(r,'text')||EU_REASON[xtext(r,'code')]||xtext(r,'code')).filter(Boolean))].join('; ');
     xnodes(doc,'TimeSeries').forEach((ts,i)=>{
       const at=k=>Date.parse(`${xtext(ts,k+'_DateAndOrTime.date')}T${xtext(ts,k+'_DateAndOrTime.time')||'00:00:00Z'}`);
       const avail=xnodes(ts,'Point').map(p=>parseFloat(xtext(p,'quantity'))).filter(isFinite);
@@ -2843,9 +2856,9 @@ async function loadZone(id){
   const d=EU.det[id]={D,busy:true,done:false,fail:[],units:null,imbP:null,imbV:null,out:null,flows:{}};renderZone();
   const job=async(what,f)=>{try{await f()}catch(e){if(e?.code==='NOKEY'||e?.code==='BADKEY'){EU.err=e.message}else{d.fail.push(what);logErr(`Europe: ${what} for ${z.name}`,e)}}};
   const tasks=[
-    ()=>job('units',async()=>{d.units=euUnits(await euQ({documentType:'A73',processType:'A16',in_Domain:z.eic,...P}),W)}),
+    ()=>job('units',async()=>{d.units=euUnits((await Promise.all(areasOf(id).map(a=>euQ({documentType:'A73',processType:'A16',in_Domain:a,...P})))).flat(),W)}),
     ()=>job('imbalance prices',async()=>{d.imbP=euImbPrice(await euQ({documentType:'A85',controlArea_Domain:z.eic,...P}),W)}),
-    ()=>job('imbalance volumes',async()=>{d.imbV=euImbVol(await euQ({documentType:'A86',controlArea_Domain:z.eic,...P}),W)}),
+    ()=>job('imbalance volumes',async()=>{d.imbV=sumImbV((await Promise.all(areasOf(id).map(a=>euQ({documentType:'A86',controlArea_Domain:a,...P})))).map(t=>euImbVol(t,W)))}),
     ()=>job('outages',async()=>{d.out=euOutages(await euQ({documentType:'A80',biddingZone_Domain:z.eic,...P}),W)}),
     ...euNb(id).map(nb=>()=>job(`flows with ${EUZ[nb].name}`,async()=>{const [i,e]=await Promise.all([euQ({documentType:'A11',in_Domain:z.eic,out_Domain:EUZ[nb].eic,...P}),euQ({documentType:'A11',in_Domain:EUZ[nb].eic,out_Domain:z.eic,...P})]);d.flows[nb]=euFlows(i,e,W)}))];
   await pool(tasks,4);
@@ -2964,9 +2977,9 @@ function renderZone(){
     const cons=Object.entries(x.gen.cons).filter(([,v])=>v.mwh>0);if(cons.length)$('#euMix').insertAdjacentHTML('beforeend',`<p class="small muted">Also used to pump or charge: ${cons.map(([c,v])=>`${esc(psrName(c))} ${esc(fmtGWh(v.mwh))}`).join(', ')}.</p>`)}
   else $('#euMix').innerHTML=`<p class="empty">${EU.Z?'No generation by fuel published for this zone.':'Load a day first.'}</p>`;
   // units
-  if(d?.units?.length){const U=d.units,tot=U.reduce((a,u)=>a+u.mwh,0);
-    $('#euUnits').innerHTML=`<p class="small muted">${U.length} units of 100 MW or more reported output${x?.gen?`, ${pct(tot/x.gen.mwh)} of the zone's generation`:''}. ENTSO-E names units, not owners; the owner group comes from the app's European owner map, where a name matches.</p><div class="scroll"><table><thead><tr><th>#</th><th>Unit</th><th>Owner group</th><th>Fuel</th><th class="num">Generated</th><th class="num">Highest</th><th class="num">Hours running</th></tr></thead><tbody>${U.slice(0,20).map((u,i)=>`<tr><td>${i+1}</td><td>${esc(u.name)}</td><td>${esc(euOwner(u.name,'plant')?.g||'–')}</td><td>${esc(psrName(u.psr))}</td><td class="num">${esc(fmtMWh(u.mwh))}</td><td class="num">${esc(fmtN(u.peak))} MW</td><td class="num">${u.run}</td></tr>`).join('')}</tbody></table></div>${U.length>20?`<p class="small muted">The 20 largest; the data product has all ${U.length}.</p>`:''}`}
-  else $('#euUnits').innerHTML=wait('units');
+  if(d?.units?.length){const U=d.units,tot=U.reduce((a,u)=>a+u.mwh,0),uEnd=Math.max(...U.map(u=>u.end).filter(isFinite)),part=W&&isFinite(uEnd)&&uEnd<W.end-36e5;
+    $('#euUnits').innerHTML=`<p class="small muted">${U.length} units of 100 MW or more reported output${x?.gen&&!part?`, ${pct(tot/x.gen.mwh)} of the zone's generation`:''}. ENTSO-E names units, not owners; the owner group comes from the app's European owner map, where a name matches.</p>${part?`<p class="note small">Only published up to ${esc(cetHM(uEnd))} CET so far: ENTSO-E publishes unit output up to five days after the event, so these totals cover part of the day. Load the day again later for the rest.</p>`:''}<div class="scroll"><table><thead><tr><th>#</th><th>Unit</th><th>Owner group</th><th>Fuel</th><th class="num">Generated</th><th class="num">Highest</th><th class="num">Hours running</th></tr></thead><tbody>${U.slice(0,20).map((u,i)=>`<tr><td>${i+1}</td><td>${esc(u.name)}</td><td>${esc(euOwner(u.name,'plant')?.g||'–')}</td><td>${esc(psrName(u.psr))}</td><td class="num">${esc(fmtMWh(u.mwh))}</td><td class="num">${esc(fmtN(u.peak))} MW</td><td class="num">${u.run}</td></tr>`).join('')}</tbody></table></div>${U.length>20?`<p class="small muted">The 20 largest; the data product has all ${U.length}.</p>`:''}`}
+  else $('#euUnits').innerHTML=wait('units')+(d?.done?'<p class="small muted">ENTSO-E publishes unit output up to five days after the event, so a recent day may not have it yet.</p>':'');
   // flows
   const fl=d?Object.entries(d.flows).filter(([,v])=>v):[];
   if(fl.length){const sp=EU.Z?euSplits():[];
@@ -2981,7 +2994,8 @@ function renderZone(){
     $('#euOut').innerHTML=`<div class="scroll"><table><thead><tr><th>Unit</th><th>Fuel</th><th>Type</th><th class="num">Out of service</th><th class="num">Size</th><th>From</th><th>To</th><th>Reason given</th></tr></thead><tbody>${O.slice(0,25).map(o=>`<tr><td>${esc(o.unit||o.site)}</td><td>${esc(psrName(o.psr))}</td><td>${o.kind==='Forced'?'<b>Forced</b>':'Planned'}</td><td class="num">${esc(fmtN(o.off))} MW</td><td class="num">${esc(fmtN(o.nom))} MW</td><td>${esc(euWhen(o.from))}</td><td>${esc(euWhen(o.to))}</td><td class="small">${esc(o.reason||'–')}</td></tr>`).join('')}</tbody></table></div>${O.length>25?`<p class="small muted">The 25 largest of ${O.length}; the data product has them all.</p>`:''}`}
   else $('#euOut').innerHTML=d?.out?'<p class="empty">No power station outages reported for this zone on the day.</p>':wait('outages');
 }
-const euWhen=ms=>isFinite(ms)?new Date(ms).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Brussels'}):'–';
+// the year is shown only when it differs from the market day's
+const euWhen=ms=>isFinite(ms)?new Date(ms).toLocaleString('en-GB',{day:'numeric',month:'short',...(cetDate(ms).slice(0,4)!==String(EU.D||cetDate()).slice(0,4)?{year:'numeric'}:{}),hour:'2-digit',minute:'2-digit',timeZone:'Europe/Brussels'}):'–';
 function renderEurope(){
   if(!$('#pgEurope'))return;
   euStatus();renderEuKey();renderEuKeys();$('#euGo').disabled=EU.busy;$('#euGo').textContent=EU.key?.set?'Load Europe':'Load outage messages';
