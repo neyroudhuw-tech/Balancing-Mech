@@ -2919,7 +2919,8 @@ async function webProxy(url,save){
 }
 function webForget(){lsDel('bmw_proxy');WEB.saved=false;WEB.url=WEB.base='';if(window.bmw?.europe?.web)window.bmw=undefined;EU.key=null;EU.Z=null;EU.det={};for(const k in EX)delete EX[k];renderEurope()}
 if(!window.bmw&&!TEST?.noProxy){
-  const saved=store.get('bmw_proxy'),local=/^https?:$/.test(location.protocol)&&/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  // npm run web (localhost) and the Cloudflare Worker (*.workers.dev) serve the page and the proxy together
+  const saved=store.get('bmw_proxy'),local=/^https?:$/.test(location.protocol)&&(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||/\.workers\.dev$/.test(location.hostname));
   WEB.saved=!!saved;
   if(saved||local)setTimeout(()=>webProxy(saved||location.origin,false).catch(e=>{WEB.err=saved?e.message:'';renderEurope()}),0);
 }

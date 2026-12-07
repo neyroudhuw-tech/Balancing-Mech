@@ -1,9 +1,0 @@
-name = "bm-winners-proxy"
-main = "index.js"
-compatibility_date = "2026-11-01"
-# europe.js uses Buffer and zlib (ENTSO-E sends some answers as ZIP files)
-compatibility_flags = ["nodejs_compat"]
-
-[vars]
-# Extra pages allowed to use the proxy, comma-separated. The GitHub Pages copy and localhost are always allowed.
-ALLOWED_ORIGINS = ""

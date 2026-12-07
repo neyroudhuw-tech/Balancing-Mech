@@ -1,0 +1,16 @@
+# The BM Winners proxy and the page together, as one Cloudflare Worker (Workers Builds deploys it on every push
+# to main; or run `npx wrangler deploy` here). The page comes from app/ as static files; anything else, such as
+# /proxy/entsoe, goes to worker/index.js. On this address the page finds the proxy by itself.
+name = "balancing-mech"
+main = "worker/index.js"
+compatibility_date = "2026-11-01"
+# europe.js uses Buffer and zlib (ENTSO-E sends some answers as ZIP files)
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "app"
+
+[vars]
+# Extra pages allowed to use the proxy, comma-separated. The GitHub Pages copy, localhost and the Worker's own
+# address are always allowed.
+ALLOWED_ORIGINS = ""

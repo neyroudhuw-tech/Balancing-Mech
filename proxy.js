@@ -3,7 +3,8 @@
 // The desktop app calls them from its main process (europe.js). In a browser, the page calls this proxy instead,
 // which runs the same allow-listed requests through europe.js. It stores nothing: the page sends the ENTSO-E token
 // or a source's key with each request, and the proxy passes it only to that source.
-// It runs two ways: `npm run web` (scripts/serve.mjs, on this computer) or as a Cloudflare Worker (worker/).
+// It runs two ways: `npm run web` (scripts/serve.mjs, on this computer) or as a Cloudflare Worker (worker/index.js,
+// wrangler.toml), which also serves the page. Pages on its own address are always allowed.
 // Routes (POST, body JSON sent as text/plain so the browser needs no preflight):
 //   /proxy/ping                                      -> {ok: true, v}
 //   /proxy/entsoe  {params, token}                   -> {texts} | {error, code}
@@ -18,17 +19,17 @@ const lim = {entsoe: europe.limiter(300, 6), open: europe.limiter(120, 4), keyed
 const DEFAULT_ORIGINS = ['https://neyroudhuw-tech.github.io'];
 const LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
 
-function allowed(origin, extra) {
-  if (!origin) return true;  // same-origin requests from npm run web, and tools such as curl
+function allowed(origin, extra, self) {
+  if (!origin || origin === self) return true;  // same-origin requests from npm run web, and tools such as curl
   const list = DEFAULT_ORIGINS.concat(String(extra || '').split(',').map(s => s.trim()).filter(Boolean));
   return LOCAL.test(origin) || list.includes(origin);
 }
 
 async function handle(req, {origins, fetch = globalThis.fetch} = {}) {
-  const origin = req.headers.get('origin') || '';
-  const cors = origin && allowed(origin, origins) ? {'access-control-allow-origin': origin, vary: 'origin', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400'} : {};
+  const origin = req.headers.get('origin') || '', self = new URL(req.url).origin;
+  const cors = origin && allowed(origin, origins, self) ? {'access-control-allow-origin': origin, vary: 'origin', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400'} : {};
   const out = (o, status = 200) => new Response(JSON.stringify(o), {status, headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...cors}});
-  if (!allowed(origin, origins)) return out({error: 'This page is not allowed to use this proxy.'}, 403);
+  if (!allowed(origin, origins, self)) return out({error: 'This page is not allowed to use this proxy.'}, 403);
   if (req.method === 'OPTIONS') return new Response(null, {status: 204, headers: cors});
   const route = new URL(req.url).pathname.replace(/\/+$/, '').split('/').pop();
   if (route === 'ping') return out({ok: true, v: V});

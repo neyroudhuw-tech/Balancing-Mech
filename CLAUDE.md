@@ -23,7 +23,7 @@ Windows desktop app (Electron) that shows who got paid to balance the GB grid: B
 - `data/config.json`: extra station names, BSUoS rates (`bsuos`) and the live map's grid boundaries (`bounds`).
 - `scripts/sync-config.mjs`: validates `config.json` and writes `CFG` between `CONFIG:BEGIN` and `CONFIG:END`. `BSUOS` and `BOUNDS` in the page are `CFG.bsuos` and `CFG.bounds`.
 - `scripts/admin-write.mjs`: `mergeChanges` folds the Admin page's changes into the three data files (rows replaced in place, CSV line endings kept); `writeRepo` writes them and runs the three sync scripts. `main.js` calls it only when running from source.
-- `proxy.js`: the BM Winners proxy for the browser copy (see Browser copy). Stateless; reuses `europe.js`'s allow-lists. Runs from `scripts/serve.mjs` (`npm run web`) or as a Cloudflare Worker (`worker/index.js`, `worker/wrangler.toml`).
+- `proxy.js`: the BM Winners proxy for the browser copy (see Browser copy). Stateless; reuses `europe.js`'s allow-lists. Runs from `scripts/serve.mjs` (`npm run web`) or as the Cloudflare Worker `balancing-mech` (`wrangler.toml` at the top, `worker/index.js`), which also serves `app/` as static files. Cloudflare's Workers Builds deploys it from GitHub on every push to `main`, so `wrangler.toml` must stay at the top of the repo and keep the name `balancing-mech`.
 - `.github/workflows/pages.yml`: on every push to `main`, runs `npm test` and publishes `app/` to GitHub Pages.
 - `installer.nsi`: hand-written NSIS installer, used only when building on Linux (see Build).
 
@@ -262,11 +262,11 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 
 - The page runs in any browser. GB data (Elexon, NESO), the guide, Admin (kept in localStorage) and the CORS-open European sources need nothing else. Desktop-only: notifications, start with Windows, the error log file, Write to repo.
 - The Europe sources without CORS go through the **BM Winners proxy** (`proxy.js`): routes `/proxy/ping`, `/proxy/entsoe` `{params, token}`, `/proxy/open` `{src, path, q}` and `/proxy/keyed` `{src, path, q, key}`, POSTed as `text/plain` JSON so there is no preflight. It runs `europe.query`, `openJson` and `keyedFetcher` with their allow-lists and rate limits, stores nothing, and answers only pages on localhost or in `DEFAULT_ORIGINS` (the GitHub Pages address), plus `ALLOWED_ORIGINS` (Worker) or `BMW_ORIGINS` (`npm run web`).
-- In the page (`WEB`, `webBridge`, `webProxy`, `webForget`): with no `window.bmw`, a page served from localhost looks for the proxy at its own origin; elsewhere the user gives the address under **Proxy address** on the Europe page (`#euProxyForm`, remembered as `bmw_proxy`). Once it answers, `window.bmw = {europe: webBridge()}` (with `web: true`; no `desktop`), so every Europe path works as in the app. The token and keys are kept in localStorage (`bmw_entsoe`, `bmw_eukeys`), not encrypted, and the page says so.
+- In the page (`WEB`, `webBridge`, `webProxy`, `webForget`): with no `window.bmw`, a page served from localhost or `*.workers.dev` looks for the proxy at its own origin (the proxy always allows its own origin); elsewhere the user gives the address under **Proxy address** on the Europe page (`#euProxyForm`, remembered as `bmw_proxy`). Once it answers, `window.bmw = {europe: webBridge()}` (with `web: true`; no `desktop`), so every Europe path works as in the app. The token and keys are kept in localStorage (`bmw_entsoe`, `bmw_eukeys`), not encrypted, and the page says so.
 - The CSP's `connect-src` allows `'self'`, `http://localhost:*`, `http://127.0.0.1:*` and `https://*.workers.dev` for the proxy. A proxy on another host would need adding there.
 - GitHub Pages: `.github/workflows/pages.yml` publishes `app/`. Pages has to be switched on once (Settings > Pages > Source: GitHub Actions), and needs a public repository or a paid plan.
 - Tests: `openPage({url, proxy})` sends `/proxy/` calls through the real `proxy.handle` with a fake upstream (`fakeUpstream`, `viaProxy`); the proxy and `serve.mjs` have their own tests.
-- Not yet tested: the Worker on Cloudflare (it needs `nodejs_compat` for `Buffer` and `zlib`).
+- The Worker needs `nodejs_compat` for `Buffer` and `zlib`; checked with `wrangler dev` against the real ENTSO-E API, including ZIP answers (2026-12-07).
 
 ## Caching
 
