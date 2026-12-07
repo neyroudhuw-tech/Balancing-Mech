@@ -18,6 +18,8 @@ Windows desktop app (Electron) that shows who got paid to balance the GB grid: B
 - `scripts/build-map.mjs`: writes the GB outline (`GB`: projected SVG paths and projection constants) between `MAP:BEGIN` and `MAP:END`, from Natural Earth's 1:50m map units GeoJSON. You only need to run it if the outline or the map's extent changes.
 - `scripts/build-europe-map.mjs`: writes the Europe outline (`EUMAP`) between `EUMAP:BEGIN` and `EUMAP:END`, from the same Natural Earth file, clipped to the view. Run it only if the outline or the extent changes (`npm run europe-map -- <geojson>`).
 - `data/eu-owners.csv`: European owner groups, one row per regular expression matched against a company name (`applies_to` `company`: Nord Pool's market participant) or a plant or unit name (`plant`: ENTSO-E units, German redispatch). `basis` is `name` (the group is in the company's name), `known` (widely published ownership; needs a `source`) or `tso` (a grid operator).
+- `data/pricecap.csv`: Ofgem's price cap, one row per period (from 2019-01-01), payment method (`dd`, `sc`, `ppm`) and fuel (`elec`, `gas`): typical kWh, typical bill, standing charges a year, unit rate (p/kWh), standing charge (p/day), and the bill split into wholesale, network, policy, operating, margin, adjustment and VAT. Built by `scripts/build-pricecap.mjs` from Ofgem's default tariff cap level workbook. Never hand-edit it.
+- `scripts/sync-pricecap.mjs`: writes `CAP` between `PRICECAP:BEGIN` and `PRICECAP:END`, and warns if a row's parts don't add up to its bill.
 - `scripts/sync-eu-owners.mjs`: writes `EU_OWNERS` between `EUOWNERS:BEGIN` and `EUOWNERS:END`, and warns on bad patterns or a `known` row with no source.
 - `test/headless.test.mjs`: runs the page in jsdom against a fake Elexon API (with `fake-indexeddb`). It sets `window.__bmwTest` before the page runs to shorten timeouts, skip retry waits and reach internal functions (`stationKey`, `compute`, `holdback`, `dayCache` and so on); the page exposes nothing unless that object exists.
 - `data/config.json`: extra station names, BSUoS rates (`bsuos`) and the live map's grid boundaries (`bounds`).
@@ -40,6 +42,8 @@ npm run batteries    # re-download REPD, the TEC register and Elexon units and r
 npm run batteries:sync   # after editing data/batteries.csv or the review file
 npm run europe-map -- <ne_50m_admin_0_map_units.geojson>   # only if the Europe outline changes
 npm run eu-owners    # after editing data/eu-owners.csv
+npm run pricecap -- <default-tariff-cap-level.xlsx> <url>   # after each Ofgem cap announcement
+npm run pricecap:sync    # after editing data/pricecap.csv
 npm run dist         # Windows installer via electron-builder (run on Windows)
 npm run web          # browser copy with the proxy at http://localhost:8787
 ```
@@ -71,7 +75,7 @@ claude
 
 ## Data: Elexon Insights API
 
-Base `https://data.elexon.co.uk/bmrs/api/v1`. Public, no key, CORS open. The page's CSP allows `connect-src https://data.elexon.co.uk https://api.neso.energy` (NESO only for the live boundary flows) and fonts from `'self'`, so any new host must be added there.
+Base `https://data.elexon.co.uk/bmrs/api/v1`. Public, no key, CORS open. The page's CSP allows `connect-src https://data.elexon.co.uk https://api.neso.energy` (plus the Europe, carbon and Octopus hosts) (NESO only for the live boundary flows) and fonts from `'self'`, so any new host must be added there.
 
 Live view: `/datasets/FUELINST` (5-minute generation and interconnector flows), `/datasets/BOALF` (acceptances), `/datasets/PN?settlementDate=&settlementPeriod=` (all units' plans for one period, about 2,800 rows), `/system/frequency`.
 
@@ -131,6 +135,14 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - Sources: FUELHH (already part of the day load), Elexon's solar estimate (`/generation/actual/per-type/wind-and-solar`, `sol`; FUELHH has no solar) and the Carbon Intensity API (`api.carbonintensity.org.uk/intensity/date/{D}`, `ci`, `carbonDay`; CORS open, in the CSP). Carbon is matched to settlement periods on the system prices' start times. Either can fail without stopping the day; it is named in the status line.
 - Findings (`mixPoints`, keep them neutral): the biggest source and its peak, the low-carbon share and its range, gas's share of generation against its share of turn-up money, wind turned down as a share of what it could have generated, turn-up cost in the 10 gassiest half-hours against the 10 least gassy, imports and exports, and carbon intensity.
 - Tests: the fake API serves FUELHH, solar and carbon (`noCarbon` to fail it). jsdom has no layout, so the chart is checked by calling `drawMix` on a sized stand-in.
+
+## Tariffs and the price cap
+
+- Dashboard section **Tariffs and the price cap** (`#tarSec`, `renderTariffs`, `TAR`), after Balancing costs; region (`bmw_treg`, GSP group) and payment method (`bmw_tpay`) are remembered. Products `pricecap` (need `cap`, always available) and `tariffs` (need `tar`), both in the Reference group (`TAR_PRODUCTS`).
+- **Price cap** (`CAP`, `capAt`, `capParts`): Ofgem's GB average from sheet "1b Historical level tables" of the default tariff cap level workbook. Unit rate = (cap at typical use − cap at nil use) ÷ typical kWh; standing charge = nil ÷ 365. Typical kWh per period from the Notes sheet (3,100 / 12,000 to Dec 2025, 2,700 / 11,500 to Jun 2026, then 2,500 / 9,500), so typical bills either side of those dates are not like for like. Before the levelisation allowance (since April 2024), so standing charges are about 1p a day under Ofgem's quoted rates; unit rates match Ofgem's (checked 2026-12-07: Jan–Mar 2027 32.69p and 10.96p). Oct 2022 to Jun 2023 households paid the Energy Price Guarantee instead.
+- **Keep it current:** after each cap announcement (late Feb, May, Aug, Nov) download the new workbook, run `npm run pricecap -- <file> <url>` then `npm run pricecap:sync`, `npm test`, commit.
+- **Octopus Energy** (`api.octopus.energy/v1`, public, no key, CORS open, in the CSP; `octGet` follows `next` pages): products are found by `display_name` (`Flexible Octopus`, `Agile Octopus`, import, not prepay), because Octopus versions the codes. Flexible: unit rates and standing charges for electricity and gas, tariff code `E-1R-{code}-{letter}` / `G-1R-…` where the letter is the GSP group without `_`; payment `DIRECT_DEBIT` or `NON_DIRECT_DEBIT` (none shown for prepayment). Agile (`loadAgile`): the London day's half-hours in time order; a day before the current product's `available_from` looks up `/products/?available_at=`. Loaded once per session after the first day, like costs (`TEST.tariffs` in the tests, `openPage({tariffs: true})` with `fakeOctopus`).
+- Findings (`agilePoints`, neutral): Agile's day average against the cap, cheapest and dearest half-hours, the 16:00–19:00 peak, half-hours at or below zero, and how closely it moved with the system buy price.
 
 ## Station map
 

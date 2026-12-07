@@ -102,7 +102,7 @@ async function openPage(opts = {}) {
   virtualConsole.on('error', m => logs.push(String(m)));
   virtualConsole.on('jsdomError', e => errors.push(e.message));
   const dom = new JSDOM(html, {url: opts.url || 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(w) {
-    w.__bmwTest = {timeout: 100, backoff: 0, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe};
+    w.__bmwTest = {timeout: 100, backoff: 0, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs};
     if (opts.bmw) w.bmw = opts.bmw(w);
     w.ResizeObserver = class { observe() {} disconnect() {} };
     w.URL.createObjectURL = b => { w.__lastBlob = b; return 'blob:x'; };
@@ -1892,4 +1892,171 @@ test('fuel mix: carbon intensity is optional, and a missing day says so', async 
   assert.ok(T.MODEL().mix.tot.gas > 0, 'the rest still loads');
   const none = await openPage({status: p => p.startsWith('/datasets/FUELHH') ? 404 : 200});
   assert.match(none.text(none.$('#mixLede')), /Generation by fuel did not load/);
+});
+
+/* ---------- tariffs and the price cap ---------- */
+import {build as buildCap, period as capPeriod, readXlsx} from '../scripts/build-pricecap.mjs';
+import {sync as syncCap} from '../scripts/sync-pricecap.mjs';
+
+test('price cap block in the page matches data/pricecap.csv', () => {
+  const r = syncCap();
+  assert.equal(r.changed, false, 'run npm run pricecap:sync');
+  assert.deepEqual(r.problems, []);
+  assert.ok(r.n >= 150);
+});
+
+// a made-up copy of Ofgem's workbook: two periods, three payment methods
+function capBook() {
+  const sh = [], blk = (name, k) => {
+    const P = ['Oct 2018 - Mar 2019', 'Apr 2019 - Sep 2019'];
+    sh.push([, name]);
+    sh.push([, 'Electricity: Single-Rate Metering Arrangement', , , , 'Gas']);
+    sh.push([, 'Nil consumption', ...P, , 'Nil consumption', ...P]);
+    sh.push([, 'NC', 80 * k, 80 * k, , 'NC', 90 * k, 90 * k]);
+    sh.push([, 'Total_GB average', 80 * k, 80 * k, , 'Total_GB average', 90 * k, 90 * k]);
+    sh.push([, 'Total inc VAT', 84 * k, 84 * k, , 'Total inc VAT', 94.5 * k, 94.5 * k]);
+    sh.push([, 'Typical consumption', ...P, , 'Typical consumption', ...P]);
+    sh.push([, 'DF', 300 * k, 400 * k, , 'DF', 400 * k, 500 * k]);
+    sh.push([, 'NC', 100 * k, 100 * k, , 'NC', 100 * k, 100 * k]);
+    sh.push([, 'Total_GB average', 400 * k, 500 * k, , 'Total_GB average', 500 * k, 600 * k]);
+    sh.push([, 'Total inc VAT', 420 * k, 525 * k, , 'Total inc VAT', 525 * k, 630 * k]);
+  };
+  blk('Other Payment Method', 1); blk('Standard Credit', 1.1); blk('PPM', 1.05);
+  const notes = [['Typical consumption (MWh) effective dates'], ['Fuel / Benchmark Metering Arrangement', 'April 2018 - December 2025', 'January 2026 -June 2026'],
+    ['Electricity - Single-Rate Metering Arrangement', 3.1, 2.7], ['Electricity - Multi-Register Metering Arrangement', 4.2, 3.9], ['Gas', 12, 11.5]];
+  return {'1b Historical level tables': sh, Notes: notes};
+}
+
+test('price cap: builds unit rates and standing charges from Ofgem\'s workbook', () => {
+  assert.deepEqual(capPeriod('Apr 2023 - June 2023'), ['2023-04-01', '2023-06-30']);
+  assert.deepEqual(capPeriod('Oct 2023 - Dec 2023'), ['2023-10-01', '2023-12-31']);
+  assert.equal(capPeriod('Typical consumption'), null);
+  const rows = buildCap(capBook(), 'https://example.test/cap.xlsx');
+  assert.equal(rows.length, 12, 'two periods × three payment methods × two fuels');
+  const e = rows.find(r => r.payment === 'dd' && r.fuel === 'elec' && r.period_end === '2019-03-31');
+  assert.equal(e.period_start, '2019-01-01', 'the cap began in January 2019');
+  assert.equal(e.typical_kwh, 3100);
+  assert.equal(e.unit_p_kwh, Math.round((420 - 84) / 3100 * 100 * 1000) / 1000);
+  assert.equal(e.standing_p_day, Math.round(84 / 365 * 100 * 1000) / 1000);
+  assert.deepEqual([e.wholesale_gbp, e.network_gbp, e.vat_gbp, e.bill_gbp], [300, 100, 20, 420]);
+  const g = rows.find(r => r.payment === 'sc' && r.fuel === 'gas' && r.period_start === '2019-04-01');
+  assert.equal(g.typical_kwh, 12000);
+  assert.equal(g.bill_gbp, 693);
+  assert.equal(g.source, 'https://example.test/cap.xlsx');
+  assert.throws(() => buildCap({Notes: []}), /not a Default tariff cap level workbook/);
+  // and reads a real .xlsx (a ZIP of XML): shared and inline strings, numbers
+  const xml = {
+    'xl/workbook.xml': '<workbook><sheets><sheet name="Notes" sheetId="1" r:id="rId1"/></sheets></workbook>',
+    'xl/_rels/workbook.xml.rels': '<Relationships><Relationship Id="rId1" Type="x" Target="worksheets/sheet1.xml"/></Relationships>',
+    'xl/sharedStrings.xml': '<sst><si><t>Gas &amp; power</t></si></sst>',
+    'xl/worksheets/sheet1.xml': '<worksheet><sheetData><row r="2"><c r="B2" t="s"><v>0</v></c><c r="C2"><v>3.1</v></c><c r="AA2" t="inlineStr"><is><t>inline</t></is></c></row></sheetData></worksheet>'};
+  const ents = Object.entries(xml).map(([n, d]) => { const name = Buffer.from(n), data = Buffer.from(d), lh = Buffer.alloc(30), ch = Buffer.alloc(46);
+    lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt32LE(data.length, 18); lh.writeUInt32LE(data.length, 22); lh.writeUInt16LE(name.length, 26);
+    ch.writeUInt32LE(0x02014b50, 0); ch.writeUInt32LE(data.length, 20); ch.writeUInt32LE(data.length, 24); ch.writeUInt16LE(name.length, 28);
+    return {local: Buffer.concat([lh, name, data]), ch, name}; });
+  let off = 0; const locals = [], cds = [];
+  for (const f of ents) { f.ch.writeUInt32LE(off, 42); locals.push(f.local); cds.push(Buffer.concat([f.ch, f.name])); off += f.local.length; }
+  const cd = Buffer.concat(cds), end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(ents.length, 8); end.writeUInt16LE(ents.length, 10); end.writeUInt32LE(cd.length, 12); end.writeUInt32LE(off, 16);
+  const book = readXlsx(Buffer.concat([...locals, cd, end]));
+  assert.deepEqual([book.Notes[1][1], book.Notes[1][2], book.Notes[1][26]], ['Gas & power', 3.1, 'inline']);
+});
+
+// Octopus Energy's public API: products, Flexible rates by region (paged), Agile by half-hour
+const londonMidnight = D => { for (const h of [0, 1]) { const t = Date.parse(D + 'T00:00:00Z') - h * 3600e3; if (new Intl.DateTimeFormat('en-GB', {timeZone: 'Europe/London', hour: '2-digit', hourCycle: 'h23'}).format(t) === '00') return t; } };
+function fakeOctopus(url, calls) {
+  if (!url.startsWith('https://api.octopus.energy/v1/')) return null;
+  calls.push(url);
+  const u = new URL(url), q = u.searchParams;
+  const prod = (code, name, extra = {}) => ({code, display_name: name, direction: 'IMPORT', is_business: false, is_prepay: false, available_from: '2023-03-28T10:35:00+01:00', ...extra});
+  if (u.pathname === '/v1/products/') return {count: 3, next: null, results: q.get('available_at') ? [prod('AGILE-OLD', 'Agile Octopus')]
+    : [prod('PREPAY-VAR-18-09-21', 'Flexible Octopus', {is_prepay: true}), prod('VAR-22-11-01', 'Flexible Octopus'), prod('AGILE-24-10-01', 'Agile Octopus', {available_from: '2024-10-01T00:00:00+01:00'})]};
+  const m = u.pathname.match(/\/products\/([^/]+)\/(electricity|gas)-tariffs\/([EG])-1R-\1-([A-P])\/(standard-unit-rates|standing-charges)\/$/);
+  if (!m) return null;
+  const [, code, fuel, , , kind] = m, r = (v, from, to, pm) => ({value_exc_vat: v, value_inc_vat: v, valid_from: from, valid_to: to, payment_method: pm});
+  if (code.startsWith('AGILE')) {
+    const D = new Date(Date.parse(q.get('period_from').slice(0, 10) + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10), t0 = londonMidnight(D);
+    // a few half-hours either side of the day, which should be left out
+    return {count: 52, next: null, results: Array.from({length: 52}, (_, i) => { const sp = i - 1; return r(sp === 3 ? -2 : 10 + sp, new Date(t0 + (i - 2) * 18e5).toISOString(), new Date(t0 + (i - 1) * 18e5).toISOString(), null); }).reverse()};
+  }
+  if (fuel === 'electricity' && kind === 'standard-unit-rates') {
+    if (q.get('page') === '2') return {count: 3, next: null, results: [r(24.9, '2026-04-01T00:00:00+01:00', '2026-10-01T00:00:00+01:00', 'DIRECT_DEBIT')]};
+    return {count: 3, next: url + '&page=2', results: [r(26.6, '2026-10-01T00:00:00+01:00', null, 'DIRECT_DEBIT'), r(28.1, '2026-10-01T00:00:00+01:00', null, 'NON_DIRECT_DEBIT')]};
+  }
+  const v = fuel === 'electricity' ? 41.39 : kind === 'standard-unit-rates' ? 8.15 : 29.24;
+  return {count: 1, next: null, results: [r(v, '2026-04-01T00:00:00+01:00', null, 'DIRECT_DEBIT'), r(v + 1, '2026-04-01T00:00:00+01:00', null, 'NON_DIRECT_DEBIT')]};
+}
+
+test('tariffs: the price cap, Flexible Octopus by region and Agile Octopus on the loaded day', async () => {
+  const calls = [];
+  const p = await openPage({tariffs: true, open: u => fakeOctopus(u, calls)}), {$, w, text, until, T, errors} = p;
+  await until(() => T.TAR.flex._C && T.TAR.ag[T.MODEL().D + '|_C']?.rows);
+  const body = () => text($('#tarBody'));
+  const today = new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/London'}).format(new Date()), e = T.capAt(today, 'dd', 'elec');
+  if (e) {
+    assert.match(body(), new RegExp(`is ${e.unit.toFixed(2)}p per kWh of electricity with a ${e.sc.toFixed(2)}p daily standing charge`));
+    assert.match(body(), /For a home using 2,700 kWh of electricity a year that is about £[\d,]+ a year/);
+  } else assert.match(body(), /No price cap figures for today/);
+  assert.match(body(), /Flexible Octopus \(VAR-22-11-01\) in London: 26\.60p\/kWh and 41\.39p a day for electricity, 8\.15p\/kWh and 29\.24p a day for gas, by Direct Debit/);
+  assert.ok(calls.some(u => u.includes('&page=2')), 'follows the next page');
+  assert.equal(T.TAR.flex._C.eu.length, 3);
+  assert.ok(!calls.some(u => u.includes('PREPAY')), 'prepay products are not Flexible Octopus');
+  // Agile: the day only, in time order
+  const A = T.TAR.ag[T.MODEL().D + '|_C'];
+  assert.equal(A.rows.length, 48);
+  assert.equal(A.code, 'AGILE-24-10-01');
+  assert.deepEqual([A.rows[0].t, A.rows[0].p, A.rows[47].t, A.rows[47].p], ['00:00', 11, '23:30', 58]);
+  const ag = body();
+  assert.match(ag, /Cheapest half-hour -2\.00p at 01:00; dearest 58\.00p at 23:30/);
+  assert.match(ag, /In 1 half-hour the price was zero or below/);
+  assert.match(ag, /Agile Octopus in London averaged [\d.]+p\/kWh over the day/);
+  // history charts: one row a month from January 2019, with Octopus where it has rates
+  const R = T.tarMonths();
+  assert.equal(R[0].t, 'Jan 2019');
+  assert.ok(isFinite(R[0].ce) && !isFinite(R[0].fe), 'no Octopus line before its rates');
+  assert.equal(R.find(r => r.D === '2026-11-15').fe, 26.6);
+  assert.equal(R.find(r => r.D === '2026-05-15').fe, 24.9);
+  const box = {clientWidth: 900, clientHeight: 300, innerHTML: ''};
+  T.drawStackBars(box, T.capParts('dd'), ['wholesale', 'network', 'vat'], v => '£' + v);
+  assert.ok((box.innerHTML.match(/<rect [^>]*style="fill:var\(--/g) || []).length >= T.capParts('dd').length * 2);
+  assert.match(box.innerHTML, /2019<\/text>.*2020<\/text>/s);
+  // payment method and region
+  $('#tPay').value = 'ppm'; $('#tPay').dispatchEvent(new w.Event('change', {bubbles: true}));
+  assert.match(body(), /Octopus prices prepayment on separate tariffs/);
+  assert.equal(w.localStorage.getItem('bmw_tpay'), 'ppm');
+  $('#tPay').value = 'dd'; $('#tPay').dispatchEvent(new w.Event('change', {bubbles: true}));
+  $('#tReg').value = '_P'; $('#tReg').dispatchEvent(new w.Event('change', {bubbles: true}));
+  await until(() => T.TAR.flex._P && T.TAR.ag[T.MODEL().D + '|_P']?.rows);
+  assert.ok(calls.some(u => u.includes('E-1R-VAR-22-11-01-P/')) && calls.some(u => u.includes('E-1R-AGILE-24-10-01-P/')));
+  assert.match(body(), /in North Scotland/);
+  // a day before the current Agile product looks up the one in force then
+  T.TAR.prod.agileFrom = '2099-01-01'; delete T.TAR.ag[T.MODEL().D + '|_P']; T.renderTariffs();
+  await until(() => T.TAR.ag[T.MODEL().D + '|_P']?.code);
+  assert.equal(T.TAR.ag[T.MODEL().D + '|_P'].code, 'AGILE-OLD');
+  // the data products
+  T.openProduct('pricecap');
+  assert.equal(T.pdata().S.length, T.CAP.rows.length / 2);
+  assert.equal(T.pdata().D.length, T.CAP.rows.length);
+  assert.equal(T.pdata().S[0].period_start, '2019-01-01');
+  for (const r of w.document.querySelectorAll('#prodBody table.schema tbody tr')) assert.ok(text(r.cells[3]).length > 5);
+  T.openProduct('tariffs');
+  assert.ok(T.pdata().S.some(r => r.region === 'North Scotland' && r.fuel === 'Gas' && r.charge === 'Standing charge' && r.pence === 29.24));
+  assert.equal(T.pdata().D.length, 48);
+  assert.equal(T.pdata().D[0].agile_p_kwh, 11);
+  for (const r of w.document.querySelectorAll('#prodBody table.schema tbody tr')) assert.ok(text(r.cells[3]).length > 5);
+  assert.deepEqual(errors, []);
+  p.w.close();
+});
+
+test('tariffs: Octopus failing is named, and nothing is fetched from Octopus unless switched on', async () => {
+  const p = await openPage({tariffs: true}), {$, text, until, logs} = p;
+  await until(() => /Could not load Octopus Energy's tariffs/.test(text($('#tarBody'))));
+  assert.match(text($('#tarBody')), /HTTP 404 from Octopus Energy\. Try again/);
+  assert.ok(logs.some(l => /tariffs from Octopus Energy/.test(l)));
+  assert.match(text($('#tarBody')), /What the cap pays for/, 'the cap still shows');
+  p.w.close();
+  const calls = [], q = await openPage({open: u => fakeOctopus(u, calls)});
+  assert.equal(calls.length, 0);
+  assert.match(q.text(q.$('#tarBody')), /Octopus Energy's tariffs load after the first day/);
+  q.w.close();
 });

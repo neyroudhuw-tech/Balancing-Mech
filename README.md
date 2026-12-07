@@ -7,6 +7,7 @@ Who got paid to balance the GB grid. A small Windows app that pulls Elexon's pub
 - stations paid well above the market index, and units running only on NESO's instruction
 - owner-group totals over any period, such as winter to date
 - the fuel mix each half-hour (gas, nuclear, wind, solar, imports and the rest) with the carbon intensity, and how each fuel's share of the electricity compares with its share of balancing money
+- what households pay: Ofgem's price cap since 2019 (unit rates, standing charges and what the bill pays for), Octopus Energy's Flexible tariff by region against it, and Agile Octopus's half-hourly prices on the day against the system price
 - a map of where the money went, for a day or a period, plus a live view (every 5 minutes) of which units NESO is turning up and down, interconnector flows and how full the main grid boundaries are
 - a morning alert when yesterday was expensive
 - a plain-English guide for households: how balancing works, how it reaches electricity bills (with a calculator) and why prices rise and fall
@@ -62,6 +63,17 @@ Three more sources need a free key of your own, entered on the Europe page under
 - Netztransparenz (Germany): redispatch by power station, meaning which plant the grid operators told to turn up or down, how much and why
 
 ENTSO-E doesn't let web pages call it directly, so it needs the desktop app or the proxy (see In a browser); the same goes for Nord Pool, Energinet and the three keyed sources. Great Britain stays on Elexon and NESO, since ENTSO-E has had no GB data since 2021. The outline of Europe is from Natural Earth (public domain).
+
+## Price cap and tariffs
+
+`data/pricecap.csv` holds Ofgem's price cap for every period since January 2019 (GB average: unit rates, standing charges and the bill split by what it pays for), taken from Ofgem's price cap model. Ofgem announces each new cap in late February, May, August and November and publishes a new "default tariff cap level" workbook on [its price cap page](https://www.ofgem.gov.uk/energy-regulation/domestic-and-non-domestic/energy-pricing-rules/energy-price-cap/energy-price-cap-default-tariff-levels). Download it, then:
+
+```
+npm run pricecap -- <default-tariff-cap-level.xlsx> <its URL>
+npm run pricecap:sync
+```
+
+Octopus Energy's tariffs come live from its public API (api.octopus.energy, no key). Octopus is the only large supplier that publishes its tariffs as open data.
 
 ## Owner mapping
 
