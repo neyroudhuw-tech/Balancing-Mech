@@ -17,6 +17,8 @@
     "config": "node scripts/sync-config.mjs",
     "batteries": "node scripts/build-batteries.mjs",
     "batteries:sync": "node scripts/sync-batteries.mjs",
+    "pipeline": "node scripts/build-pipeline.mjs",
+    "pipeline:sync": "node scripts/sync-pipeline.mjs",
     "europe-map": "node scripts/build-europe-map.mjs",
     "eu-owners": "node scripts/sync-eu-owners.mjs",
     "web": "node scripts/serve.mjs",

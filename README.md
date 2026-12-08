@@ -11,6 +11,7 @@ Who got paid to balance the GB grid. A small Windows app that pulls Elexon's pub
 - what households pay: Ofgem's price cap since 2019 (unit rates, standing charges and what the bill pays for), Octopus Energy's Flexible tariff by region against it, and Agile Octopus's half-hourly prices on the day against the system price
 - national demand: the day against a typical day of the same kind, an average weekday by season, NESO's day-ahead forecast against a weather-based model of our own, tomorrow's forecast, and whether forecast misses go with dearer balancing
 - Forecasts: the demand model opened up, to test changes to it (which inputs, the weather as it happened or as forecast a day ahead, Elexon's solar figures), see where it goes wrong by half-hour, day type, temperature and sunshine, how each input adds up to a forecast, an experiment log and model versions, and a daily track record of forecasts made before the day
+- Where to build: for investors and planners, where NESO paid to turn plant down and up by region and station, beside every battery project operating, being built, consented or in planning (from DESNZ's Renewable Energy Planning Database), on a map with the main grid boundaries, with a brief to download
 - a map of where the money went, for a day or a period, plus a live view (every 5 minutes) of which units NESO is turning up and down, interconnector flows and how full the main grid boundaries are
 - a morning alert when yesterday was expensive
 - a plain-English guide for households: how balancing works, how it reaches electricity bills (with a calculator) and why prices rise and fall
@@ -104,6 +105,10 @@ The **Forecasts** page opens the model up. Choose its inputs (temperature, sunsh
 A GitHub Actions job (`.github/workflows/forecast.yml`, daily at 13:15 UTC, after NESO's noon forecast) forecasts tomorrow with the dashboard's model and records it with NESO's forecast in `forecasts.csv` on the `forecasts` branch, then fills in the actual once Elexon publishes the day. The page reads that file as its track record. Run it by hand with `node scripts/forecast-daily.mjs forecasts.csv`.
 
 Every data product can be downloaded as a Jupyter notebook ("Open in Python"), with the data inside it, so it opens in Jupyter, VS Code or Google Colab with nothing else to fetch.
+
+## Where to build
+
+The **Where to build** page sets where NESO paid to turn plant down (the grid could not carry the power) and up against the battery storage already operating, under construction, consented and in planning in each region and near each station, from DESNZ's Renewable Energy Planning Database (REPD, quarterly, Open Government Licence). It works from a period added up under "Owners over a period" (a winter is best) or the loaded day, and gives turn-down money per MW of storage built or building by region, the stations paid most to turn down with the storage within 20 km, the plant paid most to turn up, and a brief to send on. These are pointers from where the money went, not a network model, and REPD's pipeline is planning status, not connection dates. Refresh it each quarter with `npm run pipeline` then `npm run pipeline:sync`.
 
 ## Price cap and tariffs
 

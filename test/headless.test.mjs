@@ -9,6 +9,8 @@ import {sync} from '../scripts/sync-owners.mjs';
 import {sync as syncLocations} from '../scripts/sync-locations.mjs';
 import {sync as syncConfig} from '../scripts/sync-config.mjs';
 import {sync as syncBatteries} from '../scripts/sync-batteries.mjs';
+import {sync as syncPipeline} from '../scripts/sync-pipeline.mjs';
+import {pipelineRows} from '../scripts/build-pipeline.mjs';
 import {mergeChanges} from '../scripts/admin-write.mjs';
 
 const html = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
@@ -905,6 +907,56 @@ test('the last data product opened is reopened at start-up', async () => {
 });
 
 /* ---------- batteries ---------- */
+
+test('battery pipeline in the page matches data/battery-pipeline.csv, and REPD rows are filtered and placed', () => {
+  const r = syncPipeline();
+  assert.equal(r.changed, false, 'run npm run pipeline:sync');
+  assert.deepEqual(r.problems, []);
+  assert.ok(r.n > 1000);
+  const row = (id, st, extra = {}) => ({'Ref ID': id, 'Technology Type': 'Battery', 'Development Status (short)': st, 'Site Name': ' Site  ' + id, 'Operator (or Applicant)': 'Op', 'Installed Capacity (MWelec)': '49.9', 'X-coordinate': '530000', 'Y-coordinate': '180000', Country: 'England', 'Storage Co-location REPD Ref ID': '', ...extra});
+  const {rows, skipped} = pipelineRows([row('3', 'Operational'), row('1', 'Awaiting Construction'), row('2', 'Application Refused'), row('4', 'Under Construction', {Country: 'Northern Ireland'}), row('5', 'Appeal Lodged', {'X-coordinate': ''}), row('6', 'Application Submitted', {'Technology Type': 'Solar Photovoltaics'})]);
+  assert.deepEqual(rows.map(x => [x.repd_id, x.status, x.site]), [['1', 'consented', 'Site 1'], ['3', 'operational', 'Site 3']]);
+  assert.equal(skipped.noSite, 1);
+  assert.ok(Math.abs(rows[0].lat - 51.505) < 0.01 && Math.abs(rows[0].lon - -0.13) < 0.02, 'British National Grid 530000, 180000 is central London');
+});
+
+test('where to build: turn-down and turn-up by region beside the storage there, sites near each station, a brief and two products', async () => {
+  const {$, w, T, text, blobText, errors} = await openPage();
+  $('#pgTabs button[data-pg=siting]').click();
+  assert.equal($('#pgSiting').hidden, false);
+  const body = text($('#sitBody'));
+  assert.match(body, /From the loaded day/);
+  assert.match(body, /Storage: where the turn-down money is/);
+  const X = T.siting(T.sitSource());
+  assert.equal(X.src.kind, 'day');
+  // every project counted once, in one region and one status
+  const P = T.pipeProjects(), inRows = X.rows.reduce((a, x) => a + x.o + x.c + x.a + x.p, 0), withG = P.filter(p => p.g).reduce((a, p) => a + p.mw, 0);
+  assert.ok(Math.abs(inRows - withG) < 1e-6);
+  assert.ok(P.filter(p => p.g).length > 0.9 * P.length, 'nearly every project gets a region');
+  assert.equal(X.down, X.rows.reduce((a, x) => a + x.down, 0));
+  for (const x of X.rows) if (x.o + x.c > 0) assert.ok(Math.abs(x.perMW - x.down / (x.o + x.c)) < 1e-9);
+  // storage near a station is within 20 km
+  const c = X.cands[0] || X.upSites[0];
+  if (c) { const n = T.storageNear(c.L, P); assert.equal(n.o + n.c + n.a + n.p, P.filter(p => { const dy = (p.lat - c.L[0]) * 111.2, dx = (p.lon - c.L[1]) * 111.2 * Math.cos((p.lat + c.L[0]) / 2 * Math.PI / 180); return Math.hypot(dx, dy) <= 20; }).reduce((a, p) => a + p.mw, 0)); }
+  // layers are remembered
+  $('#sitBody [data-sitl=a]').click();
+  assert.equal(JSON.parse(w.localStorage.getItem('bmw_sit')).a, true);
+  assert.ok($('#sitBody .sitmap svg rect'));
+  // the brief has no scripts
+  $('#sitBody [data-sit=report]').click();
+  const html = await blobText();
+  assert.match(html, /^<!DOCTYPE html>/);
+  assert.match(html, /Where storage and new supply would meet the constraints/);
+  assert.doesNotMatch(html, /<script/i);
+  // the products
+  T.openProduct('siting');
+  assert.equal(T.pdata().S.length, X.rows.length);
+  T.openProduct('pipeline');
+  assert.equal(T.pdata().D.length, T.PIPE.rows.length);
+  assert.ok(T.pdata().S.every(r => r.projects > 0));
+  assert.deepEqual(errors, []);
+  w.close();
+});
 
 test('battery facts in the page match data/batteries.csv, with only reviewed or confident links', () => {
   const r = syncBatteries();

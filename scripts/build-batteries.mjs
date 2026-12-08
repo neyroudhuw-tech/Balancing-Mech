@@ -20,12 +20,12 @@ const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.arg
 const UA = {'User-Agent': 'bm-winners-battery-build'};
 
 /* ---------- sources ---------- */
-async function getText(url, enc = 'utf8') {
+export async function getText(url, enc = 'utf8') {
   const r = await fetch(url, {headers: UA});
   if (!r.ok) throw new Error(`HTTP ${r.status} from ${url}`);
   return new TextDecoder(enc).decode(await r.arrayBuffer());
 }
-async function latestRepdUrl() {
+export async function latestRepdUrl() {
   const j = JSON.parse(await getText('https://www.gov.uk/api/content/government/publications/renewable-energy-planning-database-quarterly-extract'));
   const a = (j.details?.attachments || []).find(x => x.content_type === 'text/csv' && /REPD/i.test(x.title));
   if (!a) throw new Error('No REPD CSV on the GOV.UK page');

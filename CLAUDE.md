@@ -14,6 +14,7 @@ Windows desktop app (Electron) that shows who got paid to balance the GB grid: B
 - `data/locations.csv`: station → latitude and longitude, one row per station key. `basis` is `site` (from the Power Station Dictionary, MIT licence in `data/locations-LICENSE.txt`, or from REPD where `source` is `REPD <id>`; those keys become `LOC_REPD`) or `approximate` (placed by hand at the town or substation in the unit's name; not checked).
 - `scripts/sync-locations.mjs`: writes `LOC` and `LOC_APPROX` between `LOCATIONS:BEGIN` and `LOCATIONS:END`. It warns on coordinates outside GB and on duplicate keys.
 - `data/batteries.csv`: one row per battery station (from Elexon's unit list) with proposed links to REPD and the TEC register; see Batteries. Built by `scripts/build-batteries.mjs`; `data/batteries-review.csv` holds verdicts on single links; `data/batteries-meta.json` the register editions; `data/batteries-SOURCES.txt` the licences.
+- `data/battery-pipeline.csv`: every GB battery project in REPD that is operating, under construction, consented or in planning, with its site (`data/pipeline-meta.json` the edition). Built by `scripts/build-pipeline.mjs`; never hand-edit it. `scripts/sync-pipeline.mjs` writes `PIPE` between `PIPELINE:BEGIN` and `PIPELINE:END`. See Where to build.
 - `scripts/sync-batteries.mjs`: writes `BATT` and `BATT_META` between `BATTERIES:BEGIN` and `BATTERIES:END`, with only links marked `reviewed` or `confident`.
 - `scripts/build-map.mjs`: writes the GB outline (`GB`: projected SVG paths and projection constants) between `MAP:BEGIN` and `MAP:END`, from Natural Earth's 1:50m map units GeoJSON. You only need to run it if the outline or the map's extent changes.
 - `scripts/build-europe-map.mjs`: writes the Europe outline (`EUMAP`) between `EUMAP:BEGIN` and `EUMAP:END`, from the same Natural Earth file, clipped to the view. Run it only if the outline or the extent changes (`npm run europe-map -- <geojson>`).
@@ -41,6 +42,8 @@ npm run locations    # after editing data/locations.csv
 npm run config       # after editing data/config.json
 npm run batteries    # re-download REPD, the TEC register and Elexon units and re-link batteries
 npm run batteries:sync   # after editing data/batteries.csv or the review file
+npm run pipeline     # re-download REPD and rebuild data/battery-pipeline.csv (each quarter), then:
+npm run pipeline:sync
 npm run europe-map -- <ne_50m_admin_0_map_units.geojson>   # only if the Europe outline changes
 npm run eu-owners    # after editing data/eu-owners.csv
 npm run pricecap -- <default-tariff-cap-level.xlsx> <url>   # after each Ofgem cap announcement
@@ -268,6 +271,17 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - The map's "Batteries only" chip (`st.bat`, `battOnly`, not remembered) filters every view, including Live. With it on, "Size by MW" (`st.bmw`, `byMW`, `battMW`) sizes and ranks markers by battery export MW instead of money; colour still shows the profile. Battery markers note their MW in the list and tooltip in every view.
 - Admin, Owners: "Batteries with a suggested owner" lists BATT stations with no owner row whose REPD entry names an operator; the editor offers "Use … as the owner" (`suggestOwner`: an existing group with the same first word, otherwise the cleaned first name). It only fills the form; nothing is saved until Save.
 - The app shows a Battery section in the map's detail panel (`battBlock`) and a "Battery stations" data product in the menu's Reference group (`need: 'ref'`: available without a loaded day; money is added when one is loaded). Neither source gives energy capacity (MWh).
+
+## Where to build
+
+- Page **Where to build** (`#pgSiting`, `renderSiting`, menu entry after the evidence page, `bmw_page` = `siting`): for investors and planners, where storage, flexible supply or new demand would meet the constraints. From the period added up under Owners over a period (`sitSource`), otherwise the loaded day; "Add up winter to date" runs the owners form.
+- `siting(src)`: per region (GSP groups, north to south) turn-down paid (`down`, of which wind), turn-up paid (of which gas; fuel from `stFuel`, which returns labels such as "Gas (CCGT)"), and REPD storage MW by status (`o` operating, `c` under construction, `a` consented, `p` in planning), with turn-down £ per MW operating or building (`perMW`: how much of the constraint is already being met, not a revenue). Plus the 15 stations paid most to turn down and the 10 in England and Wales paid most to turn up, each with storage within 20 km (`storageNear`, `SIT_KM`); offshore wind farms are placed at sea, and the page says so.
+- `PIPE` (`{ed, built, ops, rows}`; a row is `[REPD id, site, operator index, MW, status, lat, lon, co-located id]`), `pipeProjects` gives each project the region of the nearest located station with one (approximate near edges; needs `REF`).
+- The map (`sitMapSvg`) is plain SVG with colours passed in (`SIT_C_PAGE`, `SIT_C_REP`), so the page and the brief share it: turn-down and turn-up circles on one £ scale over the layers switched on, storage squares by MW (solid built or building, outlined consented, dashed planning), boundaries. Layers are remembered as `bmw_sit`.
+- Findings (`sitPoints`) and "What the data can't show" (`SIT_CANT`) are generated and neutral: turn-down money is what NESO paid generators to stop, not what storage would earn; turn-up is not all because of constraints; REPD is planning status, not connection dates.
+- "Download the brief (HTML)" (`sitReport`: inline styles, no scripts). Products `siting` (group period, `need: 'sit'`) and `pipeline` (Reference, `need: 'pipe'`, always available).
+- **Keep it current:** REPD is quarterly; run `npm run pipeline` and `npm run pipeline:sync` with each edition (and `npm run batteries` for the links).
+- On real data (1 Oct to 7 Dec 2026): £79.5m paid to turn down, 98% in Scotland (97% of that to wind); North Scotland £37k per MW of storage built or building against South Scotland's £5k; £1.17bn paid to turn up in England and Wales, 91% to gas.
 
 ## Balancing costs and the evidence page
 
