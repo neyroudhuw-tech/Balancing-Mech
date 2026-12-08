@@ -2344,6 +2344,13 @@ test('forecasts: the lab tests a model day by day against NESO, explains a forec
     assert.equal(V.both.length, 20);
     assert.ok(Math.abs(V.neso - 500) < 1e-9);
     assert.ok(V.ours < 500, `our model missed by ${V.ours} MW`);
+    // the blend against the actual: every half-hour of the days with both forecasts
+    const BL = T.fcBlendRows(V);
+    assert.equal(BL.length, V.both.length * 48);
+    assert.ok(BL.every(r => isFinite(r.a) && isFinite(r.b)));
+    assert.ok(Math.abs(BL[29].b - (V.both[0].pr[30] + V.both[0].nf[30]) / 2) < 1e-6);
+    assert.match(body, /The blend against the actual/);
+    assert.match(body, /It missed by [\d,]+ MW a half-hour on average/);
     // a forecast is the sum of its parts
     const D = V.rows.at(-1).D, X = T.labExplain(D, 30, T.SPEC_V2, T.shift(D, -1));
     assert.ok(Math.abs(X.total - V.rows.at(-1).pr[30]) < 1e-6);

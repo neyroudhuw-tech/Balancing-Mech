@@ -2516,7 +2516,7 @@ function labTest(S,n=28){
     const wx=S.wx==='fc'?LAB.pwx:DEM.wx,ts=[],rs=[];for(let sp=1;sp<=48;sp++){const w=wx?.[spHour(D,sp)];if(w){ts.push(w.t);if(sp>=17&&sp<=32)rs.push(w.r)}}
     rows.push({D,a,pr,nf,bl,ours:mae(a,pr),neso:mae(a,nf),blend:mae(a,bl),bias:meanOf(a.slice(1).map((v,i)=>pr[i+1]-v)),temp:meanOf(ts),rad:meanOf(rs),ty:dayType(D)})}
   const both=rows.filter(r=>isFinite(r.ours)&&isFinite(r.neso)),by=[];
-  for(let sp=1;sp<=48;sp++){const e=(f)=>meanOf(both.map(r=>Math.abs(f(r)[sp]-r.a[sp])));by.push({sp,t:spClock(sp),ours:e(r=>r.pr),neso:e(r=>r.nf)})}
+  for(let sp=1;sp<=48;sp++){const e=(f)=>meanOf(both.map(r=>Math.abs(f(r)[sp]-r.a[sp])));by.push({sp,t:spClock(sp),ours:e(r=>r.pr),neso:e(r=>r.nf),blend:e(r=>r.bl)})}
   return {S,n,cut,rows,both,by,ours:meanOf(both.map(r=>r.ours)),neso:meanOf(both.map(r=>r.neso)),blend:meanOf(both.map(r=>r.blend)),oursAll:meanOf(rows.map(r=>r.ours)),
     bias:meanOf(both.map(r=>r.bias))};
 }
@@ -2581,6 +2581,12 @@ function logRun(T){
   store.set('bmw_flog',JSON.stringify(L.slice(-200)));
 }
 let FT=null;
+// every half-hour of the test days with both forecasts, for the blend-against-actual chart; a date label every few days
+function fcBlendRows(T){
+  const days=T.both,every=Math.max(1,Math.ceil(days.length/7)),out=[];
+  days.forEach((r,i)=>{for(let sp=1;sp<=48;sp++)out.push({sp:sp===1&&i%every===0?1:2,t:sp===1?shortDay(r.D):`${shortDay(r.D)} ${spClock(sp)}`,a:r.a[sp]>0?r.a[sp]:NaN,b:r.bl[sp]})});
+  return out;
+}
 function renderForecasts(){
   const el=$('#fcBody');if(!el||PAGE!=='forecasts')return;
   const head=`<div class="kick muted">Forecasts</div><h1>The demand model, opened up</h1><p class="lede">How our forecast of national demand is made, how it compares with NESO's day-ahead forecast, where it goes wrong, and a log for testing changes to it. The dashboard's demand section uses model v${DEM_V}.</p>`;
@@ -2607,8 +2613,12 @@ function renderForecasts(){
 ${LAB.fail.length?`<p class="small err">Did not load: ${esc(LAB.fail.join(', '))}.</p>`:''}${S.g.includes('solar')?solNote(T):''}
 <div class="keys">${[[S.res?'NESO, corrected':'Our model',mw(T.ours),isFinite(delta)?`${delta<0?'−':'+'}${fmtMWr(Math.abs(delta))} against v${DEM_V}`:`a half-hour, ${T.both.length} days`],['NESO',mw(T.neso),'day-ahead forecast'],['Equal blend',mw(T.blend),'half ours, half NESO\'s'],['Our bias',(T.bias>=0?'+':'−')+mw(Math.abs(T.bias)),T.bias>=0?'too high on average':'too low on average']].map(([l,v,s])=>`<div class="mfig"><div class="fig-l">${esc(l)}</div><div class="mfn">${esc(v)}</div><div class="small muted">${esc(s)}</div></div>`).join('')}</div>
 <p class="small muted">Average miss per half-hour over ${T.both.length} days from ${esc(dayLabel(T.cut))} with both forecasts. ${S.wx==='act'?'With the weather as it happened our model has an advantage NESO did not: switch to "as forecast a day ahead" for a fair test.':'Weather from Open-Meteo\'s forecast runs a day before; solar from Elexon\'s day-ahead forecast (published about 16:45 the day before, a little after NESO\'s noon forecast).'}</p>
+<h3>The blend against the actual</h3>
+<p class="small">The equal blend (half ${S.res?'NESO, corrected':'our model'}, half NESO's forecast) beside what demand turned out to be, every half-hour of the ${T.both.length} test days. It missed by <b>${esc(mw(T.blend))}</b> a half-hour on average, against ${esc(mw(T.ours))} for ${S.res?'NESO, corrected':'our model'} alone and ${esc(mw(T.neso))} for NESO.</p>
+<div class="legend"><span><i class="ln" style="background:var(--offer)"></i>Actual</span><span><i class="ln" style="background:var(--ink2)"></i>Equal blend</span></div>
+<div class="fig-box sm" id="cFcBlend"></div>
 <h3>Where it goes wrong: by half-hour</h3>
-<div class="legend"><span><i class="ln" style="background:var(--trade)"></i>Our model</span><span><i class="ln dash" style="color:var(--bid)"></i>NESO</span></div>
+<div class="legend"><span><i class="ln" style="background:var(--trade)"></i>${S.res?'NESO, corrected':'Our model'}</span><span><i class="ln dash" style="color:var(--bid)"></i>NESO</span><span><i class="ln" style="background:var(--ink2)"></i>Equal blend</span></div>
 <div class="fig-box sm" id="cFcSp"></div>
 <div class="fcgrid">${G.map(g=>`<div><h3>By ${esc(g.label.toLowerCase())}</h3><table class="instab"><thead><tr><th>${esc(g.label)}</th><th class="num">Days</th><th class="num">Ours</th><th class="num">NESO</th><th class="num">Blend</th></tr></thead><tbody>${g.rows.map(r=>`<tr><td>${esc(r.k)}</td><td class="num">${r.n}</td>${cell(r.ours,r.neso)}<td class="num">${esc(mw(r.neso))}</td><td class="num">${esc(mw(r.blend))}</td></tr>`).join('')}</tbody></table></div>`).join('')}</div>
 <h3>Worst days for our model</h3>
@@ -2619,7 +2629,7 @@ ${LAB.fail.length?`<p class="small err">Did not load: ${esc(LAB.fail.join(', '))
 <label class="f">Half-hour<select id="fcSp">${Array.from({length:48},(_,i)=>`<option value="${i+1}"${i+1===FS.sp?' selected':''}>${spClock(i+1)}</option>`).join('')}</select></label></div>
 ${X?`<div class="scroll"><table class="instab"><thead><tr><th>Input</th><th class="num">Value</th><th class="num">Weight (MW per unit)</th><th class="num">Adds (MW)</th></tr></thead><tbody>${X.rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="num">${r.v.toFixed(2)}</td><td class="num">${esc(fmtN(Math.round(r.w)))}</td><td class="num">${(r.mw<0?'−':'')+esc(fmtN(Math.round(Math.abs(r.mw))))}</td></tr>`).join('')}
 ${X.res?`<tr><td>NESO's forecast</td><td></td><td></td><td class="num">${esc(fmtN(Math.round(X.N)))}</td></tr>`:''}<tr class="tot"><td>${X.res?'NESO, corrected':'Our forecast'}</td><td></td><td></td><td class="num"><b>${esc(fmtN(Math.round(X.total)))}</b></td></tr>${act>0?`<tr><td>Actual</td><td></td><td></td><td class="num">${esc(fmtN(act))}</td></tr>`:''}${nf>0?`<tr><td>NESO's forecast</td><td></td><td></td><td class="num">${esc(fmtN(nf))}</td></tr>`:''}</tbody></table></div>`:'<p class="small muted">No forecast for this half-hour: an input it needs is missing.</p>'}
-<div class="legend"><span><i class="ln" style="background:var(--offer)"></i>Actual</span><span><i class="ln" style="background:var(--trade)"></i>Our model</span><span><i class="ln dash" style="color:var(--bid)"></i>NESO</span></div>
+<div class="legend"><span><i class="ln" style="background:var(--offer)"></i>Actual</span><span><i class="ln" style="background:var(--trade)"></i>${S.res?'NESO, corrected':'Our model'}</span><span><i class="ln dash" style="color:var(--bid)"></i>NESO</span><span><i class="ln" style="background:var(--ink2)"></i>Equal blend</span></div>
 <div class="fig-box sm" id="cFcDay"></div>
 <h2>Experiment log</h2>
 <p class="small">Every test above is kept here, in this browser, so you can see which changes helped. Lower is better.</p>
@@ -2634,9 +2644,11 @@ ${LAB.trackBusy?'<p class="small muted">Loading the track record…</p>':LAB.tra
   return `<div class="keys">${[['Days scored',String(done.length),`since ${dayLabel(TR[0].D)}`],['Our average miss',mw(meanOf(done.map(x=>x.ours))),'a half-hour'],['NESO\'s',mw(meanOf(bn.map(x=>x.neso))),'same days'],...(done.some(x=>isFinite(x.corr))?[['NESO, corrected',mw(meanOf(done.filter(x=>isFinite(x.corr)).map(x=>x.corr))),'days it was made']]:[]),['Days we beat NESO',bn.length?`${bn.filter(x=>x.ours<x.neso).length} of ${bn.length}`:'–','']].map(([l,v,s])=>`<div class="mfig"><div class="fig-l">${esc(l)}</div><div class="mfn">${esc(v)}</div><div class="small muted">${esc(s)}</div></div>`).join('')}</div>
 <div class="scroll"><table class="instab"><thead><tr><th>Day</th><th>Model</th><th>Made</th><th class="num">Our peak</th><th class="num">Ours</th><th class="num">NESO</th><th class="num">Corrected</th></tr></thead><tbody>${TR.slice(-21).reverse().map(x=>`<tr><td>${esc(dayLabel(x.D))}</td><td>v${esc(x.model||'?')}</td><td>${esc((x.made||'').replace('T',' ').slice(0,16))}</td><td class="num">${esc(fmtGW(x.peak))}</td>${x.done?cell(x.ours,x.neso)+`<td class="num">${esc(mw(x.neso))}</td>`+cell(x.corr,x.neso):'<td class="num muted" colspan="3">waiting for the day</td>'}</tr>`).join('')}</tbody></table></div>`})()}
 <p class="small muted">Demand is Elexon's initial national demand outturn (INDO). NESO's forecast is its national demand forecast (NDF). Weather from Open-Meteo, seven points weighted by population; solar from Elexon (AGWS actual, DGWS day-ahead forecast); rooftop solar and local wind from NESO's forecasts as published by noon the day before (NESO data portal, "Embedded Wind and Solar Forecasts" archive). NESO, corrected learns from NESO's record of its day-ahead forecasts (NESO data portal, "Day Ahead Half Hourly Demand Forecast Performance").</p>`;
-  mount('cFcSp',x=>drawLines(x,T.by,[{name:'Our model',f:r=>r.ours,cls:'s-trade',tipFmt:fmtMWr},{name:'NESO',f:r=>r.neso,cls:'s-bid',dash:true,tipFmt:fmtMWr}],fmtMWr,true));
-  const pr=FS.D===tom?predictS(tom,S,tom):T.rows.find(r=>r.D===FS.D)?.pr||[],dr=[];for(let sp=1;sp<=48;sp++)dr.push({sp,t:spClock(sp),a:DEM.act[FS.D]?.[sp]||NaN,m:pr[sp],f:DEM.fc[FS.D]?.[sp]||NaN});
-  mount('cFcDay',x=>drawLines(x,dr,[{name:'Actual',f:r=>r.a,cls:'s-offer',tipFmt:fmtMWr},{name:'Our model',f:r=>r.m,cls:'s-trade',tipFmt:fmtMWr},{name:'NESO',f:r=>r.f,cls:'s-bid',dash:true,tipFmt:fmtMWr}],fmtGW,false));
+  const BL=fcBlendRows(T);
+  mount('cFcBlend',x=>drawLines(x,BL,[{name:'Actual',f:r=>r.a,cls:'s-offer',tipFmt:fmtMWr},{name:'Equal blend',f:r=>r.b,cls:'s-ink',tipFmt:fmtMWr}],fmtGW,false));
+  mount('cFcSp',x=>drawLines(x,T.by,[{name:S.res?'NESO, corrected':'Our model',f:r=>r.ours,cls:'s-trade',tipFmt:fmtMWr},{name:'NESO',f:r=>r.neso,cls:'s-bid',dash:true,tipFmt:fmtMWr},{name:'Equal blend',f:r=>r.blend,cls:'s-ink',tipFmt:fmtMWr}],fmtMWr,true));
+  const pr=FS.D===tom?predictS(tom,S,tom):T.rows.find(r=>r.D===FS.D)?.pr||[],dr=[];for(let sp=1;sp<=48;sp++){const nf=DEM.fc[FS.D]?.[sp]||NaN;dr.push({sp,t:spClock(sp),a:DEM.act[FS.D]?.[sp]||NaN,m:pr[sp],f:nf,b:isFinite(pr[sp])&&nf>0?(pr[sp]+nf)/2:NaN})}
+  mount('cFcDay',x=>drawLines(x,dr,[{name:'Actual',f:r=>r.a,cls:'s-offer',tipFmt:fmtMWr},{name:'Our model',f:r=>r.m,cls:'s-trade',tipFmt:fmtMWr},{name:'NESO',f:r=>r.f,cls:'s-bid',dash:true,tipFmt:fmtMWr},{name:'Equal blend',f:r=>r.b,cls:'s-ink',tipFmt:fmtMWr}],fmtGW,false));
 }
 const saveFS=()=>store.set('bmw_fspec',JSON.stringify({g:FS.g,wx:FS.wx,hl:FS.hl,res:FS.res,n:FS.n}));
 document.addEventListener('change',e=>{
@@ -5756,7 +5768,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
