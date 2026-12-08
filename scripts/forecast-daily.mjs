@@ -66,7 +66,7 @@ async function main(file) {
   await until(() => T.DEM.act && !T.DEM.busy || T.DEM.err, 20 * 60e3);
   if (T.DEM.err) throw new Error('demand did not load: ' + T.DEM.err);
   if (T.DEM.fail.length) console.warn('Did not load:', T.DEM.fail.join(', '));
-  const D = T.DEM, tom = T.shift(T.londonToday(), 1), model = 'v' + T.DEM_V;
+  const D = T.DEM, tom = T.shift(T.londonToday(), 1), model = 'v' + T.demVer();
   const ours = D.fwx ? T.demPredict(tom, D.wx, tom) : null, corr = D.fwx && D.fc[tom] ? T.demCorr(tom, tom) : null;
   if (!ours || !ours.some(v => v > 0)) console.warn('No forecast for', tom, '(no weather forecast)');
   const rows = update(readTrack(existsSync(file) ? readFileSync(file, 'utf8') : ''), {tom, ours, corr, model, made: new Date().toISOString().slice(0, 16) + 'Z', fc: D.fc, act: D.act});

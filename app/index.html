@@ -2203,7 +2203,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-act=tar-retry]'
 // National demand (INDO: what the transmission system supplies to GB, without station load, pumping or exports) for a year,
 // NESO's day-ahead forecast of it (NDF, the forecast published by noon the day before) for the last 60 days, and weather
 // from Open-Meteo for a weather-and-recent-demand model of our own. Loaded once per session after the first day.
-const DEM={act:null,fc:{},nh:null,wx:null,fwx:null,tom:null,busy:false,err:'',fail:[],from:null,to:null};
+const DEM={act:null,fc:{},nh:null,emb:null,wx:null,fwx:null,tom:null,busy:false,err:'',fail:[],from:null,to:null};
 const DEM_DAYS=TEST?.demDays||365,DEM_FC=TEST?.demFc||60,DEM_BACK=28;
 // Weather points, weighted roughly by population, for one GB temperature and sunshine figure
 const WX_PTS=[[51.51,-0.13,.30],[52.48,-1.9,.18],[53.48,-2.24,.16],[54.97,-1.61,.08],[53.8,-1.55,.08],[55.86,-4.25,.12],[51.48,-3.18,.08]];
@@ -2251,7 +2251,7 @@ async function loadDemand(){
     await Promise.all(Array.from({length:6},async()=>{while(i<days.length){const D=days[i++];await one(D,shift(D,-1)+'T12:00:00Z').catch(e=>{nf++;logErr(`demand forecast ${D}`,e)})}}));
     if(nf)DEM.fail.push(`NESO forecasts for ${nf} day${nf>1?'s':''}`);
     await one(tom,new Date().toISOString().slice(0,19)+'Z').catch(e=>fail("NESO's forecast for tomorrow",e));
-    await Promise.all([loadSolar(from,to,tom).catch(e=>fail('solar (Elexon)',e)),loadNesoHist(from).catch(e=>fail("NESO's forecast history",e))]);
+    await Promise.all([loadSolar(from,to,tom).catch(e=>fail('solar (Elexon)',e)),loadNesoHist(from).catch(e=>fail("NESO's forecast history",e)),loadEmb(from,tom).catch(e=>fail("NESO's rooftop solar and local wind forecasts",e))]);
   }catch(e){DEM.err=e.message||String(e);logErr('demand',e)}
   DEM.busy=false;renderDemand();renderEvidence();renderInsights();renderSiting();renderForecasts();if(PAGE==='forecasts')loadLab();if(PAGE==='product')renderProduct();
 }
@@ -2270,6 +2270,23 @@ async function loadNesoHist(from){
   const h={};for(const x of r.records||[]){const D=String(x.Date).slice(0,10),sp=+x.Settlement_Period;if(D&&sp>0&&x.Demand_Forecast>0)(h[D]=h[D]||[])[sp]=+x.Demand_Forecast}
   if(!Object.keys(h).length)throw new Error('NESO returned no forecasts');DEM.nh=h;
 }
+// NESO's forecasts of the solar and wind on local networks (rooftop solar about 17 GW, local wind about 6.6 GW), which the
+// grid sees as lower demand. NESO publishes them every hour and keeps every one in a yearly archive, so for each day we take
+// the latest published by noon the day before, as for its demand forecast (one query per year). If the archive has nothing
+// for tomorrow yet, NESO's current forecast is used.
+const EMB_PKG='embedded-wind-and-solar-forecasts',EMB_NOW='db6c038f-98af-4570-ab60-24d71ebd0ae5';
+async function loadEmb(from,tom){
+  const pk=await nesoAction('package_show?id='+EMB_PKG),y0=+from.slice(0,4),y1=+tom.slice(0,4);
+  const res=(pk.resources||[]).map(r=>({id:r.id,y:+(String(r.name).match(/Archive (\d{4})/)||[])[1]})).filter(r=>r.y>=y0&&r.y<=y1);
+  if(!res.length)throw new Error('no archive for '+y0+' to '+y1);
+  const emb={},put=(D,sp,w,sv)=>{if(!D||!(sp>0)||!(w>=0)||!(sv>=0))return;const e=emb[D]||(emb[D]={w:[],s:[]});e.w[sp]=+w;e.s[sp]=+sv};
+  await Promise.all(res.map(async r=>{
+    const q=`SELECT DISTINCT ON ("SETTLEMENT_DATE","SETTLEMENT_PERIOD") "SETTLEMENT_DATE" d,"SETTLEMENT_PERIOD" sp,"EMBEDDED_WIND_FORECAST" w,"EMBEDDED_SOLAR_FORECAST" s FROM "${r.id}" WHERE "SETTLEMENT_DATE" >= '${from}' AND "Forecast_Datetime" >= "SETTLEMENT_DATE" - interval '18 hours' AND "Forecast_Datetime" < "SETTLEMENT_DATE" - interval '12 hours' ORDER BY "SETTLEMENT_DATE","SETTLEMENT_PERIOD","Forecast_Datetime" DESC`;
+    const x=await nesoAction('datastore_search_sql?sql='+encodeURIComponent(q));for(const o of x.records||[])put(String(o.d).slice(0,10),+o.sp,o.w,o.s)}));
+  if(!(emb[tom]?.w.filter(v=>v>=0).length>=46)){const x=await nesoAction(`datastore_search_sql?sql=${encodeURIComponent(`SELECT "SETTLEMENT_DATE" d,"SETTLEMENT_PERIOD" sp,"EMBEDDED_WIND_FORECAST" w,"EMBEDDED_SOLAR_FORECAST" s FROM "${EMB_NOW}" WHERE "SETTLEMENT_DATE" = '${tom}'`)}`).catch(()=>null);for(const o of x?.records||[])put(String(o.d).slice(0,10),+o.sp,o.w,o.s)}
+  if(Object.keys(emb).length<30)throw new Error('NESO returned too few days');
+  DEM.emb=emb;
+}
 // Model: one least-squares fit per half-hour of the day, on temperature (heating and cooling degrees, now and over the last
 // day), sunshine, wind, day type and time of year, plus recent demand: the latest day of the same type at least two days
 // back, and the week before, each with how the weather differed. Trained only on days before the one it predicts.
@@ -2281,8 +2298,8 @@ function solve(A,b){ // Gaussian elimination with partial pivoting
     for(let r=c+1;r<n;r++){const f=M[r][c]/M[c][c];for(let k=c;k<=n;k++)M[r][k]-=f*M[c][k]}}
   const x=Array(n).fill(0);for(let r=n-1;r>=0;r--){let s=M[r][n];for(let k=r+1;k<n;k++)s-=M[r][k]*x[k];x[r]=s/M[r][r]}return x;
 }
-// the dashboard's model (v3): fitted on every complete day before the cut-off; and NESO's forecast, corrected
-const demFit=before=>fitS(before,SPEC_V3),demPredict=(D,wx,before=D)=>predictS(D,SPEC_V3,before),demX=(D,sp)=>featX(D,sp,SPEC_V3);
+// the dashboard's model (v4; v3 without NESO's embedded forecasts): fitted on every complete day before the cut-off; and NESO's forecast, corrected
+const demFit=before=>fitS(before,demSpec()),demPredict=(D,wx,before=D)=>predictS(D,demSpec(),before),demX=(D,sp)=>featX(D,sp,demSpec());
 const demCorr=(D,before=D)=>DEM.nh?predictS(D,SPEC_C,before):null;
 const mae=(a,b)=>{let s=0,n=0;for(let sp=1;sp<=48;sp++)if(a?.[sp]>0&&isFinite(b?.[sp])){s+=Math.abs(b[sp]-a[sp]);n++}return n?s/n:NaN};
 const meanOf=a=>{const v=a.filter(isFinite);return v.length?v.reduce((x,y)=>x+y,0)/v.length:NaN};
@@ -2336,7 +2353,7 @@ function demPoints(X){
 function renderDemand(){
   const el=$('#demBody');if(!el)return;
   if(!DEM.act){el.innerHTML=DEM.busy?'<p class="small muted">Loading a year of demand from Elexon, weather from Open-Meteo and NESO\'s forecasts…</p>':DEM.err?`<p class="err">Demand did not load: ${esc(DEM.err)}. <button type="button" class="linkbtn" data-act="dem-retry">Try again</button></p>`:'<p class="small muted">Loads after the first day.</p>';return}
-  const M=MODEL,D=M&&DEM.act[M.D]?M.D:DEM.to,X=demDay(D),S=demSeasons(),B=demBacktest(),E=demErrCost(),tom=shift(londonToday(),1),T=DEM.fwx?demPredict(tom,DEM.wx,tom):null,NT=DEM.fc[tom];
+  const M=MODEL,D=M&&DEM.act[M.D]?M.D:DEM.to,X=demDay(D),S=demSeasons(),B=demBacktest(),E=demErrCost(),tom=shift(londonToday(),1),T=DEM.fwx?demPredict(tom,DEM.wx,tom):null,NT0=DEM.fc[tom],NT=NT0&&NT0.filter(v=>v>0).length>=46?NT0:null;
   const bn=meanOf(B.map(x=>x.neso)),bo=meanOf(B.map(x=>x.ours));
   const ec=E.filter(x=>isFinite(x.cost)&&isFinite(x.mae)),r=corr(ec.map(x=>x.mae),ec.map(x=>x.cost));
   const srt=[...ec].sort((x,y)=>y.mae-x.mae),k=Math.min(10,Math.floor(srt.length/3)),worst=srt.slice(0,k),best=srt.slice(-k);
@@ -2352,14 +2369,14 @@ function renderDemand(){
 <div class="fig-box sm" id="cDemSeason"></div>
 <h3>Forecasts: NESO against our model</h3>
 <p>Over the last ${B.length} days, NESO's day-ahead forecast was off by <b>${esc(fmtMWr(bn))}</b> a half-hour on average; our model, trained only on the days before them, by <b>${esc(fmtMWr(bo))}</b>. That flatters our model: it was given the weather that happened, while NESO forecast a day ahead with forecast weather.${isFinite(bc)?` <b>NESO, corrected</b> (NESO's forecast plus half of a correction our model learns from how NESO's forecasts have missed before) was off by <b>${esc(fmtMWr(bc))}</b> on the days NESO published.`:''}</p>
-<p class="small muted">Why NESO's is closer: it uses weather from over 250 places refreshed every three hours, forecasts the rooftop solar and local wind the grid can't see, and its forecasters adjust it through the day; ours is a simple fit on seven weather points. On forecast weather, tested day by day over 56 days in winter, autumn and summer, NESO, corrected beat NESO's own forecast in each (see Forecasts).</p>
-${T&&isFinite(tp)?`<p>Tomorrow (${esc(dayLabel(tom))}), with Open-Meteo's forecast weather, our model expects a peak of <b>${esc(fmtGW(tp))}</b> at ${spClock(tpi)}${isFinite(np)?`; NESO's latest forecast peak is ${esc(fmtGW(np))}`:''}${isFinite(cp)?`, and NESO, corrected, ${esc(fmtGW(cp))}`:''}.</p><div class="legend"><span><i class="ln" style="background:var(--trade)"></i>Our forecast</span>${NT?'<span><i class="ln dash" style="color:var(--bid)"></i>NESO\'s latest forecast</span>':''}${CT?'<span><i class="ln" style="background:var(--offer)"></i>NESO, corrected</span>':''}</div><div class="fig-box sm" id="cDemTom"></div>`:''}
+<p class="small muted">Why NESO's is closer: it uses weather from over 250 places refreshed every three hours, forecasts the rooftop solar and local wind the grid can't see (ours now uses NESO's own forecasts of those), and its forecasters adjust it through the day; ours is a simple fit on seven weather points. On forecast weather, tested day by day over 56 days in winter, autumn and summer, NESO, corrected beat NESO's own forecast in each (see Forecasts).</p>
+${T&&isFinite(tp)?`<p>Tomorrow (${esc(dayLabel(tom))}), with Open-Meteo's forecast weather, our model expects a peak of <b>${esc(fmtGW(tp))}</b> at ${spClock(tpi)}${isFinite(np)?`; NESO's latest forecast peak is ${esc(fmtGW(np))}`:''}${isFinite(cp)?`, and NESO, corrected, ${esc(fmtGW(cp))}`:''}.${NT0&&!NT?` NESO has published only part of its forecast for tomorrow so far (the full day comes out by about noon), so it and NESO, corrected are not shown yet.`:''}</p><div class="legend"><span><i class="ln" style="background:var(--trade)"></i>Our forecast</span>${NT?'<span><i class="ln dash" style="color:var(--bid)"></i>NESO\'s latest forecast</span>':''}${CT?'<span><i class="ln" style="background:var(--offer)"></i>NESO, corrected</span>':''}</div><div class="fig-box sm" id="cDemTom"></div>`:''}
 <h3>Do forecast misses cost money?</h3>
 ${ec.length>=10?`<p>Over ${ec.length} days with both, NESO's daily forecast miss and its balancing cost that day moved together with a correlation of <b>${isFinite(r)?r.toFixed(2):'–'}</b> (1 is in step, 0 unrelated). On the ${k} days it missed most (${esc(fmtMWr(meanOf(worst.map(x=>x.mae))))} on average), balancing cost <b>${esc(fmtM(meanOf(worst.map(x=>x.cost))))}</b> a day; on the ${k} it missed least (${esc(fmtMWr(meanOf(best.map(x=>x.mae))))}), <b>${esc(fmtM(meanOf(best.map(x=>x.cost))))}</b>.</p>
 <p class="small muted">This shows whether the two go together, not that one causes the other: windy, cold or unsettled days are both harder to forecast and dearer to balance for other reasons, such as constraints. Most of a day's balancing cost is not about demand at all.</p>
 <div class="fig-box sm" id="cDemErr"></div>`:`<p class="small muted">${COSTS.d?'Not enough days with both a forecast and NESO\'s cost yet.':COSTS.busy?'Waiting for NESO\'s balancing costs…':'Needs NESO\'s balancing costs (above) to load.'}</p>`}
 ${DEM.fail.length?`<p class="small err">Did not load: ${esc(DEM.fail.join(', '))}.</p>`:''}
-<p class="small muted">Demand: Elexon initial national demand outturn (INDO), ${esc(dayLabel(DEM.from))} to ${esc(dayLabel(DEM.to))}. Forecast: NESO's national demand forecast (NDF) as published by noon the day before. Weather: Open-Meteo, seven points across Great Britain weighted by population. Our model (v${DEM_V}) fits each half-hour of the day separately on temperature, sunshine, cloud in daylight, wind, Elexon's solar estimate, day type, time of year and the demand of recent similar days, counting recent days more; it is a simple benchmark, not a replacement for NESO's. NESO, corrected learns from NESO's own record of its day-ahead forecasts (NESO data portal, published about 09:30 the day before) and is applied to the noon forecast.</p>`;
+<p class="small muted">Demand: Elexon initial national demand outturn (INDO), ${esc(dayLabel(DEM.from))} to ${esc(dayLabel(DEM.to))}. Forecast: NESO's national demand forecast (NDF) as published by noon the day before. Weather: Open-Meteo, seven points across Great Britain weighted by population. Our model (v${demVer()}) fits each half-hour of the day separately on temperature, sunshine, cloud in daylight, wind, Elexon's solar estimate,${DEM.emb?" NESO's forecasts of rooftop solar and local wind (as published by noon the day before),":''} day type, time of year and the demand of recent similar days, counting recent days more; it is a simple benchmark, not a replacement for NESO's. NESO, corrected learns from NESO's own record of its day-ahead forecasts (NESO data portal, published about 09:30 the day before) and is applied to the noon forecast.</p>`;
   const MW=v=>fmtGW(v);
   mount('cDemDay',x=>drawLines(x,X.rows,[{name:'Actual',f:r=>r.a,cls:'s-offer',tipFmt:fmtMWr},{name:'Typical',f:r=>r.typ,cls:'s-ink',dash:true,tipFmt:fmtMWr},{name:'NESO forecast',f:r=>r.f,cls:'s-bid',dash:true,tipFmt:fmtMWr},{name:'Our model',f:r=>r.m,cls:'s-trade',tipFmt:fmtMWr}],MW,false));
   const srows=[];for(let sp=1;sp<=48;sp++)srows.push({sp,t:spClock(sp),...Object.fromEntries(Object.entries(S.curves).map(([s,c])=>[s,c[sp]]))});
@@ -2402,6 +2419,7 @@ const FGROUPS=[
   {k:'cloud',label:'Cloud in daylight',desc:'Cloud cover while the sun is up or setting (0 to 1, fading out from 6° below the horizon): dull days and dark afternoons need more lighting, and rooftop solar makes less.',names:['Cloud in daylight']},
   {k:'te',label:'Effective temperature',desc:'NESO\'s own measure: the average of the last four hours\' temperature, blended half and half with the same hour the day before, and so on back, so a cold spell builds up. As heating and cooling degrees.',names:['Heating degrees, effective','Cooling degrees, effective']},
   {k:'cp',label:'Wind cooling',desc:'NESO\'s "cooling power of the wind": the square root of wind speed × how far the last four hours were below 18.3°C. Wind on a cold day cools buildings faster.',names:['Wind cooling power']},
+  {k:'emb',label:'Rooftop solar and local wind (NESO)',desc:'NESO\'s forecasts of the solar and wind on local networks, in GW, as published by noon the day before: about 17 GW of rooftop and small solar and 6.6 GW of wind that the grid sees only as lower demand. NESO forecasts these separately for its own demand forecast.',names:['Local wind, NESO forecast (GW)','Rooftop and local solar, NESO forecast (GW)']},
   {k:'solar',label:'Solar generation',desc:'Elexon\'s estimate of GB solar generation in GW, most of it rooftop and on local networks, so it lowers the demand the grid sees. Forecast weather mode uses Elexon\'s day-ahead solar forecast. Where Elexon has no figure it is estimated from the sunshine.',names:['Solar generation (GW)']},
 ];
 const mkSpec=(g,wx,o={})=>{const G=FGROUPS.map(f=>f.k).filter(k=>g.includes(k)),hl=+o.hl||0,res=!!o.res;return {g:G,wx,hl,res,key:wx+':'+G.join(',')+(hl?'|hl'+hl:'')+(res?'|res':'')}};
@@ -2412,13 +2430,17 @@ const SPEC_V2=mkSpec(['temp','sun','wind','cal','recent','week'],'act');
 const SPEC_V3=mkSpec(['temp','sun','wind','cal','recent','week','cloud','solar'],'act',{hl:60});
 // NESO, corrected: NESO's forecast plus half of a correction fitted on how NESO's forecasts missed
 const SPEC_C=mkSpec(SPEC_V3.g,'act',{hl:90,res:true});
+const SPEC_V4=mkSpec([...SPEC_V3.g,'emb'],'act',{hl:60});
+// the dashboard's model: v4, or v3 where NESO's rooftop solar and local wind forecasts did not load
+const demSpec=()=>DEM.emb?SPEC_V4:SPEC_V3,demVer=()=>DEM.emb?DEM_V:'3';
 const DEM_LOG=[
   {v:'1',date:'2026-12-07',change:'First model: temperature, sunshine, calendar and a trend.',wx:'act',ours:2035,neso:612,days:28},
   {v:'2',date:'2026-12-07',change:'Adds wind, the latest same-type day and the week before; drops the trend.',wx:'act',ours:999,neso:612,days:28},
   {v:'2',date:'2026-12-08',change:'Same model, tested as it is used: refitted for each day on the days up to two before (it was fitted once before all 28). With the weather as forecast a day ahead: 1,011 MW.',wx:'act',ours:963,neso:606,days:28},
   {v:'3',date:'2026-12-08',change:'Adds cloud in daylight (lighting), Elexon\'s solar and more weight on recent days (half weight after 60 days). With the weather as forecast a day ahead (shown): 862 MW over 28 days (v2: 1,011), 926 over 56 (v2: 1,002); with the actual weather, 867. Alongside it, NESO, corrected: 579 MW over 28 days and 602 over 56, against NESO\'s 606 and 635.',wx:'fc',ours:862,neso:606,days:28},
+  {v:'4',date:'2026-12-08',change:'Adds NESO\'s forecasts of rooftop solar and local wind, as published by noon the day before (NESO\'s archive keeps every hourly forecast). With the weather as forecast a day ahead (shown): 838 MW over 28 days (v3: 862), 859 over 56 (v3: 926); with the actual weather, 827. Offline, better than v3 in each of four 56-day windows across the year. NESO, corrected is unchanged: the same inputs did not help it.',wx:'fc',ours:838,neso:606,days:28},
 ];
-const DEM_V='3';
+const DEM_V='4';
 // solar for a half-hour: Elexon's figure (estimate, or day-ahead forecast in forecast-weather mode); where Elexon has none
 // (it published nothing for 28 Nov to 3 Dec 2026), an estimate from sunshine fitted per half-hour on the days with both
 function solAt(D,sp,S){
@@ -2459,6 +2481,7 @@ function featX0(D,sp,S){
   if(G.has('te')||G.has('cp')){const m0=Date.parse(h+':00Z'),TO=m=>{let s=0,n=0;for(let k=0;k<4;k++){const p=wx[new Date(m-k*36e5).toISOString().slice(0,13)];if(p){s+=p.t;n++}}return n?s/n:NaN};
     if(G.has('te')){let te=TO(m0-4*864e5);for(let k=3;k>=0;k--){const o=TO(m0-k*864e5);if(isFinite(o))te=isFinite(te)?(te+o)/2:o}if(!isFinite(te))te=w.t;x.push(hdd({t:te}),Math.max(0,te-18))}
     if(G.has('cp')){const to=TO(m0);x.push(Math.sqrt(v)*Math.max(0,18.3-(isFinite(to)?to:w.t))/10)}}
+  if(G.has('emb')){const e=DEM.emb?.[D];if(!(e?.w[sp]>=0)||!(e?.s[sp]>=0))return null;x.push(e.w[sp]/1000,e.s[sp]/1000)}
   if(G.has('solar')){const s=solAt(D,sp,S);if(!(s>=0))return null;x.push(s/1000)}
   return x;
 }
@@ -2549,7 +2572,7 @@ async function loadTrack(){
   LAB.trackBusy=false;renderForecasts();
 }
 // experiments: each test run is kept in this browser (bmw_flog) so improvements can be tracked
-const FS=(()=>{const d={g:[...SPEC_V3.g],wx:'act',hl:SPEC_V3.hl,res:false,n:28,D:null,sp:36};try{const o=JSON.parse(store.get('bmw_fspec')||'{}');return {...d,g:Array.isArray(o.g)?o.g:d.g,wx:o.wx==='fc'?'fc':'act',hl:[0,60,90].includes(o.hl)?o.hl:d.hl,res:!!o.res,n:[14,28,56].includes(o.n)?o.n:28}}catch(_){return d}})();
+const FS=(()=>{const d={g:[...SPEC_V4.g],wx:'act',hl:SPEC_V4.hl,res:false,n:28,D:null,sp:36};try{const o=JSON.parse(store.get('bmw_fspec')||'{}');return {...d,g:Array.isArray(o.g)?o.g:d.g,wx:o.wx==='fc'?'fc':'act',hl:[0,60,90].includes(o.hl)?o.hl:d.hl,res:!!o.res,n:[14,28,56].includes(o.n)?o.n:28}}catch(_){return d}})();
 const specName=S=>(S.res?'NESO, corrected by ':'')+S.g.map(k=>FGROUPS.find(f=>f.k===k).label).join(' + ')+(S.hl?`; recent days count more (half weight after ${S.hl} days)`:'');
 const flog=()=>{try{return JSON.parse(store.get('bmw_flog')||'[]')}catch(_){return []}};
 function logRun(T){
@@ -2563,9 +2586,10 @@ function renderForecasts(){
   const head=`<div class="kick muted">Forecasts</div><h1>The demand model, opened up</h1><p class="lede">How our forecast of national demand is made, how it compares with NESO's day-ahead forecast, where it goes wrong, and a log for testing changes to it. The dashboard's demand section uses model v${DEM_V}.</p>`;
   if(!DEM.act||DEM.busy){el.innerHTML=head+`<p class="small muted">${DEM.busy?'Loading a year of demand, weather and NESO\'s forecasts…':DEM.err?`Demand did not load: ${esc(DEM.err)}.`:'Demand loads after the first day on the dashboard.'}</p>${DEM.busy?'':'<div class="btnrow"><button type="button" class="go" data-fc="load">Load demand data</button></div>'}`;return}
   const S=mkSpec(FS.g,FS.wx,{hl:FS.hl,res:FS.res}),need=S.wx==='fc';
+  if(S.g.includes('emb')&&!DEM.emb){el.innerHTML=head+`<p class="small err">NESO's forecasts of rooftop solar and local wind did not load, so models that use them can't be tested. <button type="button" class="linkbtn" data-fc="noemb">Leave that input out</button></p>`;return}
   if(S.res&&!DEM.nh){el.innerHTML=head+`<p class="small err">NESO's record of its forecasts did not load, so the corrected forecast can't be tested. <button type="button" class="linkbtn" data-fc="nores">Test our model alone</button></p>`;return}
   if(need&&!LAB.pwx){el.innerHTML=head+`<p class="small muted">${LAB.busy?'Loading the weather as forecast a day ahead and Elexon\'s solar figures…':'Loading the extra data for the lab…'}</p>`;loadLab();return}
-  const T=FT=labTest(S,FS.n),G=labGroups(T),V2=mkSpec(SPEC_V3.g,S.wx,{hl:SPEC_V3.hl}),v2=S.key===V2.key?T:labTest(V2,FS.n);
+  const T=FT=labTest(S,FS.n),G=labGroups(T),V2=mkSpec(demSpec().g,S.wx,{hl:demSpec().hl}),v2=S.key===V2.key?T:labTest(V2,FS.n);
   if(isFinite(T.ours))logRun(T);
   const tom=shift(londonToday(),1),days=[...T.rows.map(r=>r.D),tom];if(!days.includes(FS.D))FS.D=T.rows.at(-1)?.D||tom;
   const X=labExplain(FS.D,FS.sp,S,shift(FS.D,-1)),act=DEM.act[FS.D]?.[FS.sp],nf=DEM.fc[FS.D]?.[FS.sp];
@@ -2609,7 +2633,7 @@ ${L.length?`<div class="scroll"><table class="instab"><thead><tr><th>Run</th><th
 ${LAB.trackBusy?'<p class="small muted">Loading the track record…</p>':LAB.trackErr?`<p class="small err">The track record did not load: ${esc(LAB.trackErr)}.</p>`:!TR?'':!TR.length?'<p class="small muted">No forecasts recorded yet: the daily job has not run.</p>':(()=>{const done=TR.filter(x=>x.done&&isFinite(x.ours)),bn=done.filter(x=>isFinite(x.neso));
   return `<div class="keys">${[['Days scored',String(done.length),`since ${dayLabel(TR[0].D)}`],['Our average miss',mw(meanOf(done.map(x=>x.ours))),'a half-hour'],['NESO\'s',mw(meanOf(bn.map(x=>x.neso))),'same days'],...(done.some(x=>isFinite(x.corr))?[['NESO, corrected',mw(meanOf(done.filter(x=>isFinite(x.corr)).map(x=>x.corr))),'days it was made']]:[]),['Days we beat NESO',bn.length?`${bn.filter(x=>x.ours<x.neso).length} of ${bn.length}`:'–','']].map(([l,v,s])=>`<div class="mfig"><div class="fig-l">${esc(l)}</div><div class="mfn">${esc(v)}</div><div class="small muted">${esc(s)}</div></div>`).join('')}</div>
 <div class="scroll"><table class="instab"><thead><tr><th>Day</th><th>Model</th><th>Made</th><th class="num">Our peak</th><th class="num">Ours</th><th class="num">NESO</th><th class="num">Corrected</th></tr></thead><tbody>${TR.slice(-21).reverse().map(x=>`<tr><td>${esc(dayLabel(x.D))}</td><td>v${esc(x.model||'?')}</td><td>${esc((x.made||'').replace('T',' ').slice(0,16))}</td><td class="num">${esc(fmtGW(x.peak))}</td>${x.done?cell(x.ours,x.neso)+`<td class="num">${esc(mw(x.neso))}</td>`+cell(x.corr,x.neso):'<td class="num muted" colspan="3">waiting for the day</td>'}</tr>`).join('')}</tbody></table></div>`})()}
-<p class="small muted">Demand is Elexon's initial national demand outturn (INDO). NESO's forecast is its national demand forecast (NDF). Weather from Open-Meteo, seven points weighted by population; solar from Elexon (AGWS actual, DGWS day-ahead forecast). NESO, corrected learns from NESO's record of its day-ahead forecasts (NESO data portal, "Day Ahead Half Hourly Demand Forecast Performance").</p>`;
+<p class="small muted">Demand is Elexon's initial national demand outturn (INDO). NESO's forecast is its national demand forecast (NDF). Weather from Open-Meteo, seven points weighted by population; solar from Elexon (AGWS actual, DGWS day-ahead forecast); rooftop solar and local wind from NESO's forecasts as published by noon the day before (NESO data portal, "Embedded Wind and Solar Forecasts" archive). NESO, corrected learns from NESO's record of its day-ahead forecasts (NESO data portal, "Day Ahead Half Hourly Demand Forecast Performance").</p>`;
   mount('cFcSp',x=>drawLines(x,T.by,[{name:'Our model',f:r=>r.ours,cls:'s-trade',tipFmt:fmtMWr},{name:'NESO',f:r=>r.neso,cls:'s-bid',dash:true,tipFmt:fmtMWr}],fmtMWr,true));
   const pr=FS.D===tom?predictS(tom,S,tom):T.rows.find(r=>r.D===FS.D)?.pr||[],dr=[];for(let sp=1;sp<=48;sp++)dr.push({sp,t:spClock(sp),a:DEM.act[FS.D]?.[sp]||NaN,m:pr[sp],f:DEM.fc[FS.D]?.[sp]||NaN});
   mount('cFcDay',x=>drawLines(x,dr,[{name:'Actual',f:r=>r.a,cls:'s-offer',tipFmt:fmtMWr},{name:'Our model',f:r=>r.m,cls:'s-trade',tipFmt:fmtMWr},{name:'NESO',f:r=>r.f,cls:'s-bid',dash:true,tipFmt:fmtMWr}],fmtGW,false));
@@ -2629,9 +2653,10 @@ document.addEventListener('click',e=>{
   const d=e.target.closest('[data-fcd]');if(d){FS.D=d.dataset.fcd;renderForecasts();$('#fcDay')?.scrollIntoView?.({block:'center'});return}
   const b=e.target.closest('[data-fc]');if(!b)return;const a=b.dataset.fc;
   if(a==='load'){DEM.err='';loadDemand()}
-  else if(a==='v2'){FS.g=[...SPEC_V3.g];FS.wx=SPEC_V3.wx;FS.hl=SPEC_V3.hl;FS.res=false;saveFS();renderForecasts()}
+  else if(a==='v2'){FS.g=[...demSpec().g];FS.wx='act';FS.hl=demSpec().hl;FS.res=false;saveFS();renderForecasts()}
   else if(a==='corr'){FS.g=[...SPEC_C.g];FS.hl=SPEC_C.hl;FS.res=true;saveFS();renderForecasts()}
   else if(a==='nores'){FS.res=false;saveFS();renderForecasts()}
+  else if(a==='noemb'){FS.g=FS.g.filter(k=>k!=='emb');saveFS();renderForecasts()}
   else if(a==='logclear'){store.set('bmw_flog','[]');renderForecasts()}
   else if(a==='logcsv'){const L=flog();csv('bm-forecast-experiments.csv',[['run','data_to','inputs','weather','days','ours_mw','neso_mw','blend_mw'],...L.map(x=>[x.at,x.to,x.inputs,x.wx==='fc'?'forecast':'actual',x.days,x.ours,x.neso,x.blend])])}
 });
@@ -5731,7 +5756,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>

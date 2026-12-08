@@ -149,6 +149,19 @@ async function openPage(opts = {}) {
     w.fetch = (url, init = {}) => {
       if (url.startsWith('https://api.neso.energy/')) {
         counts.neso = (counts.neso || 0) + 1;
+        // NESO's embedded solar and wind forecasts: a yearly archive per year, each day's latest by noon the day before
+        if (url.includes('package_show?id=embedded-wind-and-solar-forecasts')) {
+          if (opts.noEmb) return Promise.resolve({ok: false, status: 503, json: async () => ({})});
+          const y = new Date().getUTCFullYear();
+          return Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result: {resources: [{id: 'emb' + (y - 1), name: `Embedded Solar and Wind Forecast Archive ${y - 1}`}, {id: 'emb' + y, name: `Embedded Solar and Wind Forecast Archive ${y}`}, {id: 'x', name: 'Embedded Definition'}]}})});
+        }
+        if (decodeURIComponent(url).includes('EMBEDDED_WIND_FORECAST')) {
+          const u = decodeURIComponent(url), y = (u.match(/FROM "emb(\d{4})"/) || [])[1], from = (u.match(/>= '(\d{4}-\d\d-\d\d)'/) || [])[1], records = [];
+          const end = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+          if (y && from) for (let D = from; D <= end; D = new Date(Date.parse(D + 'T12:00Z') + 864e5).toISOString().slice(0, 10))
+            if (D.startsWith(y)) for (let sp = 1; sp <= 48; sp++) records.push({d: D + 'T00:00:00', sp, w: 1000, s: sp > 16 && sp < 34 ? 2000 : 0});
+          return Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result: {records}})});
+        }
         // NESO's record of its day-ahead forecasts (09:30 the day before): 400 MW high, to yesterday
         if (url.includes('08e41551-80f8-4e28-a416-ea473a695db9')) {
           if (opts.noNesoHist) return Promise.resolve({ok: false, status: 503, json: async () => ({})});
@@ -2284,6 +2297,26 @@ test('demand: the day against typical and forecast, profiles by season, tomorrow
   p.w.close();
 });
 
+test('demand: model v4 uses NESO\'s rooftop solar and local wind forecasts, and falls back to v3 without them', async () => {
+  const p = await openPage({demand: true, demDays: 120, demFc: 20, open: fakeMeteo}), {T, until, text, $, errors} = p;
+  await until(() => T.DEM.act && !T.DEM.busy, 10000);
+  assert.equal(T.demVer(), '4');
+  const tom = T.shift(T.londonToday(), 1);
+  assert.equal(T.DEM.emb[tom].s[20], 2000, 'tomorrow too');
+  const X = T.labExplain(T.DEM.to, 20, T.SPEC_V4, T.DEM.to);
+  assert.ok(X.rows.some(r => /Rooftop and local solar, NESO forecast/.test(r.name)));
+  assert.ok(T.demPredict(tom, T.DEM.wx, tom).slice(1).every(isFinite));
+  await until(() => /Our model \(v4\)/.test(text($('#demBody'))), 5000);
+  assert.deepEqual(errors, []);
+  p.w.close();
+  const q = await openPage({demand: true, demDays: 120, demFc: 20, open: fakeMeteo, noEmb: true});
+  await q.until(() => q.T.DEM.act && !q.T.DEM.busy, 10000);
+  assert.equal(q.T.demVer(), '3');
+  assert.ok(q.T.demPredict(tom, q.T.DEM.wx, tom).slice(1).every(isFinite), 'still forecasts with v3');
+  await q.until(() => /Did not load: NESO's rooftop solar and local wind forecasts/.test(q.text(q.$('#demBody'))), 5000);
+  q.w.close();
+});
+
 test('demand: nothing loads unless switched on, and a failed load offers to try again', async () => {
   const p = await openPage({open: fakeMeteo});
   assert.equal(p.T.DEM.act, null);
@@ -2339,10 +2372,10 @@ test('forecasts: the lab tests a model day by day against NESO, explains a forec
     assert.equal(Q.rows.length, 28);
     assert.ok(Q.rows.every(r => isFinite(r.ours)), 'every day forecast, gaps included');
     assert.match(text($('#fcBody')), /Elexon published no day-ahead solar forecast for 3 of the 28 test days/);
-    assert.match(text($('#fcBody')), /against v3/);
+    assert.match(text($('#fcBody')), /against v4/);
     assert.equal(JSON.parse(w.localStorage.getItem('bmw_fspec')).wx, 'fc');
     $('#fcBody [data-fc=v2]').click();
-    assert.equal(JSON.stringify(T.FS.g), JSON.stringify(T.SPEC_V3.g));
+    assert.equal(JSON.stringify(T.FS.g), JSON.stringify(T.SPEC_V4.g));
     // the track record file
     const R = T.trackRows('date,sp,model,ours_mw,neso_mw,actual_mw,made_at\n2026-12-01,1,v2,100,90,110,x\n2026-12-01,2,v2,100,130,110,x\n2026-12-02,1,v2,200,,,y\n');
     assert.equal(R.length, 2);
