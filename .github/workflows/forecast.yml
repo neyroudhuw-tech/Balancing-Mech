@@ -1,0 +1,49 @@
+name: Daily demand forecast
+
+# Forecasts tomorrow's national demand with the dashboard's model and scores earlier days against NESO and the actual,
+# keeping forecasts.csv on the `forecasts` branch, which the app's Forecasts page reads as its track record.
+# Runs after noon UTC, when NESO's day-ahead forecast for tomorrow is out, so both start level.
+on:
+  schedule:
+    - cron: '15 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: forecast
+  cancel-in-progress: false
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      - name: Check out the forecasts branch
+        run: |
+          if git ls-remote --exit-code --heads origin forecasts; then
+            git fetch origin forecasts
+            git worktree add track origin/forecasts
+            git -C track switch -c forecasts
+          else
+            git worktree add --orphan -b forecasts track
+          fi
+      - run: node scripts/forecast-daily.mjs track/forecasts.csv
+      - name: Commit and push
+        run: |
+          cd track
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add forecasts.csv
+          git diff --cached --quiet || git commit -m "Forecast for $(date -u -d tomorrow +%F)"
+          git push origin forecasts

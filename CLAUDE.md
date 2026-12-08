@@ -27,6 +27,7 @@ Windows desktop app (Electron) that shows who got paid to balance the GB grid: B
 - `scripts/admin-write.mjs`: `mergeChanges` folds the Admin page's changes into the three data files (rows replaced in place, CSV line endings kept); `writeRepo` writes them and runs the three sync scripts. `main.js` calls it only when running from source.
 - `proxy.js`: the BM Winners proxy for the browser copy (see Browser copy). `worker/visits.mjs` counts page loads on the Worker (see Browser copy, Visits). Stateless; reuses `europe.js`'s allow-lists. Runs from `scripts/serve.mjs` (`npm run web`) or as the Cloudflare Worker `balancing-mech` (`wrangler.toml` at the top, `worker/index.js`), which also serves `app/` as static files. Cloudflare's Workers Builds deploys it from GitHub on every push to `main`, so `wrangler.toml` must stay at the top of the repo and keep the name `balancing-mech`.
 - `.github/workflows/pages.yml`: on every push to `main`, runs `npm test` and publishes `app/` to GitHub Pages.
+- `.github/workflows/forecast.yml` and `scripts/forecast-daily.mjs`: the daily demand forecast track record (see Forecasts).
 - `installer.nsi`: hand-written NSIS installer, used only when building on Linux (see Build).
 
 ## Commands
@@ -48,6 +49,7 @@ npm run report -- <from> <to> [folder]   # the period report (HTML) and owners C
 npm run dist         # Windows installer via electron-builder (run on Windows)
 npm run web          # browser copy with the proxy at http://localhost:8787
 npm run visits [-- 7]   # visits to the Cloudflare copy (needs CF_ACCOUNT_ID and CF_API_TOKEN)
+node scripts/forecast-daily.mjs <forecasts.csv>   # forecast tomorrow and score earlier days (the daily job does this)
 ```
 
 `npm start` runs as "BM Winners (dev)", with its own settings, cache and tray icon, so it can run beside the installed app. It never registers itself to start with Windows.
@@ -161,6 +163,16 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - Model (`demX0`, `demFit`, `demPredict`): one ridge least-squares fit per settlement period on heating and cooling degrees (now and over the last 24 hours), sunshine, wind and its square, day type, time of year, the latest same-type day at least two days back and the day a week before (each with how the weather differed). Trained only on days before the cut-off; Christmas is left out of training. On real data (28 days to 6 Dec 2026) it missed by about 1.0 GW a half-hour against NESO's 0.6 GW. It is given the weather that happened, and the page says so: it is a benchmark, not a rival.
 - The section: the loaded day against a typical day (`demTypical`: the median of the same day type in the four weeks before), NESO's forecast and the model (`demDay`, `demPoints`); an average weekday by season (`demSeasons`); tomorrow; the 28-day backtest (`demBacktest`); and NESO's daily forecast miss against its balancing cost (`demErrCost`, from `COSTS`, scatter `drawScatter`). Keep it neutral: going together is not causing.
 - Products `demand` (day) and `demfc` (period), need `dem`.
+
+## Forecasts
+
+- Page **Forecasts** (`#pgForecasts`, `renderForecasts`, menu entry after Insights, `bmw_page` = `forecasts`): the demand model opened up. Opening it loads demand (`loadDemand`), the lab's extra data (`loadLab`) and the track record (`loadTrack`). Nothing renders from `DEM` while `DEM.busy` (`DEM.act` is set before NESO's forecasts arrive).
+- The model is a spec, `{g, wx, key}` from `mkSpec(groups, 'act'|'fc')`: feature groups `FGROUPS` (temp, sun, wind, cal, recent, week, solar, each with input names and a description), built per half-hour by `featX` (cached in `XC`), fitted by `fitS(before, S)` (ridge per half-hour on days before `before`, Christmas left out, cached in `LMOD`) and run by `predictS`. The dashboard's model is `SPEC_V2`; `demFit`, `demPredict` and `demX` go through it.
+- **Test a model** (`labTest(S, n)`): each of the last n days is predicted from a fit on the days up to two before it (`before` = D−1), the way the dashboard and the daily job use it, and scored against the actual and NESO's noon-before forecast, plus an equal blend. `labGroups` splits the miss by day type, temperature band and sunshine tercile; `labExplain` lists each input × weight for one half-hour. Choices are remembered as `bmw_fspec` (`FS`); every test is logged in `bmw_flog` (`logRun`, CSV download).
+- Lab data (`LAB`): Open-Meteo's previous-runs API (`previous-runs-api.open-meteo.com`, variables with `_previous_day1`: the forecast made a day ahead; in the CSP) for the "as forecast" weather; Elexon solar, actual (AGWS, `/generation/actual/per-type/wind-and-solar`) and day-ahead (DGWS, `/forecast/generation/wind-and-solar/day-ahead?processType=day%20ahead`), fetched 6 days a call by `elexonWeeks` (7 at most, and the last day of a range comes back with one half-hour). Elexon published no solar for 28 Nov to 3 Dec 2026; `solAt` fills gaps from sunshine (`solFit`, per half-hour) and `solNote` says how many test days that covers.
+- Versions: `DEM_LOG` records each change to the dashboard's model with how it tested; `DEM_V` is the current one. When the dashboard's model changes, add a row (test with forecast weather too) and bump `DEM_V`. On 2026-12-08 the solar input made no difference over 28 days, so v2 stays.
+- **Track record**: `.github/workflows/forecast.yml` runs `scripts/forecast-daily.mjs` daily at 13:15 UTC (after NESO's noon forecast). It runs the page in jsdom (`__bmwTest` `{demand, lab}`, the page's own day load answered with nothing), forecasts tomorrow with `demPredict`, and keeps `forecasts.csv` (`date, sp, model, ours_mw, neso_mw, actual_mw, made_at`) on the orphan branch `forecasts`, committed by github-actions. A day's forecast is never rewritten; NESO's figure becomes the noon-before one and the actual is added once the day is complete. The page reads it from `raw.githubusercontent.com` (`TRACK_URL`, in the CSP; 404 means not started) with `trackRows`.
+- Tests: `openPage({demand: true, lab: true})` (fake Open-Meteo honours the `_previous_day1` suffix; fake AGWS and DGWS take a range, `SOLAR_GAP` drops days) and a unit test of `update` in `forecast-daily.mjs`.
 
 ## Python notebooks
 

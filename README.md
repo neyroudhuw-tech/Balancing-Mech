@@ -10,6 +10,7 @@ Who got paid to balance the GB grid. A small Windows app that pulls Elexon's pub
 - Insights: short written pieces on what the data shows, with key numbers and a plain commentary, such as who earned what from constraints over the winter by owner group; each can be saved as a report to send on or copied as text
 - what households pay: Ofgem's price cap since 2019 (unit rates, standing charges and what the bill pays for), Octopus Energy's Flexible tariff by region against it, and Agile Octopus's half-hourly prices on the day against the system price
 - national demand: the day against a typical day of the same kind, an average weekday by season, NESO's day-ahead forecast against a weather-based model of our own, tomorrow's forecast, and whether forecast misses go with dearer balancing
+- Forecasts: the demand model opened up, to test changes to it (which inputs, the weather as it happened or as forecast a day ahead, Elexon's solar figures), see where it goes wrong by half-hour, day type, temperature and sunshine, how each input adds up to a forecast, an experiment log and model versions, and a daily track record of forecasts made before the day
 - a map of where the money went, for a day or a period, plus a live view (every 5 minutes) of which units NESO is turning up and down, interconnector flows and how full the main grid boundaries are
 - a morning alert when yesterday was expensive
 - a plain-English guide for households: how balancing works, how it reaches electricity bills (with a calculator) and why prices rise and fall
@@ -97,6 +98,10 @@ npm run report -- 2026-10-01 2026-12-06
 ## Demand and forecasts
 
 The dashboard's demand section loads a year of national demand from Elexon (half-hourly), NESO's day-ahead demand forecast for the last 60 days (as published by noon the day before) and hourly weather from [Open-Meteo](https://open-meteo.com/) (free, no key) for seven points across Great Britain weighted by population. Our own model fits each half-hour of the day on temperature, sunshine, wind, day type, time of year and recent similar days. It is a benchmark rather than a rival: on real data to 6 December 2026 it missed by about 1.0 GW a half-hour on average against NESO's 0.6 GW, and it was given the weather that actually happened.
+
+The **Forecasts** page opens the model up. Choose its inputs (temperature, sunshine, wind, calendar, recent demand, the week before, and Elexon's solar generation) and the weather (as it happened, or as Open-Meteo forecast it a day ahead, which is the fair test against NESO), and it is refitted for each of the last 14, 28 or 56 days on the days up to two before and scored against the actual and NESO. It shows where it goes wrong, how each input adds to one half-hour's forecast, and keeps each test in a log in the browser. On real data to 7 December 2026 the dashboard's model missed by 963 MW a half-hour with the actual weather and 1,011 MW with the forecast weather, against NESO's 606 MW; most of the miss was whole days forecast too low.
+
+A GitHub Actions job (`.github/workflows/forecast.yml`, daily at 13:15 UTC, after NESO's noon forecast) forecasts tomorrow with the dashboard's model and records it with NESO's forecast in `forecasts.csv` on the `forecasts` branch, then fills in the actual once Elexon publishes the day. The page reads that file as its track record. Run it by hand with `node scripts/forecast-daily.mjs forecasts.csv`.
 
 Every data product can be downloaded as a Jupyter notebook ("Open in Python"), with the data inside it, so it opens in Jupyter, VS Code or Google Colab with nothing else to fetch.
 

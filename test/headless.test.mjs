@@ -58,11 +58,12 @@ function fakeMeteo(url) {
   if (!url.includes('open-meteo.com/')) return null;
   const q = new URL(url).searchParams, day = k => new Date(Date.now() + k * 864e5).toISOString().slice(0, 10);
   const [a, b] = q.get('start_date') ? [q.get('start_date'), q.get('end_date')] : [day(-q.get('past_days')), day(+q.get('forecast_days') - 1)];
-  const time = [], T = [], R = [], V = [];
+  const suf = (q.get('hourly') || '').includes('_previous_day1') ? '_previous_day1' : '', time = [], T = [], R = [], V = [];
   for (let D = a; D <= b; D = new Date(Date.parse(D + 'T12:00Z') + 864e5).toISOString().slice(0, 10))
     for (let h = 0; h < 24; h++) { time.push(`${D}T${String(h).padStart(2, '0')}:00`); T.push(fakeTemp(D, h)); R.push(h > 7 && h < 17 ? 200 : 0); V.push(8); }
-  return Array.from({length: 7}, () => ({hourly: {time, temperature_2m: T, shortwave_radiation: R, wind_speed_100m: V}}));
+  return Array.from({length: 7}, () => ({hourly: {time, ['temperature_2m' + suf]: T, ['shortwave_radiation' + suf]: R, ['wind_speed_100m' + suf]: V}}));
 }
+let SOLAR_GAP = [];
 function fakeApi(path, counts) {
   let m;
   const live = fakeLive(path, counts); if (live) return live;
@@ -89,9 +90,13 @@ function fakeApi(path, counts) {
     return Array.from({length: 48}, (_, i) => i + 1).flatMap(sp => [['CCGT', sp <= 24 ? 10000 : 4000], ['WIND', sp <= 24 ? 3000 : 9000], ['NUCLEAR', 4000], ['INTFR', 1000], ['INTNSL', -500], ['PS', sp < 6 ? -200 : 300]]
       .map(([fuelType, generation]) => ({settlementDate: D, settlementPeriod: sp, fuelType, generation})));
   }
-  if ((m = path.match(/^\/generation\/actual\/per-type\/wind-and-solar\?from=(\d{4}-\d\d-\d\d)/))) {
-    const D = m[1];
-    return Array.from({length: 11}, (_, i) => ({settlementDate: D, settlementPeriod: 20 + i, psrType: 'Solar', quantity: 500}));
+  if ((m = path.match(/^\/(generation\/actual\/per-type|forecast\/generation)\/wind-and-solar.*from=(\d{4}-\d\d-\d\d)&to=(\d{4}-\d\d-\d\d)/))) {
+    const out = [], fc = m[1] !== 'generation/actual/per-type';
+    for (let D = m[2]; D <= m[3]; D = new Date(Date.parse(D + 'T12:00Z') + 864e5).toISOString().slice(0, 10)) {
+      if (SOLAR_GAP.includes(D)) continue;
+      for (let i = 0; i < 11; i++) out.push({settlementDate: D, settlementPeriod: 20 + i, psrType: 'Solar', quantity: fc ? 550 : 500});
+    }
+    return out;
   }
   if (path.startsWith('/datasets/DISBSAD')) {
     const D = path.match(/from=(\d{4}-\d\d-\d\d)/)[1];
@@ -123,7 +128,7 @@ async function openPage(opts = {}) {
   virtualConsole.on('error', m => logs.push(String(m)));
   virtualConsole.on('jsdomError', e => errors.push(e.message));
   const dom = new JSDOM(html, {url: opts.url || 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(w) {
-    w.__bmwTest = {timeout: 100, backoff: 0, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, demDays: opts.demDays, demFc: opts.demFc};
+    w.__bmwTest = {timeout: 100, backoff: 0, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, demDays: opts.demDays, demFc: opts.demFc};
     if (opts.bmw) w.bmw = opts.bmw(w);
     w.ResizeObserver = class { observe() {} disconnect() {} };
     w.URL.createObjectURL = b => { w.__lastBlob = b; return 'blob:x'; };
@@ -2171,6 +2176,73 @@ test('demand: nothing loads unless switched on, and a failed load offers to try 
   await q.until(() => /Demand did not load/.test(q.text(q.$('#demBody'))), 10000);
   assert.ok(q.$('#demBody [data-act=dem-retry]'));
   q.w.close();
+});
+
+test('forecasts: the lab tests a model day by day against NESO, explains a forecast and keeps a log', async () => {
+  const day = k => new Date(Date.now() + k * 864e5).toISOString().slice(0, 10);
+  SOLAR_GAP = [day(-20), day(-19), day(-18)];
+  const p = await openPage({demand: true, lab: true, demDays: 120, demFc: 20, open: fakeMeteo}), {$, w, text, until, T, errors} = p;
+  try {
+    $('#pgTabs button[data-pg=forecasts]').click();
+    assert.equal($('#pgForecasts').hidden, false);
+    await until(() => T.DEM.act && !T.DEM.busy && /No forecasts recorded yet/.test(text($("#fcBody"))), 10000);
+    const body = text($('#fcBody'));
+    assert.match(body, /The demand model, opened up/);
+    assert.match(body, /No forecasts recorded yet/, 'the track record is not there yet (404)');
+    // refitted for each day; NESO's fake is 500 MW out and published for the last 20 days
+    const V = T.labTest(T.SPEC_V2, 28);
+    assert.equal(V.rows.length, 28);
+    assert.equal(V.both.length, 20);
+    assert.ok(Math.abs(V.neso - 500) < 1e-9);
+    assert.ok(V.ours < 500, `our model missed by ${V.ours} MW`);
+    // a forecast is the sum of its parts
+    const D = V.rows.at(-1).D, X = T.labExplain(D, 30, T.SPEC_V2, T.shift(D, -1));
+    assert.ok(Math.abs(X.total - V.rows.at(-1).pr[30]) < 1e-6);
+    assert.ok(X.rows.some(r => /^Heating degrees/.test(r.name)));
+    // the log keeps the run
+    const L = JSON.parse(w.localStorage.getItem('bmw_flog'));
+    assert.equal(L.length, 1);
+    assert.match(L[0].inputs, /Temperature/);
+    // solar with the weather as forecast: loads the lab's extra data; the gap days use the estimate from sunshine
+    $('#fcBody [data-fcg=solar]').click();
+    $('#fcBody input[name=fcwx][value=fc]').click();
+    await until(() => T.LAB.pwx && !T.LAB.busy && /Our model/.test(text($('#fcBody'))), 10000);
+    assert.ok(Object.keys(T.LAB.pwx).length > 24 * 100);
+    assert.ok(Object.keys(T.LAB.solf).length > 100);
+    const S = T.mkSpec([...T.SPEC_V2.g, 'solar'], 'fc'), Q = T.labTest(S, 28);
+    assert.equal(Q.rows.length, 28);
+    assert.ok(Q.rows.every(r => isFinite(r.ours)), 'every day forecast, gaps included');
+    assert.match(text($('#fcBody')), /Elexon published no day-ahead solar forecast for 3 of the 28 test days/);
+    assert.match(text($('#fcBody')), /against v2/);
+    assert.equal(JSON.parse(w.localStorage.getItem('bmw_fspec')).wx, 'fc');
+    $('#fcBody [data-fc=v2]').click();
+    assert.deepEqual(T.FS.g, T.SPEC_V2.g);
+    // the track record file
+    const R = T.trackRows('date,sp,model,ours_mw,neso_mw,actual_mw,made_at\n2026-12-01,1,v2,100,90,110,x\n2026-12-01,2,v2,100,130,110,x\n2026-12-02,1,v2,200,,,y\n');
+    assert.equal(R.length, 2);
+    assert.equal(R[0].ours, 10); assert.equal(R[0].neso, 20); assert.equal(R[0].done, true);
+    assert.equal(R[1].done, false);
+    assert.deepEqual(errors, []);
+  } finally { SOLAR_GAP = []; p.w.close(); }
+});
+
+test('forecasts: the daily job records tomorrow once and scores earlier days', async () => {
+  const {readTrack, writeTrack, update} = await import('../scripts/forecast-daily.mjs');
+  const ours = [], fc = [], act = [];
+  for (let sp = 1; sp <= 48; sp++) { ours[sp] = 30000 + sp; fc[sp] = 31000; act[sp] = 30500; }
+  let rows = update(readTrack(''), {tom: '2026-12-09', ours, model: 'v2', made: '2026-12-08T13:15Z', fc: {'2026-12-09': fc}, act: {}});
+  assert.equal(rows.size, 48);
+  let csv = writeTrack(rows);
+  assert.match(csv, /^date,sp,model,ours_mw,neso_mw,actual_mw,made_at\n2026-12-09,1,v2,30001,31000,,2026-12-08T13:15Z\n/);
+  // the next day: tomorrow's forecast is never rewritten; NESO's noon figure and the actual fill in
+  const later = ours.map(v => v + 999);
+  rows = update(readTrack(csv), {tom: '2026-12-09', ours: later, model: 'v3', made: 'z', fc: {'2026-12-09': fc}, act: {}});
+  assert.equal([...rows.values()][0].ours_mw, '30001');
+  rows = update(readTrack(writeTrack(rows)), {tom: '2026-12-10', ours, model: 'v2', made: 'z', fc: {'2026-12-09': fc.map(v => v - 100)}, act: {'2026-12-09': act}});
+  const r1 = rows.get('2026-12-09|1');
+  assert.equal(r1.neso_mw, '30900');
+  assert.equal(r1.actual_mw, '30500');
+  assert.equal(rows.size, 96);
 });
 
 test('insights: written pieces from the data, a report to send on and text to copy', async () => {
