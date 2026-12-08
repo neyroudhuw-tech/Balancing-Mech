@@ -1034,6 +1034,83 @@ test('where to build: a battery run through the half-hours of wind turned down, 
   w.close();
 });
 
+test('where to build: the map zooms and gives details on hover', async () => {
+  const {$, T, until, errors, w} = await openPage();
+  $('#pgTabs button[data-pg=siting]').click();
+  const c = $('#sitMap circle[data-tip]');
+  assert.ok(c, 'stations carry hover details');
+  assert.match(c.getAttribute('data-tip'), /Paid to turn down .* paid to turn up .*\nStorage within 20 km: /s);
+  assert.ok($('#sitMap rect[data-tip]'), 'battery projects carry hover details');
+  assert.equal($('#sitMap title'), null, 'no doubled-up titles on the page');
+  assert.equal($('#sitMap svg').getAttribute('viewBox'), '0.00 0.00 621.00 1115.00');
+  $('#sitMap [data-z=in]').click();
+  await until(() => T.SMAP.z === 2 && $('#sitMap svg').getAttribute('viewBox').endsWith('310.50 557.50'), 2000);
+  // re-rendering the page keeps the zoom
+  $('#sitBody [data-sitl=a]').click();
+  assert.ok($('#sitMap svg').getAttribute('viewBox').endsWith('310.50 557.50'));
+  $('#sitMap [data-z=reset]').click();
+  assert.equal($('#sitMap svg').getAttribute('viewBox'), '0.00 0.00 621.00 1115.00');
+  // the brief keeps plain titles and no hover attributes
+  const svg = T.sitMapSvg(T.siting(T.sitSource()), {down: true, up: true, o: true}, {land: '#eee', coast: '#999', bnd: '#c00', st: '#111', up: '#00f', down: '#f80'});
+  assert.match(svg, /<title>/);
+  assert.doesNotMatch(svg, /data-tip/);
+  assert.deepEqual(errors, []);
+  w.close();
+});
+
+test('sandbox: batteries, demand and generation replayed through a day, half-hour by half-hour', async () => {
+  const {$, w, T, text, until, errors} = await openPage();
+  // the replay on a hand-built day: wind turned down in South Scotland in half-hours 1 and 2, turn-up in 3 and 4
+  const Dt = {n: 4, down: {_N: [undefined, [[60, 40], [-10, 20]], [[60, 40]]]}, up: [undefined, undefined, undefined, [[150, 10], [90, 30]], [[150, 10]]]};
+  const R = T.sbxRun(Dt, [{k: 'bat', g: '_N', mw: 10, h: 1}, {k: 'dem', g: '_N', mw: 20}, {k: 'gen', g: '_N', mw: 20, price: 100}], 'paid', 0.88);
+  const ce = Math.sqrt(0.88), [B, Dm, G] = R.A, near = (a, b) => Math.abs(a - b) < 1e-6;
+  assert.ok(near(B.took, 10) && near(B.pay, 600), 'the battery charges 5 MWh a half-hour (10 MW) from the paid-for turn-down');
+  assert.ok(near(B.rel, 5 + (10 * ce - 5 / ce) * ce), 'and gives it back, less losses, when the wind is no longer turned down');
+  assert.ok(near(B.upv, B.rel) && near(B.upSave, 150 * B.rel), 'in place of the dearest turn-up');
+  assert.ok(near(Dm.took, 20) && near(Dm.pay, 1200), 'demand takes what the battery left, paid-for only');
+  assert.equal(G.blocked, 2, 'generation behind the constraint stays off while wind there is turned down');
+  assert.ok(near(G.upv, 5 + 10 - (B.rel - 5)) && near(G.upSave, 50 * G.upv), 'and replaces only turn-up dearer than its price, after the battery');
+  assert.equal(T.sbxRun(Dt, [{k: 'dem', g: '_N', mw: 100}], 'all', 0.88).A[0].took, 90, 'with all wind, demand takes the unpaid turn-down too');
+  assert.equal(R.down, 100); assert.equal(R.downPay, 4600);
+  // the page: the fake day gets half-hourly turn-down at Moray East
+  const mow = T.MODEL().units.find(u => u.station === 'MOWEO');
+  mow.spBid = {10: 2400, 11: 2400}; mow.spBidV = {10: -40, 11: -40};
+  $('#pgTabs button[data-pg=siting]').click();
+  $('#sitBody [data-sbx=open]').click();
+  assert.equal($('#sbx').hidden, false);
+  assert.match(text($('#sbx')), /Nothing placed yet/);
+  assert.match(text($('#sbx')), /NESO turned down 80 MWh of wind \(NESO paid £5k\)/);
+  $('#sbx [data-sbxadd=bat]').click();
+  assert.match(text($('#sbxHint')), /Click the map where the battery should go/);
+  $('#sbxMap .mapsvg').dispatchEvent(new w.MouseEvent('click', {bubbles: true}));
+  assert.equal(T.SBX.assets.length, 1);
+  assert.equal(T.SBX.assets[0].g, '_N', 'placed in the region of the nearest station');
+  assert.ok($('#sbxMap [data-sbxa="0"]'), 'the battery is on the map');
+  assert.match(text($('#sbx')), /Battery 1: 50 MW, 2 hours ?South Scotland ?50 MWh ?£3k/);
+  assert.equal(JSON.parse(w.localStorage.getItem('bmw_sbx')).a[0].k, 'bat');
+  // play the day to the end
+  $('#sbx [data-sbx=play]').click();
+  await until(() => T.SBX.sp === T.SBX.data.n && !T.SBX.timer, 5000);
+  assert.match(text($('#sbxNow')), /Battery 1: .*So far: 50 MWh of wind taken \(NESO paid £3k\)/);
+  // the slider moves to a half-hour
+  const sl = $('#sbxSp'); sl.value = '10'; sl.dispatchEvent(new w.Event('input', {bubbles: true}));
+  assert.match(text($('#sbxNow')), /Battery 1: charging with 25 MWh of wind that was being turned down/);
+  assert.match($('#sbxMap [data-sbxa="0"]').getAttribute('data-tip'), /charging/);
+  // a change of size reruns it
+  const mw = $('#sbx [data-sbxf=mw]'); mw.value = '20'; mw.dispatchEvent(new w.Event('change', {bubbles: true}));
+  assert.match(text($('#sbx')), /Battery 1: 20 MW, 2 hours ?South Scotland ?20 MWh/);
+  // generation where wind is turned down is held off; remove all; Escape closes
+  $('#sbx [data-sbxadd=gen]').click();
+  $('#sbxMap .mapsvg').dispatchEvent(new w.MouseEvent('click', {bubbles: true}));
+  assert.match(text($('#sbx')), /Generation behind a constraint is the wrong way round/);
+  $('#sbx [data-sbx=clear]').click();
+  assert.equal(T.SBX.assets.length, 0);
+  w.document.dispatchEvent(new w.KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+  assert.equal($('#sbx').hidden, true);
+  assert.deepEqual(errors, []);
+  w.close();
+});
+
 test('battery facts in the page match data/batteries.csv, with only reviewed or confident links', () => {
   const r = syncBatteries();
   assert.equal(r.changed, false, 'run npm run batteries:sync');

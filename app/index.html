@@ -297,7 +297,16 @@ table.ptab.schema th{cursor:auto}table.ptab.schema td:last-child{min-width:28ch}
 #fcBody .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}#fcBody .mfn{font-size:19px;font-weight:700}.fcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:4px 20px}#fcBody td.up{color:var(--ok,#1f8a4c);font-weight:600}#fcBody td.down{color:var(--bad,#c0392b)}
 .instabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 18px}.instabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 13px;font:inherit;font-size:14px;cursor:pointer}.instabs button[aria-selected=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .inspiece{border:1px solid var(--line);border-radius:12px;padding:18px 22px;background:var(--card);max-width:110ch}.inspiece h2{font-size:24px;line-height:1.25;margin:0 0 8px}.inspiece h3{font-size:17px;margin:22px 0 6px}.inspiece .stand{font-size:18px;line-height:1.5;color:var(--ink2)}.inspiece .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}.inspiece .mfn{font-size:19px;font-weight:700}.inspiece .btnrow{margin-top:18px;align-items:center}
-#sitBody .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0}#sitBody .mfn{font-size:19px;font-weight:700}.sitpts{max-width:100ch}.sitpts li{margin:6px 0}.sitmap{max-width:560px}.sitmap svg{width:100%;height:auto;display:block}.sitmap rect:hover,.sitmap circle:hover{stroke-width:2.5}
+#sitBody .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0}#sitBody .mfn{font-size:19px;font-weight:700}.sitpts{max-width:100ch}.sitpts li{margin:6px 0}.sitmap rect:hover,.sitmap circle:hover,.sitmap polygon:hover{stroke-width:2.5;stroke-opacity:1}.sitmap .mapsvg{cursor:default}.sitmap.zoomed .mapsvg{cursor:grab}
+.sbxcall{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:14px 0;max-width:100ch}.sbxcall h3{margin:0 0 4px}
+body.sbxopen{overflow:hidden}.sbx{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:12px 18px 30px}.sbx[hidden]{display:none}
+.sbxhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}.sbxhead h2{margin:2px 0 0;font-size:20px}
+.sbxgrid{display:grid;grid-template-columns:auto minmax(300px,1fr);gap:22px;align-items:start}@media(max-width:820px){.sbxgrid{grid-template-columns:1fr}}
+.sbx .mapbox{max-width:calc(min(84vh,940px) * .557)}.sbx.adding .mapsvg{cursor:crosshair}
+.sbxas{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}.sbxas li{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.sbxas li[aria-current]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.sbxas .fcform{margin:4px 0 0}.sbxas b{font-weight:600}.sbxplay{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 6px}.sbxplay input[type=range]{flex:1;min-width:160px}
+.sbxnow{background:var(--mist);border-radius:10px;padding:8px 12px;font-size:14px;min-height:5em}.sbxnow p{margin:3px 0}
+.sbxm.act{stroke-width:3}.sbxm.sel{stroke-width:3;stroke-dasharray:4 2}
 .evcard{border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:20px 0;background:var(--card);max-width:110ch}
 .evcard h2{font-size:22px;margin:0 0 8px}.evcard h3{font-size:15px;margin:16px 0 4px}
 .evcard .big{font-size:17px;line-height:1.5;margin:0}
@@ -376,6 +385,7 @@ form.euks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:1
 </style>
 </head>
 <body>
+<div id="sbx" class="sbx" role="dialog" aria-modal="true" aria-labelledby="sbxH" hidden></div>
 <div id="tip" hidden></div>
 <aside class="side" id="side" aria-label="Menu">
   <div class="sidebrand">BM Winners</div>
@@ -1561,7 +1571,7 @@ async function loadDay(D,setProg){
 
 function compute(D,raw,ref){
   const sd=a=>(a||[]).filter(x=>x.settlementDate===D);
-  const units={};const U=id=>units[id]||(units[id]={id,offCF:0,bidCF:0,offVol:0,offCost:0,offSys:0,bidVol:0,bidCost:0,spOff:{},spBid:{},spOffV:{}});
+  const units={};const U=id=>units[id]||(units[id]={id,offCF:0,bidCF:0,offVol:0,offCost:0,offSys:0,bidVol:0,bidCost:0,spOff:{},spBid:{},spOffV:{},spBidV:{}});
   const sps={};const S=n=>sps[n]||(sps[n]={sp:n,off:0,offSys:0,bid:0,bidSys:0,trd:0,trdVol:0});
   let nSP=0,created='';
   for(const r of raw.stack){
@@ -1570,7 +1580,7 @@ function compute(D,raw,ref){
     const u=U(r.id),s=S(r.settlementPeriod);nSP=Math.max(nSP,r.settlementPeriod);
     if(r.createdDateTime>created)created=r.createdDateTime;
     if(r.side==='offer'){u.offVol+=r.volume;u.offCost+=c;if(r.soFlag)u.offSys+=c;u.spOff[r.settlementPeriod]=(u.spOff[r.settlementPeriod]||0)+c;u.spOffV[r.settlementPeriod]=(u.spOffV[r.settlementPeriod]||0)+r.volume;s.off+=c;if(r.soFlag)s.offSys+=c}
-    else{u.bidVol+=r.volume;u.bidCost+=c;u.spBid[r.settlementPeriod]=(u.spBid[r.settlementPeriod]||0)+c;s.bid+=c;if(r.soFlag)s.bidSys+=c}
+    else{u.bidVol+=r.volume;u.bidCost+=c;u.spBid[r.settlementPeriod]=(u.spBid[r.settlementPeriod]||0)+c;u.spBidV[r.settlementPeriod]=(u.spBidV[r.settlementPeriod]||0)+r.volume;s.bid+=c;if(r.soFlag)s.bidSys+=c}
   }
   const cfLead={};
   for(const x of raw.cfO){if(!x.totalCashflow||!x.bmUnit)continue;U(x.bmUnit).offCF+=x.totalCashflow;cfLead[x.bmUnit]=x.leadPartyName;nSP=Math.max(nSP,x.settlementPeriod||0)}
@@ -2932,20 +2942,60 @@ function sitPoints(X){
 }
 const fmtK=v=>!isFinite(v)?'–':v<500?'under £1k':'£'+fmtN(Math.round(v/1000))+'k';
 // the map as plain SVG, for the page and the brief; colours passed in so the brief needs no stylesheet
-function sitMapSvg(X,lay,C){
+// o: {vb: the part of GB in view, z: zoom, tips: hover details (the page) rather than plain titles (the brief)}
+function sitMapSvg(X,lay,C,o={}){
+  const z=o.z||1,k=Math.pow(z,.75),vb=o.vb||{x:0,y:0,w:GB.w,h:GB.h},tips=!!o.tips,ns=' vector-effect="non-scaling-stroke"';
+  const inB=(x,y,p)=>x>vb.x-p&&x<vb.x+vb.w+p&&y>vb.y-p&&y<vb.y+vb.h+p;
   const pts=X.located.filter(s=>s.down>0||s.up>0).map(s=>({...s,xy:mapXY(...s.L)}));
-  const mx=Math.max(1,...pts.map(p=>Math.max(lay.down?p.down:0,lay.up?p.up:0))),rad=v=>Math.max(1.5,Math.sqrt(v/mx)*40);
-  let m=`<path d="${GB.land}" fill="${C.land}" stroke="${C.coast}" stroke-width="1"/>`;
-  for(const b of BOUNDS){const xy=b.pts.map(([la,lo])=>mapXY(la,lo)),[lx,ly]=xy[b.lab??xy.length-1];m+=`<path d="M${xy.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')}" fill="none" stroke="${C.bnd}" stroke-width="2.5" stroke-dasharray="7 5"/><text x="${lx+5}" y="${ly-5}" font-size="15" fill="${C.bnd}">${esc(b.short)}</text>`}
-  const sq=p=>Math.max(3,Math.sqrt(p.mw)*.9);
+  const mx=Math.max(1,...pts.map(p=>Math.max(lay.down?p.down:0,lay.up?p.up:0))),rad=v=>Math.max(1.5,Math.sqrt(v/mx)*40)/k;
+  const tip=t=>tips?` data-tip="${esc(t)}"`:'',ttl=t=>tips?'':`<title>${esc(t)}</title>`;
+  let m=`<path d="${GB.land}" fill="${C.land}" stroke="${C.coast}" stroke-width="1"${ns}/>`;
+  for(const b of BOUNDS){const xy=b.pts.map(([la,lo])=>mapXY(la,lo)),[lx,ly]=xy[b.lab??xy.length-1];m+=`<path d="M${xy.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')}" fill="none" stroke="${C.bnd}" stroke-width="2.5" stroke-dasharray="7 5"${ns}/><text x="${(lx+5/z).toFixed(1)}" y="${(ly-5/z).toFixed(1)}" font-size="${(15/z).toFixed(2)}" fill="${C.bnd}">${esc(b.short)}</text>`}
+  const sq=p=>Math.max(3,Math.sqrt(p.mw)*.9)/k;
   for(const s of [...PIPE_ORDER].reverse()){if(!lay[s])continue;
-    for(const p of X.P.filter(p=>p.s===s&&p.mw>0)){const [x,y]=mapXY(p.lat,p.lon),w=sq(p),solid=s==='o'||s==='c';
-      m+=`<rect x="${(x-w/2).toFixed(1)}" y="${(y-w/2).toFixed(1)}" width="${w.toFixed(1)}" height="${w.toFixed(1)}" fill="${solid?C.st:'none'}" fill-opacity="${s==='o'?.6:.3}" stroke="${C.st}" stroke-opacity="${solid?0:.55}" stroke-width="1"${s==='p'?' stroke-dasharray="2 2"':''}><title>${esc(`${p.site}: ${fmtMW(p.mw)}, ${PIPE_ST[s].toLowerCase()}${p.op?' ('+p.op+')':''}`)}</title></rect>`}}
-  const circ=(p,v,c,o,what)=>`<circle cx="${p.xy[0].toFixed(1)}" cy="${p.xy[1].toFixed(1)}" r="${rad(v).toFixed(1)}" fill="${c}" fill-opacity="${o}" stroke="${c}"><title>${esc(`${p.label}: paid to turn ${what} ${fmtM(v)}`)}</title></circle>`;
+    for(const p of X.P.filter(p=>p.s===s&&p.mw>0)){const [x,y]=mapXY(p.lat,p.lon),w=sq(p),solid=s==='o'||s==='c';if(!inB(x,y,w))continue;
+      const t=tips?`${p.site}\n${fmtMW(p.mw)} of battery storage, ${PIPE_ST[s].toLowerCase()}${p.op?'\n'+p.op:''}${p.g?'\n'+GSP[p.g]:''}\nREPD ${p.id}`:`${p.site}: ${fmtMW(p.mw)}, ${PIPE_ST[s].toLowerCase()}${p.op?' ('+p.op+')':''}`;
+      m+=`<rect x="${(x-w/2).toFixed(2)}" y="${(y-w/2).toFixed(2)}" width="${w.toFixed(2)}" height="${w.toFixed(2)}" fill="${solid?C.st:'none'}" fill-opacity="${s==='o'?.6:.3}" stroke="${C.st}" stroke-opacity="${solid?0:.55}" stroke-width="1"${ns}${s==='p'?' stroke-dasharray="2 2"':''}${tip(t)}>${ttl(t)}</rect>`}}
+  const nearC=X.nearC||(X.nearC={});
+  const stTip=p=>{const n=nearC[p.key]||(nearC[p.key]=storageNear(p.L,X.P));return `${p.label}\n${FUEL[p.fuel]||p.fuel||'Fuel not known'} · ${GSP[p.g]||'region not known'}\nPaid to turn down ${fmtM(p.down)} · paid to turn up ${fmtM(p.up)}\nStorage within ${SIT_KM} km: ${fmtMW(n.o+n.c)} operating or building, ${fmtMW(n.a+n.p)} consented or planned`};
+  const circ=(p,v,c,o,what)=>{const r=rad(v);if(!inB(p.xy[0],p.xy[1],r))return '';const t=tips?stTip(p):`${p.label}: paid to turn ${what} ${fmtM(v)}`;
+    return `<circle cx="${p.xy[0].toFixed(2)}" cy="${p.xy[1].toFixed(2)}" r="${r.toFixed(2)}" fill="${c}" fill-opacity="${o}" stroke="${c}"${ns}${tip(t)}>${ttl(t)}</circle>`};
   const min=mx/400;
   if(lay.up)m+=pts.filter(p=>p.up>min).sort((a,b)=>b.up-a.up).map(p=>circ(p,p.up,C.up,.35,'up')).join('');
   if(lay.down)m+=pts.filter(p=>p.down>min).sort((a,b)=>b.down-a.down).map(p=>circ(p,p.down,C.down,.5,'down')).join('');
-  return `<svg viewBox="0 0 ${GB.w} ${GB.h}" role="img" aria-label="Map of stations paid to turn down and up, battery storage by status and the main grid boundaries">${m}</svg>`;
+  return `<svg viewBox="${vb.x.toFixed(2)} ${vb.y.toFixed(2)} ${vb.w.toFixed(2)} ${vb.h.toFixed(2)}" role="img" aria-label="Map of stations paid to turn down and up, battery storage by status and the main grid boundaries">${m}</svg>`;
+}
+// A zoomable map for Where to build and its sandbox: the same controls as the station map (+, −, reset, Ctrl + scroll,
+// double-click, drag, pinch). paint(box, z) gives the SVG for the part in view; onTap(e, lat, lon) gets clicks that did not drag.
+const SMAP={z:1,cx:GB.w/2,cy:GB.h/2};
+function wireZoom(el,st,paint,onTap){
+  if(!el)return;st.el=el;st.raf=0;
+  el.innerHTML=`<div class="mapsvg"></div><div class="mapctl"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="reset" aria-label="Show all of GB" data-tip="Show all of GB">${ICON.home}</button></div><div class="maphint" aria-hidden="true"></div>`;
+  const sv=st.svgEl=el.querySelector('.mapsvg');
+  st.paint=()=>{st.raf=0;sv.innerHTML=paint(mapBox(st),st.z);el.classList.toggle('zoomed',st.z>1);el.style.touchAction=st.z>1?'none':'pan-y';
+    el.querySelector('[data-z=out]').disabled=st.z<=1;el.querySelector('[data-z=reset]').disabled=st.z<=1;el.querySelector('[data-z=in]').disabled=st.z>=ZMAX};
+  const soon=()=>{if(!st.raf)st.raf=(window.requestAnimationFrame||(f=>setTimeout(f,16)))(()=>st.paint())};
+  const zoom=st.zoom=(f,fx=.5,fy=.5)=>{const b=mapBox(st),px=b.x+fx*b.w,py=b.y+fy*b.h;st.z=Math.min(ZMAX,Math.max(1,st.z*f));const w=GB.w/st.z,h=GB.h/st.z;st.cx=px-fx*w+w/2;st.cy=py-fy*h+h/2;clampMap(st);soon()};
+  el.querySelector('.mapctl').addEventListener('click',e=>{const z=e.target.closest('button')?.dataset.z;if(!z)return;
+    if(z==='reset'){st.z=1;st.cx=GB.w/2;st.cy=GB.h/2;st.paint()}else zoom(z==='in'?2:.5)});
+  const frac=(cx,cy)=>{const rc=sv.getBoundingClientRect();return rc.width?[(cx-rc.left)/rc.width,(cy-rc.top)/rc.height,rc]:[.5,.5,null]};
+  el.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey){mapHint(st,'Use Ctrl + scroll to zoom the map');return}
+    e.preventDefault();const [fx,fy]=frac(e.clientX,e.clientY);zoom(Math.pow(2,-e.deltaY/300),fx,fy)},{passive:false});
+  sv.addEventListener('dblclick',e=>{e.preventDefault();const [fx,fy]=frac(e.clientX,e.clientY);zoom(2,fx,fy)});
+  const ptrs=new Map();let pinch=null,moved=false;
+  sv.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=false;
+    if(ptrs.size===2){const [a,c]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-c[0],a[1]-c[1]),z:st.z}}});
+  sv.addEventListener('pointermove',e=>{const last=ptrs.get(e.pointerId);if(!last)return;
+    if(ptrs.size===2&&pinch){ptrs.set(e.pointerId,[e.clientX,e.clientY]);const [a,c]=[...ptrs.values()];
+      const [fx,fy]=frac((a[0]+c[0])/2,(a[1]+c[1])/2);zoom(pinch.z*Math.hypot(a[0]-c[0],a[1]-c[1])/pinch.d/st.z,fx,fy);moved=true;return}
+    const dx=e.clientX-last[0],dy=e.clientY-last[1];if(!moved&&Math.hypot(dx,dy)<4)return;
+    if(!moved){moved=true;try{sv.setPointerCapture(e.pointerId)}catch(_){}}
+    ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+    if(st.z>1){const [,,rc]=frac(0,0);if(rc){const b=mapBox(st);st.cx-=dx/rc.width*b.w;st.cy-=dy/rc.height*b.h;clampMap(st);soon()}}});
+  const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null};
+  sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up);
+  sv.addEventListener('click',e=>{if(moved||!onTap)return;const [fx,fy]=frac(e.clientX,e.clientY),b=mapBox(st);onTap(e,GB.lat1-(b.y+fy*b.h)/GB.ky,(b.x+fx*b.w)/GB.kx+GB.lon0)});
+  st.paint();
 }
 const SIT_C_PAGE={land:'var(--mist)',coast:'var(--line)',bnd:'var(--crit)',st:'var(--ink)',up:'var(--offer)',down:'var(--bid)'};
 const SIT_C_REP={land:'#eef0f3',coast:'#9aa3ad',bnd:'#c0392b',st:'#1d2329',up:'#2f7ed8',down:'#e8743b'};
@@ -2972,8 +3022,9 @@ function renderSiting(){
 <h2>What the data shows</h2><ul class="sitpts">${pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
 <h2>The map</h2>
 <div class="pchips" role="group" aria-label="Layers">${chip('down','Paid to turn down','<i class="dotk" style="background:var(--bid)"></i>')}${chip('up','Paid to turn up','<i class="dotk" style="background:var(--offer)"></i>')}${PIPE_ORDER.map(s=>chip(s,`${PIPE_ST[s]} storage (${fmtN(Math.round(tot(s)/100)/10,1)} GW)`,sqk(s))).join('')}</div>
-<div class="sitmap">${sitMapSvg(X,lay,SIT_C_PAGE)}</div>
-<p class="small muted">Circle area is proportional to £, on one scale for turn-down and turn-up; squares are battery projects sized by MW (hover for each). Dashed lines are the main grid boundaries, traced by hand from NESO's network diagrams and approximate.${X.noLoc>0?` ${fmtM(X.noLoc)} paid to stations with no mapped site is in the tables but not on the map.`:''}</p>
+<div class="mapbox sitmap" id="sitMap"></div>
+<p class="small muted">Hover over a circle or square for its details. Zoom with the + and − buttons, Ctrl + scroll or a double-click, and drag to move about. Circle area is proportional to £, on one scale for turn-down and turn-up; squares are battery projects sized by MW. Dashed lines are the main grid boundaries, traced by hand from NESO's network diagrams and approximate.${X.noLoc>0?` ${fmtM(X.noLoc)} paid to stations with no mapped site is in the tables but not on the map.`:''}</p>
+<div class="sbxcall"><h3>Sandbox: put your own storage, demand or generation on the map</h3><p class="small">Place batteries, flexible demand (such as an electrolyser or a data centre that can flex) or flexible generation anywhere on the map, then play back ${MODEL?esc(dayLabel(MODEL.D)):'the loaded day'} half-hour by half-hour: what each would have taken from the wind NESO turned down near it, and the turn-up it could have replaced.</p><div class="btnrow"><button type="button" class="go" data-sbx="open">Open the sandbox</button></div></div>
 <h2>Storage: where the turn-down money is, and how much storage is there</h2>
 <p class="small">Turn-down money per MW of storage operating or under construction is a rough measure of how much the constraint is already being met there: higher means more money for each MW already built or building. It is not a revenue.</p>
 <div class="scroll">${sitRegionTable(X,' class="instab"')}</div>
@@ -2987,7 +3038,9 @@ ${simHtml(X)}
 <h2>What the data can't show</h2><ul class="small muted">${SIT_CANT.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
 <div class="btnrow"><button type="button" class="go" data-sit="report">Download the brief (HTML)</button><button type="button" class="ghost" data-sit="prod">Data: regions and sites</button><button type="button" class="ghost" data-sit="pipe">Data: every battery project</button><span class="small muted" id="sitMsg" role="status"></span></div>
 <p class="small muted">The brief includes your battery (${SIM.mw} MW, ${SIM.h} hour${SIM.h>1?'s':''}) run in the regions with the most wind turned down; it loads their turn-down first if needed.</p>`;
+  wireZoom($('#sitMap'),SMAP,(b,z)=>sitMapSvg(X,SIT,SIT_C_PAGE,{vb:b,z,tips:true}));
   drawSim();
+  if(!$('#sbx').hidden&&SBX.dataM!==MODEL)renderSbx();
 }
 /* ---------- try a battery: what it would have saved ---------- */
 // For a region, every turn-down of wind NESO accepted there each half-hour (Elexon indicative volumes, DISPTAV, and cashflows,
@@ -3160,6 +3213,201 @@ document.addEventListener('click',e=>{
   else if(a==='prod')openProduct('siting');
   else if(a==='pipe')openProduct('pipeline');
 });
+
+/* ---------- sandbox: your own storage, demand or generation, replayed through the loaded day ---------- */
+// Assets placed on the map take their region from the nearest located station with one. Each half-hour of the loaded
+// day (from the settlement stack: per unit £ and MWh) they act in the order they were placed:
+//  battery: charges from the wind turned down in its region (dearest first) until full; with no wind turned down there,
+//    it gives energy back at full power in place of the dearest turn-up in England and Wales
+//  flexible demand: uses up to its MW of the wind turned down in its region; off otherwise
+//  flexible generation: with no wind turned down in its region, it runs in place of turn-up in England and Wales dearer
+//    than its own price; with wind turned down there, the grid out is full, so it stays off
+// A replay, not a network model or a forecast.
+const SBX_K={bat:'Battery',dem:'Flexible demand',gen:'Flexible generation'};
+const SBX=(()=>{let a=[],mode='paid';try{const o=JSON.parse(store.get('bmw_sbx')||'{}');a=(o.a||[]).filter(x=>SBX_K[x?.k]&&isFinite(x.lat)&&isFinite(x.lon)&&x.mw>0);mode=o.mode==='all'?'all':'paid'}catch(_){}
+  return {assets:a,mode,adding:'',sel:-1,sp:1,timer:0,map:{z:1,cx:GB.w/2,cy:GB.h/2},data:null,dataM:null,res:null}})();
+const sbxSave=()=>store.set('bmw_sbx',JSON.stringify({mode:SBX.mode,a:SBX.assets.map(({k,lat,lon,mw,h,price})=>({k,lat,lon,mw,h,price}))}));
+let RANCH=null,RANCH_K='';
+// the region of a point: that of the nearest located station with a known region
+function regionAt(lat,lon){
+  const ki=keyInfo(),k=Object.keys(ki).length+'|'+Object.keys(LOC).length;
+  if(RANCH_K!==k){RANCH=Object.entries(LOC).filter(([s])=>ki[s]?.reg&&GSP[ki[s].reg]).map(([s,L])=>[L,ki[s].reg]);RANCH_K=k}
+  let best=Infinity,g=null;for(const [L,rg] of RANCH){const d=kmBetween([lat,lon],L);if(d<best){best=d;g=rg}}return g;
+}
+// the day by half-hour: wind turned down by region ([£ NESO paid per MWh, MWh], dearest first), turn-up in England and
+// Wales ([£ per MWh, MWh], dearest first) and each located station's MWh and £ for the map
+function sbxData(M){
+  const ki=keyInfo(),down={},up=[],st={};let mx=1;
+  for(const u of M.units){const k=ki[u.station],g=k?.reg;if(!g||!GSP[g]||k.ic)continue;
+    if(u.fuel==='Wind')for(const [s,c] of Object.entries(u.spBid||{})){const v=-(u.spBidV?.[s]||0);if(v>.01){const R=down[g]||(down[g]=[]);(R[s]||(R[s]=[])).push([c/v,v])}}
+    if(!SCOT.has(g))for(const [s,c] of Object.entries(u.spOff||{})){const v=u.spOffV?.[s]||0;if(v>.01)(up[s]||(up[s]=[])).push([c/v,v])}
+    const L=LOC[u.station];if(!L)continue;
+    const x=st[u.station]||(st[u.station]={key:u.station,L,g,off:{},bid:{},offV:{},bidV:{}});
+    for(const [s,c] of Object.entries(u.spOff||{})){x.off[s]=(x.off[s]||0)+c;x.offV[s]=(x.offV[s]||0)+(u.spOffV?.[s]||0)}
+    for(const [s,c] of Object.entries(u.spBid||{})){x.bid[s]=(x.bid[s]||0)+c;x.bidV[s]=(x.bidV[s]||0)-(u.spBidV?.[s]||0)}
+  }
+  for(const x of Object.values(st))for(const v of [...Object.values(x.offV),...Object.values(x.bidV)])mx=Math.max(mx,Math.abs(v));
+  for(const R of Object.values(down))for(const l of R)if(l)l.sort((a,b)=>b[0]-a[0]);
+  for(const l of up)if(l)l.sort((a,b)=>b[0]-a[0]);
+  const n=Math.max(M.nSP||48,M.rows?.length||0);
+  return {D:M.D,n,down,up,st:Object.values(st),mx,t:sp=>M.rows?.find(r=>r.sp===sp)?.t||spClock(sp)};
+}
+function sbxRun(Dt,assets,mode=SBX.mode,eff=SIM.eff){
+  const ce=Math.sqrt(eff),sum=(l,f)=>(l||[]).reduce((a,x)=>a+f(x),0);
+  const A=assets.map(a=>({k:a.k,g:a.g,mw:a.mw,h:a.h||0,price:a.price??80,E:a.k==='bat'?a.mw*(a.h||0):0,soc:0,took:0,pay:0,rel:0,upv:0,upSave:0,blocked:0}));
+  const hh=[];
+  for(let s=1;s<=Dt.n;s++){
+    const pools={},pool=g=>pools[g]||(pools[g]=(Dt.down[g]?.[s]||[]).filter(x=>mode==='all'||x[0]>0).map(x=>[...x]));
+    const any=g=>(Dt.down[g]?.[s]||[]).length>0,upP=(Dt.up[s]||[]).map(x=>[...x]);
+    const H={sp:s,down:0,downPay:0,up:sum(Dt.up[s],x=>x[1]),upPay:sum(Dt.up[s],x=>x[0]*x[1]),took:0,disp:0,a:[]};
+    for(const R of Object.values(Dt.down)){H.down+=sum(R[s],x=>x[1]);H.downPay+=sum(R[s],x=>x[0]*x[1])}
+    for(const a of A){const cap=a.mw/2,r={took:0,pay:0,rel:0,disp:0,save:0,block:false};
+      const take=room=>{let left=room;for(const x of pool(a.g)){if(left<=1e-9)break;const t=Math.min(x[1],left);r.pay+=x[0]*t;x[1]-=t;left-=t;r.took+=t}};
+      const replace=(mwh,floor)=>{let left=mwh;for(const x of upP){if(left<=1e-9||x[0]<=floor)break;const t=Math.min(x[1],left);if(t<=0)continue;r.save+=(x[0]-(floor>-Infinity?floor:0))*t;x[1]-=t;left-=t;r.disp+=t}};
+      if(a.k==='bat'){
+        if(any(a.g)){take(Math.max(0,Math.min(cap,(a.E-a.soc)/ce)));a.soc+=r.took*ce}
+        else if(a.soc>1e-9){r.rel=Math.min(cap,a.soc*ce);a.soc-=r.rel/ce;replace(r.rel,-Infinity)}
+      }else if(a.k==='dem'){if(any(a.g))take(cap)}
+      else{if(any(a.g)){r.block=true;a.blocked++}else replace(cap,a.price)}
+      a.took+=r.took;a.pay+=r.pay;a.rel+=r.rel;a.upv+=r.disp;a.upSave+=r.save;r.soc=a.soc;
+      H.took+=r.took;H.disp+=r.disp;H.a.push(r)}
+    hh.push(H)}
+  for(const a of A)a.cycles=a.E>0?a.took/a.E:0;
+  return {A,hh,down:sum(hh,h=>h.down),downPay:sum(hh,h=>h.downPay),up:sum(hh,h=>h.up),upPay:sum(hh,h=>h.upPay)};
+}
+const sbxMWh=v=>{if(v>=1e4)return fmtN(v/1000,1)+' GWh';const r=v>=10?Math.round(v):Math.round(v*10)/10;return fmtN(r,r%1?1:0)+' MWh'};
+// what NESO paid for turn-down: above zero NESO paid; below, the generators paid NESO (many wind farms with CfDs bid that way)
+const sbxPaid=v=>v>=0?`NESO paid ${fmtM(v)}`:`the generators paid NESO ${fmtM(-v)} on balance`;
+const sbxName=(a,i)=>`${SBX_K[a.k]} ${i+1}`;
+const sbxSize=a=>a.k==='bat'?`${fmtN(a.mw)} MW, ${a.h} hour${a.h>1?'s':''}`:a.k==='gen'?`${fmtN(a.mw)} MW at £${fmtN(a.price)}/MWh`:`${fmtN(a.mw)} MW`;
+function sbxCompute(){
+  if(!MODEL||!REF){SBX.data=SBX.res=null;return}
+  if(SBX.dataM!==MODEL){SBX.data=sbxData(MODEL);SBX.dataM=MODEL;SBX.sp=Math.min(SBX.sp,SBX.data.n)}
+  for(const a of SBX.assets)a.g=regionAt(a.lat,a.lon);
+  SBX.res=sbxRun(SBX.data,SBX.assets);
+}
+function openSbx(){const o=$('#sbx');tip.hidden=true;SBX.back=document.activeElement;o.hidden=false;document.body.classList.add('sbxopen');renderSbx();o.querySelector('[data-sbx=close]')?.focus()}
+function closeSbx(){sbxStop();SBX.adding='';$('#sbx').hidden=true;document.body.classList.remove('sbxopen');tip.hidden=true;SBX.back?.focus?.({preventScroll:true})}
+function sbxStop(){if(SBX.timer){clearInterval(SBX.timer);SBX.timer=0}const b=$('#sbx [data-sbx=play]');if(b)b.textContent='Play the day'}
+function sbxPlay(){
+  if(SBX.timer){sbxStop();return}
+  if(!SBX.data)return;if(SBX.sp>=SBX.data.n)SBX.sp=1;
+  const b=$('#sbx [data-sbx=play]');if(b)b.textContent='Pause';
+  SBX.timer=setInterval(()=>{if(SBX.sp>=SBX.data.n){sbxStop();return}SBX.sp++;sbxStep()},TEST?5:450);sbxStep();
+}
+function renderSbx(){
+  const o=$('#sbx');if(!o||o.hidden)return;sbxCompute();
+  const Dt=SBX.data,R=SBX.res,M=MODEL;
+  o.classList.toggle('adding',!!SBX.adding);
+  const head=`<div class="sbxhead"><div><div class="kick muted">Where to build · sandbox</div><h2 id="sbxH">Replay ${M?esc(dayLabel(M.D)):'a day'} with your own storage, demand or generation</h2></div><button type="button" class="ghost" data-sbx="close">Close</button></div>`;
+  if(!Dt){o.innerHTML=head+`<p>Load a day on the dashboard first: the sandbox replays it half-hour by half-hour.</p><div class="btnrow"><button type="button" class="go" data-sbx="dash">Go to the dashboard</button></div>`;return}
+  const n=SBX.assets.length;
+  const assets=SBX.assets.map((a,i)=>`<li data-sbxi="${i}"${i===SBX.sel?' aria-current="true"':''}><div><b>${esc(sbxName(a,i))}</b> <span class="small muted">in ${esc(GSP[a.g]||'an unknown region')} (${a.lat.toFixed(2)}°N, ${Math.abs(a.lon).toFixed(2)}°${a.lon<0?'W':'E'})</span></div>
+<div class="fcform"><label class="f">Power (MW)<input type="number" min="1" max="5000" step="1" value="${a.mw}" data-sbxf="mw"></label>${a.k==='bat'?`<label class="f">Hours at full power<select data-sbxf="h">${[1,2,4,8,24].map(v=>`<option value="${v}"${v===a.h?' selected':''}>${v} hour${v>1?'s':''} (${fmtN(a.mw*v)} MWh)</option>`).join('')}</select></label>`:''}${a.k==='gen'?`<label class="f">Its price (£/MWh)<input type="number" min="0" max="2000" step="1" value="${a.price}" data-sbxf="price"></label>`:''}<div class="btnrow"><button type="button" class="ghost" data-sbxdel="${i}">Remove</button></div></div></li>`).join('');
+  const tot=R.A.reduce((t,a)=>({took:t.took+a.took,pay:t.pay+a.pay,rel:t.rel+a.rel,upv:t.upv+a.upv,upSave:t.upSave+a.upSave}),{took:0,pay:0,rel:0,upv:0,upSave:0});
+  const table=n?`<div class="scroll"><table class="instab"><thead><tr><th>Asset</th><th>Region</th><th class="num">Wind it took from turn-down</th><th class="num">NESO's payments for that turn-down</th><th class="num">Energy given back</th><th class="num">Turn-up it replaced</th><th class="num">That turn-up's cost (above its price)</th></tr></thead><tbody>${R.A.map((a,i)=>`<tr><td>${esc(sbxName(SBX.assets[i],i))}: ${esc(sbxSize(a))}</td><td>${esc(GSP[a.g]||'–')}</td><td class="num">${a.k==='gen'?'–':esc(sbxMWh(a.took))}</td><td class="num">${a.k==='gen'?'–':esc(fmtM(a.pay))}</td><td class="num">${a.k==='bat'?esc(sbxMWh(a.rel)):'–'}</td><td class="num">${a.k==='dem'?'–':esc(sbxMWh(a.upv))}</td><td class="num">${a.k==='dem'?'–':esc(fmtM(a.upSave))}</td></tr>`).join('')}${n>1?`<tr class="tot"><td>All</td><td></td><td class="num">${esc(sbxMWh(tot.took))}</td><td class="num">${esc(fmtM(tot.pay))}</td><td class="num">${esc(sbxMWh(tot.rel))}</td><td class="num">${esc(sbxMWh(tot.upv))}</td><td class="num">${esc(fmtM(tot.upSave))}</td></tr>`:''}</tbody></table></div><p>${esc(sbxText(R,tot))}</p>`:'';
+  o.innerHTML=head+`<div class="sbxgrid"><div><div class="mapbox sitmap" id="sbxMap"></div>
+<div class="legend small"><span><i class="dotk" style="background:var(--bid)"></i>Turned down this half-hour</span><span><i class="dotk" style="background:var(--offer)"></i>Turned up (circle area: MWh)</span><span>■ battery (fill: how full) · ◆ demand · ▲ generation</span></div></div>
+<div><p class="small">Choose what to add, then click the map where it should go. Each asset is placed in the region of the nearest station; hover over anything on the map for its details. Then play back the day.</p>
+<div class="pchips" role="group" aria-label="Add to the map">${Object.entries(SBX_K).map(([k,l])=>`<button type="button" class="pchip" data-sbxadd="${k}" aria-pressed="${SBX.adding===k}">+ ${esc(l)}</button>`).join('')}${n?'<button type="button" class="pchip" data-sbx="clear">Remove all</button>':''}</div>
+<p class="small muted" id="sbxHint" role="status">${SBX.adding?`Click the map where the ${esc(SBX_K[SBX.adding].toLowerCase())} should go (Escape to cancel).`:n?'':'Nothing placed yet.'}</p>
+<ul class="sbxas">${assets}</ul>
+<label class="f small">Batteries and demand take<select id="sbxMode"><option value="paid"${SBX.mode==='paid'?' selected':''}>wind NESO paid to turn down</option><option value="all"${SBX.mode==='all'?' selected':''}>all wind turned down</option></select></label>
+<div class="sbxplay"><button type="button" class="go" data-sbx="play">${SBX.timer?'Pause':'Play the day'}</button><input type="range" id="sbxSp" min="1" max="${Dt.n}" step="1" value="${SBX.sp}" aria-label="Half-hour of the day"><span id="sbxT" class="small"></span></div>
+<div class="sbxnow" id="sbxNow" aria-live="polite"></div>
+<h3>Over the whole day</h3>${table||`<p class="small muted">Add an asset to see what it would have done. Over the day, NESO turned down ${esc(sbxMWh(R.down))} of wind (${esc(sbxPaid(R.downPay))}) and turned up ${esc(sbxMWh(R.up))} in England and Wales (${esc(fmtM(R.upPay))}).</p>`}
+<div class="legend"><span><i class="ln" style="background:var(--bid)"></i>Wind turned down${n?' where your assets are':' in GB'}, MWh</span>${n?'<span><i class="ln" style="background:var(--trade)"></i>Taken by your assets</span><span><i class="ln" style="background:var(--offer)"></i>Turn-up they replaced</span>':''}</div><div class="fig-box sm" id="cSbx"></div>
+<details class="small muted"><summary>How it is worked out, and what it leaves out</summary><ul>
+<li>The day is the one loaded on the dashboard, from Elexon's settlement stack: every offer and bid NESO accepted, by unit and half-hour (indicative). Turn-down is wind only: turning gas, hydro or pumped storage down keeps the fuel or water. Turn-up is every accepted offer in England and Wales.</li>
+<li>Each asset sits in the region of the nearest station with a known region, anywhere behind the same boundaries; constraints inside a region are not modelled. Assets act in the order they were placed, so a second battery in the same region only gets what the first left.</li>
+<li>A battery charges at up to its power (MW × half an hour per half-hour), dearest turn-down first, losing ${pct(1-SIM.eff)} over a full charge and discharge, and starts the day empty. With no wind turned down in its region (a stand-in for the boundary having room) it gives energy back at full power in place of the dearest turn-up in England and Wales.</li>
+<li>Flexible demand uses up to its MW only in half-hours when wind in its region is being turned down. Flexible generation runs only in place of turn-up dearer than its price, and only when no wind in its region is being turned down: then the grid out of the region is full, and more generation there would have to be turned down too.</li>
+<li>"NESO's payments for that turn-down" and the turn-up's cost are what NESO paid others: the pool your asset would compete for at its own price, not its revenue or a saving to bill payers. Not all turn-up is because of constraints; some balances the system as a whole.</li>
+<li>One day is one day: windy days and calm days differ a lot. Use "Try a battery" above for a whole period.</li></ul></details></div></div>`;
+  wireZoom($('#sbxMap'),SBX.map,sbxPaint,sbxTap);
+  sbxStep(true);
+  const rows=R.hh.map(H=>({sp:H.sp,t:Dt.t(H.sp),down:n?[...new Set(SBX.assets.map(a=>a.g))].reduce((t,g)=>t+(Dt.down[g]?.[H.sp]||[]).reduce((a,x)=>a+x[1],0),0):H.down,took:H.took,disp:H.disp}));
+  const ser=[{name:'Wind turned down',f:r=>r.down,cls:'s-bid',tipFmt:v=>sbxMWh(v)}];if(n)ser.push({name:'Taken by your assets',f:r=>r.took,cls:'s-trade',tipFmt:v=>sbxMWh(v)},{name:'Turn-up replaced',f:r=>r.disp,cls:'s-offer',tipFmt:v=>sbxMWh(v)});
+  mount('cSbx',x=>drawLines(x,rows,ser,v=>fmtN(Math.round(v)),true));
+}
+function sbxText(R,t){
+  const p=[];
+  if(t.took>0)p.push(`Over the day your assets would have used ${sbxMWh(t.took)} of the ${sbxMWh(R.down)} of wind NESO turned down (${pctS(t.took/R.down)}); ${t.pay>=0?`NESO paid ${fmtM(t.pay)} for that turn-down`:`on balance the generators paid NESO ${fmtM(-t.pay)} for it`}.`);
+  else if(R.A.some(a=>a.k!=='gen'))p.push(R.down>0?'None of the wind turned down on this day was in your assets\' regions'+(SBX.mode==='paid'?' with NESO paying for it':'')+'.':'No wind was turned down on this day.');
+  if(t.upv>0)p.push(`They would have replaced ${sbxMWh(t.upv)} of turn-up in England and Wales, which cost NESO ${fmtM(t.upSave)}${R.A.some(a=>a.k==='gen')?' (for generation, above its own price)':''}.`);
+  const bl=R.A.filter(a=>a.k==='gen'&&a.blocked);if(bl.length)p.push(`Generation behind a constraint is the wrong way round: ${andList(bl.map(a=>GSP[a.g]))} had wind turned down in ${andList(bl.map(a=>fmtN(a.blocked/2,1)+' hours'))} of the day, when more generation there could not be carried.`);
+  const full=R.A.filter(a=>a.k==='bat'&&a.cycles>=.99);if(full.length)p.push('A battery that fills and has no half-hour to empty in does no more: longer duration, or demand that uses the power where it is made, goes further when turn-down lasts all day.');
+  return p.join(' ');
+}
+// the map for the half-hour being shown: stations sized by £ in that half-hour on the day's scale, and your assets
+function sbxPaint(b,z){
+  const Dt=SBX.data,R=SBX.res,s=SBX.sp,k=Math.pow(z,.75),ns=' vector-effect="non-scaling-stroke"',inB=(x,y,p)=>x>b.x-p&&x<b.x+b.w+p&&y>b.y-p&&y<b.y+b.h+p;
+  if(!Dt)return '';
+  let m=`<path d="${GB.land}" fill="var(--mist)" stroke="var(--line)" stroke-width="1"${ns}/>`;
+  for(const B of BOUNDS){const xy=B.pts.map(([la,lo])=>mapXY(la,lo)),[lx,ly]=xy[B.lab??xy.length-1];m+=`<path d="M${xy.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')}" fill="none" stroke="var(--crit)" stroke-width="2" stroke-dasharray="7 5"${ns}/><text x="${(lx+5/z).toFixed(1)}" y="${(ly-5/z).toFixed(1)}" font-size="${(14/z).toFixed(2)}" fill="var(--crit)">${esc(B.short)}</text>`}
+  const rad=v=>Math.max(1.5,Math.sqrt(v/Dt.mx)*34)/k,t=Dt.t(s);
+  const cs=[];for(const x of Dt.st){const d=Math.max(0,x.bidV[s]||0),u=Math.max(0,x.offV[s]||0);if(d<=0&&u<=0)continue;
+    const [cx,cy]=mapXY(...x.L),tp=`${stName(x.key)}\n${GSP[x.g]||''} · ${t}${d>0?`\nTurned down ${sbxMWh(d)}: ${sbxPaid(x.bid[s]||0)}`:''}${u>0?`\nTurned up ${sbxMWh(u)}: NESO paid ${fmtM(x.off[s]||0)}`:''}`;
+    if(u>0)cs.push([u,`<circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${rad(u).toFixed(2)}" fill="var(--offer)" fill-opacity=".35" stroke="var(--offer)"${ns} data-tip="${esc(tp)}"/>`,cx,cy,rad(u)]);
+    if(d>0)cs.push([d,`<circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="${rad(d).toFixed(2)}" fill="var(--bid)" fill-opacity=".5" stroke="var(--bid)"${ns} data-tip="${esc(tp)}"/>`,cx,cy,rad(d)])}
+  m+=cs.filter(c=>inB(c[2],c[3],c[4])).sort((a,c)=>c[0]-a[0]).map(c=>c[1]).join('');
+  const H=R?.hh[s-1],q=11/k;
+  SBX.assets.forEach((a,i)=>{const [x,y]=mapXY(a.lat,a.lon);if(!inB(x,y,q*2))return;const r=H?.a[i],A=R.A[i],act=r&&(r.took>0||r.rel>0||r.disp>0);
+    const cls=`sbxm${act?' act':''}${i===SBX.sel?' sel':''}`,tp=`${sbxName(a,i)}: ${sbxSize(a)}\n${GSP[a.g]||'Region not known'}\n${t}: ${sbxDoing(a,r,A)}\nClick to select`;
+    if(a.k==='bat'){const f=A.E>0?Math.min(1,(r?.soc||0)/A.E):0;
+      m+=`<g data-sbxa="${i}" data-tip="${esc(tp)}"><rect class="${cls}" x="${(x-q).toFixed(2)}" y="${(y-q).toFixed(2)}" width="${(2*q).toFixed(2)}" height="${(2*q).toFixed(2)}" fill="var(--card)" stroke="var(--trade)" stroke-width="2"${ns}/><rect x="${(x-q).toFixed(2)}" y="${(y+q-2*q*f).toFixed(2)}" width="${(2*q).toFixed(2)}" height="${(2*q*f).toFixed(2)}" fill="var(--trade)" pointer-events="none"/></g>`}
+    else if(a.k==='dem')m+=`<polygon data-sbxa="${i}" class="${cls}" points="${x},${y-q*1.3} ${x+q*1.3},${y} ${x},${y+q*1.3} ${x-q*1.3},${y}" fill="var(--trade)" fill-opacity="${act?.9:.35}" stroke="var(--trade)" stroke-width="2"${ns} data-tip="${esc(tp)}"/>`;
+    else m+=`<polygon data-sbxa="${i}" class="${cls}" points="${x},${y-q*1.3} ${x+q*1.2},${y+q} ${x-q*1.2},${y+q}" fill="var(--ink)" fill-opacity="${act?.9:.3}" stroke="var(--ink)" stroke-width="2"${ns} data-tip="${esc(tp)}"/>`;
+    m+=`<text x="${(x+q*1.6).toFixed(2)}" y="${(y+q*.45).toFixed(2)}" font-size="${(13/z).toFixed(2)}" fill="var(--ink)" pointer-events="none">${i+1}</text>`});
+  return `<svg viewBox="${b.x.toFixed(2)} ${b.y.toFixed(2)} ${b.w.toFixed(2)} ${b.h.toFixed(2)}" role="img" aria-label="Map of the sandbox at ${esc(t)}: stations paid to turn down and up in that half-hour, and the assets you placed">${m}</svg>`;
+}
+function sbxDoing(a,r,A){
+  if(!r)return '';
+  if(a.k==='bat')return (r.took>0?`charging with ${sbxMWh(r.took)} of wind that was being turned down`:r.rel>0?`giving back ${sbxMWh(r.rel)}${r.disp>0?` in place of ${sbxMWh(r.disp)} of turn-up`:''}`:'waiting')+` · ${pct(A.E>0?r.soc/A.E:0)} full`;
+  if(a.k==='dem')return r.took>0?`using ${sbxMWh(r.took)} of wind that was being turned down`:'off: no wind near it being turned down'+(SBX.mode==='paid'?' with NESO paying':'');
+  return r.block?'off: wind near it is being turned down, so the grid out is full':r.disp>0?`running ${sbxMWh(r.disp)} in place of dearer turn-up`:'off: no turn-up dearer than its price';
+}
+// one half-hour: the map, the slider and what happened
+function sbxStep(skipMap){
+  const Dt=SBX.data,R=SBX.res,s=SBX.sp;if(!Dt)return;
+  if(!skipMap)SBX.map.paint?.();
+  const sl=$('#sbxSp');if(sl&&+sl.value!==s)sl.value=s;
+  const tt=$('#sbxT');if(tt)tt.textContent=`${Dt.t(s)} (half-hour ${s} of ${Dt.n})`;
+  const el=$('#sbxNow');if(!el)return;const H=R.hh[s-1];
+  const cum=R.A.map((_,i)=>R.hh.slice(0,s).reduce((t,h)=>({took:t.took+h.a[i].took,pay:t.pay+h.a[i].pay,disp:t.disp+h.a[i].disp,save:t.save+h.a[i].save}),{took:0,pay:0,disp:0,save:0}));
+  el.innerHTML=`<p><b>${esc(Dt.t(s))}</b>: NESO turned down ${esc(sbxMWh(H.down))} of wind (${esc(sbxPaid(H.downPay))}) and turned up ${esc(sbxMWh(H.up))} in England and Wales (${esc(fmtM(H.upPay))}).</p>${SBX.assets.map((a,i)=>`<p>${esc(sbxName(a,i))}: ${esc(sbxDoing(a,H.a[i],R.A[i]))}. <span class="muted">So far: ${a.k==='gen'?`${esc(sbxMWh(cum[i].disp))} of turn-up replaced`:`${esc(sbxMWh(cum[i].took))} of wind taken (${esc(sbxPaid(cum[i].pay))})${a.k==='bat'?`, ${esc(sbxMWh(cum[i].disp))} of turn-up replaced`:''}`}.</span></p>`).join('')}`;
+}
+function sbxTap(e,lat,lon){
+  const g=e.target.closest?.('[data-sbxa]');
+  if(g&&!SBX.adding){SBX.sel=+g.dataset.sbxa;renderSbx();$(`#sbx li[data-sbxi="${SBX.sel}"]`)?.scrollIntoView?.({block:'nearest'});return}
+  if(!SBX.adding)return;
+  sbxAdd({k:SBX.adding,lat,lon});
+}
+function sbxAdd(o){
+  const a={k:o.k,lat:+(+o.lat).toFixed(3),lon:+(+o.lon).toFixed(3),mw:o.mw||(o.k==='dem'?20:50),h:o.k==='bat'?(o.h||2):undefined,price:o.k==='gen'?(o.price??80):undefined};
+  SBX.assets.push(a);SBX.sel=SBX.assets.length-1;SBX.adding='';sbxSave();renderSbx();
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-sbx=open]')){openSbx();return}
+  if(!e.target.closest?.('#sbx'))return;
+  const b=e.target.closest('[data-sbx]'),a=e.target.closest('[data-sbxadd]'),d=e.target.closest('[data-sbxdel]');
+  if(a){SBX.adding=SBX.adding===a.dataset.sbxadd?'':a.dataset.sbxadd;renderSbx();$(`#sbx [data-sbxadd=${a.dataset.sbxadd}]`)?.focus();return}
+  if(d){SBX.assets.splice(+d.dataset.sbxdel,1);SBX.sel=-1;sbxSave();renderSbx();return}
+  if(!b){const li=e.target.closest('li[data-sbxi]');if(li&&!e.target.closest('input,select,button')&&SBX.sel!==+li.dataset.sbxi){SBX.sel=+li.dataset.sbxi;renderSbx()}return}
+  const k=b.dataset.sbx;
+  if(k==='close')closeSbx();
+  else if(k==='play')sbxPlay();
+  else if(k==='clear'){SBX.assets=[];SBX.sel=-1;sbxSave();renderSbx()}
+  else if(k==='dash'){closeSbx();showPage('data')}
+});
+document.addEventListener('input',e=>{if(e.target.id==='sbxSp'){sbxStop();SBX.sp=+e.target.value;sbxStep()}});
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest?.('#sbx'))return;
+  if(t.id==='sbxMode'){SBX.mode=t.value==='all'?'all':'paid';sbxSave();renderSbx();return}
+  const li=t.closest('li[data-sbxi]'),f=t.dataset.sbxf;if(!li||!f)return;const a=SBX.assets[+li.dataset.sbxi],v=+t.value;if(!a)return;
+  if(f==='mw'&&v>=1&&v<=5000)a.mw=Math.round(v);if(f==='h'&&v>0)a.h=v;if(f==='price'&&v>=0&&v<=2000)a.price=v;
+  sbxSave();renderSbx();$(`#sbx li[data-sbxi="${li.dataset.sbxi}"] [data-sbxf=${f}]`)?.focus();
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('#sbx').hidden)return;e.preventDefault();if(SBX.adding){SBX.adding='';renderSbx()}else closeSbx()});
 
 /* ---------- the evidence: what needs fixing ---------- */
 // Each finding: a number from the data, what it points to, and what the data can't show. It points; it doesn't prove.
@@ -5221,7 +5469,7 @@ const SPEC={
     ['Guide: balancing and your bill','A plain-English guide for households: what balancing is, offers and bids, constraints, how the cost reaches bills, a calculator and a glossary.'],
     ['Forecasts','The demand model opened up: choose its inputs (temperature, sunshine, wind, calendar, recent demand, the week before, solar generation) and the weather (as it happened, or as forecast a day ahead for a fair test), and see how it compares with NESO\'s day-ahead forecast over 14, 28 or 56 days, where it goes wrong (by half-hour, day type, temperature and sunshine), each input\'s part in a forecast, a log of experiments, the model\'s versions, and a daily track record of forecasts made before the day.'],
     ['Insights','Short written pieces on what the data shows, each with key numbers, a plain commentary, what the data can\'t show, and method: who earned what from constraints over a period by owner group (with a year earlier where added up), balancing costs over 12 months, the loaded day, and how close NESO\'s demand forecasts get. Each can be saved as a standalone report (HTML) or copied as text.'],
-    ['Where to build','For investors and planners: where NESO paid to turn plant down (where the grid could not carry the power) and up, by region and station, beside battery storage operating, under construction, consented and in planning (REPD), on a map with the main grid boundaries. Turn-down money per MW of storage built or building by region, the stations paid most to turn down with the storage within 20 km, the gas plant paid most to turn up, a battery replayed through the period\'s wind turn-down in a chosen region (wind saved, NESO\'s payments for it, other sizes), findings, what the data can\'t show, and a brief to download. From the period added up, otherwise the loaded day.'],
+    ['Where to build','For investors and planners: where NESO paid to turn plant down (where the grid could not carry the power) and up, by region and station, beside battery storage operating, under construction, consented and in planning (REPD), on a map with the main grid boundaries. Turn-down money per MW of storage built or building by region, the stations paid most to turn down with the storage within 20 km, the gas plant paid most to turn up, a battery replayed through the period\'s wind turn-down in a chosen region (wind saved, NESO\'s payments for it, other sizes), a sandbox where you place batteries, flexible demand or flexible generation on the map and play back the loaded day half-hour by half-hour (wind taken from turn-down, turn-up replaced), findings, what the data can\'t show, and a brief to download. From the period added up, otherwise the loaded day.'],
     ['What needs fixing: the evidence','Six findings drawn from the data (constraints, north and south, batteries and gas, very high prices, the household figure, and what would help where), each with what it points to and what the data cannot show.'],
     ['Europe','One market day for every bidding zone in continental Europe, the Nordics, the Baltics and Ireland: day-ahead prices, generation by fuel, demand and where prices split between neighbours, on a map and in a table; then, for one zone, the units of 100 MW or more that generated, cross-border flows, imbalance prices and volumes, power station outages and a list of signs of strain. Needs the desktop app and a free ENTSO-E security token. Without a token, each zone still shows outage messages by company from Nord Pool, with owner groups from the European owner map built into the app, and, for Denmark, Belgium, France, Spain and Germany, live data from the national system operator. With a free key of their own, Finland (Fingrid) and the Netherlands (TenneT) get live data too, and Germany gets redispatch by power station (Netztransparenz).'],
     ['Data products','A page listing every data product, Great Britain and Europe, with its title, what it is and what it covers now. Choosing one opens its own page, with filters, downloads (CSV, a schema, and a Jupyter notebook with the data inside for Python), a preview and a description of every column.'],
@@ -5768,7 +6016,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
