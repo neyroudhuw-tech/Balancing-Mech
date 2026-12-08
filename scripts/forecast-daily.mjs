@@ -5,14 +5,14 @@
 //
 // Run after noon UTC, so NESO's day-ahead forecast for tomorrow (published by noon) is out and both start level.
 // .github/workflows/forecast.yml runs it each day and keeps the file on the `forecasts` branch, which the page reads.
-// Columns: date, sp, model, ours_mw, neso_mw, actual_mw, made_at. A day's forecast is never rewritten; NESO's figure
+// Columns: date, sp, model, ours_mw, neso_mw, actual_mw, made_at, corr_mw (NESO's forecast, corrected; added in v3). A day's forecast is never rewritten; NESO's figure
 // becomes the one published by noon the day before (what the page tests against) and the actual is added once complete.
 import {readFileSync, writeFileSync, existsSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {JSDOM, VirtualConsole} from 'jsdom';
 import {IDBFactory} from 'fake-indexeddb';
 
-const HEAD = ['date', 'sp', 'model', 'ours_mw', 'neso_mw', 'actual_mw', 'made_at'];
+const HEAD = ['date', 'sp', 'model', 'ours_mw', 'neso_mw', 'actual_mw', 'made_at', 'corr_mw'];
 
 // rows keyed by date and half-hour
 export function readTrack(text) {
@@ -30,11 +30,11 @@ export function writeTrack(rows) {
 const mw = v => (v > 0 && isFinite(v) ? String(Math.round(v)) : '');
 
 // fold one run into the record: tomorrow's forecast (if not already made), and NESO's and the actual for earlier days
-export function update(rows, {tom, ours, model, made, fc, act}) {
+export function update(rows, {tom, ours, corr, model, made, fc, act}) {
   if (ours) for (let sp = 1; sp <= 50; sp++) {
     const k = `${tom}|${sp}`;
     if (rows.has(k) || !(ours[sp] > 0)) continue;
-    rows.set(k, {date: tom, sp: String(sp), model, ours_mw: mw(ours[sp]), neso_mw: mw(fc[tom]?.[sp]), actual_mw: '', made_at: made});
+    rows.set(k, {date: tom, sp: String(sp), model, ours_mw: mw(ours[sp]), neso_mw: mw(fc[tom]?.[sp]), actual_mw: '', made_at: made, corr_mw: mw(corr?.[sp])});
   }
   for (const r of rows.values()) {
     if (r.date >= tom) continue;
@@ -50,7 +50,7 @@ async function main(file) {
   const vc = new VirtualConsole();
   vc.on('error', m => process.stderr.write('page: ' + String(m).slice(0, 200) + '\n'));
   // only what the forecast needs; the page's own day load is answered with nothing
-  const need = /\/demand\/outturn|\/forecast\/demand|\/generation\/actual\/per-type\/wind-and-solar|\/forecast\/generation\/wind-and-solar|open-meteo\.com/;
+  const need = /api\.neso\.energy|\/demand\/outturn|\/forecast\/demand|\/generation\/actual\/per-type\/wind-and-solar|\/forecast\/generation\/wind-and-solar|open-meteo\.com/;
   const T = {demand: true, lab: true, noProxy: true};
   const dom = new JSDOM(html, {url: 'http://localhost/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc, beforeParse(w) {
     w.__bmwTest = T;
@@ -67,9 +67,9 @@ async function main(file) {
   if (T.DEM.err) throw new Error('demand did not load: ' + T.DEM.err);
   if (T.DEM.fail.length) console.warn('Did not load:', T.DEM.fail.join(', '));
   const D = T.DEM, tom = T.shift(T.londonToday(), 1), model = 'v' + T.DEM_V;
-  const ours = D.fwx ? T.demPredict(tom, D.wx, tom) : null;
+  const ours = D.fwx ? T.demPredict(tom, D.wx, tom) : null, corr = D.fwx && D.fc[tom] ? T.demCorr(tom, tom) : null;
   if (!ours || !ours.some(v => v > 0)) console.warn('No forecast for', tom, '(no weather forecast)');
-  const rows = update(readTrack(existsSync(file) ? readFileSync(file, 'utf8') : ''), {tom, ours, model, made: new Date().toISOString().slice(0, 16) + 'Z', fc: D.fc, act: D.act});
+  const rows = update(readTrack(existsSync(file) ? readFileSync(file, 'utf8') : ''), {tom, ours, corr, model, made: new Date().toISOString().slice(0, 16) + 'Z', fc: D.fc, act: D.act});
   writeFileSync(file, writeTrack(rows));
   const days = new Set([...rows.values()].map(r => r.date));
   console.log(`Forecast ${tom} with model ${model}; ${days.size} days in ${file}`);

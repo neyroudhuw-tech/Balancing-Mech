@@ -149,6 +149,14 @@ async function openPage(opts = {}) {
     w.fetch = (url, init = {}) => {
       if (url.startsWith('https://api.neso.energy/')) {
         counts.neso = (counts.neso || 0) + 1;
+        // NESO's record of its day-ahead forecasts (09:30 the day before): 400 MW high, to yesterday
+        if (url.includes('08e41551-80f8-4e28-a416-ea473a695db9')) {
+          if (opts.noNesoHist) return Promise.resolve({ok: false, status: 503, json: async () => ({})});
+          const from = decodeURIComponent(url).match(/>= '(\d{4}-\d\d-\d\d)'/)[1], records = [];
+          for (let D = from; D < new Date().toISOString().slice(0, 10); D = new Date(Date.parse(D + 'T12:00Z') + 864e5).toISOString().slice(0, 10))
+            for (let sp = 1; sp <= 48; sp++) records.push({Date: D + 'T00:00:00', Settlement_Period: sp, Demand_Forecast: fakeDemand(D, sp) + 400});
+          return Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result: {records}})});
+        }
         const fc = opts.costs && !opts.costsFail && fakeCosts(url);
         if (fc) return Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result: fc})});
         return Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result: {records: opts.neso || NESO_ROWS}})});
@@ -2248,6 +2256,7 @@ test('demand: the day against typical and forecast, profiles by season, tomorrow
   assert.match(body, /National demand peaked at [\d.]+ GW at \d\d:\d\d/);
   assert.match(body, /NESO's day-ahead forecast was off by 500 MW on average/);
   assert.match(body, /Tomorrow \(.+\), with Open-Meteo's forecast weather, our model expects a peak of [\d.]+ GW/);
+  assert.match(body, /NESO, corrected .+ was off by [\d,]+ MW/);
   assert.match(body, /Profile curves: an average weekday by season/);
   assert.doesNotMatch(body, /Did not load/);
   // the model learns the fake demand closely; NESO's fake is 500 MW out
@@ -2310,20 +2319,30 @@ test('forecasts: the lab tests a model day by day against NESO, explains a forec
     const L = JSON.parse(w.localStorage.getItem('bmw_flog'));
     assert.equal(L.length, 1);
     assert.match(L[0].inputs, /Temperature/);
-    // solar with the weather as forecast: loads the lab's extra data; the gap days use the estimate from sunshine
-    $('#fcBody [data-fcg=solar]').click();
+    // NESO, corrected: learns from NESO's record (400 MW high) and is applied to the noon forecast (500 MW high)
+    assert.ok(Object.keys(T.DEM.nh).length > 100);
+    const C = T.labTest(T.SPEC_C, 28);
+    assert.equal(C.both.length, 20);
+    assert.ok(C.ours < 0.8 * C.neso, `corrected missed by ${C.ours} MW against NESO's ${C.neso}`);
+    const XC = T.labExplain(C.rows.at(-1).D, 30, T.SPEC_C, T.shift(C.rows.at(-1).D, -1));
+    assert.ok(Math.abs(XC.total - C.rows.at(-1).pr[30]) < 1e-6, 'the corrected forecast is the sum of its parts too');
+    $('#fcBody [data-fc=corr]').click();
+    assert.match(text($('#fcBody')), /NESO, corrected/);
+    $('#fcBody [data-fc=v2]').click();
+    // with the weather as forecast and an extra input: loads the lab's extra data; the gap days use the estimate from sunshine
+    $('#fcBody [data-fcg=te]').click();
     $('#fcBody input[name=fcwx][value=fc]').click();
     await until(() => T.LAB.pwx && !T.LAB.busy && /Our model/.test(text($('#fcBody'))), 10000);
     assert.ok(Object.keys(T.LAB.pwx).length > 24 * 100);
     assert.ok(Object.keys(T.LAB.solf).length > 100);
-    const S = T.mkSpec([...T.SPEC_V2.g, 'solar'], 'fc'), Q = T.labTest(S, 28);
+    const S = T.mkSpec([...T.SPEC_V3.g, 'te'], 'fc', {hl: 60}), Q = T.labTest(S, 28);
     assert.equal(Q.rows.length, 28);
     assert.ok(Q.rows.every(r => isFinite(r.ours)), 'every day forecast, gaps included');
     assert.match(text($('#fcBody')), /Elexon published no day-ahead solar forecast for 3 of the 28 test days/);
-    assert.match(text($('#fcBody')), /against v2/);
+    assert.match(text($('#fcBody')), /against v3/);
     assert.equal(JSON.parse(w.localStorage.getItem('bmw_fspec')).wx, 'fc');
     $('#fcBody [data-fc=v2]').click();
-    assert.deepEqual(T.FS.g, T.SPEC_V2.g);
+    assert.equal(JSON.stringify(T.FS.g), JSON.stringify(T.SPEC_V3.g));
     // the track record file
     const R = T.trackRows('date,sp,model,ours_mw,neso_mw,actual_mw,made_at\n2026-12-01,1,v2,100,90,110,x\n2026-12-01,2,v2,100,130,110,x\n2026-12-02,1,v2,200,,,y\n');
     assert.equal(R.length, 2);
@@ -2337,10 +2356,12 @@ test('forecasts: the daily job records tomorrow once and scores earlier days', a
   const {readTrack, writeTrack, update} = await import('../scripts/forecast-daily.mjs');
   const ours = [], fc = [], act = [];
   for (let sp = 1; sp <= 48; sp++) { ours[sp] = 30000 + sp; fc[sp] = 31000; act[sp] = 30500; }
-  let rows = update(readTrack(''), {tom: '2026-12-09', ours, model: 'v2', made: '2026-12-08T13:15Z', fc: {'2026-12-09': fc}, act: {}});
-  assert.equal(rows.size, 48);
+  // a file from before v3 has no corr_mw column; it is added, empty for the old rows
+  let rows = update(readTrack('date,sp,model,ours_mw,neso_mw,actual_mw,made_at\n2026-12-08,1,v2,29000,29500,,2026-12-07T13:15Z\n'), {tom: '2026-12-09', ours, corr: fc.map(v => v - 300), model: 'v3', made: '2026-12-08T13:15Z', fc: {'2026-12-09': fc}, act: {}});
+  assert.equal(rows.size, 49);
   let csv = writeTrack(rows);
-  assert.match(csv, /^date,sp,model,ours_mw,neso_mw,actual_mw,made_at\n2026-12-09,1,v2,30001,31000,,2026-12-08T13:15Z\n/);
+  assert.match(csv, /^date,sp,model,ours_mw,neso_mw,actual_mw,made_at,corr_mw\n2026-12-08,1,v2,29000,29500,,2026-12-07T13:15Z,\n2026-12-09,1,v3,30001,31000,,2026-12-08T13:15Z,30700\n/);
+  rows.delete('2026-12-08|1'); csv = writeTrack(rows);
   // the next day: tomorrow's forecast is never rewritten; NESO's noon figure and the actual fill in
   const later = ours.map(v => v + 999);
   rows = update(readTrack(csv), {tom: '2026-12-09', ours: later, model: 'v3', made: 'z', fc: {'2026-12-09': fc}, act: {}});
