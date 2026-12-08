@@ -930,7 +930,7 @@ test('battery pipeline in the page matches data/battery-pipeline.csv, and REPD r
 });
 
 test('where to build: turn-down and turn-up by region beside the storage there, sites near each station, a brief and two products', async () => {
-  const {$, w, T, text, blobText, errors} = await openPage();
+  const {$, w, T, text, blobText, until, errors} = await openPage();
   $('#pgTabs button[data-pg=siting]').click();
   assert.equal($('#pgSiting').hidden, false);
   const body = text($('#sitBody'));
@@ -952,8 +952,13 @@ test('where to build: turn-down and turn-up by region beside the storage there, 
   assert.equal(JSON.parse(w.localStorage.getItem('bmw_sit')).a, true);
   assert.ok($('#sitBody .sitmap svg rect'));
   // the brief has no scripts
+  w.__lastBlob = null;
   $('#sitBody [data-sit=report]').click();
+  await until(() => /Saved/.test($('#sitMsg').textContent), 5000);
   const html = await blobText();
+  // the brief runs the battery in the region with the wind turned down, without a run on the page first
+  assert.match(html, /What a battery would have saved/);
+  assert.match(html, /<h3>South Scotland<\/h3>/);
   assert.match(html, /^<!DOCTYPE html>/);
   assert.match(html, /Where storage and new supply would meet the constraints/);
   assert.doesNotMatch(html, /<script/i);
@@ -999,7 +1004,11 @@ test('where to build: a battery run through the half-hours of wind turned down, 
   assert.equal(JSON.parse(w.localStorage.getItem('bmw_simb')).mw, 10);
   // the brief carries it
   $('#sitBody [data-sit=report]').click();
-  assert.match(await new Promise(r => { const fr = new w.FileReader(); fr.onload = () => r(fr.result); fr.readAsText(w.__lastBlob); }), /A battery in South Scotland/);
+  await until(() => /Saved, with a 10 MW, 1-hour battery in South Scotland/.test($('#sitMsg').textContent), 5000);
+  const brief = await new Promise(r => { const fr = new w.FileReader(); fr.onload = () => r(fr.result); fr.readAsText(w.__lastBlob); });
+  assert.match(brief, /A 10 MW battery with 1 hour of storage \(10 MWh\) in South Scotland would have saved 11 MWh/);
+  assert.match(brief, /10 MW, 1 hour \(10 MWh\)/);
+  assert.doesNotMatch(brief, /<script/i);
   assert.deepEqual(errors, []);
   w.close();
 });
