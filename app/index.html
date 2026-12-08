@@ -2809,7 +2809,7 @@ function siting(src){
   const ki=keyInfo(),P=pipeProjects(),R={},r=g=>R[g]||(R[g]={g,region:GSP[g],down:0,up:0,gasUp:0,windDown:0,o:0,c:0,a:0,p:0,no:0,nc:0});
   let down=0,up=0;
   for(const s of src.st){const g=ki[s.key]?.reg;if(!g||!GSP[g]||ki[s.key]?.ic)continue;const x=r(g),d=s.down||0,u=Math.max(0,s.off),f=stFuel(s.key);
-    x.down+=d;x.up+=u;down+=d;up+=u;if(f==='Wind')x.windDown+=d;if(/^Gas/.test(f))x.gasUp+=u}
+    x.down+=d;x.up+=u;down+=d;up+=u;if(f==='Wind'){x.windDown+=d;if(s.bid||d)x.windN=(x.windN||0)+1}if(/^Gas/.test(f))x.gasUp+=u}
   for(const p of P){if(!p.g)continue;const x=r(p.g);x[p.s]+=p.mw;if(p.s==='o')x.no++;if(p.s==='c')x.nc++}
   const rows=REG_ORDER.filter(g=>R[g]).map(g=>{const x=R[g],built=x.o+x.c;x.perMW=built>0?x.down/built:NaN;return x});
   const stOf=s=>({key:s.key,label:s.label,g:ki[s.key]?.reg,fuel:stFuel(s.key),L:LOC[s.key],down:s.down||0,up:Math.max(0,s.off)});
@@ -2885,6 +2885,7 @@ function renderSiting(){
 <h2>Storage: where the turn-down money is, and how much storage is there</h2>
 <p class="small">Turn-down money per MW of storage operating or under construction is a rough measure of how much the constraint is already being met there: higher means more money for each MW already built or building. It is not a revenue.</p>
 <div class="scroll">${sitRegionTable(X,' class="instab"')}</div>
+${simHtml(X)}
 <h3>Stations paid most to turn down, and the storage near them</h3>
 <p class="small">Sites where storage alongside, or new demand that uses the power where it is made, would meet the constraint at source. Distances are from each station's site; for offshore wind farms that is at sea, so look near where they come ashore.</p>
 <div class="scroll">${sitCandTable(X.cands,'down').replace('<table>','<table class="instab">')}</div>
@@ -2893,7 +2894,114 @@ function renderSiting(){
 <div class="scroll">${sitCandTable(X.upSites,'up').replace('<table>','<table class="instab">')}</div>
 <h2>What the data can't show</h2><ul class="small muted">${SIT_CANT.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
 <div class="btnrow"><button type="button" class="go" data-sit="report">Download the brief (HTML)</button><button type="button" class="ghost" data-sit="prod">Data: regions and sites</button><button type="button" class="ghost" data-sit="pipe">Data: every battery project</button></div>`;
+  drawSim();
 }
+/* ---------- try a battery: what it would have saved ---------- */
+// For a region, every turn-down of wind NESO accepted there each half-hour (Elexon indicative volumes, DISPTAV, and cashflows,
+// filtered to the region's units), then a battery of the chosen size run through it: it charges from turn-down (the
+// dearest first, as NESO would replace them) until full, and releases its energy in half-hours with no turn-down in
+// the region (a stand-in for the boundary having room). A replay of what happened, not a forecast or a network model.
+const SIM=(()=>{const d={g:'',mw:50,h:2,mode:'paid'};try{return {...d,...JSON.parse(store.get('bmw_simb')||'{}'),eff:.88,busy:false,prog:'',err:'',fail:0,res:null,key:''}}catch(_){return {...d,eff:.88,busy:false,prog:'',err:'',fail:0,res:null,key:''}}})();
+const SIMD={}; // wind in region|date → [sp] → [[£ NESO paid per MWh, MWh], …], dearest first
+const pctS=v=>isFinite(v)&&v>0&&v<0.1?(v*100).toFixed(v<0.01?2:1)+'%':pct(v),SIM_SIZES=[[50,1],[50,2],[50,4],[100,2],[100,4],[200,4],[200,8]],CO2_GAS=0.37;
+function simUnits(src,g){
+  const ki=keyInfo(),keys=new Set(src.st.filter(s=>ki[s.key]?.reg===g&&!ki[s.key]?.ic&&(s.bid||s.down)).map(s=>s.key));
+  // wind only: turning wind down wastes the energy; gas, hydro and pumped storage keep their fuel or water
+  return Object.values(REF.by).filter(r=>keys.has(stationKey(r.ngu))&&fuelOf(r,r.id)==='Wind').map(r=>r.id).sort();
+}
+const simDays=src=>src.kind==='period'?Object.keys(OWN.byDay).sort():[MODEL.D];
+// one day's turn-down in the region: the most negative volume across Elexon's data types, and the latest cashflow
+async function simDay(D,units){
+  const vol={},cf={},chunks=[];for(let i=0;i<units.length;i+=40)chunks.push(units.slice(i,i+40));
+  await Promise.all(chunks.map(async c=>{const q=c.map(u=>'bmUnit='+encodeURIComponent(u)).join('&');
+    const [V,C]=await Promise.all([get(`/balancing/settlement/indicative/volumes/all/bid/${D}?${q}`),get(`/balancing/settlement/indicative/cashflows/all/bid/${D}?${q}`)]);
+    for(const r of V){if(r.settlementDate!==D)continue;const k=r.bmUnit+'|'+r.settlementPeriod,v=+r.totalVolumeAccepted;if(v<(vol[k]??0))vol[k]=v}
+    for(const r of C){if(r.settlementDate!==D)continue;const k=r.bmUnit+'|'+r.settlementPeriod;if(!cf[k]||r.createdDateTime>cf[k].t)cf[k]={t:r.createdDateTime,v:+r.totalCashflow||0}}}));
+  const sp=[];for(const [k,v] of Object.entries(vol)){if(!(v<-0.01))continue;const n=+k.split('|')[1];(sp[n]=sp[n]||[]).push([(cf[k]?.v||0)/-v,-v])}
+  for(const l of sp)if(l)l.sort((a,b)=>b[0]-a[0]);
+  return sp;
+}
+async function loadSim(){
+  const src=sitSource();if(!src||!REF||SIM.busy)return;
+  const g=SIM.g,units=simUnits(src,g),days=simDays(src);
+  if(!units.length){SIM.err=`No wind farm in ${GSP[g]} was turned down in this ${src.kind}.`;renderSiting();return}
+  SIM.busy=true;SIM.err='';SIM.fail=0;SIM.res=null;let i=0,done=0;
+  const todo=days.filter(D=>!SIMD[g+'|'+D]);
+  const tick=()=>{SIM.prog=`Loading wind turn-down for ${GSP[g]}: ${done} of ${todo.length} days…`;const p=$('#simProg');if(p)p.textContent=SIM.prog};tick();
+  await Promise.all(Array.from({length:4},async()=>{while(i<todo.length){const D=todo[i++];
+    try{SIMD[g+'|'+D]=await simDay(D,units)}catch(e){SIM.fail++;logErr(`battery what-if ${g} ${D}`,e)}done++;tick()}}));
+  SIM.busy=false;SIM.key=`${g}|${days[0]}|${days.at(-1)}`;runSim();
+}
+// the battery run through the half-hours in order; energy carries over from day to day
+function simRun(series,mw,h,eff=SIM.eff,mode=SIM.mode){
+  const E=mw*h,ce=Math.sqrt(eff),cap=mw/2;let soc=0;
+  const o={mw,h,E,mode,down:0,downPaid:0,abs:0,pay:0,payAll:0,rel:0,spill:0,fullHH:0,days:[]};
+  for(const {D,sp} of series){const d={D,down:0,abs:0};
+    for(let n=1;n<sp.length||n<=48;n++){const L=sp[n]||[],dn=L.reduce((a,x)=>a+x[1],0);
+      if(dn>0){o.down+=dn;d.down+=dn;o.payAll+=L.reduce((a,x)=>a+x[0]*x[1],0);
+        const T=mode==='paid'?L.filter(x=>x[0]>0):L,tk=T.reduce((a,x)=>a+x[1],0);o.downPaid+=L.filter(x=>x[0]>0).reduce((a,x)=>a+x[1],0);
+        let can=Math.min(cap,tk,(E-soc)/ce),left=can;
+        for(const [p,v] of T){if(left<=0)break;const t=Math.min(v,left);o.pay+=p*t;left-=t}
+        soc+=can*ce;o.abs+=can;d.abs+=can;if(can<tk){o.spill+=tk-can;if(E-soc<1e-6)o.fullHH++}}
+      else if(soc>0){const out=Math.min(cap,soc*ce);soc-=out/ce;o.rel+=out}}
+    o.days.push(d)}
+  o.cycles=E>0?o.abs/E:0;return o;
+}
+function simSeries(){const src=sitSource();if(!src)return [];return simDays(src).filter(D=>SIMD[SIM.g+'|'+D]).map(D=>({D,sp:SIMD[SIM.g+'|'+D]}))}
+function runSim(){
+  const S=simSeries();if(!S.length){SIM.res=null;renderSiting();return}
+  SIM.res={g:SIM.g,n:S.length,main:simRun(S,SIM.mw,SIM.h),grid:SIM_SIZES.map(([m,h])=>simRun(S,m,h))};renderSiting();
+}
+function simHtml(X){
+  const opts=X.rows.filter(x=>x.windN>0).sort((a,b)=>b.windDown-a.windDown||b.windN-a.windN);
+  if(!SIM.g||!opts.some(x=>x.g===SIM.g))SIM.g=opts[0]?.g||'';
+  const src=X.src,stale=SIM.res&&(SIM.res.g!==SIM.g||SIM.key!==`${SIM.g}|${simDays(src)[0]}|${simDays(src).at(-1)}`);
+  if(stale)SIM.res=null;
+  const R=SIM.res?.main,gw=v=>fmtN(Math.round(v))+' MWh',mwh=v=>v>=1e5?fmtN(v/1000,0)+' GWh':v>=1e4?fmtN(v/1000,1)+' GWh':fmtN(Math.round(v))+' MWh';
+  let h=`<h2 id="simSec">Try a battery: what it would have saved</h2>
+<p class="small">Choose a region and a battery, and it is run through every half-hour of ${src.kind==='period'?'the period':'the day'}: it charges from the wind NESO turned down there (taking the dearest turn-down first, as NESO would), up to its power and until it is full, and gives the energy back in half-hours when nothing in the region was being turned down. A replay of what happened, with the battery added; not a forecast.</p>
+<div class="fcform"><label class="f">Region<select id="simG">${opts.map(x=>`<option value="${x.g}"${x.g===SIM.g?' selected':''}>${esc(x.region)} (${esc(fmtM(x.windDown))} paid to turn wind down)</option>`).join('')}</select></label>
+<label class="f">Power (MW)<input type="number" id="simMW" min="1" max="2000" step="1" value="${SIM.mw}"></label>
+<label class="f">Hours at full power<select id="simH">${[1,2,4,8,24].map(v=>`<option value="${v}"${v===SIM.h?' selected':''}>${v} hour${v>1?'s':''} (${fmtN(SIM.mw*v)} MWh)</option>`).join('')}</select></label>
+<label class="f">It charges from<select id="simMode"><option value="paid"${SIM.mode==='paid'?' selected':''}>wind NESO paid to turn down</option><option value="all"${SIM.mode==='all'?' selected':''}>all wind turned down</option></select></label>
+<div class="btnrow"><button type="button" class="go" data-sim="run"${SIM.busy||!opts.length?' disabled':''}>${SIM.res?'Run again':'Run it'}</button></div></div>
+<p class="small muted" id="simProg" role="status">${SIM.busy?esc(SIM.prog):SIM.err?`<span class="err">${esc(SIM.err)}</span>`:SIM.res?'':`Loads ${src.kind==='period'?`${simDays(src).length} days of`:'the day\'s'} wind turn-down for the region from Elexon the first time (about 8 KB per unit a day); changing the size after that is instant.`}</p>`;
+  if(R){const S=SIM.res;
+    h+=`<div class="keys">${[['Wind it would have saved',mwh(R.abs),R.down>0?`${pctS(R.abs/R.down)} of the ${mwh(R.down)} of wind turned down in ${GSP[S.g]}`:''],['NESO\'s payments for that wind',fmtM(R.pay),R.abs>0?`${R.pay/R.abs>=0?'£':'−£'}${fmtN(Math.abs(Math.round(R.pay/R.abs)))} a MWh; ${R.pay>=0?fmtK(R.pay/R.mw)+' a MW':'NESO was paid, net'}`:''],['Energy given back later',mwh(R.rel),`${fmtN(R.cycles,1)} full charges over ${S.n} day${S.n>1?'s':''}`],[R.mode==='paid'?'Paid-for wind turned down while it was full':'Wind turned down while it was full',mwh(R.spill),`${fmtN(R.fullHH/2,0)} hours full with turn-down still going`]].map(([l,v,s])=>`<div class="mfig"><div class="fig-l">${esc(l)}</div><div class="mfn">${esc(v)}</div><div class="small muted">${esc(s)}</div></div>`).join('')}</div>
+<p>${esc(simText(R,S))}</p>
+${S.n>1?`<div class="legend"><span><i class="ln" style="background:var(--bid)"></i>Wind turned down in ${esc(GSP[S.g])}, MWh a day</span><span><i class="ln" style="background:var(--trade)"></i>Taken by the battery</span></div><div class="fig-box sm" id="cSim"></div>`:''}
+<h3>Bigger or longer?</h3>
+<p class="small">The same half-hours with other sizes. Longer batteries matter in Scotland because turn-down runs for days of high wind.</p>
+<div class="scroll"><table class="instab"><thead><tr><th>Battery</th><th class="num">Wind saved</th><th class="num">Share of the region's</th><th class="num">NESO's payments for it</th><th class="num">A MW</th><th class="num">Full charges</th></tr></thead><tbody>${[R,...S.grid.filter(x=>!(x.mw===R.mw&&x.h===R.h))].map((x,i)=>`<tr${i?'':' class="tot"'}><td>${x.mw} MW, ${x.h} hour${x.h>1?'s':''} (${fmtN(x.E)} MWh)${i?'':' (yours)'}</td><td class="num">${esc(mwh(x.abs))}</td><td class="num">${x.down>0?esc(pctS(x.abs/x.down)):'–'}</td><td class="num">${esc(fmtM(x.pay))}</td><td class="num">${x.pay>0?esc(fmtK(x.pay/x.mw)):'–'}</td><td class="num">${esc(fmtN(x.cycles,1))}</td></tr>`).join('')}</tbody></table></div>`;
+    if(SIM.fail)h+=`<p class="small err">${SIM.fail} day${SIM.fail>1?'s':''} did not load and are left out; run it again to retry.</p>`;
+  }
+  h+=`<details class="small muted"><summary>How it is worked out, and what it leaves out</summary><ul>
+<li>Turn-down is every bid NESO accepted from the region's wind farms in each half-hour, from Elexon's indicative volumes (DISPTAV) and cashflows. Only wind counts: turning gas, hydro or pumped storage down keeps the fuel or water, so nothing is wasted. In Scotland nearly all of it is for constraints; elsewhere some is for other reasons.</li>
+<li>By default it only charges from wind NESO paid to turn down (a negative bid price), dearest first, as NESO would only call a battery when that is the dearer choice; "all wind turned down" also takes the wind farms that paid NESO to turn down. It charges at up to its power (MW × half an hour per half-hour), and loses ${pct(1-SIM.eff)} of the energy over a full charge and discharge. It gives energy back at full power whenever the region has no turn-down, and starts empty.</li>
+<li>It sits anywhere in the region: a battery behind the same boundary as the turned-down plant, not next to one station. Constraints inside a region, and whether the boundary really had room when it discharges, are not modelled.</li>
+<li>"NESO's payments for that wind" is what NESO paid for the turn-down the battery takes. NESO would instead pay the battery to charge at the battery's own price, so this is the pool it would compete for, not a saving to bill payers or a revenue; where generators paid NESO to turn down (positive bid prices) it counts against.</li>
+<li>Every MWh given back is wind that was not wasted; if it replaced gas turned up in England and Wales that is about ${CO2_GAS} tonnes of CO₂ a MWh, but that depends on the boundary having room, which this does not show.</li>
+<li>Bids only: where NESO later turned the same wind farm back up, the net turn-down is less. Figures are indicative settlement.</li><li>One period is not a year, and more storage in the same region would share the same turn-down.</li></ul></details>`;
+  return h;
+}
+function simText(R,S){
+  const reg=GSP[S.g],t=[];
+  t.push(`A ${R.mw} MW battery with ${R.h} hour${R.h>1?'s':''} of storage (${fmtN(R.E)} MWh) in ${reg} would have saved ${fmtN(Math.round(R.abs))} MWh of the wind NESO turned down there over ${S.n} day${S.n>1?'s':''}, ${R.down>0?pctS(R.abs/R.down)+' of it':''}, and given back ${fmtN(Math.round(R.rel))} MWh later.`);
+  t.push(`${R.pay>=0?`NESO paid ${fmtM(R.pay)} for the turn-down it would have taken: the pool such a battery would compete for, ${fmtK(R.pay/R.mw)} a MW.`:`On balance the wind it would have taken paid NESO to turn down (${fmtM(-R.pay)}): many wind farms with Contracts for Difference bid to pay, so taking their place saves NESO nothing.`} ${R.mode==='paid'?`It only charges when NESO was paying for the turn-down (${pct(R.downPaid/R.down)} of the wind turned down there), as a battery in the Balancing Mechanism would only be called when that is the dearer choice.`:''} ${R.spill>R.abs*5?`It was full for ${fmtN(R.fullHH/2,0)} hours while turn-down went on: in ${reg} the limit is how rarely the boundary has room for it to empty, so long-duration storage, or demand that uses the power there, does more than more power.`:''}`);
+  const big=S.grid.reduce((a,x)=>x.pay/x.mw>a.pay/a.mw?x:a,S.grid[0]);
+  if(big&&big.pay>0&&!(big.mw===R.mw&&big.h===R.h))t.push(`Of the sizes tried, ${big.mw} MW with ${big.h} hours had the most per MW (${fmtK(big.pay/big.mw)}).`);
+  if(R.rel>0)t.push(`If what it gave back replaced gas, that is about ${fmtN(Math.round(R.rel*CO2_GAS))} tonnes of CO₂.`);
+  return t.join(' ');
+}
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest?.('#sitBody'))return;
+  if(t.id==='simG'){SIM.g=t.value;SIM.res=null;store.set('bmw_simb',JSON.stringify({g:SIM.g,mw:SIM.mw,h:SIM.h,mode:SIM.mode}));renderSiting()}
+  else if(t.id==='simMW'||t.id==='simH'||t.id==='simMode'){if(t.id==='simMode')SIM.mode=t.value==='all'?'all':'paid';const v=+t.value;if(t.id==='simMW'&&v>=1&&v<=2000)SIM.mw=Math.round(v);if(t.id==='simH'&&v>0)SIM.h=v;store.set('bmw_simb',JSON.stringify({g:SIM.g,mw:SIM.mw,h:SIM.h,mode:SIM.mode}));if(SIM.res)runSim();else renderSiting()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sim]');if(!b)return;
+  if(b.dataset.sim==='run'){const S=simSeries(),src=sitSource();if(src&&S.length===simDays(src).length)runSim();else loadSim()}});
+function drawSim(){const S=SIM.res;if(!S||S.n<2||!$('#cSim'))return;
+  const rows=S.main.days.map((d,i)=>({sp:i+1,t:shortDay(d.D),down:d.down,abs:d.abs}));
+  mount('cSim',x=>drawLines(x,rows,[{name:'Turned down',f:r=>r.down,cls:'s-bid',tipFmt:v=>fmtN(Math.round(v))+' MWh'},{name:'Taken by the battery',f:r=>r.abs,cls:'s-trade',tipFmt:v=>fmtN(Math.round(v))+' MWh'}],v=>fmtN(Math.round(v)),true))}
+
 // a standalone brief: inline styles, no scripts, so it opens anywhere and can be sent on
 function sitReport(X){
   const lay={down:true,up:true,o:true,c:true,a:true,p:false},tot=s=>X.P.filter(p=>p.s===s).reduce((a,p)=>a+p.mw,0);
@@ -2905,6 +3013,7 @@ function sitReport(X){
 <h2>The map</h2><p class="m">Orange: paid to turn down. Blue: paid to turn up (area proportional to £, one scale). Squares: battery storage by MW, solid operating or under construction, outlined consented. Red dashes: main grid boundaries (approximate).</p>${sitMapSvg(X,lay,SIT_C_REP)}
 <p class="m">GB storage: ${esc(fmtMW(tot('o')))} operating, ${esc(fmtMW(tot('c')))} under construction, ${esc(fmtMW(tot('a')))} consented, ${esc(fmtMW(tot('p')))} in planning.</p>
 <h2>By region, north to south</h2>${sitRegionTable(X)}
+${SIM.res?(()=>{const R=SIM.res.main;return `<h2>A battery in ${esc(GSP[SIM.res.g])}</h2><p>${esc(simText(R,SIM.res))}</p><table><thead><tr><th>Battery</th><th class="num">Wind saved</th><th class="num">Share of the region's</th><th class="num">NESO's payments for it</th><th class="num">A MW</th></tr></thead><tbody>${[R,...SIM.res.grid.filter(x=>!(x.mw===R.mw&&x.h===R.h))].map(x=>`<tr><td>${x.mw} MW, ${x.h} h</td><td class="num">${fmtN(Math.round(x.abs))} MWh</td><td class="num">${x.down>0?pctS(x.abs/x.down):'–'}</td><td class="num">${esc(fmtM(x.pay))}</td><td class="num">${esc(fmtK(x.pay/x.mw))}</td></tr>`).join('')}</tbody></table><p class="m">A replay of the period's turn-down with the battery added: it charges from wind turned down in the region (dearest first) and discharges when the region has none. NESO's payments are what it paid for that wind to turn down: the pool such a battery would compete for, not a revenue or a saving.</p>`})():''}
 <h2>Stations paid most to turn down</h2>${sitCandTable(X.cands,'down')}
 <h2>Stations paid most to turn up in England and Wales</h2>${sitCandTable(X.upSites,'up')}
 <h2>What the data can't show</h2><ul class="m">${SIT_CANT.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
@@ -4980,7 +5089,7 @@ const SPEC={
     ['Guide: balancing and your bill','A plain-English guide for households: what balancing is, offers and bids, constraints, how the cost reaches bills, a calculator and a glossary.'],
     ['Forecasts','The demand model opened up: choose its inputs (temperature, sunshine, wind, calendar, recent demand, the week before, solar generation) and the weather (as it happened, or as forecast a day ahead for a fair test), and see how it compares with NESO\'s day-ahead forecast over 14, 28 or 56 days, where it goes wrong (by half-hour, day type, temperature and sunshine), each input\'s part in a forecast, a log of experiments, the model\'s versions, and a daily track record of forecasts made before the day.'],
     ['Insights','Short written pieces on what the data shows, each with key numbers, a plain commentary, what the data can\'t show, and method: who earned what from constraints over a period by owner group (with a year earlier where added up), balancing costs over 12 months, the loaded day, and how close NESO\'s demand forecasts get. Each can be saved as a standalone report (HTML) or copied as text.'],
-    ['Where to build','For investors and planners: where NESO paid to turn plant down (where the grid could not carry the power) and up, by region and station, beside battery storage operating, under construction, consented and in planning (REPD), on a map with the main grid boundaries. Turn-down money per MW of storage built or building by region, the stations paid most to turn down with the storage within 20 km, the gas plant paid most to turn up, findings, what the data can\'t show, and a brief to download. From the period added up, otherwise the loaded day.'],
+    ['Where to build','For investors and planners: where NESO paid to turn plant down (where the grid could not carry the power) and up, by region and station, beside battery storage operating, under construction, consented and in planning (REPD), on a map with the main grid boundaries. Turn-down money per MW of storage built or building by region, the stations paid most to turn down with the storage within 20 km, the gas plant paid most to turn up, a battery replayed through the period\'s wind turn-down in a chosen region (wind saved, NESO\'s payments for it, other sizes), findings, what the data can\'t show, and a brief to download. From the period added up, otherwise the loaded day.'],
     ['What needs fixing: the evidence','Six findings drawn from the data (constraints, north and south, batteries and gas, very high prices, the household figure, and what would help where), each with what it points to and what the data cannot show.'],
     ['Europe','One market day for every bidding zone in continental Europe, the Nordics, the Baltics and Ireland: day-ahead prices, generation by fuel, demand and where prices split between neighbours, on a map and in a table; then, for one zone, the units of 100 MW or more that generated, cross-border flows, imbalance prices and volumes, power station outages and a list of signs of strain. Needs the desktop app and a free ENTSO-E security token. Without a token, each zone still shows outage messages by company from Nord Pool, with owner groups from the European owner map built into the app, and, for Denmark, Belgium, France, Spain and Germany, live data from the national system operator. With a free key of their own, Finland (Fingrid) and the Netherlands (TenneT) get live data too, and Germany gets redispatch by power station (Netztransparenz).'],
     ['Data products','A page listing every data product, Great Britain and Europe, with its title, what it is and what it covers now. Choosing one opens its own page, with filters, downloads (CSV, a schema, and a Jupyter notebook with the data inside for Python), a preview and a description of every column.'],
@@ -5527,7 +5636,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>

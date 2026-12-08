@@ -69,6 +69,15 @@ let SOLAR_GAP = [];
 function fakeApi(path, counts) {
   let m;
   const live = fakeLive(path, counts); if (live) return live;
+  // turn-down by unit and half-hour for the battery what-if: 40 MWh in half-hours 10 to 30; NESO paid £60/MWh up to 19, was paid £20/MWh after
+  if ((m = path.match(/indicative\/(volumes|cashflows)\/all\/bid\/(\d{4}-\d\d-\d\d)\?(.*bmUnit=.*)$/))) {
+    const units = [...new URLSearchParams(m[3]).getAll('bmUnit')], out = [];
+    for (const u of units) for (let sp = 10; sp <= 30; sp++) {
+      if (m[1] === 'volumes') out.push({settlementDate: m[2], settlementPeriod: sp, bmUnit: u, dataType: 'Original', totalVolumeAccepted: 0}, {settlementDate: m[2], settlementPeriod: sp, bmUnit: u, dataType: 'Tagged', totalVolumeAccepted: -40});
+      else out.push({settlementDate: m[2], settlementPeriod: sp, bmUnit: u, createdDateTime: '2026-12-02T10:00:00Z', totalCashflow: sp < 20 ? 2400 : -800});
+    }
+    return out;
+  }
   if (path.startsWith('/reference/bmunits/all')) return REF;
   if ((m = path.match(/cashflows\/all\/(offer|bid)\/(\d{4}-\d\d-\d\d)/))) {
     counts.cashflows++;
@@ -954,6 +963,43 @@ test('where to build: turn-down and turn-up by region beside the storage there, 
   T.openProduct('pipeline');
   assert.equal(T.pdata().D.length, T.PIPE.rows.length);
   assert.ok(T.pdata().S.every(r => r.projects > 0));
+  assert.deepEqual(errors, []);
+  w.close();
+});
+
+test('where to build: a battery run through the half-hours of wind turned down, by its size and rule', async () => {
+  const {$, w, T, text, until, errors} = await openPage();
+  $('#pgTabs button[data-pg=siting]').click();
+  assert.equal(T.SIM.g, '_N', 'South Scotland, where the fake wind farm is');
+  assert.equal(JSON.stringify(T.simUnits(T.sitSource(), '_N')), '["T_MOWEO-1"]', 'wind only: Peterhead (gas) in the same region is left out');
+  $('#simMW').value = '10'; $('#simMW').dispatchEvent(new w.Event('change', {bubbles: true}));
+  $('#simH').value = '1'; $('#simH').dispatchEvent(new w.Event('change', {bubbles: true}));
+  $('#sitBody [data-sim=run]').click();
+  await until(() => T.SIM.res, 5000);
+  const R = T.SIM.res.main, ce = Math.sqrt(0.88);
+  // it fills from empty on paid-for turn-down, stays full through the cheap turn-down, and empties when the wind is back
+  assert.equal(R.down, 21 * 40);
+  assert.equal(R.downPaid, 10 * 40);
+  assert.ok(Math.abs(R.abs - 10 / ce) < 1e-9);
+  assert.ok(Math.abs(R.pay - 60 * R.abs) < 1e-6);
+  assert.ok(Math.abs(R.rel - 10 * ce) < 1e-9);
+  assert.ok(Math.abs(R.spill - (400 - R.abs)) < 1e-9);
+  // with every wind farm counted the battery still fills on the dear half-hours first, so the same here
+  const A = T.simRun([{D: 'x', sp: T.SIMD['_N|' + T.MODEL().D]}], 10, 1, 0.88, 'all');
+  assert.equal(A.down, 840); assert.ok(Math.abs(A.spill - (840 - A.abs)) < 1e-9);
+  // a cheap-only day: nothing for the paid rule to take
+  const cheap = []; cheap[5] = [[-20, 40]];
+  assert.equal(T.simRun([{D: 'y', sp: cheap}], 10, 1, 0.88, 'paid').abs, 0);
+  assert.ok(T.simRun([{D: 'y', sp: cheap}], 10, 1, 0.88, 'all').pay < 0);
+  // the sizes table and the words
+  assert.equal(T.SIM.res.grid.length, 7);
+  const body = text($('#sitBody'));
+  assert.match(body, /A 10 MW battery with 1 hour of storage \(10 MWh\) in South Scotland would have saved 11 MWh/);
+  assert.match(body, /Bigger or longer\?/);
+  assert.equal(JSON.parse(w.localStorage.getItem('bmw_simb')).mw, 10);
+  // the brief carries it
+  $('#sitBody [data-sit=report]').click();
+  assert.match(await new Promise(r => { const fr = new w.FileReader(); fr.onload = () => r(fr.result); fr.readAsText(w.__lastBlob); }), /A battery in South Scotland/);
   assert.deepEqual(errors, []);
   w.close();
 });
