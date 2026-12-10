@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' http://localhost:* http://127.0.0.1:* https://*.workers.dev https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' http://localhost:* http://127.0.0.1:* https://*.workers.dev https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
 <title>BM Winners</title>
 <style>
 /* Fonts ship with the app (app/fonts, SIL Open Font License), so nothing is fetched from Google and the page
@@ -109,6 +109,46 @@ svg .grid{stroke:var(--line);stroke-width:1}svg .base{stroke:var(--axis);stroke-
 .s-offer{stroke:var(--offer)}.s-bid{stroke:var(--bid)}.s-trade{stroke:var(--trade)}.s-ink{stroke:var(--ink2)}.s-gas{stroke:var(--f-gas)}
 svg .hit{fill:transparent}svg g.hov line.x{stroke:var(--ink2);stroke-width:1;opacity:0}svg g.hov:hover line.x{opacity:.6}
 svg g.hov:hover rect.col{opacity:.85}
+/* interactive charts: legend chips, overlay, zoom, readout, the rows behind a point */
+.legend[hidden]{display:none}
+.icbar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:4px 0 6px;font-size:13px;color:var(--ink2)}
+.icleg{display:flex;flex-wrap:wrap;gap:4px}
+.icchip{min-height:30px;padding:0 10px;border-radius:999px;font-size:13px;background:var(--card);color:var(--ink);cursor:pointer}
+.icchip[aria-pressed=false]{opacity:.55;text-decoration:line-through}
+.icchip i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}.icchip i.ln{height:3px;width:14px;vertical-align:3px}
+.icchip i.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)!important}
+.icovl{display:inline-flex;gap:6px;align-items:center}.icovl select{min-height:30px;font-size:13px;padding:0 6px}
+.icrst{min-height:30px;font-size:13px;padding:0 10px}
+.ichint{font-size:12px}
+.fig-box.ic{cursor:crosshair;touch-action:pan-y}.fig-box.ic:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:4px}
+svg .icx{stroke:var(--ink2);stroke-width:1;stroke-dasharray:3 3;pointer-events:none}svg .icsel{fill:var(--ink2);opacity:.14;pointer-events:none}svg .icovl-ln{stroke:var(--ink);opacity:.6}
+.icread{position:absolute;z-index:5;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12.5px;line-height:1.4;padding:7px 9px;border-radius:7px;white-space:pre-line;max-width:300px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+.icread[hidden]{display:none}
+.icdet{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0 12px;background:var(--card)}.icdet[hidden]{display:none}
+.icdh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.icdh button{min-height:32px;font-size:14px}
+.icdl{display:grid;grid-template-columns:max-content 1fr;gap:2px 14px;margin:0 0 8px;font-size:14px}.icdl dt{color:var(--ink2)}.icdl dd{margin:0;font-variant-numeric:tabular-nums}
+.icdet h4{margin:10px 0 4px;font-size:14px}
+/* dashboard builder */
+.btiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:14px;margin:16px 0 30px}
+.btile{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.btile.wide{grid-column:1/-1}
+.btile header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 10px;align-items:flex-start}
+.btile h3{margin:4px 0}
+.btools{display:flex;flex-wrap:wrap;gap:4px}.btools button{min-height:32px;font-size:13px;padding:0 9px}
+.bnum{font-family:"Space Grotesk",Inter,sans-serif;font-size:40px;font-weight:600;margin:10px 0 2px}
+.bnote{background:var(--mist);border-radius:10px;padding:10px 12px;margin:10px 0 0;font-size:14.5px;max-width:90ch}.bnote p{margin:0 0 4px}
+.btab{max-height:340px;overflow:auto}
+.bai{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0;background:var(--card)}
+.bai h2{margin:0 0 4px;font-size:20px}
+.baiq textarea{width:100%;font:inherit;font-size:15px;border:1px solid var(--axis);border-radius:8px;padding:8px 10px;background:var(--card);color:var(--ink);margin:4px 0 8px}
+.bprops{padding-left:20px}.bprops li{margin:6px 0}.bprops button{min-height:32px;font-size:13px;margin-left:6px}
+.baikey{margin-top:10px}.baikey summary{cursor:pointer;font-weight:500}
+.bed{border:1px solid var(--axis);border-radius:12px;padding:14px 16px;margin:14px 0;background:var(--card)}.bed h2{margin:0}.bed h3{margin:14px 0 4px}
+.bys{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.bys legend{font-size:13px;color:var(--ink2);padding:0 4px}
+.bys label,.bed .btnrow label{font-size:14px;display:inline-flex;gap:6px;align-items:center}.bys input[type=checkbox],.bed .btnrow input[type=checkbox]{min-height:0}
+.bfil{display:inline-flex;gap:4px;flex-wrap:wrap;align-items:center}.bfil select,.bfil input{min-height:36px;font-size:14px}
+.bimp{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--axis);border-radius:8px;cursor:pointer;font-size:16px;color:var(--ink)}
+.bimp input{position:absolute;opacity:0;width:1px;height:1px}.bimp:focus-within{outline:2px solid var(--offer);outline-offset:2px}
 /* tabs & tables */
 .tabs{display:flex;gap:4px;flex-wrap:wrap}
 .tabs button{min-height:40px;border-radius:20px;font-weight:500;background:transparent}
@@ -398,6 +438,7 @@ form.euks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:1
     <button type="button" data-pg="evidence">What needs fixing: the evidence</button>
     <button type="button" data-pg="siting">Where to build</button>
     <button type="button" data-pg="products">Data products</button>
+    <button type="button" data-pg="builder">Dashboard builder</button>
     <button type="button" data-pg="admin" id="admBtn">Admin</button>
   </nav>
   <div class="sidehd" id="aboutHd">About</div>
@@ -459,7 +500,7 @@ form.euks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:1
     <h2>Cost by half-hour</h2>
     <p class="lede">Offers and trades above the line, bids below. Hover for prices.</p>
     <div class="legend"><span><i style="background:var(--offer)"></i>BM offers</span><span><i style="background:var(--trade)"></i>NESO trades</span><span><i style="background:var(--bid)"></i>BM bids</span></div>
-    <div class="fig-box" id="cols"></div>
+    <div class="fig-box" id="cols" data-icday="1" data-iclabel="Cost by half-hour"></div>
   </div>
 </div></section>
 
@@ -512,7 +553,7 @@ form.euks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:1
   <p class="lede">Grid batteries in the Balancing Mechanism: what NESO paid them, how their turning up compared with gas, and which took most for their size.</p>
   <p class="sumline" id="battSum"></p>
   <div class="half">
-    <div><h3>Turn up by half-hour: batteries vs gas (MWh)</h3><div class="legend"><span><i class="ln" style="background:var(--offer)"></i>Batteries</span><span><i class="ln" style="background:var(--bid)"></i>Gas (CCGT and OCGT)</span></div><div class="fig-box sm" id="cBatt"></div><p class="why"><b>Why this matters:</b> batteries respond in seconds and burn no fuel, so where they do the turning up instead of gas, balancing should cost less. When gas does most of it while batteries sit idle, the industry calls the batteries "skipped". This chart shows who did the work, not why.</p></div>
+    <div><h3>Turn up by half-hour: batteries vs gas (MWh)</h3><div class="legend"><span><i class="ln" style="background:var(--offer)"></i>Batteries</span><span><i class="ln" style="background:var(--bid)"></i>Gas (CCGT and OCGT)</span></div><div class="fig-box sm" id="cBatt" data-icday="1" data-iclabel="Turn up by half-hour: batteries against gas"></div><p class="why"><b>Why this matters:</b> batteries respond in seconds and burn no fuel, so where they do the turning up instead of gas, balancing should cost less. When gas does most of it while batteries sit idle, the industry calls the batteries "skipped". This chart shows who did the work, not why.</p></div>
     <div><h3>Most paid for their size</h3><div class="scroll"><table class="sub" id="battRank"></table></div><p class="small muted" id="battNote"></p></div>
   </div>
 </div></section>
@@ -557,9 +598,9 @@ form.euks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:1
   <ul class="mixpts" id="mixPts"></ul>
   <h3>Generation by fuel, each half-hour</h3>
   <div class="legend" id="mixLeg"></div>
-  <div class="fig-box" id="cMix"></div>
+  <div class="fig-box" id="cMix" data-icday="1" data-iclabel="Generation by fuel"></div>
   <p class="why"><b>Why this matters:</b> balancing follows the mix. When wind is high, wind farms in Scotland are often paid to turn down and gas plants further south to turn up, because the grid can't carry all the wind south. When gas sets the pace, balancing costs tend to follow the price of gas.</p>
-  <div id="ciWrap"><h3 style="margin-top:22px">Carbon intensity (g CO₂ per kWh)</h3><div class="fig-box sm" id="cCi"></div></div>
+  <div id="ciWrap"><h3 style="margin-top:22px">Carbon intensity (g CO₂ per kWh)</h3><div class="fig-box sm" id="cCi" data-icday="1" data-iclabel="Carbon intensity"></div></div>
   <h3 style="margin-top:22px">Each fuel's share of the electricity and of balancing</h3>
   <div class="scroll"><table class="sub" id="mixTab"></table></div>
   <p class="small muted">Generation is Elexon's transmission-metered figure by fuel, plus Elexon's solar estimate. Most solar, and some wind, is on local networks. "Other" includes batteries. Balancing figures are for the whole day, by each unit's registered fuel. Carbon intensity is from the Carbon Intensity API (NESO).</p>
@@ -569,10 +610,10 @@ form.euks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:1
   <h2>What the system looked like</h2>
   <p class="lede" id="ctxLede"></p>
   <div class="quad">
-    <div><h3>Wind: day-ahead forecast vs outturn (MW)</h3><div class="legend"><span><i class="ln" style="background:var(--offer)"></i>Outturn</span><span><i class="ln dash" style="color:var(--bid);background:var(--bid)"></i>Forecast</span></div><div class="fig-box sm" id="cWind"></div><p class="why"><b>Why this matters:</b> when less wind turns up than forecast, NESO has to turn up other stations at short notice, usually gas, which is expensive. When more turns up, Scottish wind farms are often paid to turn down because the lines south can't carry it all.</p></div>
-    <div><h3>Net interconnector flow (MW, + import)</h3><div class="legend"><span><i class="ln" style="background:var(--trade)"></i>Net flow</span></div><div class="fig-box sm" id="cIc"></div><p class="why"><b>Why this matters:</b> importing from Europe is often a cheaper way to fill a gap than starting a gas station here. Below zero, GB is exporting; if that happens when the grid is tight, NESO may pay traders to reduce or reverse the flow (the NESO trades above).</p></div>
-    <div><h3>System buy price vs market index (£/MWh)</h3><div class="legend"><span><i class="ln" style="background:var(--bid)"></i>System buy price</span><span><i class="ln" style="background:var(--offer)"></i>Market index</span></div><div class="fig-box sm" id="cPrice"></div><p class="why"><b>Why this matters:</b> the system buy price comes from what NESO paid to balance the grid. When it sits well above the market index (the normal wholesale price), balancing that half-hour cost well over the going rate, and suppliers who bought too little for their customers pay that higher price too.</p></div>
-    <div><h3>De-rated margin, latest forecast (MW)</h3><div class="legend"><span><i class="ln" style="background:var(--ink2)"></i>De-rated margin</span></div><div class="fig-box sm" id="cMargin"></div><p class="why"><b>Why this matters:</b> this is the spare capacity NESO expects to have after allowing for breakdowns. The lower it gets, the fewer cheap options NESO has to fill a gap, and if it gets very thin NESO issues the warnings listed below.</p></div>
+    <div><h3>Wind: day-ahead forecast vs outturn (MW)</h3><div class="legend"><span><i class="ln" style="background:var(--offer)"></i>Outturn</span><span><i class="ln dash" style="color:var(--bid);background:var(--bid)"></i>Forecast</span></div><div class="fig-box sm" id="cWind" data-icday="1" data-iclabel="Wind: forecast against outturn"></div><p class="why"><b>Why this matters:</b> when less wind turns up than forecast, NESO has to turn up other stations at short notice, usually gas, which is expensive. When more turns up, Scottish wind farms are often paid to turn down because the lines south can't carry it all.</p></div>
+    <div><h3>Net interconnector flow (MW, + import)</h3><div class="legend"><span><i class="ln" style="background:var(--trade)"></i>Net flow</span></div><div class="fig-box sm" id="cIc" data-icday="1" data-iclabel="Net interconnector flow"></div><p class="why"><b>Why this matters:</b> importing from Europe is often a cheaper way to fill a gap than starting a gas station here. Below zero, GB is exporting; if that happens when the grid is tight, NESO may pay traders to reduce or reverse the flow (the NESO trades above).</p></div>
+    <div><h3>System buy price vs market index (£/MWh)</h3><div class="legend"><span><i class="ln" style="background:var(--bid)"></i>System buy price</span><span><i class="ln" style="background:var(--offer)"></i>Market index</span></div><div class="fig-box sm" id="cPrice" data-icday="1" data-iclabel="System buy price against market index"></div><p class="why"><b>Why this matters:</b> the system buy price comes from what NESO paid to balance the grid. When it sits well above the market index (the normal wholesale price), balancing that half-hour cost well over the going rate, and suppliers who bought too little for their customers pay that higher price too.</p></div>
+    <div><h3>De-rated margin, latest forecast (MW)</h3><div class="legend"><span><i class="ln" style="background:var(--ink2)"></i>De-rated margin</span></div><div class="fig-box sm" id="cMargin" data-icday="1" data-iclabel="De-rated margin"></div><p class="why"><b>Why this matters:</b> this is the spare capacity NESO expects to have after allowing for breakdowns. The lower it gets, the fewer cheap options NESO has to fill a gap, and if it gets very thin NESO issues the warnings listed below.</p></div>
   </div>
   <h3 style="margin-top:28px">System warnings published the day before and on the day</h3>
   <div id="warns"></div>
@@ -894,6 +935,9 @@ form.euks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:1
 </main>
 <main id="pgProduct" class="product" hidden>
 <section class="band"><div class="wrap" id="prodBody"></div></section>
+</main>
+<main id="pgBuild" class="product" hidden>
+<section class="band"><div class="wrap" id="bldBody"></div></section>
 </main>
 </div>
 
@@ -1671,7 +1715,7 @@ function holdback(D,u,pn){
 
 /* ---------- charts ---------- */
 const OBS={};
-function mount(id,draw){const el=document.getElementById(id);OBS[id]?.disconnect();const ro=new ResizeObserver(()=>draw(el));ro.observe(el);OBS[id]=ro;draw(el)}
+function mount(id,draw){const el=document.getElementById(id);OBS[id]?.disconnect();MDRAW[id]=()=>draw(el);const ro=new ResizeObserver(()=>draw(el));ro.observe(el);OBS[id]=ro;draw(el)}
 function ticks(lo,hi,n){const span=hi-lo||Math.abs(hi)||1;const raw=span/n,pw=10**Math.floor(Math.log10(raw)),f=raw/pw,st=(f<1.5?1:f<3?2:f<7?5:10)*pw;const out=[];for(let v=Math.floor(lo/st)*st;;v+=st){out.push(+v.toFixed(10));if(v>=hi-st*.001||out.length>50)break}return out}
 
 function drawWaterfall(el,items){
@@ -1694,49 +1738,220 @@ function drawWaterfall(el,items){
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Balancing cost waterfall">${s}</svg>`;
 }
 
-function drawCols(el,rows){
+/* ---------- interactive charts ---------- */
+// The time-axis charts (drawLines, drawCols, drawMix, drawStackBars, drawBars) and the scatter share one layer, icWire:
+//   - a readout with every series at the pointer, and a crosshair
+//   - legend chips above the chart that show or hide a series (they replace the static legend)
+//   - drag across the plot to zoom into a stretch of the x axis; "Reset zoom" (or the 0 key) goes back
+//   - on charts of the loaded day (data-icday), an overlay of another half-hourly measure of the day (OVL), scaled to fit
+//     the chart's own axis so the chart keeps one y-axis; its real values are in the readout
+//   - click a point (or press Enter) for the rows behind it, in a panel under the chart
+// Keyboard: the chart takes focus; ← and → move, Home and End jump, + and − zoom around the point, 0 resets, Enter opens
+// the detail and Escape closes it. State per chart (by element id) is kept in ICS while the page is open.
+// A chart drawn into a stand-in object (the reports) or an element with no id stays static, as before.
+const ICS={},MDRAW={};
+const icOn=el=>typeof Element!=='undefined'&&el instanceof Element&&el.isConnected&&!!el.id;
+const icSt=el=>ICS[el.id]||(ICS[el.id]={hide:{},z:null,ovl:'',cur:-1,det:-1});
+// the stretch of the x axis in view, as [first, last] index
+function icWin(el,n){const s=icOn(el)?icSt(el):null;if(!s?.z||n<3)return [0,Math.max(0,n-1)];const a=Math.max(0,Math.min(s.z[0],n-2)),b=Math.min(n-1,Math.max(s.z[1],a+1));return [a,b]}
+// which x positions get a label: the usual half-hour steps on a whole day, otherwise about eight across
+const icLab=(r,i,k,W,zoomed,day=12,every=0)=>every?i%every===0:!zoomed&&r.sp!=null?(r.sp-1)%(W<420?day*2:day)===0:i%Math.max(1,Math.ceil(k/(W<420?4:8)))===0;
+const CLSVAR={'s-offer':'--offer','s-bid':'--bid','s-trade':'--trade','s-ink':'--ink2','s-gas':'--f-gas','c-offer':'--offer','c-bid':'--bid','c-trade':'--trade','c-total':'--total'};
+const icMarks=(t,b)=>`<line class="icx" x1="0" x2="0" y1="${t}" y2="${b}" visibility="hidden"/><rect class="icsel" x="0" y="${t}" width="0" height="${Math.max(0,b-t)}" visibility="hidden"/>`;
+// half-hourly measures of the loaded day that can be laid over a chart of that day: [key, name, format, value(row, model)]
+const mixAt=(M,sp,k)=>M.mix?.rows.find(x=>x.sp===sp)?.[k];
+const OVL=[
+  ['sbp','System buy price',fmtP,r=>r.sbp],['mid','Market index',fmtP,r=>r.mid],
+  ['dem','Demand (transmission)',fmtMW,r=>r.dem],['wind','Wind outturn',fmtMW,r=>r.wind],['wf','Wind forecast',fmtMW,r=>r.wf],
+  ['ic','Interconnectors, net import',fmtMW,r=>r.ic],['margin','De-rated margin',fmtMW,r=>r.margin],
+  ['off','Offers (paid to turn up)',fmtM,r=>r.off],['bid','Bids (turn down)',fmtM,r=>r.bid],['trd','NESO trades',fmtM,r=>r.trd],
+  ['gas','Gas generation',fmtMW,(r,M)=>mixAt(M,r.sp,'gas')],['windgen','Wind generation (fuel mix)',fmtMW,(r,M)=>mixAt(M,r.sp,'wind')],
+  ['ci','Carbon intensity',v=>isFinite(v)?fmtN(v)+' g/kWh':'–',(r,M)=>mixAt(M,r.sp,'ci')]];
+// the overlay for the rows in view: a dashed line scaled to [lo, hi] of the chart's axis, and a readout line
+function icOverlay(k,R,x,y,lo,hi){
+  const M=MODEL,o=OVL.find(z=>z[0]===k);if(!M||!o)return null;
+  const by={};for(const r of M.rows){const v=o[3](r,M);if(v!=null&&isFinite(v))by[r.sp]=v}
+  const vs=R.map(r=>by[r.sp]),ok=vs.filter(v=>v!=null);if(!ok.length)return {svg:'',tip:()=>`${o[1]} (overlay): no data`,name:o[1]};
+  const mn=Math.min(...ok),mx=Math.max(...ok),sc=v=>mx>mn?lo+(v-mn)/(mx-mn)*(hi-lo):(lo+hi)/2;
+  let d='',pen=false;vs.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+x(i).toFixed(1)+','+y(sc(v)).toFixed(1);pen=true});
+  return {svg:`<path d="${d}" fill="none" class="icovl-ln" stroke-width="2" stroke-dasharray="2 3"/>`,tip:i=>`${o[1]} (overlay, scaled to fit): ${vs[i]==null?'–':o[2](vs[i])}`,name:o[1],range:`${o[2](mn)} to ${o[2](mx)}`};
+}
+// the rows behind a half-hour of the loaded day: the half-hour's figures and the units paid most in it
+function icDayDetail(sp){
+  const M=MODEL,r=M?.rows.find(x=>x.sp===sp);if(!r)return null;
+  const kv=[['Offers (paid to turn up)',fmtM(r.off)],['Bids (turn down)',fmtM(r.bid)],['NESO trades',fmtM(r.trd)],['System buy price',fmtP(r.sbp)],['Market index',fmtP(r.mid)],
+    ['Wind outturn',fmtMW(r.wind)],['Wind forecast',fmtMW(r.wf)],['Interconnectors, net import',fmtMW(r.ic)],['Demand (transmission)',fmtMW(r.dem)],['De-rated margin',fmtMW(r.margin)]].filter(([,v])=>v!=='–');
+  const us=M.units.map(u=>({u,o:u.spOff?.[sp]||0,b:u.spBid?.[sp]||0})),up=us.filter(x=>x.o>0).sort((a,b)=>b.o-a.o).slice(0,8),dn=us.filter(x=>x.b).sort((a,b)=>Math.abs(b.b)-Math.abs(a.b)).slice(0,8);
+  const ut=(L,f,lab)=>L.length?`<h4>${lab}</h4><div class="scroll"><table class="ptab"><thead><tr><th>Unit</th><th>Station</th><th>Fuel</th><th>Lead party</th><th class="num">£</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.u.name||x.u.id)}</td><td>${esc(stName(x.u.station))}</td><td>${esc(x.u.fuel||'')}</td><td>${esc(x.u.lead||'')}</td><td class="num">${esc(fmtM(f(x)))}</td></tr>`).join('')}</tbody></table></div>`:'';
+  return {h:`${r.t}, ${dayLabel(M.D)} (settlement period ${sp})`,
+    html:`<dl class="icdl">${kv.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${ut(up,x=>x.o,'Paid most to turn up')}${ut(dn,x=>x.b,'Largest turn-down (bids)')}${!up.length&&!dn.length?'<p class="small muted">No unit had accepted offers or bids in this half-hour.</p>':''}
+      <p><button type="button" class="ghost" data-ichh="${sp}">Open this half-hour as data (every unit)</button></p>`};
+}
+// on a data product's page: the product's full-detail rows behind the point
+function icProdDetail(r){
+  const P=PDATA;if(!P?.D?.length||!r)return null;
+  const keys=[['sp','sp'],['start','t'],['date','t'],['date','D'],['hour_start','t'],['month','t']].filter(([dk,rk])=>r[rk]!=null&&r[rk]!==''&&dk in P.D[0]);if(!keys.length)return null;
+  const [dk,rk]=keys[0],L=P.D.filter(d=>String(d[dk])===String(r[rk]));if(!L.length)return null;
+  const fs=pFields(P.p.detail),N=50,num=f=>['text','time','cet','date','bool'].includes(f.type)?'':'num';
+  return {h:`${P.p.name}: ${fmtN(L.length)} row${L.length>1?'s':''} behind ${r.t??r[rk]}`,
+    html:`<div class="scroll"><table class="ptab"><thead><tr>${fs.map(f=>`<th class="${num(f)}" data-tip="${esc(f.desc)}">${esc(f.label)}</th>`).join('')}</tr></thead><tbody>${L.slice(0,N).map(d=>`<tr>${fs.map(f=>`<td class="${num(f)}">${esc(String(FMT[f.type](d[f.k])))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${L.length>N?`<p class="small muted">The first ${N}. "Download full detail" above has every row.</p>`:''}`};
+}
+// the detail for a point: the chart's own (o.detail), then the product's rows, then the loaded day's half-hour, then the series values
+function icDetailFor(el,r,vis,day,o){
+  return o.detail?.(r)||(el.id==='prodChart'?icProdDetail(r):null)||(day&&r.sp!=null?icDayDetail(r.sp):null)||
+    {h:String(r.t??''),html:`<dl class="icdl">${vis.map(sr=>{const v=sr.f(r);return `<dt>${esc(sr.name)}</dt><dd>${esc(v!=null&&isFinite(v)?sr.tipFmt(v):'–')}</dd>`}).join('')}</dl>`};
+}
+// the toolbar above a chart, the readout and the listeners (once per element); C describes what was drawn:
+// {n, a (first index in view), N (all), x(i), at(px), plot:{l,r,t,b}, tip(i), legend:[{k,name,col,ln,dash}], ovl, from, to, detail(i)}
+function icWire(el,C){
+  if(!icOn(el))return;
+  const st=icSt(el);el._ic=C;
+  let bar=el.previousElementSibling;
+  if(!bar?.classList.contains('icbar')){bar=document.createElement('div');bar.className='icbar';el.before(bar);const lg=bar.previousElementSibling;if(lg?.classList.contains('legend'))lg.hidden=true}
+  const ovl=C.ovl&&MODEL?`<label class="icovl">Overlay <select data-icovl title="Lay another measure of the day over this chart, scaled to fit its axis">${[['','None'],...OVL.map(o=>[o[0],o[1]])].map(([v,l])=>`<option value="${v}"${st.ovl===v?' selected':''}>${esc(l)}</option>`).join('')}</select></label>`:'';
+  bar.innerHTML=`${C.legend.length>1||C.legend.some(l=>st.hide[l.k])?`<span class="icleg" role="group" aria-label="Series: choose to show or hide">${C.legend.map(l=>`<button type="button" class="icchip" data-ick="${esc(l.k)}" aria-pressed="${!st.hide[l.k]}"><i class="${l.ln?'ln':'sw'}${l.dash?' dash':''}" style="background:var(${l.col});color:var(${l.col})"></i>${esc(l.name)}</button>`).join('')}</span>`:''}${ovl}${C.ovlNote?`<span class="small muted">${esc(C.ovlNote)}</span>`:''}${st.z?`<button type="button" class="icrst" data-icz>Reset zoom</button>`:''}${C.n>2?`<span class="ichint">${st.z&&C.from?`${esc(C.from)} to ${esc(C.to)}. `:''}Drag across to zoom${C.detail?'; click for the rows behind a point':''}.</span>`:''}`;
+  if(!C.n){el.removeAttribute('tabindex');return}
+  el.tabIndex=0;el.classList.add('ic');
+  el.setAttribute('aria-label',`${el.getAttribute('data-iclabel')||'Chart'}: interactive. Left and right arrows move along it, plus and minus zoom, 0 resets the zoom${C.detail?', Enter shows the rows behind the point':''}.`);
+  if(st.det>=0){const i=st.det-C.a;if(i>=0&&i<C.n)icDetail(el,i);else icClose(el)}
+  if(el._icw)return;el._icw=1;
+  const P=e=>{const sv=el.querySelector('svg');if(!sv)return null;const r=sv.getBoundingClientRect(),W=sv.viewBox?.baseVal?.width||r.width;return {x:(e.clientX-r.left)*W/(r.width||1)}};
+  const idx=x=>{const C=el._ic;return Math.max(0,Math.min(C.n-1,C.at(x)))};
+  let drag=null;
+  el.addEventListener('pointerdown',e=>{const C=el._ic,p=P(e);if(!C?.n||!p||e.button!==0||p.x<C.plot.l-4||p.x>C.plot.r+4)return;drag={x0:p.x};try{el.setPointerCapture(e.pointerId)}catch(_){}});
+  el.addEventListener('pointermove',e=>{const C=el._ic,p=P(e);if(!C?.n||!p)return;
+    if(!drag&&(p.x<C.plot.l-4||p.x>C.plot.r+4)){icHide(el);return}
+    const sel=el.querySelector('.icsel');
+    if(drag&&sel){const a=Math.max(C.plot.l,Math.min(drag.x0,p.x)),b=Math.min(C.plot.r,Math.max(drag.x0,p.x));sel.setAttribute('x',a);sel.setAttribute('width',Math.max(0,b-a));sel.setAttribute('visibility',b-a>6?'visible':'hidden')}
+    icShow(el,idx(p.x),e)});
+  el.addEventListener('pointerup',e=>{const C=el._ic,p=P(e),d=drag;drag=null;if(!C?.n||!p||!d)return;el.querySelector('.icsel')?.setAttribute('visibility','hidden');
+    if(Math.abs(p.x-d.x0)>6){const i0=idx(Math.min(p.x,d.x0)),i1=idx(Math.max(p.x,d.x0));if(i1>i0&&C.zoom!==false)icZoom(el,[C.a+i0,C.a+i1])}
+    else icDetail(el,idx(p.x))});
+  el.addEventListener('pointerleave',()=>{if(!drag)icHide(el)});
+  el.addEventListener('keydown',e=>{const C=el._ic;if(!C?.n)return;const st=icSt(el),k=e.key;let i=st.cur>=C.a&&st.cur<C.a+C.n?st.cur-C.a:-1;
+    if(k==='ArrowRight'||k==='ArrowLeft'){e.preventDefault();i=i<0?(k==='ArrowRight'?0:C.n-1):Math.max(0,Math.min(C.n-1,i+(k==='ArrowRight'?1:-1)));icShow(el,i)}
+    else if(k==='Home'||k==='End'){e.preventDefault();icShow(el,k==='Home'?0:C.n-1)}
+    else if((k==='+'||k==='=')&&C.zoom!==false){e.preventDefault();const c=C.a+(i<0?C.n>>1:i),h=Math.max(1,C.n>>2);if(C.n>3){st.cur=c;icZoom(el,[c-h,c+h])}}
+    else if(k==='-'&&st.z){e.preventDefault();const w=(C.n-1)*2,c=C.a+(i<0?C.n>>1:i);if(w+1>=C.N)icZoom(el,null);else{const a=Math.max(0,Math.min(C.N-1-w,c-(w>>1)));icZoom(el,[a,a+w])}}
+    else if(k==='0'&&st.z){e.preventDefault();icZoom(el,null)}
+    else if((k==='Enter'||k===' ')&&i>=0){e.preventDefault();icDetail(el,i)}
+    else if(k==='Escape'){if(st.det>=0)icClose(el);else if(st.z)icZoom(el,null)}});
+  el.addEventListener('blur',()=>icHide(el));
+}
+function icZoom(el,z){const st=icSt(el);st.z=z&&z[1]>z[0]?[Math.max(0,z[0]),z[1]]:null;st.det=-1;icClose(el);MDRAW[el.id]?.()}
+function icHide(el){el.querySelector('.icx')?.setAttribute('visibility','hidden');const r=el.querySelector('.icread');if(r)r.hidden=true}
+function icShow(el,i,ev){
+  const C=el._ic,st=icSt(el);if(!C?.n)return;st.cur=C.a+i;
+  const ln=el.querySelector('.icx'),x=C.x(i);if(ln){ln.setAttribute('x1',x);ln.setAttribute('x2',x);ln.setAttribute('visibility','visible')}
+  const rd=el.querySelector('.icread');if(!rd)return;rd.textContent=C.tip(i);rd.hidden=false;
+  const W=el.clientWidth,w=rd.offsetWidth||200,er=el.getBoundingClientRect(),px=ev?ev.clientX-er.left:x;
+  rd.style.left=Math.max(0,px+14+w>W?px-14-w:px+14)+'px';rd.style.top=(ev?Math.max(0,Math.min(el.clientHeight-(rd.offsetHeight||60),ev.clientY-er.top+10)):6)+'px';
+}
+function icPanel(el){let p=el.nextElementSibling;if(!p?.classList.contains('icdet')){p=document.createElement('div');p.className='icdet';p.setAttribute('role','region');p.setAttribute('aria-live','polite');p.hidden=true;el.after(p)}return p}
+function icDetail(el,i){
+  const C=el._ic;if(!C?.detail)return;let d=null;try{d=C.detail(i)}catch(e){logErr('chart detail',e)}if(!d)return;
+  icSt(el).det=C.a+i;const p=icPanel(el);p.setAttribute('aria-label',d.h);
+  p.innerHTML=`<div class="icdh"><b>${esc(d.h)}</b><button type="button" class="ghost" data-icclose>Close</button></div>${d.html}`;p.hidden=false;
+}
+function icClose(el){icSt(el).det=-1;const p=el.nextElementSibling;if(p?.classList.contains('icdet')){p.hidden=true;p.innerHTML=''}}
+const icEl=b=>{const bar=b.closest('.icbar');return bar?bar.nextElementSibling:b.closest('.icdet')?.previousElementSibling};
+document.addEventListener('click',e=>{
+  const k=e.target.closest('[data-ick]'),z=e.target.closest('[data-icz]'),c=e.target.closest('[data-icclose]'),h=e.target.closest('[data-ichh]');
+  if(k){const el=icEl(k);if(!el?.id)return;const st=icSt(el);st.hide[k.dataset.ick]=!st.hide[k.dataset.ick];MDRAW[el.id]?.();[...(el.previousElementSibling?.querySelectorAll('[data-ick]')||[])].find(b=>b.dataset.ick===k.dataset.ick)?.focus()}
+  if(z){const el=icEl(z);if(el?.id){icZoom(el,null);el.focus()}}
+  if(c){const el=icEl(c);if(el?.id){icClose(el);el.focus()}}
+  if(h){const sp=+h.dataset.ichh;PF.from=sp;PF.to=sp;PVIEW='detail';openProduct('halfhours')}
+});
+document.addEventListener('change',e=>{const s=e.target.closest('[data-icovl]');if(!s)return;const el=icEl(s);if(!el?.id)return;icSt(el).ovl=s.value;MDRAW[el.id]?.()});
+
+function drawCols(el,rows,o={}){
   const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
-  const m={l:50,r:6,t:10,b:26};
-  let lo=Math.min(0,...rows.map(r=>r.bid)),hi=Math.max(0,...rows.map(r=>r.off+Math.max(0,r.trd)));
+  const ic=icOn(el),st=ic?icSt(el):null,day=ic&&(o.day??el.dataset.icday==='1')&&!!MODEL,[a,b]=ic?icWin(el,rows.length):[0,rows.length-1],R=rows.slice(a,b+1),zoomed=R.length<rows.length;
+  const on=k=>!st?.hide[k],m={l:50,r:6,t:10,b:26};
+  const vOff=r=>on('off')?Math.max(0,r.off):0,vTrd=r=>on('trd')?Math.max(0,r.trd):0,vBid=r=>on('bid')?Math.min(0,r.bid):0;
+  let lo=Math.min(0,...R.map(vBid)),hi=Math.max(0,...R.map(r=>vOff(r)+vTrd(r)));
   const t=ticks(lo,hi,4);lo=Math.min(lo,t[0]);hi=Math.max(hi,t[t.length-1]);
-  const iw=W-m.l-m.r,ih=H-m.t-m.b,y=v=>m.t+ih*(hi-v)/((hi-lo)||1),bw=iw/rows.length,gw=Math.max(1,bw-2);
+  const iw=W-m.l-m.r,ih=H-m.t-m.b,y=v=>m.t+ih*(hi-v)/((hi-lo)||1),bw=iw/Math.max(1,R.length),gw=Math.max(1,bw-2);
   let s='';
   for(const v of t)s+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/><text class="tick" x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${esc(shortM(v))}</text>`;
-  rows.forEach((r,i)=>{
-    const x=m.l+i*bw+1,off=Math.max(0,r.off),trd=Math.max(0,r.trd);
+  const tips=[];
+  R.forEach((r,i)=>{
+    const x=m.l+i*bw+1,off=vOff(r),trd=vTrd(r),bid=vBid(r);
     let g='';
     if(off>0)g+=`<rect class="col c-offer" x="${x}" y="${y(off)}" width="${gw}" height="${Math.max(0,y(0)-y(off))}" rx="1.5"/>`;
     if(trd>0)g+=`<rect class="col c-trade" x="${x}" y="${y(off+trd)}" width="${gw}" height="${Math.max(0,y(off)-y(off+trd)-1)}" rx="1.5"/>`;
-    if(r.bid<0)g+=`<rect class="col c-bid" x="${x}" y="${y(0)+1}" width="${gw}" height="${Math.max(0,y(r.bid)-y(0)-1)}" rx="1.5"/>`;
-    const tip=`${r.t} (SP ${r.sp})\nOffers ${fmtM(r.off)} · Trades ${fmtM(r.trd)}\nBids ${fmtM(r.bid)}\nSystem buy price ${fmtP(r.sbp)}\nMarket index ${fmtP(r.mid)}`;
-    s+=`<g class="hov">${g}<rect class="hit" x="${m.l+i*bw}" y="${m.t}" width="${bw}" height="${ih}" data-tip="${esc(tip)}"/></g>`;
-    if((r.sp-1)%(W<520?16:8)===0)s+=`<text class="tick" x="${x+gw/2}" y="${H-8}" text-anchor="middle">${esc(r.t)}</text>`;
+    if(bid<0)g+=`<rect class="col c-bid" x="${x}" y="${y(0)+1}" width="${gw}" height="${Math.max(0,y(bid)-y(0)-1)}" rx="1.5"/>`;
+    const tip=`${r.t} (SP ${r.sp})\nOffers ${fmtM(r.off)} · Trades ${fmtM(r.trd)}\nBids ${fmtM(r.bid)}\nSystem buy price ${fmtP(r.sbp)}\nMarket index ${fmtP(r.mid)}`;tips.push(tip);
+    s+=ic?g:`<g class="hov">${g}<rect class="hit" x="${m.l+i*bw}" y="${m.t}" width="${bw}" height="${ih}" data-tip="${esc(tip)}"/></g>`;
+    if(icLab(r,i,R.length,W<520?300:W,zoomed,8))s+=`<text class="tick" x="${x+gw/2}" y="${H-8}" text-anchor="middle">${esc(r.t)}</text>`;
   });
   s+=`<line class="base" x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}"/>`;
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Balancing cost by half-hour">${s}</svg>`;
+  const OV=day&&st.ovl?icOverlay(st.ovl,R,i=>m.l+i*bw+bw/2,y,lo,hi):null;if(OV)s+=OV.svg;
+  if(ic)s+=icMarks(m.t,m.t+ih);
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Balancing cost by half-hour">${s}</svg>${ic?'<div class="icread" hidden></div>':''}`;
+  if(ic)icWire(el,{n:R.length,a,N:rows.length,x:i=>m.l+i*bw+bw/2,at:px=>Math.floor((px-m.l)/bw),plot:{l:m.l,r:W-m.r,t:m.t,b:m.t+ih},
+    tip:i=>tips[i]+(OV?'\n'+OV.tip(i):''),legend:[{k:'off',name:'BM offers',col:'--offer'},{k:'trd',name:'NESO trades',col:'--trade'},{k:'bid',name:'BM bids',col:'--bid'}],ovl:day,ovlNote:OV?.range?`${OV.name}: ${OV.range}`:'',from:R[0]?.t,to:R.at(-1)?.t,
+    detail:i=>icDetailFor(el,R[i],[],day,o)});
 }
 
-function drawLines(el,rows,series,fmt,zero){
+function drawLines(el,rows,series,fmt,zero,o={}){
   const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
-  const vals=series.flatMap(sr=>rows.map(sr.f)).filter(v=>v!=null&&isFinite(v));
-  if(!vals.length){el.innerHTML='<p class="empty">No data published for this day.</p>';return}
+  const ic=icOn(el),st=ic?icSt(el):null,day=ic&&(o.day??el.dataset.icday==='1')&&!!MODEL;
+  const [a,b]=ic?icWin(el,rows.length):[0,rows.length-1],R=rows.slice(a,b+1),zoomed=R.length<rows.length;
+  const vis=series.filter(sr=>!st?.hide[sr.name]),leg=series.map(sr=>({k:sr.name,name:sr.name,col:sr.col||CLSVAR[sr.cls]||'--ink2',ln:1,dash:sr.dash}));
+  const vals=vis.flatMap(sr=>R.map(sr.f)).filter(v=>v!=null&&isFinite(v));
+  if(!vals.length){el.innerHTML=`<p class="empty">${series.length&&!vis.length?'Every series is hidden: choose one above the chart.':o.empty||'No data published for this day.'}</p>`;if(ic)icWire(el,{n:0,a:0,N:0,legend:leg});return}
   const m={l:50,r:8,t:8,b:24};let lo=Math.min(...vals),hi=Math.max(...vals);if(zero){lo=Math.min(lo,0);hi=Math.max(hi,0)}
   const t=ticks(lo,hi,3);lo=Math.min(lo,t[0]);hi=Math.max(hi,t[t.length-1]);
-  const iw=W-m.l-m.r,ih=H-m.t-m.b,n=rows.length,x=i=>m.l+(n>1?iw*i/(n-1):iw/2),y=v=>m.t+ih*(hi-v)/((hi-lo)||1);
+  const iw=W-m.l-m.r,ih=H-m.t-m.b,n=R.length,x=i=>m.l+(n>1?iw*i/(n-1):iw/2),y=v=>m.t+ih*(hi-v)/((hi-lo)||1);
   let s='';
   for(const v of t)s+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/><text class="tick" x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${esc(fmt(v))}</text>`;
   if(zero&&lo<0)s+=`<line class="base" x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}"/>`;
-  for(const sr of series){
-    let d='',pen=false;rows.forEach((r,i)=>{const v=sr.f(r);if(v==null||!isFinite(v)){pen=false;return}d+=(pen?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1);pen=true});
-    s+=`<path d="${d}" fill="none" class="${sr.cls}" stroke-width="2" stroke-linejoin="round" ${sr.dash?'stroke-dasharray="5 4"':''}/>`;
+  for(const sr of vis){
+    let d='',pen=false;R.forEach((r,i)=>{const v=sr.f(r);if(v==null||!isFinite(v)){pen=false;return}d+=(pen?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1);pen=true});
+    s+=`<path d="${d}" fill="none" class="${sr.cls}" stroke-width="2" stroke-linejoin="round" ${sr.dash?'stroke-dasharray="5 4"':''}${sr.col?` style="stroke:var(${sr.col})"`:''}/>`;
   }
-  const step=iw/Math.max(1,n-1);
-  rows.forEach((r,i)=>{
-    const tip=r.t+'\n'+series.map(sr=>sr.name+': '+(sr.f(r)!=null&&isFinite(sr.f(r))?sr.tipFmt(sr.f(r)):'–')).join('\n');
-    s+=`<g class="hov"><line class="x" x1="${x(i)}" x2="${x(i)}" y1="${m.t}" y2="${m.t+ih}"/><rect class="hit" x="${x(i)-step/2}" y="${m.t}" width="${step}" height="${ih}" data-tip="${esc(tip)}"/></g>`;
-    if((r.sp-1)%(W<420?24:12)===0)s+=`<text class="tick" x="${x(i)}" y="${H-6}" text-anchor="middle">${esc(r.t)}</text>`;
+  const OV=day&&st.ovl?icOverlay(st.ovl,R,x,y,lo,hi):null;if(OV)s+=OV.svg;
+  const step=iw/Math.max(1,n-1),tip=r=>r.t+'\n'+vis.map(sr=>sr.name+': '+(sr.f(r)!=null&&isFinite(sr.f(r))?sr.tipFmt(sr.f(r)):'–')).join('\n');
+  R.forEach((r,i)=>{
+    if(!ic)s+=`<g class="hov"><line class="x" x1="${x(i)}" x2="${x(i)}" y1="${m.t}" y2="${m.t+ih}"/><rect class="hit" x="${x(i)-step/2}" y="${m.t}" width="${step}" height="${ih}" data-tip="${esc(tip(r))}"/></g>`;
+    if(icLab(r,i,n,W,zoomed,12,o.every))s+=`<text class="tick" x="${x(i)}" y="${H-6}" text-anchor="middle">${esc(r.t)}</text>`;
   });
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img">${s}</svg>`;
+  if(ic)s+=icMarks(m.t,m.t+ih);
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img">${s}</svg>${ic?'<div class="icread" hidden></div>':''}`;
+  if(ic)icWire(el,{n,a,N:rows.length,x,at:px=>n>1?Math.round((px-m.l)/(iw/(n-1))):0,plot:{l:m.l,r:W-m.r,t:m.t,b:m.t+ih},
+    tip:i=>tip(R[i])+(OV?'\n'+OV.tip(i):''),legend:leg,ovl:day,ovlNote:OV?.range?`${OV.name}: ${OV.range}`:'',from:R[0].t,to:R.at(-1).t,
+    detail:i=>icDetailFor(el,R[i],vis,day,o)});
+}
+
+// grouped or stacked bars by category, for the dashboard builder: cats [{t, …}], series [{name, f, col}]
+function drawBars(el,cats,series,fmt,o={}){
+  const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+  const ic=icOn(el),st=ic?icSt(el):null,[a,b]=ic?icWin(el,cats.length):[0,cats.length-1],R=cats.slice(a,b+1),zoomed=R.length<cats.length;
+  const vis=series.filter(sr=>!st?.hide[sr.name]),leg=series.map(sr=>({k:sr.name,name:sr.name,col:sr.col}));
+  const val=(sr,r)=>{const v=sr.f(r);return v!=null&&isFinite(v)?v:0};
+  if(!vis.length||!R.length){el.innerHTML=`<p class="empty">${series.length&&!vis.length?'Every series is hidden: choose one above the chart.':'Nothing to show.'}</p>`;if(ic)icWire(el,{n:0,a:0,N:0,legend:leg});return}
+  const m={l:56,r:6,t:10,b:o.rot?64:28};
+  let lo=0,hi=0;for(const r of R){if(o.stacked){let p=0,q=0;for(const sr of vis){const v=val(sr,r);if(v>=0)p+=v;else q+=v}hi=Math.max(hi,p);lo=Math.min(lo,q)}else for(const sr of vis){const v=val(sr,r);hi=Math.max(hi,v);lo=Math.min(lo,v)}}
+  const t=ticks(lo,hi,4);lo=Math.min(lo,t[0]);hi=Math.max(hi,t.at(-1));
+  const iw=W-m.l-m.r,ih=H-m.t-m.b,y=v=>m.t+ih*(hi-v)/((hi-lo)||1),bw=iw/R.length,gw=Math.max(1,bw*.78),k=vis.length;
+  let s='';
+  for(const v of t)s+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/><text class="tick" x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${esc(fmt(v))}</text>`;
+  R.forEach((r,i)=>{
+    const x0=m.l+i*bw+(bw-gw)/2;let p=0,q=0;
+    vis.forEach((sr,j)=>{const v=val(sr,r);if(!v)return;let top,bot,x=x0,w=gw;
+      if(o.stacked){if(v>=0){bot=p;top=p+v;p=top}else{top=q;bot=q+v;q=bot}}else{top=Math.max(0,v);bot=Math.min(0,v);w=gw/k;x=x0+j*w}
+      s+=`<rect x="${x.toFixed(1)}" y="${y(top).toFixed(1)}" width="${Math.max(1,w-(o.stacked?0:1)).toFixed(1)}" height="${Math.max(0.5,y(bot)-y(top)).toFixed(1)}" style="fill:var(${sr.col})"/>`});
+    if(icLab(r,i,R.length,W,zoomed,12,o.every||(R.length<=24?1:0))){const cx=x0+gw/2,lab=String(r.t).length>22?String(r.t).slice(0,21)+'…':String(r.t);
+      s+=o.rot?`<text class="tick" transform="translate(${cx},${H-m.b+12}) rotate(-35)" text-anchor="end">${esc(lab)}</text>`:`<text class="tick" x="${cx}" y="${H-8}" text-anchor="middle">${esc(lab)}</text>`}
+  });
+  s+=`<line class="base" x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}"/>`;
+  const tip=r=>String(r.t)+'\n'+vis.map(sr=>`${sr.name}: ${sr.tipFmt(sr.f(r))}`).join('\n');
+  if(!ic)R.forEach((r,i)=>s+=`<rect class="hit" x="${m.l+i*bw}" y="${m.t}" width="${bw}" height="${ih}" data-tip="${esc(tip(r))}"/>`);
+  else s+=icMarks(m.t,m.t+ih);
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img"${o.label?` aria-label="${esc(o.label)}"`:''}>${s}</svg>${ic?'<div class="icread" hidden></div>':''}`;
+  if(ic)icWire(el,{n:R.length,a,N:cats.length,x:i=>m.l+i*bw+bw/2,at:px=>Math.floor((px-m.l)/bw),plot:{l:m.l,r:W-m.r,t:m.t,b:m.t+ih},tip:i=>tip(R[i]),legend:leg,from:String(R[0].t),to:String(R.at(-1).t),
+    detail:o.detail?i=>o.detail(R[i]):null});
 }
 
 /* ---------- plain-English notes for jargon ---------- */
@@ -2130,20 +2345,25 @@ function capParts(pay){
 }
 function drawStackBars(el,rows,keys,fmt){
   const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
-  const m={l:56,r:6,t:10,b:30};let hi=Math.max(1,...rows.map(r=>keys.reduce((a,k)=>a+Math.max(0,r.parts[k]||0),0)));const t=ticks(0,hi,4);hi=Math.max(hi,t.at(-1));
-  const iw=W-m.l-m.r,ih=H-m.t-m.b,y=v=>m.t+ih*(hi-v)/hi,bw=iw/rows.length,gw=Math.max(1,bw*.72);
+  const ic=icOn(el),st=ic?icSt(el):null,[a,b]=ic?icWin(el,rows.length):[0,rows.length-1],R=rows.slice(a,b+1),zoomed=R.length<rows.length,ks=keys.filter(k=>!st?.hide[k]);
+  const m={l:56,r:6,t:10,b:30};let hi=Math.max(1,...R.map(r=>ks.reduce((a,k)=>a+Math.max(0,r.parts[k]||0),0)));const t=ticks(0,hi,4);hi=Math.max(hi,t.at(-1));
+  const iw=W-m.l-m.r,ih=H-m.t-m.b,y=v=>m.t+ih*(hi-v)/hi,bw=iw/Math.max(1,R.length),gw=Math.max(1,bw*.72);
   let s='';
   for(const v of t)s+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/><text class="tick" x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${esc(fmt(v))}</text>`;
-  const yrs=W<520?2:1;let lastY=-99;
-  rows.forEach((r,i)=>{
+  const yrs=W<520?2:1;let lastY=-99;const tips=[];
+  R.forEach((r,i)=>{
     const x=m.l+i*bw+(bw-gw)/2;let acc=0,g='';
-    for(const k of keys){const v=r.parts[k];if(!(v>0))continue;g+=`<rect x="${x}" y="${y(acc+v)}" width="${gw}" height="${Math.max(0,y(acc)-y(acc+v))}" style="fill:var(${CAPC[k]})"/>`;acc+=v}
-    const tip=`${r.t}: ${fmt(r.bill)} a year\n`+keys.filter(k=>Math.abs(r.parts[k])>=0.5).map(k=>`${CAPN[k]} ${fmt(r.parts[k])}`).join('\n')+`\nAt ${fmtN(r.kwhE)} kWh of electricity and ${fmtN(r.kwhG)} kWh of gas`;
-    s+=`<g class="hov">${g}<rect class="hit" x="${m.l+i*bw}" y="${m.t}" width="${bw}" height="${ih}" data-tip="${esc(tip)}"/></g>`;
-    const yr=+r.from.slice(0,4);if(yr!==+(rows[i-1]?.from.slice(0,4))&&yr-lastY>=yrs){lastY=yr;s+=`<text class="tick" x="${x+gw/2}" y="${H-10}" text-anchor="middle">${yr}</text>`}
+    for(const k of ks){const v=r.parts[k];if(!(v>0))continue;g+=`<rect x="${x}" y="${y(acc+v)}" width="${gw}" height="${Math.max(0,y(acc)-y(acc+v))}" style="fill:var(${CAPC[k]})"/>`;acc+=v}
+    const tip=`${r.t}: ${fmt(r.bill)} a year\n`+keys.filter(k=>Math.abs(r.parts[k])>=0.5).map(k=>`${CAPN[k]} ${fmt(r.parts[k])}`).join('\n')+`\nAt ${fmtN(r.kwhE)} kWh of electricity and ${fmtN(r.kwhG)} kWh of gas`;tips.push(tip);
+    s+=ic?g:`<g class="hov">${g}<rect class="hit" x="${m.l+i*bw}" y="${m.t}" width="${bw}" height="${ih}" data-tip="${esc(tip)}"/></g>`;
+    const yr=+r.from.slice(0,4);if(zoomed?icLab(r,i,R.length,W,true):yr!==+(R[i-1]?.from.slice(0,4))&&yr-lastY>=yrs){lastY=yr;s+=`<text class="tick" x="${x+gw/2}" y="${H-10}" text-anchor="middle">${esc(zoomed?r.t:yr)}</text>`}
   });
   s+=`<line class="base" x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}"/>`;
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="What the price cap pays for, each period">${s}</svg>`;
+  if(ic)s+=icMarks(m.t,m.t+ih);
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="What the price cap pays for, each period">${s}</svg>${ic?'<div class="icread" hidden></div>':''}`;
+  if(ic)icWire(el,{n:R.length,a,N:rows.length,x:i=>m.l+i*bw+bw/2,at:px=>Math.floor((px-m.l)/bw),plot:{l:m.l,r:W-m.r,t:m.t,b:m.t+ih},tip:i=>tips[i],
+    legend:keys.map(k=>({k,name:CAPN[k],col:CAPC[k]})),from:R[0]?.t,to:R.at(-1)?.t,
+    detail:i=>({h:R[i].t,html:`<dl class="icdl"><dt>Typical bill</dt><dd>${esc(fmt(R[i].bill))} a year</dd>${keys.map(k=>`<dt>${esc(CAPN[k])}</dt><dd>${esc(fmt(R[i].parts[k]))}</dd>`).join('')}</dl>`})});
 }
 // plain findings for the loaded day's Agile prices; neutral: what the prices did, not why
 function agilePoints(M,A,cap){
@@ -2181,7 +2401,7 @@ function renderTariffs(){
     else if(A.err)ag=`<p class="small muted">Could not load Agile Octopus prices for this day: ${esc(A.err)}.</p>`;
     else if(!A.rows.length)ag='<p class="small muted">Octopus Energy has no Agile prices for this day.</p>';
     else ag=`<ul class="mixpts">${agilePoints(M,A,capD).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
-      <div class="legend"><span><i class="ln" style="background:var(--offer)"></i>Agile Octopus (p/kWh, ${esc(GSP[TAR.reg])})</span><span><i class="ln" style="background:var(--bid)"></i>System buy price (p/kWh)</span>${capD?'<span><i class="ln" style="background:var(--ink2)"></i>Price cap unit rate</span>':''}</div><div class="fig-box sm" id="cAgile"></div>
+      <div class="legend"><span><i class="ln" style="background:var(--offer)"></i>Agile Octopus (p/kWh, ${esc(GSP[TAR.reg])})</span><span><i class="ln" style="background:var(--bid)"></i>System buy price (p/kWh)</span>${capD?'<span><i class="ln" style="background:var(--ink2)"></i>Price cap unit rate</span>':''}</div><div class="fig-box sm" id="cAgile" data-icday="1" data-iclabel="Agile Octopus against the system buy price"></div>
       <p class="why"><b>Why this matters:</b> Agile passes the wholesale price through to households every half-hour, with network and other costs added, so it shows what the cap averages away: electricity is cheap when the wind blows and expensive in the evening peak. The system buy price is what balancing cost NESO in each half-hour; Agile is set the day before and can't see it.</p>`;
   }
   const parts=capParts(pay),pl=parts.at(-1),pf=parts.find(p=>p.from>=(e?.from||''))||pl;
@@ -2411,15 +2631,19 @@ ${DEM.fail.length?`<p class="small err">Did not load: ${esc(DEM.fail.join(', '))
 }
 const DSEAS={Winter:'--offer',Spring:'--trade',Summer:'--bid',Autumn:'--ink2'},DSEASC={Winter:'s-offer',Spring:'s-trade',Summer:'s-bid',Autumn:'s-ink'};
 // one dot per point; one y-axis
-function drawScatter(el,pts,xlab,fx,fy){
+function drawScatter(el,pts,xlab,fx,fy,o={}){
   const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
-  const P=pts.filter(p=>isFinite(p.x)&&isFinite(p.y));if(!P.length){el.innerHTML='<p class="empty">Nothing to show.</p>';return}
+  const ic=icOn(el),all=pts.filter(p=>isFinite(p.x)&&isFinite(p.y)).sort((a,b)=>a.x-b.x);if(!all.length){el.innerHTML='<p class="empty">Nothing to show.</p>';return}
+  const [a,b]=ic?icWin(el,all.length):[0,all.length-1],P=all.slice(a,b+1);
   const m={l:56,r:10,t:8,b:34},tx=ticks(Math.min(...P.map(p=>p.x)),Math.max(...P.map(p=>p.x)),4),ty=ticks(Math.min(0,...P.map(p=>p.y)),Math.max(...P.map(p=>p.y)),4);
   const x0=tx[0],x1=tx.at(-1),y0=ty[0],y1=ty.at(-1),X=v=>m.l+(W-m.l-m.r)*(v-x0)/((x1-x0)||1),Y=v=>m.t+(H-m.t-m.b)*(y1-v)/((y1-y0)||1);
-  let s=ty.map(v=>`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tick" x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${esc(shortM(v))}</text>`).join('');
-  s+=tx.map(v=>`<text class="tick" x="${X(v)}" y="${H-18}" text-anchor="middle">${esc(fmtN(v))}</text>`).join('')+`<text class="tick" x="${(m.l+W-m.r)/2}" y="${H-3}" text-anchor="middle">${esc(xlab)}</text>`;
-  s+=P.map(p=>`<circle class="sdot" cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="4" data-tip="${esc(p.t)}"/>`).join('');
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Each day: forecast miss against balancing cost">${s}</svg>`;
+  let s=ty.map(v=>`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tick" x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${esc((o.fy||shortM)(v))}</text>`).join('');
+  s+=tx.map(v=>`<text class="tick" x="${X(v)}" y="${H-18}" text-anchor="middle">${esc((o.fx||fmtN)(v))}</text>`).join('')+`<text class="tick" x="${(m.l+W-m.r)/2}" y="${H-3}" text-anchor="middle">${esc(xlab)}</text>`;
+  s+=P.map(p=>`<circle class="sdot" cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="4"${ic?'':` data-tip="${esc(p.t)}"`}/>`).join('');
+  if(ic)s+=icMarks(m.t,H-m.b);
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label||'Each day: forecast miss against balancing cost')}">${s}</svg>${ic?'<div class="icread" hidden></div>':''}`;
+  if(ic)icWire(el,{n:P.length,a,N:all.length,x:i=>X(P[i].x),at:px=>{let k=0,d=Infinity;P.forEach((p,i)=>{const e=Math.abs(X(p.x)-px);if(e<d){d=e;k=i}});return k},plot:{l:m.l,r:W-m.r,t:m.t,b:H-m.b},
+    tip:i=>P[i].t,legend:[],from:(o.fx||fmtN)(P[0].x),to:(o.fx||fmtN)(P.at(-1).x),detail:i=>o.detail?.(P[i])||{h:String(P[i].t).split('\n')[0],html:`<p>${esc(String(P[i].t).split('\n').slice(1).join(' · '))}</p>`}});
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-act=dem-retry]')){DEM.err='';loadDemand()}});
 
@@ -3634,20 +3858,26 @@ function renderMix(){
 }
 function drawMix(el,X){
   const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
-  const rows=X.rows,m={l:50,r:6,t:10,b:26};
-  let hi=Math.max(1,...rows.map(r=>r.supply));const t=ticks(0,hi,4);hi=Math.max(hi,t[t.length-1]);
-  const iw=W-m.l-m.r,ih=H-m.t-m.b,y=v=>m.t+ih*(hi-v)/hi,bw=iw/rows.length,gw=Math.max(1,bw-1);
+  const ic=icOn(el),st=ic?icSt(el):null,day=ic&&!!MODEL,[a,b]=ic?icWin(el,X.rows.length):[0,X.rows.length-1],rows=X.rows.slice(a,b+1),zoomed=rows.length<X.rows.length,m={l:50,r:6,t:10,b:26};
+  const ks=MIXSTACK.filter(k=>!st?.hide[k]),sum=r=>ks.reduce((s,k)=>s+Math.max(0,r[k]||0),0);
+  let hi=Math.max(1,...rows.map(sum));const t=ticks(0,hi,4);hi=Math.max(hi,t[t.length-1]);
+  const iw=W-m.l-m.r,ih=H-m.t-m.b,y=v=>m.t+ih*(hi-v)/hi,bw=iw/Math.max(1,rows.length),gw=Math.max(1,bw-1);
   let s='';
   for(const v of t)s+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/><text class="tick" x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${esc(fmtN(v/1000)+' GW')}</text>`;
+  const tips=[];
   rows.forEach((r,i)=>{
     const x=m.l+i*bw+0.5;let acc=0,g='';
-    for(const k of MIXSTACK){const v=r[k];if(!(v>0))continue;g+=`<rect x="${x}" y="${y(acc+v)}" width="${gw}" height="${Math.max(0,y(acc)-y(acc+v))}" style="fill:var(${MIXC[k]})"/>`;acc+=v}
-    const tip=`${r.t} (SP ${r.sp})\n`+MIXSTACK.filter(k=>r[k]>0.5).map(k=>`${MIXN[k]} ${fmtN(r[k])} MW`).join('\n')+(r.exports>0.5?`\nExports ${fmtN(r.exports)} MW`:'')+(r.pumping>0.5?`\nPumping ${fmtN(r.pumping)} MW`:'')+(r.ci!=null?`\nCarbon intensity ${fmtN(r.ci)} g/kWh`:'');
-    s+=`<g class="hov">${g}<rect class="hit" x="${m.l+i*bw}" y="${m.t}" width="${bw}" height="${ih}" data-tip="${esc(tip)}"/></g>`;
-    if((r.sp-1)%(W<520?16:8)===0)s+=`<text class="tick" x="${x+gw/2}" y="${H-8}" text-anchor="middle">${esc(r.t)}</text>`;
+    for(const k of ks){const v=r[k];if(!(v>0))continue;g+=`<rect x="${x}" y="${y(acc+v)}" width="${gw}" height="${Math.max(0,y(acc)-y(acc+v))}" style="fill:var(${MIXC[k]})"/>`;acc+=v}
+    const tip=`${r.t} (SP ${r.sp})\n`+MIXSTACK.filter(k=>r[k]>0.5).map(k=>`${MIXN[k]} ${fmtN(r[k])} MW`).join('\n')+(r.exports>0.5?`\nExports ${fmtN(r.exports)} MW`:'')+(r.pumping>0.5?`\nPumping ${fmtN(r.pumping)} MW`:'')+(r.ci!=null?`\nCarbon intensity ${fmtN(r.ci)} g/kWh`:'');tips.push(tip);
+    s+=ic?g:`<g class="hov">${g}<rect class="hit" x="${m.l+i*bw}" y="${m.t}" width="${bw}" height="${ih}" data-tip="${esc(tip)}"/></g>`;
+    if(icLab(r,i,rows.length,W<520?300:W,zoomed,8))s+=`<text class="tick" x="${x+gw/2}" y="${H-8}" text-anchor="middle">${esc(r.t)}</text>`;
   });
   s+=`<line class="base" x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}"/>`;
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Generation by fuel, each half-hour">${s}</svg>`;
+  const OV=day&&st.ovl?icOverlay(st.ovl,rows,i=>m.l+i*bw+bw/2,y,0,hi):null;if(OV)s+=OV.svg;
+  if(ic)s+=icMarks(m.t,m.t+ih);
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Generation by fuel, each half-hour">${s}</svg>${ic?'<div class="icread" hidden></div>':''}`;
+  if(ic)icWire(el,{n:rows.length,a,N:X.rows.length,x:i=>m.l+i*bw+bw/2,at:px=>Math.floor((px-m.l)/bw),plot:{l:m.l,r:W-m.r,t:m.t,b:m.t+ih},tip:i=>tips[i]+(OV?'\n'+OV.tip(i):''),
+    legend:MIXSTACK.filter(k=>X.tot[k]>0.5).map(k=>({k,name:MIXN[k],col:MIXC[k]})),ovl:day,ovlNote:OV?.range?`${OV.name}: ${OV.range}`:'',from:rows[0]?.t,to:rows.at(-1)?.t,detail:i=>icDetailFor(el,rows[i],[],day,{})});
 }
 const mixFuelRows=M=>{const X=M?.mix;if(!X)return [];const upAll=Object.values(X.bm).reduce((a,g)=>a+Math.max(0,g.upGbp),0);
   return MIXG.map(([k])=>k).filter(k=>X.tot[k]>0.5||X.bm[k].up>0.5||X.bm[k].down>0.5).map(k=>{const b=X.bm[k];return {fuel:MIXN[k],generated_mwh:X.tot[k],share:X.supply?X.tot[k]/X.supply:NaN,
@@ -4060,14 +4290,15 @@ const ADMIN_ON=!!window.bmw?.desktop||location.protocol==='file:'||/^(localhost|
 if(!ADMIN_ON)$('#admBtn').remove();
 function showPage(p){
   if(p==='admin'&&!ADMIN_ON)p='data';
-  PAGE=['guide','admin','product','products','evidence','europe','insights','forecasts','siting'].includes(p)?p:'data';store.set('bmw_page',PAGE);
-  for(const [id,k] of [['#pgData','data'],['#pgGuide','guide'],['#pgAdmin','admin'],['#pgProduct','product'],['#pgProducts','products'],['#pgEvidence','evidence'],['#pgEurope','europe'],['#pgInsights','insights'],['#pgForecasts','forecasts'],['#pgSiting','siting']])$(id).hidden=PAGE!==k;
+  PAGE=['guide','admin','product','products','builder','evidence','europe','insights','forecasts','siting'].includes(p)?p:'data';store.set('bmw_page',PAGE);
+  for(const [id,k] of [['#pgData','data'],['#pgGuide','guide'],['#pgAdmin','admin'],['#pgProduct','product'],['#pgProducts','products'],['#pgEvidence','evidence'],['#pgEurope','europe'],['#pgInsights','insights'],['#pgForecasts','forecasts'],['#pgSiting','siting'],['#pgBuild','builder']])$(id).hidden=PAGE!==k;
   document.body.classList.toggle('pg-europe',PAGE==='europe');
   document.querySelectorAll('#pgTabs button').forEach(b=>{if(b.dataset.pg===(PAGE==='product'?'products':PAGE))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   closeSide();
   if(PAGE==='admin')openAdmin();
   if(PAGE==='product')renderProduct();
   if(PAGE==='products')renderCatalog();
+  if(PAGE==='builder')renderBuilder();
   if(PAGE==='evidence'){renderEvidence();loadCosts()}
   if(PAGE==='insights'){renderInsights();renderSiting();if(MODEL)loadCosts()}
   if(PAGE==='forecasts'){loadDemand();loadLab();loadTrack();renderForecasts()}
@@ -5471,6 +5702,8 @@ function renderProduct(){
     <div class="scroll"><table class="ptab"><thead><tr>${fs.map(f=>`<th class="${['text','time','cet','date','bool'].includes(f.type)?'':'num'}" data-tip="${esc(f.desc)}">${esc(f.label)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,N).map(r=>`<tr>${fs.map(f=>`<td class="${['text','time','cet','date','bool'].includes(f.type)?'':'num'}">${esc(String(FMT[f.type](r[f.k])))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}
     <h2>Schema: ${PVIEW==='detail'?'full detail':'summed-up numbers'}</h2><p class="small muted">${esc(view.grain)} Column names are as in the CSV download.</p>
     <div class="scroll"><table class="ptab schema"><thead><tr><th>Column</th><th>Name</th><th>Type</th><th>What it means</th></tr></thead><tbody>${fs.map(f=>`<tr><td><code>${esc(f.k)}</code></td><td>${esc(f.label)}</td><td>${esc(TYPEWORD[f.type])}</td><td>${esc(f.desc)}</td></tr>`).join('')}</tbody></table></div>`;
+  if(ICS.prodChart&&ICS.prodChart.pid!==p.id)delete ICS.prodChart;
+  if(ok&&p.chart==='svg'){const pc=$('#prodChart');pc.dataset.iclabel=p.name;if(p.group==='day'&&!p.need)pc.dataset.icday='1';icSt(pc).pid=p.id}
   if(ok&&p.chart){try{if(p.chart==='svg')mount('prodChart',el=>p.draw(el,S,D));else p.draw($('#prodChart'),S,D)}catch(e){logErr(`data product chart ${p.id}`,e)}}
   if(focus)document.querySelector(`#prodBody [data-pf="${focus}"]`)?.focus();
 }
@@ -5503,6 +5736,372 @@ function renderCatalog(){
       return `<section class="catgrp" aria-label="${esc(l)}"><h2>${esc(l)}</h2><p class="small muted">${esc(d)}</p><div class="pcards">${ps.map(p=>{const ok=pAvail(p);
         return `<button type="button" class="pcard" data-prod="${p.id}"><b>${esc(p.name)}</b><span class="about">${esc(p.about)}</span><span class="cov ${ok?'ok':'no'}">${ok?'Ready: ':''}${esc(pCovers(p,M))}</span></button>`}).join('')}</div></section>`}).join('')}`;
 }
+/* ---------- dashboard builder ---------- */
+// Page "Dashboard builder" (#pgBuild, bmw_page = builder): named dashboards of tiles, kept in localStorage (bmw_dash) and
+// moved as JSON with Export and Import. A tile charts one data product's summary or detail rows (its fields): chart type,
+// x, the measures (y), a column to split into series, how to add up, filters, order and how many. Tiles are drawn with
+// the same interactive charts as the dashboard (hover, legend, zoom, the rows behind a point).
+// AI help (Claude API, the user's own key): "Suggest tiles" sends the request and the products' schemas (column names
+// and descriptions, the text values a column takes, and up to three summed-up rows of a product that is ready) and gets
+// tile specs back; "Explain" on a tile sends its spec and the summed-up points it draws and gets a short, neutral
+// commentary. Nothing else is sent: no detail rows, no key in the page (desktop) and never a key in a log.
+const BLD_CHARTS=[['line','Line'],['bar','Bars'],['stack','Stacked bars'],['scatter','Scatter (each row a dot)'],['table','Table'],['number','Single figure']];
+const BLD_AGG=[['sum','Total'],['avg','Average'],['min','Lowest'],['max','Highest'],['count','Number of rows']];
+const BLD_OPS=[['eq','is'],['ne','is not'],['gt','is above'],['lt','is below'],['has','contains']];
+const BLD_SORT=[['x','In order of the x axis'],['desc','Largest first'],['asc','Smallest first']];
+const BLD_COL=['--offer','--bid','--trade','--f-gas','--f-wind','--f-nuc','--f-solar','--f-bio','--f-hydro','--ink2'];
+const BLD_TXT=['text','time','cet','date','bool'];
+const bldNum=f=>f&&!BLD_TXT.includes(f.type);
+function bldLoad(){try{const o=JSON.parse(store.get('bmw_dash')||'');if(o&&o.v===1&&o.boards&&typeof o.boards==='object'&&Object.keys(o.boards).length){if(!o.boards[o.cur])o.cur=Object.keys(o.boards)[0];return o}}catch(e){}
+  return {v:1,cur:'My dashboard',boards:{'My dashboard':{tiles:[]}}}}
+let BLD=bldLoad(),BED=null,BDEL='';
+const BAI={busy:false,err:'',answer:'',props:[],key:null,keyMsg:'',tile:''};
+const bldSave=()=>store.set('bmw_dash',JSON.stringify(BLD));
+const bldBoard=()=>BLD.boards[BLD.cur]||(BLD.boards[BLD.cur]={tiles:[]});
+const bldId=()=>'t'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
+// a tile spec made safe: known product, table, chart, fields and choices only
+function bldClean(t){
+  const p=PRODUCTS.find(x=>x.id===t?.product);if(!p)return null;
+  const table=t.table==='detail'?'detail':'summary',fs=pFields(p[table]),has=k=>fs.some(f=>f.k===k),F=k=>fs.find(f=>f.k===k);
+  const pick=(v,L,d)=>L.some(([k])=>k===v)?v:d;
+  const chart=pick(t.chart,BLD_CHARTS,'bar');
+  let y=(Array.isArray(t.y)?t.y:[t.y]).filter(k=>has(k)&&bldNum(F(k))).slice(0,6);
+  const x=has(t.x)?t.x:'';
+  return {id:typeof t.id==='string'&&/^[a-z0-9]{2,24}$/i.test(t.id)?t.id:bldId(),title:String(t.title||p.name).slice(0,120),product:p.id,table,chart,x,y,
+    series:has(t.series)&&!bldNum(F(t.series))&&t.series!==x?t.series:'',agg:pick(t.agg,BLD_AGG,'sum'),
+    filters:(Array.isArray(t.filters)?t.filters:[]).map(c=>({f:c.f??c.field,op:c.op,v:String(c.v??c.value??'')})).filter(c=>has(c.f)&&BLD_OPS.some(([k])=>k===c.op)).slice(0,6),
+    sort:pick(t.sort,BLD_SORT,'x'),limit:Math.max(0,Math.min(500,Math.round(+t.limit||0))),index:!!t.index,wide:!!t.wide,
+    note:typeof t.note==='string'?t.note.slice(0,2000):'',noteAt:typeof t.noteAt==='string'?t.noteAt.slice(0,40):''};
+}
+// a product's rows as its page shows them with no filters (the page's own filters are put back afterwards)
+const BROWS=new Map();
+function bldRows(p,table){
+  const k=p.id+'|'+table;if(BROWS.has(k))return BROWS.get(k);
+  const keep=JSON.parse(JSON.stringify(PF));let rows=[];
+  Object.assign(PF,{from:1,to:99,region:'',owner:'',fuel:'',lead:'',link:'',party:'',da:'',db:'',zone:''});
+  try{rows=(table==='detail'?p.detail:p.summary).rows(p,MODEL)||[]}catch(e){logErr(`dashboard builder ${p.id}`,e)}
+  finally{for(const k of Object.keys(PF))delete PF[k];Object.assign(PF,keep)}
+  BROWS.set(k,rows);return rows;
+}
+function bldTest(v,c,f){
+  if(c.op==='has')return String(v??'').toLowerCase().includes(c.v.toLowerCase());
+  const num=bldNum(f)&&c.v.trim()!==''&&isFinite(+c.v);
+  if(c.op==='gt')return num?+v>+c.v:String(v??'')>c.v;if(c.op==='lt')return num?+v<+c.v:String(v??'')<c.v;
+  const eq=num?+v===+c.v:String(v??'').toLowerCase()===c.v.toLowerCase();return c.op==='ne'?!eq:eq;
+}
+const bldAggF=(a,vs)=>{const v=vs.filter(x=>x!=null&&isFinite(x));if(a==='count')return vs.length;if(!v.length)return NaN;
+  return a==='avg'?v.reduce((s,x)=>s+x,0)/v.length:a==='min'?Math.min(...v):a==='max'?Math.max(...v):v.reduce((s,x)=>s+x,0)};
+const bldFmt=t=>t==='gbp'?FMT.gbp:t in FMT?FMT[t]:v=>fmtN(v);
+const bldAxis=t=>t==='gbp'?shortM:t==='share'?pct:t==='price'?v=>'£'+fmtN(v):t==='eur'?v=>'€'+fmtN(v):t==='pence'?v=>fmtN(v,1)+'p':t==='ratio'?v=>fmtN(v,1)+'×':shortN;
+// what a tile draws: categories along x, series, and the rows behind each point
+function bldData(t){
+  const p=PRODUCTS.find(x=>x.id===t.product);if(!p)return {err:'This data product is not in this version of the app.'};
+  if(!pAvail(p))return {wait:p};
+  const view=t.table==='detail'?p.detail:p.summary,fs=pFields(view),F=Object.fromEntries(fs.map(f=>[f.k,f]));
+  const rows=bldRows(p,t.table).filter(r=>t.filters.every(c=>bldTest(r[c.f],c,F[c.f])));
+  const ys=t.y.map(k=>F[k]).filter(Boolean),X=F[t.x],S=F[t.series],agg=t.agg;
+  const out={p,F,fs,rows,ys,X,S,n:rows.length};
+  if(t.chart==='number'){out.value=bldAggF(agg,rows.map(r=>ys[0]?r[ys[0].k]:1));out.type=agg==='count'?'int':ys[0]?.type||'int';return out}
+  if(t.chart==='scatter'){const yk=ys[0];if(!X||!bldNum(X)||!yk)return {...out,err:'A scatter needs a number on the x axis and one measure.'};
+    const lab=fs.find(f=>f.type==='text'&&f.k!==t.x)||fs.find(f=>BLD_TXT.includes(f.type));
+    out.pts=rows.slice(0,3000).map(r=>({x:+r[X.k],y:+r[yk.k],r,t:`${lab?r[lab.k]+'\n':''}${X.label}: ${bldFmt(X.type)(r[X.k])}\n${yk.label}: ${bldFmt(yk.type)(r[yk.k])}`}));return out}
+  if(t.chart==='table'&&!X&&!S){out.cols=ys.length?ys:fs;out.table=rows;return out}
+  if(!ys.length&&agg!=='count')return {...out,err:'Choose at least one measure (y), or count the rows.'};
+  // group rows by x (and series)
+  const keyOf=r=>X?String(r[X.k]??''):'All',G=new Map();
+  for(const r of rows){const k=keyOf(r);let g=G.get(k);if(!g)G.set(k,g={t:X?bldFmt(X.type)(r[X.k]):'All',raw:X?r[X.k]:'',rows:[]});g.rows.push(r)}
+  let cats=[...G.values()];
+  const sv=S?(()=>{const tot=new Map();for(const r of rows){const k=String(r[S.k]??'');tot.set(k,(tot.get(k)||0)+Math.abs(ys[0]?+r[ys[0].k]||0:1))}return [...tot.entries()].sort((a,b)=>b[1]-a[1]).slice(0,10).map(x=>x[0])})():null;
+  const series=S?sv.map((v,i)=>({name:v||'(none)',col:BLD_COL[i%BLD_COL.length],y:ys[0],of:r=>String(r[S.k]??'')===v})):(agg==='count'&&!ys.length?[{name:'Rows',col:BLD_COL[0],y:null,of:()=>true}]:ys.map((y,i)=>({name:y.label,col:BLD_COL[i%BLD_COL.length],y,of:()=>true})));
+  for(const c of cats){c.v={};for(const s of series)c.v[s.name]=bldAggF(agg,c.rows.filter(s.of).map(r=>s.y?+r[s.y.k]:1))}
+  // order: x axis order (numbers and dates sorted, others as they come), or by the first series
+  const s0=series[0]?.name;
+  if(t.sort==='desc'||t.sort==='asc'){const d=t.sort==='desc'?-1:1;cats.sort((a,b)=>d*((a.v[s0]||0)-(b.v[s0]||0)))}
+  else if(X&&(bldNum(X)||X.type==='date'))cats.sort((a,b)=>bldNum(X)?(+a.raw)-(+b.raw):String(a.raw).localeCompare(String(b.raw)));
+  if(t.limit>0)cats=cats.slice(0,t.limit);
+  // an index lets measures in different units share the chart's one axis: each series as a share of its own largest value
+  if(t.index)for(const s of series){const mx=Math.max(...cats.map(c=>Math.abs(c.v[s.name])).filter(isFinite));if(mx>0)for(const c of cats)c.v[s.name]=c.v[s.name]/mx*100}
+  out.cats=cats;out.series=series;
+  out.type=t.index?'num':agg==='count'?'int':ys[0]?.type||'num';
+  out.mixed=!t.index&&!S&&new Set(ys.map(y=>y.type)).size>1;
+  return out;
+}
+// the summed-up points of a tile, as rows (for the CSV, the table and the AI commentary)
+function bldPoints(t,d){
+  if(d.value!=null)return [{measure:d.ys[0]?.label||'Rows',value:d.value}];
+  if(d.pts)return d.pts.map(p=>({x:p.x,y:p.y}));
+  if(d.table)return d.table;
+  return (d.cats||[]).map(c=>Object.assign({[d.X?.label||'Group']:c.t},...d.series.map(s=>({[s.name+(t.index?' (index)':'')]:c.v[s.name]}))));
+}
+function bldDetail(d,rows,h){
+  const N=50,fs=d.fs,num=f=>BLD_TXT.includes(f.type)?'':'num';
+  return {h:`${h}: ${fmtN(rows.length)} row${rows.length===1?'':'s'} of ${d.p.name}`,html:`<div class="scroll"><table class="ptab"><thead><tr>${fs.map(f=>`<th class="${num(f)}" data-tip="${esc(f.desc)}">${esc(f.label)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,N).map(r=>`<tr>${fs.map(f=>`<td class="${num(f)}">${esc(String(FMT[f.type](r[f.k])))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${rows.length>N?`<p class="small muted">The first ${N}. Download the tile's rows for all of them.</p>`:''}`};
+}
+function bldDraw(el,t,d){
+  if(!d||d.err||d.wait)return;
+  const f=bldFmt(d.type),ax=t.index?v=>fmtN(v):bldAxis(d.type);
+  if(t.chart==='scatter'){drawScatter(el,d.pts,d.X.label,null,null,{fx:bldAxis(d.X.type),fy:bldAxis(d.ys[0].type),label:t.title,detail:p=>bldDetail(d,[p.r],String(p.t).split('\n')[0]||'Row')});return}
+  const ser=d.series.map(s=>({name:s.name,col:s.col,f:c=>c.v[s.name],tipFmt:v=>t.index?fmtN(v,1):f(v)}));
+  const det=c=>bldDetail(d,c.rows,c.t);
+  if(t.chart==='line')drawLines(el,d.cats.map(c=>({...c})),ser.map(s=>({...s,cls:''})),ax,true,{every:0,detail:det,empty:'Nothing to show with these filters.'});
+  else drawBars(el,d.cats,ser,ax,{stacked:t.chart==='stack',rot:d.cats.length>8&&d.cats.some(c=>String(c.t).length>6),label:t.title,detail:det});
+}
+function bldFiltTxt(t){const p=PRODUCTS.find(x=>x.id===t.product),F=p?Object.fromEntries(pFields(p[t.table]).map(f=>[f.k,f])):{};
+  return t.filters.map(c=>`${F[c.f]?.label||c.f} ${BLD_OPS.find(o=>o[0]===c.op)?.[1]} ${c.v}`).join('; ')}
+function bldTileBody(t,d,id){
+  if(d.err)return `<p class="note">${esc(d.err)}</p>`;
+  if(d.wait)return `<p class="note">${esc(pCovers(d.wait,MODEL))}. This tile fills in once its data product is ready.</p><p><button type="button" class="ghost" data-prod="${d.wait.id}">Open ${esc(d.wait.name)}</button></p>`;
+  if(!d.n)return '<p class="empty">No rows match these filters.</p>';
+  if(t.chart==='number')return `<div class="bnum">${esc(bldFmt(d.type)(d.value))}</div><p class="small muted">${esc(BLD_AGG.find(a=>a[0]===t.agg)[1])} of ${esc(d.ys[0]?.label||'rows')} over ${fmtN(d.n)} row${d.n===1?'':'s'}.</p>`;
+  if(t.chart==='table'){const P=bldPoints(t,d),cols=d.table?(d.cols).map(f=>[f.k,f.label,f.type]):Object.keys(P[0]||{}).map((k,i)=>[k,k,i?(t.index?'num':d.type):'text']),N=200;
+    return `<div class="scroll btab"><table class="ptab"><thead><tr>${cols.map(([,l,ty])=>`<th class="${BLD_TXT.includes(ty)?'':'num'}">${esc(l)}</th>`).join('')}</tr></thead><tbody>${P.slice(0,N).map(r=>`<tr>${cols.map(([k,,ty])=>`<td class="${BLD_TXT.includes(ty)?'':'num'}">${esc(String((ty==='text'?v=>v??'':bldFmt(ty))(r[k])))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${P.length>N?`<p class="small muted">The first ${N} of ${fmtN(P.length)}.</p>`:''}`}
+  return `<div class="fig-box sm" id="${id}" data-iclabel="${esc(t.title)}"></div>${d.mixed?'<p class="small muted">These measures are in different units on one axis. Tick "Show as an index" to compare their shapes.</p>':''}`;
+}
+function renderBuilder(){
+  const el=$('#bldBody');if(!el||PAGE!=='builder')return;
+  BROWS.clear();
+  const B=bldBoard(),names=Object.keys(BLD.boards),ds=B.tiles.map(t=>{try{return bldData(t)}catch(e){logErr('dashboard builder tile',e);return {err:'This tile could not be drawn.'}}});
+  el.innerHTML=`<div class="kick muted">Dashboard builder</div><h1>Dashboard builder</h1>
+    <p class="lede">Build your own views from the data products: pick a product, a chart and what to add up, and arrange the tiles. Every chart has the same controls as the dashboard: hover for values, choose series in the legend, drag to zoom, click for the rows behind a point. Dashboards are kept in this ${window.bmw?.desktop?'app':'browser'}; export them to move or share them.</p>
+    <div class="bboards pfilters" role="group" aria-label="Dashboards">
+      <label class="f">Dashboard<select id="bldSel">${names.map(n=>`<option${n===BLD.cur?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
+      <label class="f">Name<input id="bldName" value="${esc(BLD.cur)}" maxlength="60"></label>
+      <button type="button" data-bact="rename">Rename</button><button type="button" data-bact="new">New dashboard</button>
+      <button type="button" class="ghost" data-bact="del">${BDEL===BLD.cur?'Delete: are you sure?':'Delete'}</button>
+      <button type="button" class="ghost" data-bact="export">Export (JSON)</button>
+      <label class="ghost bimp">Import (JSON)<input type="file" id="bldImp" accept=".json,application/json"></label>
+    </div>
+    <p class="small" id="bldMsg" aria-live="polite"></p>
+    ${aiHtml()}
+    <div class="btnrow"><button type="button" class="go" data-bact="add">Add a tile</button>${B.tiles.length?`<span class="small muted">${B.tiles.length} tile${B.tiles.length>1?'s':''}. Move them with the arrows; "Wide" takes the full row.</span>`:''}</div>
+    <div id="bldEd"></div>
+    <div class="btiles">${B.tiles.length?B.tiles.map((t,i)=>{const d=ds[i],p=d.p||PRODUCTS.find(x=>x.id===t.product),ft=bldFiltTxt(t);
+      return `<article class="btile${t.wide?' wide':''}" data-ti="${i}" aria-label="${esc(t.title)}"><header><h3>${esc(t.title)}</h3><div class="btools">
+        <button type="button" data-bt="up" aria-label="Move ${esc(t.title)} up"${i?'':' disabled'}>↑</button><button type="button" data-bt="down" aria-label="Move ${esc(t.title)} down"${i<B.tiles.length-1?'':' disabled'}>↓</button>
+        <button type="button" data-bt="wide" aria-pressed="${t.wide}">Wide</button><button type="button" data-bt="edit">Edit</button>
+        <button type="button" data-bt="explain"${d.n&&!d.err&&!d.wait?'':' disabled'} title="A short, neutral commentary written by Claude from the numbers in this tile">${BAI.busy&&BAI.tile===t.id?'Writing…':'Explain (AI)'}</button>
+        <button type="button" data-bt="csv"${d.n?'':' disabled'}>CSV</button><button type="button" class="ghost" data-bt="rm" aria-label="Remove ${esc(t.title)}">Remove</button></div></header>
+        <p class="small muted">${esc(p?.name||t.product)} · ${t.table==='detail'?'full detail':'summed-up numbers'}${ft?' · '+esc(ft):''}${d.n!=null&&!d.wait?` · ${fmtN(d.n)} row${d.n===1?'':'s'}`:''}</p>
+        ${bldTileBody(t,d,'bt-'+t.id)}
+        ${t.note?`<div class="bnote"><p>${esc(t.note)}</p><p class="small muted">Written by Claude from the numbers in this tile${t.noteAt?` on ${esc(t.noteAt)}`:''}. Check it against the chart: it describes, it does not explain why.</p></div>`:''}
+      </article>`}).join(''):'<p class="note">No tiles yet. Add one, or ask for some above.</p>'}</div>`;
+  B.tiles.forEach((t,i)=>{const d=ds[i];if(!d.err&&!d.wait&&d.n&&!['table','number'].includes(t.chart)&&$('#bt-'+t.id))mount('bt-'+t.id,e=>bldDraw(e,t,d))});
+  if(BED)renderBed();
+}
+/* the tile editor */
+function bedForm(){
+  const t=BED.t,p=PRODUCTS.find(x=>x.id===t.product),fs=p?pFields(p[t.table]):[],o=(v,l,s)=>`<option value="${esc(v)}"${String(v)===String(s)?' selected':''}>${esc(l)}</option>`;
+  const prods=CAT_GROUPS.map(([g,l])=>{const ps=PRODUCTS.filter(x=>x.group===g);return ps.length?`<optgroup label="${esc(l)}">${ps.map(x=>o(x.id,x.name+(pAvail(x)?'':' (not loaded)'),t.product)).join('')}</optgroup>`:''}).join('');
+  return `<form class="bed" id="bedForm" aria-label="${BED.i<0?'New tile':'Edit tile'}"><h2>${BED.i<0?'New tile':'Edit tile'}</h2>
+    <div class="pfilters">
+      <label class="f">Title<input data-bf="title" value="${esc(t.title)}" maxlength="120"></label>
+      <label class="f">Data product<select data-bf="product">${prods}</select></label>
+      <label class="f">Table<select data-bf="table">${o('summary','Summed-up numbers',t.table)}${o('detail','Full detail',t.table)}</select></label>
+      <label class="f">Chart<select data-bf="chart">${BLD_CHARTS.map(([k,l])=>o(k,l,t.chart)).join('')}</select></label>
+      <label class="f">Along the x axis<select data-bf="x">${o('','(none: one group)',t.x)}${fs.map(f=>o(f.k,f.label,t.x)).join('')}</select></label>
+      <label class="f">Split into series by<select data-bf="series">${o('','(none)',t.series)}${fs.filter(f=>!bldNum(f)).map(f=>o(f.k,f.label,t.series)).join('')}</select></label>
+      <label class="f">Add up as<select data-bf="agg">${BLD_AGG.map(([k,l])=>o(k,l,t.agg)).join('')}</select></label>
+      <label class="f">Order<select data-bf="sort">${BLD_SORT.map(([k,l])=>o(k,l,t.sort)).join('')}</select></label>
+      <label class="f">How many (0 for all)<input type="number" min="0" max="500" data-bf="limit" value="${t.limit}"></label>
+    </div>
+    <fieldset class="bys"><legend>Measures (y)</legend>${fs.filter(bldNum).map(f=>`<label title="${esc(f.desc)}"><input type="checkbox" data-by="${esc(f.k)}"${t.y.includes(f.k)?' checked':''}> ${esc(f.label)}</label>`).join('')||'<span class="small muted">This table has no number columns: count the rows instead.</span>'}</fieldset>
+    <fieldset class="bys"><legend>Filters</legend>${t.filters.map((c,i)=>`<span class="bfil"><select data-bff="${i}" aria-label="Filter column">${fs.map(f=>o(f.k,f.label,c.f)).join('')}</select><select data-bfo="${i}" aria-label="Filter test">${BLD_OPS.map(([k,l])=>o(k,l,c.op)).join('')}</select><input data-bfv="${i}" value="${esc(c.v)}" aria-label="Filter value" list="bfl${i}"><datalist id="bfl${i}">${bedVals(p,t.table,c.f).map(v=>`<option value="${esc(v)}">`).join('')}</datalist><button type="button" class="ghost" data-bfx="${i}" aria-label="Remove this filter">✕</button></span>`).join('')}${fs.length&&t.filters.length<6?'<button type="button" class="ghost" data-bact="addf">Add a filter</button>':''}</fieldset>
+    <div class="btnrow"><label><input type="checkbox" data-bf="index"${t.index?' checked':''}> Show as an index (each series as % of its own largest value, so different units share one axis)</label><label><input type="checkbox" data-bf="wide"${t.wide?' checked':''}> Wide</label></div>
+    <h3>Preview</h3><div id="bedPrev"></div>
+    <div class="btnrow"><button type="submit" class="go">${BED.i<0?'Add to dashboard':'Save tile'}</button><button type="button" class="ghost" data-bact="cancel">Cancel</button></div></form>`;
+}
+function bedVals(p,table,k){if(!p||!pAvail(p))return [];const f=pFields(p[table]).find(x=>x.k===k);if(bldNum(f))return [];return [...new Set(bldRows(p,table).map(r=>r[k]).filter(v=>v!=null&&v!==''))].slice(0,40).map(String)}
+function renderBed(){const e=$('#bldEd');if(!e)return;if(!BED){e.innerHTML='';return}e.innerHTML=bedForm();bedPrev()}
+function bedPrev(){
+  const e=$('#bedPrev');if(!e||!BED)return;const t=bldClean(BED.t);if(!t){e.innerHTML='<p class="note">Choose a data product.</p>';return}
+  let d;try{d=bldData(t)}catch(x){logErr('dashboard builder preview',x);d={err:'This tile could not be drawn.'}}
+  e.innerHTML=bldTileBody(t,d,'bedChart')+(d.n!=null&&!d.wait?`<p class="small muted">${fmtN(d.n)} row${d.n===1?'':'s'} after filters.</p>`:'');
+  if(!d.err&&!d.wait&&d.n&&!['table','number'].includes(t.chart)&&$('#bedChart'))mount('bedChart',x=>bldDraw(x,t,d));
+}
+function bedRead(){
+  const f=$('#bedForm');if(!f||!BED)return;const t=BED.t;
+  for(const i of f.querySelectorAll('[data-bf]')){const k=i.dataset.bf;t[k]=i.type==='checkbox'?i.checked:k==='limit'?+i.value||0:i.value}
+  t.y=[...f.querySelectorAll('[data-by]')].filter(i=>i.checked).map(i=>i.dataset.by);
+  t.filters=t.filters.map((c,i)=>({f:f.querySelector(`[data-bff="${i}"]`)?.value??c.f,op:f.querySelector(`[data-bfo="${i}"]`)?.value??c.op,v:f.querySelector(`[data-bfv="${i}"]`)?.value??c.v}));
+}
+function bldNewSpec(id){const p=PRODUCTS.find(x=>x.id===id)||PRODUCTS.find(pAvail)||PRODUCTS[0],fs=pFields(p.summary);
+  return {title:p.name,product:p.id,table:'summary',chart:'bar',x:(fs.find(f=>f.k==='start')||fs.find(f=>!bldNum(f))||{}).k||'',y:[(fs.find(f=>bldNum(f)&&f.type!=='int')||fs.find(bldNum)||{}).k].filter(Boolean),series:'',agg:'sum',filters:[],sort:'x',limit:0,index:false,wide:false}}
+function bldMsg(m,err){const e=$('#bldMsg');if(e){e.textContent=m;e.className='small'+(err?' err':'')}}
+function bldAdd(spec){const t=bldClean(spec);if(!t)return null;bldBoard().tiles.push(t);bldSave();return t}
+function bldExport(){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({kind:'bm-winners-dashboards',v:1,boards:BLD.boards},null,2)],{type:'application/json'}));
+  a.download='bm-winners-dashboards.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
+}
+// merges dashboards from an export; a name already in use gets " (2)" and so on
+function bldImport(text){
+  let o;try{o=JSON.parse(text)}catch(e){throw new Error('That file is not JSON.')}
+  if(o?.kind!=='bm-winners-dashboards'||!o.boards||typeof o.boards!=='object')throw new Error('That file is not a BM Winners dashboards export.');
+  let n=0,skipped=0;
+  for(const [name,b] of Object.entries(o.boards)){if(!Array.isArray(b?.tiles))continue;
+    let nm=String(name).slice(0,60)||'Imported';for(let i=2;BLD.boards[nm];i++)nm=`${String(name).slice(0,54)} (${i})`;
+    const tiles=b.tiles.map(bldClean);skipped+=tiles.filter(x=>!x).length;
+    BLD.boards[nm]={tiles:tiles.filter(Boolean).map(t=>({...t,id:bldId()}))};n++;if(n===1)BLD.cur=nm}
+  if(!n)throw new Error('No dashboards in that file.');
+  bldSave();return {n,skipped};
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#pgBuild'))return;
+  const a=e.target.closest('[data-bact]')?.dataset.bact,bt=e.target.closest('[data-bt]'),fx=e.target.closest('[data-bfx]');
+  if(a!=='del')BDEL='';
+  if(a==='add'){BED={i:-1,t:bldNewSpec()};renderBed();$('#bedForm [data-bf=title]')?.focus();return}
+  if(a==='cancel'){BED=null;renderBed();return}
+  if(a==='addf'){bedRead();const p=PRODUCTS.find(x=>x.id===BED.t.product),fs=pFields(p[BED.t.table]);BED.t.filters.push({f:(fs.find(f=>!bldNum(f))||fs[0]).k,op:'eq',v:''});renderBed();return}
+  if(fx){bedRead();BED.t.filters.splice(+fx.dataset.bfx,1);renderBed();return}
+  if(a==='new'){let nm=$('#bldName').value.trim()||'New dashboard';if(BLD.boards[nm])for(let i=2;;i++)if(!BLD.boards[`${nm} (${i})`]){nm=`${nm} (${i})`;break}BLD.boards[nm]={tiles:[]};BLD.cur=nm;BED=null;bldSave();renderBuilder();bldMsg(`Made "${nm}".`);return}
+  if(a==='rename'){const nm=$('#bldName').value.trim().slice(0,60);if(!nm||nm===BLD.cur)return;if(BLD.boards[nm]){bldMsg('A dashboard already has that name.',true);return}
+    const o={};for(const [k,v] of Object.entries(BLD.boards))o[k===BLD.cur?nm:k]=v;BLD.boards=o;BLD.cur=nm;bldSave();renderBuilder();bldMsg(`Renamed to "${nm}".`);return}
+  if(a==='del'){if(BDEL!==BLD.cur){BDEL=BLD.cur;renderBuilder();$('[data-bact=del]')?.focus();return}
+    const old=BLD.cur;delete BLD.boards[old];BDEL='';if(!Object.keys(BLD.boards).length)BLD.boards['My dashboard']={tiles:[]};BLD.cur=Object.keys(BLD.boards)[0];bldSave();renderBuilder();bldMsg(`Deleted "${old}".`);return}
+  if(a==='export'){bldExport();bldMsg('Saved bm-winners-dashboards.json.');return}
+  if(a==='aikey'){aiSaveKey();return}
+  if(a==='aikeyrm'){aiSaveKey(true);return}
+  if(a==='ask'){aiSuggest();return}
+  const pr=e.target.closest('[data-baip]');
+  if(pr){const i=+pr.dataset.baip,ps=i<0?BAI.props:[BAI.props[i]];let n=0;for(const s of ps)if(s&&bldAdd(s))n++;if(i<0)BAI.props=[];else BAI.props.splice(i,1);renderBuilder();bldMsg(n?`Added ${n} tile${n>1?'s':''}.`:'Nothing added.');return}
+  if(bt){const i=+bt.closest('[data-ti]').dataset.ti,B=bldBoard(),t=B.tiles[i];if(!t)return;const k=bt.dataset.bt;
+    if(k==='up'&&i>0){[B.tiles[i-1],B.tiles[i]]=[B.tiles[i],B.tiles[i-1]];bldSave();renderBuilder();$(`[data-ti="${i-1}"] [data-bt=up]`)?.focus()||$(`[data-ti="${i-1}"] [data-bt=down]`)?.focus()}
+    if(k==='down'&&i<B.tiles.length-1){[B.tiles[i+1],B.tiles[i]]=[B.tiles[i],B.tiles[i+1]];bldSave();renderBuilder();$(`[data-ti="${i+1}"] [data-bt=down]`)?.focus()||$(`[data-ti="${i+1}"] [data-bt=up]`)?.focus()}
+    if(k==='wide'){t.wide=!t.wide;bldSave();renderBuilder()}
+    if(k==='edit'){BED={i,t:JSON.parse(JSON.stringify(t))};renderBed();$('#bldEd').scrollIntoView?.({block:'start'})}
+    if(k==='rm'){B.tiles.splice(i,1);bldSave();renderBuilder();bldMsg(`Removed "${t.title}".`)}
+    if(k==='csv'){const d=bldData(t),P=bldPoints(t,d);if(!P.length)return;const ks=d.table?d.cols.map(f=>f.k):Object.keys(P[0]);csv(`bm-tile-${t.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'tile'}.csv`,[ks,...P.map(r=>ks.map(k=>typeof r[k]==='number'?r2(r[k]):r[k]??''))])}
+    if(k==='explain')aiExplain(t);
+  }
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='bldSel'){BLD.cur=e.target.value;BED=null;BDEL='';bldSave();renderBuilder();return}
+  if(e.target.id==='bldImp'){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const {n,skipped}=bldImport(String(r.result));renderBuilder();bldMsg(`Imported ${n} dashboard${n>1?'s':''}${skipped?`; ${skipped} tile${skipped>1?'s':''} named a data product this version doesn't have and were left out`:''}.`)}catch(x){bldMsg(x.message,true)}};r.readAsText(f);return}
+  if(!e.target.closest('#bedForm'))return;
+  bedRead();
+  const k=e.target.dataset.bf;
+  if(k==='product'||k==='table'){const p=PRODUCTS.find(x=>x.id===BED.t.product),n=bldNewSpec(p.id),fs=pFields(p[BED.t.table]);
+    Object.assign(BED.t,{title:BED.i<0||!BED.t.title?p.name:BED.t.title,x:fs.some(f=>f.k===BED.t.x)?BED.t.x:(k==='product'?n.x:(fs.find(f=>!bldNum(f))||{}).k||''),y:k==='product'?n.y:BED.t.y.filter(y=>fs.some(f=>f.k===y)),series:fs.some(f=>f.k===BED.t.series)?BED.t.series:'',filters:BED.t.filters.filter(c=>fs.some(f=>f.k===c.f))});
+    if(!BED.t.y.length){const f=fs.find(f=>bldNum(f)&&f.type!=='int')||fs.find(bldNum);if(f)BED.t.y=[f.k]}
+    renderBed();return}
+  bedPrev();
+});
+document.addEventListener('input',e=>{if(e.target.closest('#bedForm')&&e.target.matches('[data-bfv],[data-bf=limit]')){bedRead();bedPrev()}});
+document.addEventListener('submit',e=>{if(e.target.id!=='bedForm')return;e.preventDefault();bedRead();const t=bldClean(BED.t);if(!t)return;
+  const B=bldBoard();if(BED.i<0)B.tiles.push(t);else B.tiles[BED.i]={...t,id:B.tiles[BED.i].id,note:'',noteAt:''};
+  const nm=t.title;BED=null;bldSave();renderBuilder();bldMsg(`Saved "${nm}".`)});
+
+/* ---------- AI help: the Claude API with the user's own key ---------- */
+// Desktop: the key is kept by the main process (ai.js), encrypted with safeStorage where Windows allows, and the page
+// only sends the request body (window.bmw.ai). Browser copy: the key is kept in this browser's localStorage (bmw_aikey),
+// not encrypted, and the page calls the Claude API itself (api.anthropic.com is in the CSP; the API allows browser calls
+// with the anthropic-dangerous-direct-browser-access header). The key is never written to a log.
+const AI_MODEL='claude-opus-5-5',AI_URL='https://api.anthropic.com/v1/messages',AI_VER='2026-10-21',AI_BETA='server-side-fallback-2026-07-01';
+const AI_KEYRE=/^[A-Za-z0-9._~+\/=-]{8,200}$/;
+async function aiStatus(){
+  if(window.bmw?.ai){try{BAI.key=await window.bmw.ai.status()}catch(e){logErr('ai: key status',e);BAI.key={set:false,encrypted:false}}}
+  else BAI.key={set:!!store.get('bmw_aikey'),encrypted:false,web:true};
+  return BAI.key;
+}
+async function aiSaveKey(remove){
+  const inp=$('#aiKey'),k=remove?'':String(inp?.value||'').trim();
+  if(!remove&&!AI_KEYRE.test(k)){BAI.keyMsg='That does not look like a Claude API key.';renderBuilder();return}
+  try{
+    if(window.bmw?.ai)BAI.key=await window.bmw.ai.setKey(k||null);
+    else{if(k)store.set('bmw_aikey',k);else try{localStorage.removeItem('bmw_aikey')}catch(e){}BAI.key={set:!!k,encrypted:false,web:true}}
+    BAI.keyMsg=remove?'Key removed.':'Key saved.';BAI.err='';
+  }catch(e){BAI.keyMsg=String(e.message||e).replace(/^Error invoking remote method '[^']+': (Error: )?/,'')}
+  renderBuilder();
+}
+function aiHtml(){
+  const K=BAI.key;
+  if(!K){aiStatus().then(()=>{if(PAGE==='builder')renderBuilder()});}
+  const set=!!K?.set;
+  return `<section class="bai" aria-labelledby="baiH"><h2 id="baiH">Ask for tiles (AI)</h2>
+    <p class="small muted">Describe what you want to see, for example "compare battery and gas turn-up by half-hour" or "which owner groups were paid most over the period". Claude reads the data products' column descriptions and proposes tiles; you choose which to add. It is sent the products' schemas and summed-up numbers, never the full detail.</p>
+    <div class="baiq"><label class="f" for="baiQ">Your question</label><textarea id="baiQ" rows="2" maxlength="1000">${esc(BAI.q||'')}</textarea>
+    <div class="btnrow"><button type="button" class="go" data-bact="ask"${BAI.busy?' disabled':''}>${BAI.busy&&!BAI.tile?'Asking Claude…':'Suggest tiles'}</button>${set?'':'<span class="small muted">Needs your Claude API key (below).</span>'}</div></div>
+    ${BAI.err?`<p class="err" role="alert">${esc(BAI.err)}</p>`:''}
+    ${BAI.answer?`<div class="bnote"><p>${esc(BAI.answer)}</p></div>`:''}
+    ${BAI.props.length?`<ul class="bprops">${BAI.props.map((t,i)=>{const p=PRODUCTS.find(x=>x.id===t.product);return `<li><b>${esc(t.title)}</b> <span class="small muted">${esc(BLD_CHARTS.find(c=>c[0]===t.chart)?.[1]||t.chart)} of ${esc(p?.name||t.product)}${p&&!pAvail(p)?' (not loaded yet)':''}</span>${t.why?`<br><span class="small">${esc(t.why)}</span>`:''} <button type="button" data-baip="${i}">Add</button></li>`}).join('')}</ul><p><button type="button" data-baip="-1">Add all ${BAI.props.length}</button></p>`:''}
+    <details class="baikey"${set?'':' open'}><summary>Claude API key: ${set?'saved':'not set'}</summary>
+      <p class="small">The AI help uses the Claude API with your own key (from console.anthropic.com, under API keys); you pay Anthropic for what you use. It uses ${esc(AI_MODEL)}. Everything else on this page works without a key.</p>
+      <p class="small">${window.bmw?.ai?(K?.encrypted?'The key is kept in the settings folder, encrypted by Windows, and only sent to api.anthropic.com.':'The key is kept in the settings folder (Windows encryption is not available here, so it is stored as plain text) and only sent to api.anthropic.com.'):'In this browser copy the key is kept in this browser\'s storage, <b>not encrypted</b>: anyone who can use this browser profile could read it. The page sends it only to api.anthropic.com. The desktop app keeps it encrypted.'}</p>
+      <div class="btnrow"><label class="f">Key<input type="password" id="aiKey" autocomplete="off" spellcheck="false" placeholder="${set?'Saved: paste a new key to replace it':'sk-ant-…'}"></label><button type="button" data-bact="aikey">Save key</button>${set?'<button type="button" class="ghost" data-bact="aikeyrm">Remove key</button>':''}</div>
+      ${BAI.keyMsg?`<p class="small" aria-live="polite">${esc(BAI.keyMsg)}</p>`:''}</details></section>`;
+}
+// one request to the Claude API with a JSON schema for the answer; returns the parsed answer
+async function aiAsk(system,user,schema){
+  const body={model:AI_MODEL,max_tokens:16000,system,messages:[{role:'user',content:user}],output_config:{effort:'medium',format:{type:'json_schema',schema}},fallbacks:'default'};
+  let j;
+  if(window.bmw?.ai){const r=await window.bmw.ai.ask(body);if(r?.error)throw Object.assign(new Error(r.error),{code:r.code||''});j=r.json}
+  else{
+    const key=store.get('bmw_aikey');if(!key)throw Object.assign(new Error('Add your Claude API key first.'),{code:'NOKEY'});
+    for(let a=0;;a++){
+      const r=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':AI_VER,'anthropic-beta':AI_BETA,'anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)});
+      j=await r.json().catch(()=>null);
+      if(r.status===401||r.status===403)throw Object.assign(new Error('The Claude API did not accept the key.'),{code:'BADKEY'});
+      if((r.status===429||r.status>=500)&&a<2){await sleep(2000*(a+1));continue}
+      if(!r.ok)throw new Error(j?.error?.message?`Claude API: ${String(j.error.message).slice(0,300)}`:`HTTP ${r.status} from the Claude API`);
+      break;
+    }
+  }
+  if(j?.stop_reason==='refusal')throw new Error('Claude declined this request.');
+  if(j?.stop_reason==='max_tokens')throw new Error('The answer was cut short. Try a narrower question.');
+  const txt=j?.content?.find?.(b=>b.type==='text')?.text;if(!txt)throw new Error('The Claude API sent no answer.');
+  try{return JSON.parse(txt)}catch(e){throw new Error('The Claude API sent an answer that was not in the expected form.')}
+}
+const AI_TILE={type:'object',additionalProperties:false,required:['title','product','table','chart','x','y','series','agg','filters','sort','limit','index','why'],properties:{
+  title:{type:'string'},product:{type:'string'},table:{type:'string',enum:['summary','detail']},chart:{type:'string',enum:BLD_CHARTS.map(c=>c[0])},
+  x:{type:'string'},y:{type:'array',items:{type:'string'}},series:{type:'string'},agg:{type:'string',enum:BLD_AGG.map(c=>c[0])},
+  filters:{type:'array',items:{type:'object',additionalProperties:false,required:['field','op','value'],properties:{field:{type:'string'},op:{type:'string',enum:BLD_OPS.map(c=>c[0])},value:{type:'string'}}}},
+  sort:{type:'string',enum:BLD_SORT.map(c=>c[0])},limit:{type:'integer'},index:{type:'boolean'},why:{type:'string'}}};
+const AI_TILES={type:'object',additionalProperties:false,required:['answer','tiles'],properties:{answer:{type:'string'},tiles:{type:'array',items:AI_TILE}}};
+const AI_NOTE={type:'object',additionalProperties:false,required:['commentary','caveat'],properties:{commentary:{type:'string'},caveat:{type:'string'}}};
+const AI_SYS_TILES=`You help someone build dashboard tiles in BM Winners, an app about the Great Britain electricity Balancing Mechanism (who NESO paid to turn up or down, constraints, prices, demand, tariffs) and European power markets.
+You get their request and a catalogue of the app's data products. Each product has a summary table (summed-up numbers) and a detail table, with every column's name (k), label, type and description; products marked ready have data loaded now, and some list the values their text columns take.
+Propose one to four tiles that answer the request. Use only product ids and column names (k) from the catalogue, exactly as written. Prefer ready products; if what is needed is not loaded, still propose the tile and say in answer what to load.
+For each tile: product, table, chart (line for things over time, bar or stack to compare groups, scatter for two numbers per row, table, number for one figure), x (a column, or "" for one group), y (number columns), series (a text column to split by, or ""), agg (how to add up within each x), filters (column, op, value as text), sort (x, desc or asc), limit (0 for all; 10 to 15 for rankings), index (true only when the y columns are in different units), and why (one sentence).
+In answer, two or three sentences: what the tiles show and anything the data can't answer. British English, plain words, neutral: describe, don't judge or speculate about motives.`;
+const AI_SYS_NOTE=`You write a short commentary on one dashboard tile in BM Winners, an app about the Great Britain electricity Balancing Mechanism and European power markets.
+You get the tile (what it charts), the data product's description and notes, the columns used with their descriptions, and the summed-up points the chart draws.
+In commentary, two to four sentences in British English and plain words: what is largest and smallest, how big the gaps are, and any clear rise, fall or peak, quoting the numbers with their units. Use only the numbers given. Stay neutral: describe what the data shows; do not speculate about causes or motives and do not give advice.
+In caveat, one sentence on what the data can't show (for example: cashflow is not profit; Balancing Mechanism figures are indicative and will be revised; the Balancing Mechanism does not label why an action was taken).`;
+// what Claude is told about the data products: schemas, text values and a few summed-up rows of the ready ones
+function aiCatalogue(){
+  const short=v=>typeof v==='number'?(isFinite(v)?Math.round(v*100)/100:null):v;
+  return PRODUCTS.map(p=>{const ok=pAvail(p),tab=k=>{const fs=pFields(p[k]),o={grain:p[k].grain,fields:fs.map(f=>({k:f.k,label:f.label,type:TYPEWORD[f.type]||f.type,desc:f.desc}))};
+      if(ok){const R=bldRows(p,k);o.rows=R.length;const vals={};for(const f of fs.filter(f=>f.type==='text')){const s=[...new Set(R.map(r=>r[f.k]).filter(v=>v!=null&&v!==''))];if(s.length&&s.length<=15)vals[f.k]=s.map(String)}if(Object.keys(vals).length)o.values=vals;
+        if(k==='summary')o.example=R.slice(0,3).map(r=>Object.fromEntries(fs.map(f=>[f.k,short(r[f.k])])))}
+      return o};
+    return {id:p.id,name:p.name,group:p.group,about:p.about,ready:ok,covers:pCovers(p,MODEL),summary:tab('summary'),detail:tab('detail')}});
+}
+async function aiSuggest(){
+  const q=String($('#baiQ')?.value||'').trim();BAI.q=q;
+  if(!q){BAI.err='Write a question first.';renderBuilder();return}
+  if(!(await aiStatus()).set){BAI.err='Add your Claude API key below to use the AI help.';renderBuilder();return}
+  BAI.busy=true;BAI.tile='';BAI.err='';BAI.answer='';BAI.props=[];BROWS.clear();renderBuilder();
+  try{
+    const r=await aiAsk(AI_SYS_TILES,JSON.stringify({request:q,today:londonToday(),catalogue:aiCatalogue()}),AI_TILES);
+    BAI.answer=String(r.answer||'').slice(0,1500);
+    BAI.props=(r.tiles||[]).map(t=>{const c=bldClean(t);return c?{...c,why:String(t.why||'').slice(0,300)}:null}).filter(Boolean).slice(0,6);
+    if(!BAI.props.length&&(r.tiles||[]).length)BAI.err='Claude proposed tiles this app could not use. Try rewording the question.';
+  }catch(e){BAI.err=e.code==='BADKEY'?'The Claude API did not accept the key. Check it below.':e.code==='NOKEY'?'Add your Claude API key below to use the AI help.':String(e.message||e);logErr('ai: suggest tiles',e)}
+  BAI.busy=false;renderBuilder();
+}
+async function aiExplain(t){
+  if(!(await aiStatus()).set){BAI.err='Add your Claude API key below to use the AI help.';renderBuilder();return}
+  const d=bldData(t);if(!d.n||d.err||d.wait)return;
+  BAI.busy=true;BAI.tile=t.id;BAI.err='';renderBuilder();
+  try{
+    const used=[t.x,t.series,...t.y,...t.filters.map(c=>c.f)].filter(Boolean),pts=bldPoints(t,d).slice(0,200).map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,typeof v==='number'?(isFinite(v)?Math.round(v*100)/100:null):v])));
+    const r=await aiAsk(AI_SYS_NOTE,JSON.stringify({tile:{title:t.title,chart:t.chart,x:t.x,y:t.y,series:t.series,adding_up:t.agg,filters:t.filters,order:t.sort,limit:t.limit,index:t.index},
+      product:{name:d.p.name,about:d.p.about,covers:pCovers(d.p,MODEL),notes:[d.p.sysNote||SYS_NOTE,...(d.p.notes||[])]},
+      columns:d.fs.filter(f=>used.includes(f.k)).map(f=>({k:f.k,label:f.label,type:TYPEWORD[f.type]||f.type,desc:f.desc})),rows_after_filters:d.n,points:pts}),AI_NOTE);
+    const tt=bldBoard().tiles.find(x=>x.id===t.id);
+    if(tt){tt.note=`${String(r.commentary||'').trim()} ${String(r.caveat||'').trim()}`.trim().slice(0,2000);tt.noteAt=new Date().toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});bldSave()}
+  }catch(e){BAI.err=e.code==='BADKEY'?'The Claude API did not accept the key. Check it below.':String(e.message||e);logErr('ai: explain tile',e)}
+  BAI.busy=false;BAI.tile='';renderBuilder();
+}
 /* ---------- specification download: a plain breakdown of what the app shows and where the data comes from ---------- */
 const SPEC={
   pages:[
@@ -5514,8 +6113,10 @@ const SPEC={
     ['What needs fixing: the evidence','Six findings drawn from the data (constraints, north and south, batteries and gas, very high prices, the household figure, and what would help where), each with what it points to and what the data cannot show.'],
     ['Europe','One market day for every bidding zone in continental Europe, the Nordics, the Baltics and Ireland: day-ahead prices, generation by fuel, demand and where prices split between neighbours, on a map and in a table; then, for one zone, the units of 100 MW or more that generated, cross-border flows, imbalance prices and volumes, power station outages and a list of signs of strain. Needs the desktop app and a free ENTSO-E security token. Without a token, each zone still shows outage messages by company from Nord Pool, with owner groups from the European owner map built into the app, and, for Denmark, Belgium, France, Spain and Germany, live data from the national system operator. With a free key of their own, Finland (Fingrid) and the Netherlands (TenneT) get live data too, and Germany gets redispatch by power station (Netztransparenz).'],
     ['Data products','A page listing every data product, Great Britain and Europe, with its title, what it is and what it covers now. Choosing one opens its own page, with filters, downloads (CSV, a schema, and a Jupyter notebook with the data inside for Python), a preview and a description of every column.'],
+    ['Dashboard builder','Make your own dashboards from any data product: each tile is a line, bar, stacked bar, scatter, table or single number, with the columns, grouping, filters, sorting and limit you choose. Dashboards are saved by name in this browser or app, and can be exported and imported as JSON. Optional AI help (Claude, with your own key) suggests tiles from a plain-English request and writes a short neutral commentary on a tile.'],
     ['Admin','Keeps the app\'s own reference data up to date: station owners, locations, names, BSUoS rates and grid boundaries, plus health checks. In the desktop app and on this computer only; the public web copies leave it out.']],
   sections:[
+    ['Interactive charts','Every time-axis chart shows each series under the pointer, lets you show or hide a series from its legend, zoom by dragging across it, lay another measure of the day over it (scaled to the one axis, with its own values in the readout), and click a point for the rows behind it. All of it works from the keyboard too.'],
     ['Headline figures','Offers, bids, Balancing Mechanism net and NESO trades for the day, with arrows against the day before and the 7-day average.'],
     ['Demand: profiles and forecasts','National demand for the loaded day against a typical day of the same kind, NESO\'s day-ahead forecast and a weather-based model of our own; average weekday curves by season over the last year; how NESO\'s forecast and ours compared over 28 days; tomorrow\'s forecast; and whether NESO\'s forecast misses went with higher balancing costs over 60 days.'],
     ['Tariffs and the price cap','Ofgem\'s price cap since January 2019 (unit rates, standing charges and what the bill pays for), Octopus Energy\'s Flexible tariff for a chosen region against it, and Agile Octopus half-hourly prices on the loaded day against the system price.'],
@@ -5573,6 +6174,9 @@ const SPEC={
       'Fingrid Open Data (Finland): generation, consumption, wind, nuclear and hydro, flows to each neighbour and the imbalance price',
       'TenneT (the Netherlands): imbalance (settlement) prices per quarter-hour and the automatic reserve in use',
       'Netztransparenz.de (Germany): redispatch instructions by power station, with reason, direction, energy and the grid operator']],
+    ['Claude API (api.anthropic.com)','Optional, for the dashboard builder\'s AI help, with your own Anthropic API key. In the desktop app the key is kept encrypted in the settings folder and the request goes from the main process; in a browser copy it is kept in the browser, not encrypted, and the page sends it only to Anthropic. Only product and column descriptions and summed-up figures are sent, never the detail rows.',[
+      'Tile suggestions from a plain-English request',
+      'A short commentary on one tile, from the numbers it draws']],
     ['Built into the app','Kept in the project\'s data folder and editable from the Admin page.',[
       'Station owner groups and stakes, each marked as checked or taken from the lead party',
       'European owner groups matched by company or plant name (data/eu-owners.csv), each marked as in the name, known (with a source) or a grid operator',
@@ -5589,6 +6193,7 @@ const SPEC={
     'Cashflow is not profit: it says nothing about a station\'s costs.',
     'Ownership is mapped by hand. Stations not mapped fall back to their lead party, or show as "Not mapped".',
     'The evidence page points to problems; it does not prove them.',
+    'The dashboard builder\'s AI commentary is written by Claude from the tile\'s numbers: it describes, it does not explain causes. Check it against the chart.',
     'Europe: each system operator publishes to ENTSO-E on its own timetable, and some publish late, in part or not at all. Gaps are shown as gaps. ENTSO-E names units but not owners, and EU balancing actions are published per zone, not per company, so there is no European equivalent of the GB station-by-station payments.']
 };
 async function specDoc(){
@@ -6057,7 +6662,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>

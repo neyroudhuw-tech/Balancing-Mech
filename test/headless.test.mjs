@@ -175,6 +175,7 @@ async function openPage(opts = {}) {
         return Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result: {records: opts.neso || NESO_ROWS}})});
       }
       if (opts.proxy && url.includes('/proxy/')) return opts.proxy(url, init);
+      if (url.startsWith('https://api.anthropic.com/')) { counts.claude = (counts.claude || 0) + 1; return opts.claude ? opts.claude(url, init) : Promise.resolve({ok: false, status: 404, json: async () => ({})}); }
       if (url.startsWith('https://api.carbonintensity.org.uk/')) {
         if (opts.noCarbon) return Promise.resolve({ok: false, status: 503, json: async () => ({})});
         const D = url.match(/(\d{4}-\d\d-\d\d)/)[1], t0 = Date.parse(D + 'T00:00Z');
@@ -2561,4 +2562,326 @@ test('insights: written pieces from the data, a report to send on and text to co
   assert.match(piece(), /which loads after the first day/);
   assert.deepEqual(errors, []);
   p.w.close();
+});
+
+/* ---------- interactive charts and the dashboard builder ---------- */
+// jsdom has no layout: give a chart a size, and its plot a position for pointer events
+const sized = (el, W = 900, H = 300) => { Object.defineProperty(el, 'clientWidth', {configurable: true, value: W}); Object.defineProperty(el, 'clientHeight', {configurable: true, value: H}); };
+const placed = el => { const sv = el.querySelector('svg'); sv.getBoundingClientRect = () => ({left: 0, top: 0, width: el.clientWidth, height: el.clientHeight, right: el.clientWidth, bottom: el.clientHeight}); };
+const key = (w, el, k) => el.dispatchEvent(new w.KeyboardEvent('keydown', {key: k, bubbles: true, cancelable: true}));
+const ptr = (w, el, type, x) => el.dispatchEvent(new w.MouseEvent(type, {bubbles: true, button: 0, clientX: x, clientY: 100}));
+
+test('interactive charts: readout, legend chips, an overlay of the day, zoom and the rows behind a half-hour', async () => {
+  const {w, $, T, text, errors, logs} = await openPage();
+  // the fake stack has no acceptances, so give the half-hours some money before drawing
+  T.MODEL().rows.forEach((r, i) => { r.off = 1000 * (i + 1); r.bid = -400 * (i % 3); r.trd = 150; });
+  const el = $('#cols'); sized(el); T.MDRAW.cols();
+  const bar = () => el.previousElementSibling;
+  assert.ok(bar().classList.contains('icbar'), 'a toolbar sits above the chart');
+  assert.equal(bar().previousElementSibling.hidden, true, 'the static legend gives way to the chips');
+  const offers = () => el.querySelectorAll('rect.c-offer').length;
+  assert.ok(offers() > 0);
+  assert.equal(el.tabIndex, 0, 'the chart takes keyboard focus');
+  assert.match(el.getAttribute('aria-label'), /Cost by half-hour: interactive/);
+  // the readout shows every series at the point
+  key(w, el, 'ArrowRight');
+  const rd = el.querySelector('.icread');
+  assert.equal(rd.hidden, false);
+  assert.match(rd.textContent, /^\d\d:\d\d \(SP 1\)\nOffers .* · Trades .*\nBids /);
+  assert.equal(el.querySelector('.icx').getAttribute('visibility'), 'visible');
+  // a chip hides a series, and says so
+  bar().querySelector('[data-ick=off]').click();
+  assert.equal(offers(), 0);
+  assert.equal(bar().querySelector('[data-ick=off]').getAttribute('aria-pressed'), 'false');
+  bar().querySelector('[data-ick=off]').click();
+  assert.ok(offers() > 0);
+  // an overlay of another measure of the day, scaled to fit the one axis, with its own values in the readout
+  const sel = bar().querySelector('[data-icovl]');
+  assert.ok([...sel.options].some(o => o.value === 'off'));
+  sel.value = 'off'; sel.dispatchEvent(new w.Event('change', {bubbles: true}));
+  assert.ok(el.querySelector('path.icovl-ln'), 'the overlay is drawn');
+  assert.match(text(bar()), /Offers \(paid to turn up\): /);
+  key(w, el, 'ArrowRight');
+  assert.match(el.querySelector('.icread').textContent, /Offers \(paid to turn up\) \(overlay, scaled to fit\): £/);
+  // drag across to zoom; Reset zoom goes back
+  placed(el); ptr(w, el, 'pointerdown', 200); ptr(w, el, 'pointermove', 420); ptr(w, el, 'pointerup', 420);
+  const z = T.ICS.cols.z;
+  assert.ok(z && z[1] > z[0] && z[1] - z[0] < 47, `zoomed to ${z}`);
+  assert.match(text(bar()), /Reset zoom/);
+  assert.match(text(bar()), /\d\d:\d\d to \d\d:\d\d\./);
+  bar().querySelector('[data-icz]').click();
+  assert.equal(T.ICS.cols.z, null);
+  // + and − zoom around the point, 0 resets
+  key(w, el, 'Home'); key(w, el, '+');
+  assert.ok(T.ICS.cols.z);
+  key(w, el, '-'); key(w, el, '-'); key(w, el, '-');
+  assert.equal(T.ICS.cols.z, null, 'zooming out far enough shows the whole day');
+  key(w, el, '+'); key(w, el, '0');
+  assert.equal(T.ICS.cols.z, null);
+  // Enter (or a click) opens the rows behind the half-hour under the chart
+  key(w, el, 'Home'); key(w, el, 'ArrowRight'); key(w, el, 'Enter');
+  const det = el.nextElementSibling;
+  assert.ok(det.classList.contains('icdet') && !det.hidden);
+  assert.match(text(det), /00:30, .* \(settlement period 2\)/);
+  assert.match(text(det), /Offers \(paid to turn up\)/);
+  placed(el); ptr(w, el, 'pointerdown', 600); ptr(w, el, 'pointerup', 600);
+  assert.match(text(det), /settlement period 1[2-4]\)/, 'a click opens the half-hour under the pointer');
+  key(w, el, 'Escape');
+  assert.equal(det.hidden, true);
+  // the half-hour opens as data: every unit in it
+  key(w, el, 'Enter');
+  const sp = T.ICS.cols.det + 1;
+  det.querySelector('[data-ichh]').click();
+  assert.equal(T.PF.from, sp); assert.equal(T.PF.to, sp);
+  assert.equal(w.localStorage.getItem('bmw_prod'), 'halfhours');
+  // on the data product's page the chart is interactive too, and a point opens the product's own detail rows
+  const pc = $('#prodChart'); sized(pc); T.MDRAW.prodChart();
+  assert.ok(pc.previousElementSibling.classList.contains('icbar'));
+  key(w, pc, 'ArrowRight'); key(w, pc, 'Enter');
+  // the fake stack has no units, so with no detail rows it falls back to the half-hour's figures
+  assert.match(text(pc.nextElementSibling), /Cost by half-hour: \d+ rows? behind|No unit had accepted offers or bids in this half-hour/);
+  // the stacked fuel mix: chips per fuel
+  const mx = $('#cMix'); sized(mx); T.MDRAW.cMix();
+  assert.ok(mx.previousElementSibling.querySelectorAll('[data-ick]').length >= 4);
+  assert.equal($('#mixLeg').hidden, true);
+  // a chart drawn for a report (no element) stays static
+  const box = {clientWidth: 600, clientHeight: 200, innerHTML: ''};
+  T.drawLines(box, [{sp: 1, t: '00:00', a: 1}, {sp: 2, t: '00:30', a: 2}], [{name: 'A', f: r => r.a, cls: 's-offer', tipFmt: String}], String, true);
+  assert.match(box.innerHTML, /data-tip="00:00\nA: 1"/);
+  assert.doesNotMatch(box.innerHTML, /icread|icx/);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(logs, []);
+  w.close();
+});
+
+test('dashboard builder: tiles from any data product, filtered, arranged, saved by name, exported and imported', async () => {
+  const {w, $, T, text, errors, logs, blobText} = await openPage();
+  T.showPage('builder');
+  assert.equal($('#pgBuild').hidden, false);
+  assert.equal(w.localStorage.getItem('bmw_page'), 'builder');
+  assert.equal(w.document.querySelector('#pgTabs [data-pg=builder]').getAttribute('aria-current'), 'page');
+  assert.match(text($('#bldBody')), /No tiles yet/);
+  // the editor: choose a product, its fields follow
+  $('[data-bact=add]').click();
+  const pick = (sel, v) => { const e = $(sel); e.value = v; e.dispatchEvent(new w.Event('change', {bubbles: true})); };
+  pick('#bedForm [data-bf=product]', 'halfhours');
+  assert.equal($('#bedForm [data-bf=x]').value, 'start');
+  assert.ok($('#bedForm [data-by=offers_gbp]').checked);
+  $('#bedForm [data-by=bids_gbp]').checked = true;
+  pick('#bedForm [data-bf=chart]', 'line');
+  assert.match(text($('#bedPrev')), new RegExp(`${T.MODEL().rows.length} rows after filters`));
+  $('#bedForm').dispatchEvent(new w.Event('submit', {bubbles: true, cancelable: true}));
+  let B = T.getBld().boards['My dashboard'];
+  assert.equal(B.tiles.length, 1);
+  const t1 = B.tiles[0], d1 = T.bldData(t1);
+  assert.equal(d1.cats.length, T.MODEL().rows.length);
+  assert.deepEqual([...d1.series].map(s => s.name), ['Offers', 'Bids']);
+  assert.ok(Math.abs(d1.cats.reduce((a, c) => a + c.v.Offers, 0) - d1.rows.reduce((a, r) => a + r.offers_gbp, 0)) < 1e-6);
+  assert.match(w.localStorage.getItem('bmw_dash'), /"product":"halfhours"/);
+  // a ranking with a filter and a limit, from the unit rows of another product
+  const t2 = T.bldAdd({title: 'Top lead parties', product: 'rank', table: 'detail', chart: 'bar', x: 'lead_party', y: ['offers_gbp'], sort: 'desc', limit: 3, filters: [{f: 'fuel', op: 'ne', v: 'WIND'}]});
+  const d2 = T.bldData(t2);
+  assert.ok(d2.cats.length <= 3 && d2.cats.length > 0);
+  assert.ok(d2.rows.every(r => r.fuel !== 'WIND'));
+  for (let i = 1; i < d2.cats.length; i++) assert.ok(d2.cats[i - 1].v.Offers >= d2.cats[i].v.Offers);
+  // fields that don't exist are dropped, and an unknown product is refused
+  assert.deepEqual([...T.bldClean({product: 'halfhours', y: ['offers_gbp', 'nope', 'start'], x: 'nope'}).y], ['offers_gbp']);
+  assert.equal(T.bldClean({product: 'nope'}), null);
+  // a single figure, and a tile whose product isn't loaded says what it needs
+  const t3 = T.bldAdd({title: 'Offers all day', product: 'halfhours', chart: 'number', y: ['offers_gbp'], agg: 'sum'});
+  assert.equal(T.bldData(t3).value, d1.cats.reduce((a, c) => a + c.v.Offers, 0));
+  T.bldAdd({title: 'Costs', product: 'costs', chart: 'line', x: 'date', y: ['total_gbp']});
+  T.renderBuilder();
+  const tiles = () => [...w.document.querySelectorAll('.btile h3')].map(text);
+  assert.deepEqual(tiles(), ['Cost by half-hour', 'Top lead parties', 'Offers all day', 'Costs']);
+  assert.match(text(w.document.querySelectorAll('.btile')[3]), /Not loaded yet\. This tile fills in once its data product is ready/);
+  assert.match(text(w.document.querySelectorAll('.btile')[2]), /£/);
+  // arrange: move up, wide, remove
+  w.document.querySelector('[data-ti="1"] [data-bt=up]').click();
+  assert.deepEqual(tiles().slice(0, 2), ['Top lead parties', 'Cost by half-hour']);
+  w.document.querySelector('[data-ti="0"] [data-bt=wide]').click();
+  assert.ok(w.document.querySelector('[data-ti="0"]').classList.contains('wide'));
+  w.document.querySelector('[data-ti="3"] [data-bt=rm]').click();
+  assert.equal(tiles().length, 3);
+  // a tile's chart has the same controls, and a point opens the rows behind it
+  const el = $('#bt-' + t1.id); sized(el); T.MDRAW['bt-' + t1.id]();
+  assert.equal(el.previousElementSibling.querySelectorAll('[data-ick]').length, 2);
+  key(w, el, 'ArrowRight'); key(w, el, 'Enter');
+  assert.match(text(el.nextElementSibling), /00:00: \d+ rows? of Cost by half-hour/);
+  // the tile's numbers as CSV
+  w.document.querySelector('[data-ti="1"] [data-bt=csv]').click();
+  assert.match((await blobText()).split('\r\n')[0], /^Starts at,Offers,Bids$/);
+  // edit keeps the tile's place
+  w.document.querySelector('[data-ti="1"] [data-bt=edit]').click();
+  $('#bedForm [data-bf=title]').value = 'Half-hours';
+  $('#bedForm').dispatchEvent(new w.Event('submit', {bubbles: true, cancelable: true}));
+  assert.equal(tiles()[1], 'Half-hours');
+  // dashboards by name
+  $('#bldName').value = 'Winter'; $('[data-bact=new]').click();
+  assert.equal(T.getBld().cur, 'Winter');
+  assert.match(text($('#bldBody')), /No tiles yet/);
+  $('#bldName').value = 'Winter 2026'; $('[data-bact=rename]').click();
+  assert.deepEqual(Object.keys(T.getBld().boards), ['My dashboard', 'Winter 2026']);
+  $('[data-bact=del]').click();
+  assert.match(text($('[data-bact=del]')), /are you sure/);
+  $('[data-bact=del]').click();
+  assert.deepEqual(Object.keys(T.getBld().boards), ['My dashboard']);
+  // export and import (merged, with clashing names numbered)
+  $('[data-bact=export]').click();
+  const exp = await blobText();
+  assert.match(exp, /"kind": "bm-winners-dashboards"/);
+  const r = T.bldImport(exp);
+  assert.deepEqual({...r}, {n: 1, skipped: 0});
+  assert.deepEqual(Object.keys(T.getBld().boards), ['My dashboard', 'My dashboard (2)']);
+  assert.equal(T.getBld().boards['My dashboard (2)'].tiles.length, 3);
+  assert.throws(() => T.bldImport('{"x":1}'), /not a BM Winners dashboards export/);
+  assert.throws(() => T.bldImport('nope'), /not JSON/);
+  // without a key, everything above worked and the AI part says what it needs
+  assert.match(text($('.bai')), /Claude API key: not set/);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(logs, []);
+  w.close();
+});
+
+// the fake Claude API: tiles for a request, a commentary for a tile
+function fakeClaude(calls, state = {}) {
+  return (url, init) => {
+    const body = JSON.parse(init.body);
+    calls.push({url, headers: init.headers, body});
+    if (state.status) return Promise.resolve({ok: false, status: state.status, json: async () => ({type: 'error', error: {type: 'authentication_error', message: 'invalid x-api-key'}})});
+    const ans = /commentary/.test(body.system)
+      ? {commentary: 'Offers were highest in the morning, at £1m.', caveat: 'Cashflow is not profit.'}
+      : {answer: 'One tile compares offers and bids by half-hour.', tiles: [
+        {title: 'Offers and bids by half-hour', product: 'halfhours', table: 'summary', chart: 'line', x: 'start', y: ['offers_gbp', 'bids_gbp'], series: '', agg: 'sum', filters: [], sort: 'x', limit: 0, index: false, why: 'Shows when the money went.'},
+        {title: 'Made up', product: 'no-such-product', table: 'summary', chart: 'bar', x: '', y: [], series: '', agg: 'sum', filters: [], sort: 'x', limit: 0, index: false, why: ''}]};
+    return Promise.resolve({ok: true, status: 200, json: async () => ({id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-opus-5-5', stop_reason: 'end_turn', content: [{type: 'text', text: JSON.stringify(ans)}]})});
+  };
+}
+
+test('dashboard builder AI in a browser: proposes tiles from the schemas and writes a commentary, with the key kept in the browser', async () => {
+  const calls = [], state = {}, KEY = 'sk-ant-test-0123456789abcdef';
+  const {w, $, T, text, until, errors, logs} = await openPage({claude: fakeClaude(calls, state)});
+  T.showPage('builder');
+  await until(() => T.BAI.key);
+  // without a key nothing is sent
+  $('#baiQ').value = 'compare offers and bids by half-hour';
+  $('[data-bact=ask]').click();
+  await until(() => /Add your Claude API key/.test(text($('.bai'))));
+  assert.equal(calls.length, 0);
+  // the key is kept in this browser, and the page says it isn't encrypted
+  $('#aiKey').value = 'not a key!';
+  $('[data-bact=aikey]').click();
+  await until(() => /does not look like a Claude API key/.test(text($('.bai'))));
+  $('#aiKey').value = KEY;
+  $('[data-bact=aikey]').click();
+  await until(() => /Claude API key: saved/.test(text($('.bai'))));
+  assert.equal(w.localStorage.getItem('bmw_aikey'), KEY);
+  assert.match(text($('.baikey')), /not encrypted/);
+  // suggest tiles: one request with the schemas, the key only in its header
+  $('[data-bact=ask]').click();
+  await until(() => !T.BAI.busy && calls.length === 1);
+  const c = calls[0];
+  assert.equal(c.url, 'https://api.anthropic.com/v1/messages');
+  assert.equal(c.headers['x-api-key'], KEY);
+  assert.equal(c.headers['anthropic-version'], '2026-10-21');
+  assert.equal(c.headers['anthropic-dangerous-direct-browser-access'], 'true');
+  assert.equal(c.body.model, 'claude-opus-5-5');
+  assert.equal(c.body.output_config.format.type, 'json_schema');
+  assert.ok(!JSON.stringify(c.body).includes(KEY), 'the key is not in the body');
+  const u = JSON.parse(c.body.messages[0].content);
+  assert.equal(u.request, 'compare offers and bids by half-hour');
+  const hh = u.catalogue.find(p => p.id === 'halfhours');
+  assert.equal(hh.ready, true);
+  assert.ok(hh.summary.fields.some(f => f.k === 'offers_gbp' && f.desc));
+  assert.ok(hh.summary.example.length <= 3);
+  assert.ok(!('example' in hh.detail), 'no detail rows are sent');
+  assert.ok(u.catalogue.every(p => !p.detail.example));
+  // the proposal that names a real product is offered; the made-up one is dropped
+  assert.match(text($('.bai')), /One tile compares offers and bids by half-hour/);
+  assert.equal(w.document.querySelectorAll('.bprops li').length, 1);
+  w.document.querySelector('[data-baip="0"]').click();
+  const B = T.getBld().boards['My dashboard'];
+  assert.equal(B.tiles.length, 1);
+  assert.equal(B.tiles[0].y.join(), 'offers_gbp,bids_gbp');
+  // a commentary from the summed-up points the tile draws
+  w.document.querySelector('[data-ti="0"] [data-bt=explain]').click();
+  await until(() => !T.BAI.busy && calls.length === 2);
+  const n = JSON.parse(calls[1].body.messages[0].content);
+  assert.equal(n.points.length, T.MODEL().rows.length);
+  assert.deepEqual(Object.keys(n.points[0]), ['Starts at', 'Offers', 'Bids']);
+  assert.ok(n.columns.every(f => f.desc));
+  assert.match(text($('.btile')), /Offers were highest in the morning, at £1m\. Cashflow is not profit\.\s*Written by Claude from the numbers in this tile/);
+  assert.match(T.getBld().boards['My dashboard'].tiles[0].note, /Cashflow is not profit/);
+  // a refused key is said plainly, and never written to a log
+  state.status = 401;
+  $('[data-bact=ask]').click();
+  await until(() => !T.BAI.busy && calls.length === 3);
+  assert.match(text($('.bai')), /did not accept the key/);
+  assert.ok(logs.every(l => !l.includes(KEY)));
+  // removing the key
+  $('[data-bact=aikeyrm]').click();
+  await until(() => /Claude API key: not set/.test(text($('.bai'))));
+  assert.equal(w.localStorage.getItem('bmw_aikey'), null);
+  assert.deepEqual(errors, []);
+  w.close();
+});
+
+test('dashboard builder AI in the desktop app: the page sends only the request body; the key stays in the main process', async () => {
+  let saved = null;
+  const asks = [];
+  const {w, $, T, text, until, errors, counts} = await openPage({bmw: () => ({ai: {
+    status: async () => ({set: !!saved, encrypted: true}),
+    setKey: async k => { saved = k; return {set: !!k, encrypted: true}; },
+    ask: async body => { asks.push(body); return {json: {stop_reason: 'end_turn', content: [{type: 'text', text: JSON.stringify({answer: 'Done.', tiles: []})}]}}; }}})});
+  T.showPage('builder');
+  await until(() => T.BAI.key);
+  $('#aiKey').value = 'sk-ant-desktop-0123456789';
+  $('[data-bact=aikey]').click();
+  await until(() => /Claude API key: saved/.test(text($('.bai'))));
+  assert.match(text($('.baikey')), /encrypted by Windows/);
+  assert.equal(w.localStorage.getItem('bmw_aikey'), null, 'nothing kept in the page');
+  $('#baiQ').value = 'what was paid by fuel';
+  $('[data-bact=ask]').click();
+  await until(() => !T.BAI.busy && asks.length === 1);
+  assert.equal(asks[0].model, 'claude-opus-5-5');
+  assert.ok(!JSON.stringify(asks[0]).includes('sk-ant'));
+  assert.equal(counts.claude || 0, 0, 'the page itself calls nobody');
+  assert.match(text($('.bai')), /Done\./);
+  assert.deepEqual(errors, []);
+  w.close();
+});
+
+const aiMod = createRequire(import.meta.url)('../ai.js');
+test('ai module: only the builder\'s requests, the key only in the header to api.anthropic.com, kept by the key store', async () => {
+  const ok = {model: 'claude-opus-5-5', max_tokens: 16000, system: 'S', messages: [{role: 'user', content: 'Q'}], output_config: {effort: 'medium', format: {type: 'json_schema', schema: {type: 'object'}}}, fallbacks: 'default'};
+  assert.deepEqual(aiMod.cleanBody(ok), ok);
+  assert.throws(() => aiMod.cleanBody({...ok, model: 'claude-fable-5-2'}), /not allowed/);
+  assert.throws(() => aiMod.cleanBody({...ok, tools: []}), /tools is not allowed/);
+  assert.throws(() => aiMod.cleanBody({...ok, max_tokens: 64000}), /max_tokens/);
+  assert.throws(() => aiMod.cleanBody({...ok, messages: [{role: 'assistant', content: 'x'}]}), /first message/);
+  assert.throws(() => aiMod.cleanBody({...ok, messages: [{role: 'user', content: [{type: 'image'}]}]}), /text/);
+  assert.throws(() => aiMod.cleanBody({...ok, messages: [{role: 'user', content: 'x'.repeat(700000)}]}), /too large/);
+  // the key store (shared with the Europe keys' code) keeps only the Claude key
+  const files = {}, fs = {readFileSync: f => { if (!(f in files)) throw Object.assign(new Error('no'), {code: 'ENOENT'}); return files[f]; }, writeFileSync: (f, v) => { files[f] = v; }, renameSync: (a, b) => { files[b] = files[a]; delete files[a]; }};
+  const safe = {isEncryptionAvailable: () => true, encryptString: s => Buffer.from('enc:' + s), decryptString: b => b.toString().slice(4)};
+  const keys = europe.keyStore(fs, 'ai.json', safe, aiMod.SOURCES);
+  assert.deepEqual(keys.status(), {claude: false, encrypted: true});
+  const calls = [];
+  const fetch = async (url, init) => { calls.push({url, init}); return calls.length === 1 ? {ok: false, status: 529, json: async () => ({})} : {ok: true, status: 200, json: async () => ({content: [{type: 'text', text: '{}'}]})}; };
+  const ask = aiMod.claudeFetcher(keys, {fetch, wait: async () => {}});
+  await assert.rejects(ask(ok), e => e.code === 'NOKEY');
+  assert.throws(() => keys.set('claude', {key: 'bad key!'}), /does not look like a key/);
+  keys.set('claude', {key: 'sk-ant-abc-0123456789'});
+  assert.ok(!files['ai.json'].includes('sk-ant'), 'kept encrypted');
+  const r = await ask(ok);
+  assert.deepEqual(r, {json: {content: [{type: 'text', text: '{}'}]}});
+  assert.equal(calls.length, 2, 'an overloaded answer is retried');
+  assert.equal(calls[1].url, 'https://api.anthropic.com/v1/messages');
+  assert.equal(calls[1].init.headers['x-api-key'], 'sk-ant-abc-0123456789');
+  assert.equal(calls[1].init.headers['anthropic-version'], '2026-10-21');
+  assert.ok(!calls[1].init.body.includes('sk-ant'));
+  const bad = aiMod.claudeFetcher(keys, {fetch: async () => ({ok: false, status: 401, json: async () => ({error: {message: 'invalid x-api-key'}})})});
+  await assert.rejects(bad(ok), e => e.code === 'BADKEY' && !e.message.includes('sk-ant'));
+  keys.set('claude', null);
+  assert.equal(keys.get('claude'), null);
 });

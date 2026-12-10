@@ -21,6 +21,12 @@ contextBridge.exposeInMainWorld('bmw', {
     setKeys: (src, vals) => ipcRenderer.invoke('bmw:euSetKeys', String(src), vals || null),
     fetchKeyed: (src, path, q) => ipcRenderer.invoke('bmw:euKeyed', String(src), String(path), q || {})
   },
+  // Dashboard builder's AI help: the key stays in the main process; ask sends a Messages API request body
+  ai: {
+    status: () => ipcRenderer.invoke('bmw:aiStatus'),
+    setKey: (k) => ipcRenderer.invoke('bmw:aiSetKey', k ? String(k) : null),
+    ask: (body) => ipcRenderer.invoke('bmw:aiAsk', body)
+  },
   // Admin page: local changes, the repo (source copy only) and the error log
   admin: {
     load: () => ipcRenderer.invoke('bmw:adminLoad'),

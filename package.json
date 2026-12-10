@@ -45,6 +45,7 @@
       "main.js",
       "preload.js",
       "europe.js",
+      "ai.js",
       "app/**/*",
       "build/tray*.png",
       "build/icon.ico"

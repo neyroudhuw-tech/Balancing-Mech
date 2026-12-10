@@ -169,20 +169,21 @@ const KEYED = {
 };
 const KEYVAL = /^[A-Za-z0-9._~+\/=-]{8,200}$/;
 
-function keyStore(fs, file, safe) {
+// srcs: which sources and fields the store keeps (the Europe sources by default; ai.js passes its own)
+function keyStore(fs, file, safe, srcs = KEYED) {
   const enc = () => !!safe?.isEncryptionAvailable?.();
   const read = () => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') throw e; return {}; } };
   const open = v => v?.enc ? (enc() ? safe.decryptString(Buffer.from(v.enc, 'base64')) : '') : (v?.plain || '');
   return {
     // {fingrid: {key: '...'}, ...}, or null when a source has no complete set
-    get(src) { const o = read()[src]; if (!o || !KEYED[src]) return null; const out = {}; for (const f of KEYED[src].fields) { out[f] = open(o[f]); if (!out[f]) return null; } return out; },
+    get(src) { const o = read()[src]; if (!o || !srcs[src]) return null; const out = {}; for (const f of srcs[src].fields) { out[f] = open(o[f]); if (!out[f]) return null; } return out; },
     set(src, vals) {
-      if (!KEYED[src]) throw new Error(`Unknown source ${src}`);
+      if (!srcs[src]) throw new Error(`Unknown source ${src}`);
       const all = read();
       if (!vals) delete all[src];
       else {
         const o = {};
-        for (const f of KEYED[src].fields) {
+        for (const f of srcs[src].fields) {
           const v = String(vals[f] || '').trim();
           if (!KEYVAL.test(v)) throw new Error('That does not look like a key: letters, numbers and - . _ ~ + / = only, 8 to 200 characters.');
           o[f] = enc() ? {enc: safe.encryptString(v).toString('base64')} : {plain: v};
@@ -191,7 +192,7 @@ function keyStore(fs, file, safe) {
       }
       fs.writeFileSync(file + '.tmp', JSON.stringify(all)); fs.renameSync(file + '.tmp', file);
     },
-    status() { const o = {}; for (const s of Object.keys(KEYED)) o[s] = !!this.get(s); o.encrypted = enc(); return o; }
+    status() { const o = {}; for (const s of Object.keys(srcs)) o[s] = !!this.get(s); o.encrypted = enc(); return o; }
   };
 }
 
