@@ -7,7 +7,8 @@ Windows desktop app (Electron) that shows who got paid to balance the GB grid: B
 - `app/index.html`: the whole UI in one file (HTML, CSS and JS inline, no framework, no build step). Also works opened straight in a browser.
 - `main.js`: Electron main process. Single instance, tray icon, close-to-tray, start with Windows (`--hidden`), and it sets the Start menu shortcut's app ID so Windows notifications work.
 - `europe.js`: Europe queries for the main process (no Electron imports, so the tests load it): ENTSO-E's allowed parameters, the token store, a rate limiter and a ZIP reader; the open sources' allow-list (`OPEN`); and the keyed sources' allow-list, key store and fetcher (`KEYED`, `keyStore`, `keyedFetcher`). See Europe.
-- `preload.js`: exposes `window.bmw` (`desktop`, `show`, `getLogin`, `setLogin`, `version`, `onCheck`, `logError`, `europe`: `status`, `setKey`, `query`, `fetchJson`, `keys`, `setKeys`, `fetchKeyed`, and `admin`: `load`, `save`, `repoStatus`, `repoRead`, `repoWrite`, `readLog`, `clearLog`, `openLog`, `openSettings`). The page must keep working when `window.bmw` is undefined.
+- `ai.js`: the Claude API for the dashboard builder's AI help (no Electron imports): the request check (`cleanBody`: model, fields and sizes the builder uses), the fetcher that adds the user's key (`claudeFetcher`) and the key store's sources (`SOURCES`, used with `europe.keyStore`). See Dashboard builder.
+- `preload.js`: exposes `window.bmw` (`desktop`, `show`, `getLogin`, `setLogin`, `version`, `onCheck`, `logError`, `europe`: `status`, `setKey`, `query`, `fetchJson`, `keys`, `setKeys`, `fetchKeyed`, `ai`: `status`, `setKey`, `ask`, and `admin`: `load`, `save`, `repoStatus`, `repoRead`, `repoWrite`, `readLog`, `clearLog`, `openLog`, `openSettings`). The page must keep working when `window.bmw` is undefined.
 - `app/fonts/`: Inter and Space Grotesk (variable woff2, latin and latin-ext, SIL OFL), so nothing loads from Google. A lone copy of `index.html` falls back to system fonts.
 - `data/owners.csv`: station → owner group mapping, one row per owner stake. This is the source of truth.
 - `scripts/sync-owners.mjs`: writes the owner map into `app/index.html` between `OWNERS:BEGIN` and `OWNERS:END`. Never hand-edit that block.
@@ -82,7 +83,7 @@ claude
 
 ## Data: Elexon Insights API
 
-Base `https://data.elexon.co.uk/bmrs/api/v1`. Public, no key, CORS open. The page's CSP allows `connect-src https://data.elexon.co.uk https://api.neso.energy` (plus the Europe, carbon, Octopus and Open-Meteo hosts) (NESO only for the live boundary flows) and fonts from `'self'`, so any new host must be added there.
+Base `https://data.elexon.co.uk/bmrs/api/v1`. Public, no key, CORS open. The page's CSP allows `connect-src https://data.elexon.co.uk https://api.neso.energy` (plus the Europe, carbon, Octopus, Open-Meteo and Claude API hosts) (NESO only for the live boundary flows) and fonts from `'self'`, so any new host must be added there.
 
 Live view: `/datasets/FUELINST` (5-minute generation and interconnector flows), `/datasets/BOALF` (acceptances), `/datasets/PN?settlementDate=&settlementPeriod=` (all units' plans for one period, about 2,800 rows), `/system/frequency`.
 
@@ -147,6 +148,33 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - **Summaries:** `#bidSum` (turn-down totals), `#rgSum` (`regionSentence`: "most" at 50% or more, otherwise "the biggest share") and the "Why this matters" notes under each system chart.
 - **Station table** (`renderStationRank`, `RS`): search across name, code, lead party and owner; sort from the select or the column headers (remembered as `bmw_rsort`); an Owner column; the top three by money paid are marked 1, 2 and 3 whatever the order.
 - `ticks()` always extends past the data, so the top and bottom of every chart have a label.
+
+## Interactive charts
+
+- `drawLines`, `drawCols`, `drawMix`, `drawStackBars`, `drawScatter` and the builder's `drawBars` share one layer, `icWire`, called after drawing with what was drawn (`{n, a, N, x, at, plot, tip, legend, ovl, detail}`). It adds:
+  - a toolbar before the chart (`.icbar`): legend chips (`data-ick`) that show or hide a series (they replace a static `.legend` just before the chart, which is hidden), the overlay select, "Reset zoom" and a hint
+  - a readout (`.icread`) with every series at the pointer, and a crosshair (`.icx`)
+  - drag across the plot to zoom (`.icsel`; the stretch in view is `icWin`; the y axis rescales to it)
+  - click a point, or Enter, for the rows behind it in a panel after the chart (`.icdet`, `icDetailFor`): a tile's or chart's own `o.detail`, then on a data product's page that product's full-detail rows for the point (`icProdDetail`, matched on `sp`, `start`, `date`…), then on a chart of the loaded day the half-hour's figures and the units paid most (`icDayDetail`, with "Open this half-hour as data", `data-ichh`), else the series values
+  - keyboard: the chart is focusable; ← → move, Home and End, + and − zoom around the point, 0 resets, Enter opens the detail, Escape closes it (then resets the zoom)
+- **Overlay** (charts of the loaded day only: `data-icday` on the element, or a day product on its page): another half-hourly measure of the day from `OVL` (system buy price, market index, demand, wind, interconnectors, margin, offers, bids, NESO trades, gas and wind generation, carbon intensity), drawn dashed and scaled to fit the chart's own axis, so every chart keeps one y-axis. Its real values are in the readout and its range in the toolbar.
+- State per chart is in `ICS[id]` (`hide`, `z`, `ovl`, `cur`, `det`), kept while the page is open; `mount` records each chart's redraw in `MDRAW[id]`. `data-iclabel` names the chart for screen readers.
+- Only elements with an id in the document are interactive. Charts drawn into a stand-in object (the period report, the siting brief) come out as before, with `data-tip` hit areas.
+- Tests: `sized(el)` gives a jsdom element a size, `placed(el)` a position for pointer events; then `T.MDRAW[id]()`.
+
+## Dashboard builder
+
+- Page **Dashboard builder** (`#pgBuild`, `renderBuilder`, menu entry after Data products, `bmw_page` = `builder`): named dashboards of tiles, kept in localStorage `bmw_dash` (`{v:1, cur, boards: {name: {tiles}}}`, `BLD`). New, rename, delete (asks once more), Export and Import (JSON, `kind: 'bm-winners-dashboards'`; import merges and numbers clashing names, `bldImport`).
+- A tile (`bldClean` keeps only known products, fields and choices): `{id, title, product, table ('summary' | 'detail'), chart ('line', 'bar', 'stack', 'scatter', 'table', 'number'), x, y [number fields], series (a text field to split by, top 10), agg (sum, avg, min, max, count), filters [{f, op: eq|ne|gt|lt|has, v}], sort (x, desc, asc), limit, index, wide, note, noteAt}`.
+- `bldData(t)` takes the product's rows as its page shows them with no filters (`bldRows` sets `PF` to no filters and puts it back; cached per render in `BROWS`), applies the tile's filters, groups by x (and series) and adds up. Numbers and dates on x are sorted; text is kept in order unless sorted by size. `index` shows each series as a percentage of its own largest value, so measures in different units can share the one axis (the tile says so when they are mixed). A tile whose product isn't ready says what it needs (`pCovers`).
+- Tiles are drawn with the interactive charts (`bldDraw`; a point's detail is the product rows behind it, `bldDetail`). Each tile can move up and down, go wide, be edited (`BED`, the editor with a live preview), be removed, give its points as CSV (`bldPoints`) and be explained by the AI.
+- **AI help** (`BAI`, `aiHtml`, `aiAsk`): the Claude API (`claude-opus-5-5`, API version `2026-10-21`, structured output through `output_config.format` JSON schemas `AI_TILES` and `AI_NOTE`, effort `medium`, `fallbacks: 'default'` with the beta `server-side-fallback-2026-07-01`). Raw `fetch`, not the SDK: the page has no build step.
+  - "Suggest tiles" (`aiSuggest`, `AI_SYS_TILES`) sends the request and `aiCatalogue()`: each product's id, name, description, whether it is ready, what it covers, and per table the grain and every field's name, label, type and description; for ready products also the values each text column takes (15 or fewer) and up to three summed-up (summary) rows. Never detail rows. Proposals that name a product or field the app doesn't have are dropped; the user adds them one by one or all.
+  - "Explain (AI)" (`aiExplain`, `AI_SYS_NOTE`) sends the tile's spec, the product's description and notes, the columns used and the summed-up points it draws (200 at most), and keeps the neutral commentary and its caveat in the tile (`note`).
+  - The key: in the desktop app it goes to the main process (`window.bmw.ai.setKey`) and is kept in `ai.json` in the settings folder with `europe.keyStore` (encrypted with `safeStorage` where Windows allows); the page only sends request bodies (`window.bmw.ai.ask` → `bmw:aiAsk` → `ai.claudeFetcher`, which checks them with `cleanBody`, adds the key and retries 429 and 5xx twice). In a browser copy the key is kept in localStorage `bmw_aikey`, not encrypted (the page says so), and the page calls `https://api.anthropic.com` itself with `anthropic-dangerous-direct-browser-access` (the API allows it, so the proxy isn't needed and the key goes to no one else). Neither path logs the key.
+  - Without a key the builder works fully and the AI box says it needs one.
+- Keep the AI wording neutral, like the Insights: it describes, it doesn't explain causes. The tile says the commentary was written by Claude from its numbers.
+- Tests: `openPage({claude})` with `fakeClaude` (checks the key is only in the header and that no detail rows are sent); the desktop path with `opts.bmw` `{ai}`; the `ai.js` module test covers `cleanBody`, the key store and `claudeFetcher`.
 
 ## Fuel mix
 
@@ -379,7 +407,7 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 
 - British English, £m with one decimal in tables, plain labels, no jargon in the UI without a note in the footer.
 - Keep `app/index.html` self-contained, and keep the page working with no `window.bmw` (browser copy).
-- Charts are hand-drawn SVG. Keep a single y-axis per chart and keep colours on the existing CSS variables.
+- Charts are hand-drawn SVG. Keep a single y-axis per chart and keep colours on the existing CSS variables. New time-axis charts go through `icWire` (see Interactive charts).
 - Commits and documents are authored by Huw. Commit messages are plain, with no co-author or tool attribution lines.
 
 ## Not yet tested or done

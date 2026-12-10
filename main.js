@@ -3,6 +3,7 @@ const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell, Notificatio
 const path = require('path');
 const fs = require('fs');
 const europe = require('./europe');
+const ai = require('./ai');
 
 const DEV = !app.isPackaged;
 const APP_ID = DEV ? 'com.huwneyroud.bmwinners.dev' : 'com.huwneyroud.bmwinners';
@@ -206,6 +207,18 @@ if (!app.requestSingleInstanceLock()) {
   ipcMain.handle('bmw:euSetKeys', (_e, src, vals) => { euKeys.set(String(src), vals || null); return euKeys.status(); });
   ipcMain.handle('bmw:euKeyed', async (_e, src, p, q) => {
     try { return await keyed(String(src), String(p), q || {}); }
+    catch (e) { return { error: e.message, code: e.code || '' }; }
+  });
+
+  // Dashboard builder's AI help: the user's own Claude API key stays in <userData>i.json (encrypted where Windows allows);
+  // the page sends only the request body, which ai.js checks before adding the key
+  const aiKeys = europe.keyStore(fs, path.join(app.getPath('userData'), 'ai.json'), safeStorage, ai.SOURCES);
+  const askClaude = ai.claudeFetcher(aiKeys, { limit: europe.limiter(20, 2) });
+  const aiState = () => { const s = aiKeys.status(); return { set: !!s.claude, encrypted: s.encrypted }; };
+  ipcMain.handle('bmw:aiStatus', () => { try { return aiState(); } catch (e) { logError('ai: key', e); return { set: false, encrypted: false }; } });
+  ipcMain.handle('bmw:aiSetKey', (_e, k) => { aiKeys.set('claude', k ? { key: String(k) } : null); return aiState(); });
+  ipcMain.handle('bmw:aiAsk', async (_e, body) => {
+    try { return await askClaude(body); }
     catch (e) { return { error: e.message, code: e.code || '' }; }
   });
 
