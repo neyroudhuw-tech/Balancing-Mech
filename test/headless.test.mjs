@@ -2374,18 +2374,36 @@ test('demand: the day against typical and forecast, profiles by season, tomorrow
   p.w.close();
 });
 
-test('demand: model v4 uses NESO\'s rooftop solar and local wind forecasts, and falls back to v3 without them', async () => {
+test('demand: model v5 is fitted on the weather as forecast, with a morning level correction, and falls back to v4 and v3', async () => {
   const p = await openPage({demand: true, demDays: 120, demFc: 20, open: fakeMeteo}), {T, until, text, $, errors} = p;
   await until(() => T.DEM.act && !T.DEM.busy, 10000);
-  assert.equal(T.demVer(), '4');
+  assert.equal(T.demVer(), '5');
+  assert.equal(T.demSpec(), T.SPEC_V5);
+  assert.equal(T.corrSpec(), T.SPEC_C5, 'NESO, corrected uses the same inputs and forecast weather');
   const tom = T.shift(T.londonToday(), 1);
   assert.equal(T.DEM.emb[tom].s[20], 2000, 'tomorrow too');
-  const X = T.labExplain(T.DEM.to, 20, T.SPEC_V4, T.DEM.to);
-  assert.ok(X.rows.some(r => /Rooftop and local solar, NESO forecast/.test(r.name)));
+  assert.equal(T.DEM.part[T.londonToday()].filter(v => v > 0).length, 48, "this morning's demand, for tomorrow's level correction");
+  // a forecast is the sum of its parts, the new inputs and the level correction included
+  const D = T.DEM.to, before = T.shift(D, -1), X = T.labExplain(D, 20, T.SPEC_V5, before), pr = T.predictS(D, T.SPEC_V5, before);
+  for (const re of [/Rooftop and local solar, NESO forecast/, /Heating degrees squared/, /Sunshine × sun height/, /Years from 2026/, /^Level: how far it was out the morning before/])
+    assert.ok(X.rows.some(r => re.test(r.name)), String(re));
+  assert.ok(Math.abs(X.total - pr[20]) < 1e-6);
+  // the level correction is 60% of the model's miss from midnight to 10:00 the day before
+  const noAd = T.mkSpec(T.SPEC_V5.g, 'fc', {hl: 60, sk: 45}), lm = T.levelMiss(D, T.SPEC_V5, T.fitS(before, T.SPEC_V5));
+  assert.ok(isFinite(lm));
+  assert.ok(Math.abs(pr[20] - T.predictS(D, noAd, before)[20] - 0.6 * lm) < 1e-6);
   assert.ok(T.demPredict(tom, T.DEM.wx, tom).slice(1).every(isFinite));
-  await until(() => /Our model \(v4\)/.test(text($('#demBody'))), 5000);
+  await until(() => /Our model \(v5\)/.test(text($('#demBody'))), 5000);
+  assert.match(text($('#demBody')), /Both used the weather as it was forecast the day before, so it is a fair test/);
   assert.deepEqual(errors, []);
   p.w.close();
+  // without the forecast weather: v4, and the corrected forecast as before
+  const r = await openPage({demand: true, demDays: 120, demFc: 20, open: u => /previous-runs/.test(u) ? null : fakeMeteo(u)});
+  await r.until(() => r.T.DEM.act && !r.T.DEM.busy, 10000);
+  assert.equal(r.T.demVer(), '4');
+  assert.equal(r.T.corrSpec(), r.T.SPEC_C);
+  await r.until(() => /Did not load: weather as forecast a day ahead/.test(r.text(r.$('#demBody'))), 5000);
+  r.w.close();
   const q = await openPage({demand: true, demDays: 120, demFc: 20, open: fakeMeteo, noEmb: true});
   await q.until(() => q.T.DEM.act && !q.T.DEM.busy, 10000);
   assert.equal(q.T.demVer(), '3');
@@ -2456,10 +2474,14 @@ test('forecasts: the lab tests a model day by day against NESO, explains a forec
     assert.equal(Q.rows.length, 28);
     assert.ok(Q.rows.every(r => isFinite(r.ours)), 'every day forecast, gaps included');
     assert.match(text($('#fcBody')), /Elexon published no day-ahead solar forecast for 3 of the 28 test days/);
-    assert.match(text($('#fcBody')), /against v4/);
+    assert.match(text($('#fcBody')), /against v5/);
     assert.equal(JSON.parse(w.localStorage.getItem('bmw_fspec')).wx, 'fc');
     $('#fcBody [data-fc=v2]').click();
-    assert.equal(JSON.stringify(T.FS.g), JSON.stringify(T.SPEC_V4.g));
+    assert.equal(JSON.stringify(T.FS.g), JSON.stringify(T.SPEC_V5.g));
+    assert.equal(T.FS.wx, 'fc'); assert.equal(T.FS.sk, 45); assert.equal(T.FS.ad, 0.6);
+    // v5's corrected forecast learns too
+    const C5 = T.labTest(T.SPEC_C5, 28);
+    assert.ok(C5.ours < 0.8 * C5.neso, `v5 corrected missed by ${C5.ours} MW against NESO's ${C5.neso}`);
     // the track record file
     const R = T.trackRows('date,sp,model,ours_mw,neso_mw,actual_mw,made_at\n2026-12-01,1,v2,100,90,110,x\n2026-12-01,2,v2,100,130,110,x\n2026-12-02,1,v2,200,,,y\n');
     assert.equal(R.length, 2);

@@ -5,7 +5,7 @@
 //
 // Run after noon UTC, so NESO's day-ahead forecast for tomorrow (published by noon) is out and both start level.
 // .github/workflows/forecast.yml runs it each day and keeps the file on the `forecasts` branch, which the page reads.
-// Columns: date, sp, model, ours_mw, neso_mw, actual_mw, made_at, corr_mw (NESO's forecast, corrected; added in v3). A day's forecast is never rewritten; NESO's figure
+// Columns: date, sp, model, ours_mw, neso_mw, actual_mw, made_at, corr_mw (NESO's forecast, corrected; added in v3, on v5's inputs since v5). A day's forecast is never rewritten; NESO's figure
 // becomes the one published by noon the day before (what the page tests against) and the actual is added once complete.
 import {readFileSync, writeFileSync, existsSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
