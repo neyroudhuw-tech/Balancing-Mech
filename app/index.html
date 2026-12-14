@@ -694,7 +694,7 @@ form.euks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:1
     <li><b>Map</b>: station sites come from the Power Station Dictionary (Open Source UK Energy Data, MIT licence), with some newer batteries and wind farms placed by hand at the town or substation in their name and marked as approximate. Interconnectors sit at their GB landing point. Stations without a mapped site are added up at their region, drawn dashed at the middle of that region's mapped stations. Coastline: Natural Earth.</li>
     <li>Excludes ancillary services, Capacity Market, CfD and constraint contracts outside the BM. Data: Elexon Insights Solution API (data.elexon.co.uk), public, no key.</li>
   </ul>
-  <p class="small muted">Contains BMRS data © Elexon Limited copyright and database right 2026. Also NESO, the Carbon Intensity API, Open-Meteo (CC BY 4.0), Ofgem, DESNZ and Octopus Energy: <button type="button" class="linkbtn" data-goabout>all sources, privacy and corrections</button>.</p>
+  <p class="small muted">Contains BMRS data © Elexon Limited copyright and database right 2026 (<a href="https://www.elexon.co.uk/bsc/operations-settlement/bsc-central-services/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/" target="_blank" rel="noopener">licence</a>). Supported by National Energy SO Open Data. Weather data by Open-Meteo.com (CC BY 4.0). Also the Carbon Intensity API, Ofgem, DESNZ and Octopus Energy. Not affiliated with or endorsed by any of them: <button type="button" class="linkbtn" data-goabout>all sources, privacy and corrections</button>.</p>
 </div></footer>
 </div>
 
@@ -924,15 +924,17 @@ form.euks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:1
   <h2>Corrections</h2>
   <p id="aboutContact">If a figure, an owner or a station's place looks wrong, please tell us<span data-contact></span>, with the station or the date, and we will check it.</p>
   <h2>Data sources and credits</h2>
+  <p class="small">This site is independent: it is not affiliated with or endorsed by any of the organisations below. It adds up, matches and models their data, so its figures are derived from theirs rather than copied.</p>
   <ul class="small">
-    <li><b>Elexon</b>, Insights Solution (data.elexon.co.uk): the Balancing Mechanism, generation, demand and prices. Contains BMRS data © Elexon Limited copyright and database right 2026.</li>
-    <li><b>NESO</b> (National Energy System Operator) data portal (api.neso.energy): balancing costs, BSUoS, demand forecasts, embedded wind and solar forecasts, boundary flows, response and reserve auctions, under NESO's open data licence.</li>
-    <li><b>Carbon Intensity API</b> (carbonintensity.org.uk, NESO with partners), CC BY 4.0.</li>
-    <li><b>Weather data by Open-Meteo.com</b>, CC BY 4.0.</li>
-    <li><b>Ofgem</b>, default tariff cap levels, and <b>DESNZ</b>, Renewable Energy Planning Database: Open Government Licence v3.0. NESO's TEC register.</li>
+    <li><b>Elexon</b>, Insights Solution: the Balancing Mechanism, generation, demand and prices. Contains BMRS data © Elexon Limited copyright and database right 2026. Used under <a href="https://www.elexon.co.uk/bsc/operations-settlement/bsc-central-services/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/" target="_blank" rel="noopener">Elexon's BMRS data licence</a>.</li>
+    <li><b>NESO</b> (National Energy System Operator) data portal: balancing costs, BSUoS, demand forecasts, embedded wind and solar forecasts, boundary flows, response and reserve auctions, the TEC register. Supported by National Energy SO Open Data (<a href="https://www.neso.energy/data-portal/neso-open-licence" target="_blank" rel="noopener">NESO Open Licence</a>).</li>
+    <li><b>Carbon Intensity API</b> (carbonintensity.org.uk, NESO and partners), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</li>
+    <li><a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</li>
+    <li><b>Ofgem</b>, default tariff cap levels, and <b>DESNZ</b>, Renewable Energy Planning Database: contains public sector information licensed under the Open Government Licence v3.0.</li>
     <li><b>Octopus Energy</b> public tariff API.</li>
     <li>Station sites: <b>Power Station Dictionary</b> (Open Source UK Energy Data, MIT licence). Map outlines: <b>Natural Earth</b> (public domain).</li>
-    <li>Europe: <b>ENTSO-E</b> Transparency Platform; <b>Nord Pool</b> urgent market messages; <b>Energinet</b> Energi Data Service; <b>Elia</b> Open Data; <b>RTE</b> éCO2mix via ODRE; <b>Red Eléctrica</b> REData; <b>SMARD</b> (Bundesnetzagentur); with your own keys, <b>Fingrid</b>, <b>TenneT</b> and <b>Netztransparenz</b>.</li>
+    <li>Europe, <b>ENTSO-E Transparency Platform</b>: the items on ENTSO-E's list of data for free re-use (among those shown here: physical flows, imbalance prices and volumes, load forecasts) are under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; the others (day-ahead prices, actual load, generation, unit output and outages) are subject to ENTSO-E's <a href="https://transparencyplatform.zendesk.com/hc/en-us/articles/40921911218961-Legal-Terms-and-Conditions" target="_blank" rel="noopener">terms of use</a> and are fetched with your own security token for your own viewing.</li>
+    <li>Europe, national sources: <b>Nord Pool</b> urgent market messages; <b>Energinet</b>, Energi Data Service (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); <b>Elia</b> Open Data; <b>RTE</b> éCO2mix via ODRÉ; <b>Red Eléctrica</b> REData; Bundesnetzagentur | SMARD.de (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>); with your own keys, Source Fingrid / data.fingrid.fi, license CC 4.0 BY; <b>TenneT</b>; <b>Netztransparenz</b>.</li>
     <li>Fonts: Inter and Space Grotesk, SIL Open Font License.</li>
   </ul>
 </div></section>
@@ -948,6 +950,7 @@ form.euks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:1
   <form class="ctrl" id="euForm"><label class="f">Market day (Central European Time)<input type="date" id="euDate" required></label><button class="go" id="euGo" type="submit">Load Europe</button></form>
   <div class="status"><div class="prog"><i id="euBar"></i></div><span id="euStatus">Not loaded.</span></div>
   <div id="euKey"></div>
+  <p class="small muted">Data: ENTSO-E Transparency Platform, fetched with your own token; items on ENTSO-E's free re-use list are CC BY 4.0, the rest are subject to its terms of use. National sources and credits: <button type="button" class="linkbtn" data-goabout>sources, privacy and corrections</button>.</p>
   <div id="euKeys"></div>
 </div></section>
 <section class="band" id="euMapSec"><div class="wrap two">
@@ -4414,7 +4417,7 @@ function showPage(p){
 $('#pgTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-pg]');if(b)showPage(b.dataset.pg)});
 $('#aboutNav').addEventListener('click',e=>{const b=e.target.closest('button[data-pg]');if(b)showPage(b.dataset.pg)});
 // where to send corrections: set before going live (an email address or a web page); empty says it is to come
-const CONTACT='';
+const CONTACT='neyroudhuw@gmail.com';
 for(const e of document.querySelectorAll('[data-contact]'))e.innerHTML=CONTACT?(/^https?:/.test(CONTACT)?` at <a href="${esc(CONTACT)}" target="_blank" rel="noopener">${esc(CONTACT)}</a>`:` at <a href="mailto:${esc(CONTACT)}">${esc(CONTACT)}</a>`):' (a contact address is to be added)';
 // "see it in the data" buttons in the guide
 document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(!g)return;

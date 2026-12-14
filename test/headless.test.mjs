@@ -3048,8 +3048,12 @@ test('go-live: on a domain of its own the page finds its proxy, and the About pa
     assert.match(body, /No cookies, no advertising and no tracking scripts/);
     assert.match(body, /The address itself is not kept/);
     assert.match(body, /Weather data by Open-Meteo\.com, CC BY 4\.0/);
+    assert.match(body, /Supported by National Energy SO Open Data/);
+    assert.match(body, /not affiliated with or endorsed by/i);
+    assert.ok($('#pgAbout a[href*="copyright-licence-bmrs-data"]'), 'a link to Elexon\'s licence');
     assert.match(body, /Cashflow is not profit/);
-    assert.match(text($('#aboutContact')), /a contact address is to be added/);
+    assert.match(text($('#aboutContact')), /please tell us at neyroudhuw@gmail\.com, with the station/);
+    assert.equal($('#aboutContact a').getAttribute('href'), 'mailto:neyroudhuw@gmail.com');
     assert.equal($('#admBtn'), null, 'no Admin on a public domain');
     assert.deepEqual(errors, []);
   } finally { w.close(); }
