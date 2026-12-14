@@ -2499,7 +2499,8 @@ test('forecasts: the lab tests a model day by day against NESO, explains a forec
     // with the weather as forecast and an extra input: loads the lab's extra data; the gap days use the estimate from sunshine
     $('#fcBody [data-fcg=te]').click();
     $('#fcBody input[name=fcwx][value=fc]').click();
-    await until(() => T.LAB.pwx && !T.LAB.busy && /Our model/.test(text($('#fcBody'))), 10000);
+    // the page fits in steps now, so wait for the last run to finish
+    await until(() => T.LAB.pwx && !T.LAB.busy && !T.FITQ.forecasts && /Our model/.test(text($('#fcBody'))), 20000);
     assert.ok(Object.keys(T.LAB.pwx).length > 24 * 100);
     assert.ok(Object.keys(T.LAB.solf).length > 100);
     const S = T.mkSpec([...T.SPEC_V3.g, 'te'], 'fc', {hl: 60}), Q = T.labTest(S, 28);
@@ -2997,4 +2998,31 @@ test('battery revenue: without the wholesale estimate nothing is downloaded for 
     assert.match(text($('#brRes')), /Not estimated/);
     assert.ok(logs.some(l => /battery revenue: NESO auction results/.test(l)));
   } finally { BR_CF = null; }
+});
+
+/* ---------- the page stays responsive while the demand model is fitted ---------- */
+test('demand: the model is worked out only near the screen, in steps, so the page never freezes', async () => {
+  // a stand-in IntersectionObserver the test can fire by hand
+  let fire = null;
+  const seed = w => { w.IntersectionObserver = class { constructor(cb) { fire = () => cb([{isIntersecting: true}]); } observe() {} disconnect() {} }; };
+  const p = await openPage({demand: true, demDays: 120, demFc: 20, open: fakeMeteo, seed}), {$, w, text, until, T, errors, logs} = p;
+  try {
+    assert.ok(w.document.querySelector('link[rel=icon][href^="data:image/svg+xml"]'), 'an inline favicon: no /favicon.ico request');
+    await until(() => T.DEM.act && !T.DEM.busy, 10000);
+    assert.match(text($('#demBody')), /The model is worked out when you scroll down to here/);
+    assert.equal(Object.keys(T.LMOD).length, 0, 'nothing fitted before the section is near the screen');
+    fire();
+    assert.match(text($('#demBody')), /Working out the demand model/);
+    assert.ok(T.FITQ.demand, 'fitting in steps');
+    await until(() => !T.FITQ.demand && /Forecasts: NESO against our model/.test(text($('#demBody'))), 20000);
+    assert.ok(Object.keys(T.LMOD).length >= 2);
+    // afterFits: fits what the function asks for, in steps, then runs it
+    const S = T.SPEC_V2, before = T.shift(T.DEM.to, -3);
+    let runs = 0;
+    const r = await T.afterFits(() => { runs++; return T.labTest(S, 2).rows.length; });
+    assert.equal(r, 2); assert.equal(runs, 3, 'two missing fits, then the run that succeeds');
+    assert.ok(T.LMOD[S.key + '|' + before] || T.LMOD[S.key + '|' + T.shift(T.DEM.to, -1)]);
+    assert.deepEqual(errors, []);
+    assert.deepEqual(logs, []);
+  } finally { p.w.close(); }
 });

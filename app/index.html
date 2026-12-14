@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' http://localhost:* http://127.0.0.1:* https://*.workers.dev https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
 <title>BM Winners</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%231d2b36%27/%3E%3Cpath d=%27M9 2 4 9h3l-1 5 5-7H8z%27 fill=%27%23f2b632%27/%3E%3C/svg%3E">
 <style>
 /* Fonts ship with the app (app/fonts, SIL Open Font License), so nothing is fetched from Google and the page
    looks the same offline. A copy of index.html opened on its own falls back to system fonts. */
@@ -2505,7 +2506,7 @@ async function loadDemand(){
       get(`/demand/outturn?settlementDateFrom=${today}&settlementDateTo=${today}`).then(rows=>{const a=[];for(const r of rows)if(r.settlementDate===today&&r.initialDemandOutturn>0)a[r.settlementPeriod]=r.initialDemandOutturn;DEM.part={[today]:a}}).catch(e=>logErr('demand: this morning',e))]);
     DEM.wx={...(wa||{}),...(wf||{})};DEM.fwx=wf;
     if(pw&&Object.keys(pw).length){const now=new Date().toISOString().slice(0,13),fut={};for(const [k,v] of Object.entries(wf||{}))if(k>=now)fut[k]=v;LAB.pwx={...pw,...fut}}
-    XC.clear();for(const k in LMOD)delete LMOD[k];
+    XC.clear();for(const k in LMOD)delete LMOD[k];FITGEN++;
     // NESO's day-ahead forecast for each of the last 60 days, as published by noon UTC the day before, and the latest for tomorrow
     const days=[];for(let d=shift(to,-(DEM_FC-1));d<=to;d=shift(d,1))days.push(d);
     let i=0,nf=0;const tom=tom0;
@@ -2612,7 +2613,16 @@ function demPoints(X){
   }else P.push('Elexon has no demand outturn for this day yet.');
   return P;
 }
+// the dashboard's demand section works the model out only once it is near the screen: most visits never scroll to it
+let DEM_SEEN=typeof IntersectionObserver!=='function';
+if(!DEM_SEEN){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){DEM_SEEN=true;io.disconnect();renderDemand()}},{rootMargin:'1200px 0px'});io.observe($('#demSec'))}
 function renderDemand(){
+  const el=$('#demBody');if(!el)return;
+  if(!DEM.act||DEM.busy)return renderDemandNow();
+  if(!DEM_SEEN){el.innerHTML='<p class="small muted">Demand has loaded. The model is worked out when you scroll down to here.</p>';return}
+  lazyRender('demand',renderDemandNow,()=>{el.innerHTML='<p class="small muted">Working out the demand model…</p>'});
+}
+function renderDemandNow(){
   const el=$('#demBody');if(!el)return;
   if(!DEM.act){el.innerHTML=DEM.busy?'<p class="small muted">Loading two years of demand from Elexon, weather from Open-Meteo and NESO\'s forecasts…</p>':DEM.err?`<p class="err">Demand did not load: ${esc(DEM.err)}. <button type="button" class="linkbtn" data-act="dem-retry">Try again</button></p>`:'<p class="small muted">Loads after the first day.</p>';return}
   const M=MODEL,D=M&&DEM.act[M.D]?M.D:DEM.to,X=demDay(D),S=demSeasons(),B=demBacktest(),E=demErrCost(),tom=shift(londonToday(),1),T=DEM.fwx?demPredict(tom,DEM.wx,tom):null,NT0=DEM.fc[tom],NT=NT0&&NT0.filter(v=>v>0).length>=46?NT0:null;
@@ -2768,23 +2778,58 @@ function featX0(D,sp,S){
 }
 const LMOD={};
 // one ridge least-squares fit per half-hour on every complete day before the cut-off (Christmas left out), cached
+// Fitting the model on two years takes seconds. On the page it runs in steps (fitSA), handing the page back between
+// half-hours: done in one go it froze the page for 13 to 15 s on every visit. fitS stays synchronous for everything else
+// (the daily job, the tests, the data products); with FIT_LAZY it throws FitNeed instead of fitting (see afterFits).
+let FIT_LAZY=false,FITGEN=0;
+class FitNeed{constructor(before,S){this.before=before;this.S=S}}
+function fitSp(sp,before,S){
+  let A=null,b=null,n=0,P=0;
+  const t0=Date.parse(before+'T12:00Z');
+  for(const [D,a] of Object.entries(DEM.act||{})){if(D>=before||a.length!==49||isHol(D)&&D.slice(5)>='12-24')continue;let y=a[sp],x=featX(D,sp,S);if(!x||!(y>0))continue;
+    if(S.res){const N=nesoAt(D,sp,true);if(!(N>0))continue;y-=N;x=[...x,N/1000]}
+    let wt=S.hl?Math.pow(.5,(t0-Date.parse(D+'T12:00Z'))/864e5/S.hl):1;
+    if(S.sk){const dd=Math.abs(((t0-Date.parse(D+'T12:00Z'))/864e5)%365.25),cy=Math.min(dd,365.25-dd);wt=Math.max(wt,Math.exp(-((cy/S.sk)**2)))}
+    if(!A){P=x.length;A=Array.from({length:P},()=>Array(P).fill(0));b=Array(P).fill(0)}n+=wt;
+    for(let i=0;i<P;i++){b[i]+=wt*x[i]*y;for(let j=0;j<P;j++)A[i][j]+=wt*x[i]*x[j]}}
+  if(n<(S.hl?Math.min(40,S.hl/2):40))return null;
+  for(let i=1;i<P;i++)A[i][i]+=n*1e-3; // a little ridge, so rare inputs stay steady
+  return solve(A,b);
+}
 function fitS(before,S){
   const ck=S.key+'|'+before;if(LMOD[ck])return LMOD[ck];
-  const beta=[];
-  for(let sp=1;sp<=48;sp++){
-    let A=null,b=null,n=0,P=0;
-    const t0=Date.parse(before+'T12:00Z');
-    for(const [D,a] of Object.entries(DEM.act||{})){if(D>=before||a.length!==49||isHol(D)&&D.slice(5)>='12-24')continue;let y=a[sp],x=featX(D,sp,S);if(!x||!(y>0))continue;
-      if(S.res){const N=nesoAt(D,sp,true);if(!(N>0))continue;y-=N;x=[...x,N/1000]}
-      let wt=S.hl?Math.pow(.5,(t0-Date.parse(D+'T12:00Z'))/864e5/S.hl):1;
-      if(S.sk){const dd=Math.abs(((t0-Date.parse(D+'T12:00Z'))/864e5)%365.25),cy=Math.min(dd,365.25-dd);wt=Math.max(wt,Math.exp(-((cy/S.sk)**2)))}
-      if(!A){P=x.length;A=Array.from({length:P},()=>Array(P).fill(0));b=Array(P).fill(0)}n+=wt;
-      for(let i=0;i<P;i++){b[i]+=wt*x[i]*y;for(let j=0;j<P;j++)A[i][j]+=wt*x[i]*x[j]}}
-    if(n<(S.hl?Math.min(40,S.hl/2):40)){beta[sp]=null;continue}
-    for(let i=1;i<P;i++)A[i][i]+=n*1e-3; // a little ridge, so rare inputs stay steady
-    beta[sp]=solve(A,b);
-  }
+  if(FIT_LAZY)throw new FitNeed(before,S);
+  const beta=[];for(let sp=1;sp<=48;sp++)beta[sp]=fitSp(sp,before,S);
   return LMOD[ck]=beta;
+}
+const pageTurn=()=>new Promise(r=>setTimeout(r,0));
+async function fitSA(before,S){
+  const ck=S.key+'|'+before,g=FITGEN;if(LMOD[ck])return;
+  // hand the page back after about 25 ms of work, so no task runs long enough to be felt
+  const beta=[];let t=performance.now();for(let sp=1;sp<=48;sp++){beta[sp]=fitSp(sp,before,S);if(performance.now()-t>25){await pageTurn();t=performance.now()}}
+  if(g===FITGEN)LMOD[ck]=beta;   // the data changed meanwhile: drop it
+}
+// runs f once every fit it asks for is ready, fitting the missing ones in steps; f is retried from the start, so it must
+// not keep half its work when a fit is missing (the renderers below build everything before writing to the page).
+// onWait runs once, when the first fit turns out to be missing.
+async function afterFits(f,onWait){
+  for(let i=0;i<400;i++){
+    let need=null;FIT_LAZY=true;
+    try{return f()}catch(e){if(!(e instanceof FitNeed))throw e;need=e}finally{FIT_LAZY=false}
+    if(i===0)onWait?.();
+    await fitSA(need.before,need.S);
+  }
+  throw new Error('the demand model needed too many fits');
+}
+// one run at a time per renderer; a call while one is running asks for one more run at the end
+const FITQ={};
+function lazyRender(name,now,onWait){
+  if(FITQ[name]){FITQ[name].again=true;return}
+  // straight away when every fit is ready (or none is needed)
+  FIT_LAZY=true;try{return now()}catch(e){if(!(e instanceof FitNeed))throw e}finally{FIT_LAZY=false}
+  onWait?.();
+  const q=FITQ[name]={again:false};
+  afterFits(now).catch(e=>logErr(name,e)).finally(()=>{delete FITQ[name];if(q.again)lazyRender(name,now,onWait)});
 }
 // the level correction: the model's average miss from midnight to 10:00 the day before (known by noon), with the same fit
 function levelMiss(D,S,beta){
@@ -2845,7 +2890,7 @@ async function loadLab(){
     elexonWeeks('/forecast/generation/wind-and-solar/day-ahead?processType=day%20ahead&',from,tom,solar).catch(e=>fail('day-ahead solar forecast (Elexon)',e))]);
   LAB.pwx=pwx||{};if(sol)LAB.sol=sol;LAB.solf={...(LAB.solf||{}),...(solf||{})};LAB.solk=solFit();
   // forecast-weather fits are new; the dashboard's (weather as it happened) stay
-  for(const k of [...XC.keys()])if(!k.startsWith('act:'))XC.delete(k);for(const k in LMOD)if(!k.startsWith('act:'))delete LMOD[k];
+  for(const k of [...XC.keys()])if(!k.startsWith('act:'))XC.delete(k);for(const k in LMOD)if(!k.startsWith('act:'))delete LMOD[k];FITGEN++;
   LAB.busy=false;renderForecasts();
 }
 // the daily track record (made by .github/workflows/forecast.yml before each day, scored once Elexon publishes the day)
@@ -2877,7 +2922,8 @@ function fcBlendRows(T){
   days.forEach((r,i)=>{for(let sp=1;sp<=48;sp++)out.push({sp:sp===1&&i%every===0?1:2,t:sp===1?shortDay(r.D):`${shortDay(r.D)} ${spClock(sp)}`,a:r.a[sp]>0?r.a[sp]:NaN,b:r.bl[sp]})});
   return out;
 }
-function renderForecasts(){
+function renderForecasts(){lazyRender('forecasts',renderForecastsNow,()=>{const el=$('#fcBody');if(el&&PAGE==='forecasts')el.insertAdjacentHTML('afterbegin','<p class="small muted" id="fcWait">Fitting the model for each test day…</p>')})}
+function renderForecastsNow(){
   const el=$('#fcBody');if(!el||PAGE!=='forecasts')return;
   const head=`<div class="kick muted">Forecasts</div><h1>The demand model, opened up</h1><p class="lede">How our forecast of national demand is made, how it compares with NESO's day-ahead forecast, where it goes wrong, and a log for testing changes to it. The dashboard's demand section uses model v${DEM_V}.</p>`;
   if(!DEM.act||DEM.busy){el.innerHTML=head+`<p class="small muted">${DEM.busy?'Loading two years of demand, weather and NESO\'s forecasts…':DEM.err?`Demand did not load: ${esc(DEM.err)}.`:'Demand loads after the first day on the dashboard.'}</p>${DEM.busy?'':'<div class="btnrow"><button type="button" class="go" data-fc="load">Load demand data</button></div>'}`;return}
@@ -3145,7 +3191,8 @@ function insText(X){
   return [X.title,'',X.stand,'',...X.keys.map(([l,v,s])=>`${l}: ${v}${s?' ('+s+')':''}`),...X.parts.flatMap(p=>['',p.h.toUpperCase(),...p.ps.map(t)]),'',"WHAT THE DATA CAN'T SHOW",...X.cant.map(c=>'- '+c),'','METHOD AND SOURCES',...X.method].join('\n');
 }
 let INSX=null;
-function renderInsights(){
+function renderInsights(){lazyRender('insights',renderInsightsNow)}
+function renderInsightsNow(){
   const el=$('#insBody');if(!el||PAGE!=='insights')return;
   const P=INS_PIECES.find(p=>p.id===INS)||INS_PIECES[0],X=INSX=P.build();
   el.innerHTML=`<div class="kick muted">Insights</div><h1>What the data shows</h1><p class="lede">Short written pieces on what the balancing data shows, with the key numbers, a plain commentary, and what the data can't show. Each is written from data loaded in the app, so it updates with it, and can be saved as a report to send on or copied as text.</p>
@@ -6896,7 +6943,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
