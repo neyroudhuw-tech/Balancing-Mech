@@ -24,3 +24,12 @@ dataset = "bmw_visits"
 # Extra pages allowed to use the proxy, comma-separated. The GitHub Pages copy, localhost and the Worker's own
 # address are always allowed.
 ALLOWED_ORIGINS = ""
+
+# Preview copies of other branches (Workers Builds runs `wrangler preview` for them, which needs this block). Their
+# page loads go to their own dataset, so `npm run visits` counts only the real site.
+[previews.vars]
+ALLOWED_ORIGINS = ""
+
+[[previews.analytics_engine_datasets]]
+binding = "VISITS"
+dataset = "bmw_visits_preview"
