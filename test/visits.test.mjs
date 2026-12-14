@@ -69,3 +69,35 @@ test('visits: the script adds up people per day and asks Cloudflare with the tok
   assert.equal(V.days.at(-1).unique, 2);
   await assert.rejects(visits(30, {account: 'acc', token: 'bad', fetch: async () => new Response('{"errors":[{"message":"Authentication error"}]}', {status: 401})}), /HTTP 401.*Authentication error/);
 });
+
+test('worker: security headers on the page, and a per-address limit on the proxy', async () => {
+  const {SECURITY} = await import('../worker/visits.mjs');
+  const proxyMod = (await import('../proxy.js')).default;
+  const env = {ASSETS: {fetch: async () => new Response('<!DOCTYPE html>', {status: 200, headers: {'content-type': 'text/html'}})}};
+  const res = await route(page(), env, null, proxyMod.handle);
+  for (const [k, v] of Object.entries(SECURITY)) assert.equal(res.headers.get(k), v, k);
+  assert.match(res.headers.get('content-security-policy'), /frame-ancestors 'none'/);
+  assert.equal(await res.text(), '<!DOCTYPE html>');
+  // the proxy: the second call from one address in the minute is refused, with CORS so the page can read why
+  let left = 1;
+  const keys = [];
+  const env2 = {PROXY_RL: {limit: async ({key}) => { keys.push(key); return {success: left-- > 0}; }}};
+  const call = () => route(new Request('https://balancing-mech.example.workers.dev/proxy/open', {method: 'POST', headers: {'cf-connecting-ip': '203.0.113.9', origin: 'https://balancing-mech.example.workers.dev'}, body: JSON.stringify({src: 'nope'})}), env2, null, proxyMod.handle);
+  const r1 = await call(), r2 = await call();
+  assert.notEqual(r1.status, 429);
+  assert.equal(r2.status, 429);
+  assert.equal((await r2.json()).code, 'RATE');
+  assert.equal(r2.headers.get('access-control-allow-origin'), 'https://balancing-mech.example.workers.dev');
+  assert.equal(r2.headers.get('x-content-type-options'), 'nosniff');
+  assert.deepEqual(keys, ['203.0.113.9', '203.0.113.9']);
+  // ping is never limited
+  const r3 = await route(new Request('https://balancing-mech.example.workers.dev/proxy/ping', {headers: {'cf-connecting-ip': '203.0.113.9'}}), env2, null, proxyMod.handle);
+  assert.equal(r3.status, 200);
+});
+
+test('app/_headers sets the same security headers for files served without the Worker', async () => {
+  const {SECURITY} = await import('../worker/visits.mjs');
+  const {readFileSync} = await import('node:fs');
+  const txt = readFileSync(new URL('../app/_headers', import.meta.url), 'utf8').toLowerCase();
+  for (const [k, v] of Object.entries(SECURITY)) assert.ok(txt.includes(`${k}: ${v}`.toLowerCase()), k);
+});

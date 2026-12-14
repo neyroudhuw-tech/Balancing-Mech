@@ -23,6 +23,23 @@ export async function visitPoint(req, salt, now = new Date()) {
 export const isPageLoad = (req, res) => req.method === 'GET' && PAGES.has(new URL(req.url).pathname) && res.status === 200 &&
   (req.headers.get('sec-fetch-dest') === 'document' || /text\/html/.test(req.headers.get('accept') || ''));
 
+// Security headers for everything the Worker serves (the page's own CSP is in a meta tag, which can't forbid framing).
+// app/_headers sets the same on the files served without the Worker (fonts).
+export const SECURITY = {
+  'strict-transport-security': 'max-age=31536000',
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'content-security-policy': "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  'cross-origin-opener-policy': 'same-origin'
+};
+function secured(res) {
+  const r = new Response(res.body, res);
+  for (const [k, v] of Object.entries(SECURITY)) r.headers.set(k, v);
+  return r;
+}
+
 // The Worker's fetch: the page and its files come from app/ (env.ASSETS), everything else goes to the proxy.
 // wrangler.toml runs the Worker first only for the page itself, so fonts and the like never reach this code.
 export async function route(req, env, ctx, proxyHandle) {
@@ -33,7 +50,11 @@ export async function route(req, env, ctx, proxyHandle) {
       const p = visitPoint(req, env.VISIT_SALT).then(d => env.VISITS.writeDataPoint(d)).catch(e => console.error('visits:', e));
       ctx?.waitUntil ? ctx.waitUntil(p) : await p;
     }
-    return res;
+    return secured(res);
   }
-  return proxyHandle(req, {origins: env.ALLOWED_ORIGINS});
+  // each address may make PROXY_RL's number of proxy calls a minute (wrangler.toml), so nobody can use the proxy as a
+  // free relay that gets the sources to block it; without the binding (npm run web) there is no limit
+  const ip = req.headers.get('cf-connecting-ip') || '';
+  const limit = env.PROXY_RL && ip ? async () => (await env.PROXY_RL.limit({key: ip})).success : null;
+  return secured(await proxyHandle(req, {origins: env.ALLOWED_ORIGINS, limit}));
 }

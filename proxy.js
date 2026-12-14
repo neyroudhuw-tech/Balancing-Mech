@@ -25,7 +25,8 @@ function allowed(origin, extra, self) {
   return LOCAL.test(origin) || list.includes(origin);
 }
 
-async function handle(req, {origins, fetch = globalThis.fetch} = {}) {
+// limit: an optional async () => boolean, false when this caller has made too many calls (the Worker's per-address limit)
+async function handle(req, {origins, fetch = globalThis.fetch, limit = null} = {}) {
   const origin = req.headers.get('origin') || '', self = new URL(req.url).origin;
   const cors = origin && allowed(origin, origins, self) ? {'access-control-allow-origin': origin, vary: 'origin', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400'} : {};
   const out = (o, status = 200) => new Response(JSON.stringify(o), {status, headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...cors}});
@@ -34,6 +35,7 @@ async function handle(req, {origins, fetch = globalThis.fetch} = {}) {
   const route = new URL(req.url).pathname.replace(/\/+$/, '').split('/').pop();
   if (route === 'ping') return out({ok: true, v: V});
   if (req.method !== 'POST') return out({error: 'Use POST'}, 405);
+  if (limit && !(await limit())) return out({error: 'Too many requests from this address: wait a minute and try again.', code: 'RATE'}, 429);
   let b;
   try { b = JSON.parse(await req.text()); } catch (e) { return out({error: 'The request was not JSON'}, 400); }
   try {
