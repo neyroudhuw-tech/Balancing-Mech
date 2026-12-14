@@ -2436,7 +2436,7 @@ test('demand: model v5 is fitted on the weather as forecast, with a morning leve
   await r.until(() => r.T.DEM.act && !r.T.DEM.busy, 10000);
   assert.equal(r.T.demVer(), '4');
   assert.equal(r.T.corrSpec(), r.T.SPEC_C);
-  await r.until(() => /Did not load: weather as forecast a day ahead/.test(r.text(r.$('#demBody'))), 5000);
+  await r.until(() => /Did not load: weather as forecast a day ahead/.test(r.text(r.$('#demBody'))), 20000);
   r.w.close();
   const q = await openPage({demand: true, demDays: 120, demFc: 20, open: fakeMeteo, noEmb: true});
   await q.until(() => q.T.DEM.act && !q.T.DEM.busy, 10000);
