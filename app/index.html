@@ -444,7 +444,7 @@ form.euks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:1
     <button type="button" data-pg="admin" id="admBtn">Admin</button>
   </nav>
   <div class="sidehd" id="aboutHd">About</div>
-  <nav aria-labelledby="aboutHd"><button type="button" id="specBtn">Download specification</button></nav>
+  <nav aria-labelledby="aboutHd" id="aboutNav"><button type="button" data-pg="about">Privacy, sources and corrections</button><button type="button" id="specBtn">Download specification</button></nav>
 </aside>
 <div class="content">
 
@@ -694,6 +694,7 @@ form.euks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:1
     <li><b>Map</b>: station sites come from the Power Station Dictionary (Open Source UK Energy Data, MIT licence), with some newer batteries and wind farms placed by hand at the town or substation in their name and marked as approximate. Interconnectors sit at their GB landing point. Stations without a mapped site are added up at their region, drawn dashed at the middle of that region's mapped stations. Coastline: Natural Earth.</li>
     <li>Excludes ancillary services, Capacity Market, CfD and constraint contracts outside the BM. Data: Elexon Insights Solution API (data.elexon.co.uk), public, no key.</li>
   </ul>
+  <p class="small muted">Contains BMRS data © Elexon Limited copyright and database right 2026. Also NESO, the Carbon Intensity API, Open-Meteo (CC BY 4.0), Ofgem, DESNZ and Octopus Energy: <button type="button" class="linkbtn" data-goabout>all sources, privacy and corrections</button>.</p>
 </div></footer>
 </div>
 
@@ -896,6 +897,44 @@ form.euks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:1
   </form>
   <div class="status"><div class="prog"><i id="brBar"></i></div><span id="brStatus">Pick a period of up to 92 days. It defaults to the last 30.</span></div>
   <div id="brRes"></div>
+</div></section>
+</main>
+<main id="pgAbout" class="guide" hidden>
+<section class="band"><div class="wrap gprose">
+  <div class="kick muted">About</div>
+  <h1>Privacy, data sources and corrections</h1>
+  <p class="lede">What this site keeps about you (very little), where every figure comes from, and how to tell us about a mistake.</p>
+  <h2>Privacy</h2>
+  <ul>
+    <li><b>No cookies, no advertising and no tracking scripts.</b></li>
+    <li><b>Your choices stay in your browser.</b> The day, page, filters, dashboards and settings you pick are kept in this browser's local storage so the page remembers them. They are never sent to us. Clearing the site's data in your browser removes them.</li>
+    <li><b>Counting visits.</b> When the page is loaded from this site, the server records one count with the page's path, the country Cloudflare gives for the connection, whether the browser looks like a robot, and a code made by scrambling (hashing) your IP address and browser name with a secret and the date. The address itself is not kept, and the code changes every day, so a visitor can be counted once a day but not followed. The counts are kept in Cloudflare's analytics store, which deletes them after about three months.</li>
+    <li><b>The data sources.</b> Your browser fetches figures straight from the public sources listed below, so, as with any website, they see your IP address.</li>
+    <li><b>The Europe page.</b> Sources that a browser can't reach directly are fetched through this site's proxy on Cloudflare, which passes the request, and your ENTSO-E token or key if you give one, only to that source. It stores nothing. Each address may make a limited number of proxy calls a minute.</li>
+    <li><b>Your own keys.</b> An ENTSO-E token, a national source's key or a Claude API key you enter is kept in this browser, not encrypted: anyone who can use this browser profile, and browser extensions with access to this site, could read it. Remove it with the page's Forget button or by clearing the site's data. The desktop app keeps keys encrypted.</li>
+    <li><b>The AI help</b> in the dashboard builder is optional and uses your own Claude API key. It sends the tile's settings and the summed-up figures it draws to Anthropic (api.anthropic.com), never the full detail; Anthropic's terms apply to what you send.</li>
+  </ul>
+  <h2>What the figures are, and aren't</h2>
+  <ul>
+    <li>Balancing Mechanism money is Elexon's <b>indicative</b> settlement: later settlement runs will move it.</li>
+    <li><b>Cashflow is not profit.</b> A payment says nothing about a station's costs, and a wind farm's bid often reflects the subsidy it gives up.</li>
+    <li>Owner groups are mapped by hand from public sources, and some only from the company registered to trade the unit. They may be out of date or wrong.</li>
+    <li>Nothing here is investment, trading or financial advice.</li>
+  </ul>
+  <h2>Corrections</h2>
+  <p id="aboutContact">If a figure, an owner or a station's place looks wrong, please tell us<span data-contact></span>, with the station or the date, and we will check it.</p>
+  <h2>Data sources and credits</h2>
+  <ul class="small">
+    <li><b>Elexon</b>, Insights Solution (data.elexon.co.uk): the Balancing Mechanism, generation, demand and prices. Contains BMRS data © Elexon Limited copyright and database right 2026.</li>
+    <li><b>NESO</b> (National Energy System Operator) data portal (api.neso.energy): balancing costs, BSUoS, demand forecasts, embedded wind and solar forecasts, boundary flows, response and reserve auctions, under NESO's open data licence.</li>
+    <li><b>Carbon Intensity API</b> (carbonintensity.org.uk, NESO with partners), CC BY 4.0.</li>
+    <li><b>Weather data by Open-Meteo.com</b>, CC BY 4.0.</li>
+    <li><b>Ofgem</b>, default tariff cap levels, and <b>DESNZ</b>, Renewable Energy Planning Database: Open Government Licence v3.0. NESO's TEC register.</li>
+    <li><b>Octopus Energy</b> public tariff API.</li>
+    <li>Station sites: <b>Power Station Dictionary</b> (Open Source UK Energy Data, MIT licence). Map outlines: <b>Natural Earth</b> (public domain).</li>
+    <li>Europe: <b>ENTSO-E</b> Transparency Platform; <b>Nord Pool</b> urgent market messages; <b>Energinet</b> Energi Data Service; <b>Elia</b> Open Data; <b>RTE</b> éCO2mix via ODRE; <b>Red Eléctrica</b> REData; <b>SMARD</b> (Bundesnetzagentur); with your own keys, <b>Fingrid</b>, <b>TenneT</b> and <b>Netztransparenz</b>.</li>
+    <li>Fonts: Inter and Space Grotesk, SIL Open Font License.</li>
+  </ul>
 </div></section>
 </main>
 <main id="pgEvidence" class="evidence" hidden>
@@ -4354,10 +4393,10 @@ const ADMIN_ON=!!window.bmw?.desktop||location.protocol==='file:'||/^(localhost|
 if(!ADMIN_ON)$('#admBtn').remove();
 function showPage(p){
   if(p==='admin'&&!ADMIN_ON)p='data';
-  PAGE=['guide','admin','product','products','builder','evidence','europe','insights','forecasts','siting','battrev'].includes(p)?p:'data';store.set('bmw_page',PAGE);
-  for(const [id,k] of [['#pgData','data'],['#pgGuide','guide'],['#pgAdmin','admin'],['#pgProduct','product'],['#pgProducts','products'],['#pgEvidence','evidence'],['#pgEurope','europe'],['#pgInsights','insights'],['#pgForecasts','forecasts'],['#pgSiting','siting'],['#pgBuild','builder'],['#pgBattRev','battrev']])$(id).hidden=PAGE!==k;
+  PAGE=['guide','admin','product','products','builder','evidence','europe','insights','forecasts','siting','battrev','about'].includes(p)?p:'data';store.set('bmw_page',PAGE);
+  for(const [id,k] of [['#pgData','data'],['#pgGuide','guide'],['#pgAdmin','admin'],['#pgProduct','product'],['#pgProducts','products'],['#pgEvidence','evidence'],['#pgEurope','europe'],['#pgInsights','insights'],['#pgForecasts','forecasts'],['#pgSiting','siting'],['#pgBuild','builder'],['#pgBattRev','battrev'],['#pgAbout','about']])$(id).hidden=PAGE!==k;
   document.body.classList.toggle('pg-europe',PAGE==='europe');
-  document.querySelectorAll('#pgTabs button').forEach(b=>{if(b.dataset.pg===(PAGE==='product'?'products':PAGE))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  document.querySelectorAll('#pgTabs button,#aboutNav button[data-pg]').forEach(b=>{if(b.dataset.pg===(PAGE==='product'?'products':PAGE))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   closeSide();
   if(PAGE==='admin')openAdmin();
   if(PAGE==='product')renderProduct();
@@ -4373,6 +4412,10 @@ function showPage(p){
   liveTimer();
 }
 $('#pgTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-pg]');if(b)showPage(b.dataset.pg)});
+$('#aboutNav').addEventListener('click',e=>{const b=e.target.closest('button[data-pg]');if(b)showPage(b.dataset.pg)});
+// where to send corrections: set before going live (an email address or a web page); empty says it is to come
+const CONTACT='';
+for(const e of document.querySelectorAll('[data-contact]'))e.innerHTML=CONTACT?(/^https?:/.test(CONTACT)?` at <a href="${esc(CONTACT)}" target="_blank" rel="noopener">${esc(CONTACT)}</a>`:` at <a href="mailto:${esc(CONTACT)}">${esc(CONTACT)}</a>`):' (a contact address is to be added)';
 // "see it in the data" buttons in the guide
 document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(!g)return;
   showPage($(g.dataset.goto)?.closest('#pgEurope')?'europe':'data');
@@ -4954,8 +4997,9 @@ async function webProxy(url,save){
 }
 function webForget(){lsDel('bmw_proxy');WEB.saved=false;WEB.url=WEB.base='';if(window.bmw?.europe?.web)window.bmw=undefined;EU.key=null;EU.Z=null;EU.det={};for(const k in EX)delete EX[k];renderEurope()}
 if(!window.bmw&&!TEST?.noProxy){
-  // npm run web (localhost) and the Cloudflare Worker (*.workers.dev) serve the page and the proxy together
-  const saved=store.get('bmw_proxy'),local=/^https?:$/.test(location.protocol)&&(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||/\.workers\.dev$/.test(location.hostname));
+  // npm run web (localhost), the Cloudflare Worker (*.workers.dev) and a domain of its own serve the page and the proxy
+  // together, so the page tries its own address; elsewhere (GitHub Pages) that quietly finds nothing
+  const saved=store.get('bmw_proxy'),local=/^https?:$/.test(location.protocol);
   WEB.saved=!!saved;
   if(saved||local)setTimeout(()=>webProxy(saved||location.origin,false).catch(e=>{WEB.err=saved?e.message:'';renderEurope()}),0);
 }
@@ -6301,7 +6345,7 @@ function aiHtml(){
     ${BAI.props.length?`<ul class="bprops">${BAI.props.map((t,i)=>{const p=PRODUCTS.find(x=>x.id===t.product);return `<li><b>${esc(t.title)}</b> <span class="small muted">${esc(BLD_CHARTS.find(c=>c[0]===t.chart)?.[1]||t.chart)} of ${esc(p?.name||t.product)}${p&&!pAvail(p)?' (not loaded yet)':''}</span>${t.why?`<br><span class="small">${esc(t.why)}</span>`:''} <button type="button" data-baip="${i}">Add</button></li>`}).join('')}</ul><p><button type="button" data-baip="-1">Add all ${BAI.props.length}</button></p>`:''}
     <details class="baikey"${set?'':' open'}><summary>Claude API key: ${set?'saved':'not set'}</summary>
       <p class="small">The AI help uses the Claude API with your own key (from console.anthropic.com, under API keys); you pay Anthropic for what you use. It uses ${esc(AI_MODEL)}. Everything else on this page works without a key.</p>
-      <p class="small">${window.bmw?.ai?(K?.encrypted?'The key is kept in the settings folder, encrypted by Windows, and only sent to api.anthropic.com.':'The key is kept in the settings folder (Windows encryption is not available here, so it is stored as plain text) and only sent to api.anthropic.com.'):'In this browser copy the key is kept in this browser\'s storage, <b>not encrypted</b>: anyone who can use this browser profile could read it. The page sends it only to api.anthropic.com. The desktop app keeps it encrypted.'}</p>
+      <p class="small">${window.bmw?.ai?(K?.encrypted?'The key is kept in the settings folder, encrypted by Windows, and only sent to api.anthropic.com.':'The key is kept in the settings folder (Windows encryption is not available here, so it is stored as plain text) and only sent to api.anthropic.com.'):'In this browser copy the key is kept in this browser\'s storage, <b>not encrypted</b>: anyone who can use this browser profile, and browser extensions allowed on this site, could read it. Use a key with a monthly spending limit (set in the Claude Console) and remove it when you are done. The page sends it only to api.anthropic.com. The desktop app keeps it encrypted.'}</p>
       <div class="btnrow"><label class="f">Key<input type="password" id="aiKey" autocomplete="off" spellcheck="false" placeholder="${set?'Saved: paste a new key to replace it':'sk-ant-…'}"></label><button type="button" data-bact="aikey">Save key</button>${set?'<button type="button" class="ghost" data-bact="aikeyrm">Remove key</button>':''}</div>
       ${BAI.keyMsg?`<p class="small" aria-live="polite">${esc(BAI.keyMsg)}</p>`:''}</details></section>`;
 }
@@ -6382,6 +6426,7 @@ async function aiExplain(t){
 const SPEC={
   pages:[
     ['Dashboard','One settlement day at a time: who was paid to balance the grid, how much, where and why. Most sections below are on this page.'],
+    ['Privacy, sources and corrections','What the site keeps about visitors (no cookies; a daily hashed visit count), every data source with its credit and licence, what the figures are and are not, and how to report a mistake.'],
     ['Guide: balancing and your bill','A plain-English guide for households: what balancing is, offers and bids, constraints, how the cost reaches bills, a calculator and a glossary.'],
     ['Forecasts','The demand model opened up: choose its inputs (temperature, sunshine, wind, calendar, recent demand, the week before, solar generation) and the weather (as it happened, or as forecast a day ahead for a fair test), and see how it compares with NESO\'s day-ahead forecast over 14, 28 or 56 days, where it goes wrong (by half-hour, day type, temperature and sunshine), each input\'s part in a forecast, a log of experiments, the model\'s versions, and a daily track record of forecasts made before the day.'],
     ['Insights','Short written pieces on what the data shows, each with key numbers, a plain commentary, what the data can\'t show, and method: who earned what from constraints over a period by owner group (with a year earlier where added up), balancing costs over 12 months, the loaded day, and how close NESO\'s demand forecasts get. Each can be saved as a standalone report (HTML) or copied as text.'],
@@ -6500,6 +6545,7 @@ async function downloadSpec(){
   catch(e){logErr('spec: download',e)}
 }
 $('#specBtn').addEventListener('click',downloadSpec);
+document.addEventListener('click',e=>{if(e.target.closest('[data-goabout]'))showPage('about')});
 // the menu entries, and a link under each chart and table on the dashboard
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pg-go]');if(b){e.preventDefault();showPage(b.dataset.pgGo);document.documentElement.scrollTop=0}});
 for(const p of PRODUCTS){const el=$(p.host||p.anchor);if(!el)continue;let host=p.host?el:el.closest('.scroll,.fig-box,.rg,ol,#warns')||el;if(host.nextElementSibling?.classList.contains('why'))host=host.nextElementSibling;host.insertAdjacentHTML('afterend',`<p class="prodlink"><button type="button" class="linkbtn" data-prod="${p.id}">Data product: ${esc(p.name)} ›</button></p>`)}

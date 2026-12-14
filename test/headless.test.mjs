@@ -228,7 +228,7 @@ async function openPage(opts = {}) {
   }});
   const w = dom.window, $ = s => w.document.querySelector(s);
   const until = async (f, ms = 5000) => { const t = Date.now(); while (!f()) { if (Date.now() - t > ms) throw new Error('timed out'); await new Promise(r => setTimeout(r, 25)); } };
-  await until(() => /Loaded|Could not load/.test($('#statusText').textContent));
+  try { await until(() => /Loaded|Could not load/.test($('#statusText').textContent)); } catch (e) { throw new Error('page did not load: ' + $('#statusText').textContent.slice(0, 200) + ' | ' + errors.slice(0, 2).join(' | ')); }
   const text = el => el.textContent.replace(/\s+/g, ' ').trim();
   const blobText = () => new Promise(r => { const f = new w.FileReader(); f.onload = () => r(f.result); f.readAsText(w.__lastBlob); });
   return {w, $, until, text, counts, errors, logs, blobText, T: w.__bmwTest};
@@ -2074,11 +2074,13 @@ test('browser copy: on localhost the Europe page finds the proxy and works as in
 
 test('browser copy: elsewhere the page asks for a proxy address, remembers it and can forget it', async () => {
   const seen = [];
-  const p = await openPage({europe: true, open: fakeOpenDirect, proxy: viaProxy(seen, 'https://neyroudhuw-tech.github.io')});
+  // as on GitHub Pages: the page's own address has no proxy (the page tries it, quietly), the Worker's has
+  const via = viaProxy(seen, 'https://neyroudhuw-tech.github.io');
+  const p = await openPage({europe: true, url: 'https://neyroudhuw-tech.github.io/Balancing-Mech/', open: fakeOpenDirect, proxy: (url, init) => url.startsWith('https://neyroudhuw-tech.github.io/') ? Promise.resolve({ok: false, status: 404, json: async () => { throw new Error('not JSON'); }}) : via(url, init)});
   const {$, w, text, until} = p;
   $('#pgTabs button[data-pg=europe]').click();
   await until(() => $('#euProxyForm'));
-  assert.equal(w.bmw, undefined, 'no proxy looked for away from localhost');
+  assert.equal(w.bmw, undefined, 'no proxy at the address the page came from');
   $('#euProxyIn').value = 'not a url';
   $('#euProxyForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
   await until(() => /Give the proxy's address/.test(text($('#euKey'))));
@@ -3025,4 +3027,30 @@ test('demand: the model is worked out only near the screen, in steps, so the pag
     assert.deepEqual(errors, []);
     assert.deepEqual(logs, []);
   } finally { p.w.close(); }
+});
+
+/* ---------- going live on a domain of its own ---------- */
+test('go-live: on a domain of its own the page finds its proxy, and the About page gives privacy, credits and corrections', async () => {
+  const seen = [];
+  const p = await openPage({url: 'https://bm.example.org/', proxy: viaProxy(seen, 'https://bm.example.org'), seed: w => { w.__bmwTest.publicWeb = true; }});
+  const {$, w, text, until, T, errors} = p;
+  try {
+    await until(() => w.bmw?.europe?.web, 5000);
+    assert.equal(w.localStorage.getItem('bmw_proxy'), null, 'found by itself, nothing saved');
+    assert.equal(w.bmw.desktop, undefined);
+    // the footer credits Elexon and links to the page
+    assert.match(text($('footer.band')), /Contains BMRS data © Elexon Limited copyright and database right 2026/);
+    $('footer.band [data-goabout]').click();
+    assert.equal($('#pgAbout').hidden, false);
+    assert.equal(w.localStorage.getItem('bmw_page'), 'about');
+    assert.equal($('#aboutNav button[data-pg=about]').getAttribute('aria-current'), 'page');
+    const body = text($('#pgAbout'));
+    assert.match(body, /No cookies, no advertising and no tracking scripts/);
+    assert.match(body, /The address itself is not kept/);
+    assert.match(body, /Weather data by Open-Meteo\.com, CC BY 4\.0/);
+    assert.match(body, /Cashflow is not profit/);
+    assert.match(text($('#aboutContact')), /a contact address is to be added/);
+    assert.equal($('#admBtn'), null, 'no Admin on a public domain');
+    assert.deepEqual(errors, []);
+  } finally { w.close(); }
 });
