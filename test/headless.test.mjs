@@ -10,6 +10,8 @@ import {sync as syncLocations} from '../scripts/sync-locations.mjs';
 import {sync as syncConfig} from '../scripts/sync-config.mjs';
 import {sync as syncBatteries} from '../scripts/sync-batteries.mjs';
 import {sync as syncPipeline} from '../scripts/sync-pipeline.mjs';
+import {sync as syncAreas} from '../scripts/sync-areas.mjs';
+import {areaRows, councilName} from '../scripts/build-areas.mjs';
 import {pipelineRows} from '../scripts/build-pipeline.mjs';
 import {mergeChanges} from '../scripts/admin-write.mjs';
 
@@ -1021,6 +1023,70 @@ test('where to build: turn-down and turn-up by region beside the storage there, 
   T.openProduct('pipeline');
   assert.equal(T.pdata().D.length, T.PIPE.rows.length);
   assert.ok(T.pdata().S.every(r => r.projects > 0));
+  assert.deepEqual(errors, []);
+  w.close();
+});
+
+test('projects by council in the page match data/area-projects.csv, and REPD rows are filtered and given a council', () => {
+  const r = syncAreas();
+  assert.equal(r.changed, false, 'run npm run areas:sync');
+  assert.deepEqual(r.problems, []);
+  assert.ok(r.n > 5000 && r.councils > 300);
+  const row = (id, tech, mw, by, E, N, extra = {}) => ({'Ref ID': id, 'Technology Type': tech, 'Development Status (short)': 'Operational', 'Site Name': 'Site ' + id, 'Installed Capacity (MWelec)': String(mw), 'Planning Authority': by, 'X-coordinate': String(E), 'Y-coordinate': String(N), Country: 'England', ...extra});
+  const {rows, skipped} = areaRows([
+    row('1', 'Solar Photovoltaics', 20, 'Leeds City Council', 430000, 433000),
+    row('2', 'Wind Onshore', 50, 'The Planning Inspectorate - National Infrastructure', 431000, 434000),
+    row('3', 'Wind Offshore', 900, 'Marine Management Organisation', 600000, 450000),
+    row('4', 'Solar Photovoltaics', 0.5, 'Leeds', 430000, 433000),
+    row('5', 'Battery', 0.5, 'Wakefield', 440000, 420000),
+    row('1', 'Battery', 9, 'Leeds', 430000, 433000),
+    row('6', 'Solar Photovoltaics', 5, 'Leeds', 430000, 433000, {'Development Status (short)': 'Application Refused'})]);
+  assert.deepEqual(rows.map(x => [x.repd_id, x.council, x.national]), [['1', 'Leeds', 0], ['2', 'Leeds', 1], ['5', 'Wakefield', 0]]);
+  assert.equal(rows[1].decided_by, 'The Planning Inspectorate - National Infrastructure');
+  assert.deepEqual([skipped.offshore, skipped.small, skipped.repeated], [1, 1, 1]);
+  assert.equal(councilName('Salford Metropolitan Borough Council'), 'Salford');
+  assert.equal(councilName('County Durham'), 'County Durham');
+});
+
+test('your area: a council\'s projects by technology and status, its grid region, a brief and a product', async () => {
+  const {$, w, T, text, blobText, until, errors} = await openPage();
+  $('#pgTabs button[data-pg=area]').click();
+  assert.equal($('#pgArea').hidden, false);
+  assert.match(text($('#areaBody')), /Councils with the most consented and planned/);
+  // every project is in exactly one council, and the totals add up
+  const P = T.areaProjects(), all = T.areaTotals();
+  assert.equal(P.length, T.AREA.rows.length);
+  assert.ok(Math.abs(all.reduce((a, t) => a + t.o + t.c_ + t.a + t.p, 0) - P.reduce((a, p) => a + p.mw, 0)) < 1e-6);
+  // batteries take their names from the Where to build pipeline
+  assert.ok(P.filter(p => p.gr === 'batt').every(p => p.site));
+  // choose a council by typing part of its name
+  const c = all.slice().sort((a, b) => b.n - a.n)[0].c;
+  $('#arIn').value = c.slice(0, 5).toLowerCase();
+  $('#arForm').dispatchEvent(new w.Event('submit', {bubbles: true, cancelable: true}));
+  const pick = T.AREA.A.find(a => a.toLowerCase().startsWith(c.slice(0, 5).toLowerCase()));
+  assert.equal(T.AR.c, pick);
+  assert.equal(w.localStorage.getItem('bmw_area'), pick);
+  const X = T.area(pick), body = text($('#areaBody'));
+  assert.ok(body.includes(pick + ' has '));
+  assert.match(body, /of \d+ councils for capacity consented or in planning/);
+  assert.match(body, /grid region/);
+  assert.match(body, /Over .*NESO paid/);
+  assert.equal(X.P.length, P.filter(p => p.c === pick).length);
+  assert.ok(Math.abs(X.tot.o + X.tot.c + X.tot.a + X.tot.p - X.P.reduce((a, p) => a + p.mw, 0)) < 1e-6);
+  assert.ok($('#arMap svg circle'), 'the map draws the projects');
+  assert.equal($('#areaBody .arproj tbody').children.length, X.P.length);
+  // the brief has no scripts
+  w.__lastBlob = null;
+  $('#areaBody [data-ar-act=report]').click();
+  const html = await blobText();
+  assert.match(html, /^<!DOCTYPE html>/);
+  assert.ok(html.includes(': renewables, storage and the grid'));
+  assert.match(html, /<svg/);
+  assert.doesNotMatch(html, /<script/i);
+  // the product
+  T.openProduct('area');
+  assert.equal(T.pdata().D.length, X.P.length);
+  assert.ok(Math.abs(T.pdata().S.reduce((a, r) => a + r.mw, 0) - X.P.reduce((a, p) => a + p.mw, 0)) < 1e-6);
   assert.deepEqual(errors, []);
   w.close();
 });
