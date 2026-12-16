@@ -16,6 +16,7 @@ Windows desktop app (Electron) that shows who got paid to balance the GB grid: B
 - `scripts/sync-locations.mjs`: writes `LOC` and `LOC_APPROX` between `LOCATIONS:BEGIN` and `LOCATIONS:END`. It warns on coordinates outside GB and on duplicate keys.
 - `data/batteries.csv`: one row per battery station (from Elexon's unit list) with proposed links to REPD and the TEC register; see Batteries. Built by `scripts/build-batteries.mjs`; `data/batteries-review.csv` holds verdicts on single links; `data/batteries-meta.json` the register editions; `data/batteries-SOURCES.txt` the licences.
 - `data/battery-pipeline.csv`: every GB battery project in REPD that is operating, under construction, consented or in planning, with its site (`data/pipeline-meta.json` the edition). Built by `scripts/build-pipeline.mjs`; never hand-edit it. `scripts/sync-pipeline.mjs` writes `PIPE` between `PIPELINE:BEGIN` and `PIPELINE:END`. See Where to build.
+- `data/area-projects.csv`: every renewable and storage project in REPD of 1 MW or more (and every battery) that is operating, under construction, consented or in planning, with its council (`data/areas-meta.json` the edition). Built by `scripts/build-areas.mjs`; never hand-edit it. `scripts/sync-areas.mjs` writes `AREA` between `AREAS:BEGIN` and `AREAS:END`. See Your area.
 - `scripts/sync-batteries.mjs`: writes `BATT` and `BATT_META` between `BATTERIES:BEGIN` and `BATTERIES:END`, with only links marked `reviewed` or `confident`.
 - `scripts/build-map.mjs`: writes the GB outline (`GB`: projected SVG paths and projection constants) between `MAP:BEGIN` and `MAP:END`, from Natural Earth's 1:50m map units GeoJSON. You only need to run it if the outline or the map's extent changes.
 - `scripts/build-europe-map.mjs`: writes the Europe outline (`EUMAP`) between `EUMAP:BEGIN` and `EUMAP:END`, from the same Natural Earth file, clipped to the view. Run it only if the outline or the extent changes (`npm run europe-map -- <geojson>`).
@@ -45,6 +46,8 @@ npm run batteries    # re-download REPD, the TEC register and Elexon units and r
 npm run batteries:sync   # after editing data/batteries.csv or the review file
 npm run pipeline     # re-download REPD and rebuild data/battery-pipeline.csv (each quarter), then:
 npm run pipeline:sync
+npm run areas         # re-download REPD and rebuild data/area-projects.csv (each quarter, with the pipeline), then:
+npm run areas:sync
 npm run europe-map -- <ne_50m_admin_0_map_units.geojson>   # only if the Europe outline changes
 npm run eu-owners    # after editing data/eu-owners.csv
 npm run pricecap -- <default-tariff-cap-level.xlsx> <url>   # after each Ofgem cap announcement
@@ -324,6 +327,14 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - **Keep it current:** REPD is quarterly; run `npm run pipeline` and `npm run pipeline:sync` with each edition (and `npm run batteries` for the links).
 - On real data (1 Oct to 7 Dec 2026): £79.5m paid to turn down, 98% in Scotland (97% of that to wind); North Scotland £37k per MW of storage built or building against South Scotland's £5k; £1.17bn paid to turn up in England and Wales, 91% to gas.
 
+## Your area
+
+- Page **Your area** (`#pgArea`, `renderArea`, `AR`, menu entry after Where to build, `bmw_page` = `area`; the council is remembered as `bmw_area`): for council planners. Pick a council (typed, matched on the start of its name) or one from the table of councils with the most consented and planned.
+- Data (`AREA`, `{ed, built, A: councils, T: technologies, rows}`; a row is `[REPD id, site, technology index, council index, MW, status, lat, lon, 1 if decided nationally]`): `build-areas.mjs` keeps REPD projects operating, under construction, consented or in planning in GB, 1 MW or more (`MIN_MW`) and every battery, with REPD's planning authority as the council (`councilName` drops "Council" and the like). Offshore wind, tidal and wave sit in no council and are left out. Projects decided nationally (`NATIONAL`: the Planning Inspectorate, Scottish Government section 36, Welsh Government, Marine Scotland, DECC and the like) take the council of the nearest project a council decided, and are marked. REPD's odd repeated id keeps its first row. Battery rows already in `PIPE` carry no name in `AREA` (`areaProjects` takes it, and the operator, from `PIPE`), so the page holds it once.
+- `area(c)`: totals by status and by technology group (`AR_G`, `arGroup`: solar, onshore wind, batteries, hydro and pumped storage, bioenergy and waste, other), ranks among councils (`areaTotals`), the grid regions its projects sit in (`regionAt`, needs `REF`), and from `sitSource()` (the period added up, otherwise the loaded day) what NESO paid in those regions and to stations within `AR_KM` (10 km) of its projects.
+- The page: figures, findings (`arPoints`, neutral), a zoomable map (`arMapSvg` with `wireZoom`, state `AR.map`, fitted to the council's projects by `arFit`; other councils' projects as grey dots, stations paid as faint circles), by technology, stations nearby, every project, `AR_CANT`, and **Download the committee brief (HTML)** (`arReport`: inline styles, no scripts). Product `area` (Reference group, `need: 'area'`).
+- Not yet: grid headroom at local substations (the distribution network operators' heat maps and embedded capacity registers), local demand and fuel poverty (DESNZ sub-national statistics), council boundaries.
+
 ## Battery revenue
 
 - Page **Battery revenue** (`#pgBattRev`, `renderBr`, `BR`, menu entry after Where to build, `bmw_page` = `battrev`): what each battery in `BATT` earned over a period of up to 92 days (`BR_MAX`; defaults to the last 30), in £ and per MW of export power a year (total ÷ `BATT[k].mw` × 365 ÷ days). Rank by per MW or total (`bmw_brsort`), add up by owner group (split by stake), route to market (lead party) or region (`brGroups`, `bmw_brby`), the fleet day by day (`#cBr`, per MW a year), units outside the list, findings (`brPoints`, neutral), `BR_CANT` and method.
@@ -435,6 +446,7 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 
 - British English, £m with one decimal in tables, plain labels, no jargon in the UI without a note in the footer.
 - Keep `app/index.html` self-contained, and keep the page working with no `window.bmw` (browser copy).
+- **Look**: light by default whatever Windows is set to; the menu's Appearance switch (`#themeSw`) offers Light, Dark or Auto (follows the system), remembered as `bmw_theme` and applied before the first paint (`data-theme` on `<html>`, which sets `color-scheme`, so every `light-dark()` colour follows). Sections (`.band`) are cards on a soft canvas (`--canvas`); the finding (`.band.hero`) sits on a deep green gradient with white text. The look's rules are in the `LOOK` style block, after the main one.
 - Charts are hand-drawn SVG. Keep a single y-axis per chart and keep colours on the existing CSS variables. New time-axis charts go through `icWire` (see Interactive charts).
 - Commits and documents are authored by Huw. Commit messages are plain, with no co-author or tool attribution lines.
 
