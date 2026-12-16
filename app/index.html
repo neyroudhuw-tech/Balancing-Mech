@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' http://localhost:* http://127.0.0.1:* https://*.workers.dev https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
 <title>BM Winners</title>
+<script>try{const t=localStorage.getItem('bmw_theme');if(t==='dark'||t==='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%231d2b36%27/%3E%3Cpath d=%27M9 2 4 9h3l-1 5 5-7H8z%27 fill=%27%23f2b632%27/%3E%3C/svg%3E">
 <style>
 /* Fonts ship with the app (app/fonts, SIL Open Font License), so nothing is fetched from Google and the page
@@ -22,7 +23,7 @@ PICTURE: the Enact-style waterfall beside the half-hourly cost profile.
 COLOUR and TYPE: white, ink #0b0b10, signal green band behind the finding; Space Grotesk over Inter.
 LAYOUT: control bar, green finding band, two charts, ranked tables, then context and comparison.
 */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 --bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e9f1ec);--ink2:light-dark(#5a5f68,#9db0a5);
 --line:light-dark(#e7e7e7,#1d3127);--axis:light-dark(#c2c2c2,#3a4f44);--mist:light-dark(#eafaf2,#0c2117);
 --card:light-dark(#ffffff,#0a1a12);--green:#00a862;--onGreen:#03140b;
@@ -424,12 +425,83 @@ body.pg-europe #form,body.pg-europe #status{display:none}
 form.euks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}form.euks>div{flex:1 1 100%}
 #pgEurope h4.small{font-size:14px;margin:16px 0 6px}#euNat .pmeta{margin:8px 0}#euWhy h3{margin-bottom:4px}
 </style>
+<style>
+/* LOOK (2026-12): light by default, sections as cards on a soft canvas, the finding on a deep green gradient.
+   Dark is a choice (Menu, Appearance), or follows Windows with "Auto". Colours stay on the same variables. */
+:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=auto]{color-scheme:light dark}
+:root{
+--canvas:light-dark(#f3f5f8,#0c0f14);
+--bg:light-dark(#ffffff,#161c24);--card:light-dark(#ffffff,#161c24);
+--ink:light-dark(#0f172a,#e6ebf2);--ink2:light-dark(#5b6576,#9aa5b5);
+--line:light-dark(#e7eaf0,#252d38);--axis:light-dark(#cdd3dd,#3b4553);--mist:light-dark(#eef7f2,#1a232d);
+--green:#00a862;--deep:#063a2a;--total:light-dark(#0f172a,#e6ebf2);
+--shadow:light-dark(0 1px 2px rgba(15,23,42,.04),0 1px 2px rgba(0,0,0,.3)),light-dark(0 8px 24px -12px rgba(15,23,42,.12),0 8px 24px -12px rgba(0,0,0,.5));
+--r:20px}
+body{background:var(--canvas)}
+.content{padding:clamp(8px,1.4vw,18px) clamp(8px,1.6vw,22px) 28px}
+.band{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);margin:0 0 clamp(10px,1.2vw,16px);padding:clamp(20px,2.6vw,40px) clamp(18px,3vw,44px)}
+.band+.band{border-top:1px solid var(--line)}
+.content>header.band{background:transparent;border:0;box-shadow:none;padding-top:clamp(10px,1.4vw,18px);padding-bottom:clamp(6px,1vw,12px)}
+.content>header.band .bar>div:first-child b,.content>header.band h1{letter-spacing:-.02em}
+footer.band{background:transparent;border:0;box-shadow:none}
+h1{letter-spacing:-.025em}h2{letter-spacing:-.015em}
+.kick{text-transform:uppercase;letter-spacing:.08em;font-size:12px!important;font-weight:700}
+/* the finding */
+.band.hero{position:relative;overflow:hidden;border:0;color:#fff;
+  background:radial-gradient(120% 140% at 100% 0%,rgba(0,214,125,.45) 0%,rgba(0,214,125,0) 55%),linear-gradient(135deg,#06291e 0%,#0a4a35 55%,#00804b 100%)}
+.band.hero .muted,.band.hero .kick{color:rgba(255,255,255,.72)}
+.hero .sub{color:rgba(255,255,255,.88)}
+.hero .figs{gap:10px;background:none;border-radius:0;overflow:visible}
+.hero .fig{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px 16px;backdrop-filter:blur(4px)}
+.hero .fig-l{color:rgba(255,255,255,.75);font-weight:600;letter-spacing:.01em}
+.hero .fig-n{color:#fff}
+.hero .fig-s,.hero .fig-cmp,#figNote{color:rgba(255,255,255,.78);opacity:1}
+.hero button{color:#fff;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.06)}
+.hero button:hover{background:rgba(255,255,255,.14)}
+.hero .jt{border-bottom-color:rgba(255,255,255,.6)}
+/* controls */
+input,select,button{border-radius:10px;border-color:var(--line);background:var(--card)}
+input:hover,select:hover{border-color:var(--axis)}
+button.go{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 6px 16px -8px rgba(0,168,98,.7)}
+button.go:hover{background:#009657}
+button:not(.go):not(.linkbtn):not(.icchip):hover{border-color:var(--axis)}
+.tabs button{border-color:var(--line)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--card)}
+.prog{background:var(--mist)}
+/* cards inside cards: flatter, softer */
+.note,.bnote{border-radius:14px}
+.mpanel,.btile,.bai,.bed,.pcard,.icdet{border-radius:16px;border-color:var(--line)}
+.pcard{transition:transform .15s,box-shadow .15s,border-color .15s}
+.pcard:hover,.pcard:focus-visible{border-color:var(--green);transform:translateY(-2px);box-shadow:var(--shadow)}
+.mfig{border-radius:12px}
+.pfilters{border-radius:16px}
+th{border-bottom-color:var(--line);text-transform:uppercase;letter-spacing:.05em;font-size:11px}
+tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
+.icchip{border-color:var(--line)}
+.icread{border-radius:10px}
+/* the menu */
+.side{background:var(--card);border-right:1px solid var(--line);padding:20px 14px 24px}
+.sidebrand{display:flex;align-items:center;gap:10px;font-size:18px;letter-spacing:-.02em;padding:2px 8px 18px}
+.sidebrand .logo{width:28px;height:28px;border-radius:8px;flex:none;background:linear-gradient(135deg,#0a4a35,#00a862);display:grid;place-items:center}
+.sidebrand .logo svg{width:16px;height:16px}
+.side nav button{border-radius:10px;padding:8px 12px;color:var(--ink2);font-weight:500}
+.side nav button:hover{background:var(--mist);color:var(--ink)}
+.side nav button[aria-current=page]{background:color-mix(in srgb,var(--green) 12%,var(--card));color:var(--ink);font-weight:600;box-shadow:none}
+.side nav button[aria-current=page]::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:8px;vertical-align:2px}
+.sidehd{letter-spacing:.08em;font-size:11px}
+.theme{display:flex;gap:2px;margin:14px 8px 0;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--canvas)}
+.theme button{flex:1;min-height:32px;border:0;border-radius:9px;background:transparent;font-size:13px;font-weight:500;color:var(--ink2);padding:0 6px}
+.theme button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+@media(max-width:900px){.content{padding:8px}}
+@media(prefers-reduced-motion:reduce){.pcard{transition:none}.pcard:hover{transform:none}}
+</style>
 </head>
 <body>
 <div id="sbx" class="sbx" role="dialog" aria-modal="true" aria-labelledby="sbxH" hidden></div>
 <div id="tip" hidden></div>
 <aside class="side" id="side" aria-label="Menu">
-  <div class="sidebrand">BM Winners</div>
+  <div class="sidebrand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 11h3l2-6 2 8 2-4h3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>BM Winners</div>
   <nav aria-label="Pages" id="pgTabs">
     <button type="button" data-pg="data">Dashboard</button>
     <button type="button" data-pg="insights">Insights</button>
@@ -445,6 +517,10 @@ form.euks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:1
   </nav>
   <div class="sidehd" id="aboutHd">About</div>
   <nav aria-labelledby="aboutHd" id="aboutNav"><button type="button" data-pg="about">Privacy, sources and corrections</button><button type="button" id="specBtn">Download specification</button></nav>
+  <div class="sidehd" id="themeHd">Appearance</div>
+  <div class="theme" role="group" aria-labelledby="themeHd" id="themeSw"><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button><button type="button" data-theme="auto">Auto</button></div>
+  <script>(()=>{const sw=document.getElementById('themeSw'),cur=()=>document.documentElement.dataset.theme||'light',mark=()=>{for(const b of sw.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.theme===cur()))};
+  sw.addEventListener('click',e=>{const t=e.target.closest('button')?.dataset.theme;if(!t)return;if(t==='light')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;try{localStorage.setItem('bmw_theme',t)}catch(x){}mark()});mark()})()</script>
 </aside>
 <div class="content">
 

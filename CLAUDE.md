@@ -435,6 +435,7 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 
 - British English, £m with one decimal in tables, plain labels, no jargon in the UI without a note in the footer.
 - Keep `app/index.html` self-contained, and keep the page working with no `window.bmw` (browser copy).
+- **Look**: light by default whatever Windows is set to; the menu's Appearance switch (`#themeSw`) offers Light, Dark or Auto (follows the system), remembered as `bmw_theme` and applied before the first paint (`data-theme` on `<html>`, which sets `color-scheme`, so every `light-dark()` colour follows). Sections (`.band`) are cards on a soft canvas (`--canvas`); the finding (`.band.hero`) sits on a deep green gradient with white text. The look's rules are in the `LOOK` style block, after the main one.
 - Charts are hand-drawn SVG. Keep a single y-axis per chart and keep colours on the existing CSS variables. New time-axis charts go through `icWire` (see Interactive charts).
 - Commits and documents are authored by Huw. Commit messages are plain, with no co-author or tool attribution lines.
 
