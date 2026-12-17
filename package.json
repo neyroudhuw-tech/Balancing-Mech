@@ -17,6 +17,8 @@
     "config": "node scripts/sync-config.mjs",
     "batteries": "node scripts/build-batteries.mjs",
     "batteries:sync": "node scripts/sync-batteries.mjs",
+    "shapes": "node scripts/build-shapes.mjs",
+    "shapes:sync": "node scripts/sync-shapes.mjs",
     "pipeline": "node scripts/build-pipeline.mjs",
     "pipeline:sync": "node scripts/sync-pipeline.mjs",
     "areas": "node scripts/build-areas.mjs",

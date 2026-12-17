@@ -14,6 +14,22 @@ VIEW.kx = +(Math.cos(54.5 * Math.PI / 180) * VIEW.ky).toFixed(3);
 VIEW.w = Math.round((VIEW.lon1 - VIEW.lon0) * VIEW.kx);
 VIEW.h = Math.round((VIEW.lat1 - VIEW.lat0) * VIEW.ky);
 const proj = ([lon, lat]) => [(lon - VIEW.lon0) * VIEW.kx, (VIEW.lat1 - lat) * VIEW.ky];
+// The maps' frame is wider than GB, so there is sea either side of it, as on a web map: from west of Ireland to the
+// Norwegian and Dutch coasts. Neighbouring land is drawn in it, clipped to it.
+VIEW.fx = Math.round((-10.7 - VIEW.lon0) * VIEW.kx); VIEW.fw = Math.round((5.4 - VIEW.lon0) * VIEW.kx) - VIEW.fx;
+// Sutherland–Hodgman against a rectangle a little bigger than the frame
+function clipRing(ring, x0, y0, x1, y1) {
+  const edges = [[p => p[0] >= x0, (a, b) => [x0, a[1] + (b[1] - a[1]) * (x0 - a[0]) / (b[0] - a[0])]], [p => p[0] <= x1, (a, b) => [x1, a[1] + (b[1] - a[1]) * (x1 - a[0]) / (b[0] - a[0])]],
+    [p => p[1] >= y0, (a, b) => [a[0] + (b[0] - a[0]) * (y0 - a[1]) / (b[1] - a[1]), y0]], [p => p[1] <= y1, (a, b) => [a[0] + (b[0] - a[0]) * (y1 - a[1]) / (b[1] - a[1]), y1]]];
+  let out = ring;
+  for (const [ins, cut] of edges) {
+    const src = out; out = [];
+    for (let i = 0; i < src.length; i++) { const a = src[(i + src.length - 1) % src.length], b = src[i];
+      if (ins(b)) { if (!ins(a)) out.push(cut(a, b)); out.push(b); } else if (ins(a)) out.push(cut(a, b)); }
+    if (!out.length) return out;
+  }
+  out.push(out[0]); return out;
+}
 
 // Douglas–Peucker. A closed ring starts and ends on the same point, so it is split at the point farthest
 // from the start and each half simplified on its own.
@@ -35,15 +51,17 @@ function simplify(pts, tol) {
   return pts.filter((_, i) => keep[i]);
 }
 export const area = r => Math.abs(r.reduce((s, [x, y], i) => { const [x2, y2] = r[(i + 1) % r.length]; return s + x * y2 - x2 * y; }, 0)) / 2;
-const inView = r => r.some(([x, y]) => x > -40 && x < VIEW.w + 40 && y > -40 && y < VIEW.h + 40);
+const inView = r => r.some(([x, y]) => x > VIEW.fx - 40 && x < VIEW.fx + VIEW.fw + 40 && y > -40 && y < VIEW.h + 40);
 
-function pathFor(features, tol, minArea) {
+function pathFor(features, tol, minArea, clip = false) {
   let d = '', n = 0;
   for (const f of features) {
     const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
     for (const poly of polys) {
-      const ring = poly[0].map(proj);                       // outer rings only: no lakes at this scale
-      if (!inView(ring) || area(ring) < minArea) continue;
+      let ring = poly[0].map(proj);                         // outer rings only: no lakes at this scale
+      if (!inView(ring)) continue;
+      if (clip) ring = clipRing(ring, VIEW.fx - 30, -30, VIEW.fx + VIEW.fw + 30, VIEW.h + 30);
+      if (ring.length < 4 || area(ring) < minArea) continue;
       const s = simplifyRing(ring, tol); if (s.length < 4) continue;
       let px = 0, py = 0;
       d += s.map(([x, y], i) => { const X = Math.round(x * 2) / 2, Y = Math.round(y * 2) / 2; const out = i ? `l${+(X - px).toFixed(1)} ${+(Y - py).toFixed(1)}` : `M${X} ${Y}`; px = X; py = Y; return out; }).join('').replace(/ -/g, '-') + 'z';
@@ -57,9 +75,9 @@ export function build(geojsonPath) {
   const g = JSON.parse(readFileSync(geojsonPath, 'utf8'));
   const by = name => g.features.filter(f => name.includes(f.properties.GEOUNIT));
   const land = pathFor(by(['England', 'Scotland', 'Wales']), 0.45, 1.5);
-  const near = pathFor(by(['Ireland', 'Northern Ireland', 'Isle of Man']), 0.8, 4);
-  const {lon0, lat1, kx, ky, w, h} = VIEW;
-  return {js: `const GB=${JSON.stringify({w, h, lon0, lat1, kx, ky, land: land.d, near: near.d})};`, land, near};
+  const near = pathFor(by(['Ireland', 'Northern Ireland', 'Isle of Man', 'France', 'Belgium', 'Netherlands', 'Germany', 'Norway', 'Jersey', 'Guernsey']), 0.8, 4, true);
+  const {lon0, lat1, kx, ky, w, h, fx, fw} = VIEW;
+  return {js: `const GB=${JSON.stringify({w, h, lon0, lat1, kx, ky, fx, fw, land: land.d, near: near.d})};`, land, near};
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
@@ -70,5 +88,5 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const m = html.match(/\/\* MAP:BEGIN[^*]*\*\/\r?\n/), e = html.indexOf('/* MAP:END */');
   if (!m || e < 0) throw new Error('MAP:BEGIN / MAP:END markers not found in app/index.html');
   writeFileSync(HTML, html.slice(0, m.index + m[0].length) + js + eol + html.slice(e));
-  console.log(`GB outline: ${land.n} polygons, ${(land.d.length / 1024).toFixed(1)} KB; Ireland and Isle of Man ${near.n} polygons, ${(near.d.length / 1024).toFixed(1)} KB; view ${VIEW.w}×${VIEW.h}`);
+  console.log(`GB outline: ${land.n} polygons, ${(land.d.length / 1024).toFixed(1)} KB; neighbouring land ${near.n} polygons, ${(near.d.length / 1024).toFixed(1)} KB; view ${VIEW.w}×${VIEW.h}`);
 }

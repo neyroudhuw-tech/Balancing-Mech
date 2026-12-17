@@ -12,6 +12,9 @@ import {sync as syncBatteries} from '../scripts/sync-batteries.mjs';
 import {sync as syncPipeline} from '../scripts/sync-pipeline.mjs';
 import {sync as syncAreas} from '../scripts/sync-areas.mjs';
 import {areaRows, councilName} from '../scripts/build-areas.mjs';
+import {sync as syncShapes} from '../scripts/sync-shapes.mjs';
+import {proj} from '../scripts/build-shapes.mjs';
+import {bngToLatLon} from '../scripts/build-batteries.mjs';
 import {pipelineRows} from '../scripts/build-pipeline.mjs';
 import {mergeChanges} from '../scripts/admin-write.mjs';
 
@@ -307,10 +310,19 @@ test('location map in the page matches data/locations.csv', () => {
 test('day map: stations at their sites, unmapped units at their region, coverage adds up', async () => {
   const {$, w, text} = await openPage();
   $('#mapTabs button[data-m=off]').click();
-  const tips = [...w.document.querySelectorAll('#map circle')].map(c => c.getAttribute('data-tip'));
+  const tips = [...w.document.querySelectorAll('#map circle.dot')].map(c => c.getAttribute('data-tip'));
   // offers view: Seabank, Peterhead, Didcot B and Great Yarmouth at their sites, the battery at its region;
   // Moray East has only bids, so it is left off
   assert.equal(tips.length, 5);
+  // the 14 grid regions are shaded by the view's money, with a legend card; the chip switches them off
+  const regs = [...w.document.querySelectorAll('#map svg path[data-tip]')];
+  assert.equal(regs.length, 14);
+  assert.ok(regs.some(r => /^North Scotland\nOffers \(turn up\): £/.test(r.getAttribute('data-tip'))));
+  assert.match(w.document.querySelector('#map .mlegend').textContent, /Offers \(turn up\), by grid region/);
+  w.document.querySelector('#mapKey [data-rf]').click();
+  assert.equal(w.document.querySelectorAll('#map svg path[data-tip]').length, 0);
+  assert.equal(w.document.querySelector('#map .mlegend'), null);
+  w.document.querySelector('#mapKey [data-rf]').click();
   assert.ok(tips.some(t => /^Seabank\nSeabank Power Limited\nOffers £/.test(t)));
   const reg = w.document.querySelector('#map circle.reg');
   assert.match(reg.getAttribute('data-tip'), /^South Scotland: 1 station without a mapped site\nOffers £30k · Bids −£20k · Net £10k/);
@@ -320,7 +332,7 @@ test('day map: stations at their sites, unmapped units at their region, coverage
   assert.match(text($('#mapList li')), /^Moray East−£600k/);
   assert.equal($('#mapTabs button[data-m=bid]').getAttribute('aria-selected'), 'true');
   // markers sit inside the drawing
-  for (const c of w.document.querySelectorAll('#map circle')) {
+  for (const c of w.document.querySelectorAll('#map circle.dot')) {
     const x = +c.getAttribute('cx'), y = +c.getAttribute('cy');
     assert.ok(x > 0 && x < 621 && y > 0 && y < 1115, `${x},${y} inside the map`);
   }
@@ -336,14 +348,14 @@ test('profile view colours stations by whether turn up or turn down was larger, 
   assert.match(cls('st:PEHE'), /c-bid/);
   assert.match(cls('st:MOWEO'), /c-bid/);
   assert.match(cls('st:DIDCB'), /c-offer/);                     // £500k up vs £10k down
-  assert.equal(w.document.querySelectorAll('#map circle').length, 6);
+  assert.equal(w.document.querySelectorAll('#map circle.dot').length, 6);
   // chips: counts and totals per profile
   const chips = [...w.document.querySelectorAll('#mapKey .pchip')].map(text);
   assert.equal(chips[0], 'All');
   assert.match(chips[1], /^Turn up larger 4 · £/);              // Seabank, Didcot B, Great Yarmouth, South Scotland region
   assert.match(chips[2], /^Turn down larger 2 · £1\.10m$/);     // Peterhead £0.1m up + £0.4m down, Moray East £0.6m down
   $('#mapKey .pchip[data-f=down]').click();
-  assert.deepEqual([...w.document.querySelectorAll('#map circle')].map(c => c.dataset.id).sort(), ['st:MOWEO', 'st:PEHE']);
+  assert.deepEqual([...w.document.querySelectorAll('#map circle.dot')].map(c => c.dataset.id).sort(), ['st:MOWEO', 'st:PEHE']);
   assert.match(text($('#mapList li')), /^Moray East£600k/);
   assert.match(text($('#mapList li small')), /^Turn down larger: up £0, down −£600k/);
   assert.equal($('#mapKey .pchip[data-f=down]').getAttribute('aria-pressed'), 'true');
@@ -355,7 +367,7 @@ test('profile view colours stations by whether turn up or turn down was larger, 
   assert.equal($('#mapPanel').hidden, true);
   assert.ok(!w.document.querySelector('#map circle[data-id="st:PEHE"]'));
   $('#mapKey .pchip[data-f=all]').click();
-  assert.equal(w.document.querySelectorAll('#map circle').length, 6);
+  assert.equal(w.document.querySelectorAll('#map circle.dot').length, 6);
 });
 
 test('the map can fill the window and Escape puts it back', async () => {
@@ -568,7 +580,7 @@ test('admin: placing a station moves it from its region to its site on the map',
   await p.until(() => /1 local change/.test(text($('#adBar'))));
   $('#pgTabs button[data-pg=data]').click();
   $('#mapTabs button[data-m=off]').click();
-  const circles = [...w.document.querySelectorAll('#map circle')];
+  const circles = [...w.document.querySelectorAll('#map circle.dot')];
   assert.ok(circles.some(c => /^Some BESS/.test(c.getAttribute('data-tip'))), 'the battery has its own circle');
   assert.ok(!w.document.querySelector('#map circle.reg'), 'and no region circle is left');
 });
@@ -628,19 +640,19 @@ test('map zooms in and out with the buttons and keeps markers the same size on s
   const {$, w} = await openPage();
   const vb = () => $('#map svg').getAttribute('viewBox').split(' ').map(Number);
   const seabank = () => w.document.querySelector('#map circle[data-id="st:SEAB"]');
-  assert.deepEqual(vb(), [0, 0, 621, 1115]);
+  assert.deepEqual(vb(), [-157, 0, 935, 1115]);
   assert.equal($('#map [data-z=out]').disabled, true, 'cannot zoom out past all of GB');
   const r1 = +seabank().getAttribute('r');
   $('#map [data-z=in]').click(); $('#map [data-z=in]').click();
   await new Promise(r => setTimeout(r, 40));
   const [x, y, vw, vh] = vb();
-  assert.ok(Math.abs(vw - 621 / 4) < 0.1 && Math.abs(vh - 1115 / 4) < 0.1, `zoomed 4×: ${vb()}`);
-  assert.ok(x >= 0 && y >= 0 && x + vw <= 621.01 && y + vh <= 1115.01, 'view stays on the map');
+  assert.ok(Math.abs(vw - 935 / 4) < 0.1 && Math.abs(vh - 1115 / 4) < 0.1, `zoomed 4×: ${vb()}`);
+  assert.ok(x >= -157 && y >= 0 && x + vw <= 778.01 && y + vh <= 1115.01, 'view stays on the map');
   // drawn smaller in map units so it doesn't swamp the zoomed view (4^0.75 ≈ 2.83)
   if (seabank()) assert.ok(Math.abs(+seabank().getAttribute('r') - r1 / 4 ** 0.75) < 0.05);
   assert.equal($('#map').classList.contains('zoomed'), true);
   $('#map [data-z=reset]').click();
-  assert.deepEqual(vb(), [0, 0, 621, 1115]);
+  assert.deepEqual(vb(), [-157, 0, 935, 1115]);
 });
 
 test('clicking a station opens its detail panel with turn up, turn down and net', async () => {
@@ -676,7 +688,7 @@ test('choosing a name in the list opens it and centres the map on it; regions li
   assert.match(t, /Some BESS£30k−£20k£10k/);
   assert.equal(w.document.querySelector('#mapList li[aria-current]')?.dataset.id, 'reg:_N');
   const [, , vw] = $('#map svg').getAttribute('viewBox').split(' ').map(Number);
-  assert.ok(vw <= 621 / 3 + 0.1, 'zoomed in to at least 3×');
+  assert.ok(vw <= 935 / 3 + 0.1, 'zoomed in to at least 3×');
   $('#mapPanel').dispatchEvent(new w.KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
   assert.equal($('#mapPanel').hidden, true);
 });
@@ -1033,17 +1045,27 @@ test('projects by council in the page match data/area-projects.csv, and REPD row
   assert.deepEqual(r.problems, []);
   assert.ok(r.n > 5000 && r.councils > 300);
   const row = (id, tech, mw, by, E, N, extra = {}) => ({'Ref ID': id, 'Technology Type': tech, 'Development Status (short)': 'Operational', 'Site Name': 'Site ' + id, 'Installed Capacity (MWelec)': String(mw), 'Planning Authority': by, 'X-coordinate': String(E), 'Y-coordinate': String(N), Country: 'England', ...extra});
+  // two square councils around two sites (tenths of a map unit, as in data/shapes.json)
+  const sq = (E, N, r = 30) => { const [lat, lon] = bngToLatLon(E, N), [x, y] = proj([lon, lat]).map(v => Math.round(v * 10)); return [[x - r, y - r, x + r, y - r, x + r, y + r, x - r, y + r, x - r, y - r]]; };
+  const shapes = [{name: 'Leeds', rings: sq(430000, 433000)}, {name: 'Wakefield', rings: sq(440000, 420000)}];
   const {rows, skipped} = areaRows([
     row('1', 'Solar Photovoltaics', 20, 'Leeds City Council', 430000, 433000),
     row('2', 'Wind Onshore', 50, 'The Planning Inspectorate - National Infrastructure', 431000, 434000),
     row('3', 'Wind Offshore', 900, 'Marine Management Organisation', 600000, 450000),
     row('4', 'Solar Photovoltaics', 0.5, 'Leeds', 430000, 433000),
-    row('5', 'Battery', 0.5, 'Wakefield', 440000, 420000),
+    row('5', 'Battery', 0.5, 'Leeds', 440000, 420000),
+    row('7', 'Solar Photovoltaics', 3, 'Wakefield', 446000, 420000),
     row('1', 'Battery', 9, 'Leeds', 430000, 433000),
-    row('6', 'Solar Photovoltaics', 5, 'Leeds', 430000, 433000, {'Development Status (short)': 'Application Refused'})]);
-  assert.deepEqual(rows.map(x => [x.repd_id, x.council, x.national]), [['1', 'Leeds', 0], ['2', 'Leeds', 1], ['5', 'Wakefield', 0]]);
-  assert.equal(rows[1].decided_by, 'The Planning Inspectorate - National Infrastructure');
-  assert.deepEqual([skipped.offshore, skipped.small, skipped.repeated], [1, 1, 1]);
+    row('6', 'Solar Photovoltaics', 5, 'Leeds', 430000, 433000, {'Development Status (short)': 'Application Refused'})], shapes);
+  // the council is the boundary the site is in (or the nearest), whoever decided it
+  assert.deepEqual(rows.map(x => [x.repd_id, x.council, x.national, x.decided_by]), [['1', 'Leeds', 0, 'Leeds'], ['2', 'Leeds', 1, 'The Planning Inspectorate - National Infrastructure'], ['5', 'Wakefield', 0, 'Leeds'], ['7', 'Wakefield', 0, 'Wakefield']]);
+  assert.deepEqual([skipped.offshore, skipped.small, skipped.repeated, skipped.coast], [1, 1, 1, 1]);
+  // the shapes in the page match data/shapes.json
+  const sh = syncShapes();
+  assert.equal(sh.changed, false, 'run npm run shapes:sync');
+  assert.deepEqual(sh.problems, []);
+  assert.equal(sh.regions, 14);
+  assert.ok(sh.councils > 340);
   assert.equal(councilName('Salford Metropolitan Borough Council'), 'Salford');
   assert.equal(councilName('County Durham'), 'County Durham');
 });
@@ -1074,6 +1096,22 @@ test('your area: a council\'s projects by technology and status, its grid region
   assert.equal(X.P.length, P.filter(p => p.c === pick).length);
   assert.ok(Math.abs(X.tot.o + X.tot.c + X.tot.a + X.tot.p - X.P.reduce((a, p) => a + p.mw, 0)) < 1e-6);
   assert.ok($('#arMap svg circle'), 'the map draws the projects');
+  // every council is shaded and the chosen one outlined; the legend says by what
+  assert.ok(w.document.querySelectorAll('#arMap path[data-ar]').length > 340);
+  assert.match(text($('#areaBody .mlegend')), /Consented and in planning, by council/);
+  w.document.querySelector('#areaBody [data-arm=built]').click();
+  assert.equal(w.localStorage.getItem('bmw_arm'), 'built');
+  assert.match(text($('#areaBody .mlegend')), /Operating and under construction, by council/);
+  // clicking another council on the map opens it
+  const other = w.document.querySelector(`#arMap path[data-ar]:not([data-ar="${pick}"])`).dataset.ar;
+  w.document.querySelector(`#arMap path[data-ar="${other}"]`).dispatchEvent(new w.MouseEvent('click', {bubbles: true}));
+  assert.equal(T.AR.c, other);
+  w.document.querySelector(`#arMap path[data-ar="${pick}"]`).dispatchEvent(new w.MouseEvent('click', {bubbles: true}));
+  assert.equal(T.AR.c, pick);
+  // a point is in the grid region whose shape it is in
+  assert.equal(T.regionShapeAt(51.507, -0.128), '_C');
+  assert.equal(T.regionShapeAt(57.48, -4.22), '_P');
+  assert.equal(T.regionShapeAt(56.5, 2.5), null);
   assert.equal($('#areaBody .arproj tbody').children.length, X.P.length);
   // the brief has no scripts
   w.__lastBlob = null;
@@ -1140,14 +1178,14 @@ test('where to build: the map zooms and gives details on hover', async () => {
   assert.match(c.getAttribute('data-tip'), /Paid to turn down .* paid to turn up .*\nStorage within 20 km: /s);
   assert.ok($('#sitMap rect[data-tip]'), 'battery projects carry hover details');
   assert.equal($('#sitMap title'), null, 'no doubled-up titles on the page');
-  assert.equal($('#sitMap svg').getAttribute('viewBox'), '0.00 0.00 621.00 1115.00');
+  assert.equal($('#sitMap svg').getAttribute('viewBox'), '-157.00 0.00 935.00 1115.00');
   $('#sitMap [data-z=in]').click();
-  await until(() => T.SMAP.z === 2 && $('#sitMap svg').getAttribute('viewBox').endsWith('310.50 557.50'), 2000);
+  await until(() => T.SMAP.z === 2 && $('#sitMap svg').getAttribute('viewBox').endsWith('467.50 557.50'), 2000);
   // re-rendering the page keeps the zoom
   $('#sitBody [data-sitl=a]').click();
-  assert.ok($('#sitMap svg').getAttribute('viewBox').endsWith('310.50 557.50'));
+  assert.ok($('#sitMap svg').getAttribute('viewBox').endsWith('467.50 557.50'));
   $('#sitMap [data-z=reset]').click();
-  assert.equal($('#sitMap svg').getAttribute('viewBox'), '0.00 0.00 621.00 1115.00');
+  assert.equal($('#sitMap svg').getAttribute('viewBox'), '-157.00 0.00 935.00 1115.00');
   // the brief keeps plain titles and no hover attributes
   const svg = T.sitMapSvg(T.siting(T.sitSource()), {down: true, up: true, o: true}, {land: '#eee', coast: '#999', bnd: '#c00', st: '#111', up: '#00f', down: '#f80'});
   assert.match(svg, /<title>/);
