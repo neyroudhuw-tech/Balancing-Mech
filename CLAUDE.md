@@ -284,9 +284,16 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - `LOC_NAMES` (from `locations.csv`, skipping combined names) is a fallback name where Elexon's unit name is only a code.
 - To place more stations, add rows to `data/locations.csv` (most money first), then run `npm run locations`.
 
+## Shareable links
+
+- The address carries what is on screen, so a link opens the same view (`urlState`, `syncUrl`): `p` (page, left out for the dashboard), `date`, and on the dashboard `thr` (when not 5), `map` (the day map's tab, when not Profile) and `st` (its chosen station, e.g. `st:SEAB`); `prod` and `owner` on a data product's page; `area` on Your area; `ins` on Insights; `zone` on Europe.
+- At start-up a link wins over what the browser remembers and becomes what it remembers; anything that doesn't match (an unknown page, council or tab, a date outside 2016 to today) is ignored. A chosen station waits in `URLSEL` until the day map is first drawn.
+- After that the address follows the page: `store.set` calls `URLHOOK` (= `syncUrl`, set once the page is ready), as do `selectMap`, a loaded day and a data product's filters. `history.replaceState`, so Back leaves the site instead of stepping through clicks. Only on http(s): the desktop app's `file:` page keeps its address.
+- A new remembered choice that changes the view should go into `urlState` and the start-up reader.
+
 ## Guide tab
 
-- The left-hand menu (`#side`) links **Dashboard** (`#pgData`), **Insights** (`#pgInsights`), **Guide: balancing and your bill** (`#pgGuide`), **Data products** (`#pgProducts`, then each product's `#pgProduct`) and **Admin** (`#pgAdmin`, see below). Below 900 px wide it slides in from a Menu button. The guide is a plain-English guide for households. The choice is remembered as `bmw_page` (`showPage`).
+- The left-hand menu (`#side`) groups the pages under headings inside `#pgTabs` (one `nav` each): **Great Britain** (Dashboard `#pgData`, Forecasts, Insights), **Deep dives** (What needs fixing, Where to build, Your area, Battery revenue), **Europe**, **For households** (Guide: balancing and your bill, `#pgGuide`) and **Tools and data** (Data products `#pgProducts`, then each product's `#pgProduct`; Dashboard builder; Admin `#pgAdmin`, see below), then About and Appearance. A new page goes in the group it fits. Below 900 px wide it slides in from a Menu button. The guide is a plain-English guide for households. The choice is remembered as `bmw_page` (`showPage`).
 - The guide explains balancing, offers and bids, constraints, how BSUoS reaches bills, why prices rise and fall, what households can do, common questions, a glossary and sources. Buttons with `data-goto` (and `data-mapm`) jump to a section of the data tab.
 - The calculator multiplies yearly kWh (default 2,700, Ofgem's typical value, remembered as `bmw_kwh`) by a BSUoS rate from `BSUOS`, and adds 5% VAT.
 - "Your share of one day" divides the loaded day's BM net plus NESO trades by that day's transmission demand (ITSDO MW × 0.5 h), then scales it to the household's daily kWh (`renderGuide`, called from `renderAll`).

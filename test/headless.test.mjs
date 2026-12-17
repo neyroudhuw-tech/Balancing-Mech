@@ -259,6 +259,42 @@ test('the page is ConstraintIQ, with a link preview card and web wording', async
   assert.match(T.STAMP, /^Source: ConstraintIQ \(constraintiq\.uk\)/);
 });
 
+test('a link opens the same view, and the address follows the page', async () => {
+  const D = (() => { const d = new Date(Date.now() - 3 * 864e5); return d.toISOString().slice(0, 10); })();
+  const {$, w, T, text, until} = await openPage({url: `https://example.test/?date=${D}&map=off&st=st%3ASEAB&thr=7`});
+  await until(() => T.MODEL()?.D === D, 3000);
+  assert.equal($('#date').value, D);
+  assert.equal($('#thr').value, '7');
+  assert.equal($('#mapTabs button[data-m=off]').getAttribute('aria-selected'), 'true');
+  assert.equal(T.MAPS['#map'].sel, 'st:SEAB');
+  assert.equal($('#mapPanel').hidden, false);
+  assert.match(text($('#mapPanel')), /^Seabank/);
+  const q = () => Object.fromEntries(new w.URLSearchParams(w.location.search));
+  assert.deepEqual(q(), {date: D, thr: '7', map: 'off', st: 'st:SEAB'});
+  assert.equal(w.localStorage.getItem('bmw_mapm'), 'off', 'the link becomes what this browser remembers');
+  // the address follows the page and what is chosen on it
+  $('#pgTabs button[data-pg=area]').click();
+  w.document.querySelector('#arMap path[data-ar="Highland"]').dispatchEvent(new w.MouseEvent('click', {bubbles: true}));
+  assert.deepEqual(q(), {p: 'area', date: D, area: 'Highland'});
+  $('#pgTabs button[data-pg=europe]').click();
+  assert.equal(q().p, 'europe');
+  assert.ok(q().zone);
+  // a council link opens that council
+  const b = await openPage({url: 'https://example.test/?p=area&area=Argyll+and+Bute'});
+  assert.equal(b.T.AR.c, 'Argyll and Bute');
+  assert.equal(b.$('#pgArea').hidden, false);
+  // nonsense is ignored
+  const c = await openPage({url: 'https://example.test/?p=nope&date=1999-01-01&map=zzz&area=Atlantis'});
+  assert.equal(c.$('#pgData').hidden, false);
+  assert.notEqual(c.$('#date').value, '1999-01-01');
+});
+
+test('the menu is grouped under five headings', async () => {
+  const {w} = await openPage();
+  const groups = [...w.document.querySelectorAll('#pgTabs nav')].map(n => [w.document.getElementById(n.getAttribute('aria-labelledby')).textContent, n.querySelectorAll('button').length]);
+  assert.deepEqual(groups, [['Great Britain', 3], ['Deep dives', 4], ['Europe', 1], ['For households', 1], ['Tools and data', 3]]);
+});
+
 test('owner map in the page matches data/owners.csv', () => {
   const r = sync({check: true});
   assert.equal(r.changed, false, 'run npm run owners');
