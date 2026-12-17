@@ -244,6 +244,21 @@ const runOwners = async (p, a, b) => {
   await p.until(() => !p.$('#ownGo').disabled);
 };
 
+test('the page is ConstraintIQ, with a link preview card and web wording', async () => {
+  assert.match(html, /<title>ConstraintIQ<\/title>/);
+  for (const k of ['og:title', 'og:description', 'og:url', 'og:image']) assert.match(html, new RegExp(`<meta property="${k}" content="[^"]+">`), k);
+  assert.match(html, /<meta property="og:image" content="https:\/\/constraintiq\.uk\/og\.png">/);
+  const png = readFileSync(new URL('../app/og.png', import.meta.url));
+  assert.equal(png.subarray(1, 4).toString(), 'PNG');
+  assert.equal(png.readUInt32BE(16), 1200);
+  assert.equal(png.readUInt32BE(20), 630);
+  // a web copy says "in this browser", never "on this computer", where visitors can see it
+  const {w, T} = await openPage();
+  const here = [...w.document.querySelectorAll('[data-here]')].map(e => e.textContent);
+  assert.ok(here.length >= 3 && here.every(t => t === 'in this browser'), here.join(' | '));
+  assert.match(T.STAMP, /^Source: ConstraintIQ \(constraintiq\.uk\)/);
+});
+
 test('owner map in the page matches data/owners.csv', () => {
   const r = sync({check: true});
   assert.equal(r.changed, false, 'run npm run owners');
@@ -769,7 +784,7 @@ test('period against a year earlier: week by week, regions, map layers and the r
   assert.match(html, /<th class="n">A year earlier<\/th>/);
   assert.match(html, /<h2>Week by week<\/h2>.*<svg viewBox="0 0 760 240"/s);
   assert.match(html, /<h2>Where constraints bite<\/h2>.*stroke-dasharray="7 5"/s);
-  assert.match(html, /Made with BM Winners from public data/);
+  assert.match(html, /Source: ConstraintIQ \(constraintiq\.uk\)/);
   assert.deepEqual(p.errors, []);
 });
 
@@ -919,11 +934,13 @@ test('data product filters change the chart, the preview and both downloads', as
   assert.deepEqual([...w.document.querySelectorAll('#prodChart .pbars .l')].map(text), ['Didcot B', 'Great Yarmouth']);
   $('#prodBody [data-pact=dl-summary]').click();
   let csv = (await blobText()).split('\r\n');
+  // every CSV ends with the source stamp, as a comment line
+  assert.match(csv.pop(), /^# Source: ConstraintIQ \(constraintiq\.uk\), from public data/);
   assert.equal(csv[0], 'group,key,owner_groups,offers_gbp,bids_gbp,net_gbp,share_of_offers,offer_mwh,avg_offer_price,x_market,system_share,stations,units');
   assert.equal(csv.length, 3);
   assert.match(csv[1], /^Didcot B,DIDCB,RWE,500000,-10000,490000,0\.7143,/);
   $('#prodBody [data-pact=dl-detail]').click();
-  csv = (await blobText()).split('\r\n');
+  csv = (await blobText()).split('\r\n').filter(l => !l.startsWith('#'));
   assert.match(csv[0], /^bm_unit,unit_name,station_key,station,fuel,lead_party,region,owner_groups,offers_gbp/);
   assert.deepEqual(csv.slice(1).map(l => l.split(',')[0]), ['T_DIDCB5', 'T_GYAR-1']);
   // add up by owner group: the joint venture is split by stake
@@ -1285,7 +1302,7 @@ test('battery data product: every battery without a day, money and filters once 
   pick('lead', 'Tesla Motors Limited');
   assert.ok(T.pdata().D.length < n && T.pdata().D.every(r => r.lead_party === 'Tesla Motors Limited'));
   $('#prodBody [data-pact=dl-detail]').click();
-  const csv = (await blobText()).split('\r\n');
+  const csv = (await blobText()).split('\r\n').filter(l => !l.startsWith('#'));
   assert.match(csv[0], /^station_key,station,bm_units,lead_party,region,owner_groups,export_mw,import_mw,planning_link,/);
   assert.equal(csv.length - 1, T.pdata().D.length);
   // add up by planning status
@@ -2148,7 +2165,7 @@ test('browser copy: on localhost the Europe page finds the proxy and works as in
   $('#pgTabs button[data-pg=europe]').click();
   await until(() => w.bmw?.europe?.web && /free ENTSO-E security token/.test(text($('#euKey'))));
   assert.match(text($('#euKey')), /kept in this browser \(not encrypted\).*passes it to ENTSO-E alone/);
-  assert.match(text($('#euKey')), /Using the BM Winners proxy at http:\/\/localhost:8787/);
+  assert.match(text($('#euKey')), /Using the ConstraintIQ proxy at http:\/\/localhost:8787/);
   // Nord Pool goes through the proxy, with no token needed
   await until(() => T.EX.FI?.umm?.rows);
   assert.ok(seen.some(s => s.host === 'ummapi.nordpoolgroup.com'));
@@ -2234,7 +2251,7 @@ test('npm run web serves the page and the proxy, and nothing outside app/', asyn
     const page = await fetch(base + '/');
     assert.equal(page.status, 200);
     assert.match(page.headers.get('content-type'), /text\/html/);
-    assert.match(await page.text(), /BM Winners/);
+    assert.match(await page.text(), /ConstraintIQ/);
     assert.equal((await fetch(base + '/fonts/' + readdirSync(new URL('../app/fonts/', import.meta.url)).find(f => f.endsWith('.woff2')))).headers.get('content-type'), 'font/woff2');
     assert.notEqual((await fetch(base + '/..%2Fpackage.json')).status, 200);
     assert.notEqual((await fetch(base + '/%2e%2e/package.json')).status, 200);
@@ -2872,7 +2889,7 @@ test('dashboard builder: tiles from any data product, filtered, arranged, saved 
   assert.deepEqual({...r}, {n: 1, skipped: 0});
   assert.deepEqual(Object.keys(T.getBld().boards), ['My dashboard', 'My dashboard (2)']);
   assert.equal(T.getBld().boards['My dashboard (2)'].tiles.length, 3);
-  assert.throws(() => T.bldImport('{"x":1}'), /not a BM Winners dashboards export/);
+  assert.throws(() => T.bldImport('{"x":1}'), /not a ConstraintIQ dashboards export/);
   assert.throws(() => T.bldImport('nope'), /not JSON/);
   // without a key, everything above worked and the AI part says what it needs
   assert.match(text($('.bai')), /Claude API key: not set/);

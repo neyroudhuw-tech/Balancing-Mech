@@ -2,6 +2,8 @@
 
 Windows desktop app (Electron) that shows who got paid to balance the GB grid: Balancing Mechanism offers and bids by station, lead party, fuel and owner group, plus NESO trades, from Elexon's public Insights API. A Europe page covers the other European bidding zones from the ENTSO-E Transparency Platform. Owner: Huw Neyroud (BA, GB energy market data).
 
+The website is **ConstraintIQ** (constraintiq.uk; called BM Winners until December 2026, which the About page says). Everything visitors see, reports, downloads and file names say ConstraintIQ. The desktop app, its settings folder (`BM Winners`), the repo, `bmw_` storage keys, `window.bmw` and the dashboards export kind (`bm-winners-dashboards`) keep the old name so nothing saved breaks.
+
 ## Layout
 
 - `app/index.html`: the whole UI in one file (HTML, CSS and JS inline, no framework, no build step). Also works opened straight in a browser.
@@ -9,6 +11,7 @@ Windows desktop app (Electron) that shows who got paid to balance the GB grid: B
 - `europe.js`: Europe queries for the main process (no Electron imports, so the tests load it): ENTSO-E's allowed parameters, the token store, a rate limiter and a ZIP reader; the open sources' allow-list (`OPEN`); and the keyed sources' allow-list, key store and fetcher (`KEYED`, `keyStore`, `keyedFetcher`). See Europe.
 - `ai.js`: the Claude API for the dashboard builder's AI help (no Electron imports): the request check (`cleanBody`: model, fields and sizes the builder uses), the fetcher that adds the user's key (`claudeFetcher`) and the key store's sources (`SOURCES`, used with `europe.keyStore`). See Dashboard builder.
 - `preload.js`: exposes `window.bmw` (`desktop`, `show`, `getLogin`, `setLogin`, `version`, `onCheck`, `logError`, `europe`: `status`, `setKey`, `query`, `fetchJson`, `keys`, `setKeys`, `fetchKeyed`, `ai`: `status`, `setKey`, `ask`, and `admin`: `load`, `save`, `repoStatus`, `repoRead`, `repoWrite`, `readLog`, `clearLog`, `openLog`, `openSettings`). The page must keep working when `window.bmw` is undefined.
+- `app/og.png`: the link preview card (1200 × 630) named by the `og:` and `twitter:` tags in the page's head, which point at `https://constraintiq.uk/`. Made by screenshotting an HTML card (the GB outline from `GB.land` on the hero green) with Edge headless; remake it if the name or tagline changes.
 - `app/fonts/`: Inter and Space Grotesk (variable woff2, latin and latin-ext, SIL OFL), so nothing loads from Google. A lone copy of `index.html` falls back to system fonts.
 - `data/owners.csv`: station → owner group mapping, one row per owner stake. This is the source of truth.
 - `scripts/sync-owners.mjs`: writes the owner map into `app/index.html` between `OWNERS:BEGIN` and `OWNERS:END`. Never hand-edit that block.
@@ -453,6 +456,8 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 
 - British English, £m with one decimal in tables, plain labels, no jargon in the UI without a note in the footer.
 - Keep `app/index.html` self-contained, and keep the page working with no `window.bmw` (browser copy).
+- Where the page keeps things, say so with `HERE` ("on this computer" in the desktop app, "in this browser" on the web; static HTML uses `<span data-here>`), not a fixed phrase.
+- Everything that leaves the page carries `STAMP` ("Source: ConstraintIQ (constraintiq.uk), from public data…"): `csv()` adds it as a last line starting with `#` (pandas: `comment='#'`), and the reports, the specification, Insights' "Copy as text" and the day's "Copy summary" end with it.
 - **Look**: light by default whatever Windows is set to; the menu's Appearance switch (`#themeSw`) offers Light, Dark or Auto (follows the system), remembered as `bmw_theme` and applied before the first paint (`data-theme` on `<html>`, which sets `color-scheme`, so every `light-dark()` colour follows). Sections (`.band`) are cards on a soft canvas (`--canvas`); the finding (`.band.hero`) sits on a deep green gradient with white text. The look's rules are in the `LOOK` style block, after the main one.
 - Charts are hand-drawn SVG. Keep a single y-axis per chart and keep colours on the existing CSS variables. New time-axis charts go through `icWire` (see Interactive charts).
 - Commits and documents are authored by Huw. Commit messages are plain, with no co-author or tool attribution lines.
