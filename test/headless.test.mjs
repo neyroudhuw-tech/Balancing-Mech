@@ -289,6 +289,33 @@ test('a link opens the same view, and the address follows the page', async () =>
   assert.notEqual(c.$('#date').value, '1999-01-01');
 });
 
+test('on the public site the data products show a sample and lock their downloads', async () => {
+  const {$, w, T, text, until} = await openPage({url: 'https://constraintiq.example/', seed: w => { w.__bmwTest.publicWeb = true; }});
+  await until(() => T.MODEL(), 3000);
+  assert.equal(T.DL_LOCK, true);
+  T.openProduct('rank');
+  const pr = $('#prodBody');
+  assert.ok(pr.querySelectorAll('.ptab tbody tr').length > 0, 'the sample rows are there');
+  assert.match(text(pr), /A sample: the downloads have every row, by arrangement/);
+  for (const k of ['dl-summary', 'dl-detail', 'dl-schema', 'dl-python']) assert.ok(pr.querySelector(`[data-pact=${k}]`).classList.contains('locked'), k);
+  w.__lastBlob = null;
+  pr.querySelector('[data-pact=dl-python]').click();
+  assert.equal(w.__lastBlob, null, 'nothing is downloaded');
+  const box = $('#pLock');
+  assert.ok(box, 'the note opens');
+  assert.match(text(box), /Downloads are by arrangement/);
+  const a = box.querySelector('a[href^="mailto:"]');
+  assert.match(a.getAttribute('href'), /^mailto:corrections@constraintiq\.uk\?subject=Access%20to%20data%20product%3A%20/);
+  assert.match(decodeURIComponent(a.getAttribute('href')), /Station rankings|"[^"]+" data product/);
+  box.querySelector('[data-pact=lock-close]').click();
+  assert.equal($('#pLock'), null);
+  pr.querySelector('[data-pact=unlock]').click();
+  assert.ok($('#pLock'), 'Unlock downloads opens it too');
+  // a copy on this computer keeps the downloads
+  const local = await openPage();
+  assert.equal(local.T.DL_LOCK, false);
+});
+
 test('the menu is grouped under five headings', async () => {
   const {w} = await openPage();
   const groups = [...w.document.querySelectorAll('#pgTabs nav')].map(n => [w.document.getElementById(n.getAttribute('aria-labelledby')).textContent, n.querySelectorAll('button').length]);
