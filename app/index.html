@@ -4,7 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' http://localhost:* http://127.0.0.1:* https://*.workers.dev https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
-<title>BM Winners</title>
+<title>ConstraintIQ</title>
+<meta name="description" content="Who got paid to balance Britain&#8217;s grid: Balancing Mechanism payments by station and owner, constraints, batteries, prices and demand forecasts, from Elexon and NESO data.">
+<meta name="theme-color" content="#0a4a35">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ConstraintIQ">
+<meta property="og:title" content="ConstraintIQ: who got paid to balance Britain&#8217;s grid">
+<meta property="og:description" content="Who got paid to balance Britain&#8217;s grid: Balancing Mechanism payments by station and owner, constraints, batteries, prices and demand forecasts, from Elexon and NESO data.">
+<meta property="og:url" content="https://constraintiq.uk/">
+<meta property="og:image" content="https://constraintiq.uk/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ConstraintIQ: who got paid to balance Britain&#8217;s grid, with a map of Great Britain">
+<meta name="twitter:card" content="summary_large_image">
 <script>try{const t=localStorage.getItem('bmw_theme');if(t==='dark'||t==='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%231d2b36%27/%3E%3Cpath d=%27M9 2 4 9h3l-1 5 5-7H8z%27 fill=%27%23f2b632%27/%3E%3C/svg%3E">
 <style>
@@ -529,7 +541,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
 <div id="sbx" class="sbx" role="dialog" aria-modal="true" aria-labelledby="sbxH" hidden></div>
 <div id="tip" hidden></div>
 <aside class="side" id="side" aria-label="Menu">
-  <div class="sidebrand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 11h3l2-6 2 8 2-4h3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>BM Winners</div>
+  <div class="sidebrand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 11h3l2-6 2 8 2-4h3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>ConstraintIQ</div>
   <nav aria-label="Pages" id="pgTabs">
     <button type="button" data-pg="data">Dashboard</button>
     <button type="button" data-pg="insights">Insights</button>
@@ -740,7 +752,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
 </div></section>
 
 <section class="band"><div class="wrap">
-  <div class="head"><div><h2>Compare days</h2><p class="lede">Lighter pull per day (cashflows and NESO trades). Up to 31 days; days more than three days old are kept on this computer, so repeat comparisons are quick.</p></div>
+  <div class="head"><div><h2>Compare days</h2><p class="lede">Lighter pull per day (cashflows and NESO trades). Up to 31 days; days more than three days old are kept <span data-here>on this computer</span>, so repeat comparisons are quick.</p></div>
   <form class="ctrl" id="cmpForm">
     <label class="f">From<input type="date" id="cFrom" required></label>
     <label class="f">To<input type="date" id="cTo" required></label>
@@ -751,7 +763,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
 </div></section>
 
 <section class="band"><div class="wrap">
-  <div class="head"><div><h2>Owners over a period</h2><p class="lede">What each owner group took from the Balancing Mechanism between two dates: offers plus bids, with joint ventures split by equity stake. Click an owner to see its stations. Each new day is about 7 MB from Elexon; days more than three days old are then kept on this computer.</p></div>
+  <div class="head"><div><h2>Owners over a period</h2><p class="lede">What each owner group took from the Balancing Mechanism between two dates: offers plus bids, with joint ventures split by equity stake. Click an owner to see its stations. Each new day is about 7 MB from Elexon; days more than three days old are then kept <span data-here>on this computer</span>.</p></div>
   <form class="ctrl" id="ownForm">
     <label class="f">From<input type="date" id="oFrom" required></label>
     <label class="f">To<input type="date" id="oTo" required></label>
@@ -963,7 +975,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
 <section class="band"><div class="wrap">
   <div class="kick muted">Admin</div>
   <h1>Manage the data behind the app</h1>
-  <p class="lede">Owner groups, station locations and names, BSUoS rates, grid boundaries, and the app's health. Changes apply straight away and are kept on this computer. When the app runs from source, they can be written into the <code>data/</code> files, ready to commit for everyone.</p>
+  <p class="lede">Owner groups, station locations and names, BSUoS rates, grid boundaries, and the app's health. Changes apply straight away and are kept <span data-here>on this computer</span>. When the app runs from source, they can be written into the <code>data/</code> files, ready to commit for everyone.</p>
   <div class="adbar" id="adBar" aria-live="polite"></div>
   <nav class="tabs adtabs" role="tablist" aria-label="Admin sections" id="adTabs">
     <button type="button" role="tab" data-ad="owners">Owners</button>
@@ -1012,6 +1024,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
   <div class="kick muted">About</div>
   <h1>Privacy, data sources and corrections</h1>
   <p class="lede">What this site keeps about you (very little), where every figure comes from, and how to tell us about a mistake.</p>
+  <p class="small muted">ConstraintIQ was called BM Winners until December 2026. The desktop app still carries that name.</p>
   <h2>Privacy</h2>
   <ul>
     <li><b>No cookies, no advertising and no tracking scripts.</b></li>
@@ -1114,6 +1127,12 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
 {
 const API='https://data.elexon.co.uk/bmrs/api/v1';
 const $=s=>document.querySelector(s);
+// The citation on everything that leaves the page: CSVs (a last line starting with #; pandas: comment='#'),
+// reports and copied text.
+const STAMP='Source: ConstraintIQ (constraintiq.uk), from public data: Elexon, NESO and the other sources listed on its About page.';
+// Where the page keeps things: the desktop app on this computer, a web copy in this browser.
+const HERE=window.bmw?.desktop?'on this computer':'in this browser';
+for(const e of document.querySelectorAll('[data-here]'))e.textContent=HERE;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms*(window.__bmwTest?.backoff??1)));
 // Errors go to the console and, in the desktop app, to error.log in the app's settings folder (tray: Open error log)
@@ -2295,7 +2314,7 @@ function renderAll(){
     ];
     $('#figs').innerHTML=F.map(f=>`<div class="fig"><div class="fig-l">${jt(f[0],f[1])}</div><div class="fig-n">${esc(f[2])}</div><div class="fig-s">${esc(f[3])}</div>${f[4]?`<div class="fig-cmp" data-cmp="${f[4]}"></div>`:''}</div>`).join('');
   }
-  MODEL.summary=`${dayLabel(M.D)}: ${$('#finding').textContent}. ${$('#subline').textContent} BM net cost ${fmtM(bmNet)}; BM + trades ${fmtM(total)}. Source: Elexon Insights (indicative).`;
+  MODEL.summary=`${dayLabel(M.D)}: ${$('#finding').textContent}. ${$('#subline').textContent} BM net cost ${fmtM(bmNet)}; BM + trades ${fmtM(total)}. Indicative settlement. ${STAMP}`;
 
   mount('wf',el=>drawWaterfall(el,[
     {label:['Bids','system'],value:M.split.bidSys,cls:'c-bid'},
@@ -3407,12 +3426,12 @@ ${X.parts.filter(p=>p.ps.length||p.bars?.rows.length||p.table?.rows.length).map(
 function insReport(X){
   return `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>${esc(X.title)}</title><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>${LGC_CSS}body{font:15px/1.55 system-ui,Segoe UI,sans-serif;color:#1d2329;max-width:860px;margin:32px auto;padding:0 18px}h1{font-size:27px;line-height:1.25;margin:0 0 8px}h3{font-size:18px;margin:28px 0 6px}.k{color:#5c6670;font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin:0 0 4px}.m{color:#5c6670;font-size:13px}.stand{font-size:18px;color:#3a434c}.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:16px 0}.mfig{background:#f2f4f6;border-radius:8px;padding:8px 10px}.fig-l{font-size:12px;color:#5c6670}.mfn{font-size:20px;font-weight:700}.small{font-size:12.5px}.muted{color:#5c6670}table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums;margin:8px 0}th,td{padding:5px 7px;border-bottom:1px solid #e3e6ea;text-align:left;vertical-align:top}th{color:#5c6670;font-weight:600}.n{text-align:right;white-space:nowrap}table.bars td{border:0;padding:3px 6px}footer{margin-top:36px;border-top:1px solid #e3e6ea;padding-top:10px}</style></head>
-<body>${insHtml(X,true)}<footer class="m">BM Winners, generated ${esc(dayLabel(londonToday()))}. Data: Elexon Insights API, NESO data portal${X.id==='demand'?', Open-Meteo':''}. All Balancing Mechanism figures are indicative settlement.</footer></body></html>`;
+<body>${insHtml(X,true)}<footer class="m">ConstraintIQ, generated ${esc(dayLabel(londonToday()))}. Data: Elexon Insights API, NESO data portal${X.id==='demand'?', Open-Meteo':''}. All Balancing Mechanism figures are indicative settlement. ${esc(STAMP)}</footer></body></html>`;
 }
 // the piece as plain text, for pasting into an email or a document
 function insText(X){
   const t=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/\s+/g,' ').trim()};
-  return [X.title,'',X.stand,'',...X.keys.map(([l,v,s])=>`${l}: ${v}${s?' ('+s+')':''}`),...X.parts.flatMap(p=>['',p.h.toUpperCase(),...p.ps.map(t)]),'',"WHAT THE DATA CAN'T SHOW",...X.cant.map(c=>'- '+c),'','METHOD AND SOURCES',...X.method].join('\n');
+  return [X.title,'',X.stand,'',...X.keys.map(([l,v,s])=>`${l}: ${v}${s?' ('+s+')':''}`),...X.parts.flatMap(p=>['',p.h.toUpperCase(),...p.ps.map(t)]),'',"WHAT THE DATA CAN'T SHOW",...X.cant.map(c=>'- '+c),'','METHOD AND SOURCES',...X.method,'',STAMP].join('\n');
 }
 let INSX=null;
 function renderInsights(){lazyRender('insights',renderInsightsNow)}
@@ -3749,7 +3768,7 @@ function sitReport(X,sims=[]){
   const lay={rf:true,down:true,up:true,o:true,c:true,a:true,p:false},tot=s=>X.P.filter(p=>p.s===s).reduce((a,p)=>a+p.mw,0);
   return `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>Where storage and new supply would meet the constraints: ${esc(X.src.what)}</title><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>${LGC_CSS}body{font:15px/1.55 system-ui,Segoe UI,sans-serif;color:#1d2329;max-width:920px;margin:32px auto;padding:0 18px}h1{font-size:26px;line-height:1.25;margin:0 0 8px}h2{font-size:19px;margin:30px 0 6px}h3{font-size:16px;margin:22px 0 6px}.k{color:#5c6670;font-size:13px;text-transform:uppercase;letter-spacing:.05em}.m{color:#5c6670;font-size:13px}table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}th,td{padding:5px 7px;border-bottom:1px solid #e3e6ea;text-align:left;vertical-align:top}th{color:#5c6670;font-weight:600}.num{text-align:right}svg{max-width:460px;width:100%;height:auto;display:block}.ch svg{max-width:100%}.grid{stroke:#e3e6ea}.base{stroke:#9aa3ad}.tick{fill:#5c6670;font-size:11px}.s-bid{stroke:#e8743b}.s-trade{stroke:#7b5cc4}.hov{display:none}.lg span{margin-right:16px;font-size:13px;color:#5c6670}.lg i{display:inline-block;width:11px;height:3px;margin-right:5px;vertical-align:3px}li{margin:4px 0}</style></head><body>
-<p class="k">BM Winners · ${esc(X.src.what)}</p><h1>Where storage and new supply would meet the constraints</h1>
+<p class="k">ConstraintIQ · ${esc(X.src.what)}</p><h1>Where storage and new supply would meet the constraints</h1>
 <p>Where NESO paid to turn plant down because the grid could not carry its power, where it paid others to turn up instead, and the battery storage operating, being built and consented nearby (${esc(PIPE.ed)}).</p>
 <h2>What the data shows</h2><ul>${sitPoints(X).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
 <h2>The map</h2><p class="m">Orange: paid to turn down. Blue: paid to turn up (area proportional to £, one scale). Squares: battery storage by MW, solid operating or under construction, outlined consented. Red dashes: main grid boundaries (approximate). Regions are shaded by what NESO paid to turn plant down there.</p>${sitMapSvg(X,lay,SIT_C_REP,{clip:'clipSitR'})}${sitLegend(X,SIT_C_REP,lay).replace('<div class="mlegend">','<div class="lgc">')}
@@ -3759,7 +3778,7 @@ ${sims.length?`<h2>What a battery would have saved</h2><p>A ${SIM.mw} MW battery
 <h2>Stations paid most to turn down</h2>${sitCandTable(X.cands,'down')}
 <h2>Stations paid most to turn up in England and Wales</h2>${sitCandTable(X.upSites,'up')}
 <h2>What the data can't show</h2><ul class="m">${SIT_CANT.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
-<p class="m">Sources: Elexon Insights indicative settlement cashflows (bids NESO paid for, added up day by day per station); Elexon unit list for regions and fuel; DESNZ Renewable Energy Planning Database (OGL v3) for battery projects; NESO network diagrams for boundaries. Made with BM Winners.</p></body></html>`;
+<p class="m">Sources: Elexon Insights indicative settlement cashflows (bids NESO paid for, added up day by day per station); Elexon unit list for regions and fuel; DESNZ Renewable Energy Planning Database (OGL v3) for battery projects; NESO network diagrams for boundaries. ${esc(STAMP)}</p></body></html>`;
 }
 const savePage=(name,html)=>{const u=URL.createObjectURL(new Blob([html],{type:'text/html'})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 document.addEventListener('click',e=>{
@@ -3903,7 +3922,7 @@ function arReport(X){
   const pad=.25,[x0,y0]=mapXY(X.bb.n+pad*.6,X.bb.w-pad),[x1,y1]=mapXY(X.bb.s-pad*.6,X.bb.e+pad),vb={x:x0,y:y0,w:Math.max(x1-x0,20),h:Math.max(y1-y0,20)},t=X.tot;
   return `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>${esc(X.c)}: renewables, storage and the grid</title><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>${LGC_CSS}body{font:15px/1.55 system-ui,Segoe UI,sans-serif;color:#1d2329;max-width:920px;margin:32px auto;padding:0 18px}h1{font-size:28px;line-height:1.2;margin:0 0 8px}h2{font-size:19px;margin:30px 0 6px}.k{color:#5c6670;font-size:13px;text-transform:uppercase;letter-spacing:.06em}.m{color:#5c6670;font-size:13px}table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{padding:5px 8px;border-bottom:1px solid #e3e6ea;text-align:left;vertical-align:top}th{font-size:12px;color:#5c6670}.num{text-align:right;font-variant-numeric:tabular-nums}.code{display:block;font-size:12px;color:#5c6670}.figs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.fig{background:#f1f6f3;border-radius:10px;padding:10px 12px}.fig b{display:block;font-size:22px}svg{display:block;width:100%;max-height:640px;border:1px solid #e3e6ea;border-radius:10px}@media print{body{margin:0}}</style></head><body>
-<p class="k">BM Winners · Your area · ${esc(dayLabel(londonToday()))}</p><h1>${esc(X.c)}: renewables, storage and the grid</h1>
+<p class="k">ConstraintIQ · Your area · ${esc(dayLabel(londonToday()))}</p><h1>${esc(X.c)}: renewables, storage and the grid</h1>
 <p>Wind, solar, battery, hydro and bioenergy projects of 1 MW or more (and every battery) in ${esc(X.c)}, from ${esc(AREA.ed)}${X.src?`, with what NESO paid stations nearby over ${esc(X.src.what)}`:''}.</p>
 <div class="figs"><div class="fig">Operating<b>${esc(arMW(t.o))}</b></div><div class="fig">Under construction<b>${esc(arMW(t.c))}</b></div><div class="fig">Consented<b>${esc(arMW(t.a))}</b></div><div class="fig">In planning<b>${esc(arMW(t.p))}</b></div></div>
 <h2>What the data shows</h2><ul>${arPoints(X).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
@@ -3912,7 +3931,7 @@ function arReport(X){
 ${X.src&&X.near.length?`<h2>Stations within ${AR_KM} km paid to turn down or up</h2><p class="m">Over ${esc(X.src.what)}.</p>${arNearTable(X)}`:''}
 <h2>Projects</h2>${arProjTable(X.P,true)}
 <h2>What the data can't show</h2><ul class="m">${AR_CANT.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
-<p class="m">Sources: ${esc(AREA.ed)}, Department for Energy Security and Net Zero, Open Government Licence v3.0. Council boundaries: Office for National Statistics, Open Government Licence v3.0; contains OS data © Crown copyright and database right 2026. Grid regions: NESO, supported by National Energy SO Open Data.${X.src?' Contains BMRS data © Elexon Limited copyright and database right 2026.':''} Made with BM Winners; not affiliated with or endorsed by any data source.</p></body></html>`;
+<p class="m">Sources: ${esc(AREA.ed)}, Department for Energy Security and Net Zero, Open Government Licence v3.0. Council boundaries: Office for National Statistics, Open Government Licence v3.0; contains OS data © Crown copyright and database right 2026. Grid regions: NESO, supported by National Energy SO Open Data.${X.src?' Contains BMRS data © Elexon Limited copyright and database right 2026.':''} ${esc(STAMP)} Not affiliated with or endorsed by any data source.</p></body></html>`;
 }
 document.addEventListener('submit',e=>{if(e.target.id!=='arForm')return;e.preventDefault();const v=$('#arIn').value.trim(),c=AREA.A.find(a=>a.toLowerCase()===v.toLowerCase())||AREA.A.find(a=>a.toLowerCase().startsWith(v.toLowerCase()));
   if(!c){$('#arIn').setCustomValidity('No council by that name in REPD');$('#arIn').reportValidity();return}$('#arIn').setCustomValidity('');AR.c=c;store.set('bmw_area',c);renderArea()});
@@ -3920,7 +3939,7 @@ document.addEventListener('click',e=>{
   const mb=e.target.closest('[data-arm]');if(mb){AR.mm=mb.dataset.arm;store.set('bmw_arm',AR.mm);renderArea();return}
   const c=e.target.closest('[data-ar]');if(c){if(c.dataset.ar!==AR.c){AR.c=c.dataset.ar;store.set('bmw_area',AR.c);renderArea();$('#areaBody')?.scrollIntoView?.({block:'start',behavior:'smooth'})}return}
   const b=e.target.closest('[data-ar-act]');if(!b||!AR.X)return;
-  if(b.dataset.arAct==='report')savePage(`bm-winners-${AR.X.c.toLowerCase().replace(/[^a-z0-9]+/g,'-')}-brief.html`,arReport(AR.X));
+  if(b.dataset.arAct==='report')savePage(`constraintiq-${AR.X.c.toLowerCase().replace(/[^a-z0-9]+/g,'-')}-brief.html`,arReport(AR.X));
   else if(b.dataset.arAct==='prod')openProduct('area');
 });
 
@@ -4360,7 +4379,7 @@ function renderOwnerRank(){
 
 /* ---------- CSV ---------- */
 function csv(name,rows){
-  const body=rows.map(r=>r.map(v=>{const s=v==null?'':String(v);return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\r\n');
+  const body=rows.map(r=>r.map(v=>{const s=v==null?'':String(v);return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\r\n')+'\r\n# '+STAMP;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
 }
@@ -4602,7 +4621,7 @@ function periodReport(O){
   const yr=a=>P?[esc(fmtM(a)),'']:[];
   return `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>Balancing Mechanism: ${esc(perLabel(O))}</title><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>${LGC_CSS}body{font:15px/1.5 system-ui,Segoe UI,sans-serif;color:#1d2329;max-width:900px;margin:32px auto;padding:0 18px}h1{font-size:26px;margin:0 0 6px}h2{font-size:19px;margin:30px 0 6px}.k{color:#5c6670;font-size:13px;text-transform:uppercase;letter-spacing:.05em}.m{color:#5c6670;font-size:13px}table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}th,td{padding:5px 7px;border-bottom:1px solid #e3e6ea;text-align:left}th{color:#5c6670;font-weight:600}.n{text-align:right;white-space:nowrap}svg{max-width:100%;height:auto;overflow:visible}.grid{stroke:#e3e6ea}.base{stroke:#9aa3ad}.tick{fill:#5c6670;font-size:11px}.s-offer{stroke:#2f7ed8}.s-ink{stroke:#5c6670}.hov{display:none}.helps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.helps>div{border:1px solid #e3e6ea;border-radius:8px;padding:10px 12px}.helps h4{margin:0 0 4px}.helps p{margin:0;font-size:14px}.lg span{margin-right:16px;font-size:13px;color:#5c6670}.lg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}</style></head><body>
-<p class="k">BM Winners · ${esc(perLabel(O))}</p><h1>Who got paid to balance Britain's grid</h1>
+<p class="k">ConstraintIQ · ${esc(perLabel(O))}</p><h1>Who got paid to balance Britain's grid</h1>
 <p>The Balancing Mechanism cost <b>${esc(fmtM(net))}</b> net over ${O.days} day${O.days===1?'':'s'}${P&&P.days?`, ${esc(times(net,P.off+P.bid))} the same days a year earlier (${esc(fmtM(P.off+P.bid))})`:''}. NESO paid <b>${esc(fmtM(R.down))}</b> to turn plant down${R.down>0?`, ${esc(pct(R.scotDown/R.down))} of it to stations in Scotland`:''}.</p>
 ${T(['','This period',...(P?['A year earlier','Change']:[])],[['Offers (turn up)',O.off,P?.off],['Bids (turn down)',O.bid,P?.bid],['Balancing Mechanism, net',net,P&&P.off+P.bid],['NESO trades',O.trd,P?.trd]].map(([l,a,b])=>[l,esc(fmtM(a)),...(P?[esc(fmtM(b)),esc((a*b>0?times(Math.abs(a),Math.abs(b)):'–'))]:[])]))}
 ${W.length>1?`<h2>Week by week</h2><p class="lg"><span><i style="background:#2f7ed8;border-radius:0;height:3px"></i>This period, net</span>${P?'<span><i style="background:#5c6670;border-radius:0;height:3px"></i>Same week a year earlier (dashed)</span>':''}</p>${wk.innerHTML}`:''}
@@ -4614,7 +4633,7 @@ ${T(['Owner group','Net','Offers','Bids',...(P?['Net, a year earlier','Change']:
 <p class="m">Circle area is proportional to £ (stations paid £250k or more with a known site). Boundary lines were traced by hand from NESO's network diagrams and are approximate.</p>
 ${T(['Region','Paid to turn down','Paid to turn up','Net','Batteries in the BM'],R.rows.map(x=>[esc(x.region),esc(fmtM(x.down)),esc(fmtM(x.up)),esc(fmtM(x.net)),x.batt?esc(fmtMW(x.batt)):'–']))}
 <h2>What would help, and where</h2><p class="m">Pointers from where the money went, not a model of the network.</p>${helpNotes(R)}
-<h2>Method and caveats</h2><ul class="m"><li>Elexon's indicative settlement cashflows for every unit, day by day, added up by station. Later settlement runs (SF, R1 and later) will move them. NESO trades: Elexon's DISBSAD.</li><li>Owners from BM Winners' owner map, one row per stake; stations not in it fall back to their lead party's group where clear, or show as Not mapped.</li><li>Paid to turn down: each station's bid cashflow on days it was above zero (NESO paid it), added up.</li><li>The data can't say whether any price was too high, or why NESO chose one station over another. Cashflow is not profit.</li><li>Made with BM Winners from public data on ${esc(dayLabel(londonToday()))}.</li></ul>
+<h2>Method and caveats</h2><ul class="m"><li>Elexon's indicative settlement cashflows for every unit, day by day, added up by station. Later settlement runs (SF, R1 and later) will move them. NESO trades: Elexon's DISBSAD.</li><li>Owners from ConstraintIQ' owner map, one row per stake; stations not in it fall back to their lead party's group where clear, or show as Not mapped.</li><li>Paid to turn down: each station's bid cashflow on days it was above zero (NESO paid it), added up.</li><li>The data can't say whether any price was too high, or why NESO chose one station over another. Cashflow is not profit.</li><li>${esc(STAMP)} Made on ${esc(dayLabel(londonToday()))}.</li></ul>
 </body></html>`;
 }
 $('#ownCsv').addEventListener('click',()=>{if(!OWN)return;csv(`bm-owners-${OWN.a}-to-${OWN.b}.csv`,[['owner_group','net_gbp','offer_cashflow_gbp','bid_cashflow_gbp','stations','days'],...OWN.list.map(o=>[o.label,r2(o.net),r2(o.off),r2(o.bid),o.n,OWN.days])])});
@@ -5017,7 +5036,7 @@ const PRODUCTS=[
 
 {id:'compare',name:'Compare days',group:'period',anchor:'#cmp',need:'cmp',filters:['days'],chart:'html',
   about:'Day-by-day totals for a run of days: offers, bids, NESO trades and the top earners.',
-  source:'Elexon indicative cashflows and DISBSAD, one day at a time (days three or more days old are kept on this computer).',
+  source:'Elexon indicative cashflows and DISBSAD, one day at a time (days three or more days old are kept '+HERE+').',
   summary:{grain:'One row per measure over the days shown.',fields:[fld('measure','Measure','text','What is being summed up.'),fld('total_gbp','Total','gbp','Added up over the days.'),fld('daily_average_gbp','Daily average','gbp','Total ÷ days.'),fld('highest_gbp','Highest day','gbp','The largest single day.'),fld('highest_on','Highest on','date','Which day.'),fld('lowest_gbp','Lowest day','gbp','The smallest single day.'),fld('lowest_on','Lowest on','date','Which day.'),fld('days','Days','int','Days with data.')],
     rows:(p)=>{const R=pDays(p);return [['Offers','off'],['Bids','bid'],['BM net','net'],['NESO trades','trd'],['BM + trades','total']].map(([measure,k])=>{const v=R.filter(r=>isFinite(r[k])&&(k!=='trd'&&k!=='total'||r.trdOk));if(!v.length)return {measure,total_gbp:NaN,daily_average_gbp:NaN,highest_gbp:NaN,highest_on:'',lowest_gbp:NaN,lowest_on:'',days:0};const hi=v.reduce((a,r)=>r[k]>a[k]?r:a),lo=v.reduce((a,r)=>r[k]<a[k]?r:a),t=v.reduce((a,r)=>a+r[k],0);return {measure,total_gbp:t,daily_average_gbp:t/v.length,highest_gbp:hi[k],highest_on:hi.D,lowest_gbp:lo[k],lowest_on:lo.D,days:v.length}})}},
   detail:{grain:'One row per day.',fields:[fld('date','Date','date','Settlement day.'),fld('offers_gbp','Offers','gbp','Paid to turn up.'),fld('bids_gbp','Bids','gbp','Bid cashflows (negative = paid NESO).'),fld('bm_net_gbp','BM net','gbp','Offers plus bids.'),fld('trades_gbp','NESO trades','gbp','Trades outside the Balancing Mechanism (empty if they did not load).'),fld('total_gbp','BM + trades','gbp','Everything together.'),fld('top_station','Top station','text','The station paid most to turn up.'),fld('top_station_gbp','Top station offers','gbp','What it was paid.'),fld('top_lead_party','Top lead party','text','The lead party paid most to turn up.')],
@@ -5295,7 +5314,7 @@ function euSum(id){
   const x=EU.Z?.[id];if(!x)return null;const p=x.price||{},g=x.gen,l=x.load;
   return {id,name:EUZ[id].name,avg:p.avg??NaN,min:p.min??NaN,max:p.max??NaN,minAt:p.minAt,maxAt:p.maxAt,neg:x.price?p.neg:NaN,gen:g?g.mwh:NaN,load:l?l.mwh:NaN,net:g&&l?l.mwh-g.mwh:NaN,vre:g?g.vre:NaN,fossil:g?g.fossil:NaN,top:g?.top||''};
 }
-/* ---------- Browser copy: the BM Winners proxy ---------- */
+/* ---------- Browser copy: the ConstraintIQ proxy ---------- */
 // A browser has no window.bmw. With the proxy (npm run web on this computer, or the Cloudflare Worker in worker/
 // for the GitHub Pages copy), window.bmw.europe is filled in here and talks to it, so the Europe page works as in
 // the app. The token and keys are then kept in this browser (localStorage, not encrypted) and sent with each
@@ -5334,7 +5353,7 @@ async function webProxy(url,save){
   if(!/^https:\/\/[^\s/]+$|^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(url))throw new Error('Give the proxy\'s address, such as https://balancing-mech.neyroudhuw.workers.dev');
   const base=url+'/proxy/',ac=new AbortController(),timer=setTimeout(()=>ac.abort(),15000);
   let j=null;try{j=await (await fetch(base+'ping',{signal:ac.signal})).json()}catch(e){}finally{clearTimeout(timer)}
-  if(!j?.ok)throw new Error(`No BM Winners proxy answered at ${url}.`);
+  if(!j?.ok)throw new Error(`No ConstraintIQ proxy answered at ${url}.`);
   Object.assign(WEB,{url,base,err:'',saved:!!save||WEB.saved});if(save)store.set('bmw_proxy',url);
   window.bmw={europe:webBridge()};
   EU.key=undefined;EU.err='';for(const k in EX)delete EX[k];
@@ -5356,7 +5375,7 @@ async function euKeyStatus(){
 function euStatus(){
   const t=$('#euStatus'),bar=$('#euBar');if(!t)return;
   bar.style.width=(EU.busy?Math.round(EU.prog*100):EU.Z?100:0)+'%';
-  if(!window.bmw?.europe){t.textContent='ENTSO-E data needs the desktop app or the BM Winners proxy (below). Live data for Belgium, France, Spain and Germany works here; choose a zone further down.';return}
+  if(!window.bmw?.europe){t.textContent='ENTSO-E data needs the desktop app or the ConstraintIQ proxy (below). Live data for Belgium, France, Spain and Germany works here; choose a zone further down.';return}
   if(EU.err){t.innerHTML=`<span class="err">${esc(EU.err)}</span>`;return}
   if(EU.busy){t.textContent=`Loading ${dayLabel(EU.D)} from ENTSO-E… ${Math.round(EU.prog*100)}%`;return}
   if(!EU.Z){t.textContent=EU.key?.set?'Choose a market day and load it.':'Prices, generation and flows need an ENTSO-E token (below). Meanwhile, choose a zone further down for live data and outage messages, which need no token.';return}
@@ -5367,17 +5386,17 @@ function euStatus(){
 }
 function renderEuKey(){
   const el=$('#euKey');if(!el)return;
-  if(!window.bmw?.europe){el.innerHTML=`<div class="note">Most of the Europe page needs the desktop app or the BM Winners proxy. ENTSO-E asks each user for a personal security token and doesn't let web pages call it directly, so something outside the page has to make the requests. Either open BM Winners from the Start menu, run <code>npm run web</code> and use <a href="http://localhost:8787">localhost:8787</a>, or deploy the proxy in the project's <code>worker</code> folder to Cloudflare (free) and give its address here.</div>
+  if(!window.bmw?.europe){el.innerHTML=`<div class="note">Most of the Europe page needs the desktop app or the ConstraintIQ proxy. ENTSO-E asks each user for a personal security token and doesn't let web pages call it directly, so something outside the page has to make the requests. Either open ConstraintIQ from the Start menu, run <code>npm run web</code> and use <a href="http://localhost:8787">localhost:8787</a>, or deploy the proxy in the project's <code>worker</code> folder to Cloudflare (free) and give its address here.</div>
     <form class="ctrl" id="euProxyForm"><label class="f">Proxy address<input type="url" id="euProxyIn" autocomplete="off" spellcheck="false" placeholder="https://balancing-mech.neyroudhuw.workers.dev" style="width:24em" value="${esc(store.get('bmw_proxy')||'')}"></label><button type="submit" class="go">Use proxy</button></form>${WEB.err?`<p class="admsg bad">${esc(WEB.err)}</p>`:''}`;return}
   const m=EU.keyMsg?`<p class="admsg ${EU.keyMsg.ok?'good':'bad'}">${esc(EU.keyMsg.t)}</p>`:'';
   if(window.bmw.europe.web){
-    const px=`<p class="small muted">Using the BM Winners proxy at ${esc(WEB.url)}.${WEB.saved?' <button type="button" class="linkbtn" id="euProxyDel">Stop using it</button>':''}</p>`;
+    const px=`<p class="small muted">Using the ConstraintIQ proxy at ${esc(WEB.url)}.${WEB.saved?' <button type="button" class="linkbtn" id="euProxyDel">Stop using it</button>':''}</p>`;
     const form=`<form class="ctrl" id="euKeyForm"><label class="f">ENTSO-E security token<input type="password" id="euKeyIn" autocomplete="off" spellcheck="false" placeholder="Paste it here" style="width:24em"></label><button type="submit" class="go">Save token</button>${EU.key?.set?'<button type="button" class="ghost" id="euKeyDel">Remove token</button>':''}</form>`;
     if(EU.key?.set){el.innerHTML=`<details><summary>ENTSO-E token saved in this browser. Change it</summary>${form}</details>${px}${m}`;return}
     el.innerHTML=`<div class="note"><b>You need a free ENTSO-E security token.</b><ol class="small"><li>Register at <a href="https://transparency.entsoe.eu/" target="_blank" rel="noopener">transparency.entsoe.eu</a>.</li><li>Email <b>transparency@entsoe.eu</b> with the subject “Restful API access”, giving the email address you registered with.</li><li>Once they have turned it on (usually within a few working days), sign in, open My Account Settings and generate a security token.</li><li>Paste it here. It is kept in this browser (not encrypted), and sent with each request to the proxy, which passes it to ENTSO-E alone and stores nothing.</li></ol></div>${form}${px}${m}`;return;
   }
   const form=`<form class="ctrl" id="euKeyForm"><label class="f">ENTSO-E security token<input type="password" id="euKeyIn" autocomplete="off" spellcheck="false" placeholder="Paste it here" style="width:24em"></label><button type="submit" class="go">Save token</button>${EU.key?.set?'<button type="button" class="ghost" id="euKeyDel">Remove token</button>':''}</form>`;
-  if(EU.key?.set){el.innerHTML=`<details><summary>ENTSO-E token saved on this computer${EU.key.encrypted?', encrypted by Windows':''}. Change it</summary>${form}</details>${m}`;return}
+  if(EU.key?.set){el.innerHTML=`<details><summary>ENTSO-E token saved ${EU.key.browser?'in this browser':'on this computer'}${EU.key.encrypted?', encrypted by Windows':''}. Change it</summary>${form}</details>${m}`;return}
   el.innerHTML=`<div class="note"><b>You need a free ENTSO-E security token.</b><ol class="small"><li>Register at <a href="https://transparency.entsoe.eu/" target="_blank" rel="noopener">transparency.entsoe.eu</a>.</li><li>Email <b>transparency@entsoe.eu</b> with the subject “Restful API access”, giving the email address you registered with.</li><li>Once they have turned it on (usually within a few working days), sign in, open My Account Settings and generate a security token.</li><li>Paste it here. It is kept in the app's settings folder${EU.key?.encrypted===false?'':', encrypted by Windows'}, and only the desktop app sends it, to ENTSO-E alone.</li></ol></div>${form}${m}`;
 }
 function renderEuMap(){
@@ -5661,7 +5680,7 @@ function renderNat(id){
   const n=exOf(id).nat;
   if(!n||n.busy){el.innerHTML='<p class="empty">Loading live data from the national system operator…</p>';return}
   if(n.err&&n.src&&n.code){el.innerHTML=`<p class="empty">${esc(keyNote(n.src,n.code))}${n.code==='BADKEY'?' <button type="button" class="linkbtn" data-nat="refresh">Try again</button>':''}</p>`;return}
-  if(n.err){el.innerHTML=`<p class="empty">${n.err==='needs the desktop app'?'This source needs the desktop app or the BM Winners proxy (see the top of the page).':`Could not load: ${esc(n.err)}.`} <button type="button" class="linkbtn" data-nat="refresh">Try again</button></p>`;return}
+  if(n.err){el.innerHTML=`<p class="empty">${n.err==='needs the desktop app'?'This source needs the desktop app or the ConstraintIQ proxy (see the top of the page).':`Could not load: ${esc(n.err)}.`} <button type="button" class="linkbtn" data-nat="refresh">Try again</button></p>`;return}
   const d=n.data;if(!d){el.innerHTML='<p class="empty">Nothing published yet today.</p>';return}
   const bars=(rows,fmt)=>`<div class="pbars">${rows.map(([l,v])=>{const max=Math.max(1,...rows.map(r=>Math.abs(r[1])));return `<span class="l">${esc(l)}</span><span class="b"><i class="${v<0?'neg':''}" style="width:${(Math.abs(v)/max*100).toFixed(1)}%"></i></span><span class="v">${esc(fmt(v))}</span>`}).join('')}</div>`;
   el.innerHTML=`<p class="small muted">From <a href="${esc(d.link)}" target="_blank" rel="noopener">${esc(d.src)}</a>, ${esc(d.scope)}. Latest data ${isFinite(d.asOf)?esc(euWhen(d.asOf))+' CET':'time not given'}; fetched ${esc(hhmm(new Date(n.t).toISOString()))} UK time. <button type="button" class="linkbtn" data-nat="refresh">Refresh</button></p>
@@ -5675,7 +5694,7 @@ function renderUmm(id){
   const el=$('#euUmm');if(!el)return;
   const u=exOf(id).umm;
   if(!u||u.busy){el.innerHTML='<p class="empty">Loading Nord Pool\'s outage messages…</p>';return}
-  if(u.err){el.innerHTML=`<p class="empty">${u.err==='needs the desktop app'?'Nord Pool\'s messages need the desktop app or the BM Winners proxy (see the top of the page).':`Could not load Nord Pool's messages: ${esc(u.err)}.`} <button type="button" class="linkbtn" data-umm="refresh">Try again</button></p>`;return}
+  if(u.err){el.innerHTML=`<p class="empty">${u.err==='needs the desktop app'?'Nord Pool\'s messages need the desktop app or the ConstraintIQ proxy (see the top of the page).':`Could not load Nord Pool's messages: ${esc(u.err)}.`} <button type="button" class="linkbtn" data-umm="refresh">Try again</button></p>`;return}
   const R=u.rows.filter(r=>r.type!=='Market information'),M=u.rows.filter(r=>r.type==='Market information');
   el.innerHTML=`<p class="small muted">Messages that power companies and grid operators must publish under REMIT when plant or a line is out, from Nord Pool's platform, for ${esc(dayLabel(u.D))}${id.startsWith('IT-')?' (all of Italy: Nord Pool does not split it into zones)':''}. ${u.total>u.n?`The first ${u.n} of ${fmtN(u.total)} messages.`:`${u.n} message${u.n===1?'':'s'}.`} Other platforms (EEX, EPEX) carry more for some countries.</p>`+
     (R.length?`<div class="scroll"><table><thead><tr><th>Company</th><th>Owner group</th><th>Asset</th><th>Kind</th><th class="num">Out of service</th><th class="num">Size</th><th>From</th><th>To</th><th>Reason given</th></tr></thead><tbody>${R.slice(0,25).map(r=>`<tr><td>${esc(r.who)}</td><td>${esc(r.owner||'–')}</td><td>${esc(r.asset)}${r.fuel?` <span class="tag">${esc(r.fuel)}</span>`:''}</td><td>${r.kind==='Unplanned'?'<b>Unplanned</b>':esc(r.kind)}${r.type!=='Production'?` <span class="small muted">${esc(r.type.toLowerCase())}</span>`:''}</td><td class="num">${isFinite(r.off)?esc(fmtN(r.off))+' MW':'–'}</td><td class="num">${isFinite(r.size)?esc(fmtN(r.size))+' MW':'–'}</td><td>${esc(euWhen(r.from))}</td><td>${esc(euWhen(r.to))}</td><td class="small">${esc(r.reason||'–')}</td></tr>`).join('')}</tbody></table></div>${R.length>25?`<p class="small muted">The 25 largest of ${R.length}; the data product has them all.</p>`:''}`:'<p class="empty">No outages of plant or lines reported to Nord Pool for this zone on the day.</p>')+
@@ -5726,7 +5745,7 @@ async function euKeysStatus(){
   try{EU.keys=await window.bmw.europe.keys()}catch(e){logErr('Europe: key status',e);EU.keys={}}
 }
 // what a missing, refused or desktop-only key means for a panel
-const keyNote=(src,code)=>code==='NODESK'?`${KEYSRC[src].name}'s data needs the desktop app or the BM Winners proxy (see the top of the page).`:code==='BADKEY'?`${KEYSRC[src].name} did not accept the saved key. Check it under “Keys for national sources” near the top of the page.`:
+const keyNote=(src,code)=>code==='NODESK'?`${KEYSRC[src].name}'s data needs the desktop app or the ConstraintIQ proxy (see the top of the page).`:code==='BADKEY'?`${KEYSRC[src].name} did not accept the saved key. Check it under “Keys for national sources” near the top of the page.`:
   `Needs a free ${KEYSRC[src].name} key: add it under “Keys for national sources” near the top of the page.`;
 function renderEuKeys(){
   const el=$('#euKeys');if(!el)return;
@@ -6048,7 +6067,7 @@ function notebook(p,S,D,base){
   const num=pFields(p.detail).filter(f=>!['text','time','cet','date','bool'].includes(f.type)).map(f=>f.k);
   const x=pFields(p.detail).find(f=>f.k==='start'||f.type==='date'||f.k==='sp')?.k;
   const cells=[
-    md(`# ${p.name}`,'',p.about,'',`**Covers:** ${pCovers(p,MODEL)}  `,`**Source:** ${p.source}  `,`**Made:** ${new Date().toISOString().slice(0,16).replace('T',' ')} UTC by BM Winners`,'',...[p.sysNote||SYS_NOTE,...(p.notes||[])].map(n=>'- '+n)),
+    md(`# ${p.name}`,'',p.about,'',`**Covers:** ${pCovers(p,MODEL)}  `,`**Source:** ${p.source}  `,`**Made:** ${new Date().toISOString().slice(0,16).replace('T',' ')} UTC by ConstraintIQ (constraintiq.uk)`,'',...[p.sysNote||SYS_NOTE,...(p.notes||[])].map(n=>'- '+n)),
     md('## Summed-up numbers',p.summary.grain,'',schema(p.summary)),
     code('import io','import pandas as pd','',`summary = pd.read_csv(io.StringIO(${py(tab(p.summary,S))})${dates(p.summary).length?`, parse_dates=[${dates(p.summary)}]`:''})`,'summary'),
     md('## Full detail',p.detail.grain,'',schema(p.detail)),
@@ -6195,7 +6214,7 @@ const CAT_GROUPS=[['day','Great Britain: one day','From the day loaded on the da
 function renderCatalog(){
   const el=$('#catBody');if(!el)return;const M=MODEL;
   el.innerHTML=`<div class="kick muted">Data products</div><h1>Data products</h1>
-    <p class="lede">Every chart and table in BM Winners as a data product: what it covers, where it comes from, filters, a preview, a description of every column, and downloads of the summed-up numbers and the full detail. Choose one to see the data behind it.</p>
+    <p class="lede">Every chart and table in ConstraintIQ as a data product: what it covers, where it comes from, filters, a preview, a description of every column, and downloads of the summed-up numbers and the full detail. Choose one to see the data behind it.</p>
     ${CAT_GROUPS.map(([g,l,d])=>{const ps=PRODUCTS.filter(p=>p.group===g);if(!ps.length)return '';
       return `<section class="catgrp" aria-label="${esc(l)}"><h2>${esc(l)}</h2><p class="small muted">${esc(d)}</p><div class="pcards">${ps.map(p=>{const ok=pAvail(p);
         return `<button type="button" class="pcard" data-prod="${p.id}"><b>${esc(p.name)}</b><span class="about">${esc(p.about)}</span><span class="cov ${ok?'ok':'no'}">${ok?'Ready: ':''}${esc(pCovers(p,M))}</span></button>`}).join('')}</div></section>`}).join('')}`;
@@ -6609,7 +6628,7 @@ function bldExport(){
 // merges dashboards from an export; a name already in use gets " (2)" and so on
 function bldImport(text){
   let o;try{o=JSON.parse(text)}catch(e){throw new Error('That file is not JSON.')}
-  if(o?.kind!=='bm-winners-dashboards'||!o.boards||typeof o.boards!=='object')throw new Error('That file is not a BM Winners dashboards export.');
+  if(o?.kind!=='bm-winners-dashboards'||!o.boards||typeof o.boards!=='object')throw new Error('That file is not a ConstraintIQ dashboards export.');
   let n=0,skipped=0;
   for(const [name,b] of Object.entries(o.boards)){if(!Array.isArray(b?.tiles))continue;
     let nm=String(name).slice(0,60)||'Imported';for(let i=2;BLD.boards[nm];i++)nm=`${String(name).slice(0,54)} (${i})`;
@@ -6731,12 +6750,12 @@ const AI_TILE={type:'object',additionalProperties:false,required:['title','produ
   sort:{type:'string',enum:BLD_SORT.map(c=>c[0])},limit:{type:'integer'},index:{type:'boolean'},why:{type:'string'}}};
 const AI_TILES={type:'object',additionalProperties:false,required:['answer','tiles'],properties:{answer:{type:'string'},tiles:{type:'array',items:AI_TILE}}};
 const AI_NOTE={type:'object',additionalProperties:false,required:['commentary','caveat'],properties:{commentary:{type:'string'},caveat:{type:'string'}}};
-const AI_SYS_TILES=`You help someone build dashboard tiles in BM Winners, an app about the Great Britain electricity Balancing Mechanism (who NESO paid to turn up or down, constraints, prices, demand, tariffs) and European power markets.
+const AI_SYS_TILES=`You help someone build dashboard tiles in ConstraintIQ, an app about the Great Britain electricity Balancing Mechanism (who NESO paid to turn up or down, constraints, prices, demand, tariffs) and European power markets.
 You get their request and a catalogue of the app's data products. Each product has a summary table (summed-up numbers) and a detail table, with every column's name (k), label, type and description; products marked ready have data loaded now, and some list the values their text columns take.
 Propose one to four tiles that answer the request. Use only product ids and column names (k) from the catalogue, exactly as written. Prefer ready products; if what is needed is not loaded, still propose the tile and say in answer what to load.
 For each tile: product, table, chart (line for things over time, bar or stack to compare groups, scatter for two numbers per row, table, number for one figure), x (a column, or "" for one group), y (number columns), series (a text column to split by, or ""), agg (how to add up within each x), filters (column, op, value as text), sort (x, desc or asc), limit (0 for all; 10 to 15 for rankings), index (true only when the y columns are in different units), and why (one sentence).
 In answer, two or three sentences: what the tiles show and anything the data can't answer. British English, plain words, neutral: describe, don't judge or speculate about motives.`;
-const AI_SYS_NOTE=`You write a short commentary on one dashboard tile in BM Winners, an app about the Great Britain electricity Balancing Mechanism and European power markets.
+const AI_SYS_NOTE=`You write a short commentary on one dashboard tile in ConstraintIQ, an app about the Great Britain electricity Balancing Mechanism and European power markets.
 You get the tile (what it charts), the data product's description and notes, the columns used with their descriptions, and the summed-up points the chart draws.
 In commentary, two to four sentences in British English and plain words: what is largest and smallest, how big the gaps are, and any clear rise, fall or peak, quoting the numbers with their units. Use only the numbers given. Stay neutral: describe what the data shows; do not speculate about causes or motives and do not give advice.
 In caveat, one sentence on what the data can't show (for example: cashflow is not profit; Balancing Mechanism figures are indicative and will be revised; the Balancing Mechanism does not label why an action was taken).`;
@@ -6834,22 +6853,22 @@ const SPEC={
       'Constraint cost breakdown',
       'BSUoS fixed tariffs',
       'Day-ahead forecast flows and limits for grid boundaries (live map only)']],
-    ['ENTSO-E Transparency Platform (web-api.tp.entsoe.eu)','Free, but needs a personal security token. Called from the desktop app or the BM Winners proxy (browser copy), never the page itself, and kept under the limit of 400 requests a minute.',[
+    ['ENTSO-E Transparency Platform (web-api.tp.entsoe.eu)','Free, but needs a personal security token. Called from the desktop app or the ConstraintIQ proxy (browser copy), never the page itself, and kept under the limit of 400 requests a minute.',[
       'Day-ahead prices for every bidding zone (12.1.D)',
       'Actual generation per production type (16.1.B&C) and per unit of 100 MW or more (16.1.A)',
       'Actual total load (6.1.A)',
       'Cross-border physical flows (12.1.G)',
       'Imbalance prices (17.1.G) and total imbalance volumes (17.1.H)',
       'Unavailability of generation units (15.1.A&B)']],
-    ['Nord Pool UMM (ummapi.nordpoolgroup.com)','Public, no key needed. Called from the desktop app or the BM Winners proxy.',[
+    ['Nord Pool UMM (ummapi.nordpoolgroup.com)','Public, no key needed. Called from the desktop app or the ConstraintIQ proxy.',[
       'Outage messages (REMIT urgent market messages) for production, consumption, transmission and other assets, with the company, MW, times and reason, for every zone']],
-    ['National system operators','Public, no key needed. Elia, ODRE, REE and SMARD are called from the page; Energinet from the desktop app or the BM Winners proxy.',[
+    ['National system operators','Public, no key needed. Elia, ODRE, REE and SMARD are called from the page; Energinet from the desktop app or the ConstraintIQ proxy.',[
       'Energinet Energi Data Service (Denmark): the power system every minute, and imbalance prices',
       'Elia Open Data (Belgium): imbalance prices per quarter-hour and the current system imbalance',
       'RTE éCO2mix through ODRE (France): consumption against forecast, generation by fuel, exchanges and carbon intensity',
       'Red Eléctrica REData (Spain): demand against forecast',
       'SMARD, Bundesnetzagentur (Germany and Luxembourg): day-ahead prices, grid load and generation by fuel']],
-    ['Sources that need your own free key','Optional. Keys are entered on the Europe page, kept encrypted in the settings folder (in the browser copy, in the browser) and only sent to their own source, from the desktop app or the BM Winners proxy.',[
+    ['Sources that need your own free key','Optional. Keys are entered on the Europe page, kept encrypted in the settings folder (in the browser copy, in the browser) and only sent to their own source, from the desktop app or the ConstraintIQ proxy.',[
       'Fingrid Open Data (Finland): generation, consumption, wind, nuclear and hydro, flows to each neighbour and the imbalance price',
       'TenneT (the Netherlands): imbalance (settlement) prices per quarter-hour and the automatic reserve in use',
       'Netztransparenz.de (Germany): redispatch instructions by power station, with reason, direction, energy and the grid operator']],
@@ -6882,22 +6901,23 @@ async function specDoc(){
   let v='';try{if(window.bmw?.version)v=await window.bmw.version()}catch(e){logErr('spec: version',e)}
   const li=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`,dl=a=>`<dl>${a.map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl>`;
   const grp={day:'One day',period:'Over a period',ref:'Reference',europe:'Europe, one day'};
-  return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BM Winners: specification</title>
+  return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ConstraintIQ: specification</title>
 <style>${LGC_CSS}body{font:15px/1.5 system-ui,"Segoe UI",sans-serif;color:#1d2b36;max-width:820px;margin:32px auto;padding:0 20px}h1{margin:0 0 4px}h2{margin:28px 0 8px;border-bottom:1px solid #d5dde3;padding-bottom:4px}h3{margin:16px 0 2px;font-size:15px}dt{font-weight:600;margin-top:10px}dd{margin:2px 0 0}.m{color:#5a6b78;font-size:13px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #e3e8ec;padding:6px 8px}</style></head><body>
-<h1>BM Winners: specification</h1>
+<h1>ConstraintIQ: specification</h1>
 <p class="m">${v?'Version '+esc(v)+'. ':''}Produced ${esc(londonToday())}.</p>
 <h2>What it does</h2>
-<p>BM Winners shows who was paid to balance Great Britain's electricity grid. Every half-hour, NESO (the system operator) pays some power stations, batteries and interconnectors to turn up (offers) and others to turn down (bids), so that supply matches demand and the wires are not overloaded. The app adds these payments up by station, owner group, company, fuel and region, puts them on a map, and shows what balancing adds to household bills.</p>
+<p>ConstraintIQ shows who was paid to balance Great Britain's electricity grid. Every half-hour, NESO (the system operator) pays some power stations, batteries and interconnectors to turn up (offers) and others to turn down (bids), so that supply matches demand and the wires are not overloaded. The app adds these payments up by station, owner group, company, fuel and region, puts them on a map, and shows what balancing adds to household bills.</p>
 <h2>Pages</h2>${dl(SPEC.pages)}
 <h2>Dashboard sections</h2>${dl(SPEC.sections)}
 <h2>Data products</h2><p>Each can be downloaded as CSV from the app.</p>
 <table><tr><th>Name</th><th>Covers</th><th>What it shows</th></tr>${PRODUCTS.map(p=>`<tr><td>${esc(p.name)}</td><td>${grp[p.group]||''}</td><td>${esc(p.about)}</td></tr>`).join('')}</table>
 <h2>Data used</h2>${SPEC.sources.map(([h,n,a])=>`<h3>${esc(h)}</h3><p class="m">${esc(n)}</p>${li(a)}`).join('')}
 <h2>Things to bear in mind</h2>${li(SPEC.caveats)}
+<p>${esc(STAMP)}</p>
 </body></html>`;
 }
 async function downloadSpec(){
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await specDoc()],{type:'text/html'}));a.download='bm-winners-specification.html';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await specDoc()],{type:'text/html'}));a.download='constraintiq-specification.html';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
   catch(e){logErr('spec: download',e)}
 }
 $('#specBtn').addEventListener('click',downloadSpec);
@@ -7206,7 +7226,7 @@ async function adHealthAsync(){
   }catch(e){logErr('admin: counting the cache',e);const el=$('#adCache');if(el)el.textContent='Could not read the cache.'}
   if(ADM){
     readLog();
-    try{const v=await window.bmw.version(),r=ADS.repo;const el=$('#adVer');if(el)el.textContent=`BM Winners ${v}${r?.source?', running from source':''}. Settings folder: ${r?.settings||'–'}.`}catch(e){logErr('admin: version',e)}
+    try{const v=await window.bmw.version(),r=ADS.repo;const el=$('#adVer');if(el)el.textContent=`BM Winners (desktop app) ${v}${r?.source?', running from source':''}. Settings folder: ${r?.settings||'–'}.`}catch(e){logErr('admin: version',e)}
   }
 }
 async function readLog(){
@@ -7272,11 +7292,11 @@ async function repoWrite(){
 }
 function exportAdmin(){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(ADMIN,null,1)],{type:'application/json'}));
-  a.download=`bm-winners-changes-${londonToday()}.json`;document.body.appendChild(a);a.click();a.remove();
+  a.download=`constraintiq-changes-${londonToday()}.json`;document.body.appendChild(a);a.click();a.remove();
 }
 function importAdmin(text){
   let o;try{o=JSON.parse(text)}catch(e){return adErr('That file is not valid JSON.')}
-  if(!o||o.v!==1)return adErr('That file is not a BM Winners changes export.');
+  if(!o||o.v!==1)return adErr('That file is not a ConstraintIQ changes export.');
   for(const t of ['owners','locations','names'])Object.assign(ADMIN[t],o[t]||{});
   if(o.bsuos)ADMIN.bsuos=o.bsuos;if(o.bounds)ADMIN.bounds=o.bounds;
   ADS.odraft&&startOwner(ADS.okey);ADS.ldraft&&startLoc(ADS.lkey);ADS.rdraft=null;ADS.gdraft=null;
@@ -7345,7 +7365,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{STAMP,HERE,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
