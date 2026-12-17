@@ -530,6 +530,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
 .side nav button[aria-current=page]{background:color-mix(in srgb,var(--green) 12%,var(--card));color:var(--ink);font-weight:600;box-shadow:none}
 .side nav button[aria-current=page]::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:8px;vertical-align:2px}
 .sidehd{letter-spacing:.08em;font-size:11px}
+#pgTabs .sidehd{padding-top:14px}#pgTabs .sidehd:first-child{padding-top:2px}
 .theme{display:flex;gap:2px;margin:14px 8px 0;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--canvas)}
 .theme button{flex:1;min-height:32px;border:0;border-radius:9px;background:transparent;font-size:13px;font-weight:500;color:var(--ink2);padding:0 6px}
 .theme button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
@@ -542,20 +543,35 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
 <div id="tip" hidden></div>
 <aside class="side" id="side" aria-label="Menu">
   <div class="sidebrand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 11h3l2-6 2 8 2-4h3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>ConstraintIQ</div>
-  <nav aria-label="Pages" id="pgTabs">
+  <div id="pgTabs">
+  <div class="sidehd" id="nvGb">Great Britain</div>
+  <nav aria-labelledby="nvGb">
     <button type="button" data-pg="data">Dashboard</button>
-    <button type="button" data-pg="insights">Insights</button>
     <button type="button" data-pg="forecasts">Forecasts</button>
-    <button type="button" data-pg="europe">Europe</button>
-    <button type="button" data-pg="guide">Guide: balancing and your bill</button>
+    <button type="button" data-pg="insights">Insights</button>
+  </nav>
+  <div class="sidehd" id="nvDeep">Deep dives</div>
+  <nav aria-labelledby="nvDeep">
     <button type="button" data-pg="evidence">What needs fixing: the evidence</button>
     <button type="button" data-pg="siting">Where to build</button>
     <button type="button" data-pg="area">Your area</button>
     <button type="button" data-pg="battrev">Battery revenue</button>
+  </nav>
+  <div class="sidehd" id="nvEu">Europe</div>
+  <nav aria-labelledby="nvEu">
+    <button type="button" data-pg="europe">Europe: one market day</button>
+  </nav>
+  <div class="sidehd" id="nvHome">For households</div>
+  <nav aria-labelledby="nvHome">
+    <button type="button" data-pg="guide">Guide: balancing and your bill</button>
+  </nav>
+  <div class="sidehd" id="nvTools">Tools and data</div>
+  <nav aria-labelledby="nvTools">
     <button type="button" data-pg="products">Data products</button>
     <button type="button" data-pg="builder">Dashboard builder</button>
     <button type="button" data-pg="admin" id="admBtn">Admin</button>
   </nav>
+  </div>
   <div class="sidehd" id="aboutHd">About</div>
   <nav aria-labelledby="aboutHd" id="aboutNav"><button type="button" data-pg="about">Privacy, sources and corrections</button><button type="button" id="specBtn">Download specification</button></nav>
   <div class="sidehd" id="themeHd">Appearance</div>
@@ -1151,7 +1167,9 @@ const shift=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()
 const dayLabel=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const londonToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'}).format(new Date());
 const hhmm=iso=>new Date(iso).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/London'});
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+// URLHOOK is set once the page is set up (shareable links): every remembered choice also updates the address.
+let URLHOOK=null;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}URLHOOK?.()}};
 
 const GSP={_P:'North Scotland',_N:'South Scotland',_F:'Northern',_G:'North Western',_M:'Yorkshire',_D:'Merseyside & N Wales',_B:'East Midlands',_E:'Midlands',_A:'Eastern',_K:'South Wales',_C:'London',_J:'South Eastern',_H:'Southern',_L:'South Western'};
 const LINKS={BRITNED:'BritNed (NL)',FRANCE:'IFA (FR)',IFA2:'IFA2 (FR)',ELECLINK:'ElecLink (FR)',NEMOLINK:'Nemo (BE)',NSL:'NSL (NO)',VIKINGLINK:'Viking (DK)',EWIC:'EWIC (IE)',MOYLE:'Moyle (NI)',GREENLINK:'Greenlink (IE)'};
@@ -1531,6 +1549,7 @@ function wireMap(st){
 function selectMap(st,id,centre){
   st.sel=id;const p=id&&st.P.pts.find(q=>q.id===id);
   if(id&&!p)st.sel=null;
+  URLHOOK?.();
   if(p&&centre){const [x,y]=mapXY(p.lat,p.lon);if(st.z<3)st.z=3;st.cx=x;st.cy=y;clampMap(st)}
   paintMap(st);renderMapPanel(st);
   for(const li of document.querySelectorAll(st.ids.list+' li[data-id]'))li.toggleAttribute('aria-current',li.dataset.id===st.sel);
@@ -1604,7 +1623,7 @@ function renderMapPanel(st){
 const battOnly=st=>st.bat?st.raw.filter(s=>BATT[s.key]):st.raw;
 function renderMapInto(ids,stations,m,what,ctx,days){
   const id=ids.map;let st=MAPS[id];
-  if(!st){st=MAPS[id]={el:$(id),ids,z:1,cx:FR.cx,cy:FR.cy,sel:null,flt:'all',bat:false,rf:true,cid:Object.keys(MAPS).length,bnd:ctx==='period',bsite:ctx==='period'};wireMap(st)}
+  if(!st){st=MAPS[id]={el:$(id),ids,z:1,cx:FR.cx,cy:FR.cy,sel:null,flt:'all',bat:false,rf:true,cid:Object.keys(MAPS).length,bnd:ctx==='period',bsite:ctx==='period'};if(id==='#map'&&URLSEL){st.sel=URLSEL;URLSEL=''}wireMap(st)}
   st.raw=stations;st.P=placeStations(battOnly(st));st.m=m;st.what=what;st.ctx=ctx;st.days=days||1;
   st.aria=`Map of ${what}: circles sized by ${m==='pro'?'offers plus bids and coloured by which was larger':m==='off'?'offer cash':m==='bid'?'bid cash':'net cash'}. Use the list beside the map to open each station's details.`;
   if(st.sel&&!st.P.pts.some(p=>p.id===st.sel))st.sel=null;
@@ -4649,7 +4668,7 @@ async function run(){
   const t0=performance.now();
   try{
     MODEL=await loadDay(D,setProg);
-    VS=null;renderAll();loadVs(MODEL);
+    VS=null;renderAll();loadVs(MODEL);URLHOOK?.();
     $('#statusText').insertAdjacentText('afterbegin',`${((performance.now()-t0)/1000).toFixed(1)}s. `);
     const to=$('#cTo');if(!to.dataset.touched){to.value=D;$('#cFrom').value=shift(D,-6)}
   }catch(err){
@@ -6939,14 +6958,57 @@ $('#prodBody').addEventListener('change',e=>{
   if(k==='eudate'){if(v&&v!==EU.D){$('#euDate').value=v;EU.err='';loadEurope(v)}return}
   if(k==='zsel'){euSelect(v);return}
   if(k==='by')PF.by[p.id]=v;else if(k==='from'||k==='to'){PF[k]=+v;if(PF.from>PF.to)[PF.from,PF.to]=[PF.to,PF.from]}else PF[k]=v;
-  renderProduct();
+  renderProduct();URLHOOK?.();
 });
 // small screens: the menu slides in
 const closeSide=()=>{$('#side').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false')};
 $('#menuBtn').addEventListener('click',()=>{const o=$('#side').classList.toggle('open');$('#menuBtn').setAttribute('aria-expanded',String(o));if(o)$('#side button')?.focus()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#side').classList.contains('open')){closeSide();$('#menuBtn').focus()}});
+/* ---------- Shareable links ---------- */
+// The address carries what is on screen, so a link opens the same view: p (page), date, thr (× market flag),
+// map (the day map's tab), st (its chosen station), prod and owner (a data product and its owner filter), area
+// (council), ins (insight piece), zone (Europe). At start-up a link wins over what this browser remembers (and
+// becomes what it remembers); after that the address follows the page with history.replaceState, so Back leaves
+// the site rather than stepping through every click. Only on http(s): the desktop app's file: page keeps its address.
+let URLSEL='';
+const URLOK=/^https?:$/.test(location.protocol);
+function urlState(){
+  const q=new URLSearchParams(),D=MODEL?.D||$('#date').value;
+  if(PAGE!=='data')q.set('p',PAGE);
+  if(D)q.set('date',D);
+  if(PAGE==='data'){
+    if(+$('#thr').value!==5)q.set('thr',$('#thr').value);
+    if(MAPM!=='pro')q.set('map',MAPM);
+    const sel=MAPS['#map']?MAPS['#map'].sel:URLSEL;if(sel)q.set('st',sel);
+  }
+  if(PAGE==='product'){q.set('prod',PROD);if(PF.owner)q.set('owner',PF.owner)}
+  if(PAGE==='area'&&AR.c)q.set('area',AR.c);
+  if(PAGE==='insights')q.set('ins',INS);
+  if(PAGE==='europe')q.set('zone',EU.sel);
+  return q;
+}
+function syncUrl(){
+  if(!URLOK)return;
+  const s=urlState().toString(),u=location.pathname+(s?'?'+s:'')+location.hash;
+  if(u!==location.pathname+location.search+location.hash)try{history.replaceState(history.state,'',u)}catch(e){logErr('link: updating the address',e)}
+}
+// read the link once, before the first page and day
+{let q;try{q=new URLSearchParams(location.search)}catch(e){q=new URLSearchParams()}
+  const g=k=>(q.get(k)||'').slice(0,120);
+  const d=g('date');if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<=today&&d>='2016-01-01'){dEl.value=d;$('#cTo').value=d;$('#cFrom').value=shift(d,-6)}
+  const t=+g('thr');if(t>=1&&t<=50){$('#thr').value=String(t);store.set('bmw_thr',String(t))}
+  if(MAPV[g('map')]){MAPM=g('map');store.set('bmw_mapm',MAPM)}
+  if(g('st'))URLSEL=g('st');
+  if(PRODUCTS.some(p=>p.id===g('prod'))){PROD=g('prod');store.set('bmw_prod',PROD)}
+  if(g('owner'))PF.owner=g('owner');
+  if(AREA.A.includes(g('area'))){AR.c=g('area');store.set('bmw_area',AR.c)}
+  if(INS_PIECES.some(p=>p.id===g('ins'))){INS=g('ins');store.set('bmw_ins',INS)}
+  if(EUZ[g('zone')]){EU.sel=g('zone');store.set('bmw_euzone',EU.sel)}
+  if(g('p'))store.set('bmw_page',g('p'));
+}
 // the admin page is never reopened at start-up (and its code is not set up yet here)
 showPage(store.get('bmw_page')==='admin'?'data':store.get('bmw_page'));renderGuide();
+URLHOOK=syncUrl;syncUrl();
 /* ---------- admin ---------- */
 // Local changes to the built-in data (owners, locations, names, BSUoS rates, boundaries). They are kept on this
 // computer (overrides.json in the settings folder on the desktop, localStorage bmw_admin in a browser) and applied
@@ -7365,7 +7427,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{STAMP,HERE,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
