@@ -4759,7 +4759,7 @@ function showPage(p){
 $('#pgTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-pg]');if(b)showPage(b.dataset.pg)});
 $('#aboutNav').addEventListener('click',e=>{const b=e.target.closest('button[data-pg]');if(b)showPage(b.dataset.pg)});
 // where to send corrections: set before going live (an email address or a web page); empty says it is to come
-const CONTACT='neyroudhuw@gmail.com';
+const CONTACT='corrections@constraintiq.uk';
 for(const e of document.querySelectorAll('[data-contact]'))e.innerHTML=CONTACT?(/^https?:/.test(CONTACT)?` at <a href="${esc(CONTACT)}" target="_blank" rel="noopener">${esc(CONTACT)}</a>`:` at <a href="mailto:${esc(CONTACT)}">${esc(CONTACT)}</a>`):' (a contact address is to be added)';
 // "see it in the data" buttons in the guide
 document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(!g)return;

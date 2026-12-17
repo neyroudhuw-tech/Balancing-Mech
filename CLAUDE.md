@@ -439,7 +439,8 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
   - ENTSO-E: the list of data for free re-use (18 Oct 2023) is CC BY 4.0 and includes physical flows (12.1.g), imbalance prices and volumes (17.1.g/h) and load forecasts (6.1.b–e); it does not include day-ahead prices (12.1.d), actual load (6.1.a), generation (14, 16) or outages (15), whose re-use needs the primary owner's agreement. The page fetches those only with each user's own token and stores nothing; don't republish them (reports, screenshots) without checking.
   - CC BY 4.0 with their credit lines: Carbon Intensity API, SMARD ("Bundesnetzagentur | SMARD.de"), Energinet, Fingrid ("Source Fingrid / data.fingrid.fi, license CC 4.0 BY").
   - Not settled: Nord Pool's UMM API (its terms speak of registered users), Octopus (no published API terms), Elia, ODRÉ/RTE (Licence Ouverte for some datasets; éCO2mix not confirmed), REE, TenneT, Netztransparenz.
-- Corrections go to `CONTACT` (the owner's email address).
+- Corrections go to `CONTACT`, `corrections@constraintiq.uk`: Cloudflare Email Routing on the domain forwards it to the owner, so the owner's own address isn't on the page.
+- **The domain**: the site is live at `constraintiq.uk` (`routes` in `wrangler.toml`, a custom domain on the Worker). The `workers.dev` and GitHub Pages copies still run.
 
 ## Caching
 
