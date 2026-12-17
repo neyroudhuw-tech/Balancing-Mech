@@ -3156,8 +3156,8 @@ test('go-live: on a domain of its own the page finds its proxy, and the About pa
     assert.match(body, /not affiliated with or endorsed by/i);
     assert.ok($('#pgAbout a[href*="copyright-licence-bmrs-data"]'), 'a link to Elexon\'s licence');
     assert.match(body, /Cashflow is not profit/);
-    assert.match(text($('#aboutContact')), /please tell us at neyroudhuw@gmail\.com, with the station/);
-    assert.equal($('#aboutContact a').getAttribute('href'), 'mailto:neyroudhuw@gmail.com');
+    assert.match(text($('#aboutContact')), /please tell us at corrections@constraintiq\.uk, with the station/);
+    assert.equal($('#aboutContact a').getAttribute('href'), 'mailto:corrections@constraintiq.uk');
     assert.equal($('#admBtn'), null, 'no Admin on a public domain');
     assert.deepEqual(errors, []);
   } finally { w.close(); }
