@@ -504,6 +504,10 @@ h1{letter-spacing:-.025em}h2{letter-spacing:-.015em}
 .hero .fig{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px 16px;backdrop-filter:blur(4px)}
 .hero .fig-l{color:rgba(255,255,255,.75);font-weight:600;letter-spacing:.01em}
 .hero .fig-n{color:#fff}
+.news{margin:0 0 clamp(10px,1.2vw,16px)}.newsin{position:relative;border:1px solid var(--line);border-left:4px solid var(--offer);border-radius:12px;background:var(--card);padding:14px 48px 14px 18px}
+.news h2{font-size:clamp(17px,1.6vw,21px);margin:2px 0 6px}.news p{margin:0 0 10px;max-width:100ch;color:var(--ink2)}.news .kick{font-size:12px;color:var(--ink2)}
+.cardimg{display:inline-flex;gap:8px;align-items:center}
+.newsact{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.newsx{position:absolute;top:8px;right:8px;width:34px;height:34px;border:0;background:none;font-size:22px;color:var(--ink2);border-radius:8px}.newsx:hover{color:var(--ink);background:var(--canvas)}
 .lensbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 clamp(10px,1.2vw,16px);padding:0 4px}
 .lensbar span{font-size:13px;font-weight:600;color:var(--ink2);margin-right:4px}
 .lensbar button{min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:13.5px;font-weight:500}
@@ -627,6 +631,13 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
 </div></header>
 
 <div id="pgData">
+<aside class="news" id="newsG2" hidden aria-labelledby="newsG2h"><div class="newsin">
+  <div class="kick">News · 18 December 2026</div>
+  <h2 id="newsG2h">Grid connection offers for 2031 to 2035 are paused (Gate 2 Phase 2)</h2>
+  <p>Ministers have asked NESO and the network companies to stop issuing Phase 2 connection offers while they review the queue; Phase 1 offers, mostly connecting by 2030, go ahead. See where NESO already pays wind farms to turn down, and what batteries earn now.</p>
+  <div class="newsact"><button type="button" class="go" data-news="curt">Wind farms paid to turn down</button><button type="button" class="ghost" data-pg-go="battrev">Battery revenue</button><button type="button" class="ghost" data-pg-go="evidence">The briefing</button><a class="small" href="https://www.neso.energy/industry-information/connections-reform/connections-reform-timeline" target="_blank" rel="noopener">NESO's connections reform timeline</a></div>
+  <button type="button" class="newsx" id="newsG2x" aria-label="Hide this news">×</button>
+</div></aside>
 <div class="lensbar" id="lensBar" role="group" aria-labelledby="lensL"><span id="lensL">I'm here for</span><button type="button" data-lens="all">Everything</button><button type="button" data-lens="trade">Trading</button><button type="button" data-lens="assets">Assets and investment</button><button type="button" data-lens="policy">Policy and media</button><button type="button" data-lens="home">My bill</button></div>
 
 <section class="band hero" id="hero"><div class="wrap">
@@ -664,6 +675,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
     <p class="lede">Balancing Mechanism actions split by NESO's system flag, as on Enact, plus NESO's trades outside the mechanism.</p>
     <div class="legend"><span><i style="background:var(--bid)"></i>Bids (turn down)</span><span><i style="background:var(--offer)"></i>Offers (turn up)</span><span><i style="background:var(--trade)"></i>NESO trades</span><span><i style="background:var(--total)"></i>Totals</span></div>
     <div class="fig-box" id="wf"></div>
+    <div class="btnrow"><span class="cardimg"><button type="button" class="ghost" data-svgimg="#wf">Copy image</button><span class="cardmsg small muted" role="status"></span></span></div>
   </div>
   <div>
     <h2>Cost by half-hour</h2>
@@ -2224,18 +2236,65 @@ async function chartImage(el){
   const k=2,pad=20,head=58,C=el._ic,leg=(C?.legend||[]).filter(l=>!icSt(el).hide[l.k]),legH=leg.length>1?24:0,foot=30;
   const W=Math.max(S.W,480),H=S.H+head+legH+foot;
   const cv=document.createElement('canvas');cv.width=(W+pad*2)*k;cv.height=(H+pad)*k;const g=cv.getContext('2d');g.scale(k,k);
-  const bg=getComputedStyle(document.body).getPropertyValue('--card').trim()||'#fff',ink=cssCol('--ink'),ink2=cssCol('--ink2');
+  const bg=cssCol('--card')||'#fff',ink=cssCol('--ink'),ink2=cssCol('--ink2');
   g.fillStyle=bg;g.fillRect(0,0,W+pad*2,H+pad);
   g.fillStyle=ink;g.font='600 18px Inter, system-ui, sans-serif';g.fillText(chartTitle(el),pad,pad+18);
   g.fillStyle=ink2;g.font='13px Inter, system-ui, sans-serif';g.fillText(chartWhen(el)||'',pad,pad+38);
   let x=pad;for(const l of leg){const c=cssCol(l.col);g.fillStyle=c;g.fillRect(x,head+6,12,l.ln?3:10);g.fillStyle=ink2;g.fillText(l.name,x+16,head+15);x+=g.measureText(l.name).width+34}
   const img=new Image(),url=URL.createObjectURL(new Blob([S.svg],{type:'image/svg+xml'}));
   try{await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('the chart could not be drawn'));img.src=url});g.drawImage(img,pad,head+legH,S.W,S.H)}finally{URL.revokeObjectURL(url)}
-  g.fillStyle=ink2;g.font='12px Inter, system-ui, sans-serif';g.fillText('constraintiq.uk · Indicative settlement, from Elexon BMRS and NESO data',pad,H+pad-10);
+  g.fillStyle=ink2;g.font='12px Inter, system-ui, sans-serif';g.fillText(IMG_FOOT,pad,H+pad-10);
+  return pngOut(cv,`constraintiq-${slugOf(chartTitle(el))}${MODEL?'-'+MODEL.D:''}.png`);
+}
+const IMG_FOOT='Source: ConstraintIQ (constraintiq.uk) · Derived from Elexon and NESO data';
+const slugOf=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50);
+// copies a drawn canvas as a PNG, or saves it where the browser won't copy images
+async function pngOut(cv,name){
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw new Error('no image');
   try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);return 'Image copied: paste it into a post or document.'}
-  catch(e){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`constraintiq-${chartTitle(el).toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,50)}${MODEL?'-'+MODEL.D:''}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return 'Saved as a PNG file (this browser would not copy images).'}
+  catch(e){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return 'Saved as a PNG file (this browser would not copy images).'}
 }
+// a table as an image: its title, what it covers, the rows (cut to 30) and the source line, in the page's own colours
+function tableRows(tbl,max=30){
+  const tr=[...tbl.querySelectorAll('tr')].filter(r=>!r.hidden),cell=c=>({t:(n=>{n.querySelectorAll('.code,button').forEach(x=>x.remove());return n.textContent})(c.cloneNode(true)).trim().replace(/\s+/g,' '),num:c.classList.contains('num'),h:c.tagName==='TH'});
+  const head=tr.filter(r=>r.parentElement?.tagName==='THEAD').map(r=>[...r.children].map(cell)),body=tr.filter(r=>r.parentElement?.tagName!=='THEAD').map(r=>[...r.children].map(cell));
+  return {head,body:body.slice(0,max),more:Math.max(0,body.length-max)};
+}
+function tableCanvas(tbl,title,sub){
+  const T=tableRows(tbl),rows=[...T.head,...T.body],k=2,pad=20,rh=26,top=sub?66:46,foot=34,cap=230;
+  const cv=document.createElement('canvas'),g=cv.getContext('2d'),f='13px Inter, system-ui, sans-serif',fb='600 13px Inter, system-ui, sans-serif';
+  const fit=(t,w)=>{if(g.measureText(t).width<=w)return t;while(t.length>1&&g.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'};
+  const n=Math.max(0,...rows.map(r=>r.length)),wd=Array(n).fill(40);
+  for(const r of rows)r.forEach((c,i)=>{g.font=c.h?fb:f;wd[i]=Math.min(cap,Math.max(wd[i],g.measureText(c.t).width+18))});
+  g.font='600 18px Inter, system-ui, sans-serif';const tw=g.measureText(title).width;
+  const W=Math.max(480,tw,wd.reduce((a,b)=>a+b,0)),H=top+rows.length*rh+(T.more?rh:0)+foot;
+  cv.width=(W+pad*2)*k;cv.height=(H+pad)*k;g.scale(k,k);
+  const bg=cssCol('--card')||'#fff',ink=cssCol('--ink'),ink2=cssCol('--ink2'),line=cssCol('--line');
+  g.fillStyle=bg;g.fillRect(0,0,W+pad*2,H+pad);
+  g.fillStyle=ink;g.font='600 18px Inter, system-ui, sans-serif';g.fillText(title,pad,pad+18);
+  if(sub){g.fillStyle=ink2;g.font=f;g.fillText(fit(sub,W),pad,pad+38)}
+  let y=pad+top-8;
+  rows.forEach((r,j)=>{let x=pad;
+    r.forEach((c,i)=>{g.font=c.h?fb:f;g.fillStyle=c.h?ink2:ink;const t=fit(c.t,wd[i]-12);
+      if(c.num){g.textAlign='right';g.fillText(t,x+wd[i]-6,y+17)}else{g.textAlign='left';g.fillText(t,x+6,y+17)}x+=wd[i]});
+    g.textAlign='left';g.fillStyle=line;g.fillRect(pad,y+rh-1,W,j===T.head.length-1?1.5:.5);y+=rh});
+  if(T.more){g.fillStyle=ink2;g.font=f;g.fillText(`and ${T.more} more row${T.more>1?'s':''} on the page`,pad+6,y+17);y+=rh}
+  g.fillStyle=ink2;g.font='12px Inter, system-ui, sans-serif';g.fillText(IMG_FOOT,pad,H+pad-10);
+  return cv;
+}
+async function tableImage(tbl,title,sub){return pngOut(tableCanvas(tbl,title,sub),`constraintiq-${slugOf(title)}.png`)}
+// "Copy image" beside a table: data-cardimg is the table's container, data-cardt its title, data-cards what it covers
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-cardimg]');if(!b)return;const tbl=document.querySelector(b.dataset.cardimg)?.querySelector('table')||document.querySelector(b.dataset.cardimg);
+  const m=b.parentElement.querySelector('.cardmsg'),say=t=>{if(m)m.textContent=t};
+  if(!tbl||tbl.tagName!=='TABLE'){say('Nothing to copy yet.');return}
+  b.disabled=true;try{say(await tableImage(tbl,b.dataset.cardt||'Table',b.dataset.cards||''))}catch(err){logErr('copy table as image',err);say('The image could not be made: '+(err.message||err))}b.disabled=false;
+});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-svgimg]');if(!b)return;const el=document.querySelector(b.dataset.svgimg),m=b.parentElement.querySelector('.cardmsg');
+  b.disabled=true;try{m.textContent=await chartImage(el)}catch(err){logErr('copy chart as image',err);m.textContent=err.message==='no chart'?'Load a day first.':'The image could not be made: '+(err.message||err)}b.disabled=false;
+});
+const cardImgBtn=(sel,title,sub)=>`<span class="cardimg"><button type="button" class="ghost" data-cardimg="${esc(sel)}" data-cardt="${esc(title)}" data-cards="${esc(sub||'')}">Copy image</button><span class="cardmsg small muted" role="status"></span></span>`;
 
 function drawCols(el,rows,o={}){
   const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
@@ -3717,11 +3776,13 @@ function renderSiting(){
 <div class="sbxcall"><h3>Sandbox: put your own storage, demand or generation on the map</h3><p class="small">Place batteries, flexible demand (such as an electrolyser or a data centre that can flex) or flexible generation anywhere on the map, then play back ${MODEL?esc(dayLabel(MODEL.D)):'the loaded day'} half-hour by half-hour: what each would have taken from the wind NESO turned down near it, and the turn-up it could have replaced.</p><div class="btnrow"><button type="button" class="go" data-sbx="open">Open the sandbox</button></div></div>
 <h2>Storage: where the turn-down money is, and how much storage is there</h2>
 <p class="small">Turn-down money per MW of storage operating or under construction is a rough measure of how much the constraint is already being met there: higher means more money for each MW already built or building. It is not a revenue.</p>
-<div class="scroll">${sitRegionTable(X,' class="instab"')}</div>
+<div class="scroll" id="sitRegT">${sitRegionTable(X,' class="instab"')}</div>
+<div class="btnrow">${cardImgBtn('#sitRegT','Where the turn-down money is, and the storage there',X.src.what)}</div>
 ${simHtml(X)}
 <h3>Stations paid most to turn down, and the storage near them</h3>
 <p class="small">Sites where storage alongside, or new demand that uses the power where it is made, would meet the constraint at source. Distances are from each station's site; for offshore wind farms that is at sea, so look near where they come ashore.</p>
 <div class="scroll">${sitCandTable(X.cands,'down').replace('<table>','<table class="instab">')}</div>
+${curtHtml(X.src)}
 <h2>Generation and flexibility: where the turn-up money goes</h2>
 <p class="small">The plant NESO paid most to turn up in England and Wales. Some of it replaces power that could not cross the boundaries; the rest is for balancing the system as a whole, reserve or voltage, which the data does not separate. Storage, demand response or flexible low-carbon supply near these stations would compete for the same calls.</p>
 <div class="scroll">${sitCandTable(X.upSites,'up').replace('<table>','<table class="instab">')}</div>
@@ -3747,12 +3808,17 @@ function simUnits(src,g){
 }
 const simDays=src=>src.kind==='period'?Object.keys(OWN.byDay).sort():[MODEL.D];
 // one day's turn-down in the region: the most negative volume across Elexon's data types, and the latest cashflow
-async function simDay(D,units){
+// each unit's accepted bid volume (unit|sp → MWh, negative) and the latest cashflow for it, 40 units a call
+async function bidVolCf(D,units){
   const vol={},cf={},chunks=[];for(let i=0;i<units.length;i+=40)chunks.push(units.slice(i,i+40));
   await Promise.all(chunks.map(async c=>{const q=c.map(u=>'bmUnit='+encodeURIComponent(u)).join('&');
     const [V,C]=await Promise.all([get(`/balancing/settlement/indicative/volumes/all/bid/${D}?${q}`),get(`/balancing/settlement/indicative/cashflows/all/bid/${D}?${q}`)]);
     for(const r of V){if(r.settlementDate!==D)continue;const k=r.bmUnit+'|'+r.settlementPeriod,v=+r.totalVolumeAccepted;if(v<(vol[k]??0))vol[k]=v}
     for(const r of C){if(r.settlementDate!==D)continue;const k=r.bmUnit+'|'+r.settlementPeriod;if(!cf[k]||r.createdDateTime>cf[k].t)cf[k]={t:r.createdDateTime,v:+r.totalCashflow||0}}}));
+  return {vol,cf};
+}
+async function simDay(D,units){
+  const {vol,cf}=await bidVolCf(D,units);
   const sp=[];for(const [k,v] of Object.entries(vol)){if(!(v<-0.01))continue;const n=+k.split('|')[1];(sp[n]=sp[n]||[]).push([(cf[k]?.v||0)/-v,-v])}
   for(const l of sp)if(l)l.sort((a,b)=>b[0]-a[0]);
   return sp;
@@ -3777,6 +3843,70 @@ async function loadSim(){
   if(fail<0){SIM.err=`No wind farm in ${GSP[g]} was turned down in this ${src.kind}.`;renderSiting();renderArea();return}
   SIM.fail=fail;SIM.key=`${g}|${days[0]}|${days.at(-1)}`;runSim();
 }
+/* ---------- where trapped power sits: the wind farms paid most to turn down ---------- */
+// For demand (a data centre, an electrolyser, industry) or storage that might sit beside a wind farm now that new
+// transmission connections for 2031-35 are paused. The transmission-connected wind farms paid most to turn down in the
+// period (or day), then, on request, Elexon's accepted bid volumes for their units day by day (bidVolCf): energy turned
+// down, what NESO paid for it, and the share of half-hours with any turned down. The score ranks them against each
+// other only (curtScore); it is a pointer, not a valuation.
+const CURT={busy:false,prog:'',err:'',fail:0,key:'',res:null,sort:store.get('bmw_curts')||'score'},CURTD={},CURT_N=25;
+const curtKey=src=>{const d=simDays(src);return `${src.kind}|${d[0]}|${d.at(-1)}|${src.st.length}`};
+function curtCands(src){
+  const ki=keyInfo(),U={};for(const r of Object.values(REF?.by||{}))if(/^T_/.test(r.id)&&fuelOf(r,r.id)==='Wind')(U[stationKey(r.ngu)]=U[stationKey(r.ngu)]||[]).push(r.id);
+  const m=s=>Math.max(s.down||0,-(s.bid||0));
+  return src.st.filter(s=>m(s)>0&&!ki[s.key]?.ic&&U[s.key]).sort((a,b)=>m(b)-m(a)).slice(0,CURT_N)
+    .map(s=>({key:s.key,label:s.label,g:ki[s.key]?.reg,down:s.down,units:U[s.key].sort()}));
+}
+// one day for the units asked: unit → [MWh turned down, £ NESO paid (net), half-hours with any]; kept per day
+async function curtDay(D,units){
+  const have=CURTD[D]||(CURTD[D]={u:{},got:new Set()}),need=units.filter(u=>!have.got.has(u));
+  if(!need.length)return have;
+  const {vol,cf}=await bidVolCf(D,need);
+  for(const [k,v] of Object.entries(vol)){if(!(v<-0.01))continue;const [u,sp]=k.split('|'),x=have.u[u]||(have.u[u]=[0,0,[]]);x[0]+=-v;x[1]+=cf[k]?.v||0;x[2].push(+sp)}
+  for(const u of need)have.got.add(u);
+  return have;
+}
+// half the score for the energy turned down, three tenths for how often, a fifth for how little NESO paid per MWh;
+// each against the largest in the list (the price by rank, lowest first)
+function curtScore(rows){
+  const mx=k=>Math.max(1e-9,...rows.map(r=>r[k])),by=[...rows].filter(r=>isFinite(r.pm)).sort((a,b)=>a.pm-b.pm),n=by.length;
+  const mv=mx('mwh'),ms=mx('share');
+  for(const r of rows){const i=by.indexOf(r),p=i<0?0:n>1?(n-1-i)/(n-1):1;r.score=Math.round(100*(.5*r.mwh/mv+.3*r.share/ms+.2*p))}
+  return rows;
+}
+function curtBuild(src,C){
+  const days=simDays(src),hh=days.length*48;
+  const rows=C.map(c=>{let mwh=0,gbp=0;const seen=new Set();
+    for(const D of days){const d=CURTD[D];if(!d)continue;for(const u of c.units){const x=d.u[u];if(!x)continue;mwh+=x[0];gbp+=x[1];for(const sp of x[2])seen.add(D+'|'+sp)}}
+    return {key:c.key,label:c.label,g:c.g,down:c.down,mwh,gbp,pm:mwh>0?gbp/mwh:NaN,hh:seen.size,share:hh?seen.size/hh:0,units:c.units.length}}).filter(r=>r.mwh>0);
+  return {rows:curtScore(rows),days:days.filter(D=>CURTD[D]).length,of:days.length,hh};
+}
+async function loadCurt(){
+  const src=sitSource();if(!src||!REF||CURT.busy)return;
+  const C=curtCands(src),days=simDays(src),units=[...new Set(C.flatMap(c=>c.units))];
+  if(!C.length){CURT.err='No transmission-connected wind farm was paid to turn down in this '+src.kind+'.';renderSiting();return}
+  CURT.busy=true;CURT.err='';CURT.fail=0;CURT.res=null;renderSiting();
+  let i=0,done=0;const say=()=>{CURT.prog=`Loading accepted bids for ${C.length} wind farms: ${done} of ${days.length} days…`;const p=$('#curtProg');if(p)p.textContent=CURT.prog};say();
+  await Promise.all(Array.from({length:4},async()=>{while(i<days.length){const D=days[i++];
+    try{await curtDay(D,units)}catch(e){CURT.fail++;logErr(`curtailed wind ${D}`,e)}done++;say()}}));
+  CURT.busy=false;CURT.key=curtKey(src);CURT.res={...curtBuild(src,C),what:src.what,kind:src.kind};renderSiting();
+}
+const CURT_SORT=[['score','Co-location score'],['mwh','Energy turned down'],['gbp','NESO paid'],['share','Share of half-hours']];
+function curtHtml(src){
+  const head=`<h2 id="sitCurt">Where trapped power sits: the wind farms turned down most</h2>
+<p class="small">For anyone weighing new demand (a data centre, an electrolyser, industry) or storage beside a wind farm, now that new transmission connection offers for 2031 to 2035 are paused. The ${CURT_N} transmission-connected wind farms with the most turn-down money ${src.kind==='day'?'on':'in'} ${esc(src.what)} (paid by NESO, or paid to NESO by farms that give up a subsidy when they stop), with the energy Elexon records as turned down (accepted bids), what NESO paid for it and how often. They are on the map above as turn-down circles.</p>`;
+  const R=CURT.key===curtKey(src)?CURT.res:null;
+  if(CURT.busy)return head+`<p class="small" id="curtProg" role="status">${esc(CURT.prog)}</p>`;
+  if(!R)return head+(CURT.err?`<p class="small err">${esc(CURT.err)}</p>`:'')+`<div class="btnrow"><button type="button" class="go" data-curt="load">Work out the volumes</button><span class="small muted">About ${simDays(src).length*4} requests to Elexon${simDays(src).length>40?', a minute or two':''}.</span></div>`;
+  const k=CURT.sort,rows=[...R.rows].sort((a,b)=>(b[k]||0)-(a[k]||0)),T=rows.reduce((a,r)=>({mwh:a.mwh+r.mwh,gbp:a.gbp+r.gbp}),{mwh:0,gbp:0});
+  const sub=`${R.what}, ${R.days} day${R.days===1?'':'s'}`;
+  return head+`<p class="small">${rows.length} wind farm${rows.length===1?'':'s'} turned down <b>${esc(fmtN(T.mwh/1e3,T.mwh<1e4?1:0))} GWh</b> in ${R.days} day${R.days===1?'':'s'}${T.gbp>=0?`, and NESO paid them <b>${esc(fmtM(T.gbp))}</b> for it net (${esc(fmtPs(T.mwh>0?T.gbp/T.mwh:NaN))}/MWh)`:`; net, they paid NESO <b>${esc(fmtM(-T.gbp))}</b> to turn down (${esc(fmtPs(T.mwh>0?-T.gbp/T.mwh:NaN))}/MWh)`}.${R.days<R.of?` ${R.of-R.days} day${R.of-R.days>1?'s':''} did not load and ${R.of-R.days>1?'are':'is'} left out.`:''}</p>
+<div class="btnrow"><label class="f">Sort by <select id="curtSort">${CURT_SORT.map(([v,l])=>`<option value="${v}"${v===k?' selected':''}>${l}</option>`).join('')}</select></label>${cardImgBtn('#curtTbl','Where trapped power sits: the wind farms turned down most',sub)}</div>
+<div class="scroll" id="curtTbl"><table class="instab"><thead><tr><th class="num">#</th><th>Wind farm</th><th>Region</th><th class="num">Turned down (GWh)</th><th class="num">NESO paid (net)</th><th class="num">£ per MWh</th><th class="num">Half-hours with turn-down</th><th class="num">Co-location score</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td class="num">${i+1}</td><td>${esc(r.label)}</td><td>${esc(GSP[r.g]||'–')}</td><td class="num">${esc(fmtN(r.mwh/1e3,1))}</td><td class="num">${esc(fmtM(r.gbp))}</td><td class="num">${isFinite(r.pm)?esc(fmtPs(r.pm)):'–'}</td><td class="num">${esc(pctS(r.share))}</td><td class="num"><b>${r.score}</b></td></tr>`).join('')}</tbody></table></div>
+<p class="small muted">The co-location score (0 to 100) ranks these wind farms against each other only: half for the energy turned down, three tenths for the share of half-hours with any turned down, and a fifth for how little NESO paid per MWh (lowest first). A low or negative price usually means the farm gives up a subsidy when it stops, so it gains little from turning down. It is a pointer to where power is turned down most and most often, not a valuation of a site: the farm's contracts, its connection, land and planning decide what is possible. Indicative settlement; later runs will move the figures.</p>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-curt]');if(b&&b.dataset.curt==='load')loadCurt()});
+document.addEventListener('change',e=>{if(e.target.id!=='curtSort')return;CURT.sort=e.target.value;store.set('bmw_curts',CURT.sort);renderSiting()});
 // the brief runs the chosen battery in the regions with the most wind turned down (and the one chosen on the page)
 function briefRegions(X){
   const w=X.rows.filter(x=>x.windN>0).sort((a,b)=>b.windDown-a.windDown).slice(0,2).map(x=>x.g);
@@ -4268,12 +4398,31 @@ function evHigh(M){
   const top=Object.entries(g).sort((a,b)=>b[1]-a[1]);
   return {T,n:hi.length,tot,share:M.cfOff>0?tot/M.cfOff:NaN,top};
 }
+// The briefing on the Gate 2 Phase 2 pause (NESO's connections reform timeline, 18 December 2026): what is paused, the
+// constraint cost worked out from NESO's data on the day it is read (no quoted figure), and what it may mean for
+// batteries already running. Neutral, like the rest of the page.
+const G2_SRC='https://www.neso.energy/industry-information/connections-reform/connections-reform-timeline';
+function g2Card(S){
+  const cons=S?`NESO's balancing costs put constraints at <b>${esc(fmtM(S.cons))}</b> in the 12 months to ${esc(dayLabel(S.to))}, <b>${esc(pct(S.consShare))}</b> of all balancing costs, which reach bills through BSUoS.`:COSTS.err?`NESO's balancing costs did not load: ${esc(COSTS.err)}`:'Loading NESO\'s balancing costs…';
+  return `<article class="evcard" id="evG2"><div class="kick muted">18 December 2026</div><h2>The pause on new grid connection offers (Gate 2 Phase 2)</h2>
+<h3>What is paused, and what isn't</h3><ul>
+<li>Ministers have asked NESO and the network companies to stop developing and issuing <b>Gate 2 Phase 2</b> connection offers, for projects connecting from about 2031 to 2035, while further reforms are made.</li>
+<li><b>Phase 1</b> offers, which mostly connect between now and 2030, go ahead.</li>
+<li>No next application window will be announced while the review runs.</li></ul>
+<h3>The constraint cost behind it</h3><p>${cons} Most of it is paying wind farms in Scotland to turn down and plant further south to turn up, because the network between them is full.</p>
+<div class="btnrow"><button type="button" class="ghost" data-goto="#costSec">Balancing costs and your bill</button><button type="button" class="ghost" data-news="curt">Wind farms paid to turn down</button></div>
+<h3>Batteries already running</h3><p>Fewer connections after 2030 could mean fewer new batteries competing for the same balancing, response and wholesale work, but that depends on what Phase 1 connects and on the reforms. What the data does show is what operating batteries earn now.</p>
+<div class="btnrow"><button type="button" class="ghost" data-pg-go="battrev">Battery revenue</button><button type="button" class="ghost" data-pg-go="siting">Where to build</button></div>
+<h3>What the data can't show</h3><p class="small muted">Which queued projects would have been built, when, or how the pause will change constraint costs: that depends on the network being built, the reforms and the projects themselves. Constraint costs are what NESO paid, not a measure of what any one project would add or save.</p>
+<p class="small muted">Source: <a href="${G2_SRC}" target="_blank" rel="noopener">NESO, connections reform timeline</a> (18 December 2026). Costs: NESO data portal, balancing costs.</p></article>`;
+}
 function renderEvidence(){
   const el=$('#evBody');if(!el||PAGE!=='evidence')return;
   const M=MODEL,S=COSTS.d?costSpan(365):null,G=COSTS.d?costGauge():null;
   const card=(h,num,points,cant,extra='')=>`<article class="evcard"><h2>${h}</h2><p class="big">${num}</p>${extra}<h3>What it points to</h3><p>${points}</p><h3>What the data can't show</h3><p class="small muted">${cant}</p></article>`;
   const wait=(what)=>`<p class="small muted">${what}</p>`;
   let html=`<div class="kick muted">The evidence</div><h1>What needs fixing</h1><p class="lede">What the balancing data shows about where the money goes and why, and what each finding points to. The findings point to problems; on their own they don't prove causes or choose between remedies.</p>`;
+  html+=g2Card(S);
   // 1 constraints, 12 months
   if(S){
     const k=S.ds.filter(x=>x.k),th=k.reduce((a,x)=>a+x.k.th,0),vo=k.reduce((a,x)=>a+x.k.vo,0),kt=k.reduce((a,x)=>a+x.k.th+x.k.vo+x.k.ine+x.k.ll,0);
@@ -6506,8 +6655,8 @@ function renderBr(){
 <p class="small muted">Each day's earnings across the fleet, scaled to £ per MW of export power a year, so days compare with the period's figure above.</p>
 <p class="prodlink"><button type="button" class="linkbtn" data-prod="battrevgrp">Data product: Battery revenue by owner, route to market or region ›</button></p>
 <h2>Batteries</h2>
-<div class="ctrl">${sel('sort',[['permw','Per MW a year'],['total','Total earned']],BR.sort,'Rank by')}</div>
-<div class="scroll"><table class="instab"><thead><tr><th class="num">#</th><th>Battery</th><th>Owner group</th><th class="hide-sm">Route to market</th><th class="hide-sm">Region</th><th class="num">MW</th><th class="num">Balancing Mechanism</th><th class="num">Response and reserve</th><th class="num">Wholesale (est.)</th><th class="num">Total</th><th class="num">Per MW a year</th></tr></thead><tbody>
+<div class="ctrl">${sel('sort',[['permw','Per MW a year'],['total','Total earned']],BR.sort,'Rank by')}${cardImgBtn('#brTbl','What batteries earned, per MW',`${dayLabel(X.a)} to ${dayLabel(X.b)}`)}</div>
+<div class="scroll" id="brTbl"><table class="instab"><thead><tr><th class="num">#</th><th>Battery</th><th>Owner group</th><th class="hide-sm">Route to market</th><th class="hide-sm">Region</th><th class="num">MW</th><th class="num">Balancing Mechanism</th><th class="num">Response and reserve</th><th class="num">Wholesale (est.)</th><th class="num">Total</th><th class="num">Per MW a year</th></tr></thead><tbody>
 ${L.slice(0,N).map((x,i)=>`<tr><td class="num">${i+1}</td><td><b>${esc(x.name)}</b><span class="code">${esc(x.key)}</span></td><td>${esc(x.owner)}</td><td class="hide-sm">${esc(x.lead)}</td><td class="hide-sm">${esc(regLabel(x.reg||''))}</td><td class="num">${esc(fmtN(x.mw))}</td><td class="num">${esc(fmtM(x.bm))}</td><td class="num">${esc(X.anc?fmtM(x.anc):'–')}</td><td class="num">${esc(X.ws?fmtM(x.ws):'–')}</td><td class="num"><b>${esc(fmtM(x.total))}</b></td><td class="num"><b>${esc(isFinite(x.permw)?k(x.permw):'–')}</b></td></tr>`).join('')}
 </tbody></table></div>
 ${L.length>N?`<p class="small muted">The top ${N} of ${L.length}; every battery is in the data product.</p>`:''}
@@ -6936,6 +7085,9 @@ const SPEC={
     ['Your area','For council planners: every wind, solar, battery, hydro and bioenergy project of 1 MW or more (and every battery) in a council, by status from operating to in planning (REPD; each in the council whose ONS boundary its site is in), on a map of every council shaded by capacity, its rank among councils, the grid region it sits in, what NESO paid stations within 10 km to turn down and up, a map and a committee brief.'],
     ['Maps','Every map has sea, neighbouring land and place names, a legend card and hover cards. The station maps and Where to build shade the 14 grid regions (the DNO licence areas NESO publishes) on a stepped scale; Your area shades every council (ONS boundaries).'],
     ['Where to build','For investors and planners: where NESO paid to turn plant down (where the grid could not carry the power) and up, by region and station, beside battery storage operating, under construction, consented and in planning (REPD), on a map with the main grid boundaries. Turn-down money per MW of storage built or building by region, the stations paid most to turn down with the storage within 20 km, the gas plant paid most to turn up, a battery replayed through the period\'s wind turn-down in a chosen region (wind saved, NESO\'s payments for it, other sizes), a sandbox where you place batteries, flexible demand or flexible generation on the map and play back the loaded day half-hour by half-hour (wind taken from turn-down, turn-up replaced), findings, what the data can\'t show, and a brief to download. From the period added up, otherwise the loaded day.'],
+    ['Where trapped power sits','On Where to build: the 25 transmission-connected wind farms with the most turn-down money in the period, with Elexon\'s accepted bid volumes for their units day by day (energy turned down, what NESO paid, £ per MWh, share of half-hours with any turned down) and a co-location score (0 to 100: half energy, three tenths how often, a fifth how little NESO paid per MWh), which ranks them against each other only.'],
+    ['The pause on new connections (Gate 2 Phase 2)','A news banner on the dashboard (until the end of March 2027, or until hidden) and a briefing card first on the evidence page: what is paused and what isn\'t (from NESO\'s connections reform timeline, 18 December 2026), the 12 months\' constraint cost from NESO\'s data, and links to the wind farms turned down most and to battery revenue.'],
+    ['Tables as images','The region table and the wind farms on Where to build, and Battery revenue\'s ranking, can be copied as a PNG with their title, what they cover and the source line, as can the day\'s Where the money went.'],
     ['What needs fixing: the evidence','Six findings drawn from the data (constraints, north and south, batteries and gas, very high prices, the household figure, and what would help where), each with what it points to and what the data cannot show.'],
     ['Europe','One market day for every bidding zone in continental Europe, the Nordics, the Baltics and Ireland: day-ahead prices, generation by fuel, demand and where prices split between neighbours, on a map and in a table; then, for one zone, the units of 100 MW or more that generated, cross-border flows, imbalance prices and volumes, power station outages and a list of signs of strain. Needs the desktop app and a free ENTSO-E security token. Without a token, each zone still shows outage messages by company from Nord Pool, with owner groups from the European owner map built into the app, and, for Denmark, Belgium, France, Spain and Germany, live data from the national system operator. With a free key of their own, Finland (Fingrid) and the Netherlands (TenneT) get live data too, and Germany gets redispatch by power station (Netztransparenz).'],
     ['Data products','A page listing every data product, Great Britain and Europe, with its title, what it is and what it covers now. Choosing one opens its own page, with filters, downloads (CSV, a schema, and a Jupyter notebook with the data inside for Python), a preview and a description of every column.'],
@@ -7310,6 +7462,13 @@ function syncUrl(){
   // a link names its page, and one with no page is the dashboard's
   if(g('p'))store.set('bmw_page',g('p'));else if(['date','thr','map','st','lens'].some(k=>q.has(k)))store.set('bmw_page','data');
 }
+// News: the Gate 2 Phase 2 pause (NESO's connections reform timeline, 18 December 2026). Shown on the dashboard until
+// it is hidden (bmw_news_g2) or until the end of March 2027; it fetches nothing.
+const NEWS_END='2027-03-31';
+function newsShow(){const n=$('#newsG2');if(n)n.hidden=!!store.get('bmw_news_g2')||londonToday()>NEWS_END}
+$('#newsG2x').addEventListener('click',()=>{store.set('bmw_news_g2','1');newsShow()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-news="curt"]');if(!b)return;showPage('siting');document.documentElement.scrollTop=0;requestAnimationFrame(()=>$('#sitCurt')?.scrollIntoView({block:'start'}))});
+newsShow();
 // the admin page is never reopened at start-up (and its code is not set up yet here)
 applyLens();
 showPage(store.get('bmw_page')==='admin'?'data':store.get('bmw_page'));renderGuide();
@@ -7732,7 +7891,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{GB,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{GB,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
