@@ -316,6 +316,53 @@ test('on the public site the data products show a sample and lock their download
   assert.equal(local.T.DL_LOCK, false);
 });
 
+test('lenses put their sections first, add headline figures and fold the notes', async () => {
+  const {$, w, T, text, until} = await openPage();
+  await until(() => T.MODEL(), 3000);
+  const order = () => [...w.document.querySelectorAll('#pgData > section.band')].map(e => e.id);
+  const base = order();
+  assert.equal(base[0], 'hero');
+  assert.equal($('#lensFigs').hidden, true, 'Everything adds no figures');
+  for (const k of ['trade', 'assets', 'policy', 'home']) {
+    $(`#lensBar [data-lens=${k}]`).click();
+    assert.equal($(`#lensBar [data-lens=${k}]`).getAttribute('aria-pressed'), 'true');
+    const o = order(), L = T.LENSES[k];
+    assert.deepEqual(o.slice(1, 1 + L.order.length), [...L.order], `${k} puts its sections first`);
+    assert.deepEqual([...o].sort(), [...base].sort(), `${k} hides nothing`);
+    const figs = $('#lensFigs').querySelectorAll('.fig');
+    assert.equal(figs.length, 4, k);
+    assert.doesNotMatch(text($('#lensFigs')), /NaN|undefined|Infinity/, k);
+    for (const b of $('#lensFigs').querySelectorAll('[data-goto]')) assert.ok(w.document.querySelector(b.dataset.goto), b.dataset.goto);
+    assert.equal(new w.URLSearchParams(w.location.search).get('lens'), k);
+    assert.equal(w.localStorage.getItem('bmw_lens'), k);
+    assert.equal($('#pgData').classList.contains('lens-dense'), !!L.dense);
+  }
+  // figures come from the day
+  const F = T.lensFigs(T.MODEL(), 'policy');
+  assert.match(F[0][1], /^£/);
+  // Trading folds the notes behind a button
+  $('#lensBar [data-lens=trade]').click();
+  const why = $('#mixSec p.why'), btn = why.previousElementSibling;
+  assert.ok(btn.classList.contains('whyt'));
+  btn.click();
+  assert.ok(why.classList.contains('open'));
+  assert.equal(btn.getAttribute('aria-expanded'), 'true');
+  // the go-deeper links open their pages
+  $('#lensFigs [data-pg-go=forecasts]').click();
+  assert.equal($('#pgForecasts').hidden, false);
+  // back to everything: the usual order
+  $('#pgTabs button[data-pg=data]').click();
+  $('#lensBar [data-lens=all]').click();
+  assert.deepEqual(order(), base);
+  assert.equal(new w.URLSearchParams(w.location.search).get('lens'), null);
+  // a link opens a lens
+  const b = await openPage({url: 'https://example.test/?lens=home', seed: w => w.localStorage.setItem('bmw_page', 'guide')});
+  await b.until(() => b.T.MODEL(), 3000);
+  assert.equal(b.T.lens(), 'home');
+  assert.equal(b.$('#pgData').hidden, false, 'a link with no page is the dashboard');
+  assert.equal(b.$('#lensFigs').hidden, false);
+});
+
 test('the menu is grouped under five headings', async () => {
   const {w} = await openPage();
   const groups = [...w.document.querySelectorAll('#pgTabs nav')].map(n => [w.document.getElementById(n.getAttribute('aria-labelledby')).textContent, n.querySelectorAll('button').length]);

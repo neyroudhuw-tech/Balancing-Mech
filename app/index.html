@@ -501,6 +501,22 @@ h1{letter-spacing:-.025em}h2{letter-spacing:-.015em}
 .hero .fig{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px 16px;backdrop-filter:blur(4px)}
 .hero .fig-l{color:rgba(255,255,255,.75);font-weight:600;letter-spacing:.01em}
 .hero .fig-n{color:#fff}
+.lensbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 clamp(10px,1.2vw,16px);padding:0 4px}
+.lensbar span{font-size:13px;font-weight:600;color:var(--ink2);margin-right:4px}
+.lensbar button{min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:13.5px;font-weight:500}
+.lensbar button:hover{color:var(--ink);border-color:var(--ink2)}
+.lensbar button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card);font-weight:600}
+.lfigs{margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.18)}
+.lfigs .lq{font-size:14px;margin:0 0 10px;color:rgba(255,255,255,.88)}.lfigs .lq b{color:#fff}
+.lfigs .figs{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:0}
+.lfigs .fig-n{font-size:clamp(22px,2vw,28px)}
+.lfigs .fig button{margin-top:auto;align-self:flex-start;background:none;border:0;padding:8px 0 0;min-height:0;color:#fff;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.lfigs .lpages{margin:12px 0 0;font-size:13.5px;color:rgba(255,255,255,.85)}
+.lfigs .lpages button{background:none;border:0;padding:0 2px;min-height:0;color:#fff;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.whyt{display:none;margin:10px 0 0;min-height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--canvas);color:var(--ink2);font-size:12.5px;font-weight:600;cursor:pointer}
+.lens-dense .whyt{display:inline-flex;align-items:center;gap:6px}
+.lens-dense .why:not(.open){display:none}
+@media(max-width:1000px){.lfigs .figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hero .fig-s,.hero .fig-cmp,#figNote{color:rgba(255,255,255,.78);opacity:1}
 .hero button{color:#fff;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.06)}
 .hero button:hover{background:rgba(255,255,255,.14)}
@@ -601,6 +617,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
 </div></header>
 
 <div id="pgData">
+<div class="lensbar" id="lensBar" role="group" aria-labelledby="lensL"><span id="lensL">I'm here for</span><button type="button" data-lens="all">Everything</button><button type="button" data-lens="trade">Trading</button><button type="button" data-lens="assets">Assets and investment</button><button type="button" data-lens="policy">Policy and media</button><button type="button" data-lens="home">My bill</button></div>
 
 <section class="band hero" id="hero"><div class="wrap">
   <div class="kick" id="kick">Loading…</div>
@@ -608,6 +625,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
   <p class="sub" id="subline"></p>
   <div class="figs" id="figs"></div>
   <p id="figNote" aria-live="polite"></p>
+  <div class="lfigs" id="lensFigs" hidden></div>
   <div class="acts"><button type="button" id="copySum">Copy summary</button><span class="small" id="copied"></span></div>
 </div></section>
 
@@ -629,7 +647,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
   <div id="tarBody"></div>
 </div></section>
 
-<section class="band"><div class="wrap two">
+<section class="band" id="moneySec"><div class="wrap two">
   <div>
     <h2>Where the money went</h2>
     <p class="lede">Balancing Mechanism actions split by NESO's system flag, as on Enact, plus NESO's trades outside the mechanism.</p>
@@ -644,7 +662,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
   </div>
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band" id="rankSec"><div class="wrap">
   <div class="head">
     <div><h2>Who got paid to turn up</h2><p class="lede" id="rankLede"></p></div>
     <div class="btnrow">
@@ -670,7 +688,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
   </div>
 </div></section>
 
-<section class="band"><div class="wrap"><div class="mapwrap">
+<section class="band" id="mapSec"><div class="wrap"><div class="mapwrap">
   <div class="head">
     <div><h2>Where the money went on the map</h2><p class="lede" id="mapLede"></p></div>
     <div class="tabs" role="tablist" aria-label="Map shows" id="mapTabs">
@@ -698,7 +716,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
   </div>
 </div></section>
 
-<section class="band"><div class="wrap half">
+<section class="band" id="downSec"><div class="wrap half">
   <div>
     <h2>The turn-down side</h2>
     <p class="lede">Bid cashflows. Positive means NESO paid the unit to reduce output; negative means the unit paid NESO back.</p>
@@ -717,7 +735,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
   </div>
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band" id="trdSec"><div class="wrap">
   <div class="head"><div><h2>Interconnector and other NESO trades</h2><p class="lede" id="trdLede"></p></div>
   <button type="button" class="ghost" data-csv="trades">Download trades (CSV)</button></div>
   <div class="half">
@@ -726,7 +744,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
   </div>
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band" id="holdSec"><div class="wrap">
   <h2>Running only on NESO's instruction</h2>
   <p class="lede">For the top offer earners: how much of their offer income came in half-hours where their final physical notification was zero, so they had not been scheduled through the market but were available and were turned up in the Balancing Mechanism.</p>
   <div class="scroll"><table id="hold"></table></div>
@@ -746,7 +764,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
   <p class="small muted">Generation is Elexon's transmission-metered figure by fuel, plus Elexon's solar estimate. Most solar, and some wind, is on local networks. "Other" includes batteries. Balancing figures are for the whole day, by each unit's registered fuel. Carbon intensity is from the Carbon Intensity API (NESO).</p>
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band" id="sysSec"><div class="wrap">
   <h2>What the system looked like</h2>
   <p class="lede" id="ctxLede"></p>
   <div class="quad">
@@ -772,7 +790,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
   <p class="small muted" id="alertStatus"></p>
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band" id="cmpSec"><div class="wrap">
   <div class="head"><div><h2>Compare days</h2><p class="lede">Lighter pull per day (cashflows and NESO trades). Up to 31 days; days more than three days old are kept <span data-here>on this computer</span>, so repeat comparisons are quick.</p></div>
   <form class="ctrl" id="cmpForm">
     <label class="f">From<input type="date" id="cFrom" required></label>
@@ -783,7 +801,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
   <div class="scroll"><table id="cmp"></table></div>
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band" id="ownSec"><div class="wrap">
   <div class="head"><div><h2>Owners over a period</h2><p class="lede">What each owner group took from the Balancing Mechanism between two dates: offers plus bids, with joint ventures split by equity stake. Click an owner to see its stations. Each new day is about 7 MB from Elexon; days more than three days old are then kept <span data-here>on this computer</span>.</p></div>
   <form class="ctrl" id="ownForm">
     <label class="f">From<input type="date" id="oFrom" required></label>
@@ -2338,6 +2356,7 @@ function renderAll(){
     ];
     $('#figs').innerHTML=F.map(f=>`<div class="fig"><div class="fig-l">${jt(f[0],f[1])}</div><div class="fig-n">${esc(f[2])}</div><div class="fig-s">${esc(f[3])}</div>${f[4]?`<div class="fig-cmp" data-cmp="${f[4]}"></div>`:''}</div>`).join('');
   }
+  renderLens();
   MODEL.summary=`${dayLabel(M.D)}: ${$('#finding').textContent}. ${$('#subline').textContent} BM net cost ${fmtM(bmNet)}; BM + trades ${fmtM(total)}. Indicative settlement. ${STAMP}`;
 
   mount('wf',el=>drawWaterfall(el,[
@@ -2666,6 +2685,7 @@ function agilePoints(M,A,cap){
   return out;
 }
 function renderTariffs(){
+  renderLens();
   const el=$('#tarBody');if(!el)return;
   const today=londonToday(),pay=TAR.pay,e=capAt(today,pay,'elec'),g=capAt(today,pay,'gas'),ps=capPeriods();
   const next=ps.find(p=>p>today),ne=next&&capAt(next,pay,'elec'),ng=next&&capAt(next,pay,'gas');
@@ -6854,6 +6874,7 @@ const SPEC={
     ['Admin','Keeps the app\'s own reference data up to date: station owners, locations, names, BSUoS rates and grid boundaries, plus health checks. In the desktop app and on this computer only; the public web copies leave it out.']],
   sections:[
     ['Interactive charts','Every time-axis chart shows each series under the pointer, lets you show or hide a series from its legend, zoom by dragging across it, lay another measure of the day over it (scaled to the one axis, with its own values in the readout), and click a point for the rows behind it. All of it works from the keyboard too.'],
+    ['Lenses','Chips above the headline (Everything, Trading, Assets and investment, Policy and media, My bill) put the sections that answer each kind of visitor\'s question first, add four headline figures for it with a link to the section behind each, point to the pages that go deeper, and in Trading and Assets fold the "Why this matters" notes behind a button. Nothing is hidden or reloaded.'],
     ['Headline figures','Offers, bids, Balancing Mechanism net and NESO trades for the day, with arrows against the day before and the 7-day average.'],
     ['Demand: profiles and forecasts','National demand for the loaded day against a typical day of the same kind, NESO\'s day-ahead forecast and a weather-based model of our own; average weekday curves by season over the last year; how NESO\'s forecast and ours compared over 28 days; tomorrow\'s forecast; and whether NESO\'s forecast misses went with higher balancing costs over 60 days.'],
     ['Tariffs and the price cap','Ofgem\'s price cap since January 2019 (unit rates, standing charges and what the bill pays for), Octopus Energy\'s Flexible tariff for a chosen region against it, and Agile Octopus half-hourly prices on the loaded day against the system price.'],
@@ -6987,6 +7008,92 @@ $('#prodBody').addEventListener('change',e=>{
 const closeSide=()=>{$('#side').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false')};
 $('#menuBtn').addEventListener('click',()=>{const o=$('#side').classList.toggle('open');$('#menuBtn').setAttribute('aria-expanded',String(o));if(o)$('#side button')?.focus()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#side').classList.contains('open')){closeSide();$('#menuBtn').focus()}});
+/* ---------- Lenses ---------- */
+// One dashboard, four ways in (LENS, remembered as bmw_lens, in links as lens=): each lens puts the sections that
+// answer its question first (the rest follow in their usual order; nothing is hidden), adds four headline figures
+// to the hero (lensFigs) with links to the section behind each, points to the pages that go deeper, and in Trading
+// and Assets folds the "Why this matters" notes behind a button. Switching reloads nothing. Keep the figures
+// neutral, like the Insights: what the data shows, not why.
+const LENSES={
+  all:{name:'Everything',order:[]},
+  trade:{name:'Trading',q:'Where were prices, margin and unusual unit behaviour?',order:['sysSec','moneySec','rankSec','holdSec','trdSec'],dense:true,pages:[['forecasts','Forecasts'],['products','Data products'],['builder','Dashboard builder']]},
+  assets:{name:'Assets and investment',q:'Where is the grid constrained, who is earning, and where would new assets fit?',order:['battSec','mapSec','downSec','rankSec','ownSec'],dense:true,pages:[['battrev','Battery revenue'],['siting','Where to build'],['area','Your area']]},
+  policy:{name:'Policy and media',q:'What did balancing cost, who was paid, and where?',order:['costSec','downSec','rankSec','mixSec','cmpSec'],pages:[['insights','Insights'],['evidence','What needs fixing: the evidence']]},
+  home:{name:'My bill',q:'What does this mean for a household bill, and when is power cleanest and cheapest?',order:['costSec','tarSec','mixSec'],pages:[['guide','Guide: balancing and your bill']]}
+};
+let LENS=LENSES[store.get('bmw_lens')]?store.get('bmw_lens'):'all';
+const LENS_HOME=[...document.querySelectorAll('#pgData > section.band')].filter(e=>e.id!=='hero').map(e=>e.id);
+function applyLens(){
+  const pg=$('#pgData'),L=LENSES[LENS],ids=[...L.order,...LENS_HOME.filter(i=>!L.order.includes(i))];
+  let at=$('#hero');for(const i of ids){const e=document.getElementById(i);if(e&&e.parentNode===pg){at.after(e);at=e}}
+  pg.classList.toggle('lens-dense',!!L.dense);
+  for(const b of document.querySelectorAll('#lensBar [data-lens]'))b.setAttribute('aria-pressed',String(b.dataset.lens===LENS));
+  wrapWhy();renderLens();
+}
+// a "Why this matters" button before each note, shown only where a lens folds them away
+function wrapWhy(){
+  for(const w of document.querySelectorAll('#pgData p.why')){
+    if(w.previousElementSibling?.classList.contains('whyt'))continue;
+    if(!w.id)w.id='why'+(++wrapWhy.n);
+    const b=document.createElement('button');b.type='button';b.className='whyt';b.setAttribute('aria-controls',w.id);b.setAttribute('aria-expanded','false');b.textContent='? Why this matters';
+    b.addEventListener('click',()=>{const o=w.classList.toggle('open');b.setAttribute('aria-expanded',String(o))});
+    w.before(b);
+  }
+}
+wrapWhy.n=0;
+// the headline figures for each lens: [label, figure, line under it, section it comes from]
+function lensFigs(M,k){
+  const sum=(a,f)=>a.reduce((s,x)=>s+(f(x)||0),0),T=thr();
+  if(k==='trade'){
+    const sp=M.rows.filter(r=>isFinite(r.sbp)&&isFinite(r.mid)),gap=sp.length?sum(sp,r=>r.sbp-r.mid)/sp.length:NaN,pk=M.rows.reduce((a,r)=>isFinite(r.sbp)&&r.sbp>(a?.sbp??-Infinity)?r:a,null);
+    const mg=M.rows.filter(r=>isFinite(r.margin)),lo=mg.length?mg.reduce((a,r)=>r.margin<a.margin?r:a):null;
+    const H=M.hold||[],bm=sum(H,h=>h.bmOnly),of=sum(H,h=>h.u.offCost);
+    const hi=M.stations.filter(r=>r.off>0&&isFinite(r.price)&&M.midAvg>0&&r.price/M.midAvg>=T);
+    return [
+      ['System buy price over market index',isFinite(gap)?(gap<0?'−':'+')+fmtP(Math.abs(gap)):'–',pk?`£/MWh day average; system buy price peaked at ${fmtP(pk.sbp)} at ${pk.t}`:'system prices did not load','sysSec'],
+      ['Lowest de-rated margin',lo?fmtN(lo.margin/1000,1)+' GW':'–',lo?`at ${lo.t}, NESO's latest forecast`:'margin forecast did not load','sysSec'],
+      ['Running only on NESO\'s instruction',H.length?fmtM(bm):'–',H.length?`${of>0?pct(bm/of):'–'} of turn-up money to the ${H.length} units checked came in half-hours they had no plan to run`:'physical notifications did not load','holdSec'],
+      [`Stations at ${T}× market or more`,fmtN(hi.length),hi.length?`${fmtM(sum(hi,r=>r.off))} paid to them to turn up`:'none averaged that much','rankSec']];
+  }
+  if(k==='assets'){
+    const B=battDay(M),gb=B.gas.vol+B.bat.vol,mw=sum(B.list,x=>x.mw),net=sum(B.list,x=>x.net),N=evNorthSouth(M);
+    return [
+      ['Turn-up: gas against batteries',gb>0?pct(B.gas.vol/gb)+' gas':'–',gb>0?`of the ${fmtN(gb)} MWh of turn-up taken from gas and batteries; batteries ${pct(B.bat.vol/gb)}`:'no turn-up from either','battSec'],
+      ['Batteries, net per MW',mw>0?'£'+fmtN(net/mw):'–',mw>0?`for the day across ${B.list.length} batteries (${fmtN(mw)} MW) paid in the Balancing Mechanism; about £${fmtN(net/mw*365/1000)}k a MW a year at this rate`:'no battery was paid','battSec'],
+      ['Paid to turn down in Scotland',fmtM(N.down),`to ${N.downN} units north of the Scotland–England boundaries`,'downSec'],
+      ['Paid to turn up in England and Wales',fmtM(N.up),'offers from the other 12 regions, interconnectors left out','mapSec']];
+  }
+  if(k==='policy'){
+    const bm=M.cfOff+M.cfBid,tot=bm+(M.trdOk?M.trdCost:0),N=evNorthSouth(M),own=M.owners.filter(o=>o.mapped).sort((a,b)=>b.off-a.off)[0],ci=M.mix?.ci;
+    return [
+      ['Balancing cost of the day',fmtM(tot),`Balancing Mechanism ${fmtM(bm)} net${M.trdOk?` plus ${fmtM(M.trdCost)} of NESO trades`:'; NESO trades did not load'}`,'costSec'],
+      ['Paid to turn down in Scotland',fmtM(N.down),`${N.downN} units; turn-up in England and Wales came to ${fmtM(N.up)}`,'downSec'],
+      ['Largest owner group by turn-up',own?own.label:'–',own?`${fmtM(own.off)} in offers, ${fmtM(own.net)} net of bids`:'no owner group mapped','rankSec'],
+      ['Carbon intensity',ci?fmtN(ci.avg)+' g':'–',ci?`CO₂ per kWh, day average; ${fmtN(ci.lo.ci)} at ${ci.lo.t} to ${fmtN(ci.hi.ci)} at ${ci.hi.t}`:'did not load for this day','mixSec']];
+  }
+  if(k==='home'){
+    const kwh=homeKwh(),dr=M.rows.filter(r=>r.dem>0),dem=sum(dr,r=>r.dem*.5),cost=M.cfOff+M.cfBid+(M.trdOk?M.trdCost:0),ok=dr.length>=M.rows.length*.9&&dem>0;
+    const now=londonToday();let t=BSUOS[0];for(const x of BSUOS)if(x.from<=now)t=x;
+    const A=TAR.ag[M.D+'|'+TAR.reg],pk=(A?.rows||[]).filter(r=>{const h=+r.t.slice(0,2);return h>=16&&h<19&&isFinite(r.p)}),pa=pk.length?sum(pk,r=>r.p)/pk.length:NaN;
+    const ci=M.mix?.ci;
+    return [
+      ['Your share of the day',ok?money(kwh/365/1000*cost/dem):'–',ok?`for a home using ${fmtN(kwh)} kWh a year, before VAT: the day's balancing spread over everything used`:'demand did not fully load','costSec'],
+      ['BSUoS rate now','£'+t.r.toFixed(2),`per MWh, about ${gbp(kwh/1000*t.r*1.05)} a year for ${fmtN(kwh)} kWh with VAT (${t.l})`,'costSec'],
+      ['Agile, 16:00–19:00',isFinite(pa)?fmtPk(pa):'–',isFinite(pa)?`per kWh average in ${GSP[TAR.reg]} this day, the dearest stretch for most homes`:'Agile prices load with the tariffs section','tarSec'],
+      ['Cleanest half-hour',ci?ci.lo.t:'–',ci?`${fmtN(ci.lo.ci)} g CO₂ per kWh, against ${fmtN(ci.avg)} on average`:'carbon intensity did not load','mixSec']];
+  }
+  return [];
+}
+function renderLens(){
+  const el=$('#lensFigs'),M=MODEL,L=LENSES[LENS];if(!el)return;
+  if(LENS==='all'||!M||(M.cfOff<=0&&!M.trdCost)){el.hidden=true;el.innerHTML='';return}
+  let F=[];try{F=lensFigs(M,LENS)}catch(e){logErr(`lens ${LENS}`,e)}
+  el.hidden=false;
+  el.innerHTML=`<p class="lq"><b>${esc(L.name)}:</b> ${esc(L.q)}</p><div class="figs">${F.map(f=>`<div class="fig"><div class="fig-l">${esc(f[0])}</div><div class="fig-n">${esc(f[1])}</div><div class="fig-s">${esc(f[2])}</div><button type="button" data-goto="#${f[3]}">See the detail</button></div>`).join('')}</div>
+  <p class="lpages">Go deeper: ${L.pages.map(([k,n])=>`<button type="button" data-pg-go="${k}">${esc(n)}</button>`).join(' · ')}</p>`;
+}
+$('#lensBar').addEventListener('click',e=>{const b=e.target.closest('[data-lens]');if(!b||b.dataset.lens===LENS)return;LENS=b.dataset.lens;store.set('bmw_lens',LENS);applyLens()});
+
 /* ---------- Shareable links ---------- */
 // The address carries what is on screen, so a link opens the same view: p (page), date, thr (× market flag),
 // map (the day map's tab), st (its chosen station), prod and owner (a data product and its owner filter), area
@@ -7000,6 +7107,7 @@ function urlState(){
   if(PAGE!=='data')q.set('p',PAGE);
   if(D)q.set('date',D);
   if(PAGE==='data'){
+    if(LENS!=='all')q.set('lens',LENS);
     if(+$('#thr').value!==5)q.set('thr',$('#thr').value);
     if(MAPM!=='pro')q.set('map',MAPM);
     const sel=MAPS['#map']?MAPS['#map'].sel:URLSEL;if(sel)q.set('st',sel);
@@ -7022,14 +7130,17 @@ function syncUrl(){
   const t=+g('thr');if(t>=1&&t<=50){$('#thr').value=String(t);store.set('bmw_thr',String(t))}
   if(MAPV[g('map')]){MAPM=g('map');store.set('bmw_mapm',MAPM)}
   if(g('st'))URLSEL=g('st');
+  if(LENSES[g('lens')]){LENS=g('lens');store.set('bmw_lens',LENS)}
   if(PRODUCTS.some(p=>p.id===g('prod'))){PROD=g('prod');store.set('bmw_prod',PROD)}
   if(g('owner'))PF.owner=g('owner');
   if(AREA.A.includes(g('area'))){AR.c=g('area');store.set('bmw_area',AR.c)}
   if(INS_PIECES.some(p=>p.id===g('ins'))){INS=g('ins');store.set('bmw_ins',INS)}
   if(EUZ[g('zone')]){EU.sel=g('zone');store.set('bmw_euzone',EU.sel)}
-  if(g('p'))store.set('bmw_page',g('p'));
+  // a link names its page, and one with no page is the dashboard's
+  if(g('p'))store.set('bmw_page',g('p'));else if(['date','thr','map','st','lens'].some(k=>q.has(k)))store.set('bmw_page','data');
 }
 // the admin page is never reopened at start-up (and its code is not set up yet here)
+applyLens();
 showPage(store.get('bmw_page')==='admin'?'data':store.get('bmw_page'));renderGuide();
 URLHOOK=syncUrl;syncUrl();
 /* ---------- admin ---------- */
@@ -7450,7 +7561,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
