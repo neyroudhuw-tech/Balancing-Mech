@@ -1389,6 +1389,57 @@ test('where to build: a battery run through the half-hours of wind turned down, 
   w.close();
 });
 
+test('where to build: the wind farms turned down most, with their volumes and a co-location score; tables copy as images', async () => {
+  const {$, w, T, text, until, errors} = await openPage();
+  $('#pgTabs button[data-pg=siting]').click();
+  // Moray East pays NESO to turn down on the day (bids below zero), so it counts by the size of its bids
+  assert.equal(JSON.stringify(T.curtCands(T.sitSource()).map(c => [c.key, c.units])), '[["MOWEO",["T_MOWEO-1"]]]');
+  assert.match(text($('#sitCurt').parentElement), /Where trapped power sits/);
+  $('#sitBody [data-curt=load]').click();
+  await until(() => T.CURT.res, 5000);
+  const [r] = T.CURT.res.rows;
+  // 40 MWh in half-hours 10 to 30; £60/MWh paid up to 19, £20/MWh paid to NESO after
+  assert.equal(r.mwh, 21 * 40);
+  assert.equal(r.gbp, 10 * 2400 - 11 * 800);
+  assert.equal(r.hh, 21); assert.equal(r.share, 21 / 48);
+  assert.equal(r.score, 100, 'alone in the list, it is top on every count');
+  const body = text($('#sitBody'));
+  assert.match(body, /1 wind farm turned down 0\.8 GWh in 1 day, and NESO paid them £15k for it net \(£18\/MWh\)/);
+  assert.match(body, /1Moray EastSouth Scotland0\.8£15k£1844%100/);
+  // the score: half energy, three tenths how often, a fifth the price by rank (lowest first)
+  const S = T.curtScore([{mwh: 100, share: .5, pm: 50}, {mwh: 50, share: .25, pm: -10}]);
+  assert.deepEqual(S.map(x => x.score), [80, 60]);
+  // the sort is remembered
+  $('#curtSort').value = 'gbp'; $('#curtSort').dispatchEvent(new w.Event('change', {bubbles: true}));
+  assert.equal(w.localStorage.getItem('bmw_curts'), 'gbp');
+  // a table as an image: header and rows as drawn, the station code and buttons left out
+  const R = T.tableRows($('#curtTbl table'));
+  assert.equal(R.head[0][1].t, 'Wind farm'); assert.equal(R.body.length, 1); assert.equal(R.body[0][7].t, '100'); assert.ok(R.body[0][3].num);
+  assert.ok($('#sitBody [data-cardimg="#sitRegT"]'), 'the region table can be copied too');
+  assert.deepEqual(errors, []);
+  w.close();
+});
+
+test('the Gate 2 Phase 2 news: a banner on the dashboard that hides for good, and a briefing card on the evidence page', async () => {
+  const {$, w, T, text, errors} = await openPage();
+  const n = $('#newsG2');
+  assert.equal(n.hidden, T.londonToday() > '2027-03-31');
+  if (!n.hidden) {
+    assert.match(text(n), /Grid connection offers for 2031 to 2035 are paused \(Gate 2 Phase 2\)/);
+    $('#newsG2x').click();
+    assert.ok(n.hidden); assert.equal(w.localStorage.getItem('bmw_news_g2'), '1');
+  }
+  n.querySelector('[data-news=curt]').click();
+  assert.equal($('#pgSiting').hidden, false, 'the banner opens Where to build');
+  $('#pgTabs button[data-pg=evidence]').click();
+  const c = text($('#evG2'));
+  assert.match(c, /Phase 1 offers, which mostly connect between now and 2030, go ahead/);
+  assert.match(c, /What the data can't show/);
+  assert.doesNotMatch(c, /£1\.9bn|cannibal|skipped/i, 'no quoted figure, no forecast, no "skipped"');
+  assert.deepEqual(errors, []);
+  w.close();
+});
+
 test('where to build: the map zooms and gives details on hover', async () => {
   const {$, T, until, errors, w} = await openPage();
   $('#pgTabs button[data-pg=siting]').click();
@@ -1643,8 +1694,9 @@ test('evidence page: each finding with a number, what it points to and what the 
   assert.doesNotMatch(t, /3\. |4\. High prices/);
   assert.match(t, /5\. What it means for a household/);
   assert.match(t, /6\. What would help, and where ?Over .*, NESO paid £0 to turn plant down, and £[\d.]+[km]? to turn plant up.*Reinforce the grid.*Batteries and storage.*Plant and demand that would gain/);
-  assert.equal(w.document.querySelectorAll('#evBody .evcard').length, 5);
-  for (const c of w.document.querySelectorAll('#evBody .evcard')) if (!/can't settle/.test(text(c))) assert.match(text(c), /What it points to.*What the data can't show/s);
+  assert.equal(w.document.querySelectorAll('#evBody .evcard').length, 6, 'the Gate 2 briefing and five findings');
+  assert.match(text($('#evG2')), /constraints at £36\.5m in the 12 months to Mon, 23 Nov 2026, 87% of all balancing costs/, 'the briefing works the cost out from NESO\'s data');
+  for (const c of w.document.querySelectorAll('#evBody .evcard:not(#evG2)')) if (!/can't settle/.test(text(c))) assert.match(text(c), /What it points to.*What the data can't show/s);
   assert.ok(w.document.querySelectorAll('#evMon .pbars .l').length >= 12, 'constraint cost by month');
 });
 
