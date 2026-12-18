@@ -21,6 +21,8 @@
     "shapes:sync": "node scripts/sync-shapes.mjs",
     "pipeline": "node scripts/build-pipeline.mjs",
     "pipeline:sync": "node scripts/sync-pipeline.mjs",
+    "tec": "node scripts/build-tec.mjs",
+    "tec:sync": "node scripts/sync-tec.mjs",
     "areas": "node scripts/build-areas.mjs",
     "areas:sync": "node scripts/sync-areas.mjs",
     "europe-map": "node scripts/build-europe-map.mjs",
