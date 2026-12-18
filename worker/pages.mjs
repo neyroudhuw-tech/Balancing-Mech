@@ -1,0 +1,195 @@
+// The daily pages: plain HTML that search engines and link previews can read, from the snapshots the daily job
+// (scripts/snapshot-daily.mjs, .github/workflows/snapshot.yml) keeps on the `snapshots` branch.
+//   /day/                 the latest day          /day/<date>      one day
+//   /station/<key>        one station this winter  /league          the league tables
+//   /sitemap.xml, /rss.xml, /robots.txt, /og/day/<date>.png (the day's link preview card)
+// and the dashboard's own link preview (og: tags) set to the day it opens on (withPreview).
+// The snapshots are fetched from GitHub and cached at the edge for 10 minutes. Nothing here is stored.
+const SNAP = 'https://raw.githubusercontent.com/neyroudhuw-tech/Balancing-Mech/snapshots';
+export const SITE = 'https://constraintiq.uk';
+const isDate = d => /^\d{4}-\d\d-\d\d$/.test(d || '');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+export const fmtM = v => { const a = Math.abs(v || 0); return (v < 0 ? '−' : '') + (a >= 1e6 ? '£' + (a / 1e6).toFixed(a >= 1e8 ? 0 : a >= 1e7 ? 1 : 2) + 'm' : a >= 1e3 ? '£' + Math.round(a / 1e3) + 'k' : '£' + Math.round(a)); };
+const fmtN = (v, d = 0) => (v ?? 0).toLocaleString('en-GB', {maximumFractionDigits: d, minimumFractionDigits: d});
+const pct = v => v == null || !isFinite(v) ? '–' : Math.round(v * 100) + '%';
+export const dayWords = (D, long) => new Date(D + 'T12:00:00Z').toLocaleDateString('en-GB', {weekday: long ? 'long' : 'short', day: 'numeric', month: long ? 'long' : 'short', year: 'numeric', timeZone: 'UTC'});
+const GSP = {_A: 'Eastern', _B: 'East Midlands', _C: 'London', _D: 'Merseyside and North Wales', _E: 'West Midlands', _F: 'Northern', _G: 'North West', _H: 'Southern', _J: 'South Eastern', _K: 'South Wales', _L: 'South Western', _M: 'Yorkshire', _N: 'South Scotland', _P: 'North Scotland'};
+export const stationKey = k => String(k).replace(/[^A-Za-z0-9_-]/g, '_');
+const stHref = k => `/station/${encodeURIComponent(stationKey(k))}`;
+const YEAR = () => new Date().getUTCFullYear();
+
+// where the snapshots come from (SNAP_URL in tests and previews)
+const base = env => (env?.SNAP_URL || SNAP).replace(/\/$/, '');
+async function snap(env, path, type = 'json') {
+  const r = await fetch(base(env) + path, {cf: {cacheTtl: 600, cacheEverything: true}});
+  if (!r.ok) return null;
+  return type === 'json' ? r.json() : r;
+}
+
+const CSS = `:root{color-scheme:light;--ink:#14201b;--ink2:#4d5c55;--line:#dde5e1;--canvas:#f3f6f4;--green:#00804b;--offer:#2f7ed8;--bid:#e0712c}
+*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+@font-face{font-family:Inter;src:url(/fonts/inter-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url(/fonts/spacegrotesk-latin.woff2) format("woff2");font-weight:300 700;font-display:swap}
+a{color:#0a6b42}header{background:linear-gradient(135deg,#06291e,#0a4a35 60%,#00804b);color:#fff;padding:22px max(4vw,16px) 34px}
+header a{color:#fff}.brand{display:flex;align-items:center;gap:10px;font:700 20px "Space Grotesk",system-ui,sans-serif;text-decoration:none}
+.logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#0a4a35,#00a862);display:grid;place-items:center;box-shadow:0 0 0 1px rgba(255,255,255,.3)}
+.wrap{max-width:1040px;margin:0 auto}h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+header h1{font-size:clamp(26px,4vw,40px);margin:26px 0 8px}.kick{opacity:.8;font-size:14px;margin-top:22px}.sub{opacity:.88;max-width:70ch;margin:0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:24px}
+.fig{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 14px}
+.fig b{display:block;font:600 26px "Space Grotesk",system-ui,sans-serif}.fig span{font-size:13px;opacity:.85}
+main{padding:20px max(4vw,16px) 40px}section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.5vw,30px);margin:0 0 14px}
+h2{font-size:22px;margin:0 0 8px}p{margin:.5em 0}.muted{color:var(--ink2)}.small{font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2)}td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}.nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin:18px 0 0;font-size:14.5px}
+.btn{display:inline-block;background:#fff;color:#0a4a35;font-weight:600;border-radius:10px;padding:9px 14px;text-decoration:none}
+.bar{display:flex;align-items:flex-end;gap:2px;height:120px;margin:12px 0 4px}.bar i{flex:1;background:var(--offer);min-width:2px;border-radius:2px 2px 0 0}.bar i.d{background:var(--bid)}
+footer{padding:10px max(4vw,16px) 40px;font-size:13px;color:var(--ink2)}footer .wrap{max-width:1040px}
+@media(max-width:640px){.hide-sm{display:none}td,th{padding:6px 5px}}`;
+
+function shell({title, desc, path, image, head = '', body, ld}) {
+  const url = SITE + path, img = image || SITE + '/og.png';
+  return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(url)}">
+<meta name="theme-color" content="#0a4a35"><meta property="og:type" content="article"><meta property="og:site_name" content="ConstraintIQ">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(url)}">
+<meta property="og:image" content="${esc(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><link rel="alternate" type="application/rss+xml" title="ConstraintIQ: each day in balancing" href="/rss.xml">
+${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}<style>${CSS}</style></head><body>
+<header><div class="wrap"><a class="brand" href="/"><span class="logo"><svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path d="M2 11h3l2-6 2 8 2-4h3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>ConstraintIQ</a>${head}</div></header>
+<main><div class="wrap">${body}</div></main>
+<footer><div class="wrap"><p>All money figures are indicative settlement: later settlement runs will move them. Cashflow is not profit. A wind farm's bid often reflects the subsidy it gives up, and the Balancing Mechanism does not label constraint actions. <a href="/?p=about">How the numbers are built, and corrections</a>.</p>
+<p>Contains BMRS data © Elexon Limited copyright and database right ${YEAR()}. Used under <a href="https://www.elexon.co.uk/bsc/operations-settlement/bsc-central-services/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/">Elexon's BMRS data licence</a>. Supported by National Energy SO Open Data. Carbon intensity from the Carbon Intensity API (CC BY 4.0). Not affiliated with or endorsed by any of them.</p>
+<p>Source: ConstraintIQ (constraintiq.uk), from public data. <a href="/league">League tables</a> · <a href="/day/">Latest day</a> · <a href="/rss.xml">RSS</a></p></div></footer></body></html>`;
+}
+const page = (html, status = 200, extra = {}) => new Response(html, {status, headers: {'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=600', ...extra}});
+const notFound = what => page(shell({title: 'Not found · ConstraintIQ', desc: what, path: '/', body: `<section><h2>Not found</h2><p>${esc(what)}</p><p><a href="/day/">The latest day</a> · <a href="/league">League tables</a> · <a href="/">The dashboard</a></p></section>`}), 404, {'x-robots-tag': 'noindex'});
+
+const stRow = (r, i, cols) => `<tr><td class="n">${i + 1}</td><td><a href="${stHref(r.k)}">${esc(r.n)}</a><div class="small muted">${esc([r.f, GSP[r.r]].filter(Boolean).join(' · '))}</div></td><td class="hide-sm">${esc(r.o)}</td>${cols(r)}</tr>`;
+
+// one day
+export function dayPage(s, idx) {
+  const i = idx.findIndex(x => x.D === s.D), newer = i > 0 ? idx[i - 1] : null, older = i >= 0 ? idx[i + 1] : null;
+  const top = [...s.st].sort((a, b) => b.off - a.off).slice(0, 15), down = s.st.filter(r => r.bid > 0).sort((a, b) => b.bid - a.bid).slice(0, 10);
+  const gb = s.gasMWh + s.batMWh, t0 = top[0];
+  const title = `${dayWords(s.D)}: ${fmtM(s.total)} to balance Great Britain's grid · ConstraintIQ`;
+  const desc = `On ${dayWords(s.D, true)} NESO paid ${fmtM(s.off)} to turn plant up${t0 ? `, most to ${t0.n} (${fmtM(t0.off)})` : ''}, and ${fmtM(s.down)} to turn plant down in Scotland. Balancing Mechanism net ${fmtM(s.bm)}${s.trd != null ? `, NESO trades ${fmtM(s.trd)}` : ''}. Indicative settlement.`;
+  const fig = (n, l) => `<div class="fig"><b>${esc(n)}</b><span>${esc(l)}</span></div>`;
+  const head = `<div class="kick">${esc(dayWords(s.D, true))} · settlement day</div><h1>${esc(s.finding)}</h1><p class="sub">${esc(s.sub)}</p>
+<div class="figs">${fig(fmtM(s.total), s.trd != null ? 'Balancing Mechanism and NESO trades' : 'Balancing Mechanism net')}${fig(fmtM(s.off), `paid to turn up (${fmtN(s.offMWh)} MWh)`)}${fig(fmtM(s.bid), s.bid < 0 ? 'turn-down, net paid back to NESO' : 'turn-down, net paid by NESO')}${fig(fmtM(s.down), `paid to turn down in Scotland (${s.downN} units)`)}${s.ci ? fig(s.ci.avg + ' g', 'CO₂ per kWh, day average') : ''}</div>
+<div class="nav"><a class="btn" href="/?date=${s.D}">Open this day in the dashboard</a>${older ? `<a href="/day/${older.D}">‹ ${esc(dayWords(older.D))}</a>` : ''}${newer ? `<a href="/day/${newer.D}">${esc(dayWords(newer.D))} ›</a>` : ''}<a href="/league">League tables</a></div>`;
+  const body = `<section><h2>Who got paid to turn up</h2><p class="muted small">The 15 stations paid most in offers, by station. ${s.mid != null ? `The market index averaged £${fmtN(s.mid)}/MWh; ` : ''}${s.sbp ? `the system buy price peaked at £${fmtN(s.sbp.v)}/MWh at ${esc(s.sbp.t)}.` : ''}</p>
+<div class="scroll"><table><thead><tr><th class="n">#</th><th>Station</th><th class="hide-sm">Owner group</th><th class="n">Paid to turn up</th><th class="n hide-sm">MWh</th><th class="n">£/MWh</th></tr></thead><tbody>
+${top.map((r, i) => stRow(r, i, r => `<td class="n"><b>${fmtM(r.off)}</b></td><td class="n hide-sm">${fmtN(r.ov)}</td><td class="n">${r.ov > 0 ? '£' + fmtN(r.oc / r.ov) : '–'}</td>`)).join('')}</tbody></table></div></section>
+${down.length ? `<section><h2>Paid to turn down</h2><p class="muted small">Stations NESO paid to reduce output. Turn-down paid in Scotland came to ${fmtM(s.down)}; turn-up in England and Wales to ${fmtM(s.up)}.</p>
+<div class="scroll"><table><thead><tr><th class="n">#</th><th>Station</th><th class="hide-sm">Owner group</th><th class="n">Paid to turn down</th><th class="n hide-sm">MWh</th></tr></thead><tbody>
+${down.map((r, i) => stRow(r, i, r => `<td class="n"><b>${fmtM(r.bid)}</b></td><td class="n hide-sm">${fmtN(r.bv)}</td>`)).join('')}</tbody></table></div></section>` : ''}
+${s.owners.length ? `<section><h2>Owner groups</h2><p class="muted small">Offers by owner group, joint ventures split by stake.</p><div class="scroll"><table><thead><tr><th>Owner group</th><th class="n">Paid to turn up</th><th class="n">Net of bids</th></tr></thead><tbody>
+${s.owners.map(o => `<tr><td>${esc(o.n)}</td><td class="n">${fmtM(o.off)}</td><td class="n">${fmtM(o.net)}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
+<section><h2>Gas and batteries, carbon and households</h2><ul>
+${gb > 0 ? `<li>Of the ${fmtN(gb)} MWh of turn-up taken from gas and batteries, gas provided ${pct(s.gasMWh / gb)} (${fmtM(s.gasGbp)}) and batteries ${pct(s.batMWh / gb)} (${fmtM(s.batGbp)}).</li>` : ''}
+${s.ci ? `<li>Carbon intensity averaged ${s.ci.avg} g CO₂ per kWh, from ${s.ci.lo.v} at ${esc(s.ci.lo.t)} to ${s.ci.hi.v} at ${esc(s.ci.hi.t)}.</li>` : ''}
+${s.perMWh != null ? `<li>Spread over the ${fmtN(s.demGWh)} GWh that went through the grid, that is about £${s.perMWh.toFixed(2)} per MWh: about ${(s.perMWh * 2700 / 365 / 10).toFixed(1)}p for that day for a home using 2,700 kWh a year, before VAT.</li>` : ''}</ul>
+${s.fail?.length ? `<p class="small muted">Not loaded for this day: ${esc(s.fail.join(', '))}. Figures that depend on them may be low.</p>` : ''}<p class="small muted">Saved ${esc(s.made.replace('T', ' ').replace('Z', ' UTC'))}.</p></section>`;
+  const ld = {'@context': 'https://schema.org', '@type': 'Dataset', name: `GB Balancing Mechanism payments, ${dayWords(s.D, true)}`, description: desc, url: `${SITE}/day/${s.D}`, temporalCoverage: s.D, spatialCoverage: 'Great Britain',
+    creator: {'@type': 'Organization', name: 'ConstraintIQ', url: SITE}, isBasedOn: 'https://data.elexon.co.uk/bmrs/api/v1', isAccessibleForFree: true};
+  return shell({title, desc, path: `/day/${s.D}`, image: `${SITE}/og/day/${s.D}.png`, head, body, ld});
+}
+
+// one station this winter
+export function stationPage(x, winter) {
+  const W = x.win, series = x.days.slice(-60), mx = Math.max(1, ...series.map(d => Math.max(Math.abs(d[1]), Math.abs(d[2]))));
+  const title = `${x.n}: Balancing Mechanism payments this winter · ConstraintIQ`;
+  const desc = `${x.n} (${[x.f, GSP[x.r]].filter(Boolean).join(', ')}${x.o ? `; ${x.o}` : ''}) since ${dayWords(winter, true)}: paid ${fmtM(W.off)} to turn up and ${fmtM(W.down)} to turn down. Indicative settlement.`;
+  const fig = (n, l) => `<div class="fig"><b>${esc(n)}</b><span>${esc(l)}</span></div>`;
+  const head = `<div class="kick">Station · ${esc([x.f, GSP[x.r]].filter(Boolean).join(' · '))}</div><h1>${esc(x.n)}</h1><p class="sub">${esc(x.o ? `Owner group: ${x.o}. ` : '')}${esc(x.l ? `Lead party: ${x.l}. ` : '')}Station code ${esc(x.k)}.</p>
+<div class="figs">${fig(fmtM(W.off), `paid to turn up since ${dayWords(winter)}`)}${fig(fmtM(W.down), 'paid to turn down (days NESO paid)')}${fig(fmtM(W.off + W.bid), 'net of bids')}${fig(W.ov > 0 ? '£' + fmtN(W.oc / W.ov) : '–', `per MWh turned up (${fmtN(W.ov)} MWh)`)}</div>
+<div class="nav"><a class="btn" href="/?st=st%3A${encodeURIComponent(x.k)}">See it on the dashboard's map</a><a href="/league">League tables</a><a href="/day/">Latest day</a></div>`;
+  const body = `<section><h2>Day by day</h2><p class="muted small">Offers (blue, up) and bids (orange, down) for the last ${series.length} days with any. Hover a bar for its day.</p>
+<div class="bar" role="img" aria-label="Daily offers and bids">${series.map(d => `<i title="${esc(dayWords(d[0]))}: offers ${fmtM(d[1])}, bids ${fmtM(d[2])}" style="height:${Math.max(1, Math.abs(d[1]) / mx * 100)}%"></i>`).join('')}</div>
+<div class="scroll"><table><thead><tr><th>Day</th><th class="n">Paid to turn up</th><th class="n">Bids</th><th class="n hide-sm">MWh up</th><th class="n hide-sm">MWh down</th></tr></thead><tbody>
+${[...x.days].reverse().slice(0, 40).map(d => `<tr><td><a href="/day/${d[0]}">${esc(dayWords(d[0]))}</a></td><td class="n">${fmtM(d[1])}</td><td class="n">${fmtM(d[2])}</td><td class="n hide-sm">${fmtN(d[3])}</td><td class="n hide-sm">${fmtN(d[4])}</td></tr>`).join('')}</tbody></table></div></section>`;
+  return shell({title, desc, path: stHref(x.k), head, body});
+}
+
+// the league tables
+export function leaguePage(L) {
+  const w = L.winter, m = L.month;
+  const title = `Constraint league tables: winter ${w.from.slice(0, 4)}/${String(+w.from.slice(0, 4) + 1).slice(2)} · ConstraintIQ`;
+  const desc = `The wind farms paid most to turn down since ${dayWords(w.from, true)}, the stations paid most to turn up, and the highest prices per MWh this month, from the Balancing Mechanism. Indicative settlement.`;
+  const head = `<div class="kick">League tables · ${w.days} days to ${esc(dayWords(w.to, true))}</div><h1>Who the Balancing Mechanism paid most this winter</h1><p class="sub">Added up from each day's indicative settlement since ${esc(dayWords(w.from, true))}. Updated each morning.</p>`;
+  const tbl = (rows, cols, hd) => `<div class="scroll"><table><thead><tr><th class="n">#</th><th>Station</th><th class="hide-sm">Owner group</th>${hd}</tr></thead><tbody>${rows.map((r, i) => stRow(r, i, cols)).join('')}</tbody></table></div>`;
+  const body = `<section id="down"><h2>Wind farms paid most to turn down</h2><p class="muted small">Bids NESO paid (days the station's bids came to more than zero), ${esc(dayWords(w.from))} to ${esc(dayWords(w.to))}. Usually because the grid could not carry the power south; a wind farm's bid price often reflects the subsidy it gives up.</p>
+${tbl(w.down, r => `<td class="n"><b>${fmtM(r.down)}</b></td><td class="n hide-sm">${fmtN(r.bv)}</td>`, '<th class="n">Paid to turn down</th><th class="n hide-sm">MWh</th>')}</section>
+<section id="up"><h2>Stations paid most to turn up</h2><p class="muted small">Offers, ${esc(dayWords(w.from))} to ${esc(dayWords(w.to))}.</p>
+${tbl(w.up, r => `<td class="n"><b>${fmtM(r.off)}</b></td><td class="n hide-sm">${fmtN(r.ov)}</td><td class="n">${r.ov > 0 ? '£' + fmtN(r.oc / r.ov) : '–'}</td>`, '<th class="n">Paid to turn up</th><th class="n hide-sm">MWh</th><th class="n">£/MWh</th>')}</section>
+<section id="price"><h2>Highest price per MWh this month</h2><p class="muted small">Stations with 500 MWh or more accepted up, ${esc(dayWords(m.from))} to ${esc(dayWords(m.to))}${m.mid ? `, against a market index averaging £${fmtN(m.mid)}/MWh` : ''}. A high price can reflect a short run, a remote site or a plant's costs.</p>
+${tbl(m.price, r => `<td class="n"><b>£${fmtN(r.price)}</b></td><td class="n hide-sm">${m.mid ? (r.price / m.mid).toFixed(1) + '×' : '–'}</td><td class="n">${fmtM(r.oc)}</td>`, '<th class="n">£/MWh</th><th class="n hide-sm">× market</th><th class="n">Paid</th>')}</section>`;
+  return shell({title, desc, path: '/league', head, body});
+}
+
+export function sitemap(idx, stations) {
+  const u = (p, d) => `<url><loc>${esc(SITE + p)}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${u('/', idx[0]?.D)}${u('/league', idx[0]?.D)}${idx.map(x => u('/day/' + x.D, x.made?.slice(0, 10))).join('')}${stations.map(s => u(stHref(s.k), s.last)).join('')}</urlset>`;
+}
+export function rss(idx) {
+  const item = x => `<item><title>${esc(`${dayWords(x.D)}: ${fmtM(x.total)} to balance the grid`)}</title><link>${SITE}/day/${x.D}</link><guid>${SITE}/day/${x.D}</guid><pubDate>${new Date(x.made || x.D).toUTCString()}</pubDate><description>${esc(`NESO paid ${fmtM(x.off)} to turn plant up${x.top ? `, most to ${x.top.n} (${fmtM(x.top.off)})` : ''}, and ${fmtM(x.down)} to turn plant down in Scotland. Indicative settlement.`)}</description></item>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>ConstraintIQ: each day in balancing</title><link>${SITE}/</link><description>Who Great Britain's grid paid to balance it each day, from Elexon and NESO data.</description><language>en-gb</language>${idx.slice(0, 30).map(item).join('')}</channel></rss>`;
+}
+
+// the dashboard's link preview: the day a link opens on (?date=), else the latest day
+export function withPreview(html, x) {
+  if (!x) return html;
+  const t = `${dayWords(x.D)}: ${fmtM(x.total)} to balance Great Britain's grid`, d = `NESO paid ${fmtM(x.off)} to turn plant up${x.top ? `, most to ${x.top.n}` : ''}, and ${fmtM(x.down)} to turn plant down in Scotland. ConstraintIQ: who got paid to balance the grid.`;
+  return html.replace(/(<meta property="og:title" content=")[^"]*"/, `$1${esc(t)}"`).replace(/(<meta property="og:description" content=")[^"]*"/, `$1${esc(d)}"`)
+    .replace(/(<meta property="og:image" content=")[^"]*"/, `$1${SITE}/og/day/${x.D}.png"`);
+}
+
+const PAGE_CSP = "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+
+// the routes; null when the path isn't one of these
+export async function pages(req, env) {
+  const u = new URL(req.url), p = u.pathname;
+  if (req.method !== 'GET' && req.method !== 'HEAD') return null;
+  const csp = r => { r.headers.set('content-security-policy', PAGE_CSP); return r; };
+  if (p === '/robots.txt') return new Response(`User-agent: *\nAllow: /\nDisallow: /proxy/\nSitemap: ${SITE}/sitemap.xml\n`, {headers: {'content-type': 'text/plain; charset=utf-8'}});
+  if (p === '/day' || p === '/day/') {
+    const idx = await snap(env, '/index.json');
+    return idx?.length ? Response.redirect(`${u.origin}/day/${idx[0].D}`, 302) : notFound('No days have been saved yet.');
+  }
+  let m = p.match(/^\/day\/(\d{4}-\d\d-\d\d)\/?$/);
+  if (m) {
+    const [s, idx] = await Promise.all([snap(env, `/days/${m[1]}.json`), snap(env, '/index.json')]);
+    return csp(s ? page(dayPage(s, idx || [])) : notFound(`No page for ${m[1]} yet: days are saved each morning from 1 October 2026.`));
+  }
+  m = p.match(/^\/og\/day\/(\d{4}-\d\d-\d\d)\.png$/);
+  if (m) {
+    const r = await snap(env, `/og/${m[1]}.png`, 'raw');
+    if (r) return new Response(r.body, {headers: {'content-type': 'image/png', 'cache-control': 'public, max-age=3600'}});
+    return env?.ASSETS ? env.ASSETS.fetch(new Request(new URL('/og.png', u.origin))) : Response.redirect(`${u.origin}/og.png`, 302);
+  }
+  m = p.match(/^\/station\/([A-Za-z0-9_-]+)\/?$/);
+  if (m) {
+    const [x, L] = await Promise.all([snap(env, `/stations/${m[1]}.json`), snap(env, '/league.json')]);
+    return csp(x ? page(stationPage(x, L?.winter?.from || x.days[0]?.[0])) : notFound('No station by that code has been paid this winter.'));
+  }
+  if (p === '/league' || p === '/league/') {
+    const L = await snap(env, '/league.json');
+    return csp(L ? page(leaguePage(L)) : notFound('The league tables have not been made yet.'));
+  }
+  if (p === '/sitemap.xml' || p === '/rss.xml') {
+    const [idx, st] = await Promise.all([snap(env, '/index.json'), p === '/sitemap.xml' ? snap(env, '/stations.json') : null]);
+    return new Response(p === '/rss.xml' ? rss(idx || []) : sitemap(idx || [], st || []), {headers: {'content-type': p === '/rss.xml' ? 'application/rss+xml; charset=utf-8' : 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=600'}});
+  }
+  return null;
+}
+
+// the latest day, or the day a dashboard link opens on, for withPreview
+export async function previewDay(req, env) {
+  try {
+    const D = new URL(req.url).searchParams.get('date'), idx = await snap(env, '/index.json');
+    if (!idx?.length) return null;
+    return (isDate(D) && idx.find(x => x.D === D)) || idx[0];
+  } catch (e) { return null; }
+}

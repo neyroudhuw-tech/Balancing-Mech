@@ -29,6 +29,7 @@
     "pricecap": "node scripts/build-pricecap.mjs",
     "pricecap:sync": "node scripts/sync-pricecap.mjs",
     "report": "node scripts/period-report.mjs",
+    "snapshot": "node scripts/snapshot-daily.mjs",
     "visits": "node scripts/visits.mjs"
   },
   "devDependencies": {

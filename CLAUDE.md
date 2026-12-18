@@ -35,6 +35,7 @@ The website is **ConstraintIQ** (constraintiq.uk; called BM Winners until Decemb
 - `proxy.js`: the BM Winners proxy for the browser copy (see Browser copy). `worker/visits.mjs` counts page loads on the Worker (see Browser copy, Visits). Stateless; reuses `europe.js`'s allow-lists. Runs from `scripts/serve.mjs` (`npm run web`) or as the Cloudflare Worker `balancing-mech` (`wrangler.toml` at the top, `worker/index.js`), which also serves `app/` as static files. Cloudflare's Workers Builds deploys it from GitHub on every push to `main`, so `wrangler.toml` must stay at the top of the repo and keep the name `balancing-mech`. Branches other than `main` get a preview copy (`wrangler preview`), which needs the `[previews]` block in `wrangler.toml`; its page loads go to the dataset `bmw_visits_preview`.
 - `.github/workflows/pages.yml`: on every push to `main`, runs `npm test` and publishes `app/` to GitHub Pages.
 - `.github/workflows/forecast.yml` and `scripts/forecast-daily.mjs`: the daily demand forecast track record (see Forecasts).
+- `.github/workflows/snapshot.yml`, `scripts/snapshot-daily.mjs` and `worker/pages.mjs`: the daily pages (see Daily pages).
 - `installer.nsi`: hand-written NSIS installer, used only when building on Linux (see Build).
 
 ## Commands
@@ -63,6 +64,7 @@ npm run dist         # Windows installer via electron-builder (run on Windows)
 npm run web          # browser copy with the proxy at http://localhost:8787
 npm run visits [-- 7]   # visits to the Cloudflare copy (needs CF_ACCOUNT_ID and CF_API_TOKEN)
 node scripts/forecast-daily.mjs <forecasts.csv>   # forecast tomorrow and score earlier days (the daily job does this)
+npm run snapshot -- <folder> [date…]   # save days for the daily pages, against the real APIs (the daily job does this)
 ```
 
 `npm start` runs as "BM Winners (dev)", with its own settings, cache and tray icon, so it can run beside the installed app. It never registers itself to start with Windows.
@@ -151,6 +153,13 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - The commentary is generated from the numbers. Keep it neutral, and keep "What the data can't show" with each piece (cashflow is not profit; a wind farm's bid often reflects the subsidy it gives up; the BM does not label constraint actions).
 - To add a piece, add a builder to `INS_PIECES` and call `renderInsights` wherever its data changes.
 
+## Daily pages
+
+- Plain HTML pages that search engines and link previews read, served by the Worker (`worker/pages.mjs`, called from `route` before `env.ASSETS`): `/day/` (the latest day), `/day/<date>`, `/station/<key>` (this winter, day by day), `/league` (wind farms paid most to turn down this winter, stations paid most to turn up, highest £/MWh this month with 500 MWh or more), `/sitemap.xml`, `/rss.xml` (the last 30 days), `/robots.txt` and `/og/day/<date>.png` (the day's preview card; the site card where there is none). No scripts but a JSON-LD description, their own CSP (`PAGE_CSP`; `secured` keeps it), the Elexon and NESO credits and the caveats on every page. The dashboard's own `og:` tags are rewritten to the day a link opens on (`?date=`), else the latest day (`withPreview`).
+- The data comes from the orphan branch `snapshots` on raw.githubusercontent.com (`SNAP_URL` in tests), cached at the edge for 10 minutes. `.github/workflows/snapshot.yml` runs `scripts/snapshot-daily.mjs` at 07:40 and 12:40 UTC (or by hand with dates): the dashboard in jsdom against the real APIs, one day at a time through the form, saving `T.daySnap(M)` (the page's own figures: headline, finding, totals, Scotland turn-down, gas and batteries, carbon, top 12 owner groups, every station paid £1 or more with fuel, region, owner and lead party) as `days/<date>.json`. It redoes the last three days, fills up to 100 missing days since 1 October 2026, keeps an earlier snapshot over one with failed parts, then writes `index.json`, `league.json`, `stations.json` and `stations/<key>.json` (`aggregate`; turn-down counts days the bids came to more than zero) and draws each card with headless Chrome (`cardHtml`; skipped with a warning where there is none). The branch is replaced each run (one commit). A day takes about 4 s.
+- In the page: "Page for this day" in the hero (`#dayPg`, `dayPageLink`) and "League tables" in the menu (`#leagueLnk`), only where the Worker serves them (`DAYPAGES`: constraintiq.uk and workers.dev).
+- Keep the wording neutral, as in the Insights. Tests: `test/pages.test.mjs` (the sums, and every route through `route` with a fake branch) and the headless `daySnap` test.
+
 ## Lenses
 
 - Chips above the dashboard's hero (`#lensBar`): Everything, Trading, Assets and investment, Policy and media, My bill (`LENSES`, `LENS`, remembered as `bmw_lens`, in links as `lens=`). The data and the page stay the same; a lens only changes the view.
@@ -181,6 +190,7 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
   - keyboard: the chart is focusable; ← → move, Home and End, + and − zoom around the point, 0 resets, Enter opens the detail, Escape closes it (then resets the zoom)
 - **Overlay** (charts of the loaded day only: `data-icday` on the element, or a day product on its page): another half-hourly measure of the day from `OVL` (system buy price, market index, demand, wind, interconnectors, margin, offers, bids, NESO trades, gas and wind generation, carbon intensity), drawn dashed and scaled to fit the chart's own axis, so every chart keeps one y-axis. Its real values are in the readout and its range in the toolbar.
 - State per chart is in `ICS[id]` (`hide`, `z`, `ovl`, `cur`, `det`), kept while the page is open; `mount` records each chart's redraw in `MDRAW[id]`. `data-iclabel` names the chart for screen readers.
+- **Copy image** and **Copy citation** end every toolbar (`.icshare`, `data-icimg`, `data-iccite`). `chartImage` draws the chart on a canvas at 2× (`chartSvg` inlines computed styles) with its title (`chartTitle`), the day, the legend and "constraintiq.uk" at the foot, and copies it as PNG, or saves `constraintiq-<chart>-<date>.png` where the clipboard can't take images. `chartCite` gives `ConstraintIQ, "<title>", <day>. … <link> (accessed <today>).` with the link the address bar would share.
 - Only elements with an id in the document are interactive. Charts drawn into a stand-in object (the period report, the siting brief) come out as before, with `data-tip` hit areas.
 - Tests: `sized(el)` gives a jsdom element a size, `placed(el)` a position for pointer events; then `T.MDRAW[id]()`.
 

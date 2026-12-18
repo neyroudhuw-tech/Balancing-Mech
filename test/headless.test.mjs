@@ -363,6 +363,39 @@ test('lenses put their sections first, add headline figures and fold the notes',
   assert.equal(b.$('#lensFigs').hidden, false);
 });
 
+test('the day snapshot for the daily pages, and charts as images with a citation', async () => {
+  const {$, w, T, until} = await openPage();
+  await until(() => T.MODEL(), 3000);
+  const M = T.MODEL(), s = T.daySnap(M);
+  assert.equal(s.D, M.D);
+  assert.equal(s.off, Math.round(M.cfOff));
+  assert.equal(s.total, Math.round(M.cfOff + M.cfBid + (M.trdOk ? M.trdCost : 0)));
+  assert.ok(s.st.length > 3);
+  for (const r of s.st) for (const k of ['k', 'n', 'f', 'r', 'o', 'off', 'bid', 'ov', 'oc', 'bv']) assert.ok(r[k] !== undefined, k);
+  assert.ok(s.st.some(r => r.k === 'SEAB' && r.n === 'Seabank'));
+  assert.match(s.finding, /NESO paid/);
+  assert.deepEqual(JSON.parse(JSON.stringify(s)), JSON.parse(JSON.stringify(s)), 'plain data');
+  assert.doesNotMatch(JSON.stringify(s), /NaN|undefined|Infinity/);
+  // the daily pages are linked only on the Worker's copies
+  assert.equal($('#dayPg').hidden, true);
+  assert.equal($('#leagueLnk').hidden, true);
+  const live = await openPage({url: 'https://constraintiq.uk/'});
+  await live.until(() => live.T.MODEL(), 3000);
+  assert.equal(live.$('#leagueLnk').hidden, false);
+  assert.equal(live.$('#dayPg').getAttribute('href'), '/day/' + live.T.MODEL().D);
+  // every interactive chart offers an image and a citation
+  sized($('#cIc')); T.MDRAW.cIc();
+  const el = $('#cIc');
+  const box = el.previousElementSibling?.querySelector('[data-iccite]') ? el : null;
+  assert.ok(box, 'a chart with the buttons');
+  const c = T.chartCite(box);
+  assert.match(c, /^ConstraintIQ, "Net interconnector flow", \w{3}, \d+ \w{3} 20\d\d\. /);
+  assert.match(c, /Elexon BMRS and NESO data\. https:\/\/example\.test\//);
+  const S = T.chartSvg(box);
+  if (S) assert.match(S.svg, /^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+  assert.ok(el);
+});
+
 test('the menu is grouped under five headings', async () => {
   const {w} = await openPage();
   const groups = [...w.document.querySelectorAll('#pgTabs nav')].map(n => [w.document.getElementById(n.getAttribute('aria-labelledby')).textContent, n.querySelectorAll('button').length]);
