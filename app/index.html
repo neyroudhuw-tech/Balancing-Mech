@@ -509,6 +509,12 @@ h1{letter-spacing:-.025em}h2{letter-spacing:-.015em}
 .lensbar button{min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:13.5px;font-weight:500}
 .lensbar button:hover{color:var(--ink);border-color:var(--ink2)}
 .lensbar button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card);font-weight:600}
+.brief{margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.18)}
+.brief .bq{font-size:14px;margin:0 0 10px;color:rgba(255,255,255,.82)}.brief .bq b{color:#fff}
+.brief ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.brief li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:14px;font-size:14.5px;line-height:1.5;color:rgba(255,255,255,.9)}
+.brief li b{color:#fff}.brief .bf{font:600 21px/1.2 "Space Grotesk",Inter,system-ui,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+@media(max-width:640px){.brief li{grid-template-columns:1fr;gap:2px}}
 .lfigs{margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.18)}
 .lfigs .lq{font-size:14px;margin:0 0 10px;color:rgba(255,255,255,.88)}.lfigs .lq b{color:#fff}
 .lfigs .figs{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:0}
@@ -629,6 +635,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
   <p class="sub" id="subline"></p>
   <div class="figs" id="figs"></div>
   <p id="figNote" aria-live="polite"></p>
+  <div class="brief" id="brief" hidden></div>
   <div class="lfigs" id="lensFigs" hidden></div>
   <div class="acts"><button type="button" id="copySum">Copy summary</button><a id="dayPg" class="daypg" hidden>Page for this day</a><span class="small" id="copied"></span></div>
 </div></section>
@@ -1892,6 +1899,8 @@ async function loadDay(D,setProg){
     lolp:get(`/forecast/system/loss-of-load?${win}`),
     warn:get(`/datasets/SYSWARN?publishDateTimeFrom=${prev}T00:00Z&publishDateTimeTo=${D}T23:59Z`)
   };
+  // NESO's day-ahead boundary flows and limits for the day, for the brief; a failure only leaves that line out
+  const bndP=getNeso(bndSql(D)).catch(e=>{logErr(`boundary forecasts for ${D}`,e);return null});
   const keys=Object.keys(ctx);
   // A failed half-hour would otherwise just look like a quiet one, so failures are counted and reported
   let stackFail=0,stackErr=null;
@@ -1907,6 +1916,7 @@ async function loadDay(D,setProg){
   const M=compute(D,raw,ref);
   M.failed=failed;M.trdOk=!failed.includes('dis');M.stackFail=stackFail;M.stackN=tasks.length;
   M.mix=buildMix(D,raw,M);
+  M.bnd=bndDay(await bndP);
   // physical notifications for the top offer earners
   const top=M.units.filter(u=>/^(T_|E_)/.test(u.id)&&u.offCost>0).sort((a,b)=>b.offCost-a.offCost).slice(0,12);
   let pnErr=null;
@@ -1923,15 +1933,15 @@ async function loadDay(D,setProg){
 function compute(D,raw,ref){
   const sd=a=>(a||[]).filter(x=>x.settlementDate===D);
   const units={};const U=id=>units[id]||(units[id]={id,offCF:0,bidCF:0,offVol:0,offCost:0,offSys:0,bidVol:0,bidCost:0,spOff:{},spBid:{},spOffV:{},spBidV:{}});
-  const sps={};const S=n=>sps[n]||(sps[n]={sp:n,off:0,offSys:0,bid:0,bidSys:0,trd:0,trdVol:0});
+  const sps={};const S=n=>sps[n]||(sps[n]={sp:n,off:0,offSys:0,bid:0,bidSys:0,offV:0,offSysV:0,bidSysV:0,trd:0,trdVol:0});
   let nSP=0,created='';
   for(const r of raw.stack){
     if(r.id==null||r.id===''||/^\d+$/.test(String(r.id)))continue;
     const c=r.volume*r.originalPrice;if(!isFinite(c))continue;
     const u=U(r.id),s=S(r.settlementPeriod);nSP=Math.max(nSP,r.settlementPeriod);
     if(r.createdDateTime>created)created=r.createdDateTime;
-    if(r.side==='offer'){u.offVol+=r.volume;u.offCost+=c;if(r.soFlag)u.offSys+=c;u.spOff[r.settlementPeriod]=(u.spOff[r.settlementPeriod]||0)+c;u.spOffV[r.settlementPeriod]=(u.spOffV[r.settlementPeriod]||0)+r.volume;s.off+=c;if(r.soFlag)s.offSys+=c}
-    else{u.bidVol+=r.volume;u.bidCost+=c;u.spBid[r.settlementPeriod]=(u.spBid[r.settlementPeriod]||0)+c;u.spBidV[r.settlementPeriod]=(u.spBidV[r.settlementPeriod]||0)+r.volume;s.bid+=c;if(r.soFlag)s.bidSys+=c}
+    if(r.side==='offer'){u.offVol+=r.volume;u.offCost+=c;if(r.soFlag)u.offSys+=c;u.spOff[r.settlementPeriod]=(u.spOff[r.settlementPeriod]||0)+c;u.spOffV[r.settlementPeriod]=(u.spOffV[r.settlementPeriod]||0)+r.volume;s.off+=c;s.offV+=r.volume;if(r.soFlag){s.offSys+=c;s.offSysV+=r.volume}}
+    else{u.bidVol+=r.volume;u.bidCost+=c;u.spBid[r.settlementPeriod]=(u.spBid[r.settlementPeriod]||0)+c;u.spBidV[r.settlementPeriod]=(u.spBidV[r.settlementPeriod]||0)+r.volume;s.bid+=c;if(r.soFlag){s.bidSys+=c;s.bidSysV+=r.volume}}
   }
   const cfLead={};
   for(const x of raw.cfO){if(!x.totalCashflow||!x.bmUnit)continue;U(x.bmUnit).offCF+=x.totalCashflow;cfLead[x.bmUnit]=x.leadPartyName;nSP=Math.max(nSP,x.settlementPeriod||0)}
@@ -1978,7 +1988,7 @@ function compute(D,raw,ref){
   for(let n=1;n<=nSP;n++){
     const s=S(n);if(wfRaw[n]!=null)lastWf=wfRaw[n];else if(lastWf==null&&firstWf)lastWf=wfRaw[firstWf];
     const t=times[n]?hhmm(times[n]):String(Math.floor((n-1)/2)).padStart(2,'0')+':'+((n-1)%2?'30':'00');
-    rows.push({sp:n,t,off:s.off,offSys:s.offSys,bid:s.bid,bidSys:s.bidSys,trd:s.trd,trdVol:s.trdVol,sbp:sbp[n],mid:midSp[n],wind:wind[n],wf:Object.keys(wfRaw).length?lastWf:null,ic:ic[n],dem:dem[n],margin:lo[n]?.deratedMargin,lolp:lo[n]?.lossOfLoadProbability});
+    rows.push({sp:n,t,off:s.off,offSys:s.offSys,bid:s.bid,bidSys:s.bidSys,offV:s.offV,offSysV:s.offSysV,bidSysV:s.bidSysV,trd:s.trd,trdVol:s.trdVol,sbp:sbp[n],mid:midSp[n],wind:wind[n],wf:Object.keys(wfRaw).length?lastWf:null,ic:ic[n],dem:dem[n],margin:lo[n]?.deratedMargin,lolp:lo[n]?.lossOfLoadProbability});
   }
   const sum=f=>rows.reduce((a,r)=>a+(f(r)||0),0);
   const split={offSys:sum(r=>r.offSys),offEn:sum(r=>r.off-r.offSys),bidSys:sum(r=>r.bidSys),bidEn:sum(r=>r.bid-r.bidSys)};
@@ -2009,6 +2019,15 @@ function compute(D,raw,ref){
   return {D,units:list,rows,split,cfOff,cfBid,offVol,offCost,avgOffer:offVol>0?offCost/offVol:NaN,midAvg,trdCost,trdVol,maxRec,
     links:Object.values(links).sort((a,b)=>b.cost-a.cost),parties:Object.values(parties).sort((a,b)=>b.cost-a.cost),trdRows,
     stations,leads,owners,fuels,regions,warns,top8Share:cfOff>0?top8/cfOff:NaN,created,nSP};
+}
+
+// NESO's day-ahead forecast of each boundary's flow (before its actions) and limit, per settlement period
+function bndSql(D){return `SELECT "Constraint Group" AS bg,"Date_ Time GMT_BST" AS bt,"Limit_MW" AS bl,"Flow_MW" AS bf FROM "${BOUND_RES}" WHERE "Constraint Group" IN (${BOUNDS.map(b=>`'${b.g.replace(/'/g,"''")}'`).join(',')}) AND "Date_ Time GMT_BST" >= '${D}' AND "Date_ Time GMT_BST" < '${shift(D,1)}'`}
+function bndDay(rows){
+  if(!rows)return null;const out={};
+  for(const r of rows){const m=String(r.bt||'').match(/T(\d\d):(\d\d)/),f=Number(r.bf),l=Number(r.bl);if(!m||!isFinite(f)||!(l>0))continue;
+    const sp=+m[1]*2+(+m[2]>=30?1:0)+1;(out[r.bg]=out[r.bg]||{})[sp]=[f,l]}
+  return out;
 }
 
 function holdback(D,u,pn){
@@ -2407,7 +2426,7 @@ function renderAll(){
     ];
     $('#figs').innerHTML=F.map(f=>`<div class="fig"><div class="fig-l">${jt(f[0],f[1])}</div><div class="fig-n">${esc(f[2])}</div><div class="fig-s">${esc(f[3])}</div>${f[4]?`<div class="fig-cmp" data-cmp="${f[4]}"></div>`:''}</div>`).join('');
   }
-  renderLens();dayPageLink(M);
+  renderLens();renderBrief();dayPageLink(M);
   MODEL.summary=`${dayLabel(M.D)}: ${$('#finding').textContent}. ${$('#subline').textContent} BM net cost ${fmtM(bmNet)}; BM + trades ${fmtM(total)}. Indicative settlement. ${STAMP}`;
 
   mount('wf',el=>drawWaterfall(el,[
@@ -6925,6 +6944,7 @@ const SPEC={
     ['Admin','Keeps the app\'s own reference data up to date: station owners, locations, names, BSUoS rates and grid boundaries, plus health checks. In the desktop app and on this computer only; the public web copies leave it out.']],
   sections:[
     ['Interactive charts','Every time-axis chart shows each series under the pointer, lets you show or hide a series from its legend, zoom by dragging across it, lay another measure of the day over it (scaled to the one axis, with its own values in the readout), and click a point for the rows behind it. All of it works from the keyboard too.'],
+    ['The day in brief','Up to four lines under the headline figures: the price gap between turn-up and turn-down NESO flagged as system actions; which boundary NESO forecast near its limit and how much flagged money fell in those half-hours; wind against its forecast, the lowest margin and offers at 5× the market; and the day against the 30 before it and the days with the most similar wind and demand. Each says what lines up in time, not why.'],
     ['Daily pages','On constraintiq.uk: a plain page for each day (/day/<date>), each station this winter (/station/<code>) and the league tables (/league), from figures saved each morning by the same sums as the dashboard, with a sitemap, an RSS feed and a link preview card per day. Every interactive chart can be copied as an image or as a citation.'],
     ['Lenses','Chips above the headline (Everything, Trading, Assets and investment, Policy and media, My bill) put the sections that answer each kind of visitor\'s question first, add four headline figures for it with a link to the section behind each, point to the pages that go deeper, and in Trading and Assets fold the "Why this matters" notes behind a button. Nothing is hidden or reloaded.'],
     ['Headline figures','Offers, bids, Balancing Mechanism net and NESO trades for the day, with arrows against the day before and the 7-day average.'],
@@ -7146,7 +7166,76 @@ function lensFigs(M,k){
 // this as days/<date>.json on the snapshots branch; worker/pages.mjs turns it into /day/<date>, /station/<key> and
 // /league). Money in whole £, energy in MWh to one decimal. Indicative settlement, like everything on the page.
 const r0=v=>Math.round(v||0),r1=v=>Math.round((v||0)*10)/10;
-function daySnap(M){
+/* ---------- the daily brief ---------- */
+// Three or four takeaways worked out from the day's own data (and, for the last, the days saved before it). The same
+// function runs in the dashboard, in the daily job (scripts/snapshot-daily.mjs) and so on the day pages. Each line says
+// what the data shows and what lines up in time, never why: the Balancing Mechanism doesn't label or pair actions.
+const BRIEF_T=5,BRIEF_TIGHT=.95;
+const medianOf=a=>{const b=a.filter(isFinite).sort((x,y)=>x-y),n=b.length;return n?(n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2):NaN};
+const fmtPs=v=>v<0?'−'+fmtP(-v):fmtP(v);
+function dayWD(M){const R=M.rows||[],w=R.filter(r=>isFinite(r.wind)),d=R.filter(r=>r.dem>0);
+  return {wind:w.length>=R.length*.8?w.reduce((a,r)=>a+r.wind,0)/w.length:NaN,dem:d.length>=R.length*.8?d.reduce((a,r)=>a+r.dem,0)/d.length:NaN}}
+function dayBrief(M,hist){
+  const R=M.rows||[],S=f=>R.reduce((a,r)=>a+(+f(r)||0),0),out=[];
+  // 1. what flagged turn-up cost against what flagged turn-down cost, per MWh
+  const uc=S(r=>r.offSys),uv=S(r=>r.offSysV),dc=S(r=>r.bidSys),dv=-S(r=>r.bidSysV);
+  if(uv>=50&&dv>=50){const up=uc/uv,dn=-dc/dv;
+    out.push({k:'spread',h:'Gap between flagged turn-up and turn-down',fig:fmtPs(up-dn)+'/MWh',
+      t:`Turn-up NESO flagged as system actions averaged ${fmtPs(up)}/MWh (${fmtN(uv)} MWh); flagged turn-down averaged ${fmtPs(dn)}/MWh (${fmtN(dv)} MWh); a bid price below zero means NESO paid the station to turn down, above zero that the station paid NESO. The gap is roughly what it cost to swap a MWh in one place for a MWh in another. Actions aren't paired in the data, so this is an average, not a matched cost.`})}
+  // 2. which boundary NESO forecast near its limit, and how much flagged money fell in those half-hours
+  const B=M.bnd,flag=r=>(r.offSys||0)+(r.bidSys||0),F=S(flag);
+  if(B&&F>0){
+    const C=BOUNDS.map(b=>{const d=B[b.g];if(!d)return null;let n=0,m=0,pk=null,set='';
+      for(const r of R){const x=d[r.sp];if(!x)continue;const q=x[0]/x[1];if(!pk||q>pk.q)pk={q,t:r.t};if(q>=BRIEF_TIGHT){n++;m+=flag(r);set+=r.sp+','}}
+      return pk?{b,n,m,pk,set}:null}).filter(Boolean).sort((a,b)=>(b.n?b.m:-Infinity)-(a.n?a.m:-Infinity)||b.n-a.n||b.pk.q-a.pk.q);
+    if(C.length){const c=C[0],same=C.slice(1).filter(x=>x.n&&x.set===c.set),o=C.slice(1).filter(x=>x.n&&x.set!==c.set),both=[c,...same].map(x=>x.b.short),and=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):a[0];
+      out.push(c.n?{k:'bound',h:`Flagged money while ${and(both)} ${both.length>1?'were':'was'} forecast near ${both.length>1?'their limits':'its limit'}`,fig:pct(c.m/F),
+        t:`NESO's day-ahead forecast put ${c.b.l} at 95% of its limit or more in ${c.n} of ${R.length} half-hours (highest ${pct(c.pk.q)}, at ${c.pk.t}). Those half-hours carried ${pct(c.m/F)} of the money for actions NESO flagged as system actions (${fmtM(c.m)} of ${fmtM(F)}).${same.length?` ${and(same.map(x=>x.b.l))} ${same.length>1?'were':'was'} forecast near the limit in the same half-hours, so the data can't tell them apart.`:''}${o.length?` Also forecast near the limit: ${o.map(x=>`${x.b.short} (${x.n} half-hours)`).join(', ')}.`:''} The forecast is of flow before NESO acted; the timing lines up, but the data doesn't say which boundary each action was for.`}
+        :{k:'bound',h:'No boundary forecast near its limit',fig:'0',t:`NESO's day-ahead forecast put no boundary at 95% of its limit or more; the closest was ${c.b.l}, at ${pct(c.pk.q)} at ${c.pk.t}. Flagged system actions came to ${fmtM(F)}.`})}}
+  // 3. how far wind missed its forecast, what energy balancing cost around the misses, and the tight moments
+  const P=[];let fig='',h='Tight moments';
+  const wr=R.filter(r=>isFinite(r.wind)&&isFinite(r.wf)&&r.wf>0);
+  if(wr.length>=R.length*.8){
+    const me=wr.reduce((a,r)=>a+r.wind-r.wf,0)/wr.length,big=[...wr].sort((a,b)=>Math.abs(b.wind-b.wf)-Math.abs(a.wind-a.wf)),k=Math.max(1,Math.round(wr.length/4));
+    const en=r=>(r.off-r.offSys)+(r.bid-r.bidSys),E=S(en),Et=big.slice(0,k).reduce((a,r)=>a+en(r),0);
+    fig=(me<0?'−':'+')+fmtMW(Math.abs(me));h='Wind against its forecast, and tight moments';
+    P.push(`Wind came in ${fmtMW(Math.abs(me))} ${me<0?'below':'above'} the forecast published at 09:00 the day before, on average (largest miss ${fmtMW(Math.abs(big[0].wind-big[0].wf))}, at ${big[0].t}).`);
+    if(E>0)P.push(`Actions not flagged as system actions (keeping supply and demand level) came to ${fmtM(E)}; ${pct(Et/E)} of that was in the quarter of half-hours with the largest misses.`)}
+  const mr=R.filter(r=>isFinite(r.margin));
+  if(mr.length){const lo=mr.reduce((a,r)=>r.margin<a.margin?r:a);P.push(`The lowest de-rated margin was ${fmtMW(lo.margin)}, at ${lo.t}.`);if(!fig)fig=fmtMW(lo.margin)}
+  const hot=R.filter(r=>r.offV>0&&r.mid>0&&r.off/r.offV>=BRIEF_T*r.mid);
+  if(R.some(r=>r.mid>0)){P.push(hot.length?`In ${hot.length} half-hour${hot.length>1?'s':''} the average accepted offer was ${BRIEF_T}× the market index or more (${hot.slice(0,4).map(r=>r.t).join(', ')}${hot.length>4?' and others':''}).`:`In no half-hour did the average accepted offer reach ${BRIEF_T}× the market index.`);
+    if(!fig){fig=String(hot.length);h=`Half-hours with offers at ${BRIEF_T}× the market or more`}}
+  if(P.length)out.push({k:'tight',h,fig,t:P.join(' ')});
+  // 4. against the days before it, and the days most like it
+  const tot=M.cfOff+M.cfBid+(M.trdOk?M.trdCost:0),H=(hist||[]).filter(x=>x.D<M.D&&Number.isFinite(x.total)),L=H.filter(x=>x.D>=shift(M.D,-30));
+  if(L.length>=10){const md=medianOf(L.map(x=>x.total)),ch=tot/md-1;
+    if(md>0){let t=`${fmtM(tot)}${M.trdOk?' (Balancing Mechanism and NESO trades)':''} is ${pct(Math.abs(ch))} ${ch>=0?'above':'below'} the median of the ${L.length===30?'30 days before it':`${L.length} days saved in the 30 before it`} (${fmtM(md)}).`;
+      const me=dayWD(M),Sm=H.filter(x=>Number.isFinite(x.wind)&&Number.isFinite(x.dem));
+      if(isFinite(me.wind)&&isFinite(me.dem)&&Sm.length>=10){
+        const sd=f=>{const m=Sm.reduce((a,x)=>a+f(x),0)/Sm.length;return Math.sqrt(Sm.reduce((a,x)=>a+(f(x)-m)**2,0)/Sm.length)||1},sw=sd(x=>x.wind),sdm=sd(x=>x.dem);
+        const near=Sm.map(x=>({x,d:Math.hypot((x.wind-me.wind)/sw,(x.dem-me.dem)/sdm)})).sort((a,b)=>a.d-b.d).slice(0,5).map(y=>y.x);
+        t+=` The five earlier days with the closest average wind and demand (${near.map(x=>dayShort(x.D)).join(', ')}) had a median of ${fmtM(medianOf(near.map(x=>x.total)))}.`}
+      out.push({k:'hist',h:'Against the last 30 days',fig:(ch>=0?'+':'−')+pct(Math.abs(ch)),t})}}
+  return out;
+}
+const dayShort=D=>new Date(D+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+// the saved days' headlines, for the brief's comparison: only where the Worker serves them
+let BRIEF_HIST=null;
+function loadBriefHist(){
+  if(BRIEF_HIST||!DAYPAGES)return;BRIEF_HIST=[];
+  fetch('/data/index.json').then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a)){BRIEF_HIST=a;renderBrief()}}).catch(e=>logErr('saved days for the brief',e));
+}
+function renderBrief(){
+  const el=$('#brief'),M=MODEL;if(!el)return;
+  if(!M||(M.cfOff<=0&&!M.trdCost)){el.hidden=true;el.innerHTML='';return}
+  loadBriefHist();
+  let B=[];try{B=dayBrief(M,BRIEF_HIST)}catch(e){logErr('daily brief',e)}
+  el.hidden=!B.length;
+  el.innerHTML=B.length?`<p class="bq"><b>The day in brief.</b> Worked out from the settlement data and NESO's forecasts: it says what lines up, not why.${M.bnd?'':' NESO\'s boundary forecasts didn\'t load, so the boundary line is left out.'}</p><ol>${B.map(b=>`<li><span class="bf">${esc(b.fig)}</span><span><b>${esc(b.h)}.</b> ${esc(b.t)}</span></li>`).join('')}</ol>`:'';
+}
+
+function daySnap(M,hist){
   const ki=keyInfo(),bm=M.cfOff+M.cfBid,N=evNorthSouth(M),B=battDay(M),ci=M.mix?.ci,peak=M.rows.reduce((a,r)=>isFinite(r.sbp)&&r.sbp>(a?.sbp??-Infinity)?r:a,null);
   const dr=M.rows.filter(r=>r.dem>0),dem=dr.reduce((a,r)=>a+r.dem*.5,0),cost=bm+(M.trdOk?M.trdCost:0),demOk=dr.length>=M.rows.length*.9&&dem>0;
   const own=(k,lead)=>ownersOf(k,lead).map(o=>o.s<1?`${o.o} ${Math.round(o.s*100)}%`:o.o).join(', ');
@@ -7163,7 +7252,8 @@ function daySnap(M){
     gasMWh:r1(B.gas.vol),batMWh:r1(B.bat.vol),gasGbp:r0(B.gas.cost),batGbp:r0(B.bat.cost),
     ci:ci?{avg:Math.round(ci.avg),lo:{v:Math.round(ci.lo.ci),t:ci.lo.t},hi:{v:Math.round(ci.hi.ci),t:ci.hi.t}}:null,
     owners:M.owners.filter(o=>o.mapped&&(o.off||o.net)).sort((a,b)=>b.off-a.off).slice(0,12).map(o=>({n:o.label,off:r0(o.off),net:r0(o.net)})),
-    st,fail:[...(M.failed||[]),...(M.stackFail?.length?['stack']:[]),...(M.pnFail?['physical notifications']:[])]};
+    brief:dayBrief(M,hist),windMW:isFinite(dayWD(M).wind)?r0(dayWD(M).wind):null,demMW:isFinite(dayWD(M).dem)?r0(dayWD(M).dem):null,
+    st,fail:[...(M.failed||[]),...(M.stackFail?.length?['stack']:[]),...(M.pnFail?['physical notifications']:[]),...(M.bnd?[]:['boundary forecasts'])]};
 }
 function renderLens(){
   const el=$('#lensFigs'),M=MODEL,L=LENSES[LENS];if(!el)return;
@@ -7642,7 +7732,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{GB,daySnap,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{GB,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>

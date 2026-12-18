@@ -8,7 +8,8 @@ import {dayPage, withPreview} from '../worker/pages.mjs';
 const st = (k, n, f, off, bid, extra = {}) => ({k, n, f, r: '_P', o: 'Owner ' + k, l: 'Lead ' + k, off, bid, ov: off / 100, oc: off, bv: Math.abs(bid) / 50, ...extra});
 const day = (D, sts, extra = {}) => ({v: 1, D, made: D + 'T08:00Z', finding: `NESO paid on ${D}`, sub: 'Biggest earner: <Seabank>.', off: sts.reduce((a, s) => a + s.off, 0), bid: sts.reduce((a, s) => a + s.bid, 0),
   bm: 1e6, trd: 2e5, total: 1.2e6, offMWh: 9000, mid: 100, sbp: {v: 180, t: '17:30'}, demGWh: 800, perMWh: 1.5, down: 3e5, downN: 4, up: 9e5,
-  gasMWh: 800, batMWh: 200, gasGbp: 8e4, batGbp: 2e4, ci: {avg: 120, lo: {v: 60, t: '03:00'}, hi: {v: 180, t: '17:00'}}, owners: [{n: 'SSE', off: 5e5, net: 4e5}], st: sts, fail: [], ...extra});
+  gasMWh: 800, batMWh: 200, gasGbp: 8e4, batGbp: 2e4, ci: {avg: 120, lo: {v: 60, t: '03:00'}, hi: {v: 180, t: '17:00'}}, windMW: 8000, demMW: 30000,
+  brief: [{k: 'spread', h: 'Gap between flagged turn-up and turn-down', fig: '£150/MWh', t: 'Turn-up <b>averaged</b> £100/MWh.'}], owners: [{n: 'SSE', off: 5e5, net: 4e5}], st: sts, fail: [], ...extra});
 const DAYS = [
   day('2026-11-30', [st('SEAB', 'Seabank', 'Gas (CCGT)', 4e5, 0), st('MOWEO', 'Moray East', 'Wind', 0, 3e5)], {mid: 90}),
   day('2026-12-01', [st('SEAB', 'Seabank', 'Gas (CCGT)', 5e5, 0), st('MOWEO', 'Moray East', 'Wind', 0, 2e5), st('DAMC', 'Damhead Creek', 'Gas (CCGT)', 1e5, -1e4, {ov: 100, oc: 1e5})]),
@@ -95,6 +96,9 @@ test('pages: a day page carries its figures, its card and the credits', async ()
   assert.match(text, /href="\/day\/2026-12-02">/);
   assert.match(text, /Contains BMRS data © Elexon Limited/);
   assert.match(text, /"@type":"Dataset"/);
+  assert.match(text, /<h2>The day in brief<\/h2>/);
+  assert.match(text, /<b class="bf">£150\/MWh<\/b><div><b>Gap between flagged turn-up and turn-down\.<\/b> Turn-up &lt;b&gt;averaged/);
+  assert.ok(text.indexOf('The day in brief') < text.indexOf('Who got paid to turn up'), 'the brief first');
   assert.match(text, /href="\/\?date=2026-12-01"/);
   assert.ok(!/<script>(?!.*ld\+json)/.test(text.replace(/<script type="application\/ld\+json">[^<]*<\/script>/, '')), 'no scripts but the data description');
 });
@@ -121,6 +125,13 @@ test('pages: the latest day, a missing day, stations, the league, sitemap, RSS a
   assert.match(r.text, /<loc>https:\/\/constraintiq\.uk\/station\/A_B<\/loc>/);
   r = await get('/rss.xml');
   assert.equal((r.text.match(/<item>/g) || []).length, 3);
+  assert.match(r.text, /Gap between flagged turn-up and turn-down: £150\/MWh\./);
+  assert.equal((await get('/feed.xml')).text, r.text, '/feed.xml is the same feed');
+  r = await get('/data/index.json');
+  const idx = JSON.parse(r.text);
+  assert.equal(idx[0].D, '2026-12-02');
+  assert.equal(idx[0].wind, 8000);
+  assert.equal(idx[0].dem, 30000);
   r = await get('/robots.txt');
   assert.match(r.text, /Sitemap: https:\/\/constraintiq\.uk\/sitemap\.xml/);
 });
