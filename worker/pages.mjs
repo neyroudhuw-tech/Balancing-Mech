@@ -19,9 +19,11 @@ const stHref = k => `/station/${encodeURIComponent(stationKey(k))}`;
 const YEAR = () => new Date().getUTCFullYear();
 
 // where the snapshots come from (SNAP_URL in tests and previews)
+// a saved file is kept at the edge for 10 minutes; a missing one only 30 seconds, so a day appears soon after the job saves it
+export const SNAP_TTL = {'200-299': 600, '404': 30, '500-599': 0};
 const base = env => (env?.SNAP_URL || SNAP).replace(/\/$/, '');
 async function snap(env, path, type = 'json') {
-  const r = await fetch(base(env) + path, {cf: {cacheTtl: 600, cacheEverything: true}});
+  const r = await fetch(base(env) + path, {cf: {cacheEverything: true, cacheTtlByStatus: SNAP_TTL}});
   if (!r.ok) return null;
   return type === 'json' ? r.json() : r;
 }
@@ -64,7 +66,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 <p>Source: ConstraintIQ (constraintiq.uk), from public data. <a href="/league">League tables</a> · <a href="/day/">Latest day</a> · <a href="/rss.xml">RSS</a></p></div></footer></body></html>`;
 }
 const page = (html, status = 200, extra = {}) => new Response(html, {status, headers: {'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=600', ...extra}});
-const notFound = what => page(shell({title: 'Not found · ConstraintIQ', desc: what, path: '/', body: `<section><h2>Not found</h2><p>${esc(what)}</p><p><a href="/day/">The latest day</a> · <a href="/league">League tables</a> · <a href="/">The dashboard</a></p></section>`}), 404, {'x-robots-tag': 'noindex'});
+const notFound = what => page(shell({title: 'Not found · ConstraintIQ', desc: what, path: '/', body: `<section><h2>Not found</h2><p>${esc(what)}</p><p><a href="/day/">The latest day</a> · <a href="/league">League tables</a> · <a href="/">The dashboard</a></p></section>`}), 404, {'x-robots-tag': 'noindex', 'cache-control': 'public, max-age=30'});
 
 const stRow = (r, i, cols) => `<tr><td class="n">${i + 1}</td><td><a href="${stHref(r.k)}">${esc(r.n)}</a><div class="small muted">${esc([r.f, GSP[r.r]].filter(Boolean).join(' · '))}</div></td><td class="hide-sm">${esc(r.o)}</td>${cols(r)}</tr>`;
 
