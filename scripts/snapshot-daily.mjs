@@ -1,0 +1,177 @@
+// The daily pages' data: runs app/index.html in jsdom against the real Elexon, NESO and Carbon Intensity APIs, loads
+// each day the way the dashboard does, and saves the page's own figures for it (daySnap) as days/<date>.json in the
+// given folder. Then it adds them up into index.json (one line per day), league.json (this winter and this month)
+// and stations/<key>.json, and draws a link preview card per day (og/<date>.png) with headless Chrome or Edge.
+// worker/pages.mjs turns these into /day/<date>, /station/<key>, /league, the sitemap and the RSS feed.
+//
+//   node scripts/snapshot-daily.mjs <folder> [date…]
+//
+// With no dates it redoes the last three days (indicative figures are still being revised) and fills up to
+// BACKFILL earlier days missing since FROM. .github/workflows/snapshot.yml runs it each morning and keeps the
+// folder on the `snapshots` branch. A day takes about 20 seconds; CHROME names the browser if it isn't found.
+import {readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync} from 'node:fs';
+import {join, resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {execFileSync} from 'node:child_process';
+import {tmpdir} from 'node:os';
+
+export const FROM = '2026-10-01', BACKFILL = 100, KEEP_SERIES = 92, TOP = 25;
+const isDate = d => /^\d{4}-\d\d-\d\d$/.test(d || '');
+const shift = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const londonToday = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/London'}).format(new Date());
+// file names for station keys (most are letters and digits already)
+export const safeKey = k => String(k).replace(/[^A-Za-z0-9_-]/g, '_');
+export const winterOf = D => { const y = +D.slice(0, 4); return (+D.slice(5, 7) >= 10 ? y : y - 1) + '-10-01'; };
+const isWind = f => /wind/i.test(f || '');
+
+// which days to load: the ones asked for, or the last three plus missing days since FROM (newest first)
+export function daysToLoad(have, today, from = FROM, n = BACKFILL) {
+  const last = shift(today, -1), redo = [last, shift(last, -1), shift(last, -2)].filter(d => d >= from);
+  const miss = [];
+  for (let d = shift(last, -3); d >= from && miss.length < n; d = shift(d, -1)) if (!have.has(d)) miss.push(d);
+  return [...redo, ...miss];
+}
+
+// one line per day for index.json, the sitemap, the RSS feed and the day pages' neighbours
+export function headline(s) {
+  const top = [...s.st].sort((a, b) => b.off - a.off)[0], gb = s.gasMWh + s.batMWh;
+  return {D: s.D, made: s.made, total: s.total, bm: s.bm, trd: s.trd, off: s.off, bid: s.bid, down: s.down, up: s.up,
+    gas: gb > 0 ? Math.round(s.gasMWh / gb * 1000) / 1000 : null, ci: s.ci?.avg ?? null,
+    top: top ? {k: top.k, n: top.n, off: top.off} : null, owner: s.owners[0] ? {n: s.owners[0].n, off: s.owners[0].off} : null};
+}
+
+// everything the station pages and the league table need, from the day snapshots (oldest first)
+export function aggregate(days) {
+  days = [...days].sort((a, b) => a.D.localeCompare(b.D));
+  const last = days.at(-1)?.D, win = last ? winterOf(last) : null, mon = last ? last.slice(0, 7) : null;
+  const st = {}, add = (T, r) => { T.off += r.off; T.bid += r.bid; T.down += Math.max(0, r.bid); T.ov += r.ov; T.oc += r.oc; T.bv += r.bv; T.days++; };
+  const blank = () => ({off: 0, bid: 0, down: 0, ov: 0, oc: 0, bv: 0, days: 0});
+  const mids = {win: [], mon: []};
+  for (const d of days) {
+    const inWin = d.D >= win, inMon = d.D.startsWith(mon);
+    if (inWin && d.mid != null) mids.win.push(d.mid);
+    if (inMon && d.mid != null) mids.mon.push(d.mid);
+    for (const r of d.st) {
+      const x = st[r.k] || (st[r.k] = {k: r.k, win: blank(), mon: blank(), all: blank(), days: []});
+      Object.assign(x, {n: r.n, f: r.f, r: r.r, o: r.o, l: r.l, last: d.D});
+      add(x.all, r); if (inWin) add(x.win, r); if (inMon) add(x.mon, r);
+      x.days.push([d.D, r.off, r.bid, r.ov, r.bv]);
+    }
+  }
+  const avg = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null, L = Object.values(st);
+  for (const x of L) x.days = x.days.slice(-KEEP_SERIES);
+  const row = (x, P) => ({k: x.k, n: x.n, f: x.f, r: x.r, o: x.o, ...x[P]});
+  const nWin = days.filter(d => d.D >= win).length, nMon = days.filter(d => d.D.startsWith(mon)).length, midMon = avg(mids.mon);
+  const league = {made: new Date().toISOString().slice(0, 16) + 'Z', last,
+    winter: {from: win, to: last, days: nWin,
+      down: L.filter(x => isWind(x.f) && x.win.down > 0).sort((a, b) => b.win.down - a.win.down).slice(0, TOP).map(x => row(x, 'win')),
+      up: L.filter(x => x.win.off > 0).sort((a, b) => b.win.off - a.win.off).slice(0, TOP).map(x => row(x, 'win'))},
+    month: {from: mon && mon + '-01', to: last, days: nMon, mid: midMon && Math.round(midMon * 10) / 10,
+      price: L.filter(x => x.mon.ov >= 500 && x.mon.oc > 0).map(x => ({...row(x, 'mon'), price: Math.round(x.mon.oc / x.mon.ov * 10) / 10}))
+        .sort((a, b) => b.price - a.price).slice(0, TOP)}};
+  const stations = L.filter(x => x.win.off || x.win.bid).sort((a, b) => (b.win.off + Math.abs(b.win.bid)) - (a.win.off + Math.abs(a.win.bid)))
+    .map(x => ({k: x.k, n: x.n, f: x.f, r: x.r, o: x.o, off: x.win.off, bid: x.win.bid, down: x.win.down, last: x.last}));
+  return {index: days.map(headline).reverse(), league, stations, each: L, winter: win};
+}
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+export const fmtM = v => { const a = Math.abs(v); return (v < 0 ? '−' : '') + (a >= 1e6 ? '£' + (a / 1e6).toFixed(a >= 1e8 ? 0 : a >= 1e7 ? 1 : 2) + 'm' : a >= 1e3 ? '£' + Math.round(a / 1e3) + 'k' : '£' + Math.round(a)); };
+export const dayWords = D => new Date(D + 'T12:00:00Z').toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'});
+
+// the link preview card for a day, as a page for the browser to photograph (1200 × 630)
+export function cardHtml(s, land, fonts) {
+  const top = [...s.st].sort((a, b) => b.off - a.off)[0];
+  const stat = (n, l) => `<div class="s"><b>${esc(n)}</b><span>${esc(l)}</span></div>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><style>
+${fonts ? `@font-face{font-family:SG;src:url(${fonts}/spacegrotesk-latin.woff2)}@font-face{font-family:In;src:url(${fonts}/inter-latin.woff2)}` : ''}
+html,body{margin:0;width:1200px;height:630px;overflow:hidden}
+body{background:linear-gradient(135deg,#06291e 0%,#0a4a35 55%,#00804b 100%);color:#fff;font-family:In,system-ui,sans-serif;position:relative}
+.t{position:absolute;left:72px;top:56px;width:760px}
+.b{display:flex;align-items:center;gap:14px;font-family:SG,system-ui,sans-serif;font-weight:700;font-size:38px;letter-spacing:-.5px}
+.l{width:48px;height:48px;border-radius:13px;background:linear-gradient(135deg,#0a4a35,#00a862);display:grid;place-items:center;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.d{font-size:26px;opacity:.8;margin:34px 0 4px}
+.n{font-family:SG,system-ui,sans-serif;font-weight:700;font-size:112px;line-height:1;letter-spacing:-2px}
+.c{font-size:30px;opacity:.88;margin:6px 0 34px}
+.g{display:flex;gap:18px}
+.s{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:16px 20px;width:220px}
+.s b{display:block;font-family:SG,system-ui,sans-serif;font-size:34px;line-height:1.1}.s span{font-size:19px;opacity:.82}
+.u{position:absolute;left:72px;bottom:40px;font-size:22px;opacity:.72}
+svg.m{position:absolute;right:56px;top:30px;height:570px}
+</style></head><body>
+${land ? `<svg class="m" viewBox="0 0 621 1115"><path d="${esc(land)}" fill="rgba(255,255,255,.13)" stroke="rgba(255,255,255,.35)" stroke-width="2"/></svg>` : ''}
+<div class="t"><div class="b"><span class="l"><svg viewBox="0 0 16 16" width="26" height="26"><path d="M2 11h3l2-6 2 8 2-4h3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>ConstraintIQ</div>
+<div class="d">${esc(dayWords(s.D))}</div>
+<div class="n">${esc(fmtM(s.total))}</div>
+<div class="c">${s.trd == null ? 'net in the Balancing Mechanism' : 'in the Balancing Mechanism and NESO trades'}</div>
+<div class="g">${stat(fmtM(s.off), 'paid to turn up')}${stat(fmtM(s.down), 'paid to turn down in Scotland')}${top ? stat(top.n.length > 16 ? top.n.slice(0, 15) + '…' : top.n, `top paid, ${fmtM(top.off)}`) : ''}</div></div>
+<div class="u">constraintiq.uk/day/${esc(s.D)} · indicative, from Elexon and NESO data</div>
+</body></html>`;
+}
+
+function findBrowser() {
+  const c = [process.env.CHROME, '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+    'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe'];
+  return c.find(p => p && existsSync(p));
+}
+function drawCard(browser, html, out) {
+  const dir = join(tmpdir(), 'ciq-card'), f = join(dir, 'card.html');
+  mkdirSync(dir, {recursive: true}); writeFileSync(f, html);
+  execFileSync(browser, ['--headless=new', '--disable-gpu', '--no-sandbox', '--hide-scrollbars', '--force-device-scale-factor=1',
+    `--screenshot=${resolve(out)}`, '--window-size=1200,630', pathToFileURL(f).href], {stdio: 'ignore', timeout: 60e3});
+}
+
+async function main(folder, asked) {
+  const {JSDOM, VirtualConsole} = await import('jsdom'), {IDBFactory} = await import('fake-indexeddb');
+  const dd = join(folder, 'days'), sd = join(folder, 'stations'), od = join(folder, 'og');
+  for (const d of [dd, sd, od]) mkdirSync(d, {recursive: true});
+  const have = new Set(readdirSync(dd).filter(f => f.endsWith('.json')).map(f => f.slice(0, 10)));
+  const todo = asked.length ? asked : daysToLoad(have, londonToday());
+  const html = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
+  const vc = new VirtualConsole();
+  vc.on('error', m => process.stderr.write('page: ' + String(m).slice(0, 200) + '\n'));
+  const T = {noProxy: true};
+  const dom = new JSDOM(html, {url: 'http://localhost/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc, beforeParse(w) {
+    w.__bmwTest = T;
+    w.ResizeObserver = class { observe() {} disconnect() {} };
+    w.indexedDB = new IDBFactory();
+    w.AbortController = AbortController; w.AbortSignal = AbortSignal;
+    w.fetch = (u, i) => fetch(u, i);
+  }});
+  const w = dom.window, $ = s => w.document.querySelector(s);
+  const until = async (f, ms) => { const t = Date.now(); while (!f()) { if (Date.now() - t > ms) throw new Error('timed out'); await new Promise(r => setTimeout(r, 300)); } };
+  // the page loads yesterday by itself at start-up: let that finish first
+  await until(() => w.document.readyState === 'complete' && T.daySnap && (T.MODEL() || /Could not/.test($('#statusText').textContent)) && !$('#go').disabled, 5 * 60e3);
+  const browser = findBrowser(), land = T.GB?.land, fonts = new URL('../app/fonts', import.meta.url).href;
+  if (!browser) console.warn('No Chrome or Edge found (set CHROME): no preview cards this time.');
+  let n = 0;
+  for (const D of todo) {
+    const t0 = Date.now();
+    $('#date').value = D;
+    $('#form').dispatchEvent(new w.Event('submit', {cancelable: true}));
+    await new Promise(r => setTimeout(r, 200));
+    try { await until(() => !$('#go').disabled, 10 * 60e3); } catch (e) { console.warn(D, 'timed out'); continue; }
+    const M = T.MODEL();
+    if (!M || M.D !== D) { console.warn(D, 'did not load:', $('#statusText').textContent); continue; }
+    if (M.cfOff <= 0 && !M.trdCost) { console.warn(D, 'has no balancing data yet'); continue; }
+    const s = T.daySnap(M);
+    if (s.fail.length && have.has(D)) { console.warn(D, 'partly failed (' + s.fail.join(', ') + '): kept the earlier snapshot'); continue; }
+    writeFileSync(join(dd, D + '.json'), JSON.stringify(s));
+    if (browser) try { drawCard(browser, cardHtml(s, land, fonts), join(od, D + '.png')); } catch (e) { console.warn(D, 'card failed:', e.message); }
+    n++;
+    console.log(`${D}: ${fmtM(s.total)}, ${s.st.length} stations${s.fail.length ? ', missing ' + s.fail.join(', ') : ''} (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
+  }
+  const days = readdirSync(dd).filter(f => f.endsWith('.json')).map(f => JSON.parse(readFileSync(join(dd, f), 'utf8')));
+  const A = aggregate(days);
+  writeFileSync(join(folder, 'index.json'), JSON.stringify(A.index));
+  writeFileSync(join(folder, 'league.json'), JSON.stringify(A.league));
+  writeFileSync(join(folder, 'stations.json'), JSON.stringify(A.stations));
+  rmSync(sd, {recursive: true, force: true}); mkdirSync(sd, {recursive: true});
+  for (const x of A.each) if (x.win.off || x.win.bid || x.days.length) writeFileSync(join(sd, safeKey(x.k) + '.json'), JSON.stringify(x));
+  console.log(`Saved ${n} of ${todo.length} days; ${days.length} days and ${A.stations.length} stations this winter in ${folder}`);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [folder, ...dates] = process.argv.slice(2);
+  if (!folder || dates.some(d => !isDate(d))) { console.error('Usage: node scripts/snapshot-daily.mjs <folder> [YYYY-MM-DD…]'); process.exit(1); }
+  main(folder, dates).then(() => process.exit(0), e => { console.error(e); process.exit(1); });
+}

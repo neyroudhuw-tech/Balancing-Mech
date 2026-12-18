@@ -9,6 +9,8 @@
 // VISIT_SALT; without it, visits are still counted but unique visitors are not.
 // Read the counts with `npm run visits` (scripts/visits.mjs).
 
+import {pages, previewDay, withPreview} from './pages.mjs';
+
 const PAGES = new Set(['/', '/index.html']);
 export const isBot = ua => !ua || /bot|crawl|spider|slurp|preview|monitor|uptime|curl|wget|python|headless|httpclient|okhttp|go-http|java\//i.test(ua);
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -20,7 +22,8 @@ export async function visitPoint(req, salt, now = new Date()) {
 }
 
 // a page load: GET of the page itself that the browser shows as a document
-export const isPageLoad = (req, res) => req.method === 'GET' && PAGES.has(new URL(req.url).pathname) && res.status === 200 &&
+const isPage = p => PAGES.has(p) || /^\/(day|station|league)(\/|$)/.test(p);
+export const isPageLoad = (req, res) => req.method === 'GET' && isPage(new URL(req.url).pathname) && res.status === 200 &&
   (req.headers.get('sec-fetch-dest') === 'document' || /text\/html/.test(req.headers.get('accept') || ''));
 
 // Security headers for everything the Worker serves (the page's own CSP is in a meta tag, which can't forbid framing).
@@ -36,7 +39,8 @@ export const SECURITY = {
 };
 function secured(res) {
   const r = new Response(res.body, res);
-  for (const [k, v] of Object.entries(SECURITY)) r.headers.set(k, v);
+  // a page's own, stricter CSP (the daily pages) is kept
+  for (const [k, v] of Object.entries(SECURITY)) if (!(k === 'content-security-policy' && r.headers.has(k))) r.headers.set(k, v);
   return r;
 }
 
@@ -45,7 +49,13 @@ function secured(res) {
 export async function route(req, env, ctx, proxyHandle) {
   const path = new URL(req.url).pathname;
   if (env.ASSETS && !path.startsWith('/proxy/')) {
-    const res = await env.ASSETS.fetch(req);
+    // the daily pages (worker/pages.mjs), else the page and its files from app/, with the dashboard's link preview
+    // set to the day it opens on
+    let res = await pages(req, env).catch(e => { console.error('pages:', e); return null; }) || await env.ASSETS.fetch(req);
+    if (PAGES.has(path) && req.method === 'GET' && res.status === 200 && /text\/html/.test(res.headers.get('content-type') || '')) {
+      const x = await previewDay(req, env);
+      if (x) { const h = new Headers(res.headers); h.delete('content-length'); h.delete('etag'); res = new Response(withPreview(await res.text(), x), {status: 200, headers: h}); }
+    }
     if (env.VISITS && isPageLoad(req, res)) {
       const p = visitPoint(req, env.VISIT_SALT).then(d => env.VISITS.writeDataPoint(d)).catch(e => console.error('visits:', e));
       ctx?.waitUntil ? ctx.waitUntil(p) : await p;

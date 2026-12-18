@@ -1,0 +1,58 @@
+name: Daily pages
+
+# Saves each day's figures for the daily pages (/day/<date>, /station/<key>, /league, the sitemap and RSS feed, and
+# the link preview cards), by running the dashboard in jsdom against the real APIs (scripts/snapshot-daily.mjs).
+# The files live on the `snapshots` branch, which the Worker reads (worker/pages.mjs). Only the latest state matters,
+# so the branch is one commit, replaced each run, and its history doesn't grow.
+# Runs in the morning, once Elexon has published yesterday's indicative figures, and again at midday for revisions.
+on:
+  schedule:
+    - cron: '40 7 * * *'
+    - cron: '40 12 * * *'
+  workflow_dispatch:
+    inputs:
+      dates:
+        description: 'Dates to redo (YYYY-MM-DD, space-separated); empty for the usual run'
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: snapshots
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      - name: Get the saved days
+        run: |
+          mkdir -p snap
+          if git ls-remote --exit-code --heads origin snapshots; then
+            git fetch --depth 1 origin snapshots
+            git archive FETCH_HEAD | tar -x -C snap
+          fi
+      # the script checks each date (YYYY-MM-DD) and refuses anything else
+      - run: node scripts/snapshot-daily.mjs snap $DATES
+        env:
+          CHROME: /usr/bin/google-chrome
+          DATES: ${{ github.event.inputs.dates }}
+      - name: Replace the snapshots branch
+        run: |
+          cd snap
+          git init -q -b snapshots
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -q -m "Daily pages to $(ls days | tail -1 | cut -c1-10)"
+          git push -f -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" snapshots

@@ -126,6 +126,7 @@ svg g.hov:hover rect.col{opacity:.85}
 /* interactive charts: legend chips, overlay, zoom, readout, the rows behind a point */
 .legend[hidden]{display:none}
 .icbar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:4px 0 6px;font-size:13px;color:var(--ink2)}
+.icshare{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;margin-left:auto}.icmsg:empty{display:none}
 .icleg{display:flex;flex-wrap:wrap;gap:4px}
 .icchip{min-height:30px;padding:0 10px;border-radius:999px;font-size:13px;background:var(--card);color:var(--ink);cursor:pointer}
 .icchip[aria-pressed=false]{opacity:.55;text-decoration:line-through}
@@ -302,6 +303,8 @@ body{display:grid;grid-template-columns:248px minmax(0,1fr);align-items:start}
 .side nav button:hover{background:var(--mist)}
 .side nav button[aria-current=page]{background:var(--mist);font-weight:600;box-shadow:inset 3px 0 var(--green)}
 .side nav button:focus-visible{outline:2px solid var(--offer);outline-offset:-2px}
+.side nav a.navlink{display:block;min-height:36px;padding:8px 12px;font-size:14px;line-height:1.3;border-radius:10px;color:var(--ink2);font-weight:500;text-decoration:none}.side nav a.navlink:hover{background:var(--mist);color:var(--ink)}
+.hero .daypg{color:#fff;font-size:14px;font-weight:600;text-underline-offset:3px;align-self:center;margin-left:4px}
 .menubtn{display:none}
 .prodlink{margin:8px 0 0}
 .mixpts{margin:6px 0 18px;padding-left:20px;max-width:80ch}.mixpts li{margin:4px 0}
@@ -570,6 +573,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
     <button type="button" data-pg="data">Dashboard</button>
     <button type="button" data-pg="forecasts">Forecasts</button>
     <button type="button" data-pg="insights">Insights</button>
+    <a class="navlink" id="leagueLnk" href="/league" hidden>League tables</a>
   </nav>
   <div class="sidehd" id="nvDeep">Deep dives</div>
   <nav aria-labelledby="nvDeep">
@@ -626,7 +630,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
   <div class="figs" id="figs"></div>
   <p id="figNote" aria-live="polite"></p>
   <div class="lfigs" id="lensFigs" hidden></div>
-  <div class="acts"><button type="button" id="copySum">Copy summary</button><span class="small" id="copied"></span></div>
+  <div class="acts"><button type="button" id="copySum">Copy summary</button><a id="dayPg" class="daypg" hidden>Page for this day</a><span class="small" id="copied"></span></div>
 </div></section>
 
 <section class="band" id="costSec"><div class="wrap">
@@ -2112,7 +2116,7 @@ function icWire(el,C){
   let bar=el.previousElementSibling;
   if(!bar?.classList.contains('icbar')){bar=document.createElement('div');bar.className='icbar';el.before(bar);const lg=bar.previousElementSibling;if(lg?.classList.contains('legend'))lg.hidden=true}
   const ovl=C.ovl&&MODEL?`<label class="icovl">Overlay <select data-icovl title="Lay another measure of the day over this chart, scaled to fit its axis">${[['','None'],...OVL.map(o=>[o[0],o[1]])].map(([v,l])=>`<option value="${v}"${st.ovl===v?' selected':''}>${esc(l)}</option>`).join('')}</select></label>`:'';
-  bar.innerHTML=`${C.legend.length>1||C.legend.some(l=>st.hide[l.k])?`<span class="icleg" role="group" aria-label="Series: choose to show or hide">${C.legend.map(l=>`<button type="button" class="icchip" data-ick="${esc(l.k)}" aria-pressed="${!st.hide[l.k]}"><i class="${l.ln?'ln':'sw'}${l.dash?' dash':''}" style="background:var(${l.col});color:var(${l.col})"></i>${esc(l.name)}</button>`).join('')}</span>`:''}${ovl}${C.ovlNote?`<span class="small muted">${esc(C.ovlNote)}</span>`:''}${st.z?`<button type="button" class="icrst" data-icz>Reset zoom</button>`:''}${C.n>2?`<span class="ichint">${st.z&&C.from?`${esc(C.from)} to ${esc(C.to)}. `:''}Drag across to zoom${C.detail?'; click for the rows behind a point':''}.</span>`:''}`;
+  bar.innerHTML=`${C.legend.length>1||C.legend.some(l=>st.hide[l.k])?`<span class="icleg" role="group" aria-label="Series: choose to show or hide">${C.legend.map(l=>`<button type="button" class="icchip" data-ick="${esc(l.k)}" aria-pressed="${!st.hide[l.k]}"><i class="${l.ln?'ln':'sw'}${l.dash?' dash':''}" style="background:var(${l.col});color:var(${l.col})"></i>${esc(l.name)}</button>`).join('')}</span>`:''}${ovl}${C.ovlNote?`<span class="small muted">${esc(C.ovlNote)}</span>`:''}${st.z?`<button type="button" class="icrst" data-icz>Reset zoom</button>`:''}${C.n>2?`<span class="ichint">${st.z&&C.from?`${esc(C.from)} to ${esc(C.to)}. `:''}Drag across to zoom${C.detail?'; click for the rows behind a point':''}.</span>`:''}<span class="icshare"><button type="button" class="icrst" data-icimg>Copy image</button><button type="button" class="icrst" data-iccite>Copy citation</button><span class="icmsg small" aria-live="polite"></span></span>`;
   if(!C.n){el.removeAttribute('tabindex');return}
   el.tabIndex=0;el.classList.add('ic');
   el.setAttribute('aria-label',`${el.getAttribute('data-iclabel')||'Chart'}: interactive. Left and right arrows move along it, plus and minus zoom, 0 resets the zoom${C.detail?', Enter shows the rows behind the point':''}.`);
@@ -2164,8 +2168,55 @@ document.addEventListener('click',e=>{
   if(z){const el=icEl(z);if(el?.id){icZoom(el,null);el.focus()}}
   if(c){const el=icEl(c);if(el?.id){icClose(el);el.focus()}}
   if(h){const sp=+h.dataset.ichh;PF.from=sp;PF.to=sp;PVIEW='detail';openProduct('halfhours')}
+  const im=e.target.closest('[data-icimg]'),ci=e.target.closest('[data-iccite]');
+  if(im||ci){const el=icEl(im||ci),msg=(im||ci).parentNode.querySelector('.icmsg');if(!el)return;
+    const say=t=>{if(msg)msg.textContent=t};
+    if(ci){const t=chartCite(el);copyText(t).then(ok=>say(ok?'Citation copied.':t))}
+    else chartImage(el).then(say,err=>{logErr('copying a chart as an image',err);say('Could not make the image.')})}
 });
 document.addEventListener('change',e=>{const s=e.target.closest('[data-icovl]');if(!s)return;const el=icEl(s);if(!el?.id)return;icSt(el).ovl=s.value;MDRAW[el.id]?.()});
+
+/* ---------- a chart as an image, and how to cite it ---------- */
+// "Copy image" draws the chart's SVG onto a canvas with its title, the series shown, and a source line with
+// constraintiq.uk, then copies it as a PNG (or saves it where the browser won't copy images). "Copy citation" gives a
+// line to quote. The SVG's colours come from CSS, so each element's computed style is written onto a copy first.
+const chartTitle=el=>el.dataset.iclabel||el.parentElement?.querySelector(':scope > h3')?.textContent?.trim()||el.closest('section')?.querySelector('h2')?.textContent?.trim()||'Chart';
+const chartWhen=el=>{const day=el.dataset.icday==='1'||!!el.closest('#pgData')&&!el.closest('#ownSec,#cmpSec,#costSec,#demSec,#tarSec');return day&&MODEL?dayLabel(MODEL.D):''};
+function chartUrl(){const D=MODEL?.D;return /^https?:$/.test(location.protocol)?location.href:`https://constraintiq.uk/${D?'?date='+D:''}`}
+function chartCite(el){
+  const w=chartWhen(el);
+  return `ConstraintIQ, "${chartTitle(el)}"${w?`, ${w}`:''}. Indicative settlement figures from Elexon BMRS and NESO data. ${chartUrl()} (accessed ${dayLabel(londonToday())}).`;
+}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){return false}}
+const SVG_STY=['fill','stroke','stroke-width','stroke-dasharray','stroke-linecap','stroke-linejoin','opacity','fill-opacity','stroke-opacity','font-size','font-family','font-weight','text-anchor','dominant-baseline','visibility','display'];
+// a standalone copy of the chart's SVG with its styles written in, without the crosshair and zoom selection
+function chartSvg(el){
+  const sv=el.querySelector('svg');if(!sv)return null;
+  const cp=sv.cloneNode(true),a=[sv,...sv.querySelectorAll('*')],b=[cp,...cp.querySelectorAll('*')];
+  a.forEach((n,i)=>{const cs=getComputedStyle(n),t=b[i];for(const k of SVG_STY){const v=cs.getPropertyValue(k);if(v)t.style.setProperty(k,v)}});
+  cp.querySelectorAll('.icx,.icsel,title').forEach(n=>n.remove());
+  const W=sv.viewBox?.baseVal?.width||sv.clientWidth||el.clientWidth||640,H=sv.viewBox?.baseVal?.height||sv.clientHeight||el.clientHeight||320;
+  cp.setAttribute('xmlns','http://www.w3.org/2000/svg');cp.setAttribute('width',W);cp.setAttribute('height',H);
+  return {svg:new XMLSerializer().serializeToString(cp),W,H};
+}
+const cssCol=v=>{const d=document.createElement('i');d.style.color=`var(${v})`;document.body.append(d);const c=getComputedStyle(d).color;d.remove();return c};
+async function chartImage(el){
+  const S=chartSvg(el);if(!S)throw new Error('no chart');
+  const k=2,pad=20,head=58,C=el._ic,leg=(C?.legend||[]).filter(l=>!icSt(el).hide[l.k]),legH=leg.length>1?24:0,foot=30;
+  const W=Math.max(S.W,480),H=S.H+head+legH+foot;
+  const cv=document.createElement('canvas');cv.width=(W+pad*2)*k;cv.height=(H+pad)*k;const g=cv.getContext('2d');g.scale(k,k);
+  const bg=getComputedStyle(document.body).getPropertyValue('--card').trim()||'#fff',ink=cssCol('--ink'),ink2=cssCol('--ink2');
+  g.fillStyle=bg;g.fillRect(0,0,W+pad*2,H+pad);
+  g.fillStyle=ink;g.font='600 18px Inter, system-ui, sans-serif';g.fillText(chartTitle(el),pad,pad+18);
+  g.fillStyle=ink2;g.font='13px Inter, system-ui, sans-serif';g.fillText(chartWhen(el)||'',pad,pad+38);
+  let x=pad;for(const l of leg){const c=cssCol(l.col);g.fillStyle=c;g.fillRect(x,head+6,12,l.ln?3:10);g.fillStyle=ink2;g.fillText(l.name,x+16,head+15);x+=g.measureText(l.name).width+34}
+  const img=new Image(),url=URL.createObjectURL(new Blob([S.svg],{type:'image/svg+xml'}));
+  try{await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('the chart could not be drawn'));img.src=url});g.drawImage(img,pad,head+legH,S.W,S.H)}finally{URL.revokeObjectURL(url)}
+  g.fillStyle=ink2;g.font='12px Inter, system-ui, sans-serif';g.fillText('constraintiq.uk · Indicative settlement, from Elexon BMRS and NESO data',pad,H+pad-10);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw new Error('no image');
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);return 'Image copied: paste it into a post or document.'}
+  catch(e){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`constraintiq-${chartTitle(el).toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,50)}${MODEL?'-'+MODEL.D:''}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return 'Saved as a PNG file (this browser would not copy images).'}
+}
 
 function drawCols(el,rows,o={}){
   const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
@@ -2356,7 +2407,7 @@ function renderAll(){
     ];
     $('#figs').innerHTML=F.map(f=>`<div class="fig"><div class="fig-l">${jt(f[0],f[1])}</div><div class="fig-n">${esc(f[2])}</div><div class="fig-s">${esc(f[3])}</div>${f[4]?`<div class="fig-cmp" data-cmp="${f[4]}"></div>`:''}</div>`).join('');
   }
-  renderLens();
+  renderLens();dayPageLink(M);
   MODEL.summary=`${dayLabel(M.D)}: ${$('#finding').textContent}. ${$('#subline').textContent} BM net cost ${fmtM(bmNet)}; BM + trades ${fmtM(total)}. Indicative settlement. ${STAMP}`;
 
   mount('wf',el=>drawWaterfall(el,[
@@ -6874,6 +6925,7 @@ const SPEC={
     ['Admin','Keeps the app\'s own reference data up to date: station owners, locations, names, BSUoS rates and grid boundaries, plus health checks. In the desktop app and on this computer only; the public web copies leave it out.']],
   sections:[
     ['Interactive charts','Every time-axis chart shows each series under the pointer, lets you show or hide a series from its legend, zoom by dragging across it, lay another measure of the day over it (scaled to the one axis, with its own values in the readout), and click a point for the rows behind it. All of it works from the keyboard too.'],
+    ['Daily pages','On constraintiq.uk: a plain page for each day (/day/<date>), each station this winter (/station/<code>) and the league tables (/league), from figures saved each morning by the same sums as the dashboard, with a sitemap, an RSS feed and a link preview card per day. Every interactive chart can be copied as an image or as a citation.'],
     ['Lenses','Chips above the headline (Everything, Trading, Assets and investment, Policy and media, My bill) put the sections that answer each kind of visitor\'s question first, add four headline figures for it with a link to the section behind each, point to the pages that go deeper, and in Trading and Assets fold the "Why this matters" notes behind a button. Nothing is hidden or reloaded.'],
     ['Headline figures','Offers, bids, Balancing Mechanism net and NESO trades for the day, with arrows against the day before and the 7-day average.'],
     ['Demand: profiles and forecasts','National demand for the loaded day against a typical day of the same kind, NESO\'s day-ahead forecast and a weather-based model of our own; average weekday curves by season over the last year; how NESO\'s forecast and ours compared over 28 days; tomorrow\'s forecast; and whether NESO\'s forecast misses went with higher balancing costs over 60 days.'],
@@ -7008,6 +7060,12 @@ $('#prodBody').addEventListener('change',e=>{
 const closeSide=()=>{$('#side').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false')};
 $('#menuBtn').addEventListener('click',()=>{const o=$('#side').classList.toggle('open');$('#menuBtn').setAttribute('aria-expanded',String(o));if(o)$('#side button')?.focus()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#side').classList.contains('open')){closeSide();$('#menuBtn').focus()}});
+/* ---------- the daily pages ---------- */
+// /day/<date>, /station/<key> and /league are served by the Worker (worker/pages.mjs), so they are linked only there.
+const DAYPAGES=/^(constraintiq\.uk|.*\.workers\.dev)$/.test(location.hostname);
+$('#leagueLnk').hidden=!DAYPAGES;
+function dayPageLink(M){const a=$('#dayPg');a.hidden=!(DAYPAGES&&M&&M.D<londonToday()&&(M.cfOff>0||M.trdCost));if(!a.hidden)a.href='/day/'+M.D}
+
 /* ---------- Lenses ---------- */
 // One dashboard, four ways in (LENS, remembered as bmw_lens, in links as lens=): each lens puts the sections that
 // answer its question first (the rest follow in their usual order; nothing is hidden), adds four headline figures
@@ -7083,6 +7141,29 @@ function lensFigs(M,k){
       ['Cleanest half-hour',ci?ci.lo.t:'–',ci?`${fmtN(ci.lo.ci)} g CO₂ per kWh, against ${fmtN(ci.avg)} on average`:'carbon intensity did not load','mixSec']];
   }
   return [];
+}
+// The day's snapshot for the daily pages (scripts/snapshot-daily.mjs runs the page in jsdom each morning and saves
+// this as days/<date>.json on the snapshots branch; worker/pages.mjs turns it into /day/<date>, /station/<key> and
+// /league). Money in whole £, energy in MWh to one decimal. Indicative settlement, like everything on the page.
+const r0=v=>Math.round(v||0),r1=v=>Math.round((v||0)*10)/10;
+function daySnap(M){
+  const ki=keyInfo(),bm=M.cfOff+M.cfBid,N=evNorthSouth(M),B=battDay(M),ci=M.mix?.ci,peak=M.rows.reduce((a,r)=>isFinite(r.sbp)&&r.sbp>(a?.sbp??-Infinity)?r:a,null);
+  const dr=M.rows.filter(r=>r.dem>0),dem=dr.reduce((a,r)=>a+r.dem*.5,0),cost=bm+(M.trdOk?M.trdCost:0),demOk=dr.length>=M.rows.length*.9&&dem>0;
+  const own=(k,lead)=>ownersOf(k,lead).map(o=>o.s<1?`${o.o} ${Math.round(o.s*100)}%`:o.o).join(', ');
+  const st=M.stations.filter(x=>Math.abs(x.off)>=1||Math.abs(x.bid)>=1).map(x=>{
+    const bv=x.units.reduce((a,u)=>a+Math.abs(u.bidVol||0),0);
+    return {k:x.key,n:x.label,f:stFuel(x.key)||x.fuel||'',r:ki[x.key]?.reg||x.region||'',o:own(x.key,x.lead),l:x.lead||'',off:r0(x.off),bid:r0(x.bid),ov:r1(x.vol),oc:r0(x.cost),bv:r1(bv)};
+  });
+  return {v:1,D:M.D,made:new Date().toISOString().slice(0,16)+'Z',
+    finding:$('#finding').textContent,sub:$('#subline').textContent,
+    off:r0(M.cfOff),bid:r0(M.cfBid),bm:r0(bm),trd:M.trdOk?r0(M.trdCost):null,total:r0(cost),offMWh:r1(M.offVol),
+    mid:isFinite(M.midAvg)?r1(M.midAvg):null,sbp:peak?{v:r1(peak.sbp),t:peak.t}:null,
+    demGWh:demOk?r1(dem/1000):null,perMWh:demOk?Math.round(cost/dem*100)/100:null,
+    down:r0(N.down),downN:N.downN,up:r0(N.up),
+    gasMWh:r1(B.gas.vol),batMWh:r1(B.bat.vol),gasGbp:r0(B.gas.cost),batGbp:r0(B.bat.cost),
+    ci:ci?{avg:Math.round(ci.avg),lo:{v:Math.round(ci.lo.ci),t:ci.lo.t},hi:{v:Math.round(ci.hi.ci),t:ci.hi.t}}:null,
+    owners:M.owners.filter(o=>o.mapped&&(o.off||o.net)).sort((a,b)=>b.off-a.off).slice(0,12).map(o=>({n:o.label,off:r0(o.off),net:r0(o.net)})),
+    st,fail:[...(M.failed||[]),...(M.stackFail?.length?['stack']:[]),...(M.pnFail?['physical notifications']:[])]};
 }
 function renderLens(){
   const el=$('#lensFigs'),M=MODEL,L=LENSES[LENS];if(!el)return;
@@ -7561,7 +7642,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{GB,daySnap,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
