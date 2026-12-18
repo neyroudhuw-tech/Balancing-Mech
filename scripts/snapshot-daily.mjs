@@ -4,7 +4,7 @@
 // and stations/<key>.json, and draws a link preview card per day (og/<date>.png) with headless Chrome or Edge.
 // worker/pages.mjs turns these into /day/<date>, /station/<key>, /league, the sitemap and the RSS feed.
 //
-//   node scripts/snapshot-daily.mjs <folder> [date…]
+//   node scripts/snapshot-daily.mjs <folder> [all | date…]
 //
 // With no dates it redoes the last three days (indicative figures are still being revised) and fills up to
 // BACKFILL earlier days missing since FROM. .github/workflows/snapshot.yml runs it each morning and keeps the
@@ -37,6 +37,7 @@ export function headline(s) {
   const top = [...s.st].sort((a, b) => b.off - a.off)[0], gb = s.gasMWh + s.batMWh;
   return {D: s.D, made: s.made, total: s.total, bm: s.bm, trd: s.trd, off: s.off, bid: s.bid, down: s.down, up: s.up,
     gas: gb > 0 ? Math.round(s.gasMWh / gb * 1000) / 1000 : null, ci: s.ci?.avg ?? null,
+    wind: s.windMW ?? null, dem: s.demMW ?? null, brief: s.brief?.[0] ? {h: s.brief[0].h, fig: s.brief[0].fig} : null,
     top: top ? {k: top.k, n: top.n, off: top.off} : null, owner: s.owners[0] ? {n: s.owners[0].n, off: s.owners[0].off} : null};
 }
 
@@ -125,7 +126,11 @@ async function main(folder, asked) {
   const dd = join(folder, 'days'), sd = join(folder, 'stations'), od = join(folder, 'og');
   for (const d of [dd, sd, od]) mkdirSync(d, {recursive: true});
   const have = new Set(readdirSync(dd).filter(f => f.endsWith('.json')).map(f => f.slice(0, 10)));
-  const todo = asked.length ? asked : daysToLoad(have, londonToday());
+  // the saved days' headlines, for the brief's comparison with the days before
+  const hist = new Map([...have].map(D => [D, headline(JSON.parse(readFileSync(join(dd, D + '.json'), 'utf8')))]));
+  // oldest first, so each day's brief can compare it with the days saved before it
+  // `all` redoes every saved day as well (after the snapshot's contents change)
+  const all = asked[0] === 'all', todo = [...new Set(all ? [...have, ...daysToLoad(have, londonToday())] : asked.length ? asked : daysToLoad(have, londonToday()))].sort();
   const html = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
   const vc = new VirtualConsole();
   vc.on('error', m => process.stderr.write('page: ' + String(m).slice(0, 200) + '\n'));
@@ -153,9 +158,10 @@ async function main(folder, asked) {
     const M = T.MODEL();
     if (!M || M.D !== D) { console.warn(D, 'did not load:', $('#statusText').textContent); continue; }
     if (M.cfOff <= 0 && !M.trdCost) { console.warn(D, 'has no balancing data yet'); continue; }
-    const s = T.daySnap(M);
-    if (s.fail.length && have.has(D)) { console.warn(D, 'partly failed (' + s.fail.join(', ') + '): kept the earlier snapshot'); continue; }
+    const s = T.daySnap(M, [...hist.values()].filter(x => x.D < D));
+    if (s.fail.length && have.has(D) && !all) { console.warn(D, 'partly failed (' + s.fail.join(', ') + '): kept the earlier snapshot'); continue; }
     writeFileSync(join(dd, D + '.json'), JSON.stringify(s));
+    hist.set(D, headline(s));
     if (browser) try { drawCard(browser, cardHtml(s, land, fonts), join(od, D + '.png')); } catch (e) { console.warn(D, 'card failed:', e.message); }
     n++;
     console.log(`${D}: ${fmtM(s.total)}, ${s.st.length} stations${s.fail.length ? ', missing ' + s.fail.join(', ') : ''} (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
@@ -172,6 +178,6 @@ async function main(folder, asked) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [folder, ...dates] = process.argv.slice(2);
-  if (!folder || dates.some(d => !isDate(d))) { console.error('Usage: node scripts/snapshot-daily.mjs <folder> [YYYY-MM-DD…]'); process.exit(1); }
+  if (!folder || !(dates.length === 1 && dates[0] === 'all') && dates.some(d => !isDate(d))) { console.error('Usage: node scripts/snapshot-daily.mjs <folder> [all | YYYY-MM-DD…]'); process.exit(1); }
   main(folder, dates).then(() => process.exit(0), e => { console.error(e); process.exit(1); });
 }

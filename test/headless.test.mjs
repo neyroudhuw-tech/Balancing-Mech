@@ -206,6 +206,16 @@ async function openPage(opts = {}) {
             return Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result: {records}})});
           }
         }
+        // NESO's day-ahead boundary forecasts for the loaded day: SCOTEX above its limit in the first 24 half-hours
+        if (decodeURIComponent(url).includes(' AS bt')) {
+          if (opts.noBounds) return Promise.resolve({ok: false, status: 503, json: async () => ({})});
+          const D = decodeURIComponent(url).match(/>= '(\d{4}-\d\d-\d\d)'/)[1], records = [];
+          for (let i = 0; i < 48; i++) {
+            const t = `${D}T${String(i >> 1).padStart(2, '0')}:${i % 2 ? '30' : '00'}:00`;
+            records.push({bg: 'SCOTEX', bt: t, bl: 5000, bf: String(i < 24 ? 5600 : 3000)}, {bg: 'FLOWSTH', bt: t, bl: 10000, bf: '4000'});
+          }
+          return Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result: {records}})});
+        }
         const fc = opts.costs && !opts.costsFail && fakeCosts(url);
         if (fc) return Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result: fc})});
         return Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result: {records: opts.neso || NESO_ROWS}})});
@@ -376,6 +386,48 @@ test('the day snapshot for the daily pages, and charts as images with a citation
   assert.match(s.finding, /NESO paid/);
   assert.deepEqual(JSON.parse(JSON.stringify(s)), JSON.parse(JSON.stringify(s)), 'plain data');
   assert.doesNotMatch(JSON.stringify(s), /NaN|undefined|Infinity/);
+  // the brief: from the fake API's day the boundary forecasts load, but nothing is flagged, so no line yet
+  assert.ok(M.bnd && M.bnd.SCOTEX[1][0] === 5600);
+  assert.equal(JSON.stringify(s.brief), JSON.stringify(T.dayBrief(M, [])));
+  assert.equal($('#brief').hidden, s.brief.length === 0);
+  // a day built by hand: flagged turn-up at £100 and turn-down at −£50 all day, SCOTEX over its limit in the morning
+  const rows = [], bnd = {SCOTEX: {}, FLOWSTH: {}};
+  for (let sp = 1; sp <= 48; sp++) {
+    const am = sp <= 24;
+    rows.push({sp, t: `${String((sp - 1) >> 1).padStart(2, '0')}:${sp % 2 ? '00' : '30'}`, off: am ? 1e5 : 3e4, offSys: am ? 1e5 : 1e4, offV: am ? 1000 : 300, offSysV: am ? 1000 : 100,
+      bid: am ? 5e4 : 0, bidSys: am ? 5e4 : 0, bidSysV: am ? -1000 : 0, mid: 50, wind: am ? 9000 : 6000, wf: am ? 10000 : 6000, dem: 25000, margin: sp === 35 ? 1800 : 5000});
+    bnd.SCOTEX[sp] = [am ? 5600 : 3000, 5000]; bnd.FLOWSTH[sp] = [4000, 10000];
+  }
+  const X = {D: '2026-12-10', rows, bnd, cfOff: 3e6, cfBid: 1.2e6, trdOk: true, trdCost: 1e5};
+  const B = T.dayBrief(X, []);
+  assert.deepEqual([...B.map(b => b.k)], ['spread', 'bound', 'tight']);
+  for (const b of B) assert.doesNotMatch(b.t + b.fig + b.h, /NaN|undefined|Infinity|skipped/i);
+  assert.equal(B[0].fig, '£150/MWh');
+  assert.match(B[0].t, /averaged £100\/MWh \(26,400 MWh\); flagged turn-down averaged −£50\/MWh \(24,000 MWh\); a bid price below zero means NESO paid/);
+  assert.equal(B[1].fig, '94%');
+  assert.match(B[1].t, /Scotland to England, boundary B6 \(SCOTEX\) at 95% of its limit or more in 24 of 48 half-hours \(highest 112%, at 00:00\)/);
+  assert.match(B[1].t, /doesn't say which boundary each action was for/);
+  // two boundaries tight in exactly the same half-hours are named together
+  const Y = {...X, bnd: {...bnd, SSE_SP2: Object.fromEntries(Object.entries(bnd.SCOTEX).map(([k, v]) => [k, [v[0] * 2, v[1] * 2]]))}};
+  const Yb = T.dayBrief(Y, []).find(b => b.k === 'bound');
+  assert.equal(Yb.h, 'Flagged money while N Scotland and B6 Scotland were forecast near their limits');
+  assert.match(Yb.t, /Scotland to England, boundary B6 \(SCOTEX\) was forecast near the limit in the same half-hours, so the data can't tell them apart/);
+  assert.equal(B[2].fig, '−500 MW');
+  assert.match(B[2].t, /below the forecast published at 09:00 the day before, on average \(largest miss 1,000 MW, at 00:00\)/);
+  assert.match(B[2].t, /lowest de-rated margin was 1,800 MW, at 17:00/);
+  assert.match(B[2].t, /In no half-hour did the average accepted offer reach 5× the market index/);
+  X.rows[29].off = 9e4; X.rows[29].offV = 300;
+  assert.match(T.dayBrief(X, [])[2].t, /In 1 half-hour the average accepted offer was 5× the market index or more \(14:30\)/);
+  // against earlier days: 20 saved days at £1m, ten of them with the same wind and demand at £2m
+  const hist = [];
+  for (let i = 1; i <= 20; i++) { const D = new Date(Date.parse(X.D + 'T12:00Z') - i * 864e5).toISOString().slice(0, 10); hist.push({D, total: i <= 10 ? 2e6 : 1e6, wind: i <= 10 ? 7500 : 16000, dem: i <= 10 ? 25000 : 34000}); }
+  const H = T.dayBrief(X, hist).find(b => b.k === 'hist');
+  assert.equal(H.fig, '+187%');
+  assert.match(H.t, /£4\.30m \(Balancing Mechanism and NESO trades\) is 187% above the median of the 20 days saved in the 30 before it \(£1\.50m\)/);
+  assert.match(H.t, /five earlier days with the closest average wind and demand \(9 Dec, .+\) had a median of £2\.00m/);
+  assert.equal(T.dayBrief(X, hist.slice(0, 5)).find(b => b.k === 'hist'), undefined, 'too few days to compare');
+  assert.ok(!T.dayBrief({...X, bnd: null}, []).some(b => b.k === 'bound'));
+  assert.deepEqual(JSON.parse(JSON.stringify(T.bndDay([{bg: 'SCOTEX', bt: '2026-12-01T23:30:00', bl: 5000, bf: '6000'}]))), {SCOTEX: {48: [6000, 5000]}});
   // the daily pages are linked only on the Worker's copies
   assert.equal($('#dayPg').hidden, true);
   assert.equal($('#leagueLnk').hidden, true);
@@ -394,6 +446,13 @@ test('the day snapshot for the daily pages, and charts as images with a citation
   const S = T.chartSvg(box);
   if (S) assert.match(S.svg, /^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
   assert.ok(el);
+});
+
+test('the day says so when NESO\'s boundary forecasts fail', async () => {
+  const {T, until} = await openPage({noBounds: true});
+  await until(() => T.MODEL(), 3000);
+  assert.equal(T.MODEL().bnd, null);
+  assert.ok(T.daySnap(T.MODEL()).fail.includes('boundary forecasts'));
 });
 
 test('the menu is grouped under five headings', async () => {
