@@ -151,6 +151,18 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - The commentary is generated from the numbers. Keep it neutral, and keep "What the data can't show" with each piece (cashflow is not profit; a wind farm's bid often reflects the subsidy it gives up; the BM does not label constraint actions).
 - To add a piece, add a builder to `INS_PIECES` and call `renderInsights` wherever its data changes.
 
+## Lenses
+
+- Chips above the dashboard's hero (`#lensBar`): Everything, Trading, Assets and investment, Policy and media, My bill (`LENSES`, `LENS`, remembered as `bmw_lens`, in links as `lens=`). The data and the page stay the same; a lens only changes the view.
+- `applyLens` moves the lens's sections (`order`, by section id: `moneySec`, `rankSec`, `mapSec`, `downSec`, `trdSec`, `holdSec`, `sysSec`, `cmpSec`, `ownSec`, `costSec`, `demSec`, `tarSec`, `battSec`, `mixSec`, `alertsBand`) straight after the hero, then the rest in their usual order (`LENS_HOME`). Nothing is hidden, so links into sections still work; the DOM order changes, so the tab order follows.
+- `renderLens` adds four headline figures to the hero (`#lensFigs`, `lensFigs(M, k)`: `[label, figure, line, section]`, each with "See the detail" to its section) and "Go deeper" links to pages (`pages`). Called from `renderAll`, `renderTariffs` (Agile) and `applyLens`.
+  - Trading: system buy price over the market index, lowest de-rated margin, money in half-hours with no plan to run (`M.hold`, the units checked), stations at the × market threshold.
+  - Assets: gas's share of the turn-up MWh taken from gas and batteries (not a "skip rate": the data can't show a battery was free and passed over), batteries' net £ per MW, turn-down paid in Scotland, turn-up in England and Wales (`evNorthSouth`).
+  - Policy: the day's balancing cost, Scotland turn-down, the largest owner group, carbon intensity.
+  - My bill: the home's share of the day, the BSUoS rate now, Agile's 16:00–19:00 average, the cleanest half-hour.
+- Trading and Assets are `dense`: `#pgData.lens-dense` folds every `p.why` behind a "? Why this matters" button (`wrapWhy`, `.whyt`, `aria-expanded`).
+- A new dashboard section needs an id on its `section.band` to be placed by a lens. Keep the figures neutral.
+
 ## Explanations on the data page
 
 - **Comparisons** (`loadVs`, `renderVs`, `VS`): after a day loads, the hero figures for offers, bids, BM net and NESO trades get ▲/▼ against the day before and the average of the 7 days before. They come from `loadLight`, one day at a time, in the background. Days still being revised are kept in memory for an hour (`LMEM`), so loading a day again does not refetch them. The tests switch comparisons on only with `openPage({compare: true})`, so request counts elsewhere are unaffected.
