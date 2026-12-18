@@ -64,6 +64,7 @@ async function get(path, h = {}) {
   const real = globalThis.fetch, seen = [];
   globalThis.fetch = async (u, o) => {
     u = String(u); seen.push(u);
+    assert.deepEqual(o?.cf?.cacheTtlByStatus, {'200-299': 600, '404': 30, '500-599': 0}, 'a missing file is kept only briefly');
     if (!u.startsWith('https://snap.test/')) throw new Error('unexpected fetch ' + u);
     const p = u.slice('https://snap.test'.length);
     if (p === '/og/2026-12-02.png') return new Response(PNG);
@@ -105,6 +106,7 @@ test('pages: the latest day, a missing day, stations, the league, sitemap, RSS a
   r = await get('/day/2026-01-05');
   assert.equal(r.res.status, 404);
   assert.equal(r.res.headers.get('x-robots-tag'), 'noindex');
+  assert.equal(r.res.headers.get('cache-control'), 'public, max-age=30');
   r = await get('/station/A_B');
   assert.equal(r.res.status, 200);
   assert.match(r.text, /<h1>Odd &lt;name&gt;<\/h1>/);
