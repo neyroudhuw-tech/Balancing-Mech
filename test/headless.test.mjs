@@ -16,6 +16,8 @@ import {sync as syncShapes} from '../scripts/sync-shapes.mjs';
 import {proj} from '../scripts/build-shapes.mjs';
 import {bngToLatLon} from '../scripts/build-batteries.mjs';
 import {pipelineRows} from '../scripts/build-pipeline.mjs';
+import {sync as syncTec} from '../scripts/sync-tec.mjs';
+import {queueRows, techOf, windowOf} from '../scripts/build-tec.mjs';
 import {mergeChanges} from '../scripts/admin-write.mjs';
 
 const html = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
@@ -1420,6 +1422,62 @@ test('where to build: the wind farms turned down most, with their volumes and a 
   w.close();
 });
 
+test('the connection queue in the page matches data/tec-queue.csv, and register rows are added up by area, technology and date', () => {
+  const r = syncTec();
+  assert.equal(r.changed, false, 'run npm run tec:sync');
+  assert.deepEqual(r.problems, []);
+  assert.equal(techOf('Energy Storage System'), 'batt');
+  assert.equal(techOf('Energy Storage System;PV Array (Photo Voltaic/solar)'), 'mixed');
+  assert.equal(techOf('Wind Onshore;Reactive Compensation'), 'wind');
+  assert.equal(techOf('Demand;Energy Storage System'), 'mixed');
+  assert.equal(techOf('CCGT (Combined Cycle Gas Turbine)'), 'other');
+  assert.deepEqual(['31/10/2030', '01/01/2031', '31/12/2035', '01/04/2036', ''].map(windowOf), ['to2030', '2031-2035', '2031-2035', 'later', 'undated']);
+  const row = (id, o) => ({'Project ID': id, 'HOST TO': 'SHET', 'Plant Type': 'Wind Onshore', 'Project Status': 'Scoping', 'MW Connected': '0', 'MW Increase / Decrease': '100', 'MW Effective From': '31/10/2033', Gate: '1', ...o});
+  const {rows, skipped} = queueRows([
+    row('a'), row('a', {'MW Increase / Decrease': '50', 'MW Effective From': '31/10/2036'}),   // one project in two stages
+    row('b', {Gate: '2', 'MW Effective From': '01/06/2029'}),
+    row('c', {'Project Status': 'Built', 'MW Connected': '200', 'MW Increase / Decrease': '0', 'MW Effective From': '', Gate: ''}),
+    row('c', {'Project Status': 'Built', 'MW Connected': '200', 'MW Increase / Decrease': '0', 'MW Effective From': '', Gate: ''}),   // repeated: counted once
+    row('d', {'HOST TO': 'Nobody'})]);
+  assert.equal(skipped.area, 1);
+  assert.deepEqual(rows.map(x => [x.window, x.gate, x.mw, x.entries]), [['built', 'none', 200, 1], ['to2030', '2', 100, 1], ['2031-2035', '1', 100, 1], ['later', '1', 50, 1]]);
+});
+
+test('where to build: the connection queue beside the constraint money, by date and technology, in the link', async () => {
+  const {$, w, T, text, errors} = await openPage({url: 'https://constraintiq.uk/?p=siting&view=gate2&window=to2030&tech=wind'});
+  assert.equal(T.G2.w, 'to2030'); assert.equal(T.G2.t, 'wind');
+  const sum = (f) => T.TECQ.rows.filter(f).reduce((a, r) => a + r[4], 0);
+  const Q = T.g2Queue(null, '2031-2035', 'all');
+  assert.equal(Q.rows.length, 3);
+  assert.ok(Math.abs(Q.T.q - sum(r => r[2] === '2031-2035' && r[0] !== 'OFTO')) < 1e-6);
+  assert.ok(Math.abs(Q.rows[0].built - sum(r => r[2] === 'built' && r[0] === 'SHET')) < 1e-6);
+  assert.ok(Q.T.g2 < Q.T.q);
+  const body = text($('#sitBody'));
+  assert.match(body, /The connection queue against the constraints/);
+  assert.match(body, /Dated by 2030, the register holds [\d.]+ GW still to connect/);
+  assert.match(body, /North Scotland.*South Scotland.*England and Wales.*Great Britain/s);
+  assert.match(body, /side by side, not cause and effect/);
+  assert.doesNotMatch(text($('#sitG2').parentElement), /frozen/i);
+  // a chip changes the choice, which is remembered and goes in the link
+  $('#sitBody [data-g2w="2031-2035"]').click();
+  assert.equal(JSON.parse(w.localStorage.getItem('bmw_g2')).w, '2031-2035');
+  assert.match(T.urlState().toString(), /p=siting.*view=gate2&window=2031-2035&tech=wind/);
+  assert.match(text($('#sitBody')), /Dated 2031 to 2035, the register holds/);
+  assert.deepEqual(errors, []);
+  w.close();
+});
+
+test('terms of use and disclaimer: on the About page, linked from the footer', async () => {
+  const {$, w, text, errors} = await openPage();
+  w.document.querySelector('[data-goabout=terms]').click();
+  assert.equal($('#pgAbout').hidden, false);
+  const t = text($('#pgAbout'));
+  for (const re of [/Terms of use and disclaimer/, /run by an individual in a personal capacity/, /not .*advice/i, /not authorised or regulated by the Financial Conduct Authority/, /"as is" and "as available"/,
+    /does not say, and is not meant to suggest, that anyone did anything wrong/, /limited to £100/, /death or personal injury caused by negligence, for fraud/, /law of England and Wales/, /corrections@constraintiq\.uk/]) assert.match(t, re);
+  assert.deepEqual(errors, []);
+  w.close();
+});
+
 test('the Gate 2 Phase 2 news: a banner on the dashboard that hides for good, and a briefing card on the evidence page', async () => {
   const {$, w, T, text, errors} = await openPage();
   const n = $('#newsG2');
@@ -1429,8 +1487,9 @@ test('the Gate 2 Phase 2 news: a banner on the dashboard that hides for good, an
     $('#newsG2x').click();
     assert.ok(n.hidden); assert.equal(w.localStorage.getItem('bmw_news_g2'), '1');
   }
-  n.querySelector('[data-news=curt]').click();
+  n.querySelector('[data-news=queue]').click();
   assert.equal($('#pgSiting').hidden, false, 'the banner opens Where to build');
+  assert.ok(n.querySelector('[data-news=curt]'));
   $('#pgTabs button[data-pg=evidence]').click();
   const c = text($('#evG2'));
   assert.match(c, /Phase 1 offers, which mostly connect between now and 2030, go ahead/);

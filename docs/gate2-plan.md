@@ -16,7 +16,7 @@
 | Task | Files | What |
 |---|---|---|
 | 1.1 Banner | `app/index.html` | `#newsG2` above the lens chips on the dashboard: what was paused (from NESO's connections reform timeline, 18 Dec 2026), links to Where to build's curtailed wind farms, Battery revenue and the briefing card. Dismissed with ×, remembered as `bmw_news_g2`; stops showing after 31 March 2027. No network calls. |
-| 1.2 Queue vs constraints | `scripts/build-tec.mjs` (new), `data/tec-queue.csv` (new), `scripts/sync-tec.mjs` (new), `app/index.html` | Waiting on the questions below. A build script like `build-pipeline.mjs` turns NESO's TEC register into a block in the page (`TEC:BEGIN`…`TEC:END`); Where to build gets window and technology chips (`?p=siting&view=gate2&window=2031-2035&tech=wind`) and a card per area: queued MW against turn-down paid. |
+| 1.2 Queue vs constraints | `scripts/build-tec.mjs` (new), `data/tec-queue.csv` (new), `scripts/sync-tec.mjs` (new), `app/index.html` | Built (see "How the two questions were settled" below). A build script like `build-pipeline.mjs` turns NESO's TEC register into a block in the page (`TEC:BEGIN`…`TEC:END`); Where to build gets window and technology chips (`?p=siting&view=gate2&window=2031-2035&tech=wind`) and a card per area: queued MW against turn-down paid. |
 | 1.3 Curtailed wind farms | `app/index.html` | On Where to build (`#sitCurt`): transmission-connected wind farms paid most to turn down in the period, with Elexon's accepted bid volumes worked out on request (GWh turned down, £ NESO paid, £/MWh, share of half-hours turned down) and a co-location score (0–100) whose formula is on the page. The stations are already on the map as turn-down circles. |
 | 1.4 Briefing card | `app/index.html` | A first card on What needs fixing: what is paused and what isn't, the 12-month constraint cost worked out from NESO's data (not a quoted figure), and what it may mean for operating batteries, with links. |
 | 1.5 Copy as image | `app/index.html` | `tableImage`: any table with `data-cardimg` can be copied as a PNG (title, the table, the source line), in the current theme. On the curtailed wind farms, the region table and Battery revenue's ranking. Charts keep their Copy image. |
@@ -49,7 +49,12 @@
 - Stripe needs a business account and terms of sale, a refund policy and VAT handling; the About page's privacy section would need a payments section (Stripe sees the customer, the site keeps only the key).
 - Cloud alerts and seats mean keeping customers' details, which ends "we keep nothing about you" for paying users.
 
-## Questions for 1.2 (the TEC register)
+## How the two questions for 1.2 were settled
+
+- Phase: the register's `Gate` column does not mark Phase 1 or 2, so the queue is split by connection date (by 2030, 2031 to 2035, 2036 on) and the register's Gate figure is shown beside it. The page never says which projects are frozen.
+- Location: three areas by transmission owner (SHET, SPT, NGET), which are North Scotland, South Scotland, and England and Wales: the same split the constraint money uses. A substation lookup to the 14 regions is a later job.
+
+## The TEC register
 
 There is no local TEC file: `build-batteries.mjs` downloads the latest from NESO's data portal (`transmission-entry-capacity-tec-register`). The 17 December 2026 edition has 2,195 rows and these columns:
 
