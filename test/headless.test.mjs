@@ -166,9 +166,12 @@ async function openPage(opts = {}) {
     w.__bmwTest = {timeout: 100, backoff: 0, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, demDays: opts.demDays, demFc: opts.demFc};
     if (opts.bmw) w.bmw = opts.bmw(w);
     w.ResizeObserver = class { observe() {} disconnect() {} };
+    // WebCrypto and text encoding, as browsers have them (Pro keys are checked with Ed25519)
+    Object.defineProperty(w, 'crypto', {value: globalThis.crypto, configurable: true}); w.TextEncoder = TextEncoder; w.TextDecoder = TextDecoder;
     w.URL.createObjectURL = b => { w.__lastBlob = b; return 'blob:x'; };
     w.URL.revokeObjectURL = () => {};
-    w.HTMLAnchorElement.prototype.click = function () {};
+    // downloads go nowhere; the menu's links (real links the page handles itself) are clicked as in a browser
+    w.HTMLAnchorElement.prototype.click = function () { if (this.closest('#side')) this.dispatchEvent(new w.MouseEvent('click', {bubbles: true, cancelable: true})); };
     if (opts.idb !== false) w.indexedDB = opts.idb || new IDBFactory();
     w.fetch = (url, init = {}) => {
       if (url.startsWith('https://api.neso.energy/')) {
@@ -282,13 +285,13 @@ test('a link opens the same view, and the address follows the page', async () =>
   assert.equal($('#mapPanel').hidden, false);
   assert.match(text($('#mapPanel')), /^Seabank/);
   const q = () => Object.fromEntries(new w.URLSearchParams(w.location.search));
-  assert.deepEqual(q(), {date: D, thr: '7', map: 'off', st: 'st:SEAB'});
+  assert.deepEqual(q(), {date: D, flag: '7', map: 'off', st: 'st:SEAB'});
   assert.equal(w.localStorage.getItem('bmw_mapm'), 'off', 'the link becomes what this browser remembers');
   // the address follows the page and what is chosen on it
-  $('#pgTabs button[data-pg=area]').click();
+  $('#side [data-pg=area]').click();
   w.document.querySelector('#arMap path[data-ar="Highland"]').dispatchEvent(new w.MouseEvent('click', {bubbles: true}));
   assert.deepEqual(q(), {p: 'area', date: D, area: 'Highland'});
-  $('#pgTabs button[data-pg=europe]').click();
+  $('#side [data-pg=europe]').click();
   assert.equal(q().p, 'europe');
   assert.ok(q().zone);
   // a council link opens that council
@@ -363,7 +366,7 @@ test('lenses put their sections first, add headline figures and fold the notes',
   $('#lensFigs [data-pg-go=forecasts]').click();
   assert.equal($('#pgForecasts').hidden, false);
   // back to everything: the usual order
-  $('#pgTabs button[data-pg=data]').click();
+  $('#side [data-pg=data]').click();
   $('#lensBar [data-lens=all]').click();
   assert.deepEqual(order(), base);
   assert.equal(new w.URLSearchParams(w.location.search).get('lens'), null);
@@ -457,10 +460,67 @@ test('the day says so when NESO\'s boundary forecasts fail', async () => {
   assert.ok(T.daySnap(T.MODEL()).fail.includes('boundary forecasts'));
 });
 
-test('the menu is grouped under five headings', async () => {
+test('the menu is grouped under four headings, with real links for every page', async () => {
   const {w} = await openPage();
-  const groups = [...w.document.querySelectorAll('#pgTabs nav')].map(n => [w.document.getElementById(n.getAttribute('aria-labelledby')).textContent, n.querySelectorAll('button').length]);
-  assert.deepEqual(groups, [['Great Britain', 3], ['Deep dives', 4], ['Europe', 1], ['For households', 1], ['Tools and data', 3]]);
+  const groups = [...w.document.querySelectorAll('#pgTabs nav')].map(n => [w.document.getElementById(n.getAttribute('aria-labelledby')).textContent, n.querySelectorAll('a[data-key]').length]);
+  assert.deepEqual(groups, [['Pulse', 4], ['Intelligence', 7], ['For households', 1], ['Workspace and tools', 4]]);
+  const hrefs = [...w.document.querySelectorAll('#side a[data-key]')].map(a => a.getAttribute('href'));
+  for (const k of ['overview', 'live', 'day', 'forecasts', 'evidence', 'siting', 'area', 'batteries', 'owners', 'europe', 'guide', 'compare', 'builder', 'data', 'about', 'admin']) assert.ok(hrefs.includes('?p=' + k), k);
+});
+
+test('command centre: the default page, with a brief, four figures, tabs over every section and links that keep the view', async () => {
+  const {w, $, T, until} = await openPage({url: 'https://example.test/'});
+  const pg = $('#pgData'), on = () => [...w.document.querySelectorAll('#pgData>[data-tab].tabon')].map(e => e.id).sort();
+  assert.equal(pg.dataset.view, 'overview');
+  assert.equal($('#side a[data-key=overview]').getAttribute('aria-current'), 'page');
+  assert.match($('#ccH').textContent, /GB grid balancing intelligence: /);
+  const brief = $('#ccBrief').textContent;
+  assert.match(brief, /^Balancing cost £[\d.]+m on /); assert.match(brief, /flagged as system actions|System-flagged/); assert.match(brief, /16:00 to 19:00/);
+  assert.doesNotMatch(brief, /skip/i);
+  assert.equal(w.document.querySelectorAll('#ccKpis .kpi').length, 4);
+  assert.equal(w.document.querySelectorAll('#ccPills [data-ccj]').length, 3);
+  // every dashboard section is in exactly one tab, except the map (beside the intelligence tabs) and the tools with pages of their own
+  const tabs = [...w.document.querySelectorAll('#ccTabs [data-cct]')].map(b => b.dataset.cct);
+  assert.deepEqual(tabs, ['cost', 'units', 'batteries', 'bids', 'trades', 'system']);
+  const all = [...w.document.querySelectorAll('#pgData>section.band')].map(e => e.id).filter(id => !['hero', 'mapSec', 'cmpSec', 'ownSec', 'alertsBand', 'ccTop', 'ccIntel'].includes(id));
+  for (const id of all) assert.ok(tabs.includes($('#' + id).dataset.tab), id);
+  assert.deepEqual(on(), ['costSec', 'moneySec']);
+  $('#ccTabs [data-cct=batteries]').click();
+  assert.deepEqual(on(), ['battSec']);
+  assert.equal(new URL(w.location.href).searchParams.get('tab'), 'batteries');
+  // an evidence pill opens its tab
+  $('#ccPills [data-ccj^="bids"]').click();
+  assert.deepEqual(on(), ['downSec']);
+  // the intelligence tabs
+  assert.match($('#ccIntelBody').textContent, /Paid most to turn up/);
+  $('#ccIntelTabs [data-ci=misses]').click(); assert.match($('#ccIntelBody').textContent, /wind forecast|did not load/);
+  $('#ccIntelTabs [data-ci=risk]').click(); assert.match($('#ccIntelBody').textContent, /Tomorrow/);
+  // the menu's links move the page and step the history; Back comes back
+  const n0 = w.history.length;
+  $('#side a[data-key=day]').click();
+  assert.equal(pg.dataset.view, 'day'); assert.equal(new URL(w.location.href).searchParams.get('p'), 'day');
+  assert.equal(w.history.length, n0 + 1);
+  $('#side a[data-key=batteries]').click();
+  assert.equal(T.PAGE(), 'battrev'); assert.equal(new URL(w.location.href).searchParams.get('p'), 'batteries');
+  $('#side a[data-key=data]').click();
+  assert.equal(T.PAGE(), 'products'); assert.equal(new URL(w.location.href).searchParams.get('p'), 'data');
+  $('#side a[data-key=compare]').click(); assert.equal(pg.dataset.view, 'compare');
+  $('#side a[data-key=owners]').click(); assert.equal(pg.dataset.view, 'owners');
+  // the menu's status dot for the day, the lens in the menu and the rail
+  assert.equal($('#navDay .ndot').hidden, !(T.MODEL().stations.some(r => r.off > 0 && r.price / T.MODEL().midAvg >= 5)));
+  const sel = $('#sideLens'); sel.value = 'home'; sel.dispatchEvent(new w.Event('change'));
+  assert.equal(w.localStorage.getItem('bmw_lens'), 'home');
+  assert.ok($('#side a[data-key=siting]').classList.contains('dim')); assert.ok(!$('#side a[data-key=guide]').classList.contains('dim'));
+  $('#railBtn').click(); assert.ok(w.document.body.classList.contains('rail')); assert.equal(w.localStorage.getItem('bmw_rail'), '1');
+  // the desktop app and alerts dialog
+  $('#alertsBtn').click(); assert.ok($('#alertsBand').classList.contains('open'));
+  w.document.dispatchEvent(new w.KeyboardEvent('keydown', {key: 'Escape'})); assert.ok(!$('#alertsBand').classList.contains('open'));
+  // links: ?p=batteries and ?p=data, a view and a tab
+  const b = await openPage({url: 'https://example.test/?p=batteries'}); assert.equal(b.T.PAGE(), 'battrev');
+  const c = await openPage({url: 'https://example.test/?p=live'}); assert.equal(c.$('#pgData').dataset.view, 'live');
+  const d = await openPage({url: 'https://example.test/?tab=trades&flag=3'}); assert.equal(d.$('#pgData').dataset.view, 'overview');
+  assert.deepEqual([...d.w.document.querySelectorAll('#pgData>[data-tab].tabon')].map(e => e.id), ['trdSec']); assert.equal(d.$('#thr').value, '3');
+  for (const x of [{w}, b, c, d]) x.w.close();
 });
 
 test('owner map in the page matches data/owners.csv', () => {
@@ -614,10 +674,10 @@ test('the map can fill the window and Escape puts it back', async () => {
 test('guide tab: switches pages, works out the balancing charge for a home, and the loaded day per home', async () => {
   const {$, w, text} = await openPage();
   assert.equal($('#pgGuide').hidden, true, 'data page first');
-  $('#pgTabs button[data-pg=guide]').click();
+  $('#side [data-pg=guide]').click();
   assert.equal($('#pgGuide').hidden, false);
   assert.equal($('#pgData').hidden, true);
-  assert.equal($('#pgTabs button[data-pg=guide]').getAttribute('aria-current'), 'page');
+  assert.equal($('#side [data-pg=guide]').getAttribute('aria-current'), 'page');
   assert.equal(w.localStorage.getItem('bmw_page'), 'guide');
   // calculator: 2,700 kWh at £12.49/MWh = £33.72, £35.41 with VAT
   const tar = $('#gTar'); tar.value = '1'; tar.dispatchEvent(new w.Event('change'));
@@ -720,7 +780,7 @@ test('admin changes merge into the data files in place', () => {
 const own = (T, k) => JSON.parse(JSON.stringify(T.ownersOf(k, '')));
 const openAdmin = async (opts) => {
   const p = await openPage(opts);
-  p.$('#pgTabs button[data-pg=admin]').click();
+  p.$('#side [data-pg=admin]').click();
   await p.until(() => p.$('#adKeys').children.length > 0);
   return p;
 };
@@ -768,10 +828,10 @@ test('admin: changes saved earlier apply at start-up, and discard can be restore
   const p = await openAdmin({seed}), {$, w, text, T} = p;
   assert.deepEqual(own(T, 'SEAB', '').map(x => x.o), ['Test Group']);
   assert.match(text($('#adBar')), /2 local changes/);
-  $('#pgTabs button[data-pg=data]').click();
+  $('#side [data-pg=data]').click();
   $('#tabs button[data-t=owner]').click();
   assert.match(text(w.document.querySelector('#rank tbody tr.click')), /Test Group.*Seabank Test/);
-  $('#pgTabs button[data-pg=admin]').click();
+  $('#side [data-pg=admin]').click();
   $('[data-act=discard]').click();
   await p.until(() => /No local changes/.test(text($('#adBar'))));
   assert.deepEqual(own(T, 'SEAB', '').map(x => x.o), ['SSE', 'CK Infrastructure group']);
@@ -797,7 +857,7 @@ test('admin: placing a station moves it from its region to its site on the map',
   assert.ok(w.document.querySelector('#adMap circle.admk'), 'the map shows where it will go');
   $('[data-act=loc-save]').click();
   await p.until(() => /1 local change/.test(text($('#adBar'))));
-  $('#pgTabs button[data-pg=data]').click();
+  $('#side [data-pg=data]').click();
   $('#mapTabs button[data-m=off]').click();
   const circles = [...w.document.querySelectorAll('#map circle.dot')];
   assert.ok(circles.some(c => /^Some BESS/.test(c.getAttribute('data-tip'))), 'the battery has its own circle');
@@ -1079,9 +1139,9 @@ test('day cache uses IndexedDB and moves days cached by earlier versions out of 
 test('data products page: every product with its title and summary, by group, each opening its own page', async () => {
   const {$, w, text, errors, T} = await openPage();
   assert.equal(w.document.querySelectorAll('#side [data-prod]').length, 0, 'the menu has one entry, not a list');
-  $('#pgTabs button[data-pg=products]').click();
+  $('#side [data-pg=products]').click();
   assert.equal($('#pgProducts').hidden, false);
-  assert.equal($('#pgTabs button[data-pg=products]').getAttribute('aria-current'), 'page');
+  assert.equal($('#side [data-pg=products]').getAttribute('aria-current'), 'page');
   const cards = [...w.document.querySelectorAll('#catBody .pcard[data-prod]')];
   assert.equal(cards.length, T.PRODUCTS.length);
   assert.deepEqual([...w.document.querySelectorAll('#catBody h2')].map(text), ['Great Britain: one day', 'Great Britain: over a period', 'Reference', 'Europe']);
@@ -1095,7 +1155,7 @@ test('data products page: every product with its title and summary, by group, ea
   assert.match(text(w.document.querySelector('#catBody .pcard[data-prod="eu-zones"] .cov')), /No day loaded on the Europe page yet/);
   w.document.querySelector('#catBody .pcard[data-prod="trades"]').click();
   assert.equal($('#pgProduct').hidden, false);
-  assert.equal($('#pgTabs button[data-pg=products]').getAttribute('aria-current'), 'page');
+  assert.equal($('#side [data-pg=products]').getAttribute('aria-current'), 'page');
   w.document.querySelector('#prodBody [data-pg-go=products]').click();
   assert.equal($('#pgProducts').hidden, false);
   const entries = cards;
@@ -1103,7 +1163,7 @@ test('data products page: every product with its title and summary, by group, ea
   // each product also has a link under its chart or table on the dashboard
   for (const p of T.PRODUCTS) assert.ok(w.document.querySelector(`${p.group === 'europe' ? '#pgEurope' : '#pgData'} .prodlink [data-prod="${p.id}"]`), `${p.id} link on its page`);
   for (const p of T.PRODUCTS.filter(p => p.group === 'day' && p.need !== 'dem')) { // demand loads on its own (see the demand test)
-    $('#pgTabs button[data-pg=products]').click();
+    $('#side [data-pg=products]').click();
     w.document.querySelector(`#catBody [data-prod="${p.id}"]`).click();
     assert.equal($('#pgProduct').hidden, false);
     assert.equal($('#pgData').hidden, true);
@@ -1120,9 +1180,9 @@ test('data products page: every product with its title and summary, by group, ea
   }
   assert.deepEqual(errors, []);
   // the dashboard link goes back
-  $('#pgTabs button[data-pg=data]').click();
+  $('#side [data-pg=data]').click();
   assert.equal($('#pgData').hidden, false);
-  assert.equal($('#pgTabs button[data-pg=data]').getAttribute('aria-current'), 'page');
+  assert.equal($('#side [data-pg=data]').getAttribute('aria-current'), 'page');
 });
 
 test('data product filters change the chart, the preview and both downloads', async () => {
@@ -1219,7 +1279,7 @@ test('battery pipeline in the page matches data/battery-pipeline.csv, and REPD r
 
 test('where to build: turn-down and turn-up by region beside the storage there, sites near each station, a brief and two products', async () => {
   const {$, w, T, text, blobText, until, errors} = await openPage();
-  $('#pgTabs button[data-pg=siting]').click();
+  $('#side [data-pg=siting]').click();
   assert.equal($('#pgSiting').hidden, false);
   const body = text($('#sitBody'));
   assert.match(body, /From the loaded day/);
@@ -1293,7 +1353,7 @@ test('projects by council in the page match data/area-projects.csv, and REPD row
 
 test('your area: a council\'s projects by technology and status, its grid region, a brief and a product', async () => {
   const {$, w, T, text, blobText, until, errors} = await openPage();
-  $('#pgTabs button[data-pg=area]').click();
+  $('#side [data-pg=area]').click();
   assert.equal($('#pgArea').hidden, false);
   assert.match(text($('#areaBody')), /Councils with the most consented and planned/);
   // every project is in exactly one council, and the totals add up
@@ -1352,7 +1412,7 @@ test('your area: a council\'s projects by technology and status, its grid region
 
 test('where to build: a battery run through the half-hours of wind turned down, by its size and rule', async () => {
   const {$, w, T, text, until, errors} = await openPage();
-  $('#pgTabs button[data-pg=siting]').click();
+  $('#side [data-pg=siting]').click();
   assert.equal(T.SIM.g, '_N', 'South Scotland, where the fake wind farm is');
   assert.equal(JSON.stringify(T.simUnits(T.sitSource(), '_N')), '["T_MOWEO-1"]', 'wind only: Peterhead (gas) in the same region is left out');
   $('#simMW').value = '10'; $('#simMW').dispatchEvent(new w.Event('change', {bubbles: true}));
@@ -1393,7 +1453,7 @@ test('where to build: a battery run through the half-hours of wind turned down, 
 
 test('where to build: the wind farms turned down most, with their volumes and a co-location score; tables copy as images', async () => {
   const {$, w, T, text, until, errors} = await openPage();
-  $('#pgTabs button[data-pg=siting]').click();
+  $('#side [data-pg=siting]').click();
   // Moray East pays NESO to turn down on the day (bids below zero), so it counts by the size of its bids
   assert.equal(JSON.stringify(T.curtCands(T.sitSource()).map(c => [c.key, c.units])), '[["MOWEO",["T_MOWEO-1"]]]');
   assert.match(text($('#sitCurt').parentElement), /Where trapped power sits/);
@@ -1490,7 +1550,7 @@ test('the Gate 2 Phase 2 news: a banner on the dashboard that hides for good, an
   n.querySelector('[data-news=queue]').click();
   assert.equal($('#pgSiting').hidden, false, 'the banner opens Where to build');
   assert.ok(n.querySelector('[data-news=curt]'));
-  $('#pgTabs button[data-pg=evidence]').click();
+  $('#side [data-pg=evidence]').click();
   const c = text($('#evG2'));
   assert.match(c, /Phase 1 offers, which mostly connect between now and 2030, go ahead/);
   assert.match(c, /What the data can't show/);
@@ -1501,7 +1561,7 @@ test('the Gate 2 Phase 2 news: a banner on the dashboard that hides for good, an
 
 test('where to build: the map zooms and gives details on hover', async () => {
   const {$, T, until, errors, w} = await openPage();
-  $('#pgTabs button[data-pg=siting]').click();
+  $('#side [data-pg=siting]').click();
   const c = $('#sitMap circle[data-tip]');
   assert.ok(c, 'stations carry hover details');
   assert.match(c.getAttribute('data-tip'), /Paid to turn down .* paid to turn up .*\nStorage within 20 km: /s);
@@ -1540,7 +1600,7 @@ test('sandbox: batteries, demand and generation replayed through a day, half-hou
   // the page: the fake day gets half-hourly turn-down at Moray East
   const mow = T.MODEL().units.find(u => u.station === 'MOWEO');
   mow.spBid = {10: 2400, 11: 2400}; mow.spBidV = {10: -40, 11: -40};
-  $('#pgTabs button[data-pg=siting]').click();
+  $('#side [data-pg=siting]').click();
   $('#sitBody [data-sbx=open]').click();
   assert.equal($('#sbx').hidden, false);
   assert.match(text($('#sbx')), /Nothing placed yet/);
@@ -1742,9 +1802,9 @@ test('costs do not load in the tests unless asked, and a NESO failure is named',
 test('evidence page: each finding with a number, what it points to and what the data cannot show', async () => {
   const p = await openPage({costs: true}), {$, w, text} = p;
   await p.until(() => /balancing the grid cost/.test(text($('#costBody'))));
-  $('#pgTabs button[data-pg=evidence]').click();
+  $('#side [data-pg=evidence]').click();
   assert.equal($('#pgEvidence').hidden, false);
-  assert.equal($('#pgTabs button[data-pg=evidence]').getAttribute('aria-current'), 'page');
+  assert.equal($('#side [data-pg=evidence]').getAttribute('aria-current'), 'page');
   const t = text($('#evBody'));
   assert.match(t, /1\. Constraints are the largest balancing cost ?Constraints cost £36\.5m in the 12 months to Mon, 23 Nov 2026: 87% of all balancing costs/);
   assert.match(t, /Lines running full \(thermal constraints\) were 90%/);
@@ -1829,7 +1889,7 @@ test('station table: search, sort by owner and the top three marked', async () =
   assert.deepEqual(names(), ['Didcot B', 'Great Yarmouth', 'Peterhead', 'Seabank', 'Some BESS']);
   assert.equal(w.document.querySelector('#rank th[aria-sort]').textContent.startsWith('Owner'), true);
   // the top-three marker stays with the station whatever the order
-  assert.match(text(w.document.querySelectorAll('#rank tbody tr')[3]), /^1Seabank/);
+  assert.match(text(w.document.querySelectorAll('#rank tbody tr')[3]), /^1☆Seabank/);
   // search matches owners as well as names, and says when nothing matches
   const q = $('#rankQ'); q.value = 'rwe'; q.dispatchEvent(new w.Event('input'));
   assert.deepEqual(names(), ['Didcot B', 'Great Yarmouth']);
@@ -1986,7 +2046,7 @@ const euBridge = (calls, opts = {}) => () => ({europe: {
 const openEurope = async (opts = {}) => {
   const calls = [], p = await openPage({europe: true, bmw: euBridge(calls, opts), ...opts});
   p.$('#euDate').value = EU_D;
-  p.$('#pgTabs button[data-pg=europe]').click();
+  p.$('#side [data-pg=europe]').click();
   return {...p, calls};
 };
 
@@ -2002,7 +2062,7 @@ test('europe: the market day follows Brussels time, with 23 and 25 hours when th
 
 test('europe: without the desktop app the page explains why, and asks for no token', async () => {
   const {$, text} = await openPage();
-  $('#pgTabs button[data-pg=europe]').click();
+  $('#side [data-pg=europe]').click();
   assert.equal($('#pgEurope').hidden, false);
   assert.match(text($('#euKey')), /Most of the Europe page needs the desktop app/);
   assert.match(text($('#euStatus')), /ENTSO-E data needs the desktop app/);
@@ -2098,7 +2158,7 @@ test('europe: one zone in detail: units, flows, imbalance, outages and signs of 
 test('europe: data products for the zones and for the chosen zone, with downloads', async () => {
   const p = await openEurope(), {$, w, text, until, T, blobText} = p;
   await until(() => T.EU.det['DE-LU']?.done);
-  $('#pgTabs button[data-pg=products]').click();
+  $('#side [data-pg=products]').click();
   assert.match(text(w.document.querySelector('#catBody .pcard[data-prod="eu-zones"] .cov')), /Ready: .*45 bidding zones/);
   T.openProduct('eu-zones');
   assert.equal(T.pdata().S.length, 45);
@@ -2224,7 +2284,7 @@ const openExtras = async (opts = {}) => {
     status: async () => ({set: !!opts.key, encrypted: true}), setKey: async () => ({set: true}),
     query: async q => fakeEntsoe(q, entsoe), fetchJson: async (src, path, q) => fakeOpenProxy(src, path, q, calls)}}), seed: w => { w.localStorage.setItem('bmw_euzone', opts.zone || 'DE-LU'); }});
   p.$('#euDate').value = EU_D;
-  p.$('#pgTabs button[data-pg=europe]').click();
+  p.$('#side [data-pg=europe]').click();
   return {...p, calls, entsoe};
 };
 
@@ -2322,7 +2382,7 @@ const openKeyed = async (opts = {}) => {
     setKeys: async (src, vals) => { saved.push([src, vals]); keys[src] = !!vals; return {fingrid: !!keys.fingrid, tennet: !!keys.tennet, ntp: !!keys.ntp, encrypted: true}; },
     fetchKeyed: async (src, path, q) => fakeKeyed(src, path, q, calls, keys)}}), seed: w => { w.localStorage.setItem('bmw_euzone', opts.zone || 'FI'); }});
   p.$('#euDate').value = EU_D;
-  p.$('#pgTabs button[data-pg=europe]').click();
+  p.$('#side [data-pg=europe]').click();
   return {...p, calls, saved};
 };
 
@@ -2475,7 +2535,7 @@ test('browser copy: on localhost the Europe page finds the proxy and works as in
   const p = await openPage({europe: true, url: 'http://localhost:8787/', open: fakeOpenDirect, proxy: viaProxy(seen, 'http://localhost:8787'), seed: w => { w.localStorage.setItem('bmw_euzone', 'FI'); }});
   const {$, w, text, until, T} = p;
   $('#euDate').value = EU_D;
-  $('#pgTabs button[data-pg=europe]').click();
+  $('#side [data-pg=europe]').click();
   await until(() => w.bmw?.europe?.web && /free ENTSO-E security token/.test(text($('#euKey'))));
   assert.match(text($('#euKey')), /kept in this browser \(not encrypted\).*passes it to ENTSO-E alone/);
   assert.match(text($('#euKey')), /Using the ConstraintIQ proxy at http:\/\/localhost:8787/);
@@ -2512,7 +2572,7 @@ test('browser copy: elsewhere the page asks for a proxy address, remembers it an
   const via = viaProxy(seen, 'https://neyroudhuw-tech.github.io');
   const p = await openPage({europe: true, url: 'https://neyroudhuw-tech.github.io/Balancing-Mech/', open: fakeOpenDirect, proxy: (url, init) => url.startsWith('https://neyroudhuw-tech.github.io/') ? Promise.resolve({ok: false, status: 404, json: async () => { throw new Error('not JSON'); }}) : via(url, init)});
   const {$, w, text, until} = p;
-  $('#pgTabs button[data-pg=europe]').click();
+  $('#side [data-pg=europe]').click();
   await until(() => $('#euProxyForm'));
   assert.equal(w.bmw, undefined, 'no proxy at the address the page came from');
   $('#euProxyIn').value = 'not a url';
@@ -2581,15 +2641,15 @@ test('GitHub Pages workflow tests the app and publishes app/', () => {
 
 test('public web copies leave out Admin; the desktop app and this computer keep it', async () => {
   const pub = await openPage({url: 'https://balancing-mech.example.workers.dev/', seed: w => { w.__bmwTest.publicWeb = true; w.localStorage.setItem('bmw_page', 'admin'); }});
-  assert.equal(pub.$('#pgTabs button[data-pg=admin]'), null);
+  assert.equal(pub.$('#side [data-pg=admin]'), null);
   assert.equal(pub.$('#pgAdmin').hidden, true);
   pub.T.showPage('admin');
   assert.equal(pub.$('#pgAdmin').hidden, true, 'cannot be reached another way');
   assert.equal(pub.$('#pgData').hidden, false);
   const local = await openPage({url: 'http://localhost:8787/', seed: w => { w.__bmwTest.publicWeb = true; }});
-  assert.ok(local.$('#pgTabs button[data-pg=admin]'));
+  assert.ok(local.$('#side [data-pg=admin]'));
   const desk = await openPage({bmw: () => ({desktop: true, onCheck() {}, getLogin: async () => false}), seed: w => { w.__bmwTest.publicWeb = true; }});
-  assert.ok(desk.$('#pgTabs button[data-pg=admin]'));
+  assert.ok(desk.$('#side [data-pg=admin]'));
   for (const p of [pub, local, desk]) p.w.close();
 });
 
@@ -2895,7 +2955,7 @@ test('forecasts: the lab tests a model day by day against NESO, explains a forec
   SOLAR_GAP = [day(-20), day(-19), day(-18)];
   const p = await openPage({demand: true, lab: true, demDays: 120, demFc: 20, open: fakeMeteo}), {$, w, text, until, T, errors} = p;
   try {
-    $('#pgTabs button[data-pg=forecasts]').click();
+    $('#side [data-pg=forecasts]').click();
     assert.equal($('#pgForecasts').hidden, false);
     await until(() => T.DEM.act && !T.DEM.busy && /No forecasts recorded yet/.test(text($("#fcBody"))), 10000);
     const body = text($('#fcBody'));
@@ -2983,7 +3043,7 @@ test('forecasts: the daily job records tomorrow once and scores earlier days', a
 
 test('insights: written pieces from the data, a report to send on and text to copy', async () => {
   const p = await openPage({costs: true, seed: w => Object.defineProperty(w.navigator, 'clipboard', {configurable: true, value: {writeText: async t => { w.__copied = t; }}})}), {$, w, text, until, T, blobText, errors} = p;
-  $('#pgTabs button[data-pg=insights]').click();
+  $('#side [data-pg=insights]').click();
   assert.equal($('#pgInsights').hidden, false);
   assert.equal(w.localStorage.getItem('bmw_page'), 'insights');
   const piece = () => text($('#insBody .inspiece'));
@@ -3477,7 +3537,7 @@ test('go-live: on a domain of its own the page finds its proxy, and the About pa
     $('footer.band [data-goabout]').click();
     assert.equal($('#pgAbout').hidden, false);
     assert.equal(w.localStorage.getItem('bmw_page'), 'about');
-    assert.equal($('#aboutNav button[data-pg=about]').getAttribute('aria-current'), 'page');
+    assert.equal($('#aboutNav [data-pg=about]').getAttribute('aria-current'), 'page');
     const body = text($('#pgAbout'));
     assert.match(body, /No cookies, no advertising and no tracking scripts/);
     assert.match(body, /The address itself is not kept/);
@@ -3491,4 +3551,21 @@ test('go-live: on a domain of its own the page finds its proxy, and the About pa
     assert.equal($('#admBtn'), null, 'no Admin on a public domain');
     assert.deepEqual(errors, []);
   } finally { w.close(); }
+});
+
+// ConstraintIQ Pro is coming soon: nothing is sold; the free limits mention it, and the watchlist holds three
+test('pro: coming soon, with nothing to buy, and a watchlist of three stations', async () => {
+  const p = await openPage({url: 'https://constraintiq.example/', seed: w => { w.__bmwTest.publicWeb = true; }});
+  const $$ = s => [...p.w.document.querySelectorAll(s)];
+  assert.equal(p.T.isPro(), false); assert.equal(p.T.cmpMax(), 31); assert.equal(p.T.ownMax(), 184); assert.equal(p.T.brMax(), 92);
+  for (let i = 0; i < 4; i++) $$('#rank [data-watch]').filter(b => b.getAttribute('aria-pressed') === 'false')[0].click();
+  assert.equal(p.T.WATCH().length, 3); assert.match(p.$('#watchTbl').textContent, /holds 3 stations.*coming soon/);
+  assert.equal(p.$('#watchSec').hidden, false); assert.equal($$('#watchTbl tbody tr').length, 3);
+  $$('#rank [data-watch]').filter(b => b.getAttribute('aria-pressed') === 'true')[0].click();
+  assert.equal(p.T.WATCH().length, 2);
+  p.$('[data-pg="pro"]').click();
+  const t = p.$('#proBody').textContent;
+  assert.match(t, /Coming soon/); assert.doesNotMatch(t, /£\d|Stripe|Pay /);
+  assert.equal(p.w.document.querySelectorAll('[data-pro], a[href*="stripe"], input#proKeyIn').length, 0);
+  assert.doesNotMatch(html, /stripe\.com|\/pay\/|ciq-pay|LICENCE_PUB/i);
 });
