@@ -936,6 +936,7 @@ body.rail .theme{flex-direction:column}
     <label class="f">From<input type="date" id="cFrom" required></label>
     <label class="f">To<input type="date" id="cTo" required></label>
     <button class="go" id="cmpGo" type="submit">Compare</button>
+    <span class="brpre" role="group" aria-label="Quick periods"><button type="button" class="ghost" data-cmppre="7">Last 7 days</button><button type="button" class="ghost" data-cmppre="14">Last 14 days</button><button type="button" class="ghost" data-cmppre="30">Last 30 days</button></span>
   </form></div>
   <div id="cmpStatus" class="small muted"></div>
   <div class="scroll"><table id="cmp"></table></div>
@@ -2610,6 +2611,7 @@ async function loadVs(M){
     try{const c=await loadLight(d);if(c.off>0)C.days.push({D:d,off:c.off,bid:c.bid,trd:c.trd,trdOk:c.trdOk!==false});else C.fail.push(d)}
     catch(e){logErr(`comparing with ${d}`,e);C.fail.push(d)}
     C.done++;if(VS===C)renderVs();
+    if(C.done===C.n&&PAGE==='data'&&DVIEW==='compare'&&!CMP_AUTO)cmpAuto().catch(e=>logErr('compare days from saved days',e));
   }
 }
 function renderVs(){queueMicrotask(()=>renderCC());
@@ -5014,9 +5016,24 @@ $('#cmpForm').addEventListener('submit',async e=>{
     try{res.push(lightSummary(await loadLight(d)))}catch(err){logErr(`compare days, ${d}`,err);res.push({D:d,err:true})}
     renderCmp(res);
   }
-  $('#cmpStatus').textContent=`Compared ${days.length} day${days.length>1?'s':''}.${days.length===cap&&b>days[cap-1]?` Capped at ${cap} days.${proNote('cmp')}`:''}`;
+  $('#cmpStatus').textContent=`Compared ${days.length} day${days.length>1?'s':''}.${days.length===cap&&b>days[cap-1]?` Capped at ${cap} days.${proNote('cmp')}`:''}${CMP_AUTO===1?` These days were already saved ${HERE}, so nothing was fetched.`:''}`;
+  if(CMP_AUTO===1)CMP_AUTO=2;
   $('#cmpGo').disabled=false;
 });
+$('#cmpForm').addEventListener('click',e=>{const b=e.target.closest('[data-cmppre]');if(!b||$('#cmpGo').disabled)return;
+  const to=shift(londonToday(),-1);$('#cTo').value=to;$('#cTo').dataset.touched='1';$('#cFrom').value=shift(to,1-(+b.dataset.cmppre));
+  $('#cmpForm').dispatchEvent(new Event('submit',{cancelable:true}))});
+// Compare days opens on its own only when every day is already saved (in this browser, or fetched this session for the hero's comparisons)
+var CMP_AUTO=0;
+async function lightHave(D){if(D>shift(londonToday(),-3)){const m=LMEM.get(D);return !!(m&&Date.now()-m.t<36e5)}try{const c=await dayCache.get(D);return !!(c&&c.D===D&&c.st)}catch(e){return false}}
+async function cmpAuto(){
+  if(CMP_AUTO||$('#cmpGo').disabled||$('#cmp').tBodies[0]?.rows.length)return;CMP_AUTO=-1;
+  const span=async(a,b)=>{for(let d=a;d<=b;d=shift(d,1))if(!(await lightHave(d)))return false;return true};
+  let a=$('#cFrom').value,b=$('#cTo').value;if(!a||!b){CMP_AUTO=0;return}
+  if(!(await span(a,b))){if($('#cTo').dataset.touched||!MODEL){CMP_AUTO=0;return}b=shift(MODEL.D,-1);a=shift(b,-6);if(!(await span(a,b))){CMP_AUTO=0;return}$('#cFrom').value=a;$('#cTo').value=b}
+  if($('#cmpGo').disabled||$('#cmp').tBodies[0]?.rows.length){CMP_AUTO=0;return}
+  CMP_AUTO=1;$('#cmpForm').dispatchEvent(new Event('submit',{cancelable:true}));
+}
 function renderCmp(res){
   CMPRES=res;if(PAGE==='product')renderProduct();
   const ok=res.filter(r=>!r.err),max=Math.max(1,...ok.map(r=>r.total));
@@ -5331,6 +5348,7 @@ function setView(v){
   if(v==='live'&&MAPM!=='live'){MAPM='live';store.set('bmw_mapm',MAPM);if(MODEL)renderMap()}
   if(v==='overview')ccTab(CCT);
   if(v==='owners'&&PAGE==='data')ownAuto().catch(e=>logErr('league tables from saved days',e));
+  if(v==='compare'&&PAGE==='data')cmpAuto().catch(e=>logErr('compare days from saved days',e));
 }
 // go to a page by its URL key (?p=)
 function go(key){
@@ -5358,7 +5376,7 @@ function showPage(p){
   if(PAGE==='battrev')renderBr();
   if(PAGE==='pro')renderPro();
   if(PAGE==='europe')openEurope();
-  if(PAGE==='data'){if(DVIEW==='overview')ccTab(CCT);if(DVIEW==='owners')ownAuto().catch(e=>logErr('league tables from saved days',e));for(const st of Object.values(MAPS))if(st.P)paintMap(st)}
+  if(PAGE==='data'){if(DVIEW==='overview')ccTab(CCT);if(DVIEW==='owners')ownAuto().catch(e=>logErr('league tables from saved days',e));if(DVIEW==='compare')cmpAuto().catch(e=>logErr('compare days from saved days',e));for(const st of Object.values(MAPS))if(st.P)paintMap(st)}
   liveTimer();
 }
 // the menu's links are real links (?p=…): a click moves the page here and adds a step to the browser's history
@@ -5397,7 +5415,8 @@ function renderGuide(){
   const kwh=gKwh(),t=BSUOS[+$('#gTar').value]||BSUOS[1];
   if(!isFinite(kwh))$('#gOut').innerHTML='<p class="err">Enter your yearly use in kWh, from 0 to 100,000.</p>';
   else{const yr=kwh/1000*t.r,inc=yr*1.05;
-    $('#gOut').innerHTML=`<div class="gbig">${gbp(inc)} a year</div><p class="small">including 5% VAT (${gbp(yr)} before VAT), about ${money(inc/12)} a month, for ${fmtN(kwh)} kWh a year at £${t.r.toFixed(2)} per MWh (${fmtN(t.r/10,2)}p per kWh).${t.l.includes('draft')?' This rate is a draft and may change.':''}</p>`}
+    $('#gOut').innerHTML=`<div class="gbig">${gbp(inc)} a year</div><p class="small">including 5% VAT (${gbp(yr)} before VAT), about ${money(inc/12)} a month, for ${fmtN(kwh)} kWh a year at £${t.r.toFixed(2)} per MWh (${fmtN(t.r/10,2)}p per kWh).${t.l.includes('draft')?' This rate is a draft and may change.':''}</p>${(()=>{const nx=BSUOS[BSUOS.indexOf(t)+1];if(!nx)return '';const n=kwh/1000*nx.r*1.05,d=n-inc;
+      return `<p class="gnext"><b>${esc(nx.l)}</b>: £${nx.r.toFixed(2)} per MWh, so ${gbp(n)} a year with VAT, ${Math.abs(d)<0.5?'about the same':`${gbp(Math.abs(d))} ${d>0?'more':'less'}`}.${nx.l.includes('draft')?' NESO\'s draft, which may change.':''}</p>`})()}`}
   const M=MODEL,el=$('#gDay');
   if(!M||M.cfOff<=0&&!M.trdCost){el.innerHTML=`<p class="muted">${M?'No balancing money for this day.':'Loading the latest day… If it does not appear, pick a day under <button type="button" class="linkbtn" data-pg-go="day">Daily settlement</button>.'}</p>`;return}
   const dr=M.rows.filter(r=>r.dem!=null&&r.dem>0),dem=dr.reduce((a,r)=>a+r.dem*.5,0);
@@ -7237,6 +7256,27 @@ function bldLoad(){try{const o=JSON.parse(store.get('bmw_dash')||'');if(o&&o.v==
 let BLD=bldLoad(),BED=null,BDEL='';
 const BAI={busy:false,err:'',answer:'',props:[],key:null,keyMsg:'',tile:''};
 const bldSave=()=>store.set('bmw_dash',JSON.stringify(BLD));
+// starter dashboards: ordinary tiles on the loaded day's products, to change or delete like any others
+const BLD_TPL={
+  'Trading morning screen':[
+    {title:'System buy price against the market index',product:'prices',table:'detail',chart:'line',x:'start',y:['system_buy_price','market_index'],wide:true},
+    {title:'Cost by half-hour',product:'halfhours',chart:'stack',x:'start',y:['offers_gbp','bids_gbp','trades_gbp'],wide:true},
+    {title:'De-rated margin',product:'margin',table:'detail',chart:'line',x:'start',y:['derated_margin_mw']},
+    {title:'Wind against its forecast',product:'wind',table:'detail',chart:'line',x:'start',y:['wind_outturn_mw','wind_forecast_mw']},
+    {title:'Stations paid most to turn up',product:'rank',chart:'bar',x:'group',y:['offers_gbp'],sort:'desc',limit:10,wide:true}],
+  'Battery operator monitor':[
+    {title:'Batteries and gas turned up, by half-hour',product:'battgas',table:'detail',chart:'line',x:'start',y:['battery_mwh','gas_mwh'],wide:true},
+    {title:'Battery share of the two',product:'battgas',table:'detail',chart:'line',x:'start',y:['battery_share']},
+    {title:'Battery stations by net £ per MW',product:'batteries',chart:'bar',x:'group',y:['net_per_mw'],sort:'desc',limit:10},
+    {title:'System buy price against the market index',product:'prices',table:'detail',chart:'line',x:'start',y:['system_buy_price','market_index'],wide:true}],
+  'Scottish wind constraint tracker':[
+    {title:'Energy turned down by region',product:'regions',chart:'bar',x:'region',y:['turned_down_mwh'],wide:true},
+    {title:'Bid money by region (negative: units paid NESO)',product:'regions',chart:'bar',x:'region',y:['bids_gbp']},
+    {title:'Turned up by region',product:'regions',chart:'bar',x:'region',y:['turned_up_mwh']},
+    {title:'Wind against its forecast',product:'wind',table:'detail',chart:'line',x:'start',y:['wind_outturn_mw','wind_forecast_mw','difference_mw'],wide:true}]
+};
+function bldFromTpl(k){const L=BLD_TPL[k];if(!L)return null;let nm=k;if(BLD.boards[nm])for(let i=2;;i++)if(!BLD.boards[`${nm} (${i})`]){nm=`${nm} (${i})`;break}
+  BLD.boards[nm]={tiles:L.map(bldClean).filter(Boolean)};BLD.cur=nm;BED=null;bldSave();renderBuilder();bldMsg(`Made "${nm}" with ${BLD.boards[nm].tiles.length} tiles: change or remove any of them.`);return nm}
 const bldBoard=()=>BLD.boards[BLD.cur]||(BLD.boards[BLD.cur]={tiles:[]});
 const bldId=()=>'t'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
 // a tile spec made safe: known product, table, chart, fields and choices only
@@ -7347,6 +7387,7 @@ function renderBuilder(){
       <label class="f">Dashboard<select id="bldSel">${names.map(n=>`<option${n===BLD.cur?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
       <label class="f">Name<input id="bldName" value="${esc(BLD.cur)}" maxlength="60"></label>
       <button type="button" data-bact="rename">Rename</button><button type="button" data-bact="new">New dashboard</button>
+      <label class="f">Start from<select id="bldTpl"><option value="">A starter dashboard…</option>${Object.keys(BLD_TPL).map(k=>`<option>${esc(k)}</option>`).join('')}</select></label>
       <button type="button" class="ghost" data-bact="del">${BDEL===BLD.cur?'Delete: are you sure?':'Delete'}</button>
       <button type="button" class="ghost" data-bact="export">Export (JSON)</button>
       <label class="ghost bimp">Import (JSON)<input type="file" id="bldImp" accept=".json,application/json"></label>
@@ -7454,6 +7495,7 @@ document.addEventListener('click',e=>{
   }
 });
 document.addEventListener('change',e=>{
+  if(e.target.id==='bldTpl'){if(e.target.value)bldFromTpl(e.target.value);return}
   if(e.target.id==='bldSel'){BLD.cur=e.target.value;BED=null;BDEL='';bldSave();renderBuilder();return}
   if(e.target.id==='bldImp'){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const {n,skipped}=bldImport(String(r.result));renderBuilder();bldMsg(`Imported ${n} dashboard${n>1?'s':''}${skipped?`; ${skipped} tile${skipped>1?'s':''} named a data product this version doesn't have and were left out`:''}.`)}catch(x){bldMsg(x.message,true)}};r.readAsText(f);return}
   if(!e.target.closest('#bedForm'))return;
@@ -8412,7 +8454,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{GB,GSP,chartNums,PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{GB,GSP,chartNums,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
