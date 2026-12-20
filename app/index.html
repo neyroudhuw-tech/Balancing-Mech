@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' http://localhost:* http://127.0.0.1:* https://*.workers.dev https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' http://localhost:* http://127.0.0.1:* https://*.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
 <title>ConstraintIQ</title>
 <meta name="description" content="Who got paid to balance Britain&#8217;s grid: Balancing Mechanism payments by station and owner, constraints, batteries, prices and demand forecasts, from Elexon and NESO data.">
 <meta name="theme-color" content="#0a4a35">
@@ -436,7 +436,7 @@ pre.adlog{max-height:380px;overflow:auto;font-size:12px;line-height:1.45;backgro
 .eumap{max-width:520px;aspect-ratio:429/592;margin-top:10px}
 .eumap svg{width:100%;height:100%;display:block}
 .euland{fill:var(--mist);stroke:var(--axis);stroke-width:.6}
-.eusplit{stroke:var(--crit);opacity:.6;stroke-linecap:round}
+.eusplit{stroke:var(--crit);opacity:.6;stroke-linecap:round;cursor:pointer;pointer-events:stroke}.eusplit:hover{opacity:1}
 .euz{cursor:pointer}.euz circle{stroke:var(--card);stroke-width:1}.euz text{font-size:9px;fill:var(--ink2);pointer-events:none}
 .euz:hover circle{stroke:var(--ink)}.euz.sel circle{stroke:var(--ink);stroke-width:2.2}.euz.sel text{fill:var(--ink);font-weight:700}
 #euTable tr.sel>td{background:var(--mist);font-weight:600}
@@ -648,6 +648,7 @@ body.rail .theme{flex-direction:column}
 .ccpills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.ccpills button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;color:var(--ink)}.ccpills button:hover{background:var(--mist)}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.kpis.two{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 14px}
 @media(max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.kpis{grid-template-columns:1fr}}
+.kpi.skel .kl,.kpi.skel .kn,.kpi.skel .ks{background:var(--line);border-radius:6px;height:10px;margin:4px 0;animation:skel 1.2s ease-in-out infinite alternate}.kpi.skel .kn{height:22px;width:60%}.kpi.skel .ks{width:85%}@keyframes skel{from{opacity:.45}to{opacity:1}}@media (prefers-reduced-motion:reduce){.kpi.skel *{animation:none}}tr.ccrow{cursor:pointer}tr.ccrow:hover td,tr.ccrow:focus td{background:var(--canvas)}
 .kpi{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
 .kpi .kl{font-size:12.5px;color:var(--ink2);font-weight:600}.kpi .kn{font:600 clamp(22px,2.2vw,28px)/1.2 "Space Grotesk",Inter,system-ui,sans-serif;margin:4px 0}.kpi .ks{font-size:12.5px;color:var(--ink2)}
 .kpi button{margin-top:6px}
@@ -744,7 +745,7 @@ body.rail .theme{flex-direction:column}
   <div class="ccpills" id="ccPills"></div>
 </div></section>
 <section class="band cc" id="ccIntel" aria-label="Intelligence"><div class="wrap">
-  <div class="kpis two" id="ccKpis"></div>
+  <div class="kpis two" id="ccKpis" aria-busy="true"><div class="kpi skel" aria-hidden="true"><div class="kl"></div><div class="kn"></div><div class="ks"></div></div><div class="kpi skel" aria-hidden="true"><div class="kl"></div><div class="kn"></div><div class="ks"></div></div><div class="kpi skel" aria-hidden="true"><div class="kl"></div><div class="kn"></div><div class="ks"></div></div><div class="kpi skel" aria-hidden="true"><div class="kl"></div><div class="kn"></div><div class="ks"></div></div></div>
   <div class="cctabs sm" role="tablist" aria-label="Intelligence" id="ccIntelTabs"><button type="button" role="tab" data-ci="drivers">Top cost drivers</button><button type="button" role="tab" data-ci="misses">Forecast misses</button><button type="button" role="tab" data-ci="risk">Next 48h risk</button></div>
   <div id="ccIntelBody" role="tabpanel"></div>
 </div></section>
@@ -791,11 +792,12 @@ body.rail .theme{flex-direction:column}
         <button type="button" role="tab" data-t="lead" aria-selected="false">Lead party</button>
         <button type="button" role="tab" data-t="fuel" aria-selected="false">Fuel</button>
       </div>
-      <select id="topN" aria-label="Rows to show"><option value="10">Top 10</option><option value="25">Top 25</option><option value="50">Top 50</option></select>
+      <select id="topN" aria-label="Rows to show"><option value="10">Top 10</option><option value="25">Top 25</option><option value="50">Top 50</option><option value="9999">All</option></select>
     </div>
   </div>
   <div class="rankctl rstools" id="rankCtl">
     <input type="search" id="rankQ" placeholder="Search by station, code, owner or lead party" aria-label="Search stations" autocomplete="off">
+    <label class="chk small" title="Of the 12 units paid most to turn up, those paid in half-hours their own plan (physical notification) had them at zero. A zero plan is not proof of anything."><input type="checkbox" id="rankZero">Paid with no plan to run</label>
     <select id="rankSort" aria-label="Sort stations by"><option value="paid">Sort by: paid</option><option value="owner">Sort by: owner</option><option value="x">Sort by: × market</option><option value="price">Sort by: average £/MWh</option><option value="vol">Sort by: MWh</option><option value="name">Sort by: name</option></select>
   </div>
   <div class="scroll"><table id="rank"></table></div>
@@ -1216,6 +1218,7 @@ body.rail .theme{flex-direction:column}
     <li><b>Your choices stay in your browser.</b> The day, page, filters, dashboards and settings you pick are kept in this browser's local storage so the page remembers them. They are never sent to us. Clearing the site's data in your browser removes them.</li>
     <li><b>Counting visits.</b> When the page is loaded from this site, the server records one count with the page's path, the country Cloudflare gives for the connection, whether the browser looks like a robot, and a code made by scrambling (hashing) your IP address and browser name with a secret and the date. The address itself is not kept, and the code changes every day, so a visitor can be counted once a day but not followed. The counts are kept in Cloudflare's analytics store, which deletes them after about three months.</li>
     <li><b>The data sources.</b> Your browser fetches figures straight from the public sources listed below, so, as with any website, they see your IP address.</li>
+    <li><b>Postcodes.</b> A postcode typed on Your area is sent to postcodes.io to find its council, and only then. Nothing else goes with it, and this site keeps nothing.</li>
     <li><b>The Europe page.</b> Sources that a browser can't reach directly are fetched through this site's proxy on Cloudflare, which passes the request, and your ENTSO-E token or key if you give one, only to that source. It stores nothing. Each address may make a limited number of proxy calls a minute.</li>
     <li><b>Your own keys.</b> An ENTSO-E token, a national source's key or a Claude API key you enter is kept in this browser, not encrypted: anyone who can use this browser profile, and browser extensions with access to this site, could read it. Remove it with the page's Forget button or by clearing the site's data. The desktop app keeps keys encrypted.</li>
     <li><b>The AI help</b> in the dashboard builder is optional and uses your own Claude API key. It sends the tile's settings and the summed-up figures it draws to Anthropic (api.anthropic.com), never the full detail; Anthropic's terms apply to what you send.</li>
@@ -1234,6 +1237,7 @@ body.rail .theme{flex-direction:column}
   <ul class="small">
     <li><b>Elexon</b>, Insights Solution: the Balancing Mechanism, generation, demand and prices. Contains BMRS data © Elexon Limited copyright and database right 2026. Used under <a href="https://www.elexon.co.uk/bsc/operations-settlement/bsc-central-services/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/" target="_blank" rel="noopener">Elexon's BMRS data licence</a>.</li>
     <li><b>NESO</b> (National Energy System Operator) data portal: balancing costs, BSUoS, demand forecasts, embedded wind and solar forecasts, boundary flows, response and reserve auctions, the TEC register. Supported by National Energy SO Open Data (<a href="https://www.neso.energy/data-portal/neso-open-licence" target="_blank" rel="noopener">NESO Open Licence</a>).</li>
+    <li><b>postcodes.io</b> (Ideal Postcodes), council by postcode from the ONS Postcode Directory: contains OS data © Crown copyright and database right; contains Royal Mail data © Royal Mail copyright and database right; source: Office for National Statistics, licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>.</li>
     <li><b>Carbon Intensity API</b> (carbonintensity.org.uk, NESO and partners), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</li>
     <li><a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</li>
     <li><b>Ofgem</b>, default tariff cap levels, and <b>DESNZ</b>, Renewable Energy Planning Database: contains public sector information licensed under the Open Government Licence v3.0.</li>
@@ -1949,7 +1953,7 @@ async function loadLive(){
     }
     const fr=freq&&freq.length?freq[freq.length-1]:null;
     const bounds=bnd?BOUNDS.map(b=>{const r=bnd.find(x=>x['Constraint Group']===b.g);if(!r)return null;const fl=Number(r.Flow_MW),lim=Number(r.Limit_MW);return isFinite(fl)&&lim>0?{...b,flow:fl,limit:lim,ratio:fl/lim}:null}).filter(Boolean):[];
-    LIVE.data={now,units,stations:liveStations(units),gen,ics,at,freq:fr,bounds,slot:londonSlot(now),nAcc:acc?new Set(acc.map(r=>r.bmUnit)).size:0};
+    LIVE.data={now,units,stations:liveStations(units),gen,ics,at,freq:fr,bounds,slot:londonSlot(now),nAcc:acc?new Set(acc.map(r=>r.bmUnit)).size:0,boa:acc&&acc.length?acc.reduce((a,r)=>(r.acceptanceTime||r.timeFrom||'')>a?(r.acceptanceTime||r.timeFrom):a,''):null};
   }catch(e){fail('reference data',e)}
   finally{LIVE.err=err;LIVE.busy=false;LIVE.next=Date.now()+LIVE_EVERY}
   if(MAPM==='live')renderLive();
@@ -1974,7 +1978,7 @@ function renderLiveBar(busy){renderPulse();
   const el=$('#liveBar'),D=LIVE.data;if(MAPM!=='live'){el.hidden=true;return}
   el.hidden=false;
   const gw=v=>(v<=-50?'−':'')+fmtN(Math.abs(v)/1000,1)+' GW';
-  let h=`<div class="lvtop"><span class="lvpulse" aria-hidden="true"></span><b>Live</b><span class="muted">${busy?'Updating…':D?`Updated ${esc(hhmm(D.now))}${D.at?`, generation to ${esc(hhmm(D.at))}`:''} · refreshes every 5 minutes while this tab is open`:'Loading…'}</span><span class="small" id="lvCount" role="timer">${busy?'':LIVE.paused?'Paused':D?`Next refresh in ${liveLeft()}`:''}</span><button type="button" class="ghost" id="livePause" aria-pressed="${LIVE.paused}">${LIVE.paused?'Resume':'Pause'}</button><button type="button" id="liveNow"${busy?' disabled':''}>Refresh now</button></div>`;
+  let h=`<div class="lvtop"><span class="lvpulse" aria-hidden="true"></span><b>Live</b><span class="muted">${busy?'Updating…':D?`Updated ${esc(hhmm(D.now))}${D.at?` · generation and interconnectors to ${esc(hhmm(D.at))}`:''}${D.boa?` · latest acceptance ${esc(hhmm(D.boa))}`:''} · refreshes every 5 minutes while this tab is open`:'Loading…'}</span><span class="small" id="lvCount" role="timer">${busy?'':LIVE.paused?'Paused':D?`Next refresh in ${liveLeft()}`:''}</span><button type="button" class="ghost" id="livePause" aria-pressed="${LIVE.paused}">${LIVE.paused?'Resume':'Pause'}</button><button type="button" id="liveNow"${busy?' disabled':''}>Refresh now</button></div>`;
   if(D&&D.bounds.length){const top=[...D.bounds].sort((a,b)=>b.ratio-a.ratio).slice(0,3);
     h+=`<div class="lvpills" role="group" aria-label="Fullest boundaries now"><span class="small muted">Fullest boundaries now:</span>${top.map(b=>`<button type="button" class="lvpill b${bcls(b.ratio)}" data-bzoom="${esc(b.g)}" title="Zoom the map to ${esc(b.l)}">${esc(b.short||b.g)}: ${esc(pct(b.ratio))} of limit</button>`).join('')}</div>`}
   h+=`<p class="lvlegend small muted"><span class="lgdot up"></span>Turned up from plan · <span class="lgdot dn"></span>Turned down from plan · green arrows importing, grey exporting · dashed lines: boundaries, coloured by how full · a dashed circle is a region's units with no mapped site</p>`;
@@ -2661,6 +2665,7 @@ function chartNums(M){
 function renderAll(){
   const M=MODEL;if(!M)return;
   try{chartNums(M)}catch(e){logErr('chart lines',e)}
+  if(PAGE==='data'&&DVIEW==='owners')ownAuto().catch(e=>logErr('league tables from saved days',e));
   const bmNet=M.cfOff+M.cfBid,total=bmNet+M.trdCost;
   const st=M.stations[0];
   const peak=M.rows.filter(r=>{const h=+r.t.slice(0,2);return h>=16&&h<19});
@@ -2718,7 +2723,7 @@ function renderMap(){
   $('#mapLede').textContent='Each station at its site. Profile sizes circles by offers plus bids and colours them by which was larger: blue where turn up (offers) was larger, orange where turn down (bids) was. Use the chips to show one profile at a time. Stations without a mapped site are added up at their region (dashed). Click a circle or a name for details; zoom with + and −, a double-click or Ctrl + scroll; the corner button fills the window.';
   renderMapInto({map:'#map',key:'#mapKey',list:'#mapList',cov:'#mapCov',panel:'#mapPanel'},M.stations,MAPM,dayLabel(M.D),'day',1);
 }
-const RS={q:'',sort:store.get('bmw_rsort')||'paid'};
+const RS={q:'',sort:store.get('bmw_rsort')||'paid',zero:false};
 const ownText=r=>{const os=ownersOf(r.key,r.lead);return os[0].via==='none'?'':os.map(x=>x.o+(x.s<1?' '+Math.round(x.s*100)+'%':'')).join(', ')};
 const RSORT={
   paid:(a,b)=>b.off-a.off,
@@ -2731,10 +2736,12 @@ const RSORT={
 function renderStationRank(){
   const M=MODEL,T=thr(),q=RS.q.trim().toLowerCase();
   const all=M.stations.filter(r=>r.off>0).map((r,i)=>({...r,rank:i+1,own:ownText(r)}));
-  let list=q?all.filter(r=>[r.label,r.code,r.sub,r.key,r.own].join(' ').toLowerCase().includes(q)):all.slice(0,TOPN);
+  const zk=RS.zero?new Set((M.hold||[]).filter(h=>h.bmOnly>0).map(h=>h.u.id)):null;
+  const keep=r=>(!q||[r.label,r.code,r.sub,r.key,r.own].join(' ').toLowerCase().includes(q))&&(!zk||r.units.some(u=>zk.has(u.id)));
+  let list=q||zk?all.filter(keep):all.slice(0,TOPN);
   list=[...list].sort(RSORT[RS.sort]||RSORT.paid);
   const max=all[0]?.off||1,flagged=all.filter(r=>r.price/M.midAvg>=T).length;
-  $('#rankLede').textContent=`Offer cashflows by station. ${flagged} stations averaged ${T}× the market index or more (${fmtP(M.midAvg*T)}/MWh). ${q?`${list.length} of ${all.length} stations match "${RS.q.trim()}".`:`Showing the top ${Math.min(TOPN,all.length)} by money paid; search to find any station.`} The top three are marked 1, 2 and 3.`;
+  $('#rankLede').textContent=`Offer cashflows by station. ${flagged} stations averaged ${T}× the market index or more (${fmtP(M.midAvg*T)}/MWh). ${q||zk?`${list.length} of ${all.length} stations ${q?`match "${RS.q.trim()}"`:''}${q&&zk?' and ':''}${zk?`were paid in half-hours their plan had them at zero (of the ${(M.hold||[]).length} units checked)`:''}.`:`Showing the top ${Math.min(TOPN,all.length)} by money paid; search to find any station.`} The top three are marked 1, 2 and 3.`;
   $('#rankSort').value=RS.sort;
   const th=(k,label,cls='',j)=>`<th class="${cls}"${RS.sort===k?` aria-sort="${k==='owner'||k==='name'?'ascending':'descending'}"`:''}><button type="button" class="sorth" data-sort="${k}">${esc(label)}</button>${j?' '+`<span class="jt" tabindex="0" data-tip="${esc(JT[j])}" aria-label="What is ${esc(label)}?">?</span>`:''}</th>`;
   const medal=n=>n<=3?`<span class="medal m${n}" data-tip="${['','Paid the most','Paid the second most','Paid the third most'][n]} to turn up on ${esc(dayLabel(M.D))}">${n}</span>`:n;
@@ -4402,7 +4409,7 @@ function renderArea(){
   const head=`<div class="kick muted">Your area</div><h1>Renewables, storage and the grid, council by council</h1><p class="lede">Every wind, solar, battery, hydro and bioenergy project of 1 MW or more in a council area, from operating to in planning, with the grid region it sits in and what NESO paid stations nearby to turn down and up. For planners, councillors and anyone preparing a local energy plan or a planning response.</p>
 `;
   const X=AR.X=AR.c?area(AR.c):null;
-  const frame=`<div class="mapframe"><div class="mapbox sitmap" id="arMap"></div><div class="mfloat"><form class="msearch" id="arForm" role="search"><input id="arIn" list="arList" autocomplete="off" placeholder="Search for a council" aria-label="Council" value="${esc(AR.c)}" required><button class="go" type="submit">Show</button></form><datalist id="arList">${opts}</datalist><div class="mseg" role="group" aria-label="Shade councils by">${Object.entries(AR_M).map(([k,[l,t]])=>`<button type="button" data-arm="${k}" aria-pressed="${AR.mm===k}" data-tip="${esc(t)}">${esc(l)}</button>`).join('')}</div></div>${arLegend(X,AR_C_PAGE)}</div>`;
+  const frame=`<div class="mapframe"><div class="mapbox sitmap" id="arMap"></div><div class="mfloat"><form class="msearch" id="arForm" role="search"><input id="arIn" list="arList" autocomplete="off" placeholder="Council or postcode" aria-label="Council or postcode" value="${esc(AR.c)}" required><button class="go" type="submit">Show</button></form><datalist id="arList">${opts}</datalist><div class="mseg" role="group" aria-label="Shade councils by">${Object.entries(AR_M).map(([k,[l,t]])=>`<button type="button" data-arm="${k}" aria-pressed="${AR.mm===k}" data-tip="${esc(t)}">${esc(l)}</button>`).join('')}</div></div>${arLegend(X,AR_C_PAGE)}</div>`;
   if(!X){const L=areaTotals().slice().sort((a,b)=>(b.a+b.p)-(a.a+a.p)).slice(0,15);
     el.innerHTML=head+`<div class="arlay"><div>${frame}<p class="small muted">Councils from ONS boundaries (May 2026); each project counts in the council its site is in. Hover for figures; click a council to open it.</p></div><div><h2 style="margin-top:0">Councils with the most consented and planned</h2><p class="small muted">Choose one to see its projects. ${esc(AREA.ed)}: ${fmtN(AREA.rows.length)} projects in ${fmtN(AREA.A.length)} councils.</p><div class="scroll"><table><thead><tr><th>Council</th><th class="num">Operating</th><th class="num">Under construction</th><th class="num">Consented</th><th class="num">In planning</th><th class="num">Of which batteries, consented or planned</th></tr></thead><tbody>${L.map(t=>`<tr><td><button type="button" class="linkbtn" data-ar="${esc(t.c)}">${esc(t.c)}</button></td><td class="num">${esc(arMW(t.o))}</td><td class="num">${esc(arMW(t.c_))}</td><td class="num">${esc(arMW(t.a))}</td><td class="num">${esc(arMW(t.p))}</td><td class="num">${esc(arMW(t.batt))}</td></tr>`).join('')}</tbody></table></div></div></div>`;
     wireZoom($('#arMap'),AR.all,(vb,z)=>arMapSvg(null,AR_C_PAGE,{vb,z,tips:true,mm:AR.mm}));return}
@@ -4439,7 +4446,19 @@ ${X.src&&X.near.length?`<h2>Stations within ${AR_KM} km paid to turn down or up<
 <h2>What the data can't show</h2><ul class="m">${AR_CANT.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
 <p class="m">Sources: ${esc(AREA.ed)}, Department for Energy Security and Net Zero, Open Government Licence v3.0. Council boundaries: Office for National Statistics, Open Government Licence v3.0; contains OS data © Crown copyright and database right 2026. Grid regions: NESO, supported by National Energy SO Open Data.${X.src?' Contains BMRS data © Elexon Limited copyright and database right 2026.':''} ${esc(STAMP)} Not affiliated with or endorsed by any data source.</p></body></html>`;
 }
-document.addEventListener('submit',e=>{if(e.target.id!=='arForm')return;e.preventDefault();const v=$('#arIn').value.trim(),c=AREA.A.find(a=>a.toLowerCase()===v.toLowerCase())||AREA.A.find(a=>a.toLowerCase().startsWith(v.toLowerCase()));
+// a full postcode is looked up on postcodes.io (ONS's postcode directory) for its council; nothing else is sent
+const PC_RE=/^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i;
+async function pcCouncil(pc){
+  const r=await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(pc.replace(/\s+/g,''))}`);
+  if(r.status===404)return {none:true};if(!r.ok)throw new Error('postcodes.io '+r.status);
+  const x=(await r.json()).result||{},code=x.codes?.admin_district,L=SHAPES.L.find(l=>l[0]===code),n=(L?L[1]:x.admin_district)||'';
+  const lc=n.toLowerCase(),c=AREA.A.find(a=>a.toLowerCase()===lc)||AREA.A.find(a=>lc&&(a.toLowerCase().startsWith(lc)||lc.startsWith(a.toLowerCase())));
+  return {c,name:n};
+}
+document.addEventListener('submit',async e=>{if(e.target.id!=='arForm')return;e.preventDefault();const v=$('#arIn').value.trim();let c=AREA.A.find(a=>a.toLowerCase()===v.toLowerCase())||AREA.A.find(a=>a.toLowerCase().startsWith(v.toLowerCase()));
+  if(!c&&PC_RE.test(v)){let r;try{r=await pcCouncil(v)}catch(err){logErr('postcode lookup',err);$('#arIn').setCustomValidity('The postcode lookup did not answer; try the council\'s name');$('#arIn').reportValidity();return}
+    if(r.none){$('#arIn').setCustomValidity('postcodes.io does not know that postcode');$('#arIn').reportValidity();return}
+    if(!r.c){$('#arIn').setCustomValidity(`${r.name||'That postcode'}'s council has no projects in REPD here`);$('#arIn').reportValidity();return}c=r.c}
   if(!c){$('#arIn').setCustomValidity('No council by that name in REPD');$('#arIn').reportValidity();return}$('#arIn').setCustomValidity('');AR.c=c;store.set('bmw_area',c);renderArea()});
 document.addEventListener('click',e=>{
   const mb=e.target.closest('[data-arm]');if(mb){AR.mm=mb.dataset.arm;store.set('bmw_arm',AR.mm);renderArea();return}
@@ -4880,10 +4899,10 @@ function renderContext(){
   const exp=R.filter(r=>r.ic!=null&&r.ic<0).length;
   $('#ctxLede').textContent=[isFinite(avgMiss)?`Wind averaged ${fmtN(Math.abs(avgMiss)/1000,1)} GW ${avgMiss<0?'below':'above'} the day-ahead forecast.`:'',exp?`Interconnectors were net exporting in ${exp} of ${R.length} half-hours.`:'',isFinite(minM.v)?`Tightest de-rated margin ${fmtN(minM.v)} MW at ${minM.t}.`:''].join(' ');
   const mw=v=>shortN(v),mwT=v=>fmtN(v)+' MW',pT=v=>fmtP(v);
-  mount('cWind',el=>drawLines(el,R,[{name:'Outturn',f:r=>r.wind,cls:'s-offer',tipFmt:mwT},{name:'Forecast',f:r=>r.wf,cls:'s-bid',dash:true,tipFmt:mwT}],mw));
+  mount('cWind',el=>drawLines(el,R,[{name:'Outturn',f:r=>r.wind,cls:'s-offer',tipFmt:mwT},{name:'Forecast',f:r=>r.wf,cls:'s-bid',dash:true,tipFmt:mwT}],mw,false,{peak:true}));
   mount('cIc',el=>drawLines(el,R,[{name:'Net flow',f:r=>r.ic,cls:'s-trade',tipFmt:mwT}],mw,true));
   mount('cPrice',el=>drawLines(el,R,[{name:'System buy price',f:r=>r.sbp,cls:'s-bid',tipFmt:pT},{name:'Market index',f:r=>r.mid,cls:'s-offer',tipFmt:pT}],v=>'£'+fmtN(v),true));
-  mount('cMargin',el=>drawLines(el,R,[{name:'De-rated margin',f:r=>r.margin,cls:'s-ink',tipFmt:mwT}],mw));
+  mount('cMargin',el=>drawLines(el,R,[{name:'De-rated margin',f:r=>r.margin,cls:'s-ink',tipFmt:mwT}],mw,false,{peak:true}));
   const hot=/MARGIN|CAPACITY|EMERGENCY|DEMAND CONTROL|NRAPM|HIGH RISK/i;
   $('#warns').innerHTML=M.warns.length?M.warns.map(w=>`<div class="warn${hot.test(w.type+' '+w.text)?' hot':''}"><b>${esc(w.type)} · ${esc(new Date(w.t).toLocaleString('en-GB',{timeZone:'Europe/London',weekday:'short',hour:'2-digit',minute:'2-digit'}))}</b>${esc(w.text.slice(0,320))}${w.text.length>320?'…':''}</div>`).join(''):'<p class="empty">No system warnings in this window.</p>';
 }
@@ -5049,8 +5068,20 @@ $('#ownForm').addEventListener('submit',async e=>{
   paint();
   const secs=((performance.now()-t0)/1000).toFixed(0),miss=X[0].missing,pmiss=X[1].missing;
   $('#ownStatus').textContent=`${dayLabel(a)} to ${dayLabel(b)}: ${X[0].got.length} day${X[0].got.length===1?'':'s'} added up${yoy?`, and ${X[1].got.length} from a year earlier`:''} in ${secs}s.${ownStop?' Stopped early.':''}${days.length===cap&&shift(a,cap-1)<b?` Capped at ${cap} days.${proNote('own')}`:''}${miss.length?` No data for ${miss.length} day${miss.length===1?'':'s'} (${miss.sort().slice(0,3).map(dayLabel).join(', ')}${miss.length>3?'…':''}).`:''}${pmiss.length?` No data for ${pmiss.length} day${pmiss.length===1?'':'s'} a year earlier.`:''}${yoy&&pdays.length<days.length?' 29 February has no day a year earlier.':''}`;
+  if(OWN_AUTO===1){OWN_AUTO=2;$('#ownStatus').textContent+=` Added up from the days already saved ${HERE}, so nothing was fetched; choose Add up to bring it to ${dayLabel(shift(londonToday(),-1))}.`}
   $('#ownGo').disabled=false;$('#ownStop').hidden=true;renderInsights();renderSiting();renderArea();$('#ownCsv').disabled=!OWN.list.length;$('#ownStCsv').disabled=!OWN.list.length;$('#ownRepBtn').disabled=!OWN.list.length;
 });
+// League tables: open on the period already saved in this browser (from its start to the last day saved without a gap), fetching nothing
+var OWN_AUTO=0;
+async function ownAuto(){
+  if(OWN||OWN_AUTO||$('#ownGo').disabled||!REF)return;OWN_AUTO=-1;
+  const a=$('#oFrom').value,yoy=$('#oYoY').checked;if(!a)return;
+  const end=shift(londonToday(),-1),has=async D=>{try{const c=await dayCache.get(D);return !!(c&&c.D===D&&c.st)}catch(e){return false}};
+  let last=null,n=0;
+  for(let d=a;d<=end&&n<ownMax();d=shift(d,1),n++){if(!(await has(d)))break;const y=yoy&&yearBefore(d);if(y&&!(await has(y)))break;last=d}
+  if(!last||n<7||OWN||$('#ownGo').disabled)return;
+  OWN_AUTO=1;$('#oTo').value=last;$('#ownForm').dispatchEvent(new Event('submit',{cancelable:true}));
+}
 function renderOwn(){
   const O=OWN;if(!O)return;
   if(PAGE==='product')renderProduct();
@@ -5176,7 +5207,7 @@ async function run(){
   const D=$('#date').value;if(!D)return;
   store.set('bmw_date',D);store.set('bmw_thr',$('#thr').value);
   $('#go').disabled=true;$('#statusText').textContent=`Fetching ${dayLabel(D)} from Elexon…`;setProg(0);
-  $('#finding').textContent='Loading the day…';$('#kick').textContent=dayLabel(D);$('#subline').textContent='';
+  $('#finding').textContent='Loading the day…';{const k=$('#ccKpis');k.innerHTML=Array(4).fill('<div class="kpi skel" aria-hidden="true"><div class="kl"></div><div class="kn"></div><div class="ks"></div></div>').join('');k.setAttribute('aria-busy','true')}$('#kick').textContent=dayLabel(D);$('#subline').textContent='';
   const t0=performance.now();
   try{
     MODEL=await loadDay(D,setProg);
@@ -5225,6 +5256,7 @@ fillJt(document);
 
 /* station table controls */
 $('#rankQ').addEventListener('input',e=>{RS.q=e.target.value;if(MODEL&&TAB==='station')renderStationRank()});
+$('#rankZero').addEventListener('change',e=>{RS.zero=e.target.checked;if(MODEL&&TAB==='station')renderStationRank()});
 const setSort=k=>{RS.sort=RSORT[k]?k:'paid';store.set('bmw_rsort',RS.sort);if(MODEL&&TAB==='station')renderStationRank()};
 $('#rankSort').addEventListener('change',e=>setSort(e.target.value));
 $('#rank').addEventListener('click',e=>{const b=e.target.closest('button.sorth');if(b){setSort(b.dataset.sort);$(`#rank button.sorth[data-sort="${b.dataset.sort}"]`)?.focus()}});
@@ -5298,6 +5330,7 @@ function setView(v){
   if(!DVIEWS.includes(v))return;DVIEW=v;store.set('bmw_view',v);$('#pgData').dataset.view=v;
   if(v==='live'&&MAPM!=='live'){MAPM='live';store.set('bmw_mapm',MAPM);if(MODEL)renderMap()}
   if(v==='overview')ccTab(CCT);
+  if(v==='owners'&&PAGE==='data')ownAuto().catch(e=>logErr('league tables from saved days',e));
 }
 // go to a page by its URL key (?p=)
 function go(key){
@@ -5325,7 +5358,7 @@ function showPage(p){
   if(PAGE==='battrev')renderBr();
   if(PAGE==='pro')renderPro();
   if(PAGE==='europe')openEurope();
-  if(PAGE==='data'){if(DVIEW==='overview')ccTab(CCT);for(const st of Object.values(MAPS))if(st.P)paintMap(st)}
+  if(PAGE==='data'){if(DVIEW==='overview')ccTab(CCT);if(DVIEW==='owners')ownAuto().catch(e=>logErr('league tables from saved days',e));for(const st of Object.values(MAPS))if(st.P)paintMap(st)}
   liveTimer();
 }
 // the menu's links are real links (?p=…): a click moves the page here and adds a step to the browser's history
@@ -5984,7 +6017,7 @@ function renderEuMap(){
   const fmtV=V==='price'?v=>fmtE(v):v=>pct(v);
   const sp=EU.Z?euSplits().filter(x=>x.split>0):[];
   let s=`<path d="${EUMAP.land}" class="euland"/>`;
-  for(const b of sp){const [x1,y1]=euXY(EUZ[b.a].lat,EUZ[b.a].lon),[x2,y2]=euXY(EUZ[b.b].lat,EUZ[b.b].lon);s+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="eusplit" stroke-width="${(1+b.split/6).toFixed(1)}"><title>${esc(`${EUZ[b.a].name} – ${EUZ[b.b].name}: prices split in ${b.split} of ${b.both} hours`)}</title></line>`}
+  for(const b of sp){const [x1,y1]=euXY(EUZ[b.a].lat,EUZ[b.a].lon),[x2,y2]=euXY(EUZ[b.b].lat,EUZ[b.b].lon);s+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="eusplit" data-eupair="${b.a}|${b.b}" stroke-width="${(1+b.split/6).toFixed(1)}"><title>${esc(`${EUZ[b.a].name} – ${EUZ[b.b].name}: prices split in ${b.split} of ${b.both} hours. Choose to open ${EUZ[b.a].name}.`)}</title></line>`}
   for(const [id] of EU_ZONES){const z=EUZ[id],x=euSum(id),[cx,cy]=euXY(z.lat,z.lon),gw=x&&isFinite(x.gen)?x.gen/1000:0,r=3+0.55*Math.sqrt(Math.max(0,gw)),v=x?val(x):NaN;
     s+=`<g class="euz${id===EU.sel?' sel':''}" data-euz="${id}" tabindex="-1"><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" style="fill:${col(v)}"/><text x="${cx.toFixed(1)}" y="${(cy+r+8).toFixed(1)}" text-anchor="middle">${esc(id)}</text><title>${esc(`${z.name}: ${V==='price'?'average day-ahead price':V==='vre'?'wind and solar share':'demand minus generation, share of demand'} ${fmtV(v)}${x&&isFinite(x.gen)?`; generation ${fmtGWh(x.gen)}`:''}`)}</title></g>`}
   el.innerHTML=`<svg viewBox="0 0 ${EUMAP.w} ${EUMAP.h}" role="img" aria-label="Map of European bidding zones">${s}</svg>`;
@@ -6078,7 +6111,7 @@ async function openEurope(){
 {const y=shift(londonToday(),-1);$('#euDate').value=y;$('#euDate').max=shift(londonToday(),1)}
 $('#euForm').addEventListener('submit',e=>{e.preventDefault();EU.err='';if(!EU.key?.set){loadUmm(EU.sel,true);loadRd(EU.sel,true);return}loadEurope($('#euDate').value)});
 $('#euMapTabs').addEventListener('click',e=>{const b=e.target.closest('[data-eum]');if(!b)return;EU.view=b.dataset.eum;store.set('bmw_eum',EU.view);renderEuMap()});
-$('#pgEurope').addEventListener('click',e=>{const z=e.target.closest('[data-euz]');if(z){euSelect(z.dataset.euz);if(z.tagName==='g')$('#euZone').scrollIntoView?.({block:'start'})}});
+$('#pgEurope').addEventListener('click',e=>{const pr=e.target.closest('[data-eupair]');if(pr){const [a,b]=pr.dataset.eupair.split('|');euSelect(EU.sel===a?b:a);$('#euZone').scrollIntoView?.({block:'start'});return}const z=e.target.closest('[data-euz]');if(z){euSelect(z.dataset.euz);if(z.tagName==='g')$('#euZone').scrollIntoView?.({block:'start'})}});
 $('#pgEurope').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-euz]')){e.preventDefault();euSelect(e.target.dataset.euz)}});
 $('#euZoneSel').addEventListener('change',e=>euSelect(e.target.value));
 $('#euKey').addEventListener('submit',async e=>{
@@ -6799,6 +6832,13 @@ $('#ccTabs').addEventListener('click',e=>{const b=e.target.closest('[data-cct]')
 // jump to a section: on the Command Centre through its tab, else straight there
 function ccJump(tab,id){if(PAGE!=='data'||!['overview','day'].includes(DVIEW)){setView('overview');showPage('data')}if(DVIEW==='overview')ccTab(tab);requestAnimationFrame(()=>$('#'+id)?.scrollIntoView?.({block:'start',behavior:'smooth'}))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ccj]');if(!b)return;const [t,id]=b.dataset.ccj.split(':');ccJump(t,id)});
+// a cost driver's row finds the station on the map beside it (or says it has no site)
+function ccFind(id){if(!MAPS['#map']?.P)return;if(MAPM==='live'){MAPM='pro';store.set('bmw_mapm',MAPM);renderMap()}const st=MAPS['#map'],p=st.P.pts.find(q=>q.id===id);
+  const tr=document.querySelector(`tr[data-ccst="${id}"]`);
+  if(!p){const k=id.slice(3),r=MODEL?.stations.find(x=>x.key===k);if(tr)tr.title=`${r?.label||k} has no site on the map: it is counted in its region's circle`;return}
+  selectMap(st,id,true);$('#map')?.scrollIntoView?.({block:'nearest',behavior:'smooth'})}
+document.addEventListener('click',e=>{const r=e.target.closest('tr[data-ccst]');if(r&&!e.target.closest('button,a'))ccFind(r.dataset.ccst)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('tr[data-ccst]')){e.preventDefault();ccFind(e.target.dataset.ccst)}});
 function ccFacts(M){
   const bm=M.cfOff+M.cfBid,total=bm+(M.trdOk?M.trdCost:0),S=M.split||{};
   const sys=(S.offSys||0)+(S.bidSys||0),en=(S.offEn||0)+(S.bidEn||0);
@@ -6821,7 +6861,7 @@ function renderCC(){
   if(!M){el.textContent='Loading the day…';return}
   $('#ccH').textContent=`GB grid balancing intelligence: ${dayLabel(M.D)}`;
   const dp=$('#dayPg'),cp=$('#ccDayPg');if(dp&&cp){cp.hidden=dp.hidden;if(dp.href)cp.href=dp.href}
-  if(!(M.cfOff>0)&&!M.trdCost){el.textContent='No balancing data published for this date yet. Indicative data usually appears the morning after the settlement day.';$('#ccKpis').innerHTML='';$('#ccPills').innerHTML='';renderCCI();navDots();return}
+  if(!(M.cfOff>0)&&!M.trdCost){el.textContent='No balancing data published for this date yet. Indicative data usually appears the morning after the settlement day.';$('#ccKpis').innerHTML='';$('#ccKpis').removeAttribute('aria-busy');$('#ccPills').innerHTML='';renderCCI();navDots();return}
   const F=ccFacts(M),[s1,s2,s3]=ccText(M,F);M.ccText=`${s1} ${s2} ${s3}`;
   el.innerHTML=[s1,s2,s3].map(esc).join(' ');
   $('#ccPills').innerHTML=`<button type="button" data-ccj="cost:moneySec">Where the money went ›</button><button type="button" data-ccj="bids:downSec">Turn-down and the north–south pattern ›</button><button type="button" data-ccj="batteries:battSec">Batteries and gas by half-hour ›</button>`;
@@ -6830,7 +6870,7 @@ function renderCC(){
     ['Share flagged as system actions',isFinite(F.share)?pct(F.share):'–',`${fmtM(F.sys)} system-flagged against ${fmtM(F.en)} energy balancing`,'cost:moneySec'],
     ['Gas share of evening turn-up',isFinite(F.gasShare)?pct(F.gasShare):'–',`16:00–19:00, turn-up MWh from gas and batteries${F.topB?` · top battery ${F.topB.label}, £${fmtN(F.topB.perMW)} per MW`:''}`,'batteries:battSec'],
     ['Highest offer against the market',F.top?fmtN(F.top.x,1)+'×':'–',`${F.top?`${F.top.label}, ${fmtP(F.top.price)}/MWh against ${fmtP(M.midAvg)} · `:''}${F.nFlag} station${F.nFlag===1?'':'s'} at ${F.T}× or more`,'units:rankSec']];
-  $('#ccKpis').innerHTML=K.map(k=>`<div class="kpi"><div class="kl">${esc(k[0])}</div><div class="kn">${esc(k[1])}</div><div class="ks">${esc(k[2])}</div><button type="button" class="linkbtn" data-ccj="${k[3]}">See the detail ›</button></div>`).join('');
+  $('#ccKpis').removeAttribute('aria-busy');$('#ccKpis').innerHTML=K.map(k=>`<div class="kpi"><div class="kl">${esc(k[0])}</div><div class="kn">${esc(k[1])}</div><div class="ks">${esc(k[2])}</div><button type="button" class="linkbtn" data-ccj="${k[3]}">See the detail ›</button></div>`).join('');
   renderCCI();navDots();
 }
 function renderCCI(){
@@ -6840,10 +6880,10 @@ function renderCCI(){
   const T=thr();let h='';
   if(CCI==='drivers'){
     const top=M.stations.filter(r=>r.off>0).slice(0,5),down=[...M.stations].filter(r=>r.bid>0).sort((a,b)=>b.bid-a.bid).slice(0,3);
-    const row=(r,v)=>{const x=r.off>0&&M.midAvg>0?r.price/M.midAvg:NaN;return `<tr><td><b>${esc(r.label)}</b><div class="small muted">${esc(ownText(r)||'Not mapped')} · ${esc(stFuel(r.key)||'')}</div></td><td class="num">${esc(fmtN(v==='off'?r.vol||0:Math.abs(r.units.reduce((a,u)=>a+(u.bidVol||0),0))))}</td><td class="num"><b>${esc(fmtM(v==='off'?r.off:r.bid))}</b>${v==='off'&&x>=T?` <span class="xbadge">${esc(fmtN(x,1))}×</span>`:''}</td></tr>`};
+    const row=(r,v)=>{const x=r.off>0&&M.midAvg>0?r.price/M.midAvg:NaN;return `<tr class="ccrow" data-ccst="st:${esc(r.key)}" tabindex="0" title="Show ${esc(r.label)} on the map"><td><b>${esc(r.label)}</b><div class="small muted">${esc(ownText(r)||'Not mapped')} · ${esc(stFuel(r.key)||'')}</div></td><td class="num">${esc(fmtN(v==='off'?r.vol||0:Math.abs(r.units.reduce((a,u)=>a+(u.bidVol||0),0))))}</td><td class="num"><b>${esc(fmtM(v==='off'?r.off:r.bid))}</b>${v==='off'&&x>=T?` <span class="xbadge">${esc(fmtN(x,1))}×</span>`:''}</td></tr>`};
     h=`<h3>Paid most to turn up</h3><div class="scroll"><table class="instab"><thead><tr><th>Station</th><th class="num">MWh</th><th class="num">£</th></tr></thead><tbody>${top.map(r=>row(r,'off')).join('')}</tbody></table></div>
 ${down.length?`<h3>Paid most to turn down</h3><div class="scroll"><table class="instab"><tbody>${down.map(r=>row(r,'bid')).join('')}</tbody></table></div>`:''}
-<p class="small muted">An orange badge marks an average offer at ${T}× the market index or more. Cashflow is not profit. <button type="button" class="linkbtn" data-ccj="units:rankSec">The full table ›</button></p>`;
+<p class="small muted">Choose a station to find it on the map. An orange badge marks an average offer at ${T}× the market index or more. Cashflow is not profit. <button type="button" class="linkbtn" data-ccj="units:rankSec">The full table ›</button></p>`;
   }else if(CCI==='misses'){
     const R=M.rows.filter(r=>r.wind!=null&&r.wf!=null).map(r=>({...r,d:r.wind-r.wf})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,6);
     h=R.length?`<h3>Half-hours with the biggest wind forecast misses</h3><div class="scroll"><table class="instab"><thead><tr><th>From</th><th class="num">Outturn − forecast</th><th class="num">System buy price</th><th class="num">Market index</th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r.t)}</td><td class="num">${esc((r.d<0?'−':'+')+fmtN(Math.abs(r.d)))} MW</td><td class="num">${r.sbp!=null?esc(fmtP(r.sbp)):'–'}</td><td class="num">${r.mid!=null?esc(fmtP(r.mid)):'–'}</td></tr>`).join('')}</tbody></table></div>
