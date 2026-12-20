@@ -30,7 +30,13 @@
 - "Skipped-battery detection" (listed as a paid analytic) is not built: the site's rule is never to call a battery skipped, since the data can't show a battery was free and passed over.
 - 12 months: the curtailed wind table uses the period added up under Owners over a period (up to 184 days; a winter is best), because the volumes come from Elexon per day in the browser. A full year would come from the daily job instead (see Phase 2).
 
-## Phase 2 (plan only, not built)
+## Phase 2 as built (December 2026)
+
+- Built: Stripe Checkout and signed keys in the Worker (`worker/pay.mjs`, no database, no webhook: Stripe is asked when a key is claimed or renewed), the Pro page, the unlocks and notes by each cap and on the locked downloads, the watchlist (three free), terms of sale and the payments paragraph in Privacy. All of it stays dormant until the Worker's secrets are set.
+- Changed from the plan: no Stripe webhook (the key expires a few days after the paid period and is renewed against Stripe, so a cancelled subscription simply stops renewing); Europe's downloads stay out of Pro; the siting dossier stays free (the brief already exists); Team is "email us" (seats can't be enforced with keys kept in the browser).
+- Not built: cloud alerts (a KV store of webhooks is personal data and changes the privacy promise), seats.
+
+## Phase 2 (the original plan)
 
 | Task | Files | What |
 |---|---|---|

@@ -166,11 +166,14 @@ async function openPage(opts = {}) {
     w.__bmwTest = {timeout: 100, backoff: 0, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, demDays: opts.demDays, demFc: opts.demFc};
     if (opts.bmw) w.bmw = opts.bmw(w);
     w.ResizeObserver = class { observe() {} disconnect() {} };
+    // WebCrypto and text encoding, as browsers have them (Pro keys are checked with Ed25519)
+    Object.defineProperty(w, 'crypto', {value: globalThis.crypto, configurable: true}); w.TextEncoder = TextEncoder; w.TextDecoder = TextDecoder;
     w.URL.createObjectURL = b => { w.__lastBlob = b; return 'blob:x'; };
     w.URL.revokeObjectURL = () => {};
     w.HTMLAnchorElement.prototype.click = function () {};
     if (opts.idb !== false) w.indexedDB = opts.idb || new IDBFactory();
     w.fetch = (url, init = {}) => {
+      if (String(url).includes('/pay/')) { counts.pay = (counts.pay || 0) + 1; return Promise.resolve(new Response(JSON.stringify(opts.pay?.(url, init) || {error: 'off', code: 'OFF'}), {status: opts.pay ? 200 : 503})); }
       if (url.startsWith('https://api.neso.energy/')) {
         counts.neso = (counts.neso || 0) + 1;
         // NESO's embedded solar and wind forecasts: a yearly archive per year, each day's latest by noon the day before
@@ -460,7 +463,7 @@ test('the day says so when NESO\'s boundary forecasts fail', async () => {
 test('the menu is grouped under five headings', async () => {
   const {w} = await openPage();
   const groups = [...w.document.querySelectorAll('#pgTabs nav')].map(n => [w.document.getElementById(n.getAttribute('aria-labelledby')).textContent, n.querySelectorAll('button').length]);
-  assert.deepEqual(groups, [['Great Britain', 3], ['Deep dives', 4], ['Europe', 1], ['For households', 1], ['Tools and data', 3]]);
+  assert.deepEqual(groups, [['Great Britain', 3], ['Deep dives', 4], ['Europe', 1], ['For households', 1], ['Tools and data', 4]]);
 });
 
 test('owner map in the page matches data/owners.csv', () => {
@@ -1829,7 +1832,7 @@ test('station table: search, sort by owner and the top three marked', async () =
   assert.deepEqual(names(), ['Didcot B', 'Great Yarmouth', 'Peterhead', 'Seabank', 'Some BESS']);
   assert.equal(w.document.querySelector('#rank th[aria-sort]').textContent.startsWith('Owner'), true);
   // the top-three marker stays with the station whatever the order
-  assert.match(text(w.document.querySelectorAll('#rank tbody tr')[3]), /^1Seabank/);
+  assert.match(text(w.document.querySelectorAll('#rank tbody tr')[3]), /^1☆Seabank/);
   // search matches owners as well as names, and says when nothing matches
   const q = $('#rankQ'); q.value = 'rwe'; q.dispatchEvent(new w.Event('input'));
   assert.deepEqual(names(), ['Didcot B', 'Great Yarmouth']);
@@ -3491,4 +3494,61 @@ test('go-live: on a domain of its own the page finds its proxy, and the About pa
     assert.equal($('#admBtn'), null, 'no Admin on a public domain');
     assert.deepEqual(errors, []);
   } finally { w.close(); }
+});
+
+// ConstraintIQ Pro: keys signed by the Worker (worker/pay.mjs), checked in the page
+test('pro: a free visitor makes no extra call; a genuine key unlocks longer history, downloads and the watchlist', async () => {
+  const {makePair} = await import('../scripts/licence-keys.mjs'), {signKey} = await import('../worker/pay.mjs');
+  const {pub, priv} = makePair(), env = {LICENCE_PRIV: priv};
+  const good = await signKey({v: 1, p: 'pro', c: 'cus_1', s: 'sub_1', e: Date.now() + 30 * 864e5, i: Date.now()}, env);
+  const old = await signKey({v: 1, p: 'pro', c: 'cus_1', s: 'sub_1', e: Date.now() - 864e5, i: Date.now()}, env);
+  const other = makePair(), forged = await signKey({v: 1, p: 'pro', c: 'x', s: 'y', e: Date.now() + 864e5, i: 0}, {LICENCE_PRIV: other.priv});
+  const free = await openPage({url: 'https://constraintiq.example/', seed: w => { w.__bmwTest.publicWeb = true; w.__bmwTest.pay = true; w.__bmwTest.licencePub = pub; }});
+  assert.ok(!free.counts.pay, 'a free visitor: no call on page load');
+  const $$ = s => [...free.w.document.querySelectorAll(s)], calls = () => free.w.__payCalls || 0;
+  const realFetch = free.w.fetch; free.w.fetch = (u, i) => { if (String(u).includes('/pay/')) free.w.__payCalls = calls() + 1; return realFetch(u, i); };
+  assert.equal(free.T.isPro(), false); assert.equal(free.T.dl(), true, 'downloads locked on the public site');
+  assert.equal(free.T.cmpMax(), 31); assert.equal(free.T.ownMax(), 184); assert.equal(free.T.brMax(), 92);
+  // the watchlist holds three, then says so
+  for (let i = 0; i < 4; i++) $$('#rank [data-watch]').filter(b => b.getAttribute('aria-pressed') === 'false')[0].click();
+  assert.equal(free.T.WATCH().length, 3); assert.match(free.$('#watchTbl').textContent, /holds 3 stations/);
+  assert.equal(free.$('#watchSec').hidden, false); assert.equal($$('#watchTbl tbody tr').length, 3);
+  assert.equal(JSON.parse(free.w.localStorage.getItem('bmw_watch')).length, 3);
+  // the Pro page: the pay buttons wait for the waiver
+  free.$('[data-pg="pro"]').click();
+  assert.match(free.$('#proBody').textContent, /£49 a month/);
+  assert.equal(free.$('[data-pro=month]').disabled, true);
+  const box = free.$('#proWaive'); box.checked = true; box.dispatchEvent(new free.w.Event('change', {bubbles: true}));
+  assert.equal(free.$('[data-pro=month]').disabled, false);
+  // a forged or expired key does nothing
+  for (const k of [forged, old, 'nonsense']) { free.$('#proKeyIn').value = k; free.$('[data-pro=use]').click(); await new Promise(r => setTimeout(r, 50)); assert.equal(free.T.isPro(), false, k.slice(0, 10)); }
+  assert.match(free.$('#proBody').textContent, /not valid/);
+  // a genuine one unlocks
+  free.$('#proKeyIn').value = good; free.$('[data-pro=use]').click();
+  await free.until(() => free.T.isPro());
+  assert.equal(free.T.dl(), false); assert.equal(free.T.cmpMax(), 366); assert.equal(free.T.ownMax(), 1096); assert.equal(free.T.brMax(), 366);
+  assert.equal(free.w.localStorage.getItem('bmw_key'), good);
+  const P = free.T.PRODUCTS;
+  assert.equal(free.T.lockedFor(P.find(x => x.group === 'europe')), true, 'Europe stays by arrangement, Pro or not');
+  assert.equal(free.T.lockedFor(P.find(x => x.group === 'day')), false);
+  assert.match(free.$('#proBody').textContent, /Pro is on in this browser until/);
+  assert.equal(calls(), 1, 'keys are checked in the page; only the expired one was offered to /pay/refresh');
+  free.$('[data-pg="data"]').click();
+  $$('#rank [data-watch]').filter(b => b.getAttribute('aria-pressed') === 'false')[0].click();
+  assert.equal(free.T.WATCH().length, 4, 'Pro: as many as you like');
+  // a page opened with a good key is Pro at once; without payments on, Pro is not sold
+  const back = await openPage({url: 'https://constraintiq.example/?p=pro', seed: w => { w.__bmwTest.publicWeb = true; w.__bmwTest.licencePub = pub; w.localStorage.setItem('bmw_key', good); }});
+  await back.until(() => back.T.isPro());
+  assert.equal(back.T.dl(), false);
+  assert.match(back.$('#proBody').textContent, /not on sale yet|Your Pro/);
+  const none = await openPage({url: 'https://constraintiq.example/?p=pro', seed: w => { w.__bmwTest.publicWeb = true; }});
+  await none.until(() => none.$('#proBody').textContent);
+  assert.match(none.$('#proBody').textContent, /not on sale yet/); assert.equal(none.$('[data-pro=month]'), null);
+  // back from Stripe Checkout: the page claims its key once, and the session leaves the address
+  const sent = [];
+  const paid = await openPage({url: 'https://constraintiq.example/?p=pro&session=cs_test_1234567890', pay: (u, i) => { sent.push([u, JSON.parse(i.body)]); return {key: good}; }, seed: w => { w.__bmwTest.publicWeb = true; w.__bmwTest.pay = true; w.__bmwTest.licencePub = pub; }});
+  await paid.until(() => paid.T.isPro());
+  assert.deepEqual(sent, [['/pay/claim', {session: 'cs_test_1234567890'}]]);
+  assert.match(paid.$('#proBody').textContent, /Thank you: Pro is on/);
+  assert.ok(!paid.w.location.search.includes('session'), paid.w.location.search);
 });
