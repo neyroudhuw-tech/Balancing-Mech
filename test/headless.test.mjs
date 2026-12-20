@@ -492,6 +492,31 @@ test('charts: a line of the day\'s figures above the main charts, and 16:00 to 1
   assert.equal(box.querySelector('text.peaklab').textContent, '16:00–19:00');
   T.drawLines(box, rows, [{name: 'v', f: r => r.v, cls: 's-ink', tipFmt: String}], String, false);
   assert.equal(box.querySelectorAll('rect.peakband').length, 0, 'only where asked');
+  // the wind and margin charts of the day are shaded too
+  // (the fake day has 20 half-hours: fill it to 48 so the evening is in it)
+  const MR = T.MODEL().rows; for (let sp = MR.length + 1; sp <= 48; sp++) MR.push({...MR[MR.length - 1], sp, t: String(Math.floor((sp - 1) / 2)).padStart(2, '0') + ((sp - 1) % 2 ? ':30' : ':00')});
+  for (const id of ['cWind', 'cMargin']) { const el = $('#' + id); Object.defineProperty(el, 'clientWidth', {value: 600}); Object.defineProperty(el, 'clientHeight', {value: 200}); T.MDRAW[id](); assert.equal(el.querySelectorAll('rect.peakband').length, 1, id); }
+});
+
+test('station table: every station, the ones paid with no plan to run, and the command centre\'s drivers find stations on the map', async () => {
+  const {$, w, T, text} = await openPage();
+  const M = T.MODEL(), n = M.stations.filter(r => r.off > 0).length;
+  assert.ok(!$('#ccKpis').hasAttribute('aria-busy') && !$('#ccKpis .skel'), 'the placeholders give way to the figures');
+  $('#topN').value = '9999'; $('#topN').dispatchEvent(new w.Event('change'));
+  assert.equal(w.document.querySelectorAll('#rank tbody tr').length, n);
+  const held = M.stations.find(r => r.off > 0);
+  M.hold = [{u: held.units[0], bmOnly: 1000, share: .5, hh: 2, hhAll: 4, mel: 100}];
+  $('#rankZero').checked = true; $('#rankZero').dispatchEvent(new w.Event('change'));
+  assert.equal(w.document.querySelectorAll('#rank tbody tr').length, 1);
+  assert.match(text($('#rankLede')), /1 of \d+ stations were paid in half-hours their plan had them at zero \(of the 1 units checked\)/);
+  $('#rankZero').checked = false; $('#rankZero').dispatchEvent(new w.Event('change'));
+  // a cost driver's row selects its station on the day map
+  const st = T.MAPS['#map'], site = st.P.pts.find(p => p.id.startsWith('st:'));
+  if (site) {
+    w.document.querySelector('#ccIntelTabs [data-ci=drivers]')?.click();
+    const tr = w.document.querySelector(`tr[data-ccst="${site.id}"]`);
+    if (tr) { tr.click(); assert.equal(st.sel, site.id); }
+  }
 });
 
 test('command centre: the default page, with a brief, four figures, tabs over every section and links that keep the view', async () => {
@@ -1132,6 +1157,16 @@ test('missing trades show as a dash in Compare days, not £0', async () => {
   assert.equal(cells[1][5], '–');
 });
 
+test('league tables open on the days already saved, fetching nothing, and say so', async () => {
+  const p = await openPage(), {$, w, T, text, until} = p;
+  const a = $('#oFrom').value, D = i => new Date(Date.parse(a + 'T12:00Z') + i * 864e5).toISOString().slice(0, 10);
+  for (let i = 0; i < 10; i++) await T.dayCache.put(D(i), {D: D(i), off: 1e5, bid: -2e4, trd: 0, trdOk: true, st: {SEAB: [1e5, -2e4, 0]}, leads: ['SSE Generation']});
+  w.document.querySelector('#side [data-view=owners]').click();
+  await until(() => /saved in this browser, so nothing was fetched/.test(text($('#ownStatus'))), 3000);
+  assert.equal($('#oTo').value, D(9), 'up to the last day saved without a gap');
+  assert.match(text($('#ownStatus')), /10 days added up/);
+});
+
 test('a day that cannot load says so and is logged', async () => {
   const p = await openPage({status: path => /cashflows|stack/.test(path) ? 404 : 0});
   assert.match(p.text(p.$('#statusText')), /Could not load .*: Elexon returned no balancing data/);
@@ -1403,6 +1438,24 @@ test('projects by council in the page match data/area-projects.csv, and REPD row
   assert.ok(sh.councils > 340);
   assert.equal(councilName('Salford Metropolitan Borough Council'), 'Salford');
   assert.equal(councilName('County Durham'), 'County Durham');
+});
+
+test('your area: a postcode finds its council on postcodes.io, and only a postcode is sent', async () => {
+  const asked = [], {$, w, T, until} = await openPage({open: u => {
+    if (!u.startsWith('https://api.postcodes.io/postcodes/')) return null; asked.push(u);
+    return u.endsWith('/ZZ99ZZ') ? null : {status: 200, result: {admin_district: 'Highland', codes: {admin_district: 'S12000017'}}};
+  }});
+  $('#side [data-pg=area]').click();
+  $('#arIn').value = 'IV1 1AA'; $('#arForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
+  await until(() => w.localStorage.getItem('bmw_area') === 'Highland', 2000);
+  assert.deepEqual(asked, ['https://api.postcodes.io/postcodes/IV11AA']);
+  $('#arIn').value = 'ZZ9 9ZZ'; $('#arForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
+  await until(() => asked.length === 2, 2000); await new Promise(r => setTimeout(r, 20));
+  assert.match($('#arIn').validationMessage, /does not know that postcode/);
+  // a council's name never goes to postcodes.io
+  $('#arIn').value = 'Fife'; $('#arForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
+  await new Promise(r => setTimeout(r, 20));
+  assert.equal(asked.length, 2);
 });
 
 test('your area: a council\'s projects by technology and status, its grid region, a brief and a product', async () => {
@@ -2173,6 +2226,10 @@ test('europe: prices, generation and demand for every zone, splits between neigh
   assert.equal(rows.length, 45);
   assert.match(text(rows[0]), /France/);
   assert.match(text(rows.find(r => /Germany/.test(text(r)))), /€100\.00 ?€100\.00 ?€100\.00 ?0 ?720 GWh ?840 GWh ?120 GWh ?67% ?33% ?Wind onshore/);
+  // a split line opens one of its two zones
+  const ln = w.document.querySelector('#euMap line.eusplit'), pair = ln.dataset.eupair.split('|');
+  ln.dispatchEvent(new w.MouseEvent('click', {bubbles: true}));
+  assert.ok(pair.includes(T.EU.sel), 'the split line chose one of its zones');
 });
 
 test('europe: one zone in detail: units, flows, imbalance, outages and signs of strain', async () => {
