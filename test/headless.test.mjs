@@ -479,6 +479,12 @@ test('command centre: the default page, with a brief, four figures, tabs over ev
   assert.equal(pg.dataset.view, 'overview');
   assert.equal($('#side a[data-key=overview]').getAttribute('aria-current'), 'page');
   assert.match($('#ccH').textContent, /GB grid balancing intelligence: /);
+  // the four figures sit in the column beside the map, above the intelligence tabs
+  assert.equal($('#ccKpis').closest('section').id, 'ccIntel');
+  assert.equal($('#ccKpis').querySelectorAll('.kpi').length, 4);
+  // Daily settlement: where the money went comes first, costs, demand and tariffs after the system sections
+  const secs = [...w.document.querySelectorAll('#pgData > section.band')].map(e => e.id);
+  assert.ok(secs.indexOf('moneySec') < secs.indexOf('sysSec') && secs.indexOf('sysSec') < secs.indexOf('tarSec'));
   const brief = $('#ccBrief').textContent;
   assert.match(brief, /^Balancing cost £[\d.]+m on /); assert.match(brief, /flagged as system actions|System-flagged/); assert.match(brief, /16:00 to 19:00/);
   assert.doesNotMatch(brief, /skip/i);
@@ -685,6 +691,9 @@ test('guide tab: switches pages, works out the balancing charge for a home, and 
   assert.equal($('#pgData').hidden, true);
   assert.equal($('#side [data-pg=guide]').getAttribute('aria-current'), 'page');
   assert.equal(w.localStorage.getItem('bmw_page'), 'guide');
+  // a contents list from the guide's headings
+  assert.ok(w.document.querySelectorAll('#gToc li').length >= 8);
+  assert.equal($('#gToc a').getAttribute('href'), '#' + w.document.querySelector('#pgGuide>section h2[id]').id);
   // calculator: 2,700 kWh at £12.49/MWh = £33.72, £35.41 with VAT
   const tar = $('#gTar'); tar.value = '1'; tar.dispatchEvent(new w.Event('change'));
   assert.match(text($('#gOut')), /^£35.41 a year ?including 5% VAT \(£33\.72 before VAT\), about £2\.95 a month, for 2,700 kWh a year at £12\.49 per MWh \(1\.25p per kWh\)\.$/);
@@ -732,6 +741,15 @@ test('live view: units moved from plan, interconnector flows and boundaries, ref
   // the panel compares plan with instruction
   w.document.querySelector('#map circle[data-id="st:MOWEO"]').dispatchEvent(new w.MouseEvent('click', {bubbles: true}));
   assert.match(text($('#mapPanel')), /MOWEO-1 ?system ?200 MW ?0 MW ?−200 MW/);
+  // the fullest boundaries as pills that zoom the map; a countdown that can be paused
+  const pill = $('#liveBar [data-bzoom]');
+  assert.match(text(pill), /120% of limit/);
+  const z0 = T.MAPS?.['#map']?.z; pill.click();
+  if (z0 != null) assert.ok(T.MAPS['#map'].z >= 3, 'zoomed to the boundary');
+  assert.match(text($('#lvCount')), /^Next refresh in \d+:\d\d$/);
+  $('#livePause').click(); assert.equal(text($('#lvCount')), 'Paused'); assert.equal($('#livePause').textContent, 'Resume');
+  $('#livePause').click();
+  assert.match(text($('#liveBar .lvlegend')), /Turned up from plan/);
   // leaving the tab stops the refresh; the period map never shows live
   assert.ok(T.LIVE.timer, 'refreshing while open');
   $('#mapTabs button[data-m=pro]').click();
@@ -3431,6 +3449,8 @@ test('battery revenue: the Balancing Mechanism, response and reserve and a whole
     assert.equal($('#pgBattRev').hidden, false);
     assert.equal(w.localStorage.getItem('bmw_page'), 'battrev');
     assert.match(text($('#brRes')), /Choose a period/);
+    assert.equal(T.BR.X, null, 'nothing loads on opening the page');
+    assert.deepEqual([...w.document.querySelectorAll('[data-brpre]')].map(b => b.dataset.brpre), ['7', '30', 'winter']);
     assert.equal($('#brWs').checked, true, 'the wholesale estimate is on by default');
     await T.loadBr('2026-12-02', '2026-12-01');
     const X = T.BR.X, c = X.list.find(x => x.key === 'COALB');
