@@ -574,6 +574,14 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
 
 
 /* sidebar: rail, pulse, lens, footer, dots */
+.sidetop{border-bottom:1px solid var(--line);margin:0 0 8px;padding:0 0 10px}
+.sidetop .pulse{cursor:default}
+.slens span{white-space:nowrap}
+.bell{display:inline-grid;place-items:center;width:38px;height:38px;padding:0;margin-left:auto;order:9;border-radius:10px}.bell svg{width:18px;height:18px}
+.footstrip{display:flex;flex-wrap:wrap;gap:2px}
+.side .footstrip a[data-pg],.side .footstrip button{width:auto;flex:1 1 0;flex-direction:column;gap:3px;padding:6px 2px;font-size:11px;min-height:0;justify-content:center;align-items:center;text-align:center}
+body.rail .footstrip{flex-direction:column}
+
 .side{display:flex;flex-direction:column}
 .side nav a[data-pg],.side nav a.navlink,.side nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;min-height:36px;padding:7px 10px;font-size:14px;line-height:1.3;border-radius:10px;color:var(--ink2);font-weight:500;text-decoration:none;cursor:pointer}
 .side nav a[data-pg]:hover{background:var(--mist);color:var(--ink)}
@@ -630,7 +638,7 @@ body.rail .theme{flex-direction:column}
 .kpi button{margin-top:6px}
 .cctabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
 .cctabs button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-size:13.5px;cursor:pointer;color:var(--ink2);font-weight:500}
-.cctabs button[aria-selected=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.cctabs button[aria-selected=true],.cctabs button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .cctabs.sm button{padding:5px 11px;font-size:12.5px}
 #ccTabs{position:sticky;top:0;z-index:5;background:var(--canvas);padding:8px 4px;margin:6px 0 0}
 .xbadge{display:inline-block;padding:1px 6px;border-radius:6px;background:color-mix(in srgb,var(--offer) 18%,var(--card));color:var(--ink);font-size:11.5px;font-weight:600}
@@ -641,8 +649,10 @@ body.rail .theme{flex-direction:column}
 <div id="tip" hidden></div>
 <aside class="side" id="side" aria-label="Menu">
   <div class="sidebrand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 11h3l2-6 2 8 2-4h3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nt">ConstraintIQ</span><button type="button" class="railbtn" id="railBtn" aria-pressed="false" aria-label="Collapse the menu to icons" title="Collapse the menu">«</button></div>
-  <a class="pulse" id="pulse" href="?p=live" data-key="live" title="Live grid"><span class="lvpulse" aria-hidden="true"></span><span class="nt" id="pulseT">Live grid</span></a>
-  <label class="slens" id="slensL"><span class="nt">Lens</span><select id="sideLens" aria-label="Lens: what you are here for"></select></label>
+  <div class="sidetop">
+  <div class="pulse" id="pulse" role="status" aria-live="polite" title="Live status: from the Live grid, while it is open"><span class="lvpulse" aria-hidden="true"></span><span class="nt" id="pulseT">Live status: open Live grid</span></div>
+  <label class="slens" id="slensL"><span class="nt">I'm here for</span><select id="sideLens" aria-label="Lens: what you are here for"></select></label>
+  </div>
   <div id="pgTabs">
   <div class="sidehd" id="nvPulse"><span class="nt">Pulse</span></div>
   <nav aria-labelledby="nvPulse">
@@ -650,7 +660,6 @@ body.rail .theme{flex-direction:column}
     <a href="?p=live" data-pg="data" data-view="live" data-key="live" title="Live grid"><i class="ni" aria-hidden="true">LG</i><span class="nt">Live grid</span><span class="ndot" hidden></span></a>
     <a href="?p=day" data-pg="data" data-view="day" data-key="day" title="Daily settlement" id="navDay"><i class="ni" aria-hidden="true">DS</i><span class="nt">Daily settlement</span><span class="ndot" hidden></span></a>
     <a href="?p=forecasts" data-pg="forecasts" data-key="forecasts" title="48h forecasts" id="navFc"><i class="ni" aria-hidden="true">FC</i><span class="nt">48h forecasts</span><span class="ndot" hidden></span></a>
-    <a class="navlink" id="leagueLnk" href="/league" hidden title="League tables"><i class="ni" aria-hidden="true">LT</i><span class="nt">League tables</span></a>
   </nav>
   <div class="sidehd" id="nvIntel"><span class="nt">Intelligence</span></div>
   <nav aria-labelledby="nvIntel">
@@ -658,7 +667,7 @@ body.rail .theme{flex-direction:column}
     <a href="?p=siting" data-pg="siting" data-key="siting" title="Where to build"><i class="ni" aria-hidden="true">WB</i><span class="nt">Where to build</span><span class="ndot" hidden></span></a>
     <a href="?p=area" data-pg="area" data-key="area" title="Your area"><i class="ni" aria-hidden="true">YA</i><span class="nt">Your area</span><span class="ndot" hidden></span></a>
     <a href="?p=batteries" data-pg="battrev" data-key="batteries" title="Battery revenue"><i class="ni" aria-hidden="true">BR</i><span class="nt">Battery revenue</span><span class="ndot" hidden></span></a>
-    <a href="?p=owners" data-pg="data" data-view="owners" data-key="owners" title="Owner league tables"><i class="ni" aria-hidden="true">OL</i><span class="nt">Owner league tables</span><span class="ndot" hidden></span></a>
+    <a href="?p=owners" data-pg="data" data-view="owners" data-key="owners" title="League tables"><i class="ni" aria-hidden="true">LT</i><span class="nt">League tables</span><span class="ndot" hidden></span></a>
     <a href="?p=europe" data-pg="europe" data-key="europe" title="Europe: one market day"><i class="ni" aria-hidden="true">EU</i><span class="nt">Europe: one market day</span><span class="ndot" hidden></span></a>
     <a href="?p=insights" data-pg="insights" data-key="insights" title="Insights"><i class="ni" aria-hidden="true">IN</i><span class="nt">Insights</span><span class="ndot" hidden></span></a>
   </nav>
@@ -671,14 +680,13 @@ body.rail .theme{flex-direction:column}
     <a href="?p=compare" data-pg="data" data-view="compare" data-key="compare" title="Compare days"><i class="ni" aria-hidden="true">CD</i><span class="nt">Compare days</span><span class="ndot" hidden></span></a>
     <a href="?p=builder" data-pg="builder" data-key="builder" title="Dashboard builder"><i class="ni" aria-hidden="true">DB</i><span class="nt">Dashboard builder</span><span class="ndot" hidden></span></a>
     <a href="?p=data" data-pg="products" data-key="data" title="Data products and specs"><i class="ni" aria-hidden="true">DP</i><span class="nt">Data products and specs</span><span class="ndot" hidden></span></a>
-    <a href="?p=pro" data-pg="pro" data-key="pro" title="ConstraintIQ Pro"><i class="ni" aria-hidden="true">PR</i><span class="nt">ConstraintIQ Pro</span><span class="ndot" hidden></span></a>
   </nav>
   </div>
   <div class="sidefoot">
-  <nav aria-label="About and settings" id="aboutNav">
-    <button type="button" id="alertsBtn" title="Desktop app and alerts"><i class="ni" aria-hidden="true">DA</i><span class="nt">Desktop app and alerts</span></button>
-    <a href="?p=about" data-pg="about" data-key="about" title="About, sources and terms"><i class="ni" aria-hidden="true">AB</i><span class="nt">About, sources and terms</span><span class="ndot" hidden></span></a>
-    <button type="button" id="specBtn" title="Download specification"><i class="ni" aria-hidden="true">SP</i><span class="nt">Download specification</span></button>
+  <nav aria-label="About and settings" id="aboutNav" class="footstrip">
+    <a href="?p=pro" data-pg="pro" data-key="pro" title="ConstraintIQ Pro (coming soon)"><i class="ni" aria-hidden="true">PR</i><span class="nt">Pro</span></a>
+    <a href="?p=about" data-pg="about" data-key="about" title="About, sources and terms"><i class="ni" aria-hidden="true">AB</i><span class="nt">About</span></a>
+    <button type="button" id="specBtn" title="Download the specification"><i class="ni" aria-hidden="true">SP</i><span class="nt">Spec</span></button>
     <a href="?p=admin" data-pg="admin" data-key="admin" id="admBtn" title="Admin"><i class="ni" aria-hidden="true">⚙</i><span class="nt">Admin</span></a>
   </nav>
   <div class="sidehd" id="themeHd">Appearance</div>
@@ -692,6 +700,7 @@ body.rail .theme{flex-direction:column}
 <header class="band"><div class="wrap">
   <div class="bar">
     <button type="button" class="ghost menubtn" id="menuBtn" aria-controls="side" aria-expanded="false">Menu</button>
+    <button type="button" class="ghost bell" id="alertsBtn" aria-label="Desktop app and morning alert" title="Desktop app and morning alert"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a4 4 0 0 0-4 4v2.5L2.8 11h10.4L12 8.5V6a4 4 0 0 0-4-4zM6.5 12.5a1.5 1.5 0 0 0 3 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
     <div class="brand"><b>Who got paid to balance the grid</b><div class="muted small">GB Balancing Mechanism and NESO trades, from Elexon's public Insights API</div></div>
     <form class="ctrl" id="form">
       <span class="daystep"><button type="button" class="ghost" id="prevDay" aria-label="Previous day" title="Previous day">‹</button><label class="f">Settlement date<input type="date" id="date" required></label><button type="button" class="ghost" id="nextDay" aria-label="Next day" title="Next day">›</button></span>
@@ -916,6 +925,7 @@ body.rail .theme{flex-direction:column}
 </div></section>
 
 <section class="band" id="ownSec"><div class="wrap">
+  <div class="cctabs sm" role="group" aria-label="League tables" id="leagueTog"><button type="button" aria-pressed="true">Owner groups</button><button type="button" aria-pressed="false" data-ccj="units:rankSec">Units on the loaded day ›</button><a class="btn ghost" id="leagueLnk" href="/league" hidden>Stations this winter ›</a></div>
   <div class="head"><div><h2>Owners over a period</h2><p class="lede">What each owner group took from the Balancing Mechanism between two dates: offers plus bids, with joint ventures split by equity stake. Click an owner to see its stations. Each new day is about 7 MB from Elexon; days more than three days old are then kept <span data-here>on this computer</span>.</p></div>
   <form class="ctrl" id="ownForm">
     <label class="f">From<input type="date" id="oFrom" required></label>
@@ -6687,7 +6697,7 @@ function ccTab(t){
 }
 $('#ccTabs').addEventListener('click',e=>{const b=e.target.closest('[data-cct]');if(b)ccTab(b.dataset.cct)});
 // jump to a section: on the Command Centre through its tab, else straight there
-function ccJump(tab,id){if(PAGE!=='data')showPage('data');if(DVIEW==='overview')ccTab(tab);requestAnimationFrame(()=>$('#'+id)?.scrollIntoView?.({block:'start',behavior:'smooth'}))}
+function ccJump(tab,id){if(PAGE!=='data'||!['overview','day'].includes(DVIEW)){setView('overview');showPage('data')}if(DVIEW==='overview')ccTab(tab);requestAnimationFrame(()=>$('#'+id)?.scrollIntoView?.({block:'start',behavior:'smooth'}))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ccj]');if(!b)return;const [t,id]=b.dataset.ccj.split(':');ccJump(t,id)});
 function ccFacts(M){
   const bm=M.cfOff+M.cfBid,total=bm+(M.trdOk?M.trdCost:0),S=M.split||{};
@@ -6768,9 +6778,11 @@ function navDots(){
 // the live pulse in the menu: the latest live figures once the live map has loaded them (nothing is fetched for it)
 function renderPulse(){
   const D=LIVE.data,t=$('#pulseT');if(!t)return;
-  if(!D){t.textContent='Live grid';return}
+  if(!D){t.textContent='Live status: open Live grid';return}
   const b=(D.bounds||[]).filter(Boolean).sort((a,c)=>c.flow/c.limit-a.flow/a.limit)[0];
-  t.textContent=[D.freq?D.freq.frequency.toFixed(2)+' Hz':'',b?`${b.short||b.g} ${Math.round(b.flow/b.limit*100)}%`:'',`${D.nAcc} in BM`].filter(Boolean).join(' · ');
+  const pc=b?b.flow/b.limit:NaN;
+  t.textContent=[D.freq?D.freq.frequency.toFixed(2)+' Hz':'',b?`${b.short||b.g} ${pc>=1?'over limit':pc>=.95?'high':pc>=.8?'busy':'normal'}`:'',`${D.nAcc} units in BM`].filter(Boolean).join(' · ');
+  $('#pulse').title=`Live at ${hhmm(D.now)}${b?`; ${b.l||b.g}: ${Math.round(pc*100)}% of its forecast limit`:''}`;
 }
 // the lens, also from the menu; pages outside the lens's list are dimmed, never hidden
 function sideLens(){

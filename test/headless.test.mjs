@@ -463,7 +463,12 @@ test('the day says so when NESO\'s boundary forecasts fail', async () => {
 test('the menu is grouped under four headings, with real links for every page', async () => {
   const {w} = await openPage();
   const groups = [...w.document.querySelectorAll('#pgTabs nav')].map(n => [w.document.getElementById(n.getAttribute('aria-labelledby')).textContent, n.querySelectorAll('a[data-key]').length]);
-  assert.deepEqual(groups, [['Pulse', 4], ['Intelligence', 7], ['For households', 1], ['Workspace and tools', 4]]);
+  assert.deepEqual(groups, [['Pulse', 4], ['Intelligence', 7], ['For households', 1], ['Workspace and tools', 3]]);
+  // one league tables item; the live pulse is a status, not a link; alerts are a bell in the header; Pro, About, the specification and Admin sit in the footer strip
+  assert.equal([...w.document.querySelectorAll('#side a')].filter(a => /League tables/.test(a.textContent)).length, 1);
+  assert.equal(w.document.querySelector('#pulse').tagName, 'DIV'); assert.equal(w.document.querySelector('#pulse').getAttribute('role'), 'status');
+  assert.ok(w.document.querySelector('header #alertsBtn')); assert.equal(w.document.querySelector('#side #alertsBtn'), null);
+  assert.deepEqual([...w.document.querySelectorAll('#aboutNav [data-key], #aboutNav button')].map(e => e.dataset.key || e.id), ['pro', 'about', 'specBtn', 'admin']);
   const hrefs = [...w.document.querySelectorAll('#side a[data-key]')].map(a => a.getAttribute('href'));
   for (const k of ['overview', 'live', 'day', 'forecasts', 'evidence', 'siting', 'area', 'batteries', 'owners', 'europe', 'guide', 'compare', 'builder', 'data', 'about', 'admin']) assert.ok(hrefs.includes('?p=' + k), k);
 });
@@ -506,6 +511,7 @@ test('command centre: the default page, with a brief, four figures, tabs over ev
   assert.equal(T.PAGE(), 'products'); assert.equal(new URL(w.location.href).searchParams.get('p'), 'data');
   $('#side a[data-key=compare]').click(); assert.equal(pg.dataset.view, 'compare');
   $('#side a[data-key=owners]').click(); assert.equal(pg.dataset.view, 'owners');
+  $('#leagueTog [data-ccj]').click(); assert.equal(pg.dataset.view, 'overview'); assert.deepEqual(on(), ['holdSec', 'rankSec', 'watchSec']);
   // the menu's status dot for the day, the lens in the menu and the rail
   assert.equal($('#navDay .ndot').hidden, !(T.MODEL().stations.some(r => r.off > 0 && r.price / T.MODEL().midAvg >= 5)));
   const sel = $('#sideLens'); sel.value = 'home'; sel.dispatchEvent(new w.Event('change'));
