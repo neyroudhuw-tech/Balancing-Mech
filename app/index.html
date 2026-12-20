@@ -569,6 +569,21 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
 
 
 /* sidebar: rail, pulse, lens, footer, dots */
+.fcrisk{margin:14px 0 18px}
+@media(min-width:1280px){#pgGuide:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 230px;column-gap:16px}#pgGuide>*{grid-column:1}#pgGuide>#gToc{grid-column:2;grid-row:1/span 40;padding:18px 0 0}}
+@media(max-width:1279px){#gToc{display:none}}
+
+.lvpills{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0}
+.lvpill{min-height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;cursor:pointer}
+.lvpill.bover{border-color:var(--bid);color:var(--bid)}.lvpill.bnear{border-color:#c98a00}
+.lvlegend{margin:8px 0 0}.lgdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 4px 0 2px;vertical-align:baseline}.lgdot.up{background:var(--offer)}.lgdot.dn{background:var(--bid)}
+#lvCount{margin-left:auto;font-variant-numeric:tabular-nums}
+.rstools{position:sticky;top:0;z-index:3;background:var(--card);padding:6px 0}
+.ptoc{position:sticky;top:12px;align-self:start;font-size:14px}.ptoc ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}.ptoc a{color:var(--ink2);text-decoration:none}.ptoc a:hover{color:var(--ink);text-decoration:underline}
+.brpre{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
+.diff{border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:12px 0 20px;background:var(--canvas)}
+.diff ul{margin:6px 0 0;padding-left:20px}
+
 header.band .brand{display:none}@media(max-width:900px){header.band .brand{display:block}}
 .sidetop{border-bottom:1px solid var(--line);margin:0 0 8px;padding:0 0 10px}
 .sidetop .pulse{cursor:default}
@@ -621,13 +636,13 @@ body.rail .theme{flex-direction:column}
 #pgData>#alertsBand.open{display:block;position:fixed;inset:6vh 50% auto auto;transform:translateX(50%);width:min(760px,94vw);max-height:88vh;overflow:auto;z-index:60;box-shadow:0 10px 50px rgba(0,0,0,.35)}
 #alertsBand .wrap{position:relative}
 .alertsBack{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:55}
-@media(max-width:1100px){#pgData[data-view=overview]{grid-template-columns:minmax(0,1fr)}#pgData[data-view=overview]>#mapSec,#pgData[data-view=overview]>#ccIntel{grid-column:1}#pgData[data-view=overview]>#ccIntel{order:4}}
+@media(max-width:1100px){#pgData[data-view=overview]{grid-template-columns:minmax(0,1fr)}#pgData[data-view=overview]>#mapSec,#pgData[data-view=overview]>#ccIntel{grid-column:1}#pgData[data-view=overview]>#ccIntel{order:3}#pgData[data-view=overview]>#mapSec{order:4}}
 .ccacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;margin-bottom:6px}
 .ccbadge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--mist);color:var(--ink2);font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:none}
 #ccH{font-size:clamp(22px,2.4vw,30px);margin:4px 0 8px}
 .ccbrief{font-size:16px;line-height:1.6;max-width:80ch;margin:0 0 10px}
 .ccpills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.ccpills button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;color:var(--ink)}.ccpills button:hover{background:var(--mist)}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.kpis.two{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 14px}
 @media(max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.kpis{grid-template-columns:1fr}}
 .kpi{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
 .kpi .kl{font-size:12.5px;color:var(--ink2);font-weight:600}.kpi .kn{font:600 clamp(22px,2.2vw,28px)/1.2 "Space Grotesk",Inter,system-ui,sans-serif;margin:4px 0}.kpi .ks{font-size:12.5px;color:var(--ink2)}
@@ -723,9 +738,9 @@ body.rail .theme{flex-direction:column}
   <h1 id="ccH">GB grid balancing intelligence</h1>
   <p class="ccbrief" id="ccBrief">Loading the day…</p>
   <div class="ccpills" id="ccPills"></div>
-  <div class="kpis" id="ccKpis"></div>
 </div></section>
 <section class="band cc" id="ccIntel" aria-label="Intelligence"><div class="wrap">
+  <div class="kpis two" id="ccKpis"></div>
   <div class="cctabs sm" role="tablist" aria-label="Intelligence" id="ccIntelTabs"><button type="button" role="tab" data-ci="drivers">Top cost drivers</button><button type="button" role="tab" data-ci="misses">Forecast misses</button><button type="button" role="tab" data-ci="risk">Next 48h risk</button></div>
   <div id="ccIntelBody" role="tabpanel"></div>
 </div></section>
@@ -739,24 +754,6 @@ body.rail .theme{flex-direction:column}
   <div class="brief" id="brief" hidden></div>
   <div class="lfigs" id="lensFigs" hidden></div>
   <div class="acts"><button type="button" id="copySum">Copy summary</button><a id="dayPg" class="daypg" hidden>Page for this day</a><span class="small" id="copied"></span></div>
-</div></section>
-
-<section class="band" id="costSec" data-tab="cost"><div class="wrap">
-  <h2>Balancing costs and your bill</h2>
-  <p class="lede">Everything NESO spent balancing the grid, not just the Balancing Mechanism shown below: what it comes to for a household, how much went on constraints, and an early warning on which way the BSUoS part of bills is heading.</p>
-  <div id="costBody"></div>
-</div></section>
-
-<section class="band" id="demSec" data-tab="system"><div class="wrap">
-  <h2>Demand: profiles and forecasts</h2>
-  <p class="lede">How much electricity Great Britain used through the day, against a typical day, NESO's day-ahead forecast and a simple weather-based model of our own; how the shape of a day changes with the seasons; and whether the days NESO's forecast missed most cost more to balance.</p>
-  <div id="demBody"></div>
-</div></section>
-
-<section class="band" id="tarSec" data-tab="system"><div class="wrap">
-  <h2>Tariffs and the price cap</h2>
-  <p class="lede">What households pay per unit of electricity and gas: Ofgem's price cap since it began in 2019, what it pays for, Octopus Energy's Flexible tariff in your region against it, and Agile Octopus, whose price changes every half-hour, on the loaded day.</p>
-  <div id="tarBody"></div>
 </div></section>
 
 <section class="band" id="moneySec" data-tab="cost"><div class="wrap two">
@@ -793,7 +790,7 @@ body.rail .theme{flex-direction:column}
       <select id="topN" aria-label="Rows to show"><option value="10">Top 10</option><option value="25">Top 25</option><option value="50">Top 50</option></select>
     </div>
   </div>
-  <div class="rankctl" id="rankCtl">
+  <div class="rankctl rstools" id="rankCtl">
     <input type="search" id="rankQ" placeholder="Search by station, code, owner or lead party" aria-label="Search stations" autocomplete="off">
     <select id="rankSort" aria-label="Sort stations by"><option value="paid">Sort by: paid</option><option value="owner">Sort by: owner</option><option value="x">Sort by: × market</option><option value="price">Sort by: average £/MWh</option><option value="vol">Sort by: MWh</option><option value="name">Sort by: name</option></select>
   </div>
@@ -895,6 +892,25 @@ body.rail .theme{flex-direction:column}
   <div id="warns"></div>
 </div></section>
 
+
+<section class="band" id="costSec" data-tab="cost"><div class="wrap">
+  <h2>Balancing costs and your bill</h2>
+  <p class="lede">Everything NESO spent balancing the grid, not just the Balancing Mechanism shown below: what it comes to for a household, how much went on constraints, and an early warning on which way the BSUoS part of bills is heading.</p>
+  <div id="costBody"></div>
+</div></section>
+
+<section class="band" id="demSec" data-tab="system"><div class="wrap">
+  <h2>Demand: profiles and forecasts</h2>
+  <p class="lede">How much electricity Great Britain used through the day, against a typical day, NESO's day-ahead forecast and a simple weather-based model of our own; how the shape of a day changes with the seasons; and whether the days NESO's forecast missed most cost more to balance.</p>
+  <div id="demBody"></div>
+</div></section>
+
+<section class="band" id="tarSec" data-tab="system"><div class="wrap">
+  <h2>Tariffs and the price cap</h2>
+  <p class="lede">What households pay per unit of electricity and gas: Ofgem's price cap since it began in 2019, what it pays for, Octopus Energy's Flexible tariff in your region against it, and Agile Octopus, whose price changes every half-hour, on the loaded day.</p>
+  <div id="tarBody"></div>
+</div></section>
+
 <section class="band" id="alertsBand" role="dialog" aria-modal="true" aria-labelledby="alertsH" tabindex="-1"><div class="wrap"><button type="button" class="newsx" id="alertsX" aria-label="Close">×</button>
   <div class="head"><div><h2 id="alertsH">Desktop app and morning alert</h2><p class="lede">Each morning after the time you set, the app checks yesterday and sends a Windows notification if it was an expensive day. It keeps running in the system tray when you close the window.</p></div>
   <button type="button" class="ghost" id="checkNow">Check yesterday now</button></div>
@@ -974,6 +990,7 @@ body.rail .theme{flex-direction:column}
 </div>
 
 <main id="pgGuide" class="guide" hidden>
+<nav class="ptoc" id="gToc" aria-label="Contents"><b>Contents</b><ol></ol></nav>
 <section class="band"><div class="wrap">
   <div class="kick muted">A plain guide for households</div>
   <h1>Balancing the grid, and what it does to your bill</h1>
@@ -1058,7 +1075,7 @@ body.rail .theme{flex-direction:column}
     </form>
     <div class="gday">
       <h3>Your share of one day</h3>
-      <div id="gDay"><p class="muted">Load a day on the data tab to see it here.</p></div>
+      <div id="gDay"><p class="muted">Loading the latest day…</p></div>
     </div>
   </div>
 </div></section>
@@ -1171,6 +1188,7 @@ body.rail .theme{flex-direction:column}
     <label class="f">To<input type="date" id="brTo" required></label>
     <label class="chk"><input type="checkbox" id="brWs">Estimate wholesale trading (about 1.5 MB a day from Elexon)</label>
     <button class="go" id="brGo" type="submit">Add up</button>
+    <span class="brpre" role="group" aria-label="Quick periods"><button type="button" class="ghost" data-brpre="7">Last 7 days</button><button type="button" class="ghost" data-brpre="30">Last 30 days</button><button type="button" class="ghost" data-brpre="winter">Winter to date</button></span>
     <button type="button" class="ghost" id="brStop" hidden>Stop</button>
   </form>
   <div class="status"><div class="prog"><i id="brBar"></i></div><span id="brStatus">Pick a period of up to <span data-brmax>92</span> days. It defaults to the last 30.</span></div>
@@ -1183,6 +1201,11 @@ body.rail .theme{flex-direction:column}
   <h1>Privacy, data sources and corrections</h1>
   <p class="lede">What this site keeps about you (very little), where every figure comes from, and how to tell us about a mistake.</p>
   <p class="small muted">ConstraintIQ was called BM Winners until December 2026. The desktop app still carries that name.</p>
+  <div class="diff"><b>What ConstraintIQ adds to the public data</b> <span class="small muted">(the figures themselves come from Elexon and NESO)</span><ul>
+    <li><b>Owner groups, not just lead parties:</b> stations are mapped to the groups that own them, with joint ventures split by equity stake, so money paid can be added up by who owns the plant.</li>
+    <li><b>Where the money went and why it lines up:</b> payments on a map, Scotland turn-down against England and Wales turn-up, NESO's boundary forecasts, the connection queue and the planning pipeline side by side.</li>
+    <li><b>Checks a reader can follow:</b> units paid in half-hours when their own plan was zero (running only on NESO's instruction), and offers at a chosen multiple of the market price. These are pointers to look further, not findings of wrongdoing.</li>
+  </ul></div>
   <h2>Privacy</h2>
   <ul>
     <li><b>No cookies, no advertising and no tracking scripts.</b></li>
@@ -1853,7 +1876,7 @@ const GEN_FUEL=[['WIND','Wind'],['CCGT+OCGT','Gas'],['NUCLEAR','Nuclear'],['BIOM
 // Main boundaries (data/config.json): traced by hand from NESO's day-ahead constraint network diagrams, so approximate.
 // Positive flow runs south (into the South East for SEIMPPR23). Label at point lab.
 const BOUNDS=CFG.bounds;
-const LIVE={data:null,busy:false,timer:null,err:[]};
+const LIVE={data:null,busy:false,timer:null,err:[],next:0,paused:false};
 const isoMin=t=>new Date(t).toISOString().slice(0,16)+'Z';
 // London wall-clock half-hour starting at or before t, as NESO writes it (2026-11-28T09:00:00)
 const londonSlot=t=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t)).map(x=>[x.type,x.value]));
@@ -1924,25 +1947,38 @@ async function loadLive(){
     const bounds=bnd?BOUNDS.map(b=>{const r=bnd.find(x=>x['Constraint Group']===b.g);if(!r)return null;const fl=Number(r.Flow_MW),lim=Number(r.Limit_MW);return isFinite(fl)&&lim>0?{...b,flow:fl,limit:lim,ratio:fl/lim}:null}).filter(Boolean):[];
     LIVE.data={now,units,stations:liveStations(units),gen,ics,at,freq:fr,bounds,slot:londonSlot(now),nAcc:acc?new Set(acc.map(r=>r.bmUnit)).size:0};
   }catch(e){fail('reference data',e)}
-  finally{LIVE.err=err;LIVE.busy=false}
+  finally{LIVE.err=err;LIVE.busy=false;LIVE.next=Date.now()+LIVE_EVERY}
   if(MAPM==='live')renderLive();
 }
 // refresh while the Live tab is open on the data page; skip ticks while the window is hidden
 function liveTimer(){
   const on=MAPM==='live'&&PAGE==='data';
-  if(on&&!LIVE.timer){LIVE.timer=setInterval(()=>{if(!document.hidden)loadLive()},LIVE_EVERY);if(!LIVE.data||Date.now()-LIVE.data.now>LIVE_EVERY)loadLive()}
+  // ticks each second for the countdown; refreshes once the next refresh is due, unless paused or the window is hidden
+  if(on&&!LIVE.timer){LIVE.timer=setInterval(()=>{if(document.hidden||LIVE.paused||LIVE.busy)return;if(Date.now()>=LIVE.next)loadLive();else liveCount()},Math.min(1000,LIVE_EVERY));if(!LIVE.data||Date.now()-LIVE.data.now>LIVE_EVERY)loadLive()}
   else if(!on&&LIVE.timer){clearInterval(LIVE.timer);LIVE.timer=null}
 }
 const bcls=r=>r>=1?'over':r>=.8?'near':'ok';
+const liveLeft=()=>{const t=Math.max(0,Math.round((LIVE.next-Date.now())/1000));return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
+function liveCount(){const c=$('#lvCount');if(c)c.textContent=LIVE.paused?'Paused':`Next refresh in ${liveLeft()}`}
+// centre the day map on a boundary's middle point
+function liveZoomTo(g){
+  const b=BOUNDS.find(x=>x.g===g),st=MAPS['#map'];if(!b||!st)return;
+  const xy=b.pts.map(([la,lo])=>mapXY(la,lo));st.cx=xy.reduce((a,p)=>a+p[0],0)/xy.length;st.cy=xy.reduce((a,p)=>a+p[1],0)/xy.length;
+  if(st.z<3)st.z=3;clampMap(st);paintMap(st);
+}
 function renderLiveBar(busy){renderPulse();
   const el=$('#liveBar'),D=LIVE.data;if(MAPM!=='live'){el.hidden=true;return}
   el.hidden=false;
   const gw=v=>(v<=-50?'−':'')+fmtN(Math.abs(v)/1000,1)+' GW';
-  let h=`<div class="lvtop"><span class="lvpulse" aria-hidden="true"></span><b>Live</b><span class="muted">${busy?'Updating…':D?`Updated ${esc(hhmm(D.now))}${D.at?`, generation to ${esc(hhmm(D.at))}`:''} · refreshes every 5 minutes while this tab is open`:'Loading…'}</span><button type="button" id="liveNow"${busy?' disabled':''}>Refresh now</button></div>`;
+  let h=`<div class="lvtop"><span class="lvpulse" aria-hidden="true"></span><b>Live</b><span class="muted">${busy?'Updating…':D?`Updated ${esc(hhmm(D.now))}${D.at?`, generation to ${esc(hhmm(D.at))}`:''} · refreshes every 5 minutes while this tab is open`:'Loading…'}</span><span class="small" id="lvCount" role="timer">${busy?'':LIVE.paused?'Paused':D?`Next refresh in ${liveLeft()}`:''}</span><button type="button" class="ghost" id="livePause" aria-pressed="${LIVE.paused}">${LIVE.paused?'Resume':'Pause'}</button><button type="button" id="liveNow"${busy?' disabled':''}>Refresh now</button></div>`;
+  if(D&&D.bounds.length){const top=[...D.bounds].sort((a,b)=>b.ratio-a.ratio).slice(0,3);
+    h+=`<div class="lvpills" role="group" aria-label="Fullest boundaries now"><span class="small muted">Fullest boundaries now:</span>${top.map(b=>`<button type="button" class="lvpill b${bcls(b.ratio)}" data-bzoom="${esc(b.g)}" title="Zoom the map to ${esc(b.l)}">${esc(b.short||b.g)}: ${esc(pct(b.ratio))} of limit</button>`).join('')}</div>`}
+  h+=`<p class="lvlegend small muted"><span class="lgdot up"></span>Turned up from plan · <span class="lgdot dn"></span>Turned down from plan · green arrows importing, grey exporting · dashed lines: boundaries, coloured by how full · a dashed circle is a region's units with no mapped site</p>`;
   if(D){
     if(D.gen){const imp=D.ics.reduce((a,x)=>a+Math.max(0,x.mw),0),exp=D.ics.reduce((a,x)=>a+Math.max(0,-x.mw),0);
       h+=`<div class="lvrow">${GEN_FUEL.map(([k,l])=>{const v=k.split('+').reduce((a,x)=>a+(D.gen[x]||0),0);return Math.abs(v)>=50?`<span>${l} <b>${esc(gw(v))}</b></span>`:''}).join('')}<span>Imports <b>${esc(gw(imp))}</b></span><span>Exports <b>${esc(gw(exp))}</b></span>${D.freq?`<span>Frequency <b>${esc(D.freq.frequency.toFixed(2))} Hz</b></span>`:''}</div>`}
     h+=`<div class="lvrow small muted"><span>${D.nAcc} unit${D.nAcc===1?'':'s'} instructed in the last 30 minutes; ${D.units.length} moved away from plan.</span></div>`;
+    if(!D.bounds.length&&!LIVE.err.includes('boundary flows'))h+=`<p class="small muted" style="margin:8px 0 0">NESO has not published its boundary forecast for ${esc(D.slot.slice(11,16))} yet, so no boundary is shown.</p>`;
     if(D.bounds.length)h+=`<div class="small" style="margin-top:8px"><b>Grid boundaries</b> <span class="muted">NESO's day-ahead forecast for ${esc(D.slot.slice(11,16))}, before balancing actions. Over 100% means NESO has to turn generation down on the near side and up beyond it.</span></div><ul class="lvb small">${D.bounds.map(b=>`<li><span class="bar"><i class="b${bcls(b.ratio)}" style="width:${Math.min(100,Math.max(0,b.ratio*100)).toFixed(0)}%"></i></span><span><b>${esc(pct(b.ratio))}</b> ${esc(b.l.replace(/ \(.*\)$/,''))}: ${esc(gw(b.flow))} against ${esc(gw(b.limit))}</span></li>`).join('')}</ul>`;
   }
   if(LIVE.err.length)h+=`<p class="small err" style="margin:8px 0 0">Did not load: ${esc(LIVE.err.join(', '))}. It will try again at the next refresh.</p>`;
@@ -1994,7 +2030,9 @@ function renderLivePanel(st,p,pn){
   pn.innerHTML=`<div class="mphead"><div><h3>${esc(head)}</h3><div class="small muted">${sub}</div></div><button type="button" class="ghost mclose" data-close aria-label="Close details">×</button></div><div class="small muted">${esc(st.what)}</div>${body}`;
   pn.hidden=false;
 }
-document.addEventListener('click',e=>{if(e.target.closest('#liveNow'))loadLive()});
+document.addEventListener('click',e=>{if(e.target.closest('#liveNow'))loadLive();
+  if(e.target.closest('#livePause')){LIVE.paused=!LIVE.paused;if(!LIVE.paused&&Date.now()>=LIVE.next)loadLive();else renderLiveBar(LIVE.busy)}
+  const z=e.target.closest('[data-bzoom]');if(z)liveZoomTo(z.dataset.bzoom)});
 // Full-window map: the section's heading, tabs, map, filter, list and panel fill the window until closed (button or Escape)
 let MAXST=null;
 function sizeMax(){
@@ -3467,6 +3505,20 @@ function fcBlendRows(T){
   days.forEach((r,i)=>{for(let sp=1;sp<=48;sp++)out.push({sp:sp===1&&i%every===0?1:2,t:sp===1?shortDay(r.D):`${shortDay(r.D)} ${spClock(sp)}`,a:r.a[sp]>0?r.a[sp]:NaN,b:r.bl[sp]})});
   return out;
 }
+// four cards for the forecasts page, from what is already loaded
+function fcRisk(){
+  const M=MODEL,tom=shift(londonToday(),1),f=DEM.fc?.[tom],full=f&&f.filter(v=>v>0).length>=46,hh=sp=>String(Math.floor((sp-1)/2)).padStart(2,'0')+':'+((sp-1)%2?'30':'00');
+  let pk=null;if(full)for(let sp=1;sp<f.length;sp++)if(f[sp]>0&&(!pk||f[sp]>pk.v))pk={sp,v:f[sp]};
+  let gap=null;if(full&&DEM.fwx){const o=demPredict(tom,DEM.wx,tom);if(o)for(let sp=1;sp<f.length;sp++)if(f[sp]>0&&o[sp]>0){const d=o[sp]-f[sp];if(!gap||Math.abs(d)>Math.abs(gap.d))gap={sp,d}}}
+  const mm=M?M.rows.reduce((a,r)=>r.margin!=null&&r.margin<a.v?{v:r.margin,t:r.t}:a,{v:Infinity,t:''}):null;
+  const hot=/MARGIN|CAPACITY|EMERGENCY|DEMAND CONTROL|NRAPM|HIGH RISK/i,W=M?M.warns.filter(w=>hot.test(w.type+' '+w.text)):null;
+  const card=(l,v,t)=>`<div class="kpi"><div class="kl">${l}</div><div class="kn">${v}</div><div class="ks">${t}</div></div>`;
+  return `<div class="kpis fcrisk">${[
+    card('Tightest margin, loaded day',mm&&isFinite(mm.v)?esc(fmtN(mm.v))+' MW':'–',mm&&isFinite(mm.v)?`Lowest de-rated margin, from ${esc(mm.t)} on ${esc(dayLabel(M.D))}`:'Load a day to see it'),
+    card('Tomorrow\'s peak (NESO)',pk?esc(fmtGW(pk.v)):'–',pk?`From ${hh(pk.sp)}, ${esc(dayLabel(tom))} (UK time)`:'NESO\'s forecast does not cover the whole day yet'),
+    card('Biggest gap, ours against NESO',gap?esc((gap.d<0?'−':'+')+fmtN(Math.abs(gap.d)))+' MW':'–',gap?`Tomorrow from ${hh(gap.sp)}; model v${DEM_V} on forecast weather`:'Needs tomorrow\'s forecast weather and NESO\'s forecast'),
+    card('Margin or capacity warnings',W?String(W.length):'–',W?`Published for ${esc(dayLabel(M.D))}`:'Load a day to see them')].join('')}</div>`;
+}
 function renderForecasts(){lazyRender('forecasts',renderForecastsNow,()=>{const el=$('#fcBody');if(el&&PAGE==='forecasts')el.insertAdjacentHTML('afterbegin','<p class="small muted" id="fcWait">Fitting the model for each test day…</p>')})}
 function renderForecastsNow(){
   const el=$('#fcBody');if(!el||PAGE!=='forecasts')return;
@@ -3483,7 +3535,8 @@ function renderForecastsNow(){
   const delta=isFinite(T.ours)&&isFinite(v2.ours)&&S.key!==V2.key?T.ours-v2.ours:NaN;
   const mw=v=>fmtMWr(v),cell=(a,b)=>`<td class="num${isFinite(a)&&isFinite(b)?(a<b?' up':a>b?' down':''):''}">${esc(mw(a))}</td>`;
   const L=flog().slice().reverse(),TR=LAB.track;
-  el.innerHTML=head+`
+  const risk=fcRisk();
+  el.innerHTML=head+risk+`
 <h2>Test a model</h2>
 <p class="small">Choose the inputs and the weather, and for each test day the model is fitted on the days (up to two years) up to two before it (all that was complete when NESO published) and scored, half-hour by half-hour, against NESO's day-ahead forecast (published by noon the day before).</p>
 <div class="fcform"><fieldset><legend>Inputs</legend>${FGROUPS.map(f=>`<label class="chk" data-tip="${esc(f.desc)}"><input type="checkbox" data-fcg="${f.k}"${S.g.includes(f.k)?' checked':''}> ${esc(f.label)}</label>`).join('')}</fieldset>
@@ -5255,13 +5308,16 @@ fillTar();
 if(store.get('bmw_kwh'))$('#gKwh').value=store.get('bmw_kwh');
 const gbp=v=>'£'+fmtN(v,2),money=v=>Math.abs(v)<1?(v<0?'−':'')+fmtN(Math.abs(v)*100,1)+'p':gbp(v);
 const gKwh=()=>{const t=$('#gKwh').value,v=Number(t);return t!==''&&isFinite(v)&&v>=0&&v<=100000?v:NaN};
+// the guide's contents, from its section headings
+{const ol=$('#gToc ol');let n=0;for(const h of document.querySelectorAll('#pgGuide>section h2')){if(!h.id)h.id='g'+(++n);ol.insertAdjacentHTML('beforeend',`<li><a href="#${h.id}">${esc(h.textContent.replace(/^\d+\.\s*/,''))}</a></li>`)}
+ ol.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();document.getElementById(a.hash.slice(1))?.scrollIntoView({behavior:'smooth',block:'start'})})}
 function renderGuide(){
   const kwh=gKwh(),t=BSUOS[+$('#gTar').value]||BSUOS[1];
   if(!isFinite(kwh))$('#gOut').innerHTML='<p class="err">Enter your yearly use in kWh, from 0 to 100,000.</p>';
   else{const yr=kwh/1000*t.r,inc=yr*1.05;
     $('#gOut').innerHTML=`<div class="gbig">${gbp(inc)} a year</div><p class="small">including 5% VAT (${gbp(yr)} before VAT), about ${money(inc/12)} a month, for ${fmtN(kwh)} kWh a year at £${t.r.toFixed(2)} per MWh (${fmtN(t.r/10,2)}p per kWh).${t.l.includes('draft')?' This rate is a draft and may change.':''}</p>`}
   const M=MODEL,el=$('#gDay');
-  if(!M||M.cfOff<=0&&!M.trdCost){el.innerHTML='<p class="muted">Load a day on the data tab to see it here.</p>';return}
+  if(!M||M.cfOff<=0&&!M.trdCost){el.innerHTML=`<p class="muted">${M?'No balancing money for this day.':'Loading the latest day… If it does not appear, pick a day under <button type="button" class="linkbtn" data-pg-go="day">Daily settlement</button>.'}</p>`;return}
   const dr=M.rows.filter(r=>r.dem!=null&&r.dem>0),dem=dr.reduce((a,r)=>a+r.dem*.5,0);
   const cost=M.cfOff+M.cfBid+(M.trdOk?M.trdCost:0),what=M.trdOk?'the Balancing Mechanism and NESO trades':'the Balancing Mechanism (NESO trades did not load)';
   if(dr.length<M.rows.length*.9||!(dem>0)){el.innerHTML=`<p>On ${esc(dayLabel(M.D))}, ${what} came to <b>${esc(fmtM(cost))}</b> net. Demand for that day did not fully load, so the share per home can't be worked out. Load the day again to retry.</p>`;return}
@@ -7040,6 +7096,10 @@ ${X.other.length?`<h3>Response and reserve to units outside the list</h3><p clas
   $('#brWs').addEventListener('change',e=>{BR.ws=e.target.checked;store.set('bmw_brws',BR.ws?'1':'0')});
   $('#brForm').addEventListener('submit',e=>{e.preventDefault();loadBr($('#brFrom').value,$('#brTo').value)});
   $('#brStop').addEventListener('click',()=>{BR.stop=true;brProgress()});
+  $('#brForm').addEventListener('click',e=>{const b=e.target.closest('[data-brpre]');if(!b||BR.busy)return;
+    const t=shift(londonToday(),-1),k=b.dataset.brpre;let a=k==='winter'?winterStart():shift(t,1-(+k));
+    if((Date.parse(t)-Date.parse(a))/864e5+1>brMax())a=shift(t,1-brMax());
+    $('#brFrom').value=a;$('#brTo').value=t;$('#brForm').requestSubmit()});
   $('#brRes').addEventListener('change',e=>{const s=e.target.closest('[data-brsel]');if(!s)return;BR[s.dataset.brsel]=s.value;store.set(s.dataset.brsel==='by'?'bmw_brby':'bmw_brsort',s.value);renderBr()});
 }
 const BR_SRC='Elexon indicative settlement cashflows (Balancing Mechanism); NESO data portal, Enduring Auction Capability results by unit (response and reserve); Elexon final physical notifications (PN) and market index prices (APX) for the wholesale estimate; Elexon unit list for batteries, MW, lead party and region; data/owners.csv for owners.';
@@ -7831,6 +7891,8 @@ function syncUrl(){
   else if(gp)store.set('bmw_page',URL_PAGE[gp]||gp);
   else if(['date','thr','flag','map','st','lens','tab'].some(k=>q.has(k))||!q.toString()&&!store.get('bmw_page')){store.set('bmw_page','data');DVIEW='overview';store.set('bmw_view','overview')}
 }
+// the Live grid page is the map on its Live tab, whatever tab was remembered
+if(DVIEW==='live'&&MAPM!=='live'){MAPM='live';store.set('bmw_mapm',MAPM)}
 // News: the Gate 2 Phase 2 pause (NESO's connections reform timeline, 18 December 2026). Shown on the dashboard until
 // it is hidden (bmw_news_g2) or until the end of March 2027; it fetches nothing.
 const NEWS_END='2027-03-31';
