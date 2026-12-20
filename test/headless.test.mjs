@@ -636,6 +636,25 @@ test('compare days still works from the cached light pulls', async () => {
   assert.match(rows[0].textContent, /Seabank/);
 });
 
+test('compare days: quick periods, and it opens by itself only on days already saved', async () => {
+  // nothing saved for the default week: it stays empty
+  const q = await openPage();
+  q.w.document.querySelector('#side [data-view=compare]').click();
+  await new Promise(r => setTimeout(r, 50));
+  assert.equal(q.w.document.querySelectorAll('#cmp tbody tr').length, 0);
+  // the hero's comparisons fetch the seven days before the loaded one; with them in, the view adds them up by itself
+  const {$, until, w, T, text} = await openPage({compare: true});
+  await until(() => /compare with the day before/.test(text($('#figNote'))));
+  const D = T.MODEL().D, day = i => new Date(Date.parse(D + 'T12:00Z') - i * 864e5).toISOString().slice(0, 10);
+  w.document.querySelector('#side [data-view=compare]').click();
+  await until(() => /already saved in this browser, so nothing was fetched/.test(text($('#cmpStatus'))), 3000);
+  assert.equal(w.document.querySelectorAll('#cmp tbody tr').length, 7);
+  assert.equal($('#cFrom').value, day(7)); assert.equal($('#cTo').value, day(1));
+  // a quick period ends yesterday
+  w.document.querySelector('[data-cmppre="14"]').click();
+  await until(() => /Compared 14 days/.test(text($('#cmpStatus'))), 5000);
+});
+
 test('location map in the page matches data/locations.csv', () => {
   const r = syncLocations({check: true});
   assert.equal(r.changed, false, 'run npm run locations');
@@ -742,12 +761,14 @@ test('guide tab: switches pages, works out the balancing charge for a home, and 
   assert.equal($('#gToc a').getAttribute('href'), '#' + w.document.querySelector('#pgGuide>section h2[id]').id);
   // calculator: 2,700 kWh at £12.49/MWh = £33.72, £35.41 with VAT
   const tar = $('#gTar'); tar.value = '1'; tar.dispatchEvent(new w.Event('change'));
-  assert.match(text($('#gOut')), /^£35.41 a year ?including 5% VAT \(£33\.72 before VAT\), about £2\.95 a month, for 2,700 kWh a year at £12\.49 per MWh \(1\.25p per kWh\)\.$/);
+  assert.match(text($('#gOut')), /^£35.41 a year ?including 5% VAT \(£33\.72 before VAT\), about £2\.95 a month, for 2,700 kWh a year at £12\.49 per MWh \(1\.25p per kWh\)\. ?Apr to Sep 2027 \(draft\): £21\.67 per MWh, so £61\.43 a year with VAT, £26\.03 more\. NESO's draft, which may change\.$/);
   const kwh = $('#gKwh'); kwh.value = '4000'; kwh.dispatchEvent(new w.Event('input'));
   assert.match(text($('#gOut')), /^£52\.46 a year/);
   assert.equal(w.localStorage.getItem('bmw_kwh'), '4000');
   tar.value = '2'; tar.dispatchEvent(new w.Event('change'));
-  assert.match(text($('#gOut')), /This rate is a draft and may change\.$/);
+  assert.match(text($('#gOut')), /This rate is a draft and may change\. ?Oct 2027 to Mar 2028 \(draft\): £18\.42 per MWh, so £77\.36 a year with VAT, £13\.65 less\./);
+  tar.value = String(tar.options.length - 1); tar.dispatchEvent(new w.Event('change'));
+  assert.ok(!$('#gOut .gnext'), 'no rate after the last one');
   kwh.value = ''; kwh.dispatchEvent(new w.Event('input'));
   assert.match(text($('#gOut')), /Enter your yearly use in kWh/);
   // the loaded day spread over that day's demand (fake demand: 25,000 MW every half-hour)
@@ -3291,6 +3312,23 @@ test('interactive charts: readout, legend chips, an overlay of the day, zoom and
   assert.deepEqual(errors, []);
   assert.deepEqual(logs, []);
   w.close();
+});
+
+test('dashboard builder: three starter dashboards, every tile keeping its fields', async () => {
+  const {$, w, T, text} = await openPage();
+  $('#side [data-pg=builder]').click();
+  const sel = $('#bldTpl'), names = [...sel.options].map(o => o.value).filter(Boolean);
+  assert.deepEqual(names, ['Trading morning screen', 'Battery operator monitor', 'Scottish wind constraint tracker']);
+  for (const n of names) for (const spec of T.BLD_TPL[n]) {
+    const t = T.bldClean(spec);
+    assert.ok(t, `${n}: ${spec.title}`); assert.deepEqual(t.y, spec.y, `${n}: ${spec.title} keeps its measures`); assert.equal(t.x, spec.x, `${n}: ${spec.title} keeps its x`);
+  }
+  sel.value = names[0]; sel.dispatchEvent(new w.Event('change', {bubbles: true}));
+  assert.equal(T.BLD().cur, names[0]);
+  assert.equal(T.BLD().boards[names[0]].tiles.length, 5);
+  assert.match(text($('#pgBuild')), /Made "Trading morning screen" with 5 tiles/);
+  const sel2 = $('#bldTpl'); sel2.value = names[0]; sel2.dispatchEvent(new w.Event('change', {bubbles: true}));
+  assert.equal(T.BLD().cur, names[0] + ' (2)', 'a second copy gets its own name');
 });
 
 test('dashboard builder: tiles from any data product, filtered, arranged, saved by name, exported and imported', async () => {
