@@ -571,50 +571,121 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
 .theme button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
 @media(max-width:900px){.content{padding:8px}}
 @media(prefers-reduced-motion:reduce){.pcard{transition:none}.pcard:hover{transform:none}}
+
+
+/* sidebar: rail, pulse, lens, footer, dots */
+.side{display:flex;flex-direction:column}
+.side nav a[data-pg],.side nav a.navlink,.side nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;min-height:36px;padding:7px 10px;font-size:14px;line-height:1.3;border-radius:10px;color:var(--ink2);font-weight:500;text-decoration:none;cursor:pointer}
+.side nav a[data-pg]:hover{background:var(--mist);color:var(--ink)}
+.side nav a[aria-current=page]{background:color-mix(in srgb,var(--green) 12%,var(--card));color:var(--ink);font-weight:600}
+.side nav a.dim{opacity:.5}.side nav a.dim:hover{opacity:1}
+.side .ni{flex:none;width:26px;height:22px;border-radius:6px;display:grid;place-items:center;font:600 10.5px/1 Inter,system-ui,sans-serif;font-style:normal;letter-spacing:.02em;background:var(--mist);color:var(--ink2)}
+.side nav a[aria-current=page] .ni{background:var(--green);color:#fff}
+.side nav button[aria-current=page]::before{display:none}
+.ndot{width:8px;height:8px;border-radius:50%;margin-left:auto;flex:none;background:#e2a400}.ndot.red{background:#d64545}
+.pulse{display:flex;align-items:center;gap:8px;margin:0 4px 10px;padding:7px 10px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;color:var(--ink);text-decoration:none;font-variant-numeric:tabular-nums}
+.pulse:hover{background:var(--mist)}
+.slens{display:flex;align-items:center;gap:8px;margin:0 4px 6px;font-size:12px;color:var(--ink2)}.slens select{flex:1;min-width:0;font-size:13px;padding:4px 6px}
+.sidefoot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
+.sidebrand{position:relative}.railbtn{margin-left:auto;border:0;background:none;color:var(--ink2);font-size:18px;cursor:pointer;padding:2px 6px;border-radius:6px}.railbtn:hover{background:var(--mist)}
+body.rail{grid-template-columns:64px minmax(0,1fr)}
+body.rail .side{padding:16px 8px;overflow-x:hidden}
+body.rail .side .nt,body.rail .side .sidehd,body.rail #themeHd,body.rail .slens{display:none}
+body.rail .sidebrand{flex-direction:column;padding:2px 0 12px}
+body.rail .railbtn{margin:6px 0 0;transform:scaleX(-1)}
+body.rail .side nav a[data-pg],body.rail .side nav a.navlink,body.rail .side nav button{justify-content:center;padding:7px 0}
+body.rail .ndot{position:absolute;margin:0;transform:translate(14px,-10px)}
+body.rail .side nav a[data-pg]{position:relative}
+body.rail .pulse{justify-content:center;padding:7px 0}
+body.rail .theme{flex-direction:column}
+@media(max-width:767px){body.rail{display:block}.railbtn{display:none}}
+.daystep{display:inline-flex;align-items:flex-end;gap:4px}.daystep>button{min-height:38px;padding:0 10px;font-size:18px}
+/* Command Centre */
+#pgData[data-view=overview]{display:grid;grid-auto-flow:row dense;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:clamp(10px,1.2vw,16px)}
+#pgData[data-view=overview]>*{grid-column:1/-1;order:7;min-width:0}
+#pgData[data-view=overview]>#newsG2{order:0}#pgData[data-view=overview]>#lensBar{order:1}#pgData[data-view=overview]>#ccTop{order:2}
+#pgData[data-view=overview]>#mapSec{grid-column:1;order:3}#pgData[data-view=overview]>#ccIntel{grid-column:2;order:3;align-self:start}
+#pgData[data-view=overview]>#ccTabs{order:6}
+#pgData[data-view=overview] #mapSec .mapwrap:not(.max) .maplay{grid-template-columns:minmax(0,1fr)}#pgData[data-view=overview] #mapSec .mapwrap:not(.max) .mapbox{width:min(100%,calc(min(72vh,700px) * .839));margin:0 auto}
+#pgData[data-view=overview] #mapSec .mapwrap:not(.max) .mside{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;align-items:start}
+#pgData[data-view=overview]>#hero,#pgData[data-view=overview]>#cmpSec,#pgData[data-view=overview]>#ownSec{display:none}
+#pgData[data-view=overview]>[data-tab]:not(.tabon){display:none}
+#pgData:not([data-view=overview])>.cc{display:none}
+#pgData[data-view=day]>#cmpSec,#pgData[data-view=day]>#ownSec{display:none}
+#pgData[data-view=live]>:not(#mapSec),#pgData[data-view=compare]>:not(#cmpSec),#pgData[data-view=owners]>:not(#ownSec){display:none}
+#pgData>#alertsBand{display:none}
+#pgData>#alertsBand.open{display:block;position:fixed;inset:6vh 50% auto auto;transform:translateX(50%);width:min(760px,94vw);max-height:88vh;overflow:auto;z-index:60;box-shadow:0 10px 50px rgba(0,0,0,.35)}
+#alertsBand .wrap{position:relative}
+.alertsBack{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:55}
+@media(max-width:1100px){#pgData[data-view=overview]{grid-template-columns:minmax(0,1fr)}#pgData[data-view=overview]>#mapSec,#pgData[data-view=overview]>#ccIntel{grid-column:1}#pgData[data-view=overview]>#ccIntel{order:4}}
+.ccacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;margin-bottom:6px}
+.ccbadge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--mist);color:var(--ink2);font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:none}
+#ccH{font-size:clamp(22px,2.4vw,30px);margin:4px 0 8px}
+.ccbrief{font-size:16px;line-height:1.6;max-width:80ch;margin:0 0 10px}
+.ccpills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.ccpills button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;color:var(--ink)}.ccpills button:hover{background:var(--mist)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.kpis{grid-template-columns:1fr}}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.kpi .kl{font-size:12.5px;color:var(--ink2);font-weight:600}.kpi .kn{font:600 clamp(22px,2.2vw,28px)/1.2 "Space Grotesk",Inter,system-ui,sans-serif;margin:4px 0}.kpi .ks{font-size:12.5px;color:var(--ink2)}
+.kpi button{margin-top:6px}
+.cctabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.cctabs button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-size:13.5px;cursor:pointer;color:var(--ink2);font-weight:500}
+.cctabs button[aria-selected=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.cctabs.sm button{padding:5px 11px;font-size:12.5px}
+#ccTabs{position:sticky;top:0;z-index:5;background:var(--canvas);padding:8px 4px;margin:6px 0 0}
+.xbadge{display:inline-block;padding:1px 6px;border-radius:6px;background:color-mix(in srgb,var(--offer) 18%,var(--card));color:var(--ink);font-size:11.5px;font-weight:600}
 </style>
 </head>
 <body>
 <div id="sbx" class="sbx" role="dialog" aria-modal="true" aria-labelledby="sbxH" hidden></div>
 <div id="tip" hidden></div>
 <aside class="side" id="side" aria-label="Menu">
-  <div class="sidebrand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 11h3l2-6 2 8 2-4h3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>ConstraintIQ</div>
+  <div class="sidebrand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 11h3l2-6 2 8 2-4h3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nt">ConstraintIQ</span><button type="button" class="railbtn" id="railBtn" aria-pressed="false" aria-label="Collapse the menu to icons" title="Collapse the menu">«</button></div>
+  <a class="pulse" id="pulse" href="?p=live" data-key="live" title="Live grid"><span class="lvpulse" aria-hidden="true"></span><span class="nt" id="pulseT">Live grid</span></a>
+  <label class="slens" id="slensL"><span class="nt">Lens</span><select id="sideLens" aria-label="Lens: what you are here for"></select></label>
   <div id="pgTabs">
-  <div class="sidehd" id="nvGb">Great Britain</div>
-  <nav aria-labelledby="nvGb">
-    <button type="button" data-pg="data">Dashboard</button>
-    <button type="button" data-pg="forecasts">Forecasts</button>
-    <button type="button" data-pg="insights">Insights</button>
-    <a class="navlink" id="leagueLnk" href="/league" hidden>League tables</a>
+  <div class="sidehd" id="nvPulse"><span class="nt">Pulse</span></div>
+  <nav aria-labelledby="nvPulse">
+    <a href="?p=overview" data-pg="data" data-view="overview" data-key="overview" title="Command Centre"><i class="ni" aria-hidden="true">CC</i><span class="nt">Command Centre</span><span class="ndot" hidden></span></a>
+    <a href="?p=live" data-pg="data" data-view="live" data-key="live" title="Live grid"><i class="ni" aria-hidden="true">LG</i><span class="nt">Live grid</span><span class="ndot" hidden></span></a>
+    <a href="?p=day" data-pg="data" data-view="day" data-key="day" title="Daily settlement" id="navDay"><i class="ni" aria-hidden="true">DS</i><span class="nt">Daily settlement</span><span class="ndot" hidden></span></a>
+    <a href="?p=forecasts" data-pg="forecasts" data-key="forecasts" title="48h forecasts" id="navFc"><i class="ni" aria-hidden="true">FC</i><span class="nt">48h forecasts</span><span class="ndot" hidden></span></a>
+    <a class="navlink" id="leagueLnk" href="/league" hidden title="League tables"><i class="ni" aria-hidden="true">LT</i><span class="nt">League tables</span></a>
   </nav>
-  <div class="sidehd" id="nvDeep">Deep dives</div>
-  <nav aria-labelledby="nvDeep">
-    <button type="button" data-pg="evidence">What needs fixing: the evidence</button>
-    <button type="button" data-pg="siting">Where to build</button>
-    <button type="button" data-pg="area">Your area</button>
-    <button type="button" data-pg="battrev">Battery revenue</button>
+  <div class="sidehd" id="nvIntel"><span class="nt">Intelligence</span></div>
+  <nav aria-labelledby="nvIntel">
+    <a href="?p=evidence" data-pg="evidence" data-key="evidence" title="What needs fixing"><i class="ni" aria-hidden="true">WF</i><span class="nt">What needs fixing</span><span class="ndot" hidden></span></a>
+    <a href="?p=siting" data-pg="siting" data-key="siting" title="Where to build"><i class="ni" aria-hidden="true">WB</i><span class="nt">Where to build</span><span class="ndot" hidden></span></a>
+    <a href="?p=area" data-pg="area" data-key="area" title="Your area"><i class="ni" aria-hidden="true">YA</i><span class="nt">Your area</span><span class="ndot" hidden></span></a>
+    <a href="?p=batteries" data-pg="battrev" data-key="batteries" title="Battery revenue"><i class="ni" aria-hidden="true">BR</i><span class="nt">Battery revenue</span><span class="ndot" hidden></span></a>
+    <a href="?p=owners" data-pg="data" data-view="owners" data-key="owners" title="Owner league tables"><i class="ni" aria-hidden="true">OL</i><span class="nt">Owner league tables</span><span class="ndot" hidden></span></a>
+    <a href="?p=europe" data-pg="europe" data-key="europe" title="Europe: one market day"><i class="ni" aria-hidden="true">EU</i><span class="nt">Europe: one market day</span><span class="ndot" hidden></span></a>
+    <a href="?p=insights" data-pg="insights" data-key="insights" title="Insights"><i class="ni" aria-hidden="true">IN</i><span class="nt">Insights</span><span class="ndot" hidden></span></a>
   </nav>
-  <div class="sidehd" id="nvEu">Europe</div>
-  <nav aria-labelledby="nvEu">
-    <button type="button" data-pg="europe">Europe: one market day</button>
-  </nav>
-  <div class="sidehd" id="nvHome">For households</div>
+  <div class="sidehd" id="nvHome"><span class="nt">For households</span></div>
   <nav aria-labelledby="nvHome">
-    <button type="button" data-pg="guide">Guide: balancing and your bill</button>
+    <a href="?p=guide" data-pg="guide" data-key="guide" title="Balancing and your bill"><i class="ni" aria-hidden="true">£</i><span class="nt">Balancing and your bill</span><span class="ndot" hidden></span></a>
   </nav>
-  <div class="sidehd" id="nvTools">Tools and data</div>
+  <div class="sidehd" id="nvTools"><span class="nt">Workspace and tools</span></div>
   <nav aria-labelledby="nvTools">
-    <button type="button" data-pg="products">Data products</button>
-    <button type="button" data-pg="builder">Dashboard builder</button>
-    <button type="button" data-pg="pro">ConstraintIQ Pro</button>
-    <button type="button" data-pg="admin" id="admBtn">Admin</button>
+    <a href="?p=compare" data-pg="data" data-view="compare" data-key="compare" title="Compare days"><i class="ni" aria-hidden="true">CD</i><span class="nt">Compare days</span><span class="ndot" hidden></span></a>
+    <a href="?p=builder" data-pg="builder" data-key="builder" title="Dashboard builder"><i class="ni" aria-hidden="true">DB</i><span class="nt">Dashboard builder</span><span class="ndot" hidden></span></a>
+    <a href="?p=data" data-pg="products" data-key="data" title="Data products and specs"><i class="ni" aria-hidden="true">DP</i><span class="nt">Data products and specs</span><span class="ndot" hidden></span></a>
+    <a href="?p=pro" data-pg="pro" data-key="pro" title="ConstraintIQ Pro"><i class="ni" aria-hidden="true">PR</i><span class="nt">ConstraintIQ Pro</span><span class="ndot" hidden></span></a>
   </nav>
   </div>
-  <div class="sidehd" id="aboutHd">About</div>
-  <nav aria-labelledby="aboutHd" id="aboutNav"><button type="button" data-pg="about">Privacy, terms and sources</button><button type="button" id="specBtn">Download specification</button></nav>
+  <div class="sidefoot">
+  <nav aria-label="About and settings" id="aboutNav">
+    <button type="button" id="alertsBtn" title="Desktop app and alerts"><i class="ni" aria-hidden="true">DA</i><span class="nt">Desktop app and alerts</span></button>
+    <a href="?p=about" data-pg="about" data-key="about" title="About, sources and terms"><i class="ni" aria-hidden="true">AB</i><span class="nt">About, sources and terms</span><span class="ndot" hidden></span></a>
+    <button type="button" id="specBtn" title="Download specification"><i class="ni" aria-hidden="true">SP</i><span class="nt">Download specification</span></button>
+    <a href="?p=admin" data-pg="admin" data-key="admin" id="admBtn" title="Admin"><i class="ni" aria-hidden="true">⚙</i><span class="nt">Admin</span></a>
+  </nav>
   <div class="sidehd" id="themeHd">Appearance</div>
   <div class="theme" role="group" aria-labelledby="themeHd" id="themeSw"><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button><button type="button" data-theme="auto">Auto</button></div>
   <script>(()=>{const sw=document.getElementById('themeSw'),cur=()=>document.documentElement.dataset.theme||'light',mark=()=>{for(const b of sw.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.theme===cur()))};
   sw.addEventListener('click',e=>{const t=e.target.closest('button')?.dataset.theme;if(!t)return;if(t==='light')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;try{localStorage.setItem('bmw_theme',t)}catch(x){}mark()});mark()})()</script>
+  </div>
 </aside>
 <div class="content">
 
@@ -623,7 +694,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
     <button type="button" class="ghost menubtn" id="menuBtn" aria-controls="side" aria-expanded="false">Menu</button>
     <div class="brand"><b>Who got paid to balance the grid</b><div class="muted small">GB Balancing Mechanism and NESO trades, from Elexon's public Insights API</div></div>
     <form class="ctrl" id="form">
-      <label class="f">Settlement date<input type="date" id="date" required></label>
+      <span class="daystep"><button type="button" class="ghost" id="prevDay" aria-label="Previous day" title="Previous day">‹</button><label class="f">Settlement date<input type="date" id="date" required></label><button type="button" class="ghost" id="nextDay" aria-label="Next day" title="Next day">›</button></span>
       <label class="f"><span>Flag at <span class="jt" tabindex="0" data-jt="x">× market</span></span><input type="number" id="thr" min="1" max="50" step="0.5" value="5" aria-describedby="thrHint"></label>
       <button class="go" id="go" type="submit">Load day</button>
       <p class="hint" id="thrHint">Marks stations in orange when their average offer price is at least this many times the day's normal wholesale price. 5 means five times.</p>
@@ -632,7 +703,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
   <div class="status" id="status"><div class="prog"><i id="progbar"></i></div><span id="statusText">Ready.</span></div>
 </div></header>
 
-<div id="pgData">
+<div id="pgData" data-view="overview">
 <aside class="news" id="newsG2" hidden aria-labelledby="newsG2h"><div class="newsin">
   <div class="kick">News · 18 December 2026</div>
   <h2 id="newsG2h">Grid connection offers for 2031 to 2035 are paused (Gate 2 Phase 2)</h2>
@@ -642,6 +713,19 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
 </div></aside>
 <div class="lensbar" id="lensBar" role="group" aria-labelledby="lensL"><span id="lensL">I'm here for</span><button type="button" data-lens="all">Everything</button><button type="button" data-lens="trade">Trading</button><button type="button" data-lens="assets">Assets and investment</button><button type="button" data-lens="policy">Policy and media</button><button type="button" data-lens="home">My bill</button></div>
 
+<section class="band cc" id="ccTop" aria-labelledby="ccH"><div class="wrap">
+  <div class="ccacts"><button type="button" class="ghost" id="ccCopy">Copy brief</button><a class="btn ghost" id="ccDayPg" hidden>Page for this day</a><button type="button" class="ghost" id="ccShare">Share link 🔗</button><span class="small" id="ccMsg" role="status"></span></div>
+  <div class="kick">Daily intelligence brief <span class="ccbadge">Indicative settlement</span></div>
+  <h1 id="ccH">GB grid balancing intelligence</h1>
+  <p class="ccbrief" id="ccBrief">Loading the day…</p>
+  <div class="ccpills" id="ccPills"></div>
+  <div class="kpis" id="ccKpis"></div>
+</div></section>
+<section class="band cc" id="ccIntel" aria-label="Intelligence"><div class="wrap">
+  <div class="cctabs sm" role="tablist" aria-label="Intelligence" id="ccIntelTabs"><button type="button" role="tab" data-ci="drivers">Top cost drivers</button><button type="button" role="tab" data-ci="misses">Forecast misses</button><button type="button" role="tab" data-ci="risk">Next 48h risk</button></div>
+  <div id="ccIntelBody" role="tabpanel"></div>
+</div></section>
+<nav class="cc cctabs" id="ccTabs" role="tablist" aria-label="Explore the day"><button type="button" role="tab" data-cct="cost">Cost and half-hours</button><button type="button" role="tab" data-cct="units">Units and owners</button><button type="button" role="tab" data-cct="batteries">Batteries and gas</button><button type="button" role="tab" data-cct="bids">Turn-downs and regions</button><button type="button" role="tab" data-cct="trades">Interconnectors and trades</button><button type="button" role="tab" data-cct="system">System, fuel and bills</button></nav>
 <section class="band hero" id="hero"><div class="wrap">
   <div class="kick" id="kick">Loading…</div>
   <h1 id="finding">Pulling the day's balancing data</h1>
@@ -653,25 +737,25 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
   <div class="acts"><button type="button" id="copySum">Copy summary</button><a id="dayPg" class="daypg" hidden>Page for this day</a><span class="small" id="copied"></span></div>
 </div></section>
 
-<section class="band" id="costSec"><div class="wrap">
+<section class="band" id="costSec" data-tab="cost"><div class="wrap">
   <h2>Balancing costs and your bill</h2>
   <p class="lede">Everything NESO spent balancing the grid, not just the Balancing Mechanism shown below: what it comes to for a household, how much went on constraints, and an early warning on which way the BSUoS part of bills is heading.</p>
   <div id="costBody"></div>
 </div></section>
 
-<section class="band" id="demSec"><div class="wrap">
+<section class="band" id="demSec" data-tab="system"><div class="wrap">
   <h2>Demand: profiles and forecasts</h2>
   <p class="lede">How much electricity Great Britain used through the day, against a typical day, NESO's day-ahead forecast and a simple weather-based model of our own; how the shape of a day changes with the seasons; and whether the days NESO's forecast missed most cost more to balance.</p>
   <div id="demBody"></div>
 </div></section>
 
-<section class="band" id="tarSec"><div class="wrap">
+<section class="band" id="tarSec" data-tab="system"><div class="wrap">
   <h2>Tariffs and the price cap</h2>
   <p class="lede">What households pay per unit of electricity and gas: Ofgem's price cap since it began in 2019, what it pays for, Octopus Energy's Flexible tariff in your region against it, and Agile Octopus, whose price changes every half-hour, on the loaded day.</p>
   <div id="tarBody"></div>
 </div></section>
 
-<section class="band" id="moneySec"><div class="wrap two">
+<section class="band" id="moneySec" data-tab="cost"><div class="wrap two">
   <div>
     <h2>Where the money went</h2>
     <p class="lede">Balancing Mechanism actions split by NESO's system flag, as on Enact, plus NESO's trades outside the mechanism.</p>
@@ -687,12 +771,12 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
   </div>
 </div></section>
 
-<section class="band" id="watchSec" hidden><div class="wrap">
+<section class="band" id="watchSec" data-tab="units" hidden><div class="wrap">
   <h2>Your watchlist</h2>
   <p class="lede">The stations you starred in the table below, on the loaded day. Kept <span data-here>on this computer</span>.</p>
   <div class="scroll"><table id="watchTbl" class="instab"></table></div>
 </div></section>
-<section class="band" id="rankSec"><div class="wrap">
+<section class="band" id="rankSec" data-tab="units"><div class="wrap">
   <div class="head">
     <div><h2>Who got paid to turn up</h2><p class="lede" id="rankLede"></p></div>
     <div class="btnrow">
@@ -736,7 +820,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
   </div>
 </div></div></section>
 
-<section class="band" id="battSec"><div class="wrap">
+<section class="band" id="battSec" data-tab="batteries"><div class="wrap">
   <h2>Batteries</h2>
   <p class="lede">Grid batteries in the Balancing Mechanism: what NESO paid them, how their turning up compared with gas, and which took most for their size.</p>
   <p class="sumline" id="battSum"></p>
@@ -746,7 +830,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
   </div>
 </div></section>
 
-<section class="band" id="downSec"><div class="wrap half">
+<section class="band" id="downSec" data-tab="bids"><div class="wrap half">
   <div>
     <h2>The turn-down side</h2>
     <p class="lede">Bid cashflows. Positive means NESO paid the unit to reduce output; negative means the unit paid NESO back.</p>
@@ -765,7 +849,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
   </div>
 </div></section>
 
-<section class="band" id="trdSec"><div class="wrap">
+<section class="band" id="trdSec" data-tab="trades"><div class="wrap">
   <div class="head"><div><h2>Interconnector and other NESO trades</h2><p class="lede" id="trdLede"></p></div>
   <button type="button" class="ghost" data-csv="trades">Download trades (CSV)</button></div>
   <div class="half">
@@ -774,13 +858,13 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
   </div>
 </div></section>
 
-<section class="band" id="holdSec"><div class="wrap">
+<section class="band" id="holdSec" data-tab="units"><div class="wrap">
   <h2>Running only on NESO's instruction</h2>
   <p class="lede">For the top offer earners: how much of their offer income came in half-hours where their final physical notification was zero, so they had not been scheduled through the market but were available and were turned up in the Balancing Mechanism.</p>
   <div class="scroll"><table id="hold"></table></div>
 </div></section>
 
-<section class="band" id="mixSec"><div class="wrap">
+<section class="band" id="mixSec" data-tab="system"><div class="wrap">
   <h2>Fuel mix: what kept the lights on</h2>
   <p class="lede" id="mixLede"></p>
   <ul class="mixpts" id="mixPts"></ul>
@@ -794,7 +878,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
   <p class="small muted">Generation is Elexon's transmission-metered figure by fuel, plus Elexon's solar estimate. Most solar, and some wind, is on local networks. "Other" includes batteries. Balancing figures are for the whole day, by each unit's registered fuel. Carbon intensity is from the Carbon Intensity API (NESO).</p>
 </div></section>
 
-<section class="band" id="sysSec"><div class="wrap">
+<section class="band" id="sysSec" data-tab="system"><div class="wrap">
   <h2>What the system looked like</h2>
   <p class="lede" id="ctxLede"></p>
   <div class="quad">
@@ -807,8 +891,8 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
   <div id="warns"></div>
 </div></section>
 
-<section class="band" id="alertsBand"><div class="wrap">
-  <div class="head"><div><h2>Morning alert</h2><p class="lede">Each morning after the time you set, the app checks yesterday and sends a Windows notification if it was an expensive day. It keeps running in the system tray when you close the window.</p></div>
+<section class="band" id="alertsBand" role="dialog" aria-modal="true" aria-labelledby="alertsH" tabindex="-1"><div class="wrap"><button type="button" class="newsx" id="alertsX" aria-label="Close">×</button>
+  <div class="head"><div><h2 id="alertsH">Desktop app and morning alert</h2><p class="lede">Each morning after the time you set, the app checks yesterday and sends a Windows notification if it was an expensive day. It keeps running in the system tray when you close the window.</p></div>
   <button type="button" class="ghost" id="checkNow">Check yesterday now</button></div>
   <form class="ctrl" id="alertForm" onsubmit="return false">
     <label class="f">Alert when BM + trades exceeds (£m)<input type="number" id="aCost" min="1" step="1" value="40"></label>
@@ -1845,7 +1929,7 @@ function liveTimer(){
   else if(!on&&LIVE.timer){clearInterval(LIVE.timer);LIVE.timer=null}
 }
 const bcls=r=>r>=1?'over':r>=.8?'near':'ok';
-function renderLiveBar(busy){
+function renderLiveBar(busy){renderPulse();
   const el=$('#liveBar'),D=LIVE.data;if(MAPM!=='live'){el.hidden=true;return}
   el.hidden=false;
   const gw=v=>(v<=-50?'−':'')+fmtN(Math.abs(v)/1000,1)+' GW';
@@ -2468,7 +2552,7 @@ async function loadVs(M){
     C.done++;if(VS===C)renderVs();
   }
 }
-function renderVs(){
+function renderVs(){queueMicrotask(()=>renderCC());
   const M=MODEL,C=VS,note=$('#figNote');
   if(!M||!C||C.D!==M.D){if(note)note.textContent='';return}
   const prev=C.days.find(x=>x.D===shift(M.D,-1));
@@ -2524,7 +2608,7 @@ function renderAll(){
     ];
     $('#figs').innerHTML=F.map(f=>`<div class="fig"><div class="fig-l">${jt(f[0],f[1])}</div><div class="fig-n">${esc(f[2])}</div><div class="fig-s">${esc(f[3])}</div>${f[4]?`<div class="fig-cmp" data-cmp="${f[4]}"></div>`:''}</div>`).join('');
   }
-  renderLens();renderBrief();dayPageLink(M);
+  renderLens();renderBrief();dayPageLink(M);renderCC();
   MODEL.summary=`${dayLabel(M.D)}: ${$('#finding').textContent}. ${$('#subline').textContent} BM net cost ${fmtM(bmNet)}; BM + trades ${fmtM(total)}. Indicative settlement. ${STAMP}`;
 
   mount('wf',el=>drawWaterfall(el,[
@@ -5006,7 +5090,7 @@ async function run(){
   }finally{$('#go').disabled=false}
 }
 $('#form').addEventListener('submit',e=>{e.preventDefault();run()});
-$('#thr').addEventListener('input',()=>{store.set('bmw_thr',$('#thr').value);if(MODEL)renderRank()});
+$('#thr').addEventListener('input',()=>{store.set('bmw_thr',$('#thr').value);if(MODEL){renderRank();renderCC()}});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b||!MODEL)return;TAB=b.dataset.t;store.set('bmw_tab',TAB);renderRank()});
 $('#tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const bs=[...document.querySelectorAll('#tabs button')];const i=bs.findIndex(b=>b.dataset.t===TAB);const n=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];n.focus();n.click()});
 const mapTab=e=>{const b=e.target.closest('button[data-m]');if(!b)return;MAPM=b.dataset.m;store.set('bmw_mapm',MAPM);renderMap();if(OWN)renderOwnMap()};
@@ -5101,12 +5185,33 @@ let PAGE='data';
 // and the tests. The public web copies (GitHub Pages, Cloudflare) leave it out.
 const ADMIN_ON=!!window.bmw?.desktop||location.protocol==='file:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||!!(TEST&&!TEST.publicWeb);
 if(!ADMIN_ON)$('#admBtn').remove();
+// The dashboard (#pgData, PAGE 'data') has views (DVIEW): the Command Centre (overview, the default), the whole
+// day (day), the live map (live), Compare days (compare) and Owners over a period (owners). They show the same
+// sections in different ways (CSS on data-view), so nothing is ever in two places. URL keys (?p=) differ from the
+// internal page ids in three places: batteries is battrev, data is the data products catalogue (products), and the
+// dashboard's views are pages of their own.
+const DVIEWS=['overview','day','live','compare','owners'];
+let DVIEW=DVIEWS.includes(store.get('bmw_view'))?store.get('bmw_view'):'overview';
+const URL_PAGE={batteries:'battrev',data:'products'},PAGE_URL={battrev:'batteries',products:'data'};
+const navKey=()=>PAGE==='data'?DVIEW:PAGE==='product'?'data':PAGE_URL[PAGE]||PAGE;
+function setView(v){
+  if(!DVIEWS.includes(v))return;DVIEW=v;store.set('bmw_view',v);$('#pgData').dataset.view=v;
+  if(v==='live'&&MAPM!=='live'){MAPM='live';store.set('bmw_mapm',MAPM);if(MODEL)renderMap()}
+  if(v==='overview')ccTab(CCT);
+}
+// go to a page by its URL key (?p=)
+function go(key){
+  if(DVIEWS.includes(key)){setView(key);return showPage('data')}
+  showPage(URL_PAGE[key]||key);
+}
 function showPage(p){
+  if(DVIEWS.includes(p)){setView(p);p='data'}
   if(p==='admin'&&!ADMIN_ON)p='data';
   PAGE=['guide','admin','product','products','builder','pro','evidence','europe','insights','forecasts','siting','area','battrev','about'].includes(p)?p:'data';store.set('bmw_page',PAGE);
   for(const [id,k] of [['#pgData','data'],['#pgGuide','guide'],['#pgAdmin','admin'],['#pgProduct','product'],['#pgProducts','products'],['#pgEvidence','evidence'],['#pgPro','pro'],['#pgEurope','europe'],['#pgInsights','insights'],['#pgForecasts','forecasts'],['#pgSiting','siting'],['#pgArea','area'],['#pgBuild','builder'],['#pgBattRev','battrev'],['#pgAbout','about']])$(id).hidden=PAGE!==k;
   document.body.classList.toggle('pg-europe',PAGE==='europe');
-  document.querySelectorAll('#pgTabs button,#aboutNav button[data-pg]').forEach(b=>{if(b.dataset.pg===(PAGE==='product'?'products':PAGE))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  $('#pgData').dataset.view=DVIEW;
+  const nk=navKey();document.querySelectorAll('#side [data-key]').forEach(b=>{if(b.dataset.key===nk)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   closeSide();
   if(PAGE==='admin')openAdmin();
   if(PAGE==='product')renderProduct();
@@ -5120,11 +5225,15 @@ function showPage(p){
   if(PAGE==='battrev')renderBr();
   if(PAGE==='pro')renderPro();
   if(PAGE==='europe')openEurope();
-  if(PAGE==='data')for(const st of Object.values(MAPS))if(st.P)paintMap(st);
+  if(PAGE==='data'){if(DVIEW==='overview')ccTab(CCT);for(const st of Object.values(MAPS))if(st.P)paintMap(st)}
   liveTimer();
 }
-$('#pgTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-pg]');if(b)showPage(b.dataset.pg)});
-$('#aboutNav').addEventListener('click',e=>{const b=e.target.closest('button[data-pg]');if(b)showPage(b.dataset.pg)});
+// the menu's links are real links (?p=…): a click moves the page here and adds a step to the browser's history
+let NAVPUSH=false;
+$('#side').addEventListener('click',e=>{const a=e.target.closest('a[data-key]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();NAVPUSH=true;go(a.dataset.key);NAVPUSH=false;document.documentElement.scrollTop=0});
+addEventListener('popstate',()=>{let q;try{q=new URLSearchParams(location.search)}catch(e){return}
+  const k=q.get('p')||'overview';if(q.get('tab')&&CC_TABS.includes(q.get('tab')))CCT=q.get('tab');
+  if(DVIEWS.includes(k)||k==='overview'){setView(k);showPage('data')}else go(k)});
 // where to send corrections: set before going live (an email address or a web page); empty says it is to come
 const CONTACT='corrections@constraintiq.uk';
 for(const e of document.querySelectorAll('[data-contact]'))e.innerHTML=CONTACT?(/^https?:/.test(CONTACT)?` at <a href="${esc(CONTACT)}" target="_blank" rel="noopener">${esc(CONTACT)}</a>`:` at <a href="mailto:${esc(CONTACT)}">${esc(CONTACT)}</a>`):' (a contact address is to be added)';
@@ -6563,6 +6672,123 @@ function renderPro(){
 <p>Plans and prices may change before it opens. Nothing is sold, and no details are taken, on this site.</p>
 <h3>For a team or an organisation</h3><p>For data downloads, several people or an arrangement of your own in the meantime, email <a href="mailto:${esc(CONTACT)}">${esc(CONTACT)}</a>.</p>`;
 }
+
+/* ---------- Command Centre (the dashboard's overview view) ---------- */
+// The intelligence layer is worked out in the page from the loaded day: nothing is fetched for it. Keep it neutral:
+// it describes where the money went, never why (cashflow is not profit; the data doesn't say a battery was free).
+const CC_TABS=['cost','units','batteries','bids','trades','system'];
+let CCT=CC_TABS.includes(store.get('bmw_cct'))?store.get('bmw_cct'):'cost',CCI=store.get('bmw_cci')||'drivers';
+function ccTab(t){
+  if(!CC_TABS.includes(t))return;CCT=t;store.set('bmw_cct',t);
+  for(const b of document.querySelectorAll('#ccTabs [data-cct]'))b.setAttribute('aria-selected',String(b.dataset.cct===t));
+  for(const e of document.querySelectorAll('#pgData>[data-tab]'))e.classList.toggle('tabon',e.dataset.tab===t);
+  // charts drawn while hidden had no size: draw them again now they show
+  requestAnimationFrame(()=>{for(const e of document.querySelectorAll(`#pgData>[data-tab="${t}"] [id]`))MDRAW[e.id]?.()});
+}
+$('#ccTabs').addEventListener('click',e=>{const b=e.target.closest('[data-cct]');if(b)ccTab(b.dataset.cct)});
+// jump to a section: on the Command Centre through its tab, else straight there
+function ccJump(tab,id){if(PAGE!=='data')showPage('data');if(DVIEW==='overview')ccTab(tab);requestAnimationFrame(()=>$('#'+id)?.scrollIntoView?.({block:'start',behavior:'smooth'}))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ccj]');if(!b)return;const [t,id]=b.dataset.ccj.split(':');ccJump(t,id)});
+function ccFacts(M){
+  const bm=M.cfOff+M.cfBid,total=bm+(M.trdOk?M.trdCost:0),S=M.split||{};
+  const sys=(S.offSys||0)+(S.bidSys||0),en=(S.offEn||0)+(S.bidEn||0);
+  const dr=M.rows.filter(r=>r.dem>0),dem=dr.reduce((a,r)=>a+r.dem*.5,0),perMWh=dr.length>=M.rows.length*.9&&dem>0?total/dem:NaN;
+  const home=isFinite(perMWh)?homeKwh()/365/1000*perMWh:NaN;
+  const base=VS&&VS.D===M.D&&VS.days.length>=3?VS.days.reduce((a,d)=>a+d.off+d.bid+(d.trdOk?d.trd:0),0)/VS.days.length:NaN;
+  const NS=evNorthSouth(M),B=battDay(M),pk=B.rows.filter(r=>{const h=+r.t.slice(0,2);return h>=16&&h<19}),pb=pk.reduce((a,r)=>a+r.b,0),pg=pk.reduce((a,r)=>a+r.g,0);
+  const T=thr(),xs=M.stations.filter(r=>r.off>0&&isFinite(r.price)&&M.midAvg>0).map(r=>({...r,x:r.price/M.midAvg})).sort((a,b)=>b.x-a.x);
+  const topB=B.list.filter(x=>isFinite(x.perMW)).sort((a,b)=>b.perMW-a.perMW)[0];
+  return {bm,total,sys,en,share:sys+en>0&&sys>=0&&en>=0?sys/(sys+en):NaN,perMWh,home,base,NS,gasShare:pb+pg>0?pg/(pb+pg):NaN,pb,pg,xs,top:xs[0],nFlag:xs.filter(r=>r.x>=T).length,T,topB,B};
+}
+function ccText(M,F){
+  const s1=`Balancing cost ${fmtM(F.total)} on ${dayLabel(M.D)}: ${fmtM(M.cfOff)} to turn plant up, ${M.cfBid<0?`less ${fmtM(-M.cfBid)} that generators paid NESO, net, for turn-down`:`${fmtM(M.cfBid)} for turn-down`}${M.trdOk?(M.trdCost<0?` and ${fmtM(-M.trdCost)} that NESO received, net, on trades`:` and ${fmtM(M.trdCost)} of NESO trades`):''}${isFinite(F.base)&&F.base>0?`, ${F.total>=F.base?"up":"down"} ${pct(Math.abs(F.total-F.base)/F.base)} on the average of the seven days before`:''}${isFinite(F.home)?`; spread over the day's demand that is about ${money(F.home)} for a home using ${fmtN(homeKwh())} kWh a year`:''}.`;
+  const s2=`${isFinite(F.share)?`${pct(F.share)} of the Balancing Mechanism money (${fmtM(F.sys)}) was for actions NESO flagged as system actions, against ${fmtM(F.en)} for energy balancing`:`System-flagged actions came to ${fmtM(F.sys)} and energy balancing to ${fmtM(F.en)}`}; NESO paid ${fmtM(F.NS.down)} to turn plant down in Scotland and ${fmtM(F.NS.up)} to turn plant up in England and Wales.`;
+  const s3=`${isFinite(F.gasShare)?`From 16:00 to 19:00, gas gave ${pct(F.gasShare)} of the turn-up taken from gas and batteries (${fmtN(F.pg)} MWh against ${fmtN(F.pb)} MWh)`:'No turn-up was taken from gas or batteries from 16:00 to 19:00'}${F.top?`; the highest average offer was ${F.top.label} at ${fmtN(F.top.x,1)}× the market index`:''}.`;
+  return [s1,s2,s3];
+}
+function renderCC(){
+  const M=MODEL,el=$('#ccBrief');if(!el)return;
+  if(!M){el.textContent='Loading the day…';return}
+  $('#ccH').textContent=`GB grid balancing intelligence: ${dayLabel(M.D)}`;
+  const dp=$('#dayPg'),cp=$('#ccDayPg');if(dp&&cp){cp.hidden=dp.hidden;if(dp.href)cp.href=dp.href}
+  if(!(M.cfOff>0)&&!M.trdCost){el.textContent='No balancing data published for this date yet. Indicative data usually appears the morning after the settlement day.';$('#ccKpis').innerHTML='';$('#ccPills').innerHTML='';renderCCI();navDots();return}
+  const F=ccFacts(M),[s1,s2,s3]=ccText(M,F);M.ccText=`${s1} ${s2} ${s3}`;
+  el.innerHTML=[s1,s2,s3].map(esc).join(' ');
+  $('#ccPills').innerHTML=`<button type="button" data-ccj="cost:moneySec">Where the money went ›</button><button type="button" data-ccj="bids:downSec">Turn-down and the north–south pattern ›</button><button type="button" data-ccj="batteries:battSec">Batteries and gas by half-hour ›</button>`;
+  const K=[
+    ['Total balancing spend',fmtM(F.total),`Offers ${fmtM(M.cfOff)} · bids ${fmtM(M.cfBid)} · NESO trades ${M.trdOk?fmtM(M.trdCost):'–'}${isFinite(F.perMWh)?` · £${fmtN(F.perMWh,2)} per MWh of demand`:''}`,'cost:moneySec'],
+    ['Share flagged as system actions',isFinite(F.share)?pct(F.share):'–',`${fmtM(F.sys)} system-flagged against ${fmtM(F.en)} energy balancing`,'cost:moneySec'],
+    ['Gas share of evening turn-up',isFinite(F.gasShare)?pct(F.gasShare):'–',`16:00–19:00, turn-up MWh from gas and batteries${F.topB?` · top battery ${F.topB.label}, £${fmtN(F.topB.perMW)} per MW`:''}`,'batteries:battSec'],
+    ['Highest offer against the market',F.top?fmtN(F.top.x,1)+'×':'–',`${F.top?`${F.top.label}, ${fmtP(F.top.price)}/MWh against ${fmtP(M.midAvg)} · `:''}${F.nFlag} station${F.nFlag===1?'':'s'} at ${F.T}× or more`,'units:rankSec']];
+  $('#ccKpis').innerHTML=K.map(k=>`<div class="kpi"><div class="kl">${esc(k[0])}</div><div class="kn">${esc(k[1])}</div><div class="ks">${esc(k[2])}</div><button type="button" class="linkbtn" data-ccj="${k[3]}">See the detail ›</button></div>`).join('');
+  renderCCI();navDots();
+}
+function renderCCI(){
+  const el=$('#ccIntelBody'),M=MODEL;if(!el)return;
+  for(const b of document.querySelectorAll('#ccIntelTabs [data-ci]'))b.setAttribute('aria-selected',String(b.dataset.ci===CCI));
+  if(!M){el.innerHTML='<p class="small muted">Load a day.</p>';return}
+  const T=thr();let h='';
+  if(CCI==='drivers'){
+    const top=M.stations.filter(r=>r.off>0).slice(0,5),down=[...M.stations].filter(r=>r.bid>0).sort((a,b)=>b.bid-a.bid).slice(0,3);
+    const row=(r,v)=>{const x=r.off>0&&M.midAvg>0?r.price/M.midAvg:NaN;return `<tr><td><b>${esc(r.label)}</b><div class="small muted">${esc(ownText(r)||'Not mapped')} · ${esc(stFuel(r.key)||'')}</div></td><td class="num">${esc(fmtN(v==='off'?r.vol||0:Math.abs(r.units.reduce((a,u)=>a+(u.bidVol||0),0))))}</td><td class="num"><b>${esc(fmtM(v==='off'?r.off:r.bid))}</b>${v==='off'&&x>=T?` <span class="xbadge">${esc(fmtN(x,1))}×</span>`:''}</td></tr>`};
+    h=`<h3>Paid most to turn up</h3><div class="scroll"><table class="instab"><thead><tr><th>Station</th><th class="num">MWh</th><th class="num">£</th></tr></thead><tbody>${top.map(r=>row(r,'off')).join('')}</tbody></table></div>
+${down.length?`<h3>Paid most to turn down</h3><div class="scroll"><table class="instab"><tbody>${down.map(r=>row(r,'bid')).join('')}</tbody></table></div>`:''}
+<p class="small muted">An orange badge marks an average offer at ${T}× the market index or more. Cashflow is not profit. <button type="button" class="linkbtn" data-ccj="units:rankSec">The full table ›</button></p>`;
+  }else if(CCI==='misses'){
+    const R=M.rows.filter(r=>r.wind!=null&&r.wf!=null).map(r=>({...r,d:r.wind-r.wf})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,6);
+    h=R.length?`<h3>Half-hours with the biggest wind forecast misses</h3><div class="scroll"><table class="instab"><thead><tr><th>From</th><th class="num">Outturn − forecast</th><th class="num">System buy price</th><th class="num">Market index</th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r.t)}</td><td class="num">${esc((r.d<0?'−':'+')+fmtN(Math.abs(r.d)))} MW</td><td class="num">${r.sbp!=null?esc(fmtP(r.sbp)):'–'}</td><td class="num">${r.mid!=null?esc(fmtP(r.mid)):'–'}</td></tr>`).join('')}</tbody></table></div>
+<p class="small muted">Wind outturn against Elexon's day-ahead forecast. A miss and a price in the same half-hour go together; the data doesn't say one caused the other. Demand forecast misses are on <button type="button" class="linkbtn" data-pg-go="forecasts">48h forecasts</button>. <button type="button" class="linkbtn" data-ccj="system:sysSec">The system charts ›</button></p>`
+      :'<p class="small muted">The wind forecast or outturn did not load for this day.</p>';
+  }else{
+    const tom=shift(londonToday(),1),f=DEM.fc?.[tom],full=f&&f.filter(v=>v>0).length>=46;
+    let pk=null;if(full)for(let sp=1;sp<f.length;sp++)if(f[sp]>0&&(!pk||f[sp]>pk.v))pk={sp,v:f[sp]};
+    const mm=M.rows.reduce((a,r)=>r.margin!=null&&r.margin<a.v?{v:r.margin,t:r.t}:a,{v:Infinity,t:''});
+    const hot=/MARGIN|CAPACITY|EMERGENCY|DEMAND CONTROL|NRAPM|HIGH RISK/i,W=M.warns.filter(w=>hot.test(w.type+' '+w.text));
+    h=`<h3>Tomorrow, ${esc(dayLabel(tom))}</h3><p>${pk?`NESO's day-ahead forecast peaks at <b>${esc(fmtGW(pk.v))}</b> in the half-hour from ${esc(String(Math.floor((pk.sp-1)/2)).padStart(2,"0")+":"+((pk.sp-1)%2?"30":"00"))} (UK time).`:DEM.busy||!DEM.act?'NESO\'s demand forecast for tomorrow is loading with the demand section.':'NESO\'s forecast for tomorrow does not cover the whole day yet (it usually does by about noon).'}</p>
+<h3>The loaded day</h3><p>${isFinite(mm.v)?`The lowest de-rated margin in NESO's latest forecast was <b>${esc(fmtN(mm.v))} MW</b> from ${esc(mm.t)}.`:'De-rated margin did not load.'} ${W.length?`<b>${W.length} margin or capacity warning${W.length>1?'s':''}</b> published.`:'No margin or capacity warnings published the day before or on the day.'}</p>
+<p class="small muted">Elexon's de-rated margin and NESO's warnings are for ${esc(dayLabel(M.D))}. <button type="button" class="linkbtn" data-pg-go="forecasts">The forecasts ›</button></p>`;
+  }
+  el.innerHTML=h;
+}
+$('#ccIntelTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ci]');if(!b)return;CCI=b.dataset.ci;store.set('bmw_cci',CCI);renderCCI()});
+$('#ccCopy').addEventListener('click',async()=>{const M=MODEL;if(!M?.ccText)return;$('#ccMsg').textContent=await copyText(`${$('#ccH').textContent}\n\n${M.ccText}\n\nIndicative settlement. ${location.href}\n${STAMP}`)?'Brief copied.':'Could not copy.'});
+$('#ccShare').addEventListener('click',async()=>{syncUrl();$('#ccMsg').textContent=await copyText(location.href)?'Link copied.':'Copy the address bar to share this view.'});
+// previous and next day in the header
+for(const [id,n] of [['#prevDay',-1],['#nextDay',1]])$(id).addEventListener('click',()=>{const d=$('#date'),v=shift(d.value||londonToday(),n);if(v>londonToday()||v<'2016-01-01')return;d.value=v;$('#form').requestSubmit?.()??$('#form').dispatchEvent(new Event('submit',{cancelable:true}))});
+// status dots in the menu: the day when stations averaged the flag threshold or more, the forecasts when a margin
+// or capacity warning was published for the loaded day
+function navDots(){
+  const M=MODEL,dd=$('#navDay .ndot'),fd=$('#navFc .ndot');if(!dd||!fd)return;
+  const n=M?M.stations.filter(r=>r.off>0&&M.midAvg>0&&r.price/M.midAvg>=thr()).length:0;
+  dd.hidden=!n;dd.classList.toggle('red',n>=10);dd.title=n?`${n} station${n>1?'s':''} averaged ${thr()}× the market index or more`:'';
+  const hot=/MARGIN|CAPACITY|EMERGENCY|DEMAND CONTROL|NRAPM|HIGH RISK/i,w=M?M.warns.filter(x=>hot.test(x.type+' '+x.text)).length:0;
+  fd.hidden=!w;fd.title=w?`${w} margin or capacity warning${w>1?'s':''} published for ${dayLabel(M.D)}`:'';
+  $('#navDay').title=dd.title||'Daily settlement';$('#navFc').title=fd.title||'48h forecasts';
+}
+// the live pulse in the menu: the latest live figures once the live map has loaded them (nothing is fetched for it)
+function renderPulse(){
+  const D=LIVE.data,t=$('#pulseT');if(!t)return;
+  if(!D){t.textContent='Live grid';return}
+  const b=(D.bounds||[]).filter(Boolean).sort((a,c)=>c.flow/c.limit-a.flow/a.limit)[0];
+  t.textContent=[D.freq?D.freq.frequency.toFixed(2)+' Hz':'',b?`${b.short||b.g} ${Math.round(b.flow/b.limit*100)}%`:'',`${D.nAcc} in BM`].filter(Boolean).join(' · ');
+}
+// the lens, also from the menu; pages outside the lens's list are dimmed, never hidden
+function sideLens(){
+  const sel=$('#sideLens');if(!sel)return;
+  if(!sel.options.length)sel.innerHTML=Object.entries(LENSES).map(([k,L])=>`<option value="${k}">${esc(L.name)}</option>`).join('');
+  sel.value=LENS;const L=LENSES[LENS],keep=new Set(['overview','day','live',...(L.pages||[]).map(x=>PAGE_URL[x[0]]||x[0])]);
+  for(const a of document.querySelectorAll('#pgTabs a[data-key]'))a.classList.toggle('dim',LENS!=='all'&&!keep.has(a.dataset.key));
+}
+$('#sideLens').addEventListener('change',e=>{if(!LENSES[e.target.value])return;LENS=e.target.value;store.set('bmw_lens',LENS);applyLens()});
+// collapse to an icon rail
+const railSet=on=>{document.body.classList.toggle('rail',on);$('#railBtn').setAttribute('aria-pressed',String(on));$('#railBtn').title=on?'Expand the menu':'Collapse the menu';$('#railBtn').setAttribute('aria-label',on?'Expand the menu':'Collapse the menu to icons')};
+railSet(store.get('bmw_rail')==='1');
+$('#railBtn').addEventListener('click',()=>{const on=!document.body.classList.contains('rail');store.set('bmw_rail',on?'1':'');railSet(on)});
+// the desktop app and morning alert, as a dialog
+function alertsOpen(on){const b=$('#alertsBand');b.classList.toggle('open',on);document.querySelector('.alertsBack')?.remove();
+  if(on){const k=document.createElement('div');k.className='alertsBack';k.addEventListener('click',()=>alertsOpen(false));document.body.append(k);b.focus()}else $('#alertsBtn').focus()}
+$('#alertsBtn').addEventListener('click',()=>{closeSide();alertsOpen(true)});$('#alertsX').addEventListener('click',()=>alertsOpen(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#alertsBand').classList.contains('open'))alertsOpen(false)});
 /* ---------- watchlist ---------- */
 // Stations starred in the station table, shown for the loaded day (bmw_watch). Three free; as many as you like with Pro.
 const WATCH_FREE=3;
@@ -7220,6 +7446,7 @@ const SPEC={
     ['Europe','One market day for every bidding zone in continental Europe, the Nordics, the Baltics and Ireland: day-ahead prices, generation by fuel, demand and where prices split between neighbours, on a map and in a table; then, for one zone, the units of 100 MW or more that generated, cross-border flows, imbalance prices and volumes, power station outages and a list of signs of strain. Needs the desktop app and a free ENTSO-E security token. Without a token, each zone still shows outage messages by company from Nord Pool, with owner groups from the European owner map built into the app, and, for Denmark, Belgium, France, Spain and Germany, live data from the national system operator. With a free key of their own, Finland (Fingrid) and the Netherlands (TenneT) get live data too, and Germany gets redispatch by power station (Netztransparenz).'],
     ['Data products','A page listing every data product, Great Britain and Europe, with its title, what it is and what it covers now. Choosing one opens its own page, with filters, downloads (CSV, a schema, and a Jupyter notebook with the data inside for Python), a preview and a description of every column.'],
     ['Battery revenue','What each battery in the Balancing Mechanism earned over a period of up to 92 days, in total and per MW of export power a year: the Balancing Mechanism, NESO\'s frequency response and reserve auctions, and an estimate of wholesale trading; ranked, and added up by owner group, route to market (lead party) and region, with the fleet day by day.'],
+    ['Command Centre','The default page: a three-sentence brief of the loaded day worked out in the page (cost against the week before and per home, the share NESO flagged as system actions, Scotland turn-down against England and Wales turn-up, gas against batteries 16:00–19:00, the highest × market), four headline figures, the map beside top cost drivers, wind forecast misses and the next 48 hours, and every dashboard section in six tabs (cost, units and owners, batteries and gas, turn-downs and regions, interconnectors and trades, system, fuel and bills). Daily settlement shows the same sections in one page; Live grid, Compare days and Owner league tables are pages of their own. The menu has four groups, a live pulse, the lens, status dots and a collapsed icon rail.'],
     ['ConstraintIQ Pro (coming soon)','A page announcing a planned subscription for people who use the data at work (longer history, every Great Britain download, an unlimited watchlist). Not on sale: nothing is bought or kept on the site. The watchlist (three stations) is free now.'],
     ['Dashboard builder','Make your own dashboards from any data product: each tile is a line, bar, stacked bar, scatter, table or single number, with the columns, grouping, filters, sorting and limit you choose. Dashboards are saved by name in this browser or app, and can be exported and imported as JSON. Optional AI help (Claude, with your own key) suggests tiles from a plain-English request and writes a short neutral commentary on a tile.'],
     ['Admin','Keeps the app\'s own reference data up to date: station owners, locations, names, BSUoS rates and grid boundaries, plus health checks. In the desktop app and on this computer only; the public web copies leave it out.']],
@@ -7387,6 +7614,7 @@ function applyLens(){
   let at=$('#hero');for(const i of ids){const e=document.getElementById(i);if(e&&e.parentNode===pg){at.after(e);at=e}}
   pg.classList.toggle('lens-dense',!!L.dense);
   for(const b of document.querySelectorAll('#lensBar [data-lens]'))b.setAttribute('aria-pressed',String(b.dataset.lens===LENS));
+  if(typeof sideLens==='function')sideLens();
   wrapWhy();renderLens();
 }
 // a "Why this matters" button before each note, shown only where a lens folds them away
@@ -7556,11 +7784,12 @@ let URLSEL='';
 const URLOK=/^https?:$/.test(location.protocol);
 function urlState(){
   const q=new URLSearchParams(),D=MODEL?.D||$('#date').value;
-  if(PAGE!=='data')q.set('p',PAGE);
+  const nk=navKey();if(nk!=='overview')q.set('p',nk==='data'&&PAGE==='product'?'product':nk);
   if(D)q.set('date',D);
   if(PAGE==='data'){
     if(LENS!=='all')q.set('lens',LENS);
-    if(+$('#thr').value!==5)q.set('thr',$('#thr').value);
+    if(+$('#thr').value!==5)q.set('flag',$('#thr').value);
+    if(DVIEW==='overview'&&CCT!=='cost')q.set('tab',CCT);
     if(MAPM!=='pro')q.set('map',MAPM);
     const sel=MAPS['#map']?MAPS['#map'].sel:URLSEL;if(sel)q.set('st',sel);
   }
@@ -7574,13 +7803,14 @@ function urlState(){
 function syncUrl(){
   if(!URLOK)return;
   const s=urlState().toString(),u=location.pathname+(s?'?'+s:'')+location.hash;
-  if(u!==location.pathname+location.search+location.hash)try{history.replaceState(history.state,'',u)}catch(e){logErr('link: updating the address',e)}
+  if(u!==location.pathname+location.search+location.hash)try{history[NAVPUSH?'pushState':'replaceState'](history.state,'',u);NAVPUSH=false}catch(e){logErr('link: updating the address',e)}
 }
 // read the link once, before the first page and day
 {let q;try{q=new URLSearchParams(location.search)}catch(e){q=new URLSearchParams()}
   const g=k=>(q.get(k)||'').slice(0,120);
   const d=g('date');if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<=today&&d>='2016-01-01'){dEl.value=d;$('#cTo').value=d;$('#cFrom').value=shift(d,-6)}
-  const t=+g('thr');if(t>=1&&t<=50){$('#thr').value=String(t);store.set('bmw_thr',String(t))}
+  const t=+(g('flag')||g('thr'));if(t>=1&&t<=50){$('#thr').value=String(t);store.set('bmw_thr',String(t))}
+  if(CC_TABS.includes(g('tab')))CCT=g('tab');
   if(MAPV[g('map')]){MAPM=g('map');store.set('bmw_mapm',MAPM)}
   if(g('st'))URLSEL=g('st');
   if(LENSES[g('lens')]){LENS=g('lens');store.set('bmw_lens',LENS)}
@@ -7591,7 +7821,10 @@ function syncUrl(){
   if(g('view')==='gate2'){G2.on=true;G2.go=true;G2.goId='sitG2';if(G2_W.some(x=>x[0]===g('window')))G2.w=g('window');if(G2_T.some(x=>x[0]===g('tech')))G2.t=g('tech');store.set('bmw_g2',JSON.stringify({w:G2.w,t:G2.t}))}
   if(EUZ[g('zone')]){EU.sel=g('zone');store.set('bmw_euzone',EU.sel)}
   // a link names its page, and one with no page is the dashboard's
-  if(g('p'))store.set('bmw_page',g('p'));else if(['date','thr','map','st','lens'].some(k=>q.has(k)))store.set('bmw_page','data');
+  const gp=g('p');
+  if(DVIEWS.includes(gp)){store.set('bmw_page','data');DVIEW=gp;store.set('bmw_view',gp)}
+  else if(gp)store.set('bmw_page',URL_PAGE[gp]||gp);
+  else if(['date','thr','flag','map','st','lens','tab'].some(k=>q.has(k))||!q.toString()&&!store.get('bmw_page')){store.set('bmw_page','data');DVIEW='overview';store.set('bmw_view','overview')}
 }
 // News: the Gate 2 Phase 2 pause (NESO's connections reform timeline, 18 December 2026). Shown on the dashboard until
 // it is hidden (bmw_news_g2) or until the end of March 2027; it fetches nothing.
@@ -8023,7 +8256,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{GB,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{GB,PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
