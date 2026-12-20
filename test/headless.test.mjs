@@ -339,8 +339,8 @@ test('lenses put their sections first, add headline figures and fold the notes',
   assert.equal(base[0], 'hero');
   assert.equal($('#lensFigs').hidden, true, 'Everything adds no figures');
   for (const k of ['trade', 'assets', 'policy', 'home']) {
-    $(`#lensBar [data-lens=${k}]`).click();
-    assert.equal($(`#lensBar [data-lens=${k}]`).getAttribute('aria-pressed'), 'true');
+    { const sl = $('#sideLens'); sl.value = k; sl.dispatchEvent(new w.Event('change')); }
+    assert.equal($('#sideLens').value, k);
     const o = order(), L = T.LENSES[k];
     assert.deepEqual(o.slice(1, 1 + L.order.length), [...L.order], `${k} puts its sections first`);
     assert.deepEqual([...o].sort(), [...base].sort(), `${k} hides nothing`);
@@ -356,7 +356,7 @@ test('lenses put their sections first, add headline figures and fold the notes',
   const F = T.lensFigs(T.MODEL(), 'policy');
   assert.match(F[0][1], /^£/);
   // Trading folds the notes behind a button
-  $('#lensBar [data-lens=trade]').click();
+  { const sl = $('#sideLens'); sl.value = 'trade'; sl.dispatchEvent(new w.Event('change')); }
   const why = $('#mixSec p.why'), btn = why.previousElementSibling;
   assert.ok(btn.classList.contains('whyt'));
   btn.click();
@@ -367,7 +367,7 @@ test('lenses put their sections first, add headline figures and fold the notes',
   assert.equal($('#pgForecasts').hidden, false);
   // back to everything: the usual order
   $('#side [data-pg=data]').click();
-  $('#lensBar [data-lens=all]').click();
+  { const sl = $('#sideLens'); sl.value = 'all'; sl.dispatchEvent(new w.Event('change')); }
   assert.deepEqual(order(), base);
   assert.equal(new w.URLSearchParams(w.location.search).get('lens'), null);
   // a link opens a lens
