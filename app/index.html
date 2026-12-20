@@ -46,7 +46,7 @@ LAYOUT: control bar, green finding band, two charts, ranked tables, then context
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 h1,h2,h3,.fig-n{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.01em;margin:0}
-h1{font-size:clamp(28px,3.6vw,46px);line-height:1.05;text-wrap:balance}
+h1,.h1{font-size:clamp(28px,3.6vw,46px);line-height:1.05;text-wrap:balance}
 h2{font-size:clamp(22px,2.2vw,28px);line-height:1.15;text-wrap:balance}
 h3{font-size:17px;line-height:1.3}
 p{margin:.4em 0}
@@ -493,7 +493,7 @@ body{background:var(--canvas)}
 .content>header.band{background:transparent;border:0;box-shadow:none;padding-top:clamp(10px,1.4vw,18px);padding-bottom:clamp(6px,1vw,12px)}
 .content>header.band .bar>div:first-child b,.content>header.band h1{letter-spacing:-.02em}
 footer.band{background:transparent;border:0;box-shadow:none}
-h1{letter-spacing:-.025em}h2{letter-spacing:-.015em}
+h1,.h1{letter-spacing:-.025em}h2{letter-spacing:-.015em}
 .kick{text-transform:uppercase;letter-spacing:.08em;font-size:12px!important;font-weight:700}
 /* the finding */
 .band.hero{position:relative;overflow:hidden;border:0;color:#fff;
@@ -509,11 +509,6 @@ h1{letter-spacing:-.025em}h2{letter-spacing:-.015em}
 .star{border:0;background:none;padding:0 6px 0 0;font-size:16px;line-height:1;color:var(--ink2);cursor:pointer}.star[aria-pressed=true]{color:var(--offer)}
 .cardimg{display:inline-flex;gap:8px;align-items:center}
 .newsact{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.newsx{position:absolute;top:8px;right:8px;width:34px;height:34px;border:0;background:none;font-size:22px;color:var(--ink2);border-radius:8px}.newsx:hover{color:var(--ink);background:var(--canvas)}
-.lensbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 clamp(10px,1.2vw,16px);padding:0 4px}
-.lensbar span{font-size:13px;font-weight:600;color:var(--ink2);margin-right:4px}
-.lensbar button{min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:13.5px;font-weight:500}
-.lensbar button:hover{color:var(--ink);border-color:var(--ink2)}
-.lensbar button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card);font-weight:600}
 .brief{margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.18)}
 .brief .bq{font-size:14px;margin:0 0 10px;color:rgba(255,255,255,.82)}.brief .bq b{color:#fff}
 .brief ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
@@ -574,6 +569,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
 
 
 /* sidebar: rail, pulse, lens, footer, dots */
+header.band .brand{display:none}@media(max-width:900px){header.band .brand{display:block}}
 .sidetop{border-bottom:1px solid var(--line);margin:0 0 8px;padding:0 0 10px}
 .sidetop .pulse{cursor:default}
 .slens span{white-space:nowrap}
@@ -611,7 +607,7 @@ body.rail .theme{flex-direction:column}
 /* Command Centre */
 #pgData[data-view=overview]{display:grid;grid-auto-flow:row dense;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:clamp(10px,1.2vw,16px)}
 #pgData[data-view=overview]>*{grid-column:1/-1;order:7;min-width:0}
-#pgData[data-view=overview]>#newsG2{order:0}#pgData[data-view=overview]>#lensBar{order:1}#pgData[data-view=overview]>#ccTop{order:2}
+#pgData[data-view=overview]>#newsG2{order:0}#pgData[data-view=overview]>#ccTop{order:2}
 #pgData[data-view=overview]>#mapSec{grid-column:1;order:3}#pgData[data-view=overview]>#ccIntel{grid-column:2;order:3;align-self:start}
 #pgData[data-view=overview]>#ccTabs{order:6}
 #pgData[data-view=overview] #mapSec .mapwrap:not(.max) .maplay{grid-template-columns:minmax(0,1fr)}#pgData[data-view=overview] #mapSec .mapwrap:not(.max) .mapbox{width:min(100%,calc(min(72vh,700px) * .839));margin:0 auto}
@@ -701,7 +697,7 @@ body.rail .theme{flex-direction:column}
   <div class="bar">
     <button type="button" class="ghost menubtn" id="menuBtn" aria-controls="side" aria-expanded="false">Menu</button>
     <button type="button" class="ghost bell" id="alertsBtn" aria-label="Desktop app and morning alert" title="Desktop app and morning alert"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a4 4 0 0 0-4 4v2.5L2.8 11h10.4L12 8.5V6a4 4 0 0 0-4-4zM6.5 12.5a1.5 1.5 0 0 0 3 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
-    <div class="brand"><b>Who got paid to balance the grid</b><div class="muted small">GB Balancing Mechanism and NESO trades, from Elexon's public Insights API</div></div>
+    <div class="brand"><b>ConstraintIQ</b></div>
     <form class="ctrl" id="form">
       <span class="daystep"><button type="button" class="ghost" id="prevDay" aria-label="Previous day" title="Previous day">‹</button><label class="f">Settlement date<input type="date" id="date" required></label><button type="button" class="ghost" id="nextDay" aria-label="Next day" title="Next day">›</button></span>
       <label class="f"><span>Flag at <span class="jt" tabindex="0" data-jt="x">× market</span></span><input type="number" id="thr" min="1" max="50" step="0.5" value="5" aria-describedby="thrHint"></label>
@@ -720,7 +716,6 @@ body.rail .theme{flex-direction:column}
   <div class="newsact"><button type="button" class="go" data-news="queue">The queue against constraints</button><button type="button" class="ghost" data-news="curt">Wind farms paid to turn down</button><button type="button" class="ghost" data-pg-go="battrev">Battery revenue</button><button type="button" class="ghost" data-pg-go="evidence">The briefing</button><a class="small" href="https://www.neso.energy/industry-information/connections-reform/connections-reform-timeline" target="_blank" rel="noopener">NESO's connections reform timeline</a></div>
   <button type="button" class="newsx" id="newsG2x" aria-label="Hide this news">×</button>
 </div></aside>
-<div class="lensbar" id="lensBar" role="group" aria-labelledby="lensL"><span id="lensL">I'm here for</span><button type="button" data-lens="all">Everything</button><button type="button" data-lens="trade">Trading</button><button type="button" data-lens="assets">Assets and investment</button><button type="button" data-lens="policy">Policy and media</button><button type="button" data-lens="home">My bill</button></div>
 
 <section class="band cc" id="ccTop" aria-labelledby="ccH"><div class="wrap">
   <div class="ccacts"><button type="button" class="ghost" id="ccCopy">Copy brief</button><a class="btn ghost" id="ccDayPg" hidden>Page for this day</a><button type="button" class="ghost" id="ccShare">Share link 🔗</button><span class="small" id="ccMsg" role="status"></span></div>
@@ -737,7 +732,7 @@ body.rail .theme{flex-direction:column}
 <nav class="cc cctabs" id="ccTabs" role="tablist" aria-label="Explore the day"><button type="button" role="tab" data-cct="cost">Cost and half-hours</button><button type="button" role="tab" data-cct="units">Units and owners</button><button type="button" role="tab" data-cct="batteries">Batteries and gas</button><button type="button" role="tab" data-cct="bids">Turn-downs and regions</button><button type="button" role="tab" data-cct="trades">Interconnectors and trades</button><button type="button" role="tab" data-cct="system">System, fuel and bills</button></nav>
 <section class="band hero" id="hero"><div class="wrap">
   <div class="kick" id="kick">Loading…</div>
-  <h1 id="finding">Pulling the day's balancing data</h1>
+  <h2 class="h1" id="finding">Loading the day…</h2>
   <p class="sub" id="subline"></p>
   <div class="figs" id="figs"></div>
   <p id="figNote" aria-live="polite"></p>
@@ -5086,7 +5081,7 @@ async function run(){
   const D=$('#date').value;if(!D)return;
   store.set('bmw_date',D);store.set('bmw_thr',$('#thr').value);
   $('#go').disabled=true;$('#statusText').textContent=`Fetching ${dayLabel(D)} from Elexon…`;setProg(0);
-  $('#finding').textContent='Pulling the day’s balancing data';$('#kick').textContent=dayLabel(D);$('#subline').textContent='';
+  $('#finding').textContent='Loading the day…';$('#kick').textContent=dayLabel(D);$('#subline').textContent='';
   const t0=performance.now();
   try{
     MODEL=await loadDay(D,setProg);
@@ -7625,7 +7620,6 @@ function applyLens(){
   const pg=$('#pgData'),L=LENSES[LENS],ids=[...L.order,...LENS_HOME.filter(i=>!L.order.includes(i))];
   let at=$('#hero');for(const i of ids){const e=document.getElementById(i);if(e&&e.parentNode===pg){at.after(e);at=e}}
   pg.classList.toggle('lens-dense',!!L.dense);
-  for(const b of document.querySelectorAll('#lensBar [data-lens]'))b.setAttribute('aria-pressed',String(b.dataset.lens===LENS));
   if(typeof sideLens==='function')sideLens();
   wrapWhy();renderLens();
 }
@@ -7784,7 +7778,6 @@ function renderLens(){
   el.innerHTML=`<p class="lq"><b>${esc(L.name)}:</b> ${esc(L.q)}</p><div class="figs">${F.map(f=>`<div class="fig"><div class="fig-l">${esc(f[0])}</div><div class="fig-n">${esc(f[1])}</div><div class="fig-s">${esc(f[2])}</div><button type="button" data-goto="#${f[3]}">See the detail</button></div>`).join('')}</div>
   <p class="lpages">Go deeper: ${L.pages.map(([k,n])=>`<button type="button" data-pg-go="${k}">${esc(n)}</button>`).join(' · ')}</p>`;
 }
-$('#lensBar').addEventListener('click',e=>{const b=e.target.closest('[data-lens]');if(!b||b.dataset.lens===LENS)return;LENS=b.dataset.lens;store.set('bmw_lens',LENS);applyLens()});
 
 /* ---------- Shareable links ---------- */
 // The address carries what is on screen, so a link opens the same view: p (page), date, thr (× market flag),
