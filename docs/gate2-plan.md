@@ -32,6 +32,8 @@
 
 ## Phase 2 as built (December 2026)
 
+- 20 December 2026: set to "coming soon". The page announces Pro and what it is planned to include; the Stripe routes, keys and terms of sale were taken out (they are in commit 92fa16a if wanted later). The watchlist (three stations) and Europe staying out of paid downloads were kept.
+
 - Built: Stripe Checkout and signed keys in the Worker (`worker/pay.mjs`, no database, no webhook: Stripe is asked when a key is claimed or renewed), the Pro page, the unlocks and notes by each cap and on the locked downloads, the watchlist (three free), terms of sale and the payments paragraph in Privacy. All of it stays dormant until the Worker's secrets are set.
 - Changed from the plan: no Stripe webhook (the key expires a few days after the paid period and is renewed against Stripe, so a cancelled subscription simply stops renewing); Europe's downloads stay out of Pro; the siting dossier stays free (the brief already exists); Team is "email us" (seats can't be enforced with keys kept in the browser).
 - Not built: cloud alerts (a KV store of webhooks is personal data and changes the privacy promise), seats.

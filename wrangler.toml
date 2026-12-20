@@ -31,9 +31,6 @@ simple = { limit = 120, period = 60 }
 # The site's own domain, on Cloudflare's DNS (see CLAUDE.md, Going live).
 routes = [{ pattern = "constraintiq.uk", custom_domain = true }]
 
-# ConstraintIQ Pro (worker/pay.mjs) is off until these four secrets are set (npx wrangler secret put NAME):
-# STRIPE_SECRET, PRICE_MONTH, PRICE_YEAR, and LICENCE_PRIV (set by node scripts/licence-keys.mjs). See CLAUDE.md.
-
 [vars]
 # Extra pages allowed to use the proxy, comma-separated. The GitHub Pages copy, localhost and the Worker's own
 # address are always allowed.

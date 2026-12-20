@@ -10,7 +10,6 @@
 // Read the counts with `npm run visits` (scripts/visits.mjs).
 
 import {pages, previewDay, withPreview} from './pages.mjs';
-import {payHandle, payOn} from './pay.mjs';
 
 const PAGES = new Set(['/', '/index.html']);
 export const isBot = ua => !ua || /bot|crawl|spider|slurp|preview|monitor|uptime|curl|wget|python|headless|httpclient|okhttp|go-http|java\//i.test(ua);
@@ -47,20 +46,15 @@ function secured(res) {
 
 // The Worker's fetch: the page and its files come from app/ (env.ASSETS), everything else goes to the proxy.
 // wrangler.toml runs the Worker first only for the page itself, so fonts and the like never reach this code.
-export async function route(req, env, ctx, proxyHandle, opts = {}) {
+export async function route(req, env, ctx, proxyHandle) {
   const path = new URL(req.url).pathname;
-  const ip = req.headers.get('cf-connecting-ip') || '';
-  const limit = env.PROXY_RL && ip ? async () => (await env.PROXY_RL.limit({key: ip})).success : null;
-  // ConstraintIQ Pro: Stripe Checkout and signed keys (worker/pay.mjs), limited like the proxy
-  if (path.startsWith('/pay/')) return secured(await payHandle(req, env, {limit, ...opts}));
   if (env.ASSETS && !path.startsWith('/proxy/')) {
     // the daily pages (worker/pages.mjs), else the page and its files from app/, with the dashboard's link preview
     // set to the day it opens on
     let res = await pages(req, env).catch(e => { console.error('pages:', e); return null; }) || await env.ASSETS.fetch(req);
     if (PAGES.has(path) && req.method === 'GET' && res.status === 200 && /text\/html/.test(res.headers.get('content-type') || '')) {
-      // the day's link preview, and whether Pro can be bought here (the page offers it only then; no call needed)
-      const x = await previewDay(req, env), pay = payOn(env);
-      if (x || pay) { const h = new Headers(res.headers); h.delete('content-length'); h.delete('etag'); let t = await res.text(); if (x) t = withPreview(t, x); if (pay) t = t.replace('<meta name="ciq-pay" content="">', '<meta name="ciq-pay" content="on">'); res = new Response(t, {status: 200, headers: h}); }
+      const x = await previewDay(req, env);
+      if (x) { const h = new Headers(res.headers); h.delete('content-length'); h.delete('etag'); res = new Response(withPreview(await res.text(), x), {status: 200, headers: h}); }
     }
     if (env.VISITS && isPageLoad(req, res)) {
       const p = visitPoint(req, env.VISIT_SALT).then(d => env.VISITS.writeDataPoint(d)).catch(e => console.error('visits:', e));
@@ -70,5 +64,7 @@ export async function route(req, env, ctx, proxyHandle, opts = {}) {
   }
   // each address may make PROXY_RL's number of proxy calls a minute (wrangler.toml), so nobody can use the proxy as a
   // free relay that gets the sources to block it; without the binding (npm run web) there is no limit
+  const ip = req.headers.get('cf-connecting-ip') || '';
+  const limit = env.PROXY_RL && ip ? async () => (await env.PROXY_RL.limit({key: ip})).success : null;
   return secured(await proxyHandle(req, {origins: env.ALLOWED_ORIGINS, limit}));
 }

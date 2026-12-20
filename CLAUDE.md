@@ -61,7 +61,6 @@ npm run europe-map -- <ne_50m_admin_0_map_units.geojson>   # only if the Europe 
 npm run eu-owners    # after editing data/eu-owners.csv
 npm run pricecap -- <default-tariff-cap-level.xlsx> <url>   # after each Ofgem cap announcement
 npm run pricecap:sync    # after editing data/pricecap.csv
-node scripts/licence-keys.mjs --backup <file>   # once, before Pro goes on sale (sets the Worker secret LICENCE_PRIV)
 npm run report -- <from> <to> [folder]   # the period report (HTML) and owners CSV, against the real Elexon API
 npm run dist         # Windows installer via electron-builder (run on Windows)
 npm run web          # browser copy with the proxy at http://localhost:8787
@@ -391,19 +390,15 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
   - Chips are remembered as `bmw_g2`; in links as `view=gate2&window=…&tech=…` on `p=siting` (written once a chip is used or a link or the banner opened it, `G2.on`; `G2.go` scrolls to the section after the page has data).
   - On the 17 December 2026 edition: 81.7 GW built, 146.8 GW dated by 2030, 300.1 GW dated 2031 to 2035 (54.9 North Scotland, 32.9 South Scotland, 212.3 England and Wales; 3.1 GW of it marked Gate 2), 147.5 GW later.
 - **Terms of use and disclaimer** (`#terms` on the About page; every footer links to it, `data-goabout="terms"`): the operator is an individual in a personal capacity; information only, not advice; no warranty; naming a company implies no wrongdoing, with the corrections route; liability excluded as far as the law allows, capped at £100, with the carve-outs the law requires (death or personal injury by negligence, fraud, consumer rights); reuse with credit; England and Wales law. Not reviewed by a solicitor. Update its date when it changes; a paid tier needs terms of sale as well.
-- The paid tier: see ConstraintIQ Pro.
+- The paid tier: see ConstraintIQ Pro (coming soon).
 
-## ConstraintIQ Pro
+## ConstraintIQ Pro (coming soon)
 
-- A Stripe subscription (£49 a month or £490 a year, `PRICE` in the page; the real prices are the Stripe price ids) for people who use the data at work. Everything else stays free. Pro adds: Compare days up to 366 days (`cmpMax`, free 31), Owners over a period up to 1,096 (`ownMax`, free 184), Battery revenue up to 366 (`brMax`, free 92), every Great Britain data product download (`DL_LOCK` false with a key), and an unlimited watchlist (three free). Europe's downloads stay by arrangement whatever the key (`lockedFor`: ENTSO-E's terms). Each cap's status line links to the Pro page (`proNote`), as does the locked-downloads note.
-- **On sale only when the Worker says so**: `worker/visits.mjs` turns `<meta name="ciq-pay" content="">` into `content="on"` in the page it serves when `payOn(env)` (the secrets `STRIPE_SECRET`, `LICENCE_PRIV`, `PRICE_MONTH`, `PRICE_YEAR` are all set), so nothing is fetched to find out. The page reads it as `PAY_ON`. Without it the Pro page says Pro is not on sale and the notes don't mention it.
-- **Keys** (`worker/pay.mjs`): `base64url(JSON) . base64url(Ed25519 signature)`, payload `{v: 1, p: 'pro', c: customer, s: subscription, e: expiry ms, i: issued ms}`, expiring `GRACE` (3 days) after the paid period ends. The page checks the signature with `LICENCE_PUB` (between `LICENCE:BEGIN` and `LICENCE:END`, written by `node scripts/licence-keys.mjs`, which pipes the private half straight to `wrangler secret put LICENCE_PRIV` and never prints it) and keeps the key in localStorage `bmw_key` (`PRO`, `proRead`, `proUse`, `proApply`). A free visitor's page makes no call; a Pro page calls `/pay/refresh` only within two days of expiry.
-- **Worker routes** (`payHandle`, same-site only, limited by `PROXY_RL`; no database, Stripe is asked each time): `POST /pay/checkout {plan, waive}` (a Checkout Session; refuses without `waive: true`, the buyer's request to start at once and losing the 14-day cancellation right, which is kept in the subscription's metadata), `/pay/claim {session}` (after Checkout, `?p=pro&session=cs_…`; the page claims once and the session leaves the address), `/pay/refresh {key}`, `/pay/portal {key}` (Stripe's billing portal, to change or cancel).
-- **Pro page** (`#pgPro`, `renderPro`, `p=pro`, menu Tools and data): Free against Pro, the waiver tick box (the pay buttons wait for it), use, copy or remove a key, manage the subscription, and teams by email. The terms of sale are section 10 of the terms; the payments paragraph is in Privacy.
+- Pro is announced, not sold: the Pro page (`#pgPro`, `renderPro`, `p=pro`, menu Tools and data) says "Coming soon" and lists what it is planned to add (longer history in Compare days, Owners over a period and Battery revenue, every Great Britain data product download, an unlimited watchlist). No prices, no Stripe, no keys, no calls, nothing kept; teams are pointed to `CONTACT`.
+- `isPro()` is always false; the free limits stay (`cmpMax` 31, `ownMax` 184, `brMax` 92, three watched stations), and each mentions Pro (`proNote`; the locked-downloads note and the watchlist too). Europe's downloads are never part of it (`lockedFor`: ENTSO-E's terms).
 - **Watchlist** (`#watchSec`, `WATCH`, `bmw_watch`, `starBtn`, `renderWatch`): stars in the station table; the starred stations for the loaded day above it.
-- **Before it goes on sale (the owner's to do)**: a Stripe account with the two prices and the billing portal switched on; `node scripts/licence-keys.mjs --backup <file>` then commit the page; `npx wrangler secret put` `STRIPE_SECRET` (test key first), `PRICE_MONTH`, `PRICE_YEAR`; Open-Meteo's commercial plan; VAT registration if needed; a solicitor's look at the terms of sale. See `docs/gate2-plan.md`.
-- Not built: cloud alerts (they need a store of subscribers' webhooks: personal data), seats for teams, the siting dossier as a paid product.
-- Tests: `test/pay.test.mjs` (the Worker against a fake Stripe) and the headless `pro:` test (`__bmwTest.pay`, `licencePub`; `openPage({pay})` answers `/pay/` calls).
+- A Stripe Checkout with Ed25519-signed keys was built and then taken out (commit 92fa16a on the `pro` branch has it) when Pro was set to "coming soon". The terms of sale went with it; add them back before anything is sold. See `docs/gate2-plan.md`.
+- Test: the headless `pro:` test.
 
 ## Your area
 

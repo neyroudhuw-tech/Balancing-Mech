@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' http://localhost:* http://127.0.0.1:* https://*.workers.dev https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
 <title>ConstraintIQ</title>
-<meta name="ciq-pay" content="">
 <meta name="description" content="Who got paid to balance Britain&#8217;s grid: Balancing Mechanism payments by station and owner, constraints, batteries, prices and demand forecasts, from Elexon and NESO data.">
 <meta name="theme-color" content="#0a4a35">
 <meta property="og:type" content="website">
@@ -1103,7 +1102,6 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
     <li><b>The data sources.</b> Your browser fetches figures straight from the public sources listed below, so, as with any website, they see your IP address.</li>
     <li><b>The Europe page.</b> Sources that a browser can't reach directly are fetched through this site's proxy on Cloudflare, which passes the request, and your ENTSO-E token or key if you give one, only to that source. It stores nothing. Each address may make a limited number of proxy calls a minute.</li>
     <li><b>Your own keys.</b> An ENTSO-E token, a national source's key or a Claude API key you enter is kept in this browser, not encrypted: anyone who can use this browser profile, and browser extensions with access to this site, could read it. Remove it with the page's Forget button or by clearing the site's data. The desktop app keeps keys encrypted.</li>
-    <li><b>Paying for Pro.</b> If you buy ConstraintIQ Pro, Stripe takes the payment on its own page and keeps your name, email address, card and billing details under <a href="https://stripe.com/gb/privacy" target="_blank" rel="noopener">its privacy policy</a>; we can see them in our Stripe account to run your subscription, answer you and keep the records the law requires, and use them for nothing else. This site keeps no customer database: your key, kept in your browser, holds only Stripe's numbers for your customer record and subscription and the date it runs to, and is sent to this site only to renew it or to open Stripe's page for managing it.</li>
     <li><b>The AI help</b> in the dashboard builder is optional and uses your own Claude API key. It sends the tile's settings and the summed-up figures it draws to Anthropic (api.anthropic.com), never the full detail; Anthropic's terms apply to what you send.</li>
   </ul>
   <h2>What the figures are, and aren't</h2>
@@ -1132,7 +1130,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
   </ul>
   <p class="small"><b>What is theirs and what is ours.</b> The underlying data belongs to the sources above and stays under their licences. ConstraintIQ's own work is what is built from it: the owner-group mapping, station sites and battery links, the co-location score, battery revenue per MW, the demand model, the what-if replays, the daily brief and the written findings.</p>
   <h2 id="terms">Terms of use and disclaimer</h2>
-  <p class="small muted">Last updated 19 December 2026. These terms apply to constraintiq.uk, its day, station and league pages, its feeds, and everything downloaded, copied or exported from it (charts, images, tables, reports, briefs, notebooks and data files). By using the site you accept them. If you do not accept them, please do not use it.</p>
+  <p class="small muted">Last updated 20 December 2026. These terms apply to constraintiq.uk, its day, station and league pages, its feeds, and everything downloaded, copied or exported from it (charts, images, tables, reports, briefs, notebooks and data files). By using the site you accept them. If you do not accept them, please do not use it.</p>
   <h3>1. Who runs this site</h3>
   <p>ConstraintIQ is an independent project, run by an individual in a personal capacity ("we", "us", "the operator"). It is not a company, a regulated firm or a professional adviser. It is not affiliated with, endorsed by or run on behalf of Elexon, NESO, Ofgem, the Department for Energy Security and Net Zero, any data source, or any employer or client of the operator, past or present. Anything said here is the operator's own and not theirs. You can reach us<span data-contact></span>.</p>
   <h3>2. Information only, not advice</h3>
@@ -1153,15 +1151,8 @@ tbody tr:hover td{background:color-mix(in srgb,var(--mist) 60%,transparent)}
   <h3>8. Fair use of the site</h3>
   <p>Do not use the site unlawfully, try to get round its limits or locks, overload it or its proxy, probe or disrupt it, use it to abuse a data source, or use it to harass or defame anyone. We may limit or block access where we think this is happening.</p>
   <h3>9. Privacy</h3>
-  <p>What the site does and does not keep, including when you pay for Pro, is set out under Privacy at the top of this page, which forms part of these terms.</p>
-  <h3>10. Buying ConstraintIQ Pro (terms of sale)</h3>
-  <p><b>Who you buy from.</b> Pro is sold by the operator, an individual trading as ConstraintIQ; the name and address the law requires a seller to give are on the Stripe checkout page and on your receipt, and you can reach us<span data-contact></span>.</p>
-  <p><b>What you get.</b> Pro is a subscription to the features listed on the ConstraintIQ Pro page at the time you buy (at present longer history, every data product download and an unlimited watchlist), used through a key kept in your browser. It is for you: please do not share or publish your key. For several people, ask us about an arrangement. Pro does not change sections 2 to 6: it is still information, not advice, with the same limits on our liability, except that if we are found liable to you over Pro, the limit is the amount you paid us for Pro in the 12 months before the claim, if that is more than £100.</p>
-  <p><b>Price and payment.</b> The price is shown before you pay and charged by Stripe at the start of each month or year until you cancel. If we change the price we will tell you on the Pro page at least 30 days before it applies to your next renewal, and you can cancel before then.</p>
-  <p><b>Cancelling.</b> You can cancel at any time from "Manage or cancel the subscription" on the Pro page; Pro then runs to the end of the period you paid for, and there is no refund for the rest of that period unless the law says otherwise. Because Pro is digital content that starts straight away, at checkout you ask for it to start at once and confirm that you then lose the 14-day right to cancel under the Consumer Contracts (Information, Cancellation and Additional Charges) Regulations 2013. Your other rights under consumer law, including if Pro is not as described, are not affected.</p>
-  <p><b>If we stop or change Pro.</b> We may change Pro's features, or stop offering it, by telling you on the Pro page. If we stop it, or take away something important to you, during a period you have paid for, you can ask for a refund of the unused part of that period.</p>
-  <p><b>Ending your access.</b> We may end a subscription that breaks these terms, for example by sharing the key publicly, after telling you why where we can.</p>
-  <h3>11. Changes, and the law that applies</h3>
+  <p>What the site does and does not keep is set out under Privacy at the top of this page, which forms part of these terms.</p>
+  <h3>10. Changes, and the law that applies</h3>
   <p>We may change these terms by updating this page; the date above shows when. Using the site after a change means you accept it. If a court finds part of these terms cannot be enforced, the rest still applies. These terms, and any dispute or claim about the site (including non-contractual ones), are governed by the law of England and Wales, and the courts of England and Wales have exclusive jurisdiction, except that a consumer living in Scotland or Northern Ireland may also bring a claim in the courts there.</p>
 </div></section>
 </main>
@@ -6555,99 +6546,23 @@ let DL_LOCK=!ADMIN_ON;
 // without its owners' agreement (see CLAUDE.md, Source terms), and Pro is never sold as a way to get it
 const lockedFor=p=>DL_LOCK||(!ADMIN_ON&&p?.group==='europe');
 let PLOCK='';
-/* ---------- ConstraintIQ Pro ---------- */
-// Free stays free: the dashboard, day pages, insights, maps, the guide and images. Pro (a Stripe subscription, sold
-// only where the Worker says so: meta ciq-pay, set by worker/visits.mjs when worker/pay.mjs has its secrets) adds
-// longer history (Compare days, Owners over a period, Battery revenue), every data product download and an unlimited
-// watchlist. A key is a signed note from the Worker (worker/pay.mjs), kept in localStorage bmw_key and checked here
-// with LICENCE_PUB, so a free visitor's page makes no extra call; a Pro page calls /pay/refresh only near expiry.
-/* LICENCE:BEGIN (written by `node scripts/licence-keys.mjs`; the private half is the Worker secret LICENCE_PRIV) */
-const LICENCE_PUB='';
-/* LICENCE:END */
-const PAY_ON=document.querySelector('meta[name="ciq-pay"]')?.content==='on'||!!TEST?.pay;
-const PRO={key:store.get('bmw_key')||'',p:null,bad:false,busy:false,msg:'',session:'',fresh:false};
-const PRICE={month:49,year:490};
-const isPro=()=>!!PRO.p&&PRO.p.e>Date.now();
-const cmpMax=()=>isPro()?366:31,ownMax=()=>isPro()?1096:184;
-const proNote=k=>PAY_ON&&!isPro()?` <button type="button" class="linkbtn" data-pg-go="pro">${k==='own'?'Pro adds up to three years':'Pro adds up to a year'}.</button>`:'';
-const unb64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
-async function proRead(key){
-  const pub=TEST?.licencePub||LICENCE_PUB;
-  try{const [body,sig]=String(key||'').trim().split('.');if(!body||!sig||!pub)return null;
-    const k=await crypto.subtle.importKey('spki',Uint8Array.from(atob(pub),c=>c.charCodeAt(0)),{name:'Ed25519'},false,['verify']);
-    if(!await crypto.subtle.verify({name:'Ed25519'},k,unb64u(sig),new TextEncoder().encode(body)))return null;
-    const p=JSON.parse(new TextDecoder().decode(unb64u(body)));return p&&p.v===1&&p.p==='pro'?p:null}
-  catch(e){logErr('Pro: checking the key',e);return null}
-}
-async function proPost(path,body){
-  const r=await fetch(path,{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify(body)});
-  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||`The server answered ${r.status}`),{code:j.code});return j;
-}
-async function proUse(key,quiet){
-  const p=await proRead(key);
-  if(!p){if(!quiet){PRO.bad=true;PRO.msg='That key is not valid: check it was copied whole.'}return false}
-  PRO.key=key.trim();PRO.p=p;PRO.bad=false;store.set('bmw_key',PRO.key);return true;
-}
-// at start-up: the stored key, a refresh near its expiry, and a checkout to claim
-async function proStart(){
-  if(PRO.key&&!await proUse(PRO.key,true)){PRO.p=null;PRO.bad=true}
-  if(PRO.p&&PRO.p.e<Date.now()+2*864e5&&/^https?:$/.test(location.protocol))await proRefresh(true);
-  if(PRO.session)await proClaim();
-  proApply();
-}
-async function proRefresh(quiet){
-  try{const {key}=await proPost('/pay/refresh',{key:PRO.key});await proUse(key);if(!quiet)PRO.msg='Key renewed.'}
-  catch(e){if(e.code==='ENDED'){PRO.msg='The subscription has ended, so Pro stops when this key expires.'}else if(!quiet)PRO.msg='Could not renew the key: '+e.message;logErr('Pro: renewing the key',e)}
-}
-async function proClaim(){
-  PRO.busy=true;renderPro();
-  try{const {key}=await proPost('/pay/claim',{session:PRO.session});await proUse(key);PRO.fresh=true;PRO.msg='Thank you: Pro is on in this browser.'}
-  catch(e){PRO.msg=e.code==='UNPAID'?'That checkout has not been paid, so no key was made.':'The key could not be fetched: '+e.message+' Reload this page to try again, or email '+CONTACT+'.';logErr('Pro: claiming the key',e)}
-  PRO.session='';PRO.busy=false;
-}
-// what Pro changes on the page
-function proApply(){
-  DL_LOCK=!ADMIN_ON&&!isPro();if(!DL_LOCK)PLOCK='';
-  for(const e of document.querySelectorAll('[data-cmpmax]'))e.textContent=cmpMax();
-  for(const e of document.querySelectorAll('[data-brmax]'))e.textContent=brMax();
-  if(PAGE==='product')renderProduct();
-  renderPro();if(MODEL)renderWatch();
-}
-const proUntil=()=>PRO.p?dayLabel(new Date(PRO.p.e).toISOString().slice(0,10)):'';
+/* ---------- ConstraintIQ Pro (coming soon) ---------- */
+// Pro is announced but not on sale: the page says what it will add and nothing is bought, fetched or kept. The free
+// limits stay as they are (Compare days 31, Owners over a period 184, Battery revenue 92, three watched stations), and
+// each one mentions Pro (proNote). isPro() is false until Pro exists.
+const isPro=()=>false;
+const cmpMax=()=>31,ownMax=()=>184;
+const proNote=k=>` <button type="button" class="linkbtn" data-pg-go="pro">Longer periods are coming with ConstraintIQ Pro.</button>`;
 function renderPro(){
   const el=$('#proBody');if(!el||PAGE!=='pro')return;
   const R=[['The daily dashboard, day pages, insights, maps, the guide, chart images and citations','Yes','Yes'],['Compare days','Up to 31 days','Up to a year'],['Owners over a period','Up to 184 days','Up to three years'],['Battery revenue','Up to 92 days','Up to a year'],
     ['Data product downloads (CSV, schema, Python notebook)','The chart, schema and 100 rows','Every Great Britain download'],['Watchlist','3 stations','As many as you like']];
-  const pro=isPro(),msg=PRO.msg?`<p class="small" role="status"><b>${esc(PRO.msg)}</b></p>`:'';
-  let act;
-  if(PRO.busy)act='<p class="small" role="status">Fetching your key…</p>';
-  else if(pro)act=`<h2>Your Pro</h2><p>Pro is on in this browser until <b>${esc(proUntil())}</b>; the key renews itself while the subscription runs.</p>
-<label class="f" style="max-width:100%">Your key: keep a copy somewhere safe, such as a password manager, to use Pro in another browser<input type="text" id="proKeyOut" readonly value="${esc(PRO.key)}" style="width:100%;font-family:monospace;font-size:12px"></label>
-<div class="btnrow"><button type="button" class="ghost" data-pro="copy">Copy the key</button>${PAY_ON?'<button type="button" class="ghost" data-pro="portal">Manage or cancel the subscription</button>':''}<button type="button" class="ghost" data-pro="forget">Remove the key from this browser</button></div>`;
-  else if(PAY_ON)act=`<h2>Get Pro</h2><p><b>£${PRICE.month} a month</b> or <b>£${PRICE.year} a year</b> (two months free). Cancel at any time: Pro runs to the end of the period you paid for.</p>
-<label class="chk" style="align-items:flex-start"><input type="checkbox" id="proWaive"><span>I want Pro to start straight away. I understand that once it starts I lose my right to cancel within 14 days, and I accept the <button type="button" class="linkbtn" data-goabout="terms">terms of use and of sale</button>.</span></label>
-<div class="btnrow"><button type="button" class="go" data-pro="month" disabled>Pay £${PRICE.month} a month</button><button type="button" class="go" data-pro="year" disabled>Pay £${PRICE.year} a year</button></div>
-<p class="small muted">Payment is taken by Stripe on its own page; ConstraintIQ never sees your card. You come back here with a key.</p>`;
-  else act='<h2>Get Pro</h2><p>Pro is not on sale yet.</p>';
-  el.innerHTML=`<div class="kick muted">ConstraintIQ Pro</div><h1>Longer history, every download, a bigger watchlist</h1>
-<p class="lede">Everything on the daily dashboard, the day pages, the insights and the guide stays free, with no adverts and no tracking. Pro is for people who use the data at work.</p>${msg}
-<div class="scroll"><table class="instab"><thead><tr><th></th><th>Free</th><th>Pro</th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><b>${esc(r[2])}</b></td></tr>`).join('')}</tbody></table></div>
-${act}
-${pro?'':`<h3>Already have a key?</h3><div class="btnrow"><input type="text" id="proKeyIn" aria-label="Your Pro key" placeholder="Paste your key" style="flex:1;min-width:240px;font-family:monospace;font-size:12px"><button type="button" class="ghost" data-pro="use">Use this key</button></div>${PRO.bad&&PRO.key?'<p class="small err">The key kept in this browser is not valid or has run out.</p>':''}`}
-<h3>For a team or an organisation</h3><p>For several people, data feeds or an arrangement of your own, email <a href="mailto:${esc(CONTACT)}">${esc(CONTACT)}</a>.</p>
-<p class="small muted">Pro keeps nothing about you here: the key, kept in this browser, holds only Stripe's numbers for your subscription and when it runs to. Stripe keeps your payment details under its own privacy policy. See <button type="button" class="linkbtn" data-goabout="terms">the terms</button> and <button type="button" class="linkbtn" data-goabout>privacy</button>.</p>`;
+  el.innerHTML=`<div class="kick muted">ConstraintIQ Pro</div><h1>Coming soon</h1>
+<p class="lede">Everything on the daily dashboard, the day pages, the insights and the guide stays free, with no adverts and no tracking. Pro, for people who use the data at work, is not on sale yet. This is what it is planned to add:</p>
+<div class="scroll"><table class="instab"><thead><tr><th></th><th>Free</th><th>Pro (planned)</th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><b>${esc(r[2])}</b></td></tr>`).join('')}</tbody></table></div>
+<p>Plans and prices may change before it opens. Nothing is sold, and no details are taken, on this site.</p>
+<h3>For a team or an organisation</h3><p>For data downloads, several people or an arrangement of your own in the meantime, email <a href="mailto:${esc(CONTACT)}">${esc(CONTACT)}</a>.</p>`;
 }
-document.addEventListener('change',e=>{if(e.target.id!=='proWaive')return;for(const b of document.querySelectorAll('[data-pro=month],[data-pro=year]'))b.disabled=!e.target.checked});
-document.addEventListener('click',async e=>{
-  const b=e.target.closest('[data-pro]');if(!b)return;const a=b.dataset.pro;
-  if(a==='month'||a==='year'){if(!$('#proWaive')?.checked)return;b.disabled=true;
-    try{const {url}=await proPost('/pay/checkout',{plan:a,waive:true});if(!/^https:\/\/checkout\.stripe\.com\//.test(url))throw new Error('unexpected checkout address');location.assign(url)}
-    catch(err){PRO.msg='Checkout could not start: '+err.message;logErr('Pro: checkout',err);renderPro()}}
-  else if(a==='use'){const k=$('#proKeyIn')?.value||'';PRO.msg='';if(await proUse(k)){PRO.msg='Pro is on in this browser.';if(PRO.p.e<Date.now()+2*864e5)await proRefresh(true)}proApply()}
-  else if(a==='copy'){PRO.msg=await copyText(PRO.key)?'Key copied.':'Select the key and copy it.';renderPro()}
-  else if(a==='forget'){store.set('bmw_key','');PRO.key='';PRO.p=null;PRO.bad=false;PRO.msg='The key was removed from this browser.';proApply()}
-  else if(a==='portal'){b.disabled=true;try{const {url}=await proPost('/pay/portal',{key:PRO.key});if(!/^https:\/\/billing\.stripe\.com\//.test(url))throw new Error('unexpected address');location.assign(url)}catch(err){PRO.msg='Could not open Stripe: '+err.message;logErr('Pro: portal',err);renderPro()}}
-});
 /* ---------- watchlist ---------- */
 // Stations starred in the station table, shown for the loaded day (bmw_watch). Three free; as many as you like with Pro.
 const WATCH_FREE=3;
@@ -6663,7 +6578,7 @@ function renderWatch(){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-watch]');if(!b)return;const k=b.dataset.watch;WMSG='';
   if(WATCH.includes(k))WATCH=WATCH.filter(x=>x!==k);
-  else if(!isPro()&&WATCH.length>=WATCH_FREE&&!ADMIN_ON)WMSG=`The free watchlist holds ${WATCH_FREE} stations: remove one first${PAY_ON?', or <button type="button" class="linkbtn" data-pg-go="pro">get Pro</button> for as many as you like':''}.`;
+  else if(!isPro()&&WATCH.length>=WATCH_FREE&&!ADMIN_ON)WMSG=`The free watchlist holds ${WATCH_FREE} stations: remove one first. More with <button type="button" class="linkbtn" data-pg-go="pro">ConstraintIQ Pro</button>, coming soon.`;
   else WATCH=[...WATCH,k];
   store.set('bmw_watch',JSON.stringify(WATCH));if(MODEL){renderStationRank();renderWatch()}
 });
@@ -6676,8 +6591,8 @@ function lockMail(p){
 function lockHtml(p){
   return `<div class="plock" id="pLock" role="region" aria-label="How to get access" tabindex="-1"><h3>${LOCKI}Downloads are by arrangement</h3>
   <p>The chart, a sample of the rows and the full schema are open to everyone. The full downloads (CSV, the schema as JSON and the Python notebook) for <b>${esc(p.name)}</b> are available on request.</p>
-  ${p.group==='europe'?'<p>Europe\'s downloads are not part of ConstraintIQ Pro: most of this data can only be passed on with its owners\' agreement.</p>':PAY_ON?`<p><b>ConstraintIQ Pro</b> unlocks every Great Britain download, with longer history and a bigger watchlist. <button type="button" class="linkbtn" data-pg-go="pro">See Pro</button></p>`:''}
-  <p>${PAY_ON?'Or, for an arrangement for your organisation,':'To find out how to get access,'} email <a href="${esc(lockMail(p))}">${esc(CONTACT)}</a> and say which product you would like and what you would use it for.</p>
+  ${p.group==='europe'?'':`<p><b>ConstraintIQ Pro</b>, coming soon, is planned to include every Great Britain download. <button type="button" class="linkbtn" data-pg-go="pro">About Pro</button></p>`}
+  <p>To find out how to get access now, email <a href="${esc(lockMail(p))}">${esc(CONTACT)}</a> and say which product you would like and what you would use it for.</p>
   <p class="btnrow"><a class="btn go" href="${esc(lockMail(p))}">Email ${esc(CONTACT)}</a><button type="button" class="ghost" data-pact="lock-close">Close</button></p></div>`;
 }
 function pDownload(kind){
@@ -6715,7 +6630,7 @@ function renderCatalog(){
 // trading (its final physical notification, PN, valued at Elexon's market index price). Cashflow, not profit.
 // [NESO service type, label, hours per result row, key]: response is bought in 4-hour EFA blocks, reserve per half-hour
 const BR_SVC=[['Response','Frequency response (DC, DM, DR)',4,'resp'],['Quick Reserve','Quick reserve',.5,'qr'],['Slow Reserve','Slow reserve',.5,'sr'],['Balancing Reserve','Balancing reserve',.5,'br']];
-const brMax=()=>isPro()?366:92;
+const brMax=()=>92;
 const BR_BY=[['owner','Owner group'],['lead','Route to market (lead party)'],['region','Region']];
 const BR={a:null,b:null,busy:false,stop:false,ws:store.get('bmw_brws')!=='0',by:store.get('bmw_brby')||'owner',sort:store.get('bmw_brsort')||'permw',msg:'',done:0,of:0,X:null};
 const BRW={};   // wholesale estimate per day, kept while the page is open
@@ -7305,7 +7220,7 @@ const SPEC={
     ['Europe','One market day for every bidding zone in continental Europe, the Nordics, the Baltics and Ireland: day-ahead prices, generation by fuel, demand and where prices split between neighbours, on a map and in a table; then, for one zone, the units of 100 MW or more that generated, cross-border flows, imbalance prices and volumes, power station outages and a list of signs of strain. Needs the desktop app and a free ENTSO-E security token. Without a token, each zone still shows outage messages by company from Nord Pool, with owner groups from the European owner map built into the app, and, for Denmark, Belgium, France, Spain and Germany, live data from the national system operator. With a free key of their own, Finland (Fingrid) and the Netherlands (TenneT) get live data too, and Germany gets redispatch by power station (Netztransparenz).'],
     ['Data products','A page listing every data product, Great Britain and Europe, with its title, what it is and what it covers now. Choosing one opens its own page, with filters, downloads (CSV, a schema, and a Jupyter notebook with the data inside for Python), a preview and a description of every column.'],
     ['Battery revenue','What each battery in the Balancing Mechanism earned over a period of up to 92 days, in total and per MW of export power a year: the Balancing Mechanism, NESO\'s frequency response and reserve auctions, and an estimate of wholesale trading; ranked, and added up by owner group, route to market (lead party) and region, with the fleet day by day.'],
-    ['ConstraintIQ Pro','A subscription (Stripe, monthly or yearly) for people who use the data at work: longer history in Compare days (a year), Owners over a period (three years) and Battery revenue (a year), every Great Britain data product download, and an unlimited watchlist (three stations free). Everything else stays free. The key is kept in the browser and checked there; Europe downloads are not part of it.'],
+    ['ConstraintIQ Pro (coming soon)','A page announcing a planned subscription for people who use the data at work (longer history, every Great Britain download, an unlimited watchlist). Not on sale: nothing is bought or kept on the site. The watchlist (three stations) is free now.'],
     ['Dashboard builder','Make your own dashboards from any data product: each tile is a line, bar, stacked bar, scatter, table or single number, with the columns, grouping, filters, sorting and limit you choose. Dashboards are saved by name in this browser or app, and can be exported and imported as JSON. Optional AI help (Claude, with your own key) suggests tiles from a plain-English request and writes a short neutral commentary on a tile.'],
     ['Admin','Keeps the app\'s own reference data up to date: station owners, locations, names, BSUoS rates and grid boundaries, plus health checks. In the desktop app and on this computer only; the public web copies leave it out.']],
   sections:[
@@ -7673,7 +7588,6 @@ function syncUrl(){
   if(g('owner'))PF.owner=g('owner');
   if(AREA.A.includes(g('area'))){AR.c=g('area');store.set('bmw_area',AR.c)}
   if(INS_PIECES.some(p=>p.id===g('ins'))){INS=g('ins');store.set('bmw_ins',INS)}
-  if(g('p')==='pro'&&/^cs_[A-Za-z0-9_]{10,}$/.test(q.get('session')||''))PRO.session=q.get('session');
   if(g('view')==='gate2'){G2.on=true;G2.go=true;G2.goId='sitG2';if(G2_W.some(x=>x[0]===g('window')))G2.w=g('window');if(G2_T.some(x=>x[0]===g('tech')))G2.t=g('tech');store.set('bmw_g2',JSON.stringify({w:G2.w,t:G2.t}))}
   if(EUZ[g('zone')]){EU.sel=g('zone');store.set('bmw_euzone',EU.sel)}
   // a link names its page, and one with no page is the dashboard's
@@ -7690,7 +7604,6 @@ newsShow();
 // the admin page is never reopened at start-up (and its code is not set up yet here)
 applyLens();
 showPage(store.get('bmw_page')==='admin'?'data':store.get('bmw_page'));renderGuide();
-proStart().catch(e=>logErr('Pro: start-up',e));
 URLHOOK=syncUrl;syncUrl();
 /* ---------- admin ---------- */
 // Local changes to the built-in data (owners, locations, names, BSUoS rates, boundaries). They are kept on this
@@ -8110,7 +8023,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{GB,PRO,isPro,proRead,proUse,proApply,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{GB,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
