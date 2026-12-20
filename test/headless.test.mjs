@@ -473,6 +473,27 @@ test('the menu is grouped under four headings, with real links for every page', 
   for (const k of ['overview', 'live', 'day', 'forecasts', 'evidence', 'siting', 'area', 'batteries', 'owners', 'europe', 'guide', 'compare', 'builder', 'data', 'about', 'admin']) assert.ok(hrefs.includes('?p=' + k), k);
 });
 
+test('charts: a line of the day\'s figures above the main charts, and 16:00 to 19:00 shaded on the half-hourly forecasts', async () => {
+  const {$, w, T, text, until, errors, logs} = await openPage();
+  await until(() => T.MODEL(), 3000);
+  const line = id => { const p = $(`p.numline[data-for="${id}"]`); return p ? text(p) : ''; };
+  // the fake day has no money or prices: give its half-hours some, as the cost-by-half-hour test does
+  T.MODEL().rows.forEach((r, i) => { r.off = 1000 * (i + 1); r.sbp = 60 + i; r.mid = 50; r.wf = 2800; r.margin = 5000 - i * 10; });
+  T.chartNums(T.MODEL());
+  assert.match(line('cols'), /^Dearest half-hour for turn-up: \d\d:\d\d, £[\d.]+[mk]\. Half of the day's £[\d.]+[mk] of offers fell in \d+ of the \d+ half-hours\.$/);
+  assert.match(line('cPrice'), /^System buy price peaked at £[\d,]+\/MWh from \d\d:\d\d/);
+  assert.match(line('cWind'), /^Biggest miss: outturn (above|below) the day-ahead forecast by [\d,]+ MW from \d\d:\d\d; [\d,]+ MW on average\.$/);
+  // the band: half-hours 33 to 38 of a half-hourly chart asked for it
+  const box = w.document.createElement('div'); w.document.body.append(box);
+  Object.defineProperty(box, 'clientWidth', {value: 600}); Object.defineProperty(box, 'clientHeight', {value: 200});
+  const rows = Array.from({length: 48}, (_, i) => ({sp: i + 1, t: String(Math.floor(i / 2)).padStart(2, '0') + (i % 2 ? ':30' : ':00'), v: i}));
+  T.drawLines(box, rows, [{name: 'v', f: r => r.v, cls: 's-ink', tipFmt: String}], String, false, {peak: true});
+  assert.equal(box.querySelectorAll('rect.peakband').length, 1);
+  assert.equal(box.querySelector('text.peaklab').textContent, '16:00–19:00');
+  T.drawLines(box, rows, [{name: 'v', f: r => r.v, cls: 's-ink', tipFmt: String}], String, false);
+  assert.equal(box.querySelectorAll('rect.peakband').length, 0, 'only where asked');
+});
+
 test('command centre: the default page, with a brief, four figures, tabs over every section and links that keep the view', async () => {
   const {w, $, T, until} = await openPage({url: 'https://example.test/'});
   const pg = $('#pgData'), on = () => [...w.document.querySelectorAll('#pgData>[data-tab].tabon')].map(e => e.id).sort();
@@ -1310,6 +1331,15 @@ test('where to build: turn-down and turn-up by region beside the storage there, 
   assert.match(body, /Storage: where the turn-down money is/);
   const X = T.siting(T.sitSource());
   assert.equal(X.src.kind, 'day');
+  // each region links to battery revenue by region (marked) and to the stations data product for that region
+  const rb = $('#sitRegT [data-regbr]'), g = rb.dataset.regbr;
+  assert.ok($('#sitRegT [data-regst]'));
+  rb.click();
+  assert.equal($('#pgBattRev').hidden, false); assert.equal(T.BR.by, 'region'); assert.equal(T.BR.hl, T.GSP[g]);
+  $('#side [data-pg=siting]').click();
+  $(`#sitRegT [data-regst="${g}"]`).click();
+  assert.equal($('#pgProduct').hidden, false); assert.equal(T.PF.region, g);
+  T.PF.region = ''; $('#side [data-pg=siting]').click();
   // every project counted once, in one region and one status
   const P = T.pipeProjects(), inRows = X.rows.reduce((a, x) => a + x.o + x.c + x.a + x.p, 0), withG = P.filter(p => p.g).reduce((a, p) => a + p.mw, 0);
   assert.ok(Math.abs(inRows - withG) < 1e-6);
