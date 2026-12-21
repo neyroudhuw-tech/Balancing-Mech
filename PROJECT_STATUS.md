@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-007.
+Last updated: 21 December 2026, after WP-008.
 
 ## Current position
 
@@ -14,7 +14,8 @@ Last updated: 21 December 2026, after WP-007.
 | WP-004 Command Centre | Complete, merged to main (PR 31) |
 | WP-005 Live Grid | Complete, merged to main (PR 32) |
 | WP-006 Daily Settlement | Complete, merged to main (PR 33) |
-| WP-007 48-hour forecasts | Complete |
+| WP-007 48-hour forecasts | Complete, merged to main (PR 34) |
+| WP-008 What Needs Fixing | Complete |
 
 ## Completed tasks
 
@@ -154,11 +155,28 @@ No application code, data or configuration was changed.
 - Tests: new forecasts test (window, margin horizon, boundaries, wording, every error figure, the missing-actual case).
   Real data not checked here. Files: `app/index.html`, `test/headless.test.mjs`, `CLAUDE.md`, `PROJECT_STATUS.md`.
 
+### WP-008 (21 December 2026)
+
+- **Market checks** on `?p=evidence`, a card after the Gate 2 briefing: records flagged on the loaded day, each with check,
+  date, settlement period, asset, owner, observed figure, what it was compared with, threshold, data confidence (with the
+  reason), why it can happen, source and a link to the analysis (the half-hour in detail, the station table, batteries,
+  turn-downs or Where to build).
+- Checks kept: paid with no plan to run (zero final PN; now with the half-hours), high accepted price against the market
+  index (the existing × market threshold). Added: concentration of offer money in one owner group (with HHI), unusual
+  change in a station's activity and in battery activity (against the median of the 7 days before), wind forecast misses
+  in the day's costliest half-hours, repeated turn-down in Scotland and stations repeatedly paid to turn down (8 days).
+  Each comparing check says how many earlier days it had; fewer than 7 lowers its confidence.
+- Thresholds can be changed and are kept in the browser; reset restores the defaults. The checks are a pure function of
+  the data and thresholds, sorted the same way each time; the flags download as CSV. Wording never implies misconduct.
+- Not built: checks that need data the app doesn't load (submitted bid-offer prices, final settlement runs).
+- Tests: new market-checks test (every check, fields, thresholds, repeatability, confidence, filter, CSV); the evidence test
+  counts the new card. Files: `app/index.html`, `test/headless.test.mjs`, `CLAUDE.md`, `PROJECT_STATUS.md`.
+
 ## Test results
 
 | Check | Result |
 |---|---|
-| `npm test` (141 tests after WP-007) | 141 pass, 0 fail (about 4 min) |
+| `npm test` (142 tests after WP-008) | 142 pass, 0 fail (about 4 min) |
 | All ten `sync-*` scripts | "no change": generated blocks match `data/` |
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
 | Real API data | **Not checked**: this cloud session cannot reach `data.elexon.co.uk` (network allow-list) |
@@ -214,5 +232,5 @@ The master order holds, with these adjustments found by the audit:
 
 ## Next recommended task
 
-WP-008 (What Needs Fixing expansion), after the owner's approval. The WP-023 data dictionary (FINANCIAL_DATA_DICTIONARY.md, CALCULATION_REGISTER.md)
+WP-009 (Where to Build development), after the owner's approval. The WP-023 data dictionary (FINANCIAL_DATA_DICTIONARY.md, CALCULATION_REGISTER.md)
 is still recommended early: WP-004's `FIN` terms are the starting point for it.
