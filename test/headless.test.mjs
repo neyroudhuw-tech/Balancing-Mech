@@ -188,7 +188,7 @@ async function openPage(opts = {}) {
   virtualConsole.on('error', m => logs.push(String(m)));
   virtualConsole.on('jsdomError', e => errors.push(e.message));
   const dom = new JSDOM(html, {url: opts.url || 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(w) {
-    w.__bmwTest = {timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, f48: !!opts.f48, demDays: opts.demDays, demFc: opts.demFc};
+    w.__bmwTest = {timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, f48: !!opts.f48, chk: !!opts.chk, demDays: opts.demDays, demFc: opts.demFc};
     if (opts.bmw) w.bmw = opts.bmw(w);
     w.ResizeObserver = class { observe() {} disconnect() {} };
     // WebCrypto and text encoding, as browsers have them (Pro keys are checked with Ed25519)
@@ -2140,10 +2140,54 @@ test('evidence page: each finding with a number, what it points to and what the 
   assert.doesNotMatch(t, /3\. |4\. High prices/);
   assert.match(t, /5\. What it means for a household/);
   assert.match(t, /6\. What would help, and where ?Over .*, NESO paid £0 to turn plant down, and £[\d.]+[km]? to turn plant up.*Reinforce the grid.*Batteries and storage.*Plant and demand that would gain/);
-  assert.equal(w.document.querySelectorAll('#evBody .evcard').length, 6, 'the Gate 2 briefing and five findings');
+  assert.equal(w.document.querySelectorAll('#evBody .evcard').length, 7, 'the Gate 2 briefing, the market checks and five findings');
   assert.match(text($('#evG2')), /constraints at £36\.5m in the 12 months to Mon, 23 Nov 2026, 87% of all balancing costs/, 'the briefing works the cost out from NESO\'s data');
-  for (const c of w.document.querySelectorAll('#evBody .evcard:not(#evG2)')) if (!/can't settle/.test(text(c))) assert.match(text(c), /What it points to.*What the data can't show/s);
+  for (const c of w.document.querySelectorAll('#evBody .evcard:not(#evG2):not(#evChk)')) if (!/can't settle/.test(text(c))) assert.match(text(c), /What it points to.*What the data can't show/s);
   assert.ok(w.document.querySelectorAll('#evMon .pbars .l').length >= 12, 'constraint cost by month');
+});
+
+test('evidence page: market checks say what was flagged against what, with thresholds that can be changed and the same flags every time', async () => {
+  const p = await openPage({chk: true}), {$, w, text, until, T, errors} = p;
+  await until(() => T.MODEL());
+  $('#side [data-pg=evidence]').click();
+  await until(() => T.MCK.H && /7 of the 7 days before compared/.test(text($('#evChk'))), 10000);
+  const c = text($('#evChk'));
+  assert.match(c, /A flag is a statistical pointer, not a finding of wrongdoing/);
+  // Seabank (half SSE) takes about half the offer money: concentration, with what it is compared with and the threshold
+  assert.match(c, /Payments concentrated in one owner group.*Whole day.*Whole market \(turn-up\).*SSE took 4\d% of gross offer payments.*concentration index \(HHI\) [\d,]+.*30% of offer money or more(Medium|Low)/);
+  assert.match(c, /Why it can happen:.*Confidence:.*Source: Elexon indicative cashflows; ConstraintIQ owner map/);
+  // thresholds: kept, used and reset
+  const inp = $('#evChk [data-mchkt=conc]'); inp.value = '60'; inp.dispatchEvent(new w.Event('change', {bubbles: true}));
+  assert.equal(JSON.parse(w.localStorage.getItem('bmw_mchk')).conc, 0.6);
+  assert.doesNotMatch(text($('#evChk')), /SSE took/);
+  $('#evChk [data-mchk=reset]').click();
+  assert.equal(T.MCHK.conc, 0.3); assert.match(text($('#evChk')), /SSE took/);
+  // every other check, on the loaded day changed by hand and seven made-up days before it
+  const M = T.MODEL(), seab = M.stations.find(r => r.key === 'SEAB');
+  const days = Array.from({length: 7}, (_, i) => ({D: T.shift(M.D, -7 + i), st: {SEAB: [0, 0, 0], MOWEO: [0, 2e5, 0]}}));
+  const rows = M.rows.map(r => ({...r})); rows[19].wf = 6000; rows[19].off = 5e6;
+  const M2 = {...M, rows, midAvg: 50, stations: M.stations.map(r => r.key === 'SEAB' ? {...r, price: 500} : r), hold: [{u: seab.units[0], bmOnly: 5e5, share: 0.5, hh: 3, hhAll: 6, sps: [20, 21, 22]}]};
+  const A = T.marketChecks(M2, days, T.MCHK_DEF, 5), by = k => A.filter(a => a.type === k);
+  assert.match(by('zero')[0].obs, /£500k for turning up in 3 half-hours \(50% of its offer money\)/); assert.equal(by('zero')[0].sp, '09:30, 10:00, 10:30');
+  assert.match(by('price')[0].obs, /10\.0× the market/); assert.match(by('price')[0].thr, /5× the market or more/);
+  assert.equal(by('change')[0].key, 'SEAB'); assert.match(by('change')[0].ref, /Median of the 7 days before: £0/);
+  assert.match(by('miss')[0].obs, /Wind 3,000 MW below forecast/); assert.equal(by('miss')[0].spN, 20); assert.equal(by('miss')[0].link.spi, 20);
+  assert.match(by('region')[0].obs, /on 7 of 8 days/);
+  assert.equal(by('repeat')[0].key, 'MOWEO'); assert.match(by('repeat')[0].obs, /on 7 of 8 days/);
+  for (const a of A) for (const f of ['type', 'date', 'asset', 'obs', 'ref', 'thr', 'why', 'src']) assert.ok(a[f], `${a.type} has ${f}`);
+  for (const a of A) assert.ok(['High', 'Medium', 'Low'].includes(a.conf.lvl) && a.conf.why && a.link);
+  for (const a of A) assert.doesNotMatch(a.why + a.obs, /misconduct|manipulat|abuse|gaming|excessive price/i);
+  // the same data gives the same flags; fewer days before lowers the confidence
+  assert.deepEqual(JSON.stringify(T.marketChecks(M2, days, T.MCHK_DEF, 5)), JSON.stringify(A));
+  assert.equal(T.marketChecks(M2, days.slice(-3), T.MCHK_DEF, 5).find(a => a.type === 'change').conf.lvl, 'Low');
+  // the filter and the CSV
+  const sel = $('#mchkType'); sel.value = 'conc'; sel.dispatchEvent(new w.Event('change', {bubbles: true}));
+  assert.equal(w.document.querySelectorAll('#mchkTab tbody tr:not(.mchkwhy)').length, 1);
+  $('#evChk [data-mchk=csv]').click();
+  const csv = await new Promise(r => { const f = new w.FileReader(); f.onload = () => r(f.result); f.readAsText(w.__lastBlob); });
+  assert.match(csv, /^check,date,period,asset,station_key,owner,observed,compared_with,threshold,confidence,confidence_reason,explanation,source/);
+  assert.deepEqual(errors, []);
+  p.w.close();
 });
 
 /* ---------- explanations and comparisons ---------- */

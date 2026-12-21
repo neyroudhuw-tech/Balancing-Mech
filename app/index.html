@@ -378,6 +378,7 @@ body.sbxopen{overflow:hidden}.sbx{position:fixed;inset:0;z-index:40;background:v
 .sbxnow{background:var(--mist);border-radius:10px;padding:8px 12px;font-size:14px;min-height:5em}.sbxnow p{margin:3px 0}
 .sbxm.act{stroke-width:3}.sbxm.sel{stroke-width:3;stroke-dasharray:4 2}
 .evcard{border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:20px 0;background:var(--card);max-width:110ch}
+#evChk{max-width:none}table.mchk td{vertical-align:top}table.mchk tr.mchkwhy td{border-top:0;padding-top:0;color:var(--ink2)}.mchkset{margin-top:12px}.mchkset summary{cursor:pointer;font-weight:600}
 .evcard h2{font-size:22px;margin:0 0 8px}.evcard h3{font-size:15px;margin:16px 0 4px}
 .evcard .big{font-size:17px;line-height:1.5;margin:0}
 /* admin */
@@ -2408,9 +2409,9 @@ function holdback(D,u,pn){
   if(!pn)return null;
   const p={},m={};
   for(const x of pn){if(x.settlementDate!==D)continue;const v=Math.max(x.levelFrom??0,x.levelTo??0);const tgt=x.dataset==='PN'?p:m;tgt[x.settlementPeriod]=Math.max(tgt[x.settlementPeriod]??-Infinity,v)}
-  let bmOnly=0,hh=0,hhAll=0,melSum=0;
-  for(const [s,c] of Object.entries(u.spOff)){if(c<=0)continue;hhAll++;if((p[s]??0)<=0){bmOnly+=c;hh++;melSum+=(m[s]??0)}}
-  return {u,bmOnly,share:u.offCost>0?bmOnly/u.offCost:NaN,hh,hhAll,mel:hh?melSum/hh:NaN};
+  let bmOnly=0,hh=0,hhAll=0,melSum=0;const sps=[];
+  for(const [s,c] of Object.entries(u.spOff)){if(c<=0)continue;hhAll++;if((p[s]??0)<=0){bmOnly+=c;hh++;melSum+=(m[s]??0);sps.push(+s)}}
+  return {u,bmOnly,share:u.offCost>0?bmOnly/u.offCost:NaN,hh,hhAll,mel:hh?melSum/hh:NaN,sps:sps.sort((a,b)=>a-b)};
 }
 
 /* ---------- charts ---------- */
@@ -5106,13 +5107,105 @@ function g2Card(S){
 <h3>What the data can't show</h3><p class="small muted">Which queued projects would have been built, when, or how the pause will change constraint costs: that depends on the network being built, the reforms and the projects themselves. Constraint costs are what NESO paid, not a measure of what any one project would add or save.</p>
 <p class="small muted">Source: <a href="${G2_SRC}" target="_blank" rel="noopener">NESO, connections reform timeline</a> (18 December 2026). Costs: NESO data portal, balancing costs.</p></article>`;
 }
+/* ---------- market checks on the evidence page (WP-008) ---------- */
+// Statistical pointers from settlement data, each with what was seen, what it was compared with, the threshold, how far
+// the data can be trusted and where it came from. A flag is never a finding of misconduct. marketChecks is a pure
+// function of the loaded day, the saved days before it and the thresholds, so the same data gives the same flags.
+const MCHK_DEF={zeroMin:10000,minOff:10000,conc:.3,chg:5,chgMin:100000,batt:2,battMin:10000,miss:1500,regMin:100000,regDays:5,repMin:50000,repDays:5};
+const MCHK_LBL={zeroMin:['Zero-plan payments of at least','£'],minOff:['High-price checks only for stations paid at least','£'],conc:['One owner group\'s share of offer money of at least','%'],chg:['A station\'s activity changed by at least','×'],chgMin:['… where the larger of the two is at least','£'],batt:['Battery activity changed by at least','×'],battMin:['… where the larger of the two is at least','£'],miss:['Wind forecast missed by at least','MW'],regMin:['Scotland turn-down a day of at least','£'],regDays:['… on at least this many of the 8 days','days'],repMin:['A station paid to turn down at least','£'],repDays:['… on at least this many of the 8 days','days']};
+const MCHK=(()=>{try{const o=JSON.parse(store.get('bmw_mchk')||'{}'),d={...MCHK_DEF};for(const k in d)if(isFinite(+o[k])&&+o[k]>0)d[k]=+o[k];return d}catch(_){return {...MCHK_DEF}}})();
+const MCK={H:null,D:null,busy:false,fail:[],type:''};
+const MCHK_TYPES=[['zero','Paid with no plan to run'],['price','High price against the market'],['conc','Payments concentrated in one owner group'],['change','Unusual change in a station\'s activity'],['batt','Change in battery activity'],['miss','Wind forecast miss in a costly half-hour'],['region','Repeated turn-down in Scotland'],['repeat','Station repeatedly paid to turn down']];
+const spWhen=sp=>`${spClock(sp)} (period ${sp})`;
+const median=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?(n%2?s[n>>1]:(s[n/2-1]+s[n/2])/2):NaN};
+function ownerTxt(key,lead){const o=ownersOf(key,lead);return o.map(x=>x.o+(o.length>1?` (${Math.round(x.s*100)}%)`:'')).join(', ')+(o[0]?.via==='lead'?' (by lead party)':o[0]?.via==='none'?'':'')}
+function marketChecks(M,H,TH,T5){
+  const out=[],D=M.D,part=(M.stackFail||M.pnFail||(M.failed||[]).length)?1:0,ki=keyInfo();
+  const conf=(lvl,why)=>({lvl,why}),add=a=>out.push({date:D,...a});
+  // 1 paid in half-hours its final physical notification was zero (the 12 units paid most to turn up are checked)
+  for(const h of M.hold||[])if(h.hh>0&&h.bmOnly>=TH.zeroMin)add({type:'zero',sp:h.sps?.length?h.sps.map(spClock).slice(0,6).join(', ')+(h.sps.length>6?` and ${h.sps.length-6} more`:''):'',spN:h.sps?.[0]||null,asset:`${stName(h.u.station)} (${h.u.ngu})`,key:h.u.station,owner:ownerTxt(h.u.station,h.u.lead),
+    obs:`${fmtM(h.bmOnly)} for turning up in ${h.hh} half-hour${h.hh>1?'s':''} (${pct(h.share)} of its offer money)`,ref:'Its final physical notification in those half-hours: 0 MW',thr:`${fmtM(TH.zeroMin)} or more`,v:h.bmOnly,
+    why:'NESO paid the unit to run in half-hours when its own final plan was not to run. That is how the Balancing Mechanism works for units started by NESO; it is shown because it is money that depends wholly on NESO\'s instruction.',
+    conf:conf('Medium','Only the 12 units paid most for turning up are checked; the plan is the last one submitted before gate closure.'),src:'Elexon physical notifications (PN) and indicative cashflows',link:{ccj:'units:holdSec',l:'Paid with no plan to run'}});
+  // 2 accepted offers at many times the market index (the station table's threshold)
+  if(M.midAvg>0){const mid=Object.fromEntries(M.rows.map(r=>[r.sp,r.mid]));
+    for(const r of M.stations){if(!(r.off>=TH.minOff)||!isFinite(r.price)||r.price/M.midAvg<T5)continue;
+      let w=null;const c={},v={};for(const u of r.units){for(const [s,x] of Object.entries(u.spOff||{}))c[s]=(c[s]||0)+x;for(const [s,x] of Object.entries(u.spOffV||{}))v[s]=(v[s]||0)+x}
+      for(const s in c)if(v[s]>=1&&mid[s]>0){const p=c[s]/v[s];if(!w||p/mid[s]>w.x)w={sp:+s,p,x:p/mid[s]}}
+      add({type:'price',sp:w?spWhen(w.sp):'Whole day',spN:w?.sp||null,asset:r.label,key:r.key,owner:ownerTxt(r.key,r.lead),obs:`Accepted offers averaged ${fmtP(r.price)}/MWh (${(r.price/M.midAvg).toFixed(1)}× the market)${w?`; ${fmtP(w.p)}/MWh at ${spClock(w.sp)}, ${w.x.toFixed(1)}× that half-hour's index`:''}; paid ${fmtM(r.off)}`,
+        ref:`Market index price, day average ${fmtP(M.midAvg)}/MWh`,thr:`${T5}× the market or more (set above the station table), and paid ${fmtM(TH.minOff)} or more`,v:r.off,
+        why:'A station paid far above the market price for turning up. Start-up costs, short runs or a station being the only one that can solve a local problem can all lead to this; the data can\'t say whether a price was excessive.',
+        conf:part?conf('Medium','Part of the day\'s data did not load (see the status line).'):conf('High','Accepted volumes and prices from the full settlement stack; indicative settlement.'),src:'Elexon settlement stack and market index (APX)',link:w?{spi:w.sp,l:'Open this half-hour'}:{ccj:'units:rankSec',l:'Station table'}})}}
+  // 3 concentration of gross offer payments by owner group (split by stake)
+  {const g={};let tot=0;for(const r of M.stations)if(r.off>0){tot+=r.off;for(const o of ownersOf(r.key,r.lead))g[o.o]=(g[o.o]||0)+r.off*o.s}
+    const L=Object.entries(g).filter(([o])=>o!==NOT_MAPPED).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),hhi=tot>0?Object.values(g).reduce((a,v)=>a+(v/tot*100)**2,0):NaN,nm=g[NOT_MAPPED]||0;
+    if(L[0]&&tot>0&&L[0][1]/tot>=TH.conc)add({type:'conc',sp:'Whole day',asset:'Whole market (turn-up)',owner:L[0][0],obs:`${L[0][0]} took ${pct(L[0][1]/tot)} of gross offer payments (${fmtM(L[0][1])} of ${fmtM(tot)})`,ref:`Next largest: ${L[1]?`${L[1][0]} ${pct(L[1][1]/tot)}`:'none'}; concentration index (HHI) ${fmtN(Math.round(hhi))} across ${Object.keys(g).length} groups`,thr:`${Math.round(TH.conc*100)}% of offer money or more`,v:L[0][1],
+      why:'A large share of the day\'s turn-up money went to one owner group. That can follow from where its plant is and what the network needed that day.',
+      conf:nm/tot>.2?conf('Low',`${pct(nm/tot)} of offer money went to stations with no owner mapped.`):conf('Medium','Owner groups come from data/owners.csv, split by stake, with no dates; some are taken from the lead party.'),src:'Elexon indicative cashflows; ConstraintIQ owner map',link:{ccj:'units:rankSec',l:'Station table'}})}
+  // history: the saved days before (offers and bids by station)
+  const Hd=(H||[]).filter(h=>h&&h.st&&h.D<D).sort((a,b)=>a.D.localeCompare(b.D)),hn=Hd.length,hconf=hn>=7?conf('Medium',`Compared with the ${hn} days before; indicative settlement.`):conf('Low',`Only ${hn} earlier day${hn===1?'':'s'} to compare with.`);
+  if(hn>=3){
+    // 4 a station's activity (offers plus the size of bids) against its median over the days before
+    const act=st=>{const o={};for(const [k,[a,b]] of Object.entries(st))o[k]=Math.abs(a)+Math.abs(b);return o},now={};for(const r of M.stations)now[r.key]=Math.abs(r.off)+Math.abs(r.bid);
+    const past=Hd.map(h=>act(h.st)),keys=new Set([...Object.keys(now),...past.flatMap(Object.keys)]),ch=[];
+    for(const k of keys){const a=now[k]||0,m=median(past.map(p=>p[k]||0));if(Math.max(a,m)<TH.chgMin)continue;const up=a>=Math.max(m,1)*TH.chg,dn=m>=Math.max(a,1)*TH.chg;if(up||dn)ch.push({k,a,m,up})}
+    ch.sort((x,y)=>Math.abs(y.a-y.m)-Math.abs(x.a-x.m)||x.k.localeCompare(y.k));
+    for(const c of ch.slice(0,10)){const r=M.stations.find(s=>s.key===c.k);add({type:'change',sp:'Whole day',asset:r?.label||stName(c.k),key:c.k,owner:ownerTxt(c.k,r?.lead),obs:`${fmtM(c.a)} of offers and bids (sizes added)`,ref:`Median of the ${hn} days before: ${fmtM(c.m)}`,thr:`${TH.chg}× up or down, where the larger is ${fmtM(TH.chgMin)} or more`,v:Math.abs(c.a-c.m),
+      why:c.up?'The station was used far more than on recent days. Outages elsewhere, wind and the network\'s state change from day to day.':'The station was used far less than on recent days, which can follow from an outage, the weather or the network.',conf:hconf,src:'Elexon indicative cashflows, this day and the saved days before',link:{ccj:'units:rankSec',l:'Station table'}})}
+    // 5 battery activity across the fleet
+    const bk=new Set(Object.keys(BATT||{})),bsum=o=>[...bk].reduce((s,k)=>s+(o[k]||0),0),ba=bsum(now),bm=median(past.map(bsum));
+    if(Math.max(ba,bm)>=TH.battMin&&(ba>=Math.max(bm,1)*TH.batt||bm>=Math.max(ba,1)*TH.batt))add({type:'batt',sp:'Whole day',asset:`Battery stations (${bk.size} in the list)`,owner:'Several',obs:`${fmtM(ba)} of battery offers and bids (sizes added)`,ref:`Median of the ${hn} days before: ${fmtM(bm)}`,thr:`${TH.batt}× up or down, where the larger is ${fmtM(TH.battMin)} or more`,v:Math.abs(ba-bm),
+      why:'Batteries took part in balancing much more or much less than on recent days. Prices elsewhere (wholesale, response and reserve) change how much batteries offer into the Balancing Mechanism.',conf:hconf,src:'Elexon indicative cashflows; ConstraintIQ battery list (BATT)',link:{ccj:'batteries:battSec',l:'Batteries'}});
+    // 7 and 8 repeated turn-down: Scotland as a whole, and stations, over this day and the days before
+    const days=[...Hd.slice(-7).map(h=>({D:h.D,st:h.st})),{D,st:Object.fromEntries(M.stations.map(r=>[r.key,[r.off,r.bid]]))}],nd=days.length;
+    const scot=days.map(d=>Object.entries(d.st).reduce((s,[k,v])=>['_N','_P'].includes(ki[k]?.reg)&&v[1]>0?s+v[1]:s,0));
+    const hit=scot.filter(v=>v>=TH.regMin).length;
+    if(hit>=Math.min(TH.regDays,nd))add({type:'region',sp:'Whole day',asset:'North and South Scotland',owner:'Several',obs:`Turn-down paid of ${fmtM(TH.regMin)} or more on ${hit} of ${nd} days (${fmtM(scot.reduce((a,b)=>a+b,0))} in all; ${fmtM(scot.at(-1))} this day)`,ref:`The ${nd} days to ${dayLabel(D)}`,thr:`${fmtM(TH.regMin)} a day on ${TH.regDays} or more of the days`,v:scot.reduce((a,b)=>a+b,0),
+      why:'NESO paid plant in Scotland to turn down again and again, the pattern of a network boundary that is often full. The data does not label actions as constraints.',conf:hn>=7?conf('Medium','Regions come from Elexon\'s reference data; transmission units take the most common region of units sharing their loss factor.'):hconf,src:'Elexon indicative cashflows and reference data',link:{go:'siting',l:'Where to build'}});
+    const rep={};days.forEach((d,i)=>{for(const [k,v] of Object.entries(d.st))if(v[1]>=TH.repMin){const x=rep[k]||(rep[k]={n:0,s:0});x.n++;x.s+=v[1]}});
+    Object.entries(rep).filter(([,x])=>x.n>=Math.min(TH.repDays,nd)).sort((a,b)=>b[1].s-a[1].s||a[0].localeCompare(b[0])).slice(0,10).forEach(([k,x])=>{const r=M.stations.find(s=>s.key===k);add({type:'repeat',sp:'Whole day',asset:r?.label||stName(k),key:k,owner:ownerTxt(k,r?.lead),obs:`Paid ${fmtM(TH.repMin)} or more to turn down on ${x.n} of ${nd} days (${fmtM(x.s)} on those days)`,ref:`The ${nd} days to ${dayLabel(D)}`,thr:`${fmtM(TH.repMin)} a day on ${TH.repDays} or more of the days`,v:x.s,
+      why:'The station was paid to turn down on most recent days. Wind farms behind a full boundary are paid to stop again and again; the payment often reflects subsidy given up.',conf:hconf,src:'Elexon indicative cashflows, this day and the saved days before',link:{ccj:'bids:downSec',l:'Turn-downs'}})});
+  }
+  // 6 wind forecast misses in the day's costliest half-hours (they lined up; the data can't say one caused the other)
+  {const R=M.rows.filter(r=>isFinite(r.wf)&&isFinite(r.wind)&&r.off>0),q=R.length?[...R].map(r=>r.off).sort((a,b)=>a-b)[Math.floor(R.length*.9)]:NaN;
+    R.filter(r=>Math.abs(r.wind-r.wf)>=TH.miss&&r.off>=q).sort((a,b)=>b.off-a.off||a.sp-b.sp).slice(0,5).forEach(r=>add({type:'miss',sp:spWhen(r.sp),spN:r.sp,asset:'Wind (metered), GB',owner:'Several',obs:`Wind ${fmtN(Math.round(Math.abs(r.wind-r.wf)))} MW ${r.wind<r.wf?'below':'above'} forecast; ${fmtM(r.off)} of accepted offers`,ref:`Elexon's day-ahead wind forecast ${fmtN(Math.round(r.wf))} MW; the day's top tenth of half-hours by offers starts at ${fmtM(q)}`,thr:`A miss of ${fmtN(TH.miss)} MW or more in the day's top tenth by offers`,v:r.off,
+      why:'The wind forecast missed by a lot in one of the day\'s costliest half-hours. They lined up in time; the data can\'t show one caused the other.',conf:conf('Medium','Forecast published 09:00 the day before, against metered wind; offers from the settlement stack.'),src:'Elexon wind forecast (WINDFOR), generation by fuel (FUELHH), settlement stack',link:{spi:r.sp,l:'Open this half-hour'}}))}
+  const ord=Object.fromEntries(MCHK_TYPES.map(([k],i)=>[k,i]));
+  return out.sort((a,b)=>ord[a.type]-ord[b.type]||b.v-a.v||String(a.asset).localeCompare(String(b.asset)));
+}
+// the saved days before the loaded one (cache first; at most the 7 before)
+async function loadChk(M){
+  if(MCK.busy||MCK.D===M.D||(TEST&&!TEST.chk))return;
+  MCK.busy=true;MCK.D=M.D;MCK.H=null;MCK.fail=[];renderEvidence();
+  const H=[];for(let i=1;i<=7;i++){const d=shift(M.D,-i);try{const c=await loadLight(d);if(c?.off>0)H.push(c);else MCK.fail.push(d)}catch(e){logErr(`market checks: ${d}`,e);MCK.fail.push(d)}if(MCK.D!==M.D)return}
+  MCK.H=H;MCK.busy=false;renderEvidence();
+}
+function mchkHtml(M){
+  const head=`<article class="evcard" id="evChk"><div class="kick muted">Market checks</div><h2>Records flagged for a closer look</h2><p class="small">Each flag says what was seen, what it was compared with and the threshold that flagged it, how far the data can be trusted and where it came from. <b>A flag is a statistical pointer, not a finding of wrongdoing</b>: every pattern here has ordinary explanations, given with it. The same data and thresholds always give the same flags.</p>`;
+  if(!M)return head+'<p class="small muted">Load a day on the dashboard to run the checks.</p></article>';
+  const A=marketChecks(M,MCK.H||[],MCHK,thr()),F=MCK.type?A.filter(a=>a.type===MCK.type):A,n={};for(const a of A)n[a.type]=(n[a.type]||0)+1;
+  const name=Object.fromEntries(MCHK_TYPES),lk=l=>l.spi?`<button type="button" class="linkbtn" data-spi="${l.spi}">${esc(l.l)} ›</button>`:l.ccj?`<button type="button" class="linkbtn" data-ccj="${esc(l.ccj)}">${esc(l.l)} ›</button>`:`<button type="button" class="linkbtn" data-pg-go="${esc(l.go)}">${esc(l.l)} ›</button>`;
+  const hist=MCK.busy?'Loading the 7 days before for the checks that compare days…':MCK.H?`${MCK.H.length} of the 7 days before compared${MCK.fail.length?` (${MCK.fail.length} did not load)`:''}.`:'The checks that compare days need the 7 days before, which load when this page opens.';
+  return head+`<p class="small muted">${esc(dayLabel(M.D))}, indicative settlement. ${esc(hist)}</p>
+<div class="fcform"><label class="f">Show<select id="mchkType"><option value="">Every check (${A.length})</option>${MCHK_TYPES.map(([k,l])=>`<option value="${k}"${MCK.type===k?' selected':''}>${esc(l)} (${n[k]||0})</option>`).join('')}</select></label></div>
+${F.length?`<div class="scroll"><table class="instab mchk" id="mchkTab"><thead><tr><th>Check</th><th>Date</th><th>Period</th><th>Asset</th><th>Owner</th><th>Observed</th><th>Compared with</th><th>Threshold</th><th>Confidence</th></tr></thead><tbody>${F.map(a=>`<tr><td>${esc(name[a.type])}</td><td>${esc(a.date)}</td><td>${esc(a.sp||'Whole day')}</td><td>${esc(a.asset)}</td><td>${esc(a.owner||'–')}</td><td>${esc(a.obs)}</td><td>${esc(a.ref)}</td><td>${esc(a.thr)}</td><td><span data-tip="${esc(a.conf.why)}">${esc(a.conf.lvl)}</span></td></tr><tr class="mchkwhy"><td colspan="9" class="small"><b>Why it can happen:</b> ${esc(a.why)} <span class="muted">Confidence: ${esc(a.conf.why)} Source: ${esc(a.src)}.</span> ${lk(a.link)}</td></tr>`).join('')}</tbody></table></div>`:`<p class="small muted">Nothing was flagged${MCK.type?' by this check':''} with these thresholds.</p>`}
+<div class="btnrow"><button type="button" class="ghost" data-mchk="csv">Download the flags (CSV)</button></div>
+<details class="mchkset"><summary>Thresholds</summary><p class="small muted">Kept ${HERE}. The high-price check uses the × market threshold above the station table (now ${thr()}×).</p><div class="fcform">${Object.entries(MCHK_LBL).map(([k,[l,u]])=>`<label class="f">${esc(l)} (${esc(u)})<input type="number" min="0" step="any" data-mchkt="${k}" value="${k==='conc'?MCHK[k]*100:MCHK[k]}"></label>`).join('')}</div><div class="btnrow"><button type="button" class="ghost" data-mchk="reset">Reset the thresholds</button></div></details></article>`;
+}
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='mchkType'){MCK.type=t.value;renderEvidence()}
+  else if(t.dataset?.mchkt){const k=t.dataset.mchkt,v=+t.value;if(isFinite(v)&&v>0){MCHK[k]=k==='conc'?v/100:v;store.set('bmw_mchk',JSON.stringify(MCHK));renderEvidence()}}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mchk]');if(!b)return;
+  if(b.dataset.mchk==='reset'){Object.assign(MCHK,MCHK_DEF);store.set('bmw_mchk','{}');renderEvidence()}
+  else if(b.dataset.mchk==='csv'&&MODEL){const A=marketChecks(MODEL,MCK.H||[],MCHK,thr()),name=Object.fromEntries(MCHK_TYPES);
+    csv(`constraintiq-market-checks-${MODEL.D}.csv`,[['check','date','period','asset','station_key','owner','observed','compared_with','threshold','confidence','confidence_reason','explanation','source'],...A.map(a=>[name[a.type],a.date,a.sp||'Whole day',a.asset,a.key||'',a.owner||'',a.obs,a.ref,a.thr,a.conf.lvl,a.conf.why,a.why,a.src])])}});
 function renderEvidence(){
   const el=$('#evBody');if(!el||PAGE!=='evidence')return;
   const M=MODEL,S=COSTS.d?costSpan(365):null,G=COSTS.d?costGauge():null;
   const card=(h,num,points,cant,extra='')=>`<article class="evcard"><h2>${h}</h2><p class="big">${num}</p>${extra}<h3>What it points to</h3><p>${points}</p><h3>What the data can't show</h3><p class="small muted">${cant}</p></article>`;
   const wait=(what)=>`<p class="small muted">${what}</p>`;
   let html=`<div class="kick muted">The evidence</div><h1>What needs fixing</h1><p class="lede">What the balancing data shows about where the money goes and why, and what each finding points to. The findings point to problems; on their own they don't prove causes or choose between remedies.</p>`;
-  html+=g2Card(S);
+  html+=g2Card(S)+mchkHtml(M);if(M&&MCK.D!==M.D)queueMicrotask(()=>loadChk(M));
   // 1 constraints, 12 months
   if(S){
     const k=S.ds.filter(x=>x.k),th=k.reduce((a,x)=>a+x.k.th,0),vo=k.reduce((a,x)=>a+x.k.vo,0),kt=k.reduce((a,x)=>a+x.k.th+x.k.vo+x.k.ine+x.k.ll,0);
@@ -9080,7 +9173,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
