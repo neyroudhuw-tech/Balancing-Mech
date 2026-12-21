@@ -7936,21 +7936,29 @@ function renderCatalog(){
 // trading (its final physical notification, PN, valued at Elexon's market index price). Cashflow, not profit.
 // [NESO service type, label, hours per result row, key]: response is bought in 4-hour EFA blocks, reserve per half-hour
 const BR_SVC=[['Response','Frequency response (DC, DM, DR)',4,'resp'],['Quick Reserve','Quick reserve',.5,'qr'],['Slow Reserve','Slow reserve',.5,'sr'],['Balancing Reserve','Balancing reserve',.5,'br']];
+// the response products NESO names in its results (auctionProduct: codes such as DCH, or names such as "Dynamic Containment LF")
+const BR_RESP=[['dc','Dynamic Containment',/containment|^DC[HL]?$/i],['dm','Dynamic Moderation',/moderation|^DM[HL]?$/i],['dr','Dynamic Regulation',/regulation|^DR[HL]?$/i]];
+// every stream, in order: [key, label, measured or estimate]; 'resp' is response whose product NESO's row did not name
+const BR_STREAMS=[['off','Balancing Mechanism offers','Measured'],['bid','Balancing Mechanism bids','Measured'],['dc','Dynamic Containment','Measured'],['dm','Dynamic Moderation','Measured'],['dr','Dynamic Regulation','Measured'],['resp','Response, product not named','Measured'],['qr','Quick reserve','Measured'],['sr','Slow reserve','Measured'],['br','Balancing reserve','Measured'],['ws','Wholesale trading','Estimate']];
+const BR_SK=['dc','dm','dr','resp','qr','sr','br'];
 const brMax=()=>92;
 const BR_BY=[['owner','Owner group'],['lead','Route to market (lead party)'],['region','Region']];
-const BR={a:null,b:null,busy:false,stop:false,ws:store.get('bmw_brws')!=='0',by:store.get('bmw_brby')||'owner',sort:store.get('bmw_brsort')||'permw',msg:'',done:0,of:0,X:null};
+const BR={a:null,b:null,busy:false,stop:false,ws:store.get('bmw_brws')!=='0',by:store.get('bmw_brby')||'owner',grain:store.get('bmw_brgrain')||'day',sort:store.get('bmw_brsort')||'permw',msg:'',done:0,of:0,X:null};
 const BRW={};   // wholesale estimate per day, kept while the page is open
 let BRU=null;   // battery BM unit → station key
 const brUnits=()=>{if(!BRU){BRU={};for(const [k,b] of Object.entries(BATT))for(const u of b.u)BRU[u]=k}return BRU};
 const brName=k=>{const n=stName(k);return isCode(n.replace(/-\d+$/,''))&&BATT[k]?.n?BATT[k].n:n};
 // NESO's results by unit, summed per unit, service and day (£ = MW × £/MW/h, times the hours of each row, applied later)
 async function brAnc(a,b){
+  try{return await brAncQ(a,b,true)}catch(e){logErr('battery revenue: NESO results by product (trying without)',e);return brAncQ(a,b,false)}
+}
+async function brAncQ(a,b,prod){
   const ids=(await nesoAction('package_show?id=eac-auction-results')).resources.filter(r=>r.datastore_active&&/^NESO Response-Reserve Results By Unit/i.test(r.name)).map(r=>r.id);
   if(!ids.length)throw new Error('NESO auction results by unit not found');
   const out=[];
   for(let s=a;s<=b;s=shift(s,31)){const e=shift(s,31)<=b?shift(s,31):shift(b,1);
-    const rs=await Promise.all(ids.map(id=>getNeso(`SELECT "auctionUnit" u,"serviceType" s,"deliveryStart"::date d,SUM("executedQuantity"::numeric*"clearingPrice"::numeric) v,SUM(CASE WHEN "clearingPrice"::numeric<0 THEN "executedQuantity"::numeric*"clearingPrice"::numeric ELSE 0 END) n,MAX("registeredAuctionParticipant") p FROM "${id}" WHERE "technologyType"='Batteries' AND "deliveryStart">='${s}' AND "deliveryStart"<'${e}' GROUP BY 1,2,3`)));
-    for(const r of rs.flat())out.push({u:String(r.u||''),s:r.s,d:String(r.d).slice(0,10),v:+r.v||0,n:+r.n||0,p:r.p||''})}
+    const rs=await Promise.all(ids.map(id=>getNeso(`SELECT "auctionUnit" u,"serviceType" s,"deliveryStart"::date d,SUM("executedQuantity"::numeric*"clearingPrice"::numeric) v,SUM(CASE WHEN "clearingPrice"::numeric<0 THEN "executedQuantity"::numeric*"clearingPrice"::numeric ELSE 0 END) n,MAX("registeredAuctionParticipant") p${prod?',"auctionProduct" pr':''} FROM "${id}" WHERE "technologyType"='Batteries' AND "deliveryStart">='${s}' AND "deliveryStart"<'${e}' GROUP BY 1,2,3${prod?',7':''}`)));
+    for(const r of rs.flat())out.push({u:String(r.u||''),s:r.s,d:String(r.d).slice(0,10),v:+r.v||0,n:+r.n||0,p:r.p||'',pr:String(r.pr||'')})}
   return out;
 }
 // one day's wholesale estimate per battery: [MWh exported, MWh imported, £] from the PN at the market index price
@@ -7983,37 +7991,81 @@ async function brBmUnits(D,units){
   return st;
 }
 function brBuild(days,L,W,anc,info={}){
-  const set=new Set(days),ki=keyInfo(),S={},z=()=>({resp:0,qr:0,sr:0,br:0});
-  const mk=k=>S[k]||(S[k]={key:k,name:brName(k),lead:BATT[k].lp||'',mw:BATT[k].mw||0,reg:ki[k]?.reg||BATT[k].g||'',off:0,bid:0,svc:z(),neg:0,ws:0,exp:0,imp:0,days:{}});
-  const dd=(x,D)=>x.days[D]||(x.days[D]={bm:0,anc:0,ws:0});
+  const set=new Set(days),ki=keyInfo(),S={},z=()=>Object.fromEntries(BR_SK.map(k=>[k,0]));
+  const mk=k=>S[k]||(S[k]={key:k,name:brName(k),lead:BATT[k].lp||'',mw:BATT[k].mw||0,imw:BATT[k].imw||0,reg:ki[k]?.reg||BATT[k].g||'',off:0,bid:0,svc:z(),neg:0,ws:0,exp:0,imp:0,days:{},bmMiss:[]});
+  const dd=(x,D)=>x.days[D]||(x.days[D]={bm:0,off:0,bid:0,anc:0,ws:0,...z()});
   const mixed=info.mixed||{},MB=info.mb||{};
-  for(const D of days){const st={...L[D].st};for(const k in mixed){delete st[k];if(MB[D]?.[k])st[k]=MB[D][k]}
-    for(const [k,[o,b]] of Object.entries(st)){if(!BATT[k])continue;const x=mk(k);x.off+=o;x.bid+=b;dd(x,D).bm+=o+b}}
+  // a battery at a mixed station whose own units did not load that day is missing, not zero
+  for(const D of days){const st={...L[D].st};for(const k in mixed){delete st[k];if(MB[D]?.[k])st[k]=MB[D][k];else if(!MB[D]&&BATT[k])mk(k).bmMiss.push(D)}
+    for(const [k,[o,b]] of Object.entries(st)){if(!BATT[k])continue;const x=mk(k),d=dd(x,D);x.off+=o;x.bid+=b;d.bm+=o+b;d.off+=o;d.bid+=b}}
   const other={};
   for(const r of anc||[]){if(!set.has(r.d))continue;const sv=BR_SVC.find(s=>s[0]===r.s);if(!sv)continue;const v=r.v*sv[2],k=stationKey(r.u);
-    if(BATT[k]){const x=mk(k);x.svc[sv[3]]+=v;x.neg+=(r.n||0)*sv[2];dd(x,r.d).anc+=v}
-    else{const o=other[r.u]||(other[r.u]={unit:r.u,party:r.p,v:0,svc:z()});o.v+=v;o.svc[sv[3]]+=v}}
+    const sk=sv[3]==='resp'?(BR_RESP.find(q=>q[2].test(r.pr||''))?.[0]||'resp'):sv[3];
+    if(BATT[k]){const x=mk(k),d=dd(x,r.d);x.svc[sk]+=v;x.neg+=(r.n||0)*sv[2];d.anc+=v;d[sk]+=v}
+    else{const o=other[r.u]||(other[r.u]={unit:r.u,party:r.p,v:0,svc:z()});o.v+=v;o.svc[sk]+=v}}
   if(W)for(const D of days){const w=W[D];if(!w)continue;for(const [k,[e,im,v]] of Object.entries(w.st)){const x=mk(k);x.ws+=v;x.exp+=e;x.imp+=im;dd(x,D).ws+=v}}
   const n=days.length,yr=n?365/n:0;
-  const list=Object.values(S).map(x=>{x.bm=x.off+x.bid;x.anc=x.svc.resp+x.svc.qr+x.svc.sr+x.svc.br;x.total=x.bm+x.anc+x.ws;
+  const list=Object.values(S).map(x=>{x.bm=x.off+x.bid;x.respAll=x.svc.dc+x.svc.dm+x.svc.dr+x.svc.resp;x.res=x.svc.qr+x.svc.sr+x.svc.br;x.anc=x.respAll+x.res;x.total=x.bm+x.anc+x.ws;
+    x.cov=brCov(x,days,!!anc,W);
     x.permw=x.mw>0?x.total/x.mw*yr:NaN;x.fph=x.mw>0&&W?x.exp/x.mw/n:NaN;
     x.owners=ownersOf(x.key,x.lead);x.owner=x.owners.map(o=>o.s<1?`${o.o} (${pct(o.s)})`:o.o).join(', ');return x})
     .filter(x=>x.total||x.exp||x.imp).sort((a,b)=>b.total-a.total);
   const sum=f=>list.reduce((a,x)=>a+f(x),0),mw=sum(x=>x.mw>0?x.mw:0),sized=sum(x=>x.mw>0?x.total:0);
-  const T={bm:sum(x=>x.bm),anc:sum(x=>x.anc),neg:sum(x=>x.neg),ws:sum(x=>x.ws),total:sum(x=>x.total),mw,svc:Object.fromEntries(BR_SVC.map(s=>[s[3],sum(x=>x.svc[s[3]])]))};
+  const T={bm:sum(x=>x.bm),off:sum(x=>x.off),bid:sum(x=>x.bid),anc:sum(x=>x.anc),respAll:sum(x=>x.respAll),res:sum(x=>x.res),neg:sum(x=>x.neg),ws:sum(x=>x.ws),total:sum(x=>x.total),mw,imw:sum(x=>x.imw>0?x.imw:0),svc:Object.fromEntries(BR_SK.map(k=>[k,sum(x=>x.svc[k])])),complete:list.filter(x=>x.cov.complete).length,prod:!!(anc||[]).some(r=>r.pr)};
   // per MW across the fleet counts only batteries with a known MW
   T.permw=mw>0?sized/mw*yr:NaN;T.unsized=list.filter(x=>!(x.mw>0)).length;
-  const daily=days.map(D=>{const r={D,bm:0,anc:0,ws:0};for(const x of list){const d=x.days[D];if(d){r.bm+=d.bm;r.anc+=d.anc;r.ws+=d.ws}}r.total=r.bm+r.anc+r.ws;
+  const daily=days.map(D=>{const r={D,bm:0,anc:0,ws:0,...z()};for(const x of list){const d=x.days[D];if(d){r.bm+=d.bm;r.anc+=d.anc;r.ws+=d.ws;for(const k of BR_SK)r[k]+=d[k]}}r.total=r.bm+r.anc+r.ws;
     let sz=0;for(const x of list){const d=x.days[D];if(d&&x.mw>0)sz+=d.bm+d.anc+d.ws}r.total_mwyr=mw>0?sz/mw*365:NaN;
     for(const k of ['bm','anc','ws'])r[k+'_mwyr']=mw>0?list.reduce((a,x)=>a+(x.mw>0?x.days[D]?.[k]||0:0),0)/mw*365:NaN;return r});
   return {a:days[0],b:days.at(-1),days:n,yr,list,T,daily,other:Object.values(other).sort((a,b)=>b.v-a.v),ws:!!W,wsDays:W?days.filter(D=>W[D]).length:0,anc:!!anc,...info};
+}
+// whether each stream is there for every day of the period: a stream that did not load is missing, never zero
+function brCov(x,days,anc,W){
+  const gaps=[];
+  if(x.bmMiss.length)gaps.push(`Balancing Mechanism missing for ${x.bmMiss.length} day${x.bmMiss.length===1?'':'s'}`);
+  if(!anc)gaps.push('response and reserve not loaded');
+  if(!W)gaps.push('wholesale not estimated');
+  else{const n=days.filter(D=>!W[D]).length;if(n)gaps.push(`wholesale estimate missing for ${n} day${n===1?'':'s'}`);if(!(x.exp+x.imp>0))gaps.push('no planned output (PN) found')}
+  const act=Object.keys(x.days).filter(D=>{const d=x.days[D];return d.bm||d.anc||d.ws}).sort(),first=act[0]||null;
+  const late=first&&first>shift(days[0],6)?first:null;
+  return {complete:!gaps.length,gaps,first,late,days:days.length,active:act.length};
+}
+const brCovTxt=c=>c.complete?'Complete':'Partial: '+c.gaps.join('; ');
+// the period by day, week (from Monday) or month, each stream and its per MW a year
+const BR_GRAIN=[['day','Day'],['week','Week'],['month','Month']];
+function brTrend(X,grain){
+  const key=D=>grain==='month'?D.slice(0,7):grain==='week'?shift(D,-((new Date(D+'T12:00Z').getUTCDay()+6)%7)):D,full=k=>grain==='month'?new Date(Date.UTC(+k.slice(0,4),+k.slice(5,7),0)).getUTCDate():grain==='week'?7:1;
+  const m=new Map();
+  for(const r of X.daily){const k=key(r.D),o=m.get(k)||{k,days:0,bm:0,respAll:0,res:0,ws:0,total:0};o.days++;o.bm+=r.bm;o.respAll+=r.dc+r.dm+r.dr+r.resp;o.res+=r.qr+r.sr+r.br;o.ws+=r.ws;o.total+=r.total;m.set(k,o)}
+  const mw=X.T.mw;
+  return [...m.values()].map(o=>{const y=v=>mw>0?v/mw*365/o.days:NaN;
+    return {...o,full:full(o.k),label:grain==='month'?new Date(o.k+'-15T12:00Z').toLocaleDateString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'}):grain==='week'?'w/c '+dayLabel(o.k):dayLabel(o.k),total_mwyr:y(o.total),bm_mwyr:y(o.bm),resp_mwyr:y(o.respAll),res_mwyr:y(o.res),ws_mwyr:y(o.ws)}});
+}
+// the change in each stream's share between the first and last whole period, where every stream is at or above zero
+function brShift(R,X){
+  const ok=r=>r.total>0&&r.bm>=0&&r.respAll>=0&&r.res>=0&&r.ws>=0,W=R.filter(r=>r.days===r.full&&ok(r));if(W.length<2)return '';
+  const a=W[0],b=W.at(-1),sh=(r,k)=>r[k]/r.total,L=[['the Balancing Mechanism','bm'],['response','respAll'],['reserve','res'],...(X.ws?[['wholesale (estimate)','ws']]:[])];
+  return `From ${a.label} to ${b.label}: ${L.map(([l,k])=>`${l} ${pct(sh(a,k))} to ${pct(sh(b,k))}`).join(', ')} of the total.`;
+}
+let BRC=(()=>{try{const a=JSON.parse(store.get('bmw_brcmp')||'[]');return Array.isArray(a)?a.slice(0,5):[]}catch(_){return []}})();
+function brCmpHtml(X){
+  const L=BRC.map(k=>X.list.find(x=>x.key===k)).filter(Boolean);
+  if(!L.length)return '<p class="small muted">Tick up to five batteries in the table to set them side by side.</p>';
+  const y=v=>isFinite(v)?`${v<0?'−':''}£${fmtN(Math.abs(v)/1e3,1)}k`:'–',pm=(x,v)=>x.mw>0?v/x.mw*X.yr:NaN;
+  const rows=[['Export MW',x=>fmtN(x.mw)],['Import MW',x=>x.imw>0?fmtN(x.imw):'Not known'],['Duration (MWh)',()=>'Not in the data'],
+    ...BR_STREAMS.filter(([k])=>k!=='resp'||L.some(x=>x.svc.resp)).map(([k,l,e])=>[`${l}, per MW a year${e==='Estimate'?' (estimate)':''}`,x=>k==='ws'?(X.ws?y(pm(x,x.ws)):'Not estimated'):(k==='off'||k==='bid')?(x.bmMiss.length?y(pm(x,x[k]))+' (days missing)':y(pm(x,x[k]))):(X.anc?y(pm(x,x.svc[k])):'Not loaded')]),
+    ['Total, per MW a year',x=>y(x.permw)],['Data coverage',x=>brCovTxt(x.cov)],['Active from',x=>x.cov.first?dayLabel(x.cov.first):'–']];
+  const unlike=new Set(L.map(x=>x.cov.gaps.join('|'))).size>1||L.some(x=>x.cov.late);
+  return `${unlike?'<p class="small"><b>Not like for like:</b> these batteries do not have the same data coverage, or one started part-way through the period (see the last rows), so their per MW figures are on different bases.</p>':''}
+<div class="scroll"><table class="instab" id="brCmpT"><thead><tr><th>Same period: ${esc(dayLabel(X.a))} to ${esc(dayLabel(X.b))}</th>${L.map(x=>`<th>${esc(x.name)}<br><button type="button" class="linkbtn" data-brcmpdel="${esc(x.key)}">Remove</button></th>`).join('')}</tr></thead>
+<tbody>${rows.map(([l,f])=>`<tr><td>${esc(l)}</td>${L.map(x=>`<td>${esc(f(x))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 // by owner group (split by stake), route to market (lead party) or region
 function brGroups(X,by){
   const m={};
   for(const x of X.list){
     const parts=by==='owner'?x.owners.map(o=>[o.o,o.s]):[[by==='lead'?(x.lead||'Unknown'):regLabel(x.reg||''),1]];
-    for(const [g,s] of parts){const o=m[g]||(m[g]={group:g,n:0,mw:0,bm:0,anc:0,ws:0,total:0});o.n++;o.mw+=x.mw*s;o.bm+=x.bm*s;o.anc+=x.anc*s;o.ws+=x.ws*s;o.total+=x.total*s}}
+    for(const [g,s] of parts){const o=m[g]||(m[g]={group:g,n:0,mw:0,bm:0,anc:0,ws:0,total:0,part:0});o.n++;if(!x.cov.complete)o.part++;o.mw+=x.mw*s;o.bm+=x.bm*s;o.anc+=x.anc*s;o.ws+=x.ws*s;o.total+=x.total*s}}
   return Object.values(m).map(o=>({...o,permw:o.mw>0?o.total/o.mw*X.yr:NaN})).sort((a,b)=>(b.permw||-Infinity)-(a.permw||-Infinity));
 }
 function brPoints(X){
@@ -8037,7 +8089,7 @@ const BR_CANT=['Response and reserve can be below zero: some services clear at n
   'Balancing Mechanism figures are indicative settlement and later runs will move them. Energy a battery is told to take in the Balancing Mechanism shows as negative bids.',
   'The Capacity Market is left out: its register does not name Balancing Mechanism units, so its payments can\'t be matched to batteries without a reviewed list.',
   'Per MW is per MW of export power from Elexon\'s unit list. Elexon does not give storage hours (MWh), so a two-hour battery and a one-hour one are compared per MW, not per MWh, and a battery that started part-way through the period looks smaller than it is.'];
-function brRow(x,X){return {station:x.name,station_key:x.key,owner_groups:x.owner,lead_party:x.lead,region:regLabel(x.reg||''),export_mw:x.mw,bm_offers_gbp:x.off,bm_bids_gbp:x.bid,bm_net_gbp:x.bm,response_gbp:x.svc.resp,quick_reserve_gbp:x.svc.qr,slow_reserve_gbp:x.svc.sr,balancing_reserve_gbp:x.svc.br,wholesale_estimate_gbp:X.ws?x.ws:null,total_gbp:x.total,gbp_per_mw_year:isFinite(x.permw)?x.permw:null,exported_mwh:X.ws?x.exp:null,imported_mwh:X.ws?x.imp:null,full_power_hours_a_day:isFinite(x.fph)?x.fph:null}}
+function brRow(x,X){return {station:x.name,station_key:x.key,owner_groups:x.owner,lead_party:x.lead,region:regLabel(x.reg||''),export_mw:x.mw,import_mw:x.imw>0?x.imw:null,bm_offers_gbp:x.off,bm_bids_gbp:x.bid,bm_net_gbp:x.bm,response_gbp:x.respAll,dc_gbp:x.svc.dc,dm_gbp:x.svc.dm,dr_gbp:x.svc.dr,response_unnamed_gbp:x.svc.resp,quick_reserve_gbp:x.svc.qr,slow_reserve_gbp:x.svc.sr,balancing_reserve_gbp:x.svc.br,wholesale_estimate_gbp:X.ws?x.ws:null,total_gbp:x.total,gbp_per_mw_year:isFinite(x.permw)?x.permw:null,exported_mwh:X.ws?x.exp:null,imported_mwh:X.ws?x.imp:null,full_power_hours_a_day:isFinite(x.fph)?x.fph:null,coverage:x.cov.complete?'complete':'partial',coverage_gaps:x.cov.gaps.join('; '),active_from:x.cov.first}}
 function brProgress(){
   const b=$('#brBar');if(b)b.style.width=(BR.of?BR.done/BR.of*100:0).toFixed(0)+'%';
   const s=$('#brStatus');if(s&&BR.msg)s.textContent=BR.msg;
@@ -8062,7 +8114,7 @@ async function loadBr(a,b){
       BR.done++;BR.msg=`Loaded ${BR.done} of ${days.length} days…`;brProgress()}}));
     await ancP;
     const got=days.filter(D=>L[D]);
-    BR.X=got.length?brBuild(got,L,ws?W:null,anc,{miss,wmiss,ancErr,mixed,mb:MB}):null;
+    BR.X=got.length?brBuild(got,L,ws?W:null,anc,{miss,wmiss,mmiss,ancErr,mixed,mb:MB}):null;
     const secs=((performance.now()-t0)/1000).toFixed(0);
     BR.msg=got.length?`${dayLabel(got[0])} to ${dayLabel(got.at(-1))}: ${got.length} day${got.length===1?'':'s'} added up in ${secs}s.${BR.stop?' Stopped early.':''}${capped?` Capped at ${BR_MAX} days.${proNote('br')}`:''}${miss.length?` No Balancing Mechanism figures for ${miss.length} day${miss.length===1?'':'s'} (${miss.slice(0,3).map(dayLabel).join(', ')}${miss.length>3?'…':''}).`:''}${ancErr?` NESO's auction results did not load (${ancErr}), so response and reserve are missing.`:''}${mmiss.length?` Balancing Mechanism figures for batteries that share a station with other plant are missing for ${mmiss.length} day${mmiss.length===1?'':'s'}.`:''}${wmiss.length?` The wholesale estimate is missing for ${wmiss.length} day${wmiss.length===1?'':'s'}.`:''}`
       :`Nothing loaded for ${dayLabel(a)} to ${dayLabel(b)}.`;
@@ -8077,38 +8129,53 @@ function renderBr(){
   const T=X.T,k=v=>`${v<0?'−':''}£${fmtN(Math.abs(v)/1e3,1)}k`,pos=T.total>0&&T.bm>=0&&T.anc>=0&&T.ws>=0,sh=v=>pos?pct(v/T.total)+' of the total':v<0?'Paid out, net':'';
   const keys=[['Fleet, per MW a year',k(T.permw),`${X.list.length} batteries, ${fmtMW(T.mw)}`],['Earned in the period',fmtM(T.total),`${X.days} day${X.days===1?'':'s'}`],
     ['Balancing Mechanism',fmtM(T.bm),sh(T.bm)],['Response and reserve',X.anc?fmtM(T.anc):'Not loaded',X.anc?sh(T.anc):''],
-    ['Wholesale (estimate)',X.ws?fmtM(T.ws):'Not estimated',X.ws?sh(T.ws):'']];
+    ['Wholesale (estimate)',X.ws?fmtM(T.ws):'Not estimated',X.ws?sh(T.ws):''],
+    ['Data coverage',`${T.complete} of ${X.list.length}`,'batteries with every stream for every day']];
+  const pm=v=>T.mw>0?v/T.mw*X.yr:NaN,allPos=T.total>0&&BR_STREAMS.every(([q])=>(q==='off'||q==='bid'||q==='ws'?T[q]:T.svc[q])>=0||q==='bid');
+  const sval=q=>q==='off'||q==='bid'?T[q]:q==='ws'?T.ws:T.svc[q],sok=q=>q==='ws'?X.ws:(q==='off'||q==='bid')?true:X.anc;
+  const streams=BR_STREAMS.filter(([q])=>q!=='resp'||T.svc.resp),R=brTrend(X,BR.grain),gl=BR_GRAIN.find(g=>g[0]===BR.grain)[1].toLowerCase();
   const L=[...X.list].sort(BR.sort==='total'?(a,b)=>b.total-a.total:(a,b)=>(isFinite(b.permw)?b.permw:-Infinity)-(isFinite(a.permw)?a.permw:-Infinity)),N=50;
   const sel=(k,opts,v,l)=>`<label class="f">${esc(l)}<select data-brsel="${k}">${opts.map(([o,t])=>`<option value="${o}"${o===v?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
   const G=brGroups(X,BR.by),oth=X.other.reduce((a,o)=>a+o.v,0);
   el.innerHTML=`
 <div class="keys">${keys.map(([l,v,s])=>`<div class="mfig"><div class="fig-l">${esc(l)}</div><div class="mfn">${esc(v)}</div><div class="small muted">${esc(s)}</div></div>`).join('')}</div>
 <h2>What the data shows</h2><ul class="sitpts">${brPoints(X).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
-<h2>Day by day, per MW a year</h2>
-<div class="fig-box sm" id="cBr" data-iclabel="Battery revenue per MW a year, day by day"></div>
-<p class="small muted">Each day's earnings across the fleet, scaled to £ per MW of export power a year, so days compare with the period's figure above.</p>
+<h2>Where the money came from, stream by stream</h2>
+<div class="scroll" id="brStreams"><table class="instab"><thead><tr><th>Stream</th><th>Basis</th><th class="num">Earned</th><th class="num">Per MW a year</th><th class="num">Share of the total</th></tr></thead><tbody>
+${streams.map(([q,l,e])=>`<tr><td>${esc(l)}</td><td>${e==='Estimate'?'<i>Estimate</i>':'Measured'}</td>${sok(q)?`<td class="num">${esc(fmtM(sval(q)))}</td><td class="num">${esc(k(pm(sval(q))))}</td><td class="num">${allPos&&sval(q)>=0&&q!=='bid'?pct(sval(q)/T.total):'–'}</td>`:`<td class="num" colspan="3">${q==='ws'?'Not estimated':'Not loaded'}: missing, not zero</td>`}</tr>`).join('')}
+<tr><td><b>Total</b></td><td>${X.ws?'Measured and estimate':'Measured'}</td><td class="num"><b>${esc(fmtM(T.total))}</b></td><td class="num"><b>${esc(k(T.permw))}</b></td><td></td></tr></tbody></table></div>
+<p class="small muted">${T.prod?'Response is split by the product NESO names in each result.':'NESO\'s results did not name the response products here, so response is one line.'} Bids are usually below zero: the battery paying for energy NESO told it to take in. Shares are shown only when no stream is below zero. Each £ is counted once: a battery at a station shared with other plant counts its own units only, and auction units that are not batteries in Elexon's list are kept out of these figures.</p>
+<h2>Revenue over time, per MW a year</h2>
+<div class="ctrl"><label class="f">By<select data-brsel="grain">${BR_GRAIN.map(([g,t])=>`<option value="${g}"${g===BR.grain?' selected':''}>${esc(t)}</option>`).join('')}</select></label></div>
+<div class="fig-box sm" id="cBr" data-iclabel="Battery revenue per MW a year, by ${esc(gl)}"></div>
+<p class="small muted">Each ${esc(gl)}'s earnings across the fleet, scaled to £ per MW of export power a year, so periods of different lengths compare with each other and with the figure above. ${esc(brShift(R,X))}</p>
+<div class="scroll" id="brTrendT"><table class="instab"><thead><tr><th>${esc(BR_GRAIN.find(g=>g[0]===BR.grain)[1])}</th><th class="num">Days</th><th class="num">Balancing Mechanism</th><th class="num">Response</th><th class="num">Reserve</th><th class="num"><i>Wholesale (estimate)</i></th><th class="num">Total</th></tr></thead><tbody>
+${R.map(r=>`<tr><td>${esc(r.label)}</td><td class="num">${r.days}${r.days<r.full?` of ${r.full}`:''}</td><td class="num">${esc(k(r.bm_mwyr))}</td><td class="num">${esc(X.anc?k(r.resp_mwyr):'–')}</td><td class="num">${esc(X.anc?k(r.res_mwyr):'–')}</td><td class="num est">${esc(X.ws?k(r.ws_mwyr):'–')}</td><td class="num"><b>${esc(k(r.total_mwyr))}</b></td></tr>`).join('')}</tbody></table></div>
+<p class="small muted">Per MW a year in each column. A period with fewer days than a full ${esc(gl)} is marked; its figure is still scaled to a year.</p>
 <p class="prodlink"><button type="button" class="linkbtn" data-prod="battrevgrp">Data product: Battery revenue by owner, route to market or region ›</button></p>
 <h2>Batteries</h2>
 <div class="ctrl">${sel('sort',[['permw','Per MW a year'],['total','Total earned']],BR.sort,'Rank by')}${cardImgBtn('#brTbl','What batteries earned, per MW',`${dayLabel(X.a)} to ${dayLabel(X.b)}`)}</div>
-<div class="scroll" id="brTbl"><table class="instab"><thead><tr><th class="num">#</th><th>Battery</th><th>Owner group</th><th class="hide-sm">Route to market</th><th class="hide-sm">Region</th><th class="num">MW</th><th class="num">Balancing Mechanism</th><th class="num">Response and reserve</th><th class="num"><i>Wholesale (estimate)</i></th><th class="num">Total</th><th class="num">Per MW a year</th></tr></thead><tbody>
-${L.slice(0,N).map((x,i)=>`<tr><td class="num">${i+1}</td><td><b>${esc(x.name)}</b><span class="code">${esc(x.key)}</span></td><td>${esc(x.owner)}</td><td class="hide-sm">${esc(x.lead)}</td><td class="hide-sm">${esc(regLabel(x.reg||''))}</td><td class="num">${esc(fmtN(x.mw))}</td><td class="num">${esc(fmtM(x.bm))}</td><td class="num">${esc(X.anc?fmtM(x.anc):'–')}</td><td class="num est">${esc(X.ws?fmtM(x.ws):'–')}</td><td class="num"><b>${esc(fmtM(x.total))}</b></td><td class="num"><b>${esc(isFinite(x.permw)?k(x.permw):'–')}</b></td></tr>`).join('')}
+<div class="scroll" id="brTbl"><table class="instab"><thead><tr><th><span class="vh">Compare</span></th><th class="num">#</th><th>Battery</th><th>Owner group</th><th class="hide-sm">Route to market</th><th class="hide-sm">Region</th><th class="num">Export MW</th><th class="num hide-sm">Import MW</th><th class="num">Balancing Mechanism</th><th class="num">Response and reserve</th><th class="num"><i>Wholesale (estimate)</i></th><th class="num">Total</th><th class="num">Per MW a year</th><th>Data coverage</th></tr></thead><tbody>
+${L.slice(0,N).map((x,i)=>`<tr><td><input type="checkbox" data-brcmp="${esc(x.key)}" aria-label="Compare ${esc(x.name)}"${BRC.includes(x.key)?' checked':''}></td><td class="num">${i+1}</td><td><b>${esc(x.name)}</b><span class="code">${esc(x.key)}</span></td><td>${esc(x.owner)}</td><td class="hide-sm">${esc(x.lead)}</td><td class="hide-sm">${esc(regLabel(x.reg||''))}</td><td class="num">${esc(fmtN(x.mw))}</td><td class="num hide-sm">${esc(x.imw>0?fmtN(x.imw):'–')}</td><td class="num">${esc(x.bmMiss.length?fmtM(x.bm)+'*':fmtM(x.bm))}</td><td class="num">${esc(X.anc?fmtM(x.anc):'–')}</td><td class="num est">${esc(X.ws?fmtM(x.ws):'–')}</td><td class="num"><b>${esc(fmtM(x.total))}</b></td><td class="num"><b>${esc(isFinite(x.permw)?k(x.permw):'–')}</b></td><td class="small">${esc(brCovTxt(x.cov))}${x.cov.late?esc(`; active from ${dayLabel(x.cov.late)}, so per MW a year understates it`):''}</td></tr>`).join('')}
 </tbody></table></div>
 ${L.length>N?`<p class="small muted">The top ${N} of ${L.length}; every battery is in the data product.</p>`:''}
+<p class="small muted">– means the stream did not load or was not estimated: it is missing, not zero, and the total leaves it out (* marks Balancing Mechanism days missing). Duration (storage hours, MWh) is not in any source used here, so batteries are compared per MW of export power.</p>
 <p class="prodlink"><button type="button" class="linkbtn" data-prod="battrev">Data product: Battery revenue by battery ›</button></p>
+<h2>Batteries side by side</h2><div id="brCmp">${brCmpHtml(X)}</div>
 <h2>By owner group, route to market or region</h2>
 <div class="ctrl">${sel('by',BR_BY,BR.by,'Add up by')}</div>
-<div class="scroll"><table class="instab"><thead><tr><th>${esc(BR_BY.find(b=>b[0]===BR.by)[1])}</th><th class="num">Batteries</th><th class="num">MW</th><th class="num">Balancing Mechanism</th><th class="num">Response and reserve</th><th class="num">Wholesale (est.)</th><th class="num">Total</th><th class="num">Per MW a year</th></tr></thead><tbody>
-${G.map(o=>`<tr${BR.hl&&o.group===BR.hl?' class="hlrow" id="brHl"':''}><td><b>${esc(o.group)}</b></td><td class="num">${o.n}</td><td class="num">${esc(fmtN(o.mw))}</td><td class="num">${esc(fmtM(o.bm))}</td><td class="num">${esc(X.anc?fmtM(o.anc):'–')}</td><td class="num">${esc(X.ws?fmtM(o.ws):'–')}</td><td class="num"><b>${esc(fmtM(o.total))}</b></td><td class="num"><b>${esc(isFinite(o.permw)?k(o.permw):'–')}</b></td></tr>`).join('')}
+<div class="scroll"><table class="instab"><thead><tr><th>${esc(BR_BY.find(b=>b[0]===BR.by)[1])}</th><th class="num">Batteries</th><th class="num">MW</th><th class="num">Balancing Mechanism</th><th class="num">Response and reserve</th><th class="num">Wholesale (est.)</th><th class="num">Total</th><th class="num">Per MW a year</th><th class="num">Partial coverage</th></tr></thead><tbody>
+${G.map(o=>`<tr${BR.hl&&o.group===BR.hl?' class="hlrow" id="brHl"':''}><td><b>${esc(o.group)}</b></td><td class="num">${o.n}</td><td class="num">${esc(fmtN(o.mw))}</td><td class="num">${esc(fmtM(o.bm))}</td><td class="num">${esc(X.anc?fmtM(o.anc):'–')}</td><td class="num">${esc(X.ws?fmtM(o.ws):'–')}</td><td class="num"><b>${esc(fmtM(o.total))}</b></td><td class="num"><b>${esc(isFinite(o.permw)?k(o.permw):'–')}</b></td><td class="num">${o.part?`${o.part} of ${o.n}`:'None'}</td></tr>`).join('')}
 </tbody></table></div>
 <p class="small muted">${BR.by==='owner'?'Joint ventures are split by stake. ':''}${BR.by==='lead'?'The lead party is the company that trades the battery in the Balancing Mechanism: often an optimiser rather than the owner. ':''}Per MW a year divides by each group's export MW, so small groups swing more.</p>
 ${X.other.length?`<h3>Response and reserve to units outside the list</h3><p class="small">${esc(fmtM(oth))} went to ${X.other.length} battery unit${X.other.length===1?'':'s'} in NESO's auctions that are not Balancing Mechanism batteries in Elexon's list (mostly smaller batteries traded together). Not in the figures above.</p>
 <div class="scroll"><table class="instab"><thead><tr><th>Auction unit</th><th>Company</th><th class="num">Earned</th></tr></thead><tbody>${X.other.slice(0,15).map(o=>`<tr><td>${esc(o.unit)}</td><td>${esc(o.party)}</td><td class="num">${esc(fmtM(o.v))}</td></tr>`).join('')}</tbody></table></div>`:''}
 <h2>What the data can't show</h2><ul class="sitpts">${BR_CANT.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
 <h2>Method</h2>
-<p class="small">Batteries are the battery stations in Elexon's unit list (${Object.keys(BATT).length} stations, grouped by station key). <b>Balancing Mechanism:</b> each unit's indicative offer and bid cashflows for each day. <b>Response and reserve:</b> NESO's auction results by unit (Enduring Auction Capability: dynamic containment, moderation and regulation, quick, slow and balancing reserve), MW × clearing price × the hours each result covers (4 for response, half an hour for reserve), matched to batteries by unit code. <b>Wholesale (estimate):</b> each unit's final physical notification each half-hour, valued at the market index price (half-hours with no trades take the price of the one before); positive when exporting, negative when charging. <b>Per MW a year:</b> the total ÷ export MW × 365 ÷ the days added up. Where a battery shares its station code with other plant, its Balancing Mechanism money is fetched for the battery units alone.</p>`;
-  mount('cBr',e=>drawLines(e,X.daily.map((r,i)=>({sp:X.days>40?(r.D.slice(8)==='01'?1:2):i%5===0?1:2,t:dayLabel(r.D),...r})),[
+<p class="small">Batteries are the battery stations in Elexon's unit list (${Object.keys(BATT).length} stations, grouped by station key). <b>Balancing Mechanism:</b> each unit's indicative offer and bid cashflows for each day. <b>Response and reserve:</b> NESO's auction results by unit (Enduring Auction Capability: dynamic containment, moderation and regulation, quick, slow and balancing reserve), MW × clearing price × the hours each result covers (4 for response, half an hour for reserve), matched to batteries by unit code. <b>Wholesale (estimate):</b> each unit's final physical notification each half-hour, valued at the market index price (half-hours with no trades take the price of the one before); positive when exporting, negative when charging. <b>Per MW a year:</b> the total ÷ export MW × 365 ÷ the days added up. Where a battery shares its station code with other plant, its Balancing Mechanism money is fetched for the battery units alone. <b>Response products:</b> NESO's product name on each result (Dynamic Containment, Moderation, Regulation, high and low together); a result that names none stays as response. <b>Coverage:</b> a battery is complete when its Balancing Mechanism days, NESO's results and the wholesale estimate all loaded for every day; a stream that did not load is shown as missing and never counted as zero. <b>Over time:</b> each day, week or month's total ÷ the fleet's export MW × 365 ÷ its days. The same period and data give the same figures.</p>`;
+  mount('cBr',e=>drawLines(e,R.map((r,i)=>({sp:BR.grain!=='day'||R.length<=12?1:R.length>40?(r.k.slice(8)==='01'?1:2):i%5===0?1:2,t:r.label,...r})),[
     {name:'Total',f:r=>r.total_mwyr,cls:'s-ink',tipFmt:k},{name:'Balancing Mechanism',f:r=>r.bm_mwyr,cls:'s-offer',tipFmt:k},
-    ...(X.anc?[{name:'Response and reserve',f:r=>r.anc_mwyr,cls:'s-trade',tipFmt:k}]:[]),...(X.ws?[{name:'Wholesale (estimate)',f:r=>r.ws_mwyr,cls:'s-gas',tipFmt:k}]:[])],shortGBP,true,{detail:r=>({h:dayLabel(r.D),html:`<dl class="icdl">${[['Total',r.total],['Balancing Mechanism',r.bm],...(X.anc?[['Response and reserve',r.anc]]:[]),...(X.ws?[['Wholesale (estimate)',r.ws]]:[])].map(([l,v])=>`<dt>${esc(l)}</dt><dd>${esc(fmtM(v))}</dd>`).join('')}</dl>`})}));
+    ...(X.anc?[{name:'Response',f:r=>r.resp_mwyr,cls:'s-trade',tipFmt:k},{name:'Reserve',f:r=>r.res_mwyr,cls:'s-bid',tipFmt:k}]:[]),...(X.ws?[{name:'Wholesale (estimate)',f:r=>r.ws_mwyr,cls:'s-gas',tipFmt:k}]:[])],shortGBP,true,{detail:r=>({h:r.label,html:`<dl class="icdl">${[['Total',r.total],['Balancing Mechanism',r.bm],...(X.anc?[['Response',r.respAll],['Reserve',r.res]]:[]),...(X.ws?[['Wholesale (estimate)',r.ws]]:[])].map(([l,v])=>`<dt>${esc(l)}</dt><dd>${esc(fmtM(v))}</dd>`).join('')}</dl>`})}));
 }
 {
   const t=shift(londonToday(),-1);$('#brFrom').value=shift(t,-29);$('#brTo').value=t;$('#brWs').checked=BR.ws;
@@ -8119,14 +8186,17 @@ ${X.other.length?`<h3>Response and reserve to units outside the list</h3><p clas
     const t=shift(londonToday(),-1),k=b.dataset.brpre;let a=k==='winter'?winterStart():shift(t,1-(+k));
     if((Date.parse(t)-Date.parse(a))/864e5+1>brMax())a=shift(t,1-brMax());
     $('#brFrom').value=a;$('#brTo').value=t;$('#brForm').requestSubmit()});
-  $('#brRes').addEventListener('change',e=>{const s=e.target.closest('[data-brsel]');if(!s)return;BR[s.dataset.brsel]=s.value;store.set(s.dataset.brsel==='by'?'bmw_brby':'bmw_brsort',s.value);renderBr()});
+  $('#brRes').addEventListener('change',e=>{
+    const c=e.target.closest('[data-brcmp]');if(c){const k=c.dataset.brcmp;BRC=BRC.filter(x=>x!==k);if(c.checked){BRC.push(k);if(BRC.length>5){const d=BRC.shift();const o=$(`#brRes [data-brcmp="${d}"]`);if(o)o.checked=false}}store.set('bmw_brcmp',JSON.stringify(BRC));if(BR.X)$('#brCmp').innerHTML=brCmpHtml(BR.X);return}
+    const s=e.target.closest('[data-brsel]');if(!s)return;BR[s.dataset.brsel]=s.value;store.set({by:'bmw_brby',grain:'bmw_brgrain'}[s.dataset.brsel]||'bmw_brsort',s.value);renderBr()});
+  $('#brRes').addEventListener('click',e=>{const d=e.target.closest('[data-brcmpdel]');if(!d)return;BRC=BRC.filter(x=>x!==d.dataset.brcmpdel);store.set('bmw_brcmp',JSON.stringify(BRC));const o=$(`#brRes [data-brcmp="${d.dataset.brcmpdel}"]`);if(o)o.checked=false;if(BR.X)$('#brCmp').innerHTML=brCmpHtml(BR.X)});
 }
 const BR_SRC='Elexon indicative settlement cashflows (Balancing Mechanism); NESO data portal, Enduring Auction Capability results by unit (response and reserve); Elexon final physical notifications (PN) and market index prices (APX) for the wholesale estimate; Elexon unit list for batteries, MW, lead party and region; data/owners.csv for owners.';
-const BR_FIELDS=[fld('station','Battery','text','Station name from Elexon\'s unit list.'),fld('station_key','Station key','text','Unit code without its trailing number.'),fld('owner_groups','Owner groups','text','Who owns the battery, with stakes for joint ventures (mapped by hand, or from the lead party).'),fld('lead_party','Lead party','text','The company that trades the battery in the Balancing Mechanism; often an optimiser (route to market) rather than the owner.'),fld('region','Region','text','Distribution region (GSP group) of the grid connection, where known.'),fld('export_mw','Export MW','mw','Export power from Elexon\'s unit list.'),
+const BR_FIELDS=[fld('station','Battery','text','Station name from Elexon\'s unit list.'),fld('station_key','Station key','text','Unit code without its trailing number.'),fld('owner_groups','Owner groups','text','Who owns the battery, with stakes for joint ventures (mapped by hand, or from the lead party).'),fld('lead_party','Lead party','text','The company that trades the battery in the Balancing Mechanism; often an optimiser (route to market) rather than the owner.'),fld('region','Region','text','Distribution region (GSP group) of the grid connection, where known.'),fld('export_mw','Export MW','mw','Export power from Elexon\'s unit list.'),fld('import_mw','Import MW','mw','Import (charging) power from Elexon\'s unit list; empty where not known. Storage hours (MWh) are not in any source used here.'),
   fld('bm_offers_gbp','BM offers','gbp','Offer cashflows: paid to discharge more (or charge less).'),fld('bm_bids_gbp','BM bids','gbp','Bid cashflows: usually negative, when the battery pays NESO for energy it takes in.'),fld('bm_net_gbp','BM net','gbp','Offers plus bids.'),
-  fld('response_gbp','Frequency response','gbp','Dynamic containment, moderation and regulation won in NESO\'s auctions: MW × clearing price × 4 hours per block.'),fld('quick_reserve_gbp','Quick reserve','gbp','Quick reserve won in NESO\'s auctions: MW × clearing price × half an hour.'),fld('slow_reserve_gbp','Slow reserve','gbp','Slow reserve won in NESO\'s auctions.'),fld('balancing_reserve_gbp','Balancing reserve','gbp','Balancing reserve won in NESO\'s auctions.'),
+  fld('response_gbp','Frequency response','gbp','Dynamic containment, moderation and regulation won in NESO\'s auctions: MW × clearing price × 4 hours per block.'),fld('dc_gbp','Dynamic Containment','gbp','Response won as Dynamic Containment (high and low), from NESO\'s product name.'),fld('dm_gbp','Dynamic Moderation','gbp','Response won as Dynamic Moderation (high and low).'),fld('dr_gbp','Dynamic Regulation','gbp','Response won as Dynamic Regulation (high and low); can be below zero.'),fld('response_unnamed_gbp','Response, product not named','gbp','Response whose result row names no product, or when the product could not be read; part of Frequency response.'),fld('quick_reserve_gbp','Quick reserve','gbp','Quick reserve won in NESO\'s auctions: MW × clearing price × half an hour.'),fld('slow_reserve_gbp','Slow reserve','gbp','Slow reserve won in NESO\'s auctions.'),fld('balancing_reserve_gbp','Balancing reserve','gbp','Balancing reserve won in NESO\'s auctions.'),
   fld('wholesale_estimate_gbp','Wholesale (estimate)','gbp','Planned output (final physical notification) valued at the market index price each half-hour: exports positive, charging negative. Empty when not estimated.'),fld('total_gbp','Total','gbp','Balancing Mechanism net, response and reserve, and the wholesale estimate.'),fld('gbp_per_mw_year','Per MW a year','gbp','Total ÷ export MW × 365 ÷ days in the period.'),
-  fld('exported_mwh','Exported (planned)','mwh','Energy the battery planned to export, from its physical notifications.'),fld('imported_mwh','Charged (planned)','mwh','Energy the battery planned to take in, from its physical notifications.'),fld('full_power_hours_a_day','Full-power hours a day','num','Planned export ÷ export MW ÷ days: how hard the battery was used.')];
+  fld('exported_mwh','Exported (planned)','mwh','Energy the battery planned to export, from its physical notifications.'),fld('imported_mwh','Charged (planned)','mwh','Energy the battery planned to take in, from its physical notifications.'),fld('full_power_hours_a_day','Full-power hours a day','num','Planned export ÷ export MW ÷ days: how hard the battery was used.'),fld('coverage','Data coverage','text','complete when every stream loaded for every day; partial otherwise (a missing stream is not counted as zero).'),fld('coverage_gaps','Coverage gaps','text','What is missing, by stream and days.'),fld('active_from','Active from','date','First day in the period with any revenue; a later start makes per MW a year understate the battery.')];
 const BR_NOTES=['Cashflow is not profit, and per MW is per MW of power, not of storage (MWh): Elexon does not give storage hours.','The wholesale figure is an estimate from planned output at the market index price; batteries also trade ahead at other prices.','The Capacity Market is not included: its register does not name Balancing Mechanism units.'];
 const BR_PRODUCTS=[
 {id:'battrev',name:'Battery revenue by battery',group:'period',anchor:'#battRank',need:'brev',filters:[],chart:'html',
@@ -9369,7 +9439,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>

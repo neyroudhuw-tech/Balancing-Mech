@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-009.
+Last updated: 21 December 2026, after WP-010.
 
 ## Current position
 
@@ -16,7 +16,8 @@ Last updated: 21 December 2026, after WP-009.
 | WP-006 Daily Settlement | Complete, merged to main (PR 33) |
 | WP-007 48-hour forecasts | Complete, merged to main (PR 34) |
 | WP-008 What Needs Fixing | Complete, merged to main (PR 35) |
-| WP-009 Where to Build | Complete |
+| WP-009 Where to Build | Complete, merged to main (PR 36) |
+| WP-010 Battery Revenue | Complete |
 
 ## Completed tasks
 
@@ -194,11 +195,32 @@ No application code, data or configuration was changed.
 - Tests: new site-assessment test (ten parts, each place type, postcode privacy, compare, CSV, report sections).
   Files: `app/index.html`, `test/headless.test.mjs`, `CLAUDE.md`, `PROJECT_STATUS.md`.
 
+### WP-010 (21 December 2026)
+
+- **Revenue breakdown** on `?p=batteries` (the page `battrev`; `?p=battrev` still opens it): every stream on its own line (Balancing Mechanism offers and bids, Dynamic Containment, Dynamic
+  Moderation, Dynamic Regulation, quick, slow and balancing reserve, wholesale), each marked measured or estimate, in £ and
+  per MW a year. Response is split by the product NESO names on each result; if NESO refuses that column, the old query
+  runs and response stays one line (tested).
+- **Capacity**: export MW and import MW per battery; duration (MWh) is not in any source loaded, and the page says so.
+- **Coverage**: each battery is Complete or Partial with what is missing (Balancing Mechanism days at shared stations,
+  NESO's results, the wholesale estimate, no PN found); missing streams show as "missing, not zero" and the total leaves
+  them out. A battery whose first active day is a week or more into the period is flagged (per MW a year understates it).
+- **Comparisons**: batteries side by side (up to 5; flagged when coverage differs or one started late), by owner group,
+  route to market and region (with how many are partial), by stream, over the chosen period.
+- **Trends**: by day, week or month, per MW a year by stream (Balancing Mechanism, response, reserve, wholesale), with
+  partial weeks and months marked and the change in composition between the first and last whole period.
+- Retained: the three streams, the methodology, the mixed-station rule (no double counting), units outside the list kept
+  apart. Data products gain the split, import MW and coverage columns.
+- Not checked against real NESO results here (network); the product column name is from NESO's data dictionary.
+- Tests: the battery revenue test extended (split, coverage, trends, compare, product columns); the failure test checks
+  missing streams; a new test for NESO refusing the product column. Files: `app/index.html`, `test/headless.test.mjs`,
+  `CLAUDE.md`, `PROJECT_STATUS.md`.
+
 ## Test results
 
 | Check | Result |
 |---|---|
-| `npm test` (143 tests after WP-009) | 143 pass, 0 fail (about 4 min) |
+| `npm test` (144 tests after WP-010) | 144 pass, 0 fail (about 4 min) |
 | All ten `sync-*` scripts | "no change": generated blocks match `data/` |
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
 | Real API data | **Not checked**: this cloud session cannot reach `data.elexon.co.uk` (network allow-list) |
