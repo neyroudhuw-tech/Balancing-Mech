@@ -1849,6 +1849,78 @@ test('asset profiles: a link with asset= opens the profile, and batteries show w
   assert.deepEqual(errors, []);
 });
 
+test('universal search (WP-020): one box finds every kind of entity, once, and opens its profile or page', async () => {
+  const {$, w, T, text, until, errors} = await openPage({url: 'https://example.test/?p=overview'});
+  const inp = $('#qIn'), list = $('#qList');
+  const type = v => { inp.value = v; inp.dispatchEvent(new w.Event('input', {bubbles: true})); };
+  const key = (k, o = {}) => inp.dispatchEvent(new w.KeyboardEvent('keydown', {key: k, bubbles: true, cancelable: true, ...o}));
+  const opts = () => [...list.querySelectorAll('[role=option]')];
+  const heads = () => [...list.querySelectorAll('.qh')].map(text);
+  // "/" focuses the box, which shows a hint before anything is typed
+  w.document.body.dispatchEvent(new w.KeyboardEvent('keydown', {key: '/', bubbles: true, cancelable: true}));
+  assert.equal(w.document.activeElement, inp);
+  assert.equal(list.hidden, false);
+  assert.equal(inp.getAttribute('aria-expanded'), 'true');
+  assert.match(text(list), /Type a station name or code/);
+  // a station by name, a code, a BM unit, an owner group, a lead party, a region, a council, a boundary, an insight, a report, a product, a page
+  const top = v => T.qSearch(v)[0];
+  assert.deepEqual([top('seabank').c, top('seabank').id], ['station', 'SEAB']);
+  assert.deepEqual([top('SEAB').c, top('SEAB').id], ['station', 'SEAB']);
+  assert.deepEqual([top('T_SEAB-1').c, top('T_SEAB-1').id], ['unit', 'T_SEAB-1']);
+  assert.equal(top('coalburn').c, 'battery');
+  assert.ok(T.qSearch('SSE').some(e => e.c === 'owner' && e.id === 'SSE'));
+  assert.ok(T.qSearch('seabank power').some(e => e.c === 'lead'));
+  assert.deepEqual([top('north scotland').c, top('north scotland').id], ['region', '_P']);
+  assert.equal(top('highland').c, 'council');
+  assert.ok(T.qSearch('B6').some(e => e.c === 'bound'));
+  assert.ok(T.qSearch('batteries earned').some(e => e.c === 'insight'));
+  assert.ok(T.qSearch('screening report').some(e => e.c === 'report'));
+  assert.ok(T.qSearch('who got paid').some(e => e.c === 'product' && e.id === 'rank'));
+  assert.ok(T.qSearch('where to build').some(e => e.c === 'page' && e.id === 'siting'));
+  // no duplicates: each entity once
+  for (const v of ['s', 'sea', 'north', 'battery', 'wind']) { const r = T.qSearch(v).map(e => e.c + '|' + e.id); assert.equal(new Set(r).size, r.length, v); }
+  assert.equal(new Set(T.qIndex().map(e => e.c + '|' + e.id)).size, T.qIndex().length, 'the index holds each entity once');
+  // suggestions as you type, grouped under clear headings, with the first selected
+  type('sea');
+  assert.ok(opts().length > 0);
+  assert.equal(heads()[0], 'Generators');
+  assert.equal(opts()[0].getAttribute('aria-selected'), 'true');
+  assert.equal(inp.getAttribute('aria-activedescendant'), opts()[0].id);
+  assert.match(text($('#qStat')), /results?\. Up and down to move, Enter to open\./);
+  // keyboard: down, up (wrapping), Enter opens the station's profile over the page
+  key('ArrowDown'); assert.equal(opts()[1].getAttribute('aria-selected'), 'true');
+  key('ArrowUp'); key('ArrowUp'); assert.equal(opts().at(-1).getAttribute('aria-selected'), 'true');
+  type('seabank'); key('Enter');
+  assert.equal(list.hidden, true);
+  assert.equal(T.getAP().k, 'SEAB');
+  assert.equal($('#pgData').hidden, false);
+  T.closeAsset();
+  // a recent choice comes back when the box is empty
+  inp.focus(); type('');
+  assert.deepEqual(heads()[0], 'Recent');
+  assert.match(text(list), /Seabank/);
+  assert.match(w.localStorage.getItem('bmw_qrecent'), /SEAB/);
+  // a region opens Where to build on that region; a council opens Your area; an owner opens the ranking filtered to it
+  type('north scotland'); key('Enter');
+  assert.equal($('#pgSiting').hidden, false); assert.equal(w.localStorage.getItem('bmw_scr'), '_P');
+  inp.focus(); type('highland'); key('Enter');
+  assert.equal($('#pgArea').hidden, false); assert.equal(T.AR.c, 'Highland');
+  inp.focus(); type('RWE'); const o = opts().find(e => /Owner group/.test(text(e))); o.click();
+  assert.equal($('#pgProduct').hidden, false); assert.equal(T.PF.owner, 'RWE');
+  inp.focus(); type('insights'); key('Enter');
+  assert.equal($('#pgInsights').hidden, false);
+  // nothing found says what to try, and that substations are not held
+  inp.focus(); type('zzqqxx substation');
+  assert.equal(opts().length, 0);
+  assert.match(text(list), /Nothing matches “zzqqxx substation”.*Substations are not in the data/);
+  assert.match(text($('#qStat')), /No results/);
+  // Escape closes the list, then clears the box
+  key('Escape'); assert.equal(list.hidden, true);
+  key('Escape'); assert.equal(inp.value, '');
+  T.PF.owner = '';
+  assert.deepEqual(errors, []);
+});
+
 test('data product filters change the chart, the preview and both downloads', async () => {
   const {$, w, text, T, blobText} = await openPage();
   T.openProduct('rank');

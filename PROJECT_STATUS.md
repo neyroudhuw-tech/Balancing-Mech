@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-019.
+Last updated: 21 December 2026, after WP-020.
 
 ## Current position
 
@@ -26,7 +26,8 @@ Last updated: 21 December 2026, after WP-019.
 | WP-016 Balancing and Your Bill | Complete, merged to main (PR 43) |
 | WP-017 Dashboard Builder | Complete, merged to main (PR 44) |
 | WP-018 Data Products and Specs | Complete, merged to main (PR 45) |
-| WP-019 Universal Asset Profiles | Complete |
+| WP-019 Universal Asset Profiles | Complete, merged to main (PR 46) |
+| WP-020 Universal Search | Complete |
 
 ## Completed tasks
 
@@ -418,6 +419,33 @@ No application code, data or configuration was changed.
   recorded, WP-025), an asset search box (WP-020).
 - Tests: two new WP-019 tests (every entry point, link, focus, sections; battery revenue in the profile).
 
+### WP-020 (21 December 2026)
+
+- **Search box** in the header on every page (`/` or Ctrl+K from anywhere). Suggestions as you type, grouped under
+  clear headings (Generators, Batteries, BM units, Owner groups, Lead parties, Grid regions, Local authorities, Grid
+  boundaries, Insights, Reports, Data products, Pages, Saved), at most 5 per heading and 40 in all.
+- **What it finds and opens**: a generator, battery or BM unit opens its asset profile (WP-019); an owner group or lead
+  party opens "Who got paid to turn up" filtered to it; a region opens Where to build's screen on that region; a council
+  opens Your area; a boundary opens the Live grid centred on it; an Insight opens that piece; a report goes to the page
+  and button that makes it; a data product opens; a page opens; a full postcode opens its council (sent to
+  postcodes.io only when chosen). Supplier, demand and aggregator units with no fuel are found as BM units, not as
+  generators.
+- **Relevance**: exact code or name first, then names starting with the query, codes starting with it, every word
+  starting a word of the name, then anywhere in the name or description; ties go to the shorter name.
+- **No duplicates**: each entity is held once (watchlist stations and saved councils are marked in their own entry).
+- **Keyboard and screen readers**: ARIA combobox and listbox, up and down (wrapping), Enter, Escape (closes, then
+  clears); the result count is announced.
+- **Empty and no-result states**: an empty box shows what can be searched, recent choices (kept in this browser,
+  `bmw_qrecent`) and saved items (watchlist, saved areas, dashboards with tiles, saved assessments); no results says
+  what to try and that substations are not in the data held.
+- Fetches nothing while typing; the index is built from what the page holds and rebuilt when that changes.
+- Live check (21 December 2026): 4,414 entities (337 generators, 113 batteries, 3,106 BM units, 401 lead parties,
+  29 owner groups, 329 councils), built in about 50 ms, each search under 10 ms; "Drax", "DRAXX-1", "Seagreen",
+  "North Scotland", "Moray" and "B6" each put the expected entity first.
+- Not done: substations (no substation data is held: the TEC register is held added up by area, and the distribution
+  operators' registers are not loaded) and searching inside report text.
+- Tests: new WP-020 test.
+
 ## Live data check (21 December 2026)
 
 Network access to Elexon, NESO, Carbon Intensity, Octopus and Open-Meteo was allowed on 21 December 2026, so the page
@@ -448,7 +476,7 @@ Where to build (use built-in data), the Live grid map (BOALF and PN loaded as pa
 
 | Check | Result |
 |---|---|
-| `npm test` (157 tests after WP-019) | 157 pass, 0 fail (about 5 min) |
+| `npm test` (158 tests after WP-020) | 158 pass, 0 fail (about 5 min) |
 | All ten `sync-*` scripts | "no change": generated blocks match `data/` |
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
 | Real API data | Checked 21 December 2026 (see Live data check) |
