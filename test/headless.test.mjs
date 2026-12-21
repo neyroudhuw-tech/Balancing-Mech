@@ -539,19 +539,18 @@ test('home: a first visit opens on what the site does and the day as five questi
 test('the menu is Home, then Overview, the intelligence and research groups, the workspace, documentation and Admin, with real links for every page', async () => {
   const {w} = await openPage();
   const groups = [...w.document.querySelectorAll('#pgTabs nav[aria-labelledby]')].map(n => [w.document.getElementById(n.getAttribute('aria-labelledby')).textContent, n.querySelectorAll('a[data-key]').length]);
-  assert.deepEqual(groups, [['Overview', 2], ['Grid intelligence', 3], ['Investment intelligence', 3], ['Research', 3], ['My workspace', 2], ['Data and documentation', 3], ['Administration', 1]]);
-  // every group in order, with its pages in order (WP-002); Alerts opens the morning alert and the specification downloads, as before
+  assert.deepEqual(groups, [['Overview', 2], ['Grid intelligence', 3], ['Investment intelligence', 3], ['Research', 3], ['My workspace', 3], ['Data and documentation', 3], ['Administration', 1]]);
+  // every group in order, with its pages in order (WP-002); Alerts is a page (WP-021) and the specification downloads, as before
   const keys = id => [...w.document.querySelectorAll(`nav[aria-labelledby=${id}] a[data-key]`)].map(a => a.dataset.key);
   assert.deepEqual(keys('nvOver'), ['overview', 'live']);
   assert.deepEqual(keys('nvGrid'), ['day', 'forecasts', 'evidence']);
   assert.deepEqual(keys('nvInv'), ['siting', 'batteries', 'owners']);
   assert.deepEqual(keys('nvRes'), ['europe', 'insights', 'compare']);
-  assert.deepEqual(keys('nvWork'), ['area', 'builder']);
+  assert.deepEqual(keys('nvWork'), ['area', 'builder', 'alerts']);
   assert.deepEqual(keys('nvDocs'), ['data', 'guide', 'about']);
   assert.ok(w.document.querySelector('nav[aria-labelledby=nvWork] #navAlerts'));
   assert.ok(w.document.querySelector('nav[aria-labelledby=nvDocs] #specBtn'));
-  w.document.querySelector('#navAlerts').click(); assert.ok(w.document.querySelector('#alertsBand').classList.contains('open'));
-  w.document.querySelector('#alertsX').click(); assert.ok(!w.document.querySelector('#alertsBand').classList.contains('open'));
+  w.document.querySelector('#navAlerts').click(); assert.equal(w.document.querySelector('#pgAlerts').hidden, false);
   // the group of the page on screen is marked, and only that one
   w.document.querySelector('#side a[data-key=siting]').click();
   assert.deepEqual([...w.document.querySelectorAll('#pgTabs .sidehd.on')].map(e => e.id), ['nvInv']);
@@ -692,8 +691,8 @@ test('command centre: the dashboard’s first view, with a brief, four figures, 
   assert.ok($('#side a[data-key=siting]').classList.contains('dim')); assert.ok(!$('#side a[data-key=guide]').classList.contains('dim'));
   $('#railBtn').click(); assert.ok(w.document.body.classList.contains('rail')); assert.equal(w.localStorage.getItem('bmw_rail'), '1');
   // the desktop app and alerts dialog
-  $('#alertsBtn').click(); assert.ok($('#alertsBand').classList.contains('open'));
-  w.document.dispatchEvent(new w.KeyboardEvent('keydown', {key: 'Escape'})); assert.ok(!$('#alertsBand').classList.contains('open'));
+  // in a browser the bell opens the Alerts page; the desktop app's dialog opens from it there
+  $('#alertsBtn').click(); assert.equal($('#pgAlerts').hidden, false);
   // links: ?p=batteries and ?p=data, a view and a tab
   const b = await openPage({url: 'https://example.test/?p=batteries'}); assert.equal(b.T.PAGE(), 'battrev');
   const c = await openPage({url: 'https://example.test/?p=live'}); assert.equal(c.$('#pgData').dataset.view, 'live');
@@ -1918,6 +1917,92 @@ test('universal search (WP-020): one box finds every kind of entity, once, and o
   key('Escape'); assert.equal(list.hidden, true);
   key('Escape'); assert.equal(inp.value, '');
   T.PF.owner = '';
+  assert.deepEqual(errors, []);
+});
+
+test('central alerts (WP-021): create, edit, switch off and delete rules, check them with evidence, never twice, and email only to a confirmed address', async () => {
+  const {$, w, T, text, until, errors, blobText} = await openPage({url: 'https://example.test/?p=alerts'});
+  const body = () => text($('#alBody'));
+  assert.equal($('#pgAlerts').hidden, false);
+  assert.equal($('#side a[data-key=alerts]').getAttribute('aria-current'), 'page');
+  assert.match(body(), /No alerts yet/);
+  const btn = a => $(`#alBody [data-al="${a}"]`);
+  const submit = f => f.dispatchEvent(new w.Event('submit', {bubbles: true, cancelable: true}));
+  const set = (sel, v) => { const e = $('#alForm ' + sel); e.value = v; e.dispatchEvent(new w.Event('change', {bubbles: true})); };
+  // a rule of each kind through the form
+  const add = (type, f = {}) => {
+    btn('new').click(); set('[data-alf=type]', type);
+    for (const [k, v] of Object.entries(f)) { if (k === 'target') set('[data-alf=target]', v); else if (k === 'per') set('[data-alf=per]', v); else $(`#alForm [data-alth="${k}"]`).value = String(v); }
+    submit($('#alForm'));
+    assert.equal($('#alForm'), null, `${type} saved`);
+  };
+  add('cost', {m: 1});
+  add('price', {x: 1, min: 0});
+  add('station', {target: 'SEAB', min: 1});
+  add('owner', {target: 'SSE', pct: 50, min: 1});
+  add('planning', {target: 'Highland'});
+  add('forecast', {});
+  assert.equal(T.ALS.rules.length, 6);
+  assert.deepEqual(JSON.parse(JSON.stringify(T.ALS.rules.map(r => r.type))), ['cost', 'price', 'station', 'owner', 'planning', 'forecast']);
+  assert.match(w.localStorage.getItem('bmw_alerts'), /"type":"planning"/);
+  const plan = T.ALS.rules.find(r => r.type === 'planning');
+  assert.ok(Object.keys(plan.seen.p).length > 10, 'a planning rule remembers the projects it started from');
+  // a station that does not exist is refused
+  btn('new').click(); set('[data-alf=type]', 'station'); set('[data-alf=target]', 'NOPE'); submit($('#alForm'));
+  assert.match(text($('#alFormErr')), /No station with that key/); btn('cancel').click();
+  // check: the day and the period before are loaded, every rule records what it found
+  const out = await T.alCheck('manual');
+  const by = t => T.ALS.rules.find(r => r.type === t).chk;
+  for (const t of ['cost', 'station']) assert.equal(by(t).fired, true, `${t} fired`);
+  assert.equal(by('price').err, '', 'the day loaded in full for the price check (the fake stack has no prices, so nothing is flagged)');
+  assert.equal(by('owner').fired, false, 'the same payments as the day before: below the change threshold');
+  assert.equal(by('planning').fired, false, 'nothing new in REPD since the rule was set up');
+  assert.deepEqual(JSON.parse(JSON.stringify(out.map(h => h.type).sort())), ['cost', 'forecast', 'station'], 'NESO\'s margin warning in the fake data fires the forecast rule');
+  const cost = out.find(h => h.type === 'cost');
+  assert.ok(cost.ev.some(([l]) => l === 'Gross offer payments'), 'the evidence uses the money terms');
+  assert.match(cost.note, /Not NESO's total balancing cost/);
+  assert.ok(out.find(h => h.type === 'station').rows.rows.length > 0, 'the days behind it');
+  assert.equal($('#navAlerts .ndot').hidden, false, 'unread alerts mark the menu');
+  assert.match(body(), /3 new alerts\./);
+  assert.equal(w.document.querySelectorAll('#alBody .alh').length, 3);
+  // checking again finds the same things: no new alert
+  assert.equal((await T.alCheck('manual')).length, 0);
+  assert.equal(by('cost').dup, 1);
+  assert.equal(T.ALS.hist.length, 3);
+  // a new REPD project for the planning rule's council fires it once, with the project
+  const id = Object.keys(plan.seen.p)[0]; delete plan.seen.p[id];
+  const p2 = await T.alCheck('manual');
+  assert.equal(p2.length, 1); assert.equal(p2[0].type, 'planning');
+  assert.match(p2[0].title, /1 new project/);
+  assert.equal((await T.alCheck('manual')).length, 0, 'and only once');
+  // edit a rule's threshold; switch one off; delete one after confirming
+  $('#alRules [data-al=edit][data-alr="' + T.ALS.rules[0].id + '"]').click();
+  $('#alForm [data-alth=m]').value = '9999'; submit($('#alForm'));
+  assert.equal(T.ALS.rules[0].th.m, 9999); assert.equal(T.ALS.rules.length, 6);
+  $('#alRules [data-al=toggle][data-alr="' + T.ALS.rules[1].id + '"]').click();
+  assert.equal(T.ALS.rules[1].on, false);
+  const del = T.ALS.rules[5].id;
+  $('#alRules [data-al=del][data-alr="' + del + '"]').click();
+  assert.equal(T.ALS.rules.length, 6, 'asks once more');
+  $('#alRules [data-al=delok]').click();
+  assert.equal(T.ALS.rules.length, 5);
+  // email goes only to an address the user confirms as their own, as a draft
+  assert.equal(w.document.querySelector('#alBody a[href^="mailto:"]'), null);
+  $('#alAddr').value = 'me@example.com'; submit($('#alEmail'));
+  assert.equal(T.ALS.email.ok, false); assert.match(body(), /Tick "This is my own address"/);
+  $('#alAddr').value = 'me@example.com'; $('#alAddrOk').checked = true; submit($('#alEmail'));
+  assert.equal(T.ALS.email.ok, true);
+  const mail = w.document.querySelector('#alBody a[href^="mailto:"]');
+  assert.match(mail.getAttribute('href'), /^mailto:me%40example\.com\?subject=ConstraintIQ%20alert/);
+  assert.match(decodeURIComponent(mail.getAttribute('href')), /Source: ConstraintIQ/);
+  // the history: read, CSV, the evidence opens its page
+  btn('readall').click(); assert.equal($('#navAlerts .ndot').hidden, true);
+  btn('csv').click();
+  assert.match((await blobText()).split('\r\n')[0], /^checked_at,day,alert,type,target,title,summary,thresholds,period,evidence,note$/);
+  w.document.querySelector('#alBody .alh:last-of-type [data-al=go]').click();
+  assert.equal($('#pgAlerts').hidden, true, 'the evidence opens its page');
+  // the rules survive a reload
+  assert.equal(JSON.parse(w.localStorage.getItem('bmw_alerts')).rules.length, 5);
   assert.deepEqual(errors, []);
 });
 
