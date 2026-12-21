@@ -332,7 +332,7 @@ test('on the public site the data products show a sample and lock their download
 });
 
 test('lenses put their sections first, add headline figures and fold the notes', async () => {
-  const {$, w, T, text, until} = await openPage();
+  const {$, w, T, text, until} = await openPage({url: 'https://example.test/?p=overview'});
   await until(() => T.MODEL(), 3000);
   const order = () => [...w.document.querySelectorAll('#pgData > section.band')].map(e => e.id);
   const base = order();
@@ -460,10 +460,51 @@ test('the day says so when NESO\'s boundary forecasts fail', async () => {
   assert.ok(T.daySnap(T.MODEL()).fail.includes('boundary forecasts'));
 });
 
-test('the menu is grouped under four headings, with real links for every page', async () => {
+test('home: a first visit opens on what the site does and the day as five questions, fetching nothing more', async () => {
+  const p = await openPage({seed: w => Object.defineProperty(w.navigator, 'clipboard', {configurable: true, value: {writeText: async t => { w.__copied = t; }}})}), {$, w, text, T, errors} = p;
+  assert.equal(T.PAGE(), 'home');
+  assert.equal($('#pgHome').hidden, false); assert.equal($('#pgData').hidden, true);
+  // the Command Centre's grid layout must not show the dashboard on another page
+  assert.ok([...w.document.querySelectorAll('style')].some(s => s.textContent.includes('#pgData[hidden]{display:none!important}')));
+  assert.equal(w.document.title, 'ConstraintIQ: GB electricity constraint intelligence');
+  assert.match(text($('#pgHome h1')), /where Britain's grid is constrained, who is paid to fix it/);
+  assert.equal([...w.document.querySelectorAll('h1')].filter(h => !h.closest('[hidden]')).length, 1);
+  const qs = [...w.document.querySelectorAll('#homeBody .hmq .q')].map(x => text(x));
+  assert.deepEqual(qs, ['What happened', 'What lined up', 'Who was paid', 'Where', "What's next"]);
+  assert.match(text($('#homeBody .hmq')), /paid to turn plant up; .*stations took/);
+  assert.doesNotMatch(text($('#homeBody .hmq')), /–/);
+  assert.doesNotMatch(text($('#homeBody')), /skip/i);
+  assert.match(text($('#homeBody .hmday')), /to balance the grid/);
+  assert.match(text($('#homeBody')), /Connection queue dated 2031 to 2035.*GW/);
+  // nothing beyond the day's own requests
+  // copy the brief
+  $('#homeBody [data-hmact=copy]').click();
+  await new Promise(r => setTimeout(r, 0));
+  assert.match(w.__copied, /^ConstraintIQ: the daily brief.*\nWhat happened: /s);
+  assert.match(w.__copied, /Source: ConstraintIQ/);
+  // the three ways in go to their pages, and back to Home from the menu
+  $('#homeBody [data-hmgo=batteries]').click();
+  assert.equal(T.PAGE(), 'battrev');
+  $('#side a[data-key=home]').click();
+  assert.equal(T.PAGE(), 'home');
+  $('#homeBody [data-hmgo=queue]').click();
+  assert.equal(T.PAGE(), 'siting');
+  $('#side a[data-key=home]').click();
+  $('#homeBody [data-hmgo=overview]').click();
+  assert.equal(T.PAGE(), 'data'); assert.equal(T.DVIEW(), 'overview');
+  // a returning visitor keeps their page; a link with a date opens the dashboard
+  const r = await openPage({seed: w => w.localStorage.setItem('bmw_page', 'guide')});
+  assert.equal(r.T.PAGE(), 'guide');
+  const d = await openPage({url: 'https://example.test/?date=2026-11-20'});
+  assert.equal(d.T.PAGE(), 'data');
+  assert.deepEqual(errors, []);
+});
+
+test('the menu is Home, then the three products and the tools, with real links for every page', async () => {
   const {w} = await openPage();
-  const groups = [...w.document.querySelectorAll('#pgTabs nav')].map(n => [w.document.getElementById(n.getAttribute('aria-labelledby')).textContent, n.querySelectorAll('a[data-key]').length]);
-  assert.deepEqual(groups, [['Pulse', 4], ['Intelligence', 7], ['For households', 1], ['Workspace and tools', 3]]);
+  const groups = [...w.document.querySelectorAll('#pgTabs nav[aria-labelledby]')].map(n => [w.document.getElementById(n.getAttribute('aria-labelledby')).textContent, n.querySelectorAll('a[data-key]').length]);
+  assert.deepEqual(groups, [['Constraint intelligence', 7], ['Market opportunities', 4], ['Grid explained', 2], ['Workspace and tools', 2]]);
+  assert.equal(w.document.querySelector('#pgTabs nav:first-child a[data-key]').dataset.key, 'home');
   // one league tables item; the live pulse is a status, not a link; alerts are a bell in the header; Pro, About, the specification and Admin sit in the footer strip
   assert.equal([...w.document.querySelectorAll('#side a')].filter(a => /League tables/.test(a.textContent)).length, 1);
   assert.equal(w.document.querySelector('#pulse').tagName, 'DIV'); assert.equal(w.document.querySelector('#pulse').getAttribute('role'), 'status');
@@ -519,8 +560,8 @@ test('station table: every station, the ones paid with no plan to run, and the c
   }
 });
 
-test('command centre: the default page, with a brief, four figures, tabs over every section and links that keep the view', async () => {
-  const {w, $, T, until} = await openPage({url: 'https://example.test/'});
+test('command centre: the dashboard’s first view, with a brief, four figures, tabs over every section and links that keep the view', async () => {
+  const {w, $, T, until} = await openPage({url: 'https://example.test/?p=overview'});
   const pg = $('#pgData'), on = () => [...w.document.querySelectorAll('#pgData>[data-tab].tabon')].map(e => e.id).sort();
   assert.equal(pg.dataset.view, 'overview');
   assert.equal($('#side a[data-key=overview]').getAttribute('aria-current'), 'page');
@@ -782,7 +823,7 @@ test('guide tab: switches pages, works out the balancing charge for a home, and 
 });
 
 test('live view: units moved from plan, interconnector flows and boundaries, refreshing only while open', async () => {
-  const {$, w, text, until, counts, T} = await openPage();
+  const {$, w, text, until, counts, T} = await openPage({url: 'https://example.test/?p=overview'});
   assert.equal(counts.fuelinst || 0, 0, 'nothing live is fetched until the tab is opened');
   $('#mapTabs button[data-m=live]').click();
   try {
