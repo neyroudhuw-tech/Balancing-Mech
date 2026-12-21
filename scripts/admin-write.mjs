@@ -10,6 +10,7 @@ import {dirname, join} from 'node:path';
 import {parseCsv, sync as syncOwners} from './sync-owners.mjs';
 import {sync as syncLocations} from './sync-locations.mjs';
 import {sync as syncConfig} from './sync-config.mjs';
+import {appendLog} from './owner-log.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FILES = {owners: 'data/owners.csv', locations: 'data/locations.csv', config: 'data/config.json'};
@@ -65,7 +66,12 @@ export function writeRepo(ch) {
   const before = {ownersCsv: read(FILES.owners), locationsCsv: read(FILES.locations), configText: read(FILES.config)};
   const out = mergeChanges({ownersCsv: before.ownersCsv, locationsCsv: before.locationsCsv, config: JSON.parse(before.configText)}, ch);
   const changed = [];
-  if (out.ownersCsv !== before.ownersCsv) { writeFileSync(join(root, FILES.owners), out.ownersCsv); changed.push(FILES.owners); }
+  if (out.ownersCsv !== before.ownersCsv) {
+    writeFileSync(join(root, FILES.owners), out.ownersCsv); changed.push(FILES.owners);
+    // every owner change goes into the change history with who and why (WP-025)
+    const what = out.done.filter(d => /owners of/.test(d)).join('; ');
+    if (appendLog({by: 'Admin page', reason: String(ch.reason || '').trim().slice(0, 200) || `Edited on the Admin page: ${what}`}).length) changed.push('data/owners-changes.csv');
+  }
   if (out.locationsCsv !== before.locationsCsv) { writeFileSync(join(root, FILES.locations), out.locationsCsv); changed.push(FILES.locations); }
   if (out.config !== before.configText) { writeFileSync(join(root, FILES.config), out.config); changed.push(FILES.config); }
   const problems = [];

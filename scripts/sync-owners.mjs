@@ -4,6 +4,7 @@
 import {readFileSync, writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {dirname, join} from 'node:path';
+import {readLog, checkLog} from './owner-log.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CSV = join(root, 'data/owners.csv');
@@ -37,8 +38,10 @@ export function parseCsv(text) {
 // effective_from / effective_to (YYYY-MM-DD, either may be blank) date a stake: a row with neither is the ownership
 // as recorded, with no date. Shares must add to 1 on every date a dated row starts or ends, and among undated rows.
 const ISO = /^\d{4}-\d\d-\d\d$/;
-export function buildBlock(records, eol = '\n') {
-  const owners = {}, names = {}, viaLead = new Set(), src = {}, rowsBy = {}, problems = [];
+// log: data/owners-changes.csv rows (WP-025). The page gets each row's source and note (OWNER_REF, in the same order
+// as OWNERS), the change history (OWNER_LOG) and the edition (OWNER_ED: the latest change's date and the row count).
+export function buildBlock(records, eol = '\n', log = []) {
+  const owners = {}, names = {}, viaLead = new Set(), src = {}, ref = {}, rowsBy = {}, problems = [];
   for (const r of records) {
     const k = r.station_key, share = Number(r.share), from = r.effective_from || '', to = r.effective_to || '';
     if (!k || !r.owner_group) { problems.push(`missing key or owner: ${JSON.stringify(r)}`); continue; }
@@ -46,6 +49,7 @@ export function buildBlock(records, eol = '\n') {
     for (const [n, d] of [['effective_from', from], ['effective_to', to]]) if (d && !ISO.test(d)) problems.push(`${k}: ${n} ${d} is not YYYY-MM-DD`);
     if (from && to && from > to) problems.push(`${k}: effective_from ${from} is after effective_to ${to}`);
     (owners[k] ||= []).push(from || to ? [r.owner_group, share, from, to] : [r.owner_group, share]);
+    (ref[k] ||= []).push([r.source || '', r.note || '']);
     (rowsBy[k] ||= []).push({share, from, to});
     if (r.station && !names[k]) names[k] = r.station;
     if (/^lead/i.test(r.basis)) viaLead.add(k);
@@ -62,13 +66,18 @@ export function buildBlock(records, eol = '\n') {
   const js = 'const OWNERS=' + JSON.stringify(owners) + ';' + eol
     + 'for(const [k,v] of Object.entries(' + JSON.stringify(names) + '))if(!NAMES[k])NAMES[k]=v;' + eol
     + 'const OWNER_VIA_LEAD=new Set(' + JSON.stringify([...viaLead].sort()) + ');' + eol
-    + 'const OWNER_SRC=' + JSON.stringify(src) + ';' + eol;
+    + 'const OWNER_SRC=' + JSON.stringify(src) + ';' + eol
+    + 'const OWNER_REF=' + JSON.stringify(ref) + ';' + eol
+    + 'const OWNER_LOG=' + JSON.stringify(log.map(e => [e.date, e.change, e.station_key, e.owner_group, e.effective_from || '', Number(e.share), e.basis, e.source, e.effective_to || '', e.by, e.reason])) + ';' + eol
+    + 'const OWNER_ED=' + JSON.stringify({d: log.length ? log[log.length - 1].date : '', rows: records.length, changes: log.length}) + ';' + eol;
   return {js, problems, stations: Object.keys(owners).length};
 }
 
 export function sync({check = false} = {}) {
   const html = readFileSync(HTML, 'utf8');
-  const {js, problems, stations} = buildBlock(parseCsv(readFileSync(CSV, 'utf8')), html.includes('\r\n') ? '\r\n' : '\n');
+  const records = parseCsv(readFileSync(CSV, 'utf8')), log = readLog();
+  const {js, problems, stations} = buildBlock(records, html.includes('\r\n') ? '\r\n' : '\n', log);
+  problems.push(...checkLog(log, records).problems);
   const m = html.match(BEGIN); const e = html.indexOf(END);
   if (!m || e < 0) throw new Error('OWNERS:BEGIN / OWNERS:END markers not found in app/index.html');
   const start = m.index + m[0].length;

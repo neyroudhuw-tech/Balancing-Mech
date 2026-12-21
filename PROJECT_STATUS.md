@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-024.
+Last updated: 21 December 2026, after WP-025.
 
 ## Current position
 
@@ -31,7 +31,8 @@ Last updated: 21 December 2026, after WP-024.
 | WP-021 Central Alerts | Complete, merged to main (PR 48) |
 | WP-022 Consistent Exports and Reporting | Complete, merged to main (PR 49) |
 | WP-023 Central Financial Data Dictionary | Complete, merged to main (PR 50) |
-| WP-024 Data Quality and Provenance | Complete (DATA_QUALITY_AND_PROVENANCE.md) |
+| WP-024 Data Quality and Provenance | Complete, merged to main (PR 51) |
+| WP-025 Ownership Mapping Governance | Complete (OWNERSHIP_GOVERNANCE.md) |
 
 ## Completed tasks
 
@@ -548,6 +549,29 @@ No application code, data or configuration was changed.
 - Not done: labels on every individual chart point (a chart carries its product's labels), and a server-side
   ingestion log (there is no server; fetch times are per browser).
 
+### WP-025 (21 December 2026)
+
+- **Change history** (`data/owners-changes.csv`, `scripts/owner-log.mjs`, `npm run owners:log`): every row of the owner
+  map as added, changed or removed, with date, who and why, rebuilt from git from its first publication (27 November
+  2026, 86 rows). It must replay to `owners.csv` exactly (`checkLog`; the sync script warns and the test fails
+  otherwise). `--at DATE` rebuilds the map as recorded on any date, so an earlier owner analysis can be reproduced;
+  every owner CSV records the edition it used.
+- **Traceable assignments** (`ownTrace`): each stake's source (now per row, `OWNER_REF`), or the lead-party rule that
+  inferred it, or that nothing matched. In the drill-down, the asset profile, and a `method` column in the owner
+  CSVs; "Download the owner map with sources" gives every row.
+- **Unmapped asset reporting** (League tables, `#ownGov`): stations paid in the period with no owner group, their
+  share of the money, a CSV and "Suggest an owner"; plus how many are inferred.
+- **Correction workflow**: "Suggest an owner" and the asset profile's "Suggest a correction" open an email to the
+  corrections address with the station, what is shown and the edition; the Admin page's Write to repo records each
+  owner change in the history with a reason. The steps are in `OWNERSHIP_GOVERNANCE.md`.
+- Effective dates and joint venture shares were already in place (WP-011); no date is recorded yet because none has
+  been verified.
+- Live check (20 December 2026): 167 stations paid; 39 stakes verified, 23 high, 9 inferred, 113 stations unmapped
+  (10.7% of the money either way, mostly batteries traded by route-to-market companies: Welbar, Arenko, BGI, BP);
+  every assignment has a trace; no errors.
+- Not done: no stake was changed or dated (that needs verified sources); the unmapped list is a to-do for mapping
+  batteries, not filled in here.
+
 ## Live data check (21 December 2026)
 
 Network access to Elexon, NESO, Carbon Intensity, Octopus and Open-Meteo was allowed on 21 December 2026, so the page
@@ -578,7 +602,7 @@ Where to build (use built-in data), the Live grid map (BOALF and PN loaded as pa
 
 | Check | Result |
 |---|---|
-| `npm test` (162 tests after WP-024) | 162 pass, 0 fail (about 7 min) |
+| `npm test` (163 tests after WP-025) | 163 pass, 0 fail (about 7 min) |
 | All ten `sync-*` scripts | "no change": generated blocks match `data/` |
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
 | Real API data | Checked 21 December 2026 (see Live data check) |

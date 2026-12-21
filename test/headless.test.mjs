@@ -811,7 +811,7 @@ test('league tables: rankings with defined metrics, ownership confidence, dates,
   } finally { T.OWNERS.SEAB = was; }
   // the owner stations CSV carries confidence and dates
   w.__lastBlob = null; $('#ownStCsv').click();
-  assert.match((await blobText()).split('\r\n')[0], /lead_party,ownership_confidence,effective_from,effective_to,source$/);
+  assert.match((await blobText()).split('\r\n')[0], /lead_party,ownership_confidence,effective_from,effective_to,source,method$/);
   w.__lastBlob = null; $('#ownCsv').click();
   assert.match((await blobText()).split('\r\n')[0], /verified_share,high_confidence_share,inferred_share,unmapped_share$/);
   // the drill-down names each stake's confidence
@@ -5294,6 +5294,66 @@ test('data status labels (WP-024): six labels, every dataset and product labelle
   assert.ok(st.querySelector('.dq-actual') && st.querySelector('.dq-indicative'));
   if (/Estimate/.test(text(st))) assert.ok(st.querySelector('.dq-estimated'));
   // the change is logged
-  assert.match(T.DATA_LOG[0][1], /Data status labels/);
+  assert.ok(T.DATA_LOG.some(r => /Data status labels/.test(r[1])));
+  assert.deepEqual(errors, []);
+});
+
+/* ---------- ownership mapping governance (WP-025) ---------- */
+
+test('ownership governance (WP-025): every assignment traced to a source or rule, a replayable change history, unmapped stations reported, corrections routed', async () => {
+  const L = await import('../scripts/owner-log.mjs');
+  const {parseCsv} = await import('../scripts/sync-owners.mjs');
+  const csvNow = parseCsv(readFileSync(new URL('../data/owners.csv', import.meta.url), 'utf8'));
+  const log = parseCsv(readFileSync(new URL('../data/owners-changes.csv', import.meta.url), 'utf8'));
+  // the history accounts for every row of the owner map: replaying it gives owners.csv exactly
+  const {problems, pending} = L.checkLog(log, csvNow);
+  assert.deepEqual(problems, []); assert.equal(pending.length, 0);
+  assert.ok(log.every(e => e.by && e.reason && /^\d{4}-\d\d-\d\d$/.test(e.date)), 'every change says when, who and why');
+  // reproducible: the map as recorded before its first entry is empty, and a change appears only from its date
+  assert.equal(L.replay(log, '2026-11-26').length, 0);
+  const next = csvNow.map(r => r.station_key === 'SEAB' ? {...r, share: '0.5', note: 'checked again'} : r).filter(r => r.station_key !== 'CNQPS');
+  const add = L.diff(csvNow, next, {date: '2027-01-05', by: 'test', reason: 'source checked'});
+  assert.deepEqual(add.map(e => `${e.change} ${e.station_key}`).sort(), ['changed SEAB', 'changed SEAB', 'removed CNQPS']);
+  const log2 = [...log, ...add];
+  assert.equal(L.replay(log2, '2027-01-04').length, csvNow.length, 'before the change: the old map');
+  assert.equal(L.replay(log2).length, csvNow.length - 1, 'after it: the new one');
+  assert.equal(L.replay(log2).find(r => r.station_key === 'SEAB').note, 'checked again');
+  assert.match(L.checkLog(log, next).problems.join(), /CNQPS Uniper removed but not in data\/owners-changes\.csv/, 'an unrecorded change is caught');
+  assert.match(L.checkLog([{...log[0], reason: ''}], []).problems.join(), /no reason/);
+
+  const p = await openPage(), {T, $, w, text, blobText, errors} = p;
+  // the page carries the history and the edition, in step with the files
+  assert.equal(T.OWNER_LOG.length, log.length);
+  assert.deepEqual({...T.OWNER_ED}, {d: log.at(-1).date, rows: csvNow.length, changes: log.length});
+  // every assignment says where it comes from
+  assert.match(T.ownTrace(T.ownersOf('SEAB', '')[0]), /^Checked against its source: https:\/\/gem\.wiki\/Seabank_power_station\./);
+  assert.match(T.ownTrace(T.ownersOf('PEHE', 'SSE Thermal Generation')[0]), /^In the owner map because the lead party belongs to SSE; ownership not separately checked/);
+  assert.match(T.ownTrace(T.ownersOf('GYAR', 'RWE Generation UK plc')[0]), /lead party "RWE Generation UK plc" matches the rule \/\^RWE Generation\/i for RWE/);
+  assert.match(T.ownTrace(T.ownersOf('XYZ', 'Nobody Ltd')[0]), /matches no rule/);
+  for (const k of Object.keys(T.OWNERS)) for (const h of T.ownersOf(k, '')) assert.ok(T.ownTrace(h).length > 20, k);
+  assert.equal(T.ownHistory('SEAB').length, 2); assert.equal(T.ownHistory('SEAB')[0].c, 'added');
+  // a period: unmapped stations reported with a correction route; the owner CSVs carry the method and edition
+  await runOwners(p, '2026-11-01', '2026-11-05');
+  const O = T.getOWN(), U = T.unmappedRows(O.stations, O.b);
+  assert.ok(U.length && U.every(x => T.ownersOf(x.key, x.lead)[0].via === 'none'));
+  const gov = $('#ownGov'); assert.ok(gov, 'the governance block');
+  assert.match(text(gov), /not mapped to an owner group/); assert.match(text(gov), /Owner map as recorded on/);
+  const mail = gov.querySelector('a[href^="mailto:"]'); assert.ok(mail);
+  assert.match(decodeURIComponent(mail.getAttribute('href')), /subject=Ownership correction: .*\nShown now: Not mapped/);
+  gov.querySelector('[data-ork=unm]').click();
+  let c = await blobText(); assert.match(c.split('\r\n')[0], /^station_key,station,lead_party,offer_cashflow_gbp,bid_cashflow_gbp$/);
+  assert.match(c, /# Owner map as recorded on /);
+  gov.querySelector('[data-ork=log]').click();
+  c = await blobText(); assert.equal(c.split('\r\n').filter(l => l && !l.startsWith('#')).length, log.length + 1);
+  gov.querySelector('[data-ork=map]').click();
+  c = await blobText(); assert.match(c, /\r\nSEAB,Seabank,SSE,0\.5,checked,Verified,,,https:\/\/gem\.wiki\/Seabank_power_station,/);
+  w.__lastBlob = null; $('#ownStCsv').click();
+  c = await blobText(); assert.match(c, /,Checked against its source: https:\/\/gem\.wiki/); assert.match(c, /# Owner map as recorded on/);
+  // a station's profile: the trace, the history and "Suggest a correction"
+  T.openAsset('SEAB'); await p.until(() => !T.getAP().busy);
+  const own = [...$('#asset').querySelectorAll('.apsec')].find(s => /Owner/.test(text(s.querySelector('h3'))));
+  assert.match(text(own), /Checked against its source/); assert.match(text(own), /Change history \(2\)/);
+  assert.ok(own.querySelector('a[href^="mailto:corrections@constraintiq.uk"]'));
+  assert.match(T.DATA_LOG[0][1], /Owner map governance/);
   assert.deepEqual(errors, []);
 });
