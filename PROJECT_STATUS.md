@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-025.
+Last updated: 21 December 2026, after WP-026.
 
 ## Current position
 
@@ -32,7 +32,8 @@ Last updated: 21 December 2026, after WP-025.
 | WP-022 Consistent Exports and Reporting | Complete, merged to main (PR 49) |
 | WP-023 Central Financial Data Dictionary | Complete, merged to main (PR 50) |
 | WP-024 Data Quality and Provenance | Complete, merged to main (PR 51) |
-| WP-025 Ownership Mapping Governance | Complete (OWNERSHIP_GOVERNANCE.md) |
+| WP-025 Ownership Mapping Governance | Complete, merged to main (PR 52) |
+| WP-026 Data Pipeline Reliability | Complete |
 
 ## Completed tasks
 
@@ -572,6 +573,32 @@ No application code, data or configuration was changed.
 - Not done: no stake was changed or dated (that needs verified sources); the unmapped list is a to-do for mapping
   batteries, not filled in here.
 
+### WP-026 (21 December 2026)
+
+Review of the ingestion (what was already in place: Elexon's `get()` with a 60 s timeout and three tries; partial days named
+in the status line and not cached; the day cache in IndexedDB from D+3; per-dataset freshness from WP-018; the desktop
+error log). What changed:
+
+- **Found and fixed in the daily forecast job**: since 18 December Elexon gives NESO's day-ahead forecast as null and the
+  page falls back to NESO's NDF dataset, but the job only let the page reach the old address, so `neso_mw` (and the
+  corrected forecast) were blank for 19 to 22 December. The job now allows NDF; a local run against the real APIs refilled
+  NESO's figure for 19 and 20 December, and the next scheduled run fills the rest. The corrected forecast for those days
+  can't be remade (a day's forecast is never rewritten).
+- **Retries**: NESO, Octopus, Open-Meteo, the CORS-open European operators, the forecast record and the saved days index
+  now retry a busy server, a timeout, a dropped connection or a reply cut short, as Elexon already did (`fetchRT`).
+- **Missing never zero**: a day Elexon has not published (no cashflow rows) is "No data" in Compare days, not £0.
+- **Missing periods and monitoring**: the Data freshness tab lists saved days missing since 1 October 2026, whether the
+  saved days and the forecast record are behind, days without NESO's figure and complete days not scored, plus the
+  problems the page met during the visit (with a CSV). The daily jobs now raise GitHub warnings for days that did not
+  load, saved with parts missing or are still missing, and for a forecast run without NESO's figure.
+- **Stale or current**: a recent day (still being revised) fetched over an hour ago says so in the Command Centre's status.
+- **Historical storage**: checked that Elexon's indicative cashflows are created by D+2 and not revised afterwards, so the
+  day cache's rule (saved from D+3) is sound; no change needed.
+- Live check (21 December 2026): day 20 December loaded with nothing failed; NESO's costs through the new retry (624 days);
+  tomorrow reads as not published (`none`); 81 saved days since 1 October, none missing; no errors.
+- Not done: no server-side monitor or alerting (the site has no backend; GitHub's warnings and the freshness tab are what
+  there is), and no retry for the ENTSO-E and keyed sources, which have their own rate limiters in `europe.js`.
+
 ## Live data check (21 December 2026)
 
 Network access to Elexon, NESO, Carbon Intensity, Octopus and Open-Meteo was allowed on 21 December 2026, so the page
@@ -602,7 +629,7 @@ Where to build (use built-in data), the Live grid map (BOALF and PN loaded as pa
 
 | Check | Result |
 |---|---|
-| `npm test` (163 tests after WP-025) | 163 pass, 0 fail (about 7 min) |
+| `npm test` (164 tests after WP-026) | 164 pass, 0 fail (about 7 min) |
 | All ten `sync-*` scripts | "no change": generated blocks match `data/` |
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
 | Real API data | Checked 21 December 2026 (see Live data check) |

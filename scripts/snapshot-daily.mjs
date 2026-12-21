@@ -32,6 +32,15 @@ export function daysToLoad(have, today, from = FROM, n = BACKFILL) {
   return [...redo, ...miss];
 }
 
+// days since FROM up to yesterday with no snapshot saved (WP-026: missing-period detection)
+export function gaps(have, today, from = FROM) {
+  const out = [];
+  for (let d = from, last = shift(today, -1); d <= last; d = shift(d, 1)) if (!have.has(d)) out.push(d);
+  return out;
+}
+// a GitHub Actions warning annotation, so a problem shows on the run's summary and not only in its log
+export const warn = m => console.log(`::warning::${String(m).replace(/\r?\n/g, ' ')}`);
+
 // one line per day for index.json, the sitemap, the RSS feed and the day pages' neighbours
 export function headline(s) {
   const top = [...s.st].sort((a, b) => b.off - a.off)[0], gb = s.gasMWh + s.batMWh;
@@ -154,12 +163,13 @@ async function main(folder, asked) {
     $('#date').value = D;
     $('#form').dispatchEvent(new w.Event('submit', {cancelable: true}));
     await new Promise(r => setTimeout(r, 200));
-    try { await until(() => !$('#go').disabled, 10 * 60e3); } catch (e) { console.warn(D, 'timed out'); continue; }
+    try { await until(() => !$('#go').disabled, 10 * 60e3); } catch (e) { warn(`${D} timed out`); continue; }
     const M = T.MODEL();
-    if (!M || M.D !== D) { console.warn(D, 'did not load:', $('#statusText').textContent); continue; }
+    if (!M || M.D !== D) { warn(`${D} did not load: ${$('#statusText').textContent}`); continue; }
     if (M.cfOff <= 0 && !M.trdCost) { console.warn(D, 'has no balancing data yet'); continue; }
     const s = T.daySnap(M, [...hist.values()].filter(x => x.D < D));
-    if (s.fail.length && have.has(D) && !all) { console.warn(D, 'partly failed (' + s.fail.join(', ') + '): kept the earlier snapshot'); continue; }
+    if (s.fail.length && have.has(D) && !all) { warn(`${D} partly failed (${s.fail.join(', ')}): kept the earlier snapshot`); continue; }
+    if (s.fail.length) warn(`${D} saved with parts missing: ${s.fail.join(', ')}`);
     writeFileSync(join(dd, D + '.json'), JSON.stringify(s));
     hist.set(D, headline(s));
     if (browser) try { drawCard(browser, cardHtml(s, land, fonts), join(od, D + '.png')); } catch (e) { console.warn(D, 'card failed:', e.message); }
@@ -167,7 +177,10 @@ async function main(folder, asked) {
     console.log(`${D}: ${fmtM(s.total)}, ${s.st.length} stations${s.fail.length ? ', missing ' + s.fail.join(', ') : ''} (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
   }
   const days = readdirSync(dd).filter(f => f.endsWith('.json')).map(f => JSON.parse(readFileSync(join(dd, f), 'utf8')));
-  const A = aggregate(days);
+  const today = londonToday(), A = aggregate(days), missing = gaps(new Set(days.map(x => x.D)), today);
+  // yesterday is often not settled at the early run, so only older gaps are worth a warning
+  const old = missing.filter(d => d < shift(today, -1));
+  if (old.length) warn(`${old.length} day${old.length > 1 ? 's' : ''} since ${FROM} not saved: ${old.slice(0, 20).join(', ')}${old.length > 20 ? ' …' : ''}`);
   writeFileSync(join(folder, 'index.json'), JSON.stringify(A.index));
   writeFileSync(join(folder, 'league.json'), JSON.stringify(A.league));
   writeFileSync(join(folder, 'stations.json'), JSON.stringify(A.stations));

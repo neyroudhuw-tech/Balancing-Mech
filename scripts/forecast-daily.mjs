@@ -37,6 +37,8 @@ export function update(rows, {tom, ours, corr, model, made, fc, act}) {
     rows.set(k, {date: tom, sp: String(sp), model, ours_mw: mw(ours[sp]), neso_mw: mw(fc[tom]?.[sp]), actual_mw: '', made_at: made, corr_mw: mw(corr?.[sp])});
   }
   for (const r of rows.values()) {
+    // tomorrow's NESO figure only fills a blank (a run that could not reach NESO); earlier days take the noon-before one
+    if (r.date === tom && !r.neso_mw && fc[tom]?.[+r.sp] > 0) r.neso_mw = mw(fc[tom][+r.sp]);
     if (r.date >= tom) continue;
     const a = act[r.date], f = fc[r.date];
     if (f?.[+r.sp] > 0) r.neso_mw = mw(f[+r.sp]);
@@ -50,7 +52,7 @@ async function main(file) {
   const vc = new VirtualConsole();
   vc.on('error', m => process.stderr.write('page: ' + String(m).slice(0, 200) + '\n'));
   // only what the forecast needs; the page's own day load is answered with nothing
-  const need = /api\.neso\.energy|\/demand\/outturn|\/forecast\/demand|\/generation\/actual\/per-type\/wind-and-solar|\/forecast\/generation\/wind-and-solar|open-meteo\.com/;
+  const need = /api\.neso\.energy|\/demand\/outturn|\/forecast\/demand|\/datasets\/NDF|\/generation\/actual\/per-type\/wind-and-solar|\/forecast\/generation\/wind-and-solar|open-meteo\.com/;
   const T = {demand: true, lab: true, noProxy: true};
   const dom = new JSDOM(html, {url: 'http://localhost/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc, beforeParse(w) {
     w.__bmwTest = T;
@@ -65,10 +67,13 @@ async function main(file) {
   T.loadDemand();
   await until(() => T.DEM.act && !T.DEM.busy || T.DEM.err, 20 * 60e3);
   if (T.DEM.err) throw new Error('demand did not load: ' + T.DEM.err);
-  if (T.DEM.fail.length) console.warn('Did not load:', T.DEM.fail.join(', '));
   const D = T.DEM, tom = T.shift(T.londonToday(), 1), model = 'v' + T.demVer();
   const ours = D.fwx ? T.demPredict(tom, D.wx, tom) : null, corr = D.fwx && D.fc[tom] ? T.demCorr(tom, tom) : null;
-  if (!ours || !ours.some(v => v > 0)) console.warn('No forecast for', tom, '(no weather forecast)');
+  // WP-026: problems show as warnings on the run's summary, not only in its log
+  const warn = m => console.log(`::warning::${m}`);
+  if (T.DEM.fail.length) warn('Did not load: ' + T.DEM.fail.join(', '));
+  if (!ours || !ours.some(v => v > 0)) warn(`No forecast for ${tom} (no weather forecast)`);
+  if (!D.fc[tom]?.some(v => v > 0)) warn(`NESO's day-ahead forecast for ${tom} did not load: neso_mw and corr_mw are blank for it`);
   const rows = update(readTrack(existsSync(file) ? readFileSync(file, 'utf8') : ''), {tom, ours, corr, model, made: new Date().toISOString().slice(0, 16) + 'Z', fc: D.fc, act: D.act});
   writeFileSync(file, writeTrack(rows));
   const days = new Set([...rows.values()].map(r => r.date));

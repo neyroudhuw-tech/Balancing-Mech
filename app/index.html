@@ -1534,7 +1534,10 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms*(window.__bmwTest?.backoff??1)));
 function failWords(e){let m=String(e?.message??e??'').trim().replace(/[.\s]+$/,'');
   if(/^(TypeError: )?(Failed to fetch|NetworkError|Load failed|Network request failed)/i.test(m))m='the connection failed (offline, blocked, or the source did not answer)';
   return m||'no reason given'}
-const logErr=(where,e)=>{const m=`${where}: ${(e&&(e.stack||e.message))||e}`;try{console.error(m)}catch(_){}try{window.bmw?.logError?.(m)}catch(_){}};
+// The last ERRLOG_MAX problems of this visit, newest first, for the Data freshness tab (WP-026); kept in memory only.
+const ERRLOG=[],ERRLOG_MAX=50;
+const logErr=(where,e)=>{const m=`${where}: ${(e&&(e.stack||e.message))||e}`;try{console.error(m)}catch(_){}try{window.bmw?.logError?.(m)}catch(_){}
+  try{ERRLOG.unshift({t:new Date().toISOString(),where:String(where),msg:String((e&&e.message)||e||'').slice(0,240)});ERRLOG.length=Math.min(ERRLOG.length,ERRLOG_MAX)}catch(_){}};
 window.addEventListener('error',e=>logErr('uncaught',e.error||e.message));
 window.addEventListener('unhandledrejection',e=>logErr('unhandled promise',e.reason));
 const TEST=window.__bmwTest||null; // set only by test/headless.test.mjs
@@ -1590,6 +1593,27 @@ async function get(path){
     }finally{clearTimeout(timer)}
   }
   dsMark(path,last);throw last;
+}
+// The other sources' requests (NESO, Octopus, Open-Meteo, the CORS-open European operators, the forecast record) go
+// through fetchRT (WP-026): the page's timeout, and up to RETRY_N tries on 429, 5xx, a timeout, a dropped connection or a
+// reply cut short; other 4xx answers are not retried. `pass` lists statuses returned to the caller instead of thrown.
+const RETRY_N=3;
+async function fetchRT(url,who,o={}){
+  let last;
+  for(let a=0;a<RETRY_N;a++){
+    const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),TIMEOUT);
+    try{
+      const r=await fetch(url,{...(o.init||{}),signal:ac.signal});
+      if(o.pass?.includes(r.status))return {status:r.status,data:null};
+      if(r.status===429||r.status>=500)last=new Error(`HTTP ${r.status} from ${who}`);
+      else if(!r.ok)throw Object.assign(new Error(`HTTP ${r.status} from ${who}`),{final:true});
+      else if(o.text)return {status:r.status,data:await r.text()};
+      else{try{return {status:r.status,data:await r.json()}}catch(e){if(ac.signal.aborted)throw e;last=new Error(`${who} sent a reply that could not be read`)}}
+    }catch(e){if(e.final)throw e;last=ac.signal.aborted?new Error(`${who} did not respond within ${TIMEOUT/1000}s`):e}
+    finally{clearTimeout(timer)}
+    if(a<RETRY_N-1)await sleep(700*(a+1));
+  }
+  throw last;
 }
 // DISBSAD only accepts a from/to range inside one calendar date, so the day is fetched in two parts
 const getDis=D=>Promise.all([get(`/datasets/DISBSAD?from=${D}T00:00Z&to=${D}T23:59Z`),get(`/datasets/DISBSAD?from=${shift(D,-1)}T22:00Z&to=${shift(D,-1)}T23:59Z`).catch(e=>{logErr(`trades for the evening before ${D}`,e);return []})]).then(a=>a.flat());
@@ -2187,11 +2211,8 @@ function levelAt(segs,t){
   return best?best.v:null;
 }
 async function getNeso(sql){
-  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),TIMEOUT);
-  try{const r=await fetch(NESO_SQL+encodeURIComponent(sql),{signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status+' from NESO');
-    const j=await r.json();if(!j.success)throw new Error('NESO query failed');dsMark(sql);return j.result.records}
-  catch(e){const x=ac.signal.aborted?new Error(`NESO did not respond within ${TIMEOUT/1000}s`):e;dsMark(sql,x);throw x}
-  finally{clearTimeout(timer)}
+  try{const j=(await fetchRT(NESO_SQL+encodeURIComponent(sql),'NESO')).data;if(!j?.success||!Array.isArray(j.result?.records))throw new Error('NESO query failed');dsMark(sql);return j.result.records}
+  catch(e){dsMark(sql,e);throw e}
 }
 // what NESO's instructions mean unit by unit: latest acceptance level minus the unit's plan at the same moment
 function liveUnits(acc,pnBy,ref,now){
@@ -3181,11 +3202,8 @@ const NESO_API='https://api.neso.energy/api/3/action/';
 const COST_CATS=['Energy Imbalance','Frequency Control','Positive Reserve','Constraints','Negative Reserve','Other'];
 const COSTS={d:null,tar:null,err:'',busy:false,rng:+(store.get('bmw_crange')||365)};
 async function nesoAction(action){
-  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),TIMEOUT);
-  try{const r=await fetch(NESO_API+action,{signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status+' from NESO');
-    const j=await r.json();if(!j.success)throw new Error('NESO request failed');dsMark(action);return j.result}
-  catch(e){const x=ac.signal.aborted?new Error(`NESO did not respond within ${TIMEOUT/1000}s`):e;dsMark(action,x);throw x}
-  finally{clearTimeout(timer)}
+  try{const j=(await fetchRT(NESO_API+action,'NESO')).data;if(!j?.success)throw new Error('NESO request failed');dsMark(action);return j.result}
+  catch(e){dsMark(action,e);throw e}
 }
 // NESO adds a resource for each financial year, so the latest two are found by name
 const nesoYears=async(pkg,re)=>(await nesoAction('package_show?id='+pkg)).resources.filter(r=>r.datastore_active&&re.test(r.name)).sort((a,b)=>a.name.localeCompare(b.name)).slice(-2).map(r=>r.id);
@@ -3312,11 +3330,9 @@ const octPay=pay=>pay==='dd'?'DIRECT_DEBIT':pay==='sc'?'NON_DIRECT_DEBIT':null;
 async function octGet(path){
   const out=[];let url=OCT+path;
   for(let n=0;url&&n<10;n++){
-    const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),TIMEOUT);
-    try{const r=await fetch(url,{signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status+' from Octopus Energy');const j=await r.json();
-      dsMark(url);if(!Array.isArray(j.results))return j;out.push(...j.results);url=j.next||null}
-    catch(e){const x=ac.signal.aborted?new Error(`Octopus Energy did not respond within ${TIMEOUT/1000}s`):e;dsMark(url,x);throw x}
-    finally{clearTimeout(timer)}
+    try{const j=(await fetchRT(url,'Octopus Energy')).data;
+      dsMark(url);if(!Array.isArray(j?.results))return j;out.push(...j.results);url=j.next||null}
+    catch(e){dsMark(url,e);throw e}
   }
   return out;
 }
@@ -3490,15 +3506,13 @@ function spHour(D,sp){const off=new Date(D+'T12:00Z').toLocaleString('en-GB',{ti
 const spClock=sp=>`${String((sp-1)>>1).padStart(2,'0')}:${sp%2?'00':'30'}`;
 async function omGet(base,q,suf=''){
   const u=`${base}?latitude=${WX_PTS.map(p=>p[0]).join(',')}&longitude=${WX_PTS.map(p=>p[1]).join(',')}&hourly=${['temperature_2m','shortwave_radiation','wind_speed_100m','cloud_cover'].map(v=>v+suf).join(',')}&timezone=UTC&${q}`;
-  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),TIMEOUT);
-  try{const r=await fetch(u,{signal:ac.signal});if(!r.ok){const x=new Error('HTTP '+r.status+' from Open-Meteo');dsMark(u,x);throw x}
-    let j=await r.json();if(!Array.isArray(j))j=[j];dsMark(u);
+  try{let j;try{j=(await fetchRT(u,'Open-Meteo')).data}catch(e){dsMark(u,e);throw e}
+    if(!Array.isArray(j))j=[j];dsMark(u);
     const out={};
     j.forEach((loc,i)=>{const w=WX_PTS[i][2],H=loc.hourly||{};(H.time||[]).forEach((t,k)=>{const T=H['temperature_2m'+suf]?.[k],R=H['shortwave_radiation'+suf]?.[k],V=H['wind_speed_100m'+suf]?.[k],C=H['cloud_cover'+suf]?.[k];if(T==null)return;const o=out[t.slice(0,13)]||(out[t.slice(0,13)]={t:0,r:0,v:0,c:0,w:0});o.t+=T*w;o.r+=(R||0)*w;o.v+=(V||0)*w;o.c+=(C??50)*w;o.w+=w})});
     for(const k in out){const o=out[k];out[k]={t:o.t/o.w,r:o.r/o.w,v:o.v/o.w,c:o.c/o.w}}
     return out}
-  catch(e){throw ac.signal.aborted?new Error(`Open-Meteo did not respond within ${TIMEOUT/1000}s`):e}
-  finally{clearTimeout(timer)}
+  catch(e){throw e}
 }
 // a long range in pieces of about four months, three at a time: two years in one request is slow enough to time out
 async function omSpan(base,from,to,suf=''){
@@ -3922,12 +3936,12 @@ async function loadLab(){
 function trackRows(text){
   const L=text.trim().split(/\r?\n/),h=L.shift()?.split(',')||[],ix=k=>h.indexOf(k),by={};
   for(const l of L){const c=l.split(','),D=c[ix('date')],sp=+c[ix('sp')];if(!D||!sp)continue;const x=by[D]||(by[D]={D,model:c[ix('model')],made:c[ix('made_at')],o:[],n:[],a:[]});
-    x.o[sp]=+c[ix('ours_mw')]||NaN;x.n[sp]=+c[ix('neso_mw')]||NaN;x.a[sp]=+c[ix('actual_mw')]||NaN;(x.c=x.c||[])[sp]=ix('corr_mw')>=0?+c[ix('corr_mw')]||NaN:NaN}
-  return Object.values(by).sort((a,b)=>a.D.localeCompare(b.D)).map(x=>({D:x.D,model:x.model,made:x.made,ours:mae(x.a,x.o),neso:mae(x.a,x.n),corr:mae(x.a,x.c||[]),done:x.a.some(v=>v>0),peak:Math.max(...x.o.filter(isFinite))}));
+    x.o[sp]=+c[ix('ours_mw')]||NaN;x.n[sp]=+c[ix('neso_mw')]||NaN;if(x.n[sp]>0)x.nn=(x.nn||0)+1;x.a[sp]=+c[ix('actual_mw')]||NaN;(x.c=x.c||[])[sp]=ix('corr_mw')>=0?+c[ix('corr_mw')]||NaN:NaN}
+  return Object.values(by).sort((a,b)=>a.D.localeCompare(b.D)).map(x=>({D:x.D,model:x.model,made:x.made,ours:mae(x.a,x.o),neso:mae(x.a,x.n),corr:mae(x.a,x.c||[]),done:x.a.some(v=>v>0),nesoN:x.nn||0,peak:Math.max(...x.o.filter(isFinite))}));
 }
 async function loadTrack(){
   if(LAB.track||LAB.trackBusy)return;LAB.trackBusy=true;LAB.trackErr='';
-  try{const r=await fetch(TRACK_URL,{cache:'no-store'});if(r.status===404)LAB.track=[];else if(!r.ok)throw new Error('HTTP '+r.status+' from GitHub');else{LAB.track=trackRows(await r.text());dsNote('track')}}
+  try{const r=await fetchRT(TRACK_URL,'GitHub',{text:true,pass:[404],init:{cache:'no-store'}});if(r.status===404)LAB.track=[];else{LAB.track=trackRows(r.data);dsNote('track')}}
   catch(e){LAB.trackErr=e.message||String(e);dsNote('track',e);logErr('forecast track record',e)}
   LAB.trackBusy=false;renderForecasts();
 }
@@ -6357,7 +6371,8 @@ async function loadLight(D){
   for(const x of b){if(!x.totalCashflow)continue;bid+=x.totalCashflow;if(x.bmUnit)S(x)[1]+=x.totalCashflow}
   for(const k in st){st[k][0]=Math.round(st[k][0]);st[k][1]=Math.round(st[k][1])}
   for(const x of dis||[])if(x.settlementDate===D)trd+=x.cost;
-  const res={D,off,bid,trd,trdOk:!!dis,st,leads};
+  // Elexon answering with no cashflow rows at all means the day is not published (yet), never a day of £0 (WP-026)
+  const res={D,off,bid,trd,trdOk:!!dis,st,leads,none:!o.length&&!b.length};
   if(stable&&off>0&&dis)await dayCache.put(D,res);
   else if(off>0&&dis)LMEM.set(D,{t:Date.now(),v:res});
   return res;
@@ -6375,7 +6390,7 @@ $('#cmpForm').addEventListener('submit',async e=>{
   $('#cmpGo').disabled=true;const res=[];
   for(const [i,d] of days.entries()){
     $('#cmpStatus').textContent=`Loading ${dayLabel(d)} (${i+1} of ${days.length})…`;
-    try{res.push(lightSummary(await loadLight(d)))}catch(err){logErr(`compare days, ${d}`,err);res.push({D:d,err:true})}
+    try{const c=await loadLight(d);res.push(c.none?{D:d,err:true,none:true}:lightSummary(c))}catch(err){logErr(`compare days, ${d}`,err);res.push({D:d,err:true,why:failWords(err)})}
     renderCmp(res);
   }
   $('#cmpStatus').textContent=`Compared ${days.length} day${days.length>1?'s':''}.${days.length===cap&&b>days[cap-1]?` Capped at ${cap} days.${proNote('cmp')}`:''}${CMP_AUTO===1?` These days were already saved ${HERE}, so nothing was fetched.`:''}`;
@@ -6399,7 +6414,7 @@ async function cmpAuto(){
 function renderCmp(res){
   CMPRES=res;if(PAGE==='product')renderProduct();
   const ok=res.filter(r=>!r.err),max=Math.max(1,...ok.map(r=>r.total));
-  $('#cmp').innerHTML=`<thead><tr><th>Day</th><th class="num">Offers</th><th class="num">Bids</th><th class="num">BM net</th><th class="num">Trades</th><th class="num">BM + trades</th><th class="hide-sm"></th><th>Top station</th><th class="hide-sm">Top lead party</th></tr></thead><tbody>${res.map(r=>r.err?`<tr><td>${esc(dayLabel(r.D))}</td><td colspan="8" class="err">Could not load</td></tr>`:`<tr><td><b>${esc(dayLabel(r.D))}</b></td><td class="num">${esc(fmtM(r.off))}</td><td class="num">${esc(fmtM(r.bid))}</td><td class="num">${esc(fmtM(r.net))}</td><td class="num"${r.trdOk?'':' data-tip="NESO trades did not load for this day"'}>${r.trdOk?esc(fmtM(r.trd)):'–'}</td><td class="num"><b>${r.trdOk?esc(fmtM(r.total)):'–'}</b></td><td class="barcell hide-sm"><span class="hbar" style="width:${r.trdOk?Math.max(0,r.total/max*100).toFixed(1):0}%"></span></td><td>${r.ts?`${esc(r.ts.name)} <span class="muted">${esc(fmtM(r.ts.v))}</span>`:'–'}</td><td class="hide-sm">${r.tl?`${esc(r.tl[0])} <span class="muted">${esc(fmtM(r.tl[1]))}</span>`:'–'}</td></tr>`).join('')}</tbody>`;
+  $('#cmp').innerHTML=`<thead><tr><th>Day</th><th class="num">Offers</th><th class="num">Bids</th><th class="num">BM net</th><th class="num">Trades</th><th class="num">BM + trades</th><th class="hide-sm"></th><th>Top station</th><th class="hide-sm">Top lead party</th></tr></thead><tbody>${res.map(r=>r.err?`<tr><td>${esc(dayLabel(r.D))}</td><td colspan="8" class="err">${r.none?'No data: Elexon has not published this day\'s cashflows (not counted as £0)':'Did not load'+(r.why?': '+esc(r.why):'')}</td></tr>`:`<tr><td><b>${esc(dayLabel(r.D))}</b></td><td class="num">${esc(fmtM(r.off))}</td><td class="num">${esc(fmtM(r.bid))}</td><td class="num">${esc(fmtM(r.net))}</td><td class="num"${r.trdOk?'':' data-tip="NESO trades did not load for this day"'}>${r.trdOk?esc(fmtM(r.trd)):'–'}</td><td class="num"><b>${r.trdOk?esc(fmtM(r.total)):'–'}</b></td><td class="barcell hide-sm"><span class="hbar" style="width:${r.trdOk?Math.max(0,r.total/max*100).toFixed(1):0}%"></span></td><td>${r.ts?`${esc(r.ts.name)} <span class="muted">${esc(fmtM(r.ts.v))}</span>`:'–'}</td><td class="hide-sm">${r.tl?`${esc(r.tl[0])} <span class="muted">${esc(fmtM(r.tl[1]))}</span>`:'–'}</td></tr>`).join('')}</tbody>`;
 }
 
 /* ---------- two periods side by side (WP-015) ---------- */
@@ -7977,10 +7992,8 @@ async function proxyJson(src,path,q){
   const r=await window.bmw.europe.fetchJson(src,path,q),id=src==='umm'?'eu-umm':'eu-nat';if(r?.error){const e=new Error(r.error);dsNote(id,e);throw e}dsNote(id);return r.json;
 }
 async function directJson(url,who){
-  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),TIMEOUT);
-  try{const r=await fetch(url,{signal:ac.signal});if(!r.ok)throw new Error(`HTTP ${r.status} from ${who}`);const j=await r.json();dsMark(url);return j}
-  catch(e){const x=ac.signal.aborted?new Error(`${who} did not respond within ${TIMEOUT/1000}s`):e;dsMark(url,x);throw x}
-  finally{clearTimeout(timer)}
+  try{const j=(await fetchRT(url,who)).data;dsMark(url);return j}
+  catch(e){dsMark(url,e);throw e}
 }
 // a chart row's sp decides where drawLines puts time labels: every 6 hours here, whatever the resolution
 const spEvery6h=(ms,start)=>{const m=Math.round((ms-start)/6e4);return m%360===0?1:2};
@@ -8775,6 +8788,9 @@ function ccNesoTot(D){const x=COSTS.d?.find(r=>r.D===D);
 // data status: the day, which parts loaded, the comparison window and NESO's total
 // the loaded day as one record (WP-024): Elexon's latest createdDateTime in the stack is the source timestamp; M.got is
 // when the page fetched it (a day taken from the in-memory cache keeps its first fetch time)
+const dayStale=(M,now=Date.now())=>!!(M?.got&&M.D>shift(londonToday(),-3)&&now-Date.parse(M.got)>36e5);
+// the status line says so once the hour passes, without waiting for something else to redraw it
+if(!TEST)setInterval(()=>{try{if(MODEL&&dayStale(MODEL)&&!$('#ccStale')&&$('#ccStatus'))$('#ccStatus').innerHTML=ccStatus(MODEL)}catch(e){}},5*6e4);
 function dayRec(M){
   const miss=M.failed.map(k=>CTX_NAMES[k]||k);if(M.stackFail)miss.push(`${M.stackFail} of ${M.stackN} half-hours of acceptances`);
   return dqRec({src:'Elexon Insights Solution: indicative settlement cashflows, the bid-offer acceptance stack and NESO trades (DISBSAD), with system prices, generation and the unit list',
@@ -8790,6 +8806,8 @@ function ccStatus(M){
   const C=VS&&VS.D===M.D?VS:null,N=ccNesoTot(M.D);
   const P=[`<span><b>Settlement date:</b> ${esc(dayLabel(M.D))}</span>`,`<span>${dqTag('indicative')} Indicative settlement: final runs will move it</span>`];
   if(M.got)P.push(`<span>Fetched ${esc(dqTime(M.got))}</span>`);
+  // WP-026: a recent day fetched over an hour ago may have been revised since (Elexon's cashflows settle by about D+2)
+  if(dayStale(M))P.push(`<span class="dsst behind" id="ccStale">Fetched over an hour ago and still being revised: load it again for the latest</span>`);
   if(M.created)P.push(`<span>Data created ${esc(new Date(M.created).toLocaleString('en-GB',{timeZone:'Europe/London',dateStyle:'medium',timeStyle:'short'}))}</span>`);
   P.push(miss.length?`<span class="bad">Incomplete: ${esc(miss.join(', '))} did not load</span>`:'<span class="ok">Every part loaded</span>');
   P.push(`<span>${C?(C.done<C.n?`Comparing with the seven days before: ${C.done} of ${C.n} checked`:`Compared with ${C.days.length} of the seven days before`):'Not compared with earlier days'}</span>`);
@@ -9276,6 +9294,7 @@ const CALCS=[
 const calcsFor=p=>CALCS.filter(c=>c.prods.includes(p.id));
 // changes to the data and how it is worked out, newest first: [date, area, what changed]
 const DATA_LOG=[
+  ['2026-12-21','Data pipeline reliability','NESO, Octopus, Open-Meteo, the European operators and the forecast record are now retried on a busy server, a timeout or a cut-off reply, as Elexon already was. A day Elexon has not published reads "No data" in Compare days instead of £0. The daily forecast job had stopped recording NESO\'s forecast on 19 December (it did not let the page reach NESO\'s NDF dataset, its fallback since 18 December); fixed, and earlier days\' NESO figures refill on the next run. Data freshness lists missing saved days, the forecast record\'s gaps and this visit\'s problems; a recent day fetched over an hour ago says so.'],
   ['2026-12-21','Owner map governance','Every stake now names its source or the rule that inferred it (method in the owner CSVs); the owner map has a change history (data/owners-changes.csv, from 27 November 2026), an edition on every owner CSV, unmapped stations listed on League tables with a correction route, and Admin page changes recorded with a reason. No stake changed.'],
   ['2026-12-21','Data status labels','Six labels (ACTUAL, INDICATIVE, ESTIMATED, FORECAST, INFERRED, UNVERIFIED) on every dataset, data product, product CSV, schema and report, and a record panel (source, source time, fetched, status, confidence, transformation, limitations) for the loaded day, NESO\'s balancing costs and the next 48 hours. Owner map rows by lead party now read UNVERIFIED and lead-party name matches INFERRED. No figure changed.'],
   ['2026-12-21','Payments received','One definition everywhere (offers above zero over the span plus bids NESO paid for day by day). Owner alerts counted offers above zero day by day; they now follow League tables and Two periods side by side. Stored alert history is unchanged.'],
@@ -9388,8 +9407,46 @@ function catTab(){
     <p class="btnrow"><button type="button" class="go" data-dsact="check"${DSCHK?' disabled':''}>${DSCHK?'Checking…':'Check now'}</button><span class="small">${n('ok')} loaded, ${n('behind')} behind, ${n('bad')} failed, ${n('none')} not loaded yet.</span></p>
     ${DSP.sp?`<p class="small">Elexon's system prices for ${esc(dayLabel(DSP.D))} run to settlement period ${DSP.sp}.</p>`:''}${T.length?`<p class="small">Forecast record: latest day ${esc(dayLabel(dsLast(T.map(r=>r.D))))}${nb?`; NESO's figure is missing on ${nb} of the ${tb.length} scored days in the last week`:''}.</p>`:''}
     <div class="scroll"><table class="ptab"><thead><tr><th>Dataset</th><th>Status</th><th>Last loaded ${esc(HERE)}</th><th>Latest data held</th><th>Expect</th></tr></thead><tbody>${R.map(({d,s})=>{const o=DSOK[d.id]||{},h=d.held?.()||'';
-      return `<tr><td><button type="button" class="linkbtn" data-ds="${d.id}">${esc(d.n)}</button></td><td><span class="dsst ${s.k}">${esc(s.t)}</span></td><td>${esc(d.kind==='built'?(d.ed?.()||'Built in'):o.ok?dsWhen(o.ok):'')}${o.fail&&(!o.ok||o.fail>o.ok)?` <span class="dsst bad">${esc(o.err||'failed')}</span>`:''}</td><td>${esc(h?dayLabel(h):'')}</td><td>${d.lag?`Within ${d.lag} day${d.lag>1?'s':''}`:esc(d.freq)}</td></tr>`}).join('')}</tbody></table></div>`}
+      return `<tr><td><button type="button" class="linkbtn" data-ds="${d.id}">${esc(d.n)}</button></td><td><span class="dsst ${s.k}">${esc(s.t)}</span></td><td>${esc(d.kind==='built'?(d.ed?.()||'Built in'):o.ok?dsWhen(o.ok):'')}${o.fail&&(!o.ok||o.fail>o.ok)?` <span class="dsst bad">${esc(o.err||'failed')}</span>`:''}</td><td>${esc(h?dayLabel(h):'')}</td><td>${d.lag?`Within ${d.lag} day${d.lag>1?'s':''}`:esc(d.freq)}</td></tr>`}).join('')}</tbody></table></div>${jobHtml()}${errLogHtml()}`}
   return '';
+}
+// The two daily jobs (WP-026): which saved days are missing since the first one, and whether the forecast record is
+// behind or missing NESO's figure or the actual. idx: /data/index.json (newest first); track: trackRows(forecasts.csv).
+const SNAP_FROM='2026-10-01';
+function jobHealth(idx,track,now=Date.now()){
+  const today=new Date(now).toISOString().slice(0,10),hr=new Date(now).getUTCHours()+new Date(now).getUTCMinutes()/60;
+  const out={};
+  if(Array.isArray(idx)){
+    // the snapshot job runs at 07:40 and 12:40 UTC for the days up to yesterday
+    const expect=shift(today,hr>=9?-1:-2),have=new Set(idx.map(x=>x?.D).filter(Boolean)),last=dsLast([...have]),missing=[];
+    for(let d=SNAP_FROM;d<=expect;d=shift(d,1))if(!have.has(d))missing.push(d);
+    out.snaps={last,expect,missing,behind:!last||last<expect,n:have.size};
+  }
+  if(Array.isArray(track)){
+    // the forecast job runs at 13:15 UTC for tomorrow; a day is complete for scoring two days after it
+    const expect=shift(today,hr>=15?1:0),last=dsLast(track.map(r=>r.D));
+    out.track={last,expect,behind:!last||last<expect,
+      noNeso:track.filter(r=>!r.nesoN&&r.D>=shift(today,-60)).map(r=>r.D),
+      noActual:track.filter(r=>!r.done&&r.D<=shift(today,-2)).map(r=>r.D)};
+  }
+  return out;
+}
+const dayList=a=>a.length>6?`${a.slice(0,5).map(dayLabel).join(', ')} and ${a.length-5} more`:a.map(dayLabel).join(', ');
+function jobHtml(){
+  const H=jobHealth(DAYPAGES&&BRIEF_ST==='ok'?BRIEF_HIST:null,LAB.trackErr?null:LAB.track),S=H.snaps,K=H.track;
+  const snap=!DAYPAGES?'Saved days are served only on constraintiq.uk, so they cannot be checked from this copy.'
+    :BRIEF_ST.startsWith('fail:')?`<span class="dsst bad">Did not load: ${esc(BRIEF_ST.slice(5))}</span>`
+    :!S?(BRIEF_ST==='busy'?'Reading…':'Not read yet: press Check now.')
+    :`${S.n} days saved, the latest ${S.last?esc(dayLabel(S.last)):'none'}${S.behind?` <span class="dsst behind">behind: ${esc(dayLabel(S.expect))} was due</span>`:' <span class="dsst ok">up to date</span>'}. ${S.missing.length?`<b>Missing since ${esc(dayLabel(SNAP_FROM))}:</b> ${esc(dayList(S.missing))}.`:`None missing since ${esc(dayLabel(SNAP_FROM))}.`}`;
+  const trk=LAB.trackErr?`<span class="dsst bad">Did not load: ${esc(LAB.trackErr)}</span>`:!K?(LAB.trackBusy?'Reading…':'Not read yet: press Check now.')
+    :`Latest forecast for ${K.last?esc(dayLabel(K.last)):'no day'}${K.behind?` <span class="dsst behind">behind: ${esc(dayLabel(K.expect))} was due</span>`:' <span class="dsst ok">up to date</span>'}. ${K.noNeso.length?`<b>NESO's forecast missing:</b> ${esc(dayList(K.noNeso))}. `:''}${K.noActual.length?`<b>Not scored though complete:</b> ${esc(dayList(K.noActual))}.`:''}`;
+  return `<section class="catgrp" id="jobHealth"><h3>Daily jobs</h3><p class="small muted">ConstraintIQ's two scheduled jobs, checked from what they have published. A missing day is listed, never counted as zero.</p>
+    <dl class="pmeta"><dt>Daily pages (saved days)</dt><dd>${snap}</dd><dt>Demand forecast record</dt><dd>${trk}</dd></dl></section>`;
+}
+function errLogHtml(){
+  return `<section class="catgrp" id="errLog"><h3>Problems during this visit</h3>${ERRLOG.length?`<p class="small muted">The latest ${ERRLOG.length} problem${ERRLOG.length>1?'s':''} the page met ${HERE}, newest first. Kept in memory only; nothing is sent anywhere.${window.bmw?.admin?.openLog?' The desktop app also writes them to its error log.':''}</p>
+    <div class="scroll"><table class="ptab"><thead><tr><th>When</th><th>Where</th><th>What happened</th></tr></thead><tbody>${ERRLOG.map(e=>`<tr><td>${esc(dsWhen(e.t))}</td><td>${esc(e.where)}</td><td>${esc(e.msg)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="btnrow"><button type="button" class="ghost" data-dsact="errcsv">Download as CSV</button></p>`:'<p class="small muted">None so far.</p>'}</section>`;
 }
 let DSCHK=false;
 async function dsCheck(){
@@ -9426,6 +9483,7 @@ document.addEventListener('click',e=>{
   const y=e.target.closest('[data-dscopy]');if(y){const s=$('#'+y.dataset.dscopy)?.textContent||'';(navigator.clipboard?.writeText?navigator.clipboard.writeText(s):Promise.reject()).then(()=>{y.textContent='Copied'},()=>{y.textContent='Select the text to copy'});return}
   const a=e.target.closest('[data-dsact]');if(!a)return;
   if(a.dataset.dsact==='check')dsCheck();
+  else if(a.dataset.dsact==='errcsv')csv(`constraintiq-problems-${londonToday()}.csv`,[['time','where','what_happened'],...ERRLOG.map(e=>[e.t,e.where,e.msg])],{title:'Problems during this visit'});
   else if(a.dataset.dsact==='csv')csv(`constraintiq-datasets-${londonToday()}.csv`,dsCsvRows(),{title:'Datasets'});
   else if(a.dataset.dsact==='dictcsv')csv(`constraintiq-data-dictionary-${londonToday()}.csv`,[['product','product_name','table','column','name','type','description'],...dictRows().filter(r=>dictMatch(r,DDQ.trim().toLowerCase())).map(r=>[r.p.id,r.p.name,r.table,r.k,r.label,r.type,r.desc])],{title:'Data dictionary',filters:[DDQ.trim()?`Search: ${DDQ.trim()}`:'']});
 });
@@ -11076,10 +11134,11 @@ function dayBrief(M,hist){
 }
 const dayShort=D=>new Date(D+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
 // the saved days' headlines, for the brief's comparison: only where the Worker serves them
-let BRIEF_HIST=null;
+let BRIEF_HIST=null,BRIEF_ST='';
 function loadBriefHist(){
-  if(BRIEF_HIST||!DAYPAGES)return;BRIEF_HIST=[];
-  fetch('/data/index.json').then(r=>r.ok?r.json():[]).then(a=>{if(Array.isArray(a)){BRIEF_HIST=a;if(a.length)dsNote('snaps');renderBrief();if(PAGE==='products')renderCatalog()}}).catch(e=>{dsNote('snaps',e);logErr('saved days for the brief',e)});
+  if(BRIEF_HIST||!DAYPAGES)return;BRIEF_HIST=[];BRIEF_ST='busy';
+  fetchRT('/data/index.json','ConstraintIQ\'s saved days').then(r=>{const a=r.data;if(!Array.isArray(a))throw new Error('the saved days index is not a list');BRIEF_HIST=a;BRIEF_ST='ok';if(a.length)dsNote('snaps');renderBrief();if(PAGE==='products')renderCatalog()})
+    .catch(e=>{BRIEF_ST='fail:'+failWords(e);dsNote('snaps',e);logErr('saved days for the brief',e);if(PAGE==='products')renderCatalog()});
 }
 function renderBrief(){
   const el=$('#brief'),M=MODEL;if(!el)return;
@@ -11614,7 +11673,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{ownTrace,ownHistory,OWNER_LOG,OWNER_ED,OWNER_REF,OWN_LOCAL,unmappedRows,ownMapCsvRows,ownCorrMail,ownEdTxt,DQ,DQ_KEYS,dqTag,dqRec,dqHtml,dqWords,DS_ST,PROD_DQ,prodDq,dsSt,ownDq,dayRec,costRec,dqLegend,evNorthSouth,loadLight,finDay,upOf,downOf,downUnits,recvOf,accPrice,perMWyr,alRecv,repStd,repAudit,REP_PARTS,REP_BM_LIMITS,csvMeta,madeAt,rsShown,rsWords,RS,arCmpReport,getREPFMT:()=>REPFMT,ALS,AL_TYPES,alCheck,alEval,alClean,alPlan,alDay,getAL:()=>AL,renderAlerts,qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{fetchRT,jobHealth,jobHtml,ERRLOG,dayStale,getBRIEF:()=>BRIEF_HIST,setBRIEF:(a,st)=>{BRIEF_HIST=a;BRIEF_ST=st},ownTrace,ownHistory,OWNER_LOG,OWNER_ED,OWNER_REF,OWN_LOCAL,unmappedRows,ownMapCsvRows,ownCorrMail,ownEdTxt,DQ,DQ_KEYS,dqTag,dqRec,dqHtml,dqWords,DS_ST,PROD_DQ,prodDq,dsSt,ownDq,dayRec,costRec,dqLegend,evNorthSouth,loadLight,finDay,upOf,downOf,downUnits,recvOf,accPrice,perMWyr,alRecv,repStd,repAudit,REP_PARTS,REP_BM_LIMITS,csvMeta,madeAt,rsShown,rsWords,RS,arCmpReport,getREPFMT:()=>REPFMT,ALS,AL_TYPES,alCheck,alEval,alClean,alPlan,alDay,getAL:()=>AL,renderAlerts,qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
