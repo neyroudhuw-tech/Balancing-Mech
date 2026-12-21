@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-012.
+Last updated: 21 December 2026, after WP-013.
 
 ## Current position
 
@@ -19,7 +19,8 @@ Last updated: 21 December 2026, after WP-012.
 | WP-009 Where to Build | Complete, merged to main (PR 36) |
 | WP-010 Battery Revenue | Complete, merged to main (PR 37) |
 | WP-011 League Tables | Complete, merged to main (PR 38) |
-| WP-012 Your Area | Complete |
+| WP-012 Your Area | Complete, merged to main (PR 39) |
+| WP-013 Europe | Complete |
 
 ## Completed tasks
 
@@ -263,11 +264,31 @@ No application code, data or configuration was changed.
   postcode tests check nothing is kept. Files: `app/index.html`, `test/headless.test.mjs`, `CLAUDE.md`,
   `PROJECT_STATUS.md`.
 
+### WP-013 (21 December 2026)
+
+- **Onboarding**: three steps at the top of the Europe page (a way to reach ENTSO-E, your token, checked against
+  ENTSO-E), each marked done or not. The browser copy can keep the token for the session only.
+- **Error messages** in plain words (no token, token refused, rate limit, ENTSO-E's own problem, timeout), with the
+  reason in the status line.
+- **What was published**: per zone and part (prices, generation, demand, and flows once a zone is opened): published,
+  not published (known gaps at the source, with why), none for this day, or did not load. Never shown as zero.
+- **Compare countries**: up to five zones side by side (prices, range, hours below zero, generation, wind and solar and
+  fossil shares, largest source, demand and peak, implied imports, measured flows), prices and wind and solar share by
+  hour, price spreads between the zones and across Europe hour by hour, and an earlier market day (summaries of loaded
+  days kept in the browser; another day can be loaded for the compared zones only).
+- **Security**: `docs/europe-keys.md` reviews how tokens and keys are stored and sent, and the options (session-only
+  storage, done; a site-held token, not recommended under ENTSO-E's terms; an open-data cache; accounts). About page
+  updated.
+- Not checked against the real ENTSO-E API here (network). Retained: every existing Europe panel, products, locked
+  downloads, `?zone=` links.
+- Tests: new Europe comparison test; the refused-token and browser-copy tests extended. Files: `app/index.html`,
+  `test/headless.test.mjs`, `docs/europe-keys.md`, `CLAUDE.md`, `PROJECT_STATUS.md`.
+
 ## Test results
 
 | Check | Result |
 |---|---|
-| `npm test` (147 tests after WP-012) | 147 pass, 0 fail (about 5 min) |
+| `npm test` (148 tests after WP-013) | 148 pass, 0 fail (about 5 min) |
 | All ten `sync-*` scripts | "no change": generated blocks match `data/` |
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
 | Real API data | **Not checked**: this cloud session cannot reach `data.elexon.co.uk` (network allow-list) |

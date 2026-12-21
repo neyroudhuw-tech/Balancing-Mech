@@ -509,6 +509,12 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
   - Outage reasons often come as codes only; `EU_REASON` gives the words. `euWhen` adds the year when it differs from the market day's.
   - Not published: day-ahead prices for Bosnia (no market), generation by fuel (A75) for DK1 and DK2 (the Energinet live panel covers Denmark), load (A65) for IE-SEM (only Ireland publishes, so SEM's net is left blank).
   - Price splits are real: with 15-minute day-ahead prices, about 70 of 83 borders differed by €0.50 or more in some hours on a tight winter day, and most by several euros.
+- **WP-013 additions**:
+  - **Getting data** (`euSteps`, top of `#euKey`): three steps (a way to reach ENTSO-E, a token, checked). The browser copy can keep the token for the session only (`#euKeySess`, `sessionStorage` `bmw_entsoe`). Errors in plain words (`euErrWords`: no token, refused token, rate limit, ENTSO-E's own problem, timeout); the status line gives the reason.
+  - **What was published** (`#euCovSec`, `renderEuCov`, `euCov(id, part)`: `ok`, `fail` (from `EU.failZ`), `nopub` (`EU_NOPUB`: Bosnia prices, Danish generation, IE-SEM demand), `empty`); counts per part and a table per zone with flows once its detail loads. A missing figure is never zero.
+  - **Compare countries** (`#euCmpSec`, `renderEuCmp`, `euCmpZones`, up to `EU_CMP_MAX` 5, remembered as `bmw_eucmp`; default the chosen zone and its neighbours with prices): `EU_CMP_M` measures (each cell says why a figure is missing), implied imports (demand − generation) beside measured flows (`euFlowNet`), prices and wind and solar share (`euVreH`) by hour, price spreads between the zones compared (`euPairs`, with whether they share a link) and across every zone hour by hour (`euSpreadHours`).
+  - **Against an earlier day**: a summary of each loaded day per zone (`EU_HK`, no hours) kept in `bmw_euhist` (`euHistPut`, up to 14 days); "Load it" fetches A44, A75 and A65 for the compared zones only (`loadEuCmpDay`).
+  - Key handling and data access reviewed in `docs/europe-keys.md` (a site-held token is not recommended under ENTSO-E's terms).
 - Tests: `openPage({europe: true, bmw: …})` with `fakeEntsoe`; the `europe.js` test covers parameters, ZIP, acknowledgements and the token store.
 
 ### Europe without a token: national operators and Nord Pool (phase 2)

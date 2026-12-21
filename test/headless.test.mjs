@@ -2846,6 +2846,63 @@ test('europe: data products for the zones and for the chosen zone, with download
   }
 });
 
+test('europe: what was published, countries side by side, price spreads, wind and solar share and an earlier day', async () => {
+  const p = await openEurope({seed: w => { w.localStorage.setItem('bmw_euzone', 'DE-LU'); w.localStorage.setItem('bmw_euhist', JSON.stringify({'2026-11-23': {'DE-LU': [50, 10, 90, 0, 700000, 800000, 0.5, 0.4]}})); }}), {$, w, text, until, calls, T} = p;
+  await until(() => /^Loaded/.test(text($('#euStatus'))));
+  // coverage: published, a known gap, nothing for the day
+  assert.equal(T.euCov('DE-LU', 'price'), 'ok');
+  assert.equal(T.euCov('BA', 'price'), 'nopub');
+  assert.equal(T.euCov('DK1', 'gen'), 'nopub');
+  assert.equal(T.euCov('AT', 'price'), 'empty');
+  assert.match(text($('#euCov')), /day-ahead prices for 5 of 45 zones, generation by fuel for 2, demand for 2/);
+  assert.match(text($('#euCov')), /never shown as zero/);
+  // the onboarding steps are all done
+  assert.match(text($('#euKey')), /A way to reach ENTSO-E.*desktop app.*Your own ENTSO-E token.*Checked against ENTSO-E.*Worked for/);
+  assert.equal(w.document.querySelectorAll('#euKey .eusteps li.done').length, 3);
+  // by default: the zone and its neighbours with prices
+  const ids = T.euCmpZones();
+  assert.equal(ids[0], 'DE-LU'); assert.ok(ids.includes('FR') && ids.includes('NL'));
+  assert.equal($('#euCmpT thead tr').children.length, ids.length + 1);
+  assert.equal($('#euCmpT tbody').children.length, 13);
+  const row = l => [...$('#euCmpT tbody').children].find(r => r.cells[0].textContent === l);
+  assert.match(row('Average day-ahead price').cells[1].textContent, /€100\.00\/MWh/);
+  assert.match(row('Wind and solar share').cells[1].textContent, /67%/);
+  assert.equal(row('Generation').cells[1 + ids.indexOf('NL')].textContent, 'None for this day', 'a missing figure says why');
+  assert.match(row('Measured net imports (physical flows)').cells[1].textContent, /GWh|Open the zone|Loading/);
+  // spreads: France and Germany apart in 3 hours, France dearer
+  const fd = T.euPairs(['FR', 'DE-LU'])[0];
+  assert.equal(fd.apart, 3); assert.equal(fd.low, 'DE-LU'); assert.equal(fd.max, 50); assert.equal(fd.nb, true);
+  const sh = T.euSpreadHours();
+  assert.equal(sh.n, 5); assert.equal(sh.top.gap, 100, 'France at €150 against Spain and Portugal at €50');
+  assert.match(text($('#euCmp')), /widest at .*€100\.00/);
+  assert.ok(Math.abs(T.euVreH(T.getEU().Z['DE-LU'])[0] - 2 / 3) < 1e-9);
+  // add and remove zones; the choice is remembered
+  const add = $('#euCmpAdd'); add.value = 'ES'; add.dispatchEvent(new w.Event('change', {bubbles: true}));
+  assert.ok(T.euCmpZones().includes('ES'));
+  assert.ok(JSON.parse(w.localStorage.getItem('bmw_eucmp')).includes('ES'));
+  $('#euCmp [data-eucdel="NL"]').click();
+  assert.ok(!T.euCmpZones().includes('NL'));
+  // the loaded day's summary is kept; an earlier day sits beside it
+  const H = JSON.parse(w.localStorage.getItem('bmw_euhist'));
+  assert.ok(H[EU_D]['DE-LU'], 'the loaded day is saved as a summary');
+  assert.equal(H[EU_D]['DE-LU'].length, 8, 'averages and totals only, no hours');
+  assert.match(text($('#euCmp')), /Against an earlier day/);
+  assert.match(text($('#euCmp')), /€50\.00 → €100\.00/);
+  // loading another day asks only for the zones compared, three requests each
+  const before = calls.length, n = T.euCmpZones().length;
+  await T.loadEuCmpDay('2026-11-29');
+  assert.equal(calls.length - before, 3 * n);
+  assert.ok(calls.slice(before).every(q => ['A44', 'A75', 'A65'].includes(q.documentType)));
+  assert.ok(T.getEU().hist['2026-11-29']);
+  // plain words for errors
+  assert.match(T.euErrWords({code: 'BADKEY', message: 'x'}), /did not accept the token/);
+  assert.match(T.euErrWords(new Error('HTTP 429 from ENTSO-E')), /Too many requests/);
+  assert.match(T.euErrWords(new Error('HTTP 503 from ENTSO-E')), /problem at its end/);
+  assert.doesNotMatch(text($('#euCmp')), /NaN|undefined/);
+  assert.deepEqual(p.errors, []);
+  w.close();
+});
+
 test('europe: a refused token stops the load and says so; a failed zone is named and logged', async () => {
   const bad = await openEurope({query: () => ({error: 'ENTSO-E did not accept the security token (HTTP 401). Check it on the Europe page.', code: 'BADKEY'})});
   await bad.until(() => /did not accept/.test(bad.text(bad.$('#euStatus'))));
@@ -2854,7 +2911,7 @@ test('europe: a refused token stops the load and says so; a failed zone is named
   assert.equal(bad.T.EU.Z, null);
   const some = await openEurope({query: (q, calls) => q.documentType === 'A75' && q.in_Domain === EIC.FR ? {error: 'HTTP 503 from ENTSO-E'} : fakeEntsoe(q, calls)});
   await some.until(() => /^Loaded/.test(some.text(some.$('#euStatus'))));
-  assert.match(some.text(some.$('#euStatus')), /Did not load: France generation\. Load again to retry/);
+  assert.match(some.text(some.$('#euStatus')), /Did not load: France generation\. ENTSO-E's service had a problem at its end\. Load again to retry/);
   assert.ok(some.logs.some(l => /Europe: generation for France/.test(l)));
 });
 
@@ -3219,6 +3276,12 @@ test('browser copy: on localhost the Europe page finds the proxy and works as in
   assert.match(text($('#euKeys')), /in this browser \(not encrypted\)/);
   assert.deepEqual(JSON.parse(w.localStorage.getItem('bmw_eukeys')), {fingrid: {key: 'fingrid-key-123456'}});
   assert.ok(seen.filter(s => JSON.stringify(s).includes('fingrid-key-123456')).every(s => s.host === 'data.fingrid.fi'));
+  // the token can be kept for this browser session only
+  $('#euKeySess').checked = true; $('#euKeyIn').value = 'session12-3456-7890-abcd-ef1234567890';
+  $('#euKeyForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
+  await until(() => /for this browser session only/.test(text($('#euKey'))));
+  assert.equal(w.sessionStorage.getItem('bmw_entsoe'), 'session12-3456-7890-abcd-ef1234567890');
+  assert.equal(w.localStorage.getItem('bmw_entsoe'), null, 'not kept after the browser closes');
   assert.equal(p.errors.length, 0, p.errors.join('\n'));
 });
 
