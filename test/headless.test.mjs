@@ -854,6 +854,61 @@ test('compare days: quick periods, and it opens by itself only on days already s
   await until(() => /Compared 14 days/.test(text($('#cmpStatus'))), 5000);
 });
 
+test('compare days: two periods side by side, year on year, winter against summer, before and after, with missing days named', async () => {
+  const {$, until, w, T, text, blobText, errors} = await openPage();
+  w.document.querySelector('#side [data-view=compare]').click();
+  const modes = [...w.document.querySelectorAll('#cp2Form [data-cp2mode]')].map(b => b.textContent);
+  assert.deepEqual(modes, ['Year on year', 'Winter against summer', 'Before and after an event', 'Any two periods']);
+  // the periods, worked out the same way for any day
+  const P = (S, t) => T.cp2Periods({a: '', b: '', c: '', d: '', ev: '', n: 7, note: '', ...S}, t);
+  let x = P({mode: 'yoy', a: '2026-11-01', b: '2026-11-03'});
+  assert.equal(x.A.days.join(), '2026-11-01,2026-11-02,2026-11-03'); assert.equal(x.B.days.join(), '2025-11-01,2025-11-02,2025-11-03');
+  x = P({mode: 'season'}, '2026-12-21');
+  assert.equal(x.A.label, 'Winter: February 2026'); assert.equal(x.A.days.length, 28);
+  assert.equal(x.B.label, 'Summer: August 2026'); assert.equal(x.B.days.length, 31);
+  x = P({mode: 'event', ev: '2026-12-10', n: 3, note: 'storm'});
+  assert.equal(x.A.days.join(), '2026-12-10,2026-12-11,2026-12-12'); assert.equal(x.B.days.join(), '2026-12-07,2026-12-08,2026-12-09');
+  assert.match(x.A.label, /\(storm\)/);
+  x = P({mode: 'event', ev: '2099-01-01'}); assert.equal(x.A.days.length, 0, 'an event in the future has no after');
+  x = P({mode: 'custom', a: '2026-11-01', b: '2026-11-02', c: '2026-10-01', d: '2026-10-05'});
+  assert.equal(x.A.days.length, 2); assert.equal(x.B.days.length, 5);
+  // missing days are named and left out of the averages, never counted as zero; trades only from days whose trades loaded
+  const day = (off, bid, trd, trdOk = true) => ({off, bid, trd, trdOk, st: {SEAB: [off, bid, 0], MOWEO: [0, 100, 1]}, leads: ['SSE', 'Moray']});
+  const A = T.cp2Agg('A', ['2026-11-01', '2026-11-02', '2026-11-03', '2026-11-04'], {'2026-11-01': day(1000, -200, 50), '2026-11-02': day(3000, -200, 0, false), '2026-11-03': {err: true}});
+  assert.equal(A.got, 2); assert.deepEqual(A.missing.map(m => m.why).join(), 'did not load,no data');
+  assert.equal(A.avg.off, 2000); assert.equal(A.avg.trd, 50, 'the day without trades is left out of trades only'); assert.equal(A.avg.down, 100);
+  const B = T.cp2Agg('B', ['2025-11-01'], {'2025-11-01': day(500, -100, 25)});
+  const C = T.cp2Compare(A, B);
+  assert.equal(C.dec.reduce((a, [, v]) => a + v, 0), C.dTot, 'the parts add up to the change');
+  const off = C.rows.find(r => r.k === 'off'); assert.equal(off.diff, 1500); assert.equal(off.pct, 3);
+  const bid = C.rows.find(r => r.k === 'bid'); assert.equal(bid.pct, -1, 'both below zero: the difference as a share of the size, with the difference\'s sign');
+  assert.ok(C.owners.length && C.stations.length);
+  // through the page: any two periods
+  $('#cp2Form [data-cp2mode=custom]').click();
+  const set = (id, v) => { const el = $('#' + id); el.value = v; el.dispatchEvent(new w.Event('input', {bubbles: true})); };
+  set('cp2a', '2026-11-01'); set('cp2b', '2026-11-03'); set('cp2c', '2026-10-01'); set('cp2d', '2026-10-02');
+  assert.match(text($('#cp2Plan')), /Period A: Sun, 1 Nov 2026 to Tue, 3 Nov 2026 \(3 days\)\. Period B: Thu, 1 Oct 2026 to Fri, 2 Oct 2026 \(2 days\)/);
+  assert.equal(JSON.parse(w.localStorage.getItem('bmw_cmp2')).mode, 'custom');
+  $('#cp2F').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
+  await until(() => T.CP2.X && !T.CP2.busy, 10000);
+  const out = text($('#cp2Out'));
+  assert.match(out, /Balancing Mechanism and trades averaged .* a day in Period A against .* in Period B/);
+  assert.match(out, /Period A: all 3 days loaded/);
+  assert.match(out, /Days with data3 of 32 of 2/);
+  assert.match(out, /Where the change came from/);
+  assert.match(out, /Payments received: owner groups and stations/);
+  assert.doesNotMatch(out, /NaN|undefined/);
+  w.document.querySelector('[data-cp2csv]').click();
+  const c = await blobText();
+  assert.match(c, /^section,item,Period A \(a day\),Period B \(a day\),difference,pct_change\r\n/);
+  assert.match(c, /\r\nMeasures,Gross offer payments,/);
+  assert.match(c, /\r\n# Source: ConstraintIQ/);
+  // the existing day-by-day comparison is untouched
+  assert.ok($('#cmpForm') && $('#cmp'));
+  assert.deepEqual(errors, []);
+  w.close();
+});
+
 test('location map in the page matches data/locations.csv', () => {
   const r = syncLocations({check: true});
   assert.equal(r.changed, false, 'run npm run locations');

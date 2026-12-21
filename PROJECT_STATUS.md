@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-014.
+Last updated: 21 December 2026, after WP-015.
 
 ## Current position
 
@@ -21,7 +21,8 @@ Last updated: 21 December 2026, after WP-014.
 | WP-011 League Tables | Complete, merged to main (PR 38) |
 | WP-012 Your Area | Complete, merged to main (PR 39) |
 | WP-013 Europe | Complete, merged to main (PR 40) |
-| WP-014 Insights expansion | Complete |
+| WP-014 Insights expansion | Complete, merged to main (PR 41) |
+| WP-015 Compare Days enhancements | Complete |
 
 ## Completed tasks
 
@@ -305,11 +306,27 @@ No application code, data or configuration was changed.
 - Tests: new insights expansion test; the earlier insights test unchanged. Files: `app/index.html`,
   `test/headless.test.mjs`, `CLAUDE.md`, `PROJECT_STATUS.md`.
 
+### WP-015 (21 December 2026)
+
+- **Two periods side by side** under Compare days: year on year, winter against summer (the latest whole winter month
+  against the latest whole summer month), before and after an event (date, days each side, a note), or any two periods.
+- **Consistent definitions**: every measure is a day's average over the days with data on each side, using the money
+  terms defined in WP-004, so periods of different lengths compare. NESO's published cost is compared only where both
+  sides have published days.
+- **Missing data handled explicitly**: the days left out on each side are listed with the reason; trades that did not
+  load are left out of the trades average only; nothing missing is counted as zero; a percentage is left blank where it
+  would mislead.
+- **Added**: difference and % change per measure, a difference chart by day and difference bars, where the change came
+  from (offers, bids and trades add up to it), payments received by owner group and by station, and a CSV.
+- Retained: the day-by-day table, quick ranges, its CSV and data product, top station and lead party per day.
+  Not checked against the real APIs here (network).
+- Tests: new two-periods test. Files: `app/index.html`, `test/headless.test.mjs`, `CLAUDE.md`, `PROJECT_STATUS.md`.
+
 ## Test results
 
 | Check | Result |
 |---|---|
-| `npm test` (149 tests after WP-014) | 149 pass, 0 fail (about 5 min) |
+| `npm test` (150 tests after WP-015) | 150 pass, 0 fail (about 5 min) |
 | All ten `sync-*` scripts | "no change": generated blocks match `data/` |
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
 | Real API data | **Not checked**: this cloud session cannot reach `data.elexon.co.uk` (network allow-list) |

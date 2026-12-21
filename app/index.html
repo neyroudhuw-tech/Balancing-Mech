@@ -1032,6 +1032,7 @@ body.rail .theme{flex-direction:column}
   </form></div>
   <div id="cmpStatus" class="small muted"></div>
   <div class="scroll"><table id="cmp"></table></div>
+  <div id="cmp2" class="cmp2"><h3 style="margin-top:26px">Two periods side by side</h3><p class="small">Year on year, winter against summer, before and after an event, or any two periods. Every figure is a day's average over the days with data on each side, using the same definitions as the table above, so periods of different lengths compare; days that did not load are listed, never counted as zero.</p><div id="cp2Form"></div><div id="cp2Out"></div></div>
 </div></section>
 
 <section class="band" id="ownSec"><div class="wrap">
@@ -6150,6 +6151,136 @@ function renderCmp(res){
   $('#cmp').innerHTML=`<thead><tr><th>Day</th><th class="num">Offers</th><th class="num">Bids</th><th class="num">BM net</th><th class="num">Trades</th><th class="num">BM + trades</th><th class="hide-sm"></th><th>Top station</th><th class="hide-sm">Top lead party</th></tr></thead><tbody>${res.map(r=>r.err?`<tr><td>${esc(dayLabel(r.D))}</td><td colspan="8" class="err">Could not load</td></tr>`:`<tr><td><b>${esc(dayLabel(r.D))}</b></td><td class="num">${esc(fmtM(r.off))}</td><td class="num">${esc(fmtM(r.bid))}</td><td class="num">${esc(fmtM(r.net))}</td><td class="num"${r.trdOk?'':' data-tip="NESO trades did not load for this day"'}>${r.trdOk?esc(fmtM(r.trd)):'–'}</td><td class="num"><b>${r.trdOk?esc(fmtM(r.total)):'–'}</b></td><td class="barcell hide-sm"><span class="hbar" style="width:${r.trdOk?Math.max(0,r.total/max*100).toFixed(1):0}%"></span></td><td>${r.ts?`${esc(r.ts.name)} <span class="muted">${esc(fmtM(r.ts.v))}</span>`:'–'}</td><td class="hide-sm">${r.tl?`${esc(r.tl[0])} <span class="muted">${esc(fmtM(r.tl[1]))}</span>`:'–'}</td></tr>`).join('')}</tbody>`;
 }
 
+/* ---------- two periods side by side (WP-015) ---------- */
+// Year on year, winter against summer, before and after an event, or any two periods. Every measure is a per-day average
+// over the days with data on each side (so periods of different lengths compare), from the same day pulls as Compare days.
+// Missing days are listed by side, never counted as zero.
+const CP2_MODES=[['yoy','Year on year'],['season','Winter against summer'],['event','Before and after an event'],['custom','Any two periods']];
+const CP2={S:(()=>{const last=shift(londonToday(),-1),d={mode:'yoy',a:shift(last,-6),b:last,c:shift(last,-13),d:shift(last,-7),ev:shift(last,-13),n:7,note:''};
+  try{const s=JSON.parse(store.get('bmw_cmp2')||'{}');for(const k of Object.keys(d))if(s[k]!=null&&typeof s[k]===typeof d[k])d[k]=s[k];if(!CP2_MODES.some(m=>m[0]===d.mode))d.mode='yoy'}catch(_){}return d})(),X:null,busy:false,msg:'',err:''};
+const cp2Save=()=>store.set('bmw_cmp2',JSON.stringify(CP2.S));
+const monthDays=m=>{const n=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).getUTCDate(),o=[];for(let i=1;i<=n;i++)o.push(m+'-'+String(i).padStart(2,'0'));return o};
+const mName=m=>new Date(m+'-15T12:00Z').toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'});
+// the days on each side: {A: {label, days}, B: {label, days}, why}
+function cp2Periods(S,today=londonToday()){
+  const last=shift(today,-1),cap=cmpMax();
+  const span=(a,b)=>{const d=[];if(!a||!b)return d;if(a>b)[a,b]=[b,a];if(b>last)b=last;for(let x=a;x<=b&&d.length<cap;x=shift(x,1))d.push(x);return d};
+  if(S.mode==='yoy'){const A=span(S.a,S.b);return {A:{label:'This period',days:A},B:{label:'A year earlier',days:A.map(yearBefore).filter(Boolean)}}}
+  if(S.mode==='season'){
+    // the latest whole winter month (December to February) and the latest whole summer month (June to August)
+    const pick=ms=>{let m=today.slice(0,7);for(let k=0;k<30;k++){m=shift(m+'-01',-1).slice(0,7);if(ms.includes(+m.slice(5,7)))return m}return null};
+    const w=pick([12,1,2]),s=pick([6,7,8]);
+    return {A:{label:`Winter: ${mName(w)}`,days:monthDays(w).slice(0,cap)},B:{label:`Summer: ${mName(s)}`,days:monthDays(s).slice(0,cap)}};
+  }
+  if(S.mode==='event'){const n=Math.min(cap,Math.max(1,Math.round(+S.n)||7)),D=S.ev,nt=S.note?` (${S.note})`:'';
+    if(!D)return {A:{label:'After',days:[]},B:{label:'Before',days:[]}};
+    return {A:{label:`From ${dayLabel(D)}${nt}`,days:D>last?[]:span(D,shift(D,n-1))},B:{label:`The ${n} day${n===1?'':'s'} before`,days:span(shift(D,-n),shift(D,-1))}};
+  }
+  return {A:{label:'Period A',days:span(S.a,S.b)},B:{label:'Period B',days:span(S.c,S.d)}};
+}
+// one side added up from the day pulls (got: date → day pull, {err} or null)
+function cp2Agg(label,days,got){
+  const o={label,a:days[0],b:days.at(-1),n:days.length,got:0,missing:[],off:0,bid:0,down:0,trd:0,trdN:0,trdMiss:[],st:{},byDay:[]};
+  for(const D of days){const c=got[D];
+    if(!c||c.err||!(c.off>0||c.bid)){o.missing.push({D,why:c&&c.err?'did not load':'no data'});o.byDay.push({D});continue}
+    o.got++;o.off+=c.off;o.bid+=c.bid;let dn=0;
+    for(const [k,[of,bb,l]] of Object.entries(c.st)){const v=o.st[k]||(o.st[k]=[0,0,c.leads[l],0]);v[0]+=of;v[1]+=bb;if(bb>0){v[3]+=bb;dn+=bb}}
+    o.down+=dn;const tOk=c.trdOk!==false;if(tOk){o.trd+=c.trd||0;o.trdN++}else o.trdMiss.push(D);
+    o.byDay.push({D,off:c.off,bid:c.bid,net:c.off+c.bid,trd:tOk?c.trd||0:NaN,down:dn});
+  }
+  const av=(v,n)=>n?v/n:NaN;
+  o.avg={off:av(o.off,o.got),bid:av(o.bid,o.got),net:av(o.off+o.bid,o.got),trd:av(o.trd,o.trdN),down:av(o.down,o.got)};o.avg.bmt=o.avg.net+o.avg.trd;
+  o.stations=Object.entries(o.st).map(([k,v])=>({key:k,label:stName(k),lead:v[2],off:v[0],bid:v[1],down:v[3]}));
+  const cs=COSTS.d?COSTS.d.filter(x=>days.includes(x.D)):[];
+  o.neso={n:cs.length,tot:av(cs.reduce((a,x)=>a+x.tot,0),cs.length),cons:av(cs.reduce((a,x)=>a+x.c[3],0),cs.length)};
+  return o;
+}
+const cp2Pct=(a,b)=>isFinite(a)&&isFinite(b)&&b!==0&&Math.sign(a)===Math.sign(b)?(a-b)/Math.abs(b):NaN;
+const sgnM=v=>isFinite(v)?(v>=0?'+':'−')+fmtM(Math.abs(v)):'–',sgnP=v=>isFinite(v)?(v>=0?'+':'−')+pct(Math.abs(v)):'–';
+const cp2M=()=>[['off',FIN.off[0],FIN.off[1]],['bid',FIN.bid[0],FIN.bid[1]],['net',FIN.net[0],FIN.net[1]],['trd',FIN.trd[0],FIN.trd[1]+' Days whose trades did not load are left out of this average only.'],['bmt',FIN.bmt[0],'Net Balancing Mechanism cashflow a day plus NESO trades a day.'],['down','Paid to turn down','Bids NESO paid for (above zero), added up station by station, day by day.']];
+// the comparison: measures a day, the change split into its parts, payments received by owner group and station
+function cp2Compare(A,B){
+  const rows=cp2M().map(([k,l,d])=>({k,l,d,a:A.avg[k],b:B.avg[k],diff:A.avg[k]-B.avg[k],pct:cp2Pct(A.avg[k],B.avg[k])}));
+  if(A.neso.n&&B.neso.n)rows.push({k:'neso',l:FIN.tot[0],d:FIN.tot[1]+` Only days NESO has published: ${A.neso.n} and ${B.neso.n}.`,a:A.neso.tot,b:B.neso.tot,diff:A.neso.tot-B.neso.tot,pct:cp2Pct(A.neso.tot,B.neso.tot)},
+    {k:'cons','l':'Constraint costs (NESO)',d:'The constraints category of NESO\'s published daily cost, same days.',a:A.neso.cons,b:B.neso.cons,diff:A.neso.cons-B.neso.cons,pct:cp2Pct(A.neso.cons,B.neso.cons)});
+  const dec=[['Offers',A.avg.off-B.avg.off],['Bids',A.avg.bid-B.avg.bid],['NESO trades',A.avg.trd-B.avg.trd]];
+  const rec=(h,n)=>(Math.max(0,h.off)+(h.down||0))/n;
+  const grp=(L,n)=>{const m={};for(const o of L)m[o.label]=o.held.reduce((a,h)=>a+rec(h,n),0);return m};
+  const oa=grp(byOwner(A.stations,A.b),A.got),ob=grp(byOwner(B.stations,B.b),B.got);
+  const pair=(ma,mb)=>[...new Set([...Object.keys(ma),...Object.keys(mb)])].map(l=>({l,a:ma[l]||0,b:mb[l]||0})).map(x=>({...x,diff:x.a-x.b,pct:cp2Pct(x.a,x.b)})).filter(x=>Math.abs(x.a)+Math.abs(x.b)>=1).sort((p,q)=>Math.abs(q.diff)-Math.abs(p.diff));
+  const sa={},sb={};for(const s of A.stations)sa[s.label]=rec(s,A.got);for(const s of B.stations)sb[s.label]=rec(s,B.got);
+  return {rows,dec,dTot:A.avg.bmt-B.avg.bmt,owners:pair(oa,ob),stations:pair(sa,sb)};
+}
+async function loadCmp2(){
+  if(CP2.busy)return;const P=cp2Periods(CP2.S);
+  if(!P.A.days.length||!P.B.days.length){CP2.err=!P.A.days.length?`${P.A.label} has no days up to yesterday.`:`${P.B.label} has no days.`;CP2.X=null;renderCmp2Out();return}
+  CP2.busy=true;CP2.err='';renderCmp2Out();
+  const all=[...new Set([...P.A.days,...P.B.days])],got={};let n=0;
+  try{
+    await loadRef();
+    await pool(all.map(D=>async()=>{try{got[D]=await loadLight(D)}catch(e){logErr(`compare periods, ${D}`,e);got[D]={err:true}}n++;CP2.msg=`Loading ${n} of ${all.length} days…`;cp2Status()}),3);
+    const A=cp2Agg(P.A.label,P.A.days,got),B=cp2Agg(P.B.label,P.B.days,got);
+    CP2.X={P,A,B,mode:CP2.S.mode,C:A.got&&B.got?cp2Compare(A,B):null};
+  }catch(e){CP2.err=`The periods did not load: ${failWords(e)}.`;logErr('compare periods',e)}
+  CP2.busy=false;CP2.msg='';renderCmp2Out();
+}
+function cp2Status(){const s=$('#cp2Status');if(s)s.textContent=CP2.busy?CP2.msg||'Loading…':CP2.err||''}
+const cp2Span=d=>!d.length?'no days':d.length===1?dayLabel(d[0]):`${dayLabel(d[0])} to ${dayLabel(d.at(-1))} (${d.length} days)`;
+function cp2Form(){
+  const el=$('#cp2Form');if(!el)return;const S=CP2.S,inp=(id,l,v,t='date')=>`<label class="f">${esc(l)}<input type="${t}" id="${id}" value="${esc(String(v))}"${t==='number'?` min="1" max="${cmpMax()}"`:''}></label>`;
+  const f=S.mode==='yoy'?inp('cp2a','From',S.a)+inp('cp2b','To',S.b):S.mode==='event'?inp('cp2ev','Event date',S.ev)+inp('cp2n','Days each side',S.n,'number')+inp('cp2note','What happened (optional)',S.note,'text'):S.mode==='custom'?`${inp('cp2a','A from',S.a)}${inp('cp2b','A to',S.b)}${inp('cp2c','B from',S.c)}${inp('cp2d','B to',S.d)}`:'';
+  el.innerHTML=`<div class="cctabs sm" role="group" aria-label="What to compare">${CP2_MODES.map(([k,l])=>`<button type="button" data-cp2mode="${k}" aria-pressed="${S.mode===k}">${esc(l)}</button>`).join('')}</div>
+<form class="ctrl" id="cp2F">${f}<button class="go" type="submit" id="cp2Go">Compare the periods</button></form><p class="small muted" id="cp2Plan"></p><div class="small muted" id="cp2Status" role="status"></div>`;
+  cp2Plan();
+}
+function cp2Plan(){const el=$('#cp2Plan');if(!el)return;const P=cp2Periods(CP2.S);
+  el.textContent=`${P.A.label}: ${cp2Span(P.A.days)}. ${P.B.label}: ${cp2Span(P.B.days)}. Each side is up to ${cmpMax()} days; days already saved ${HERE} are not fetched again.${CP2.S.mode==='season'?' The latest whole winter month (December to February) against the latest whole summer month (June to August).':''}`}
+function renderCmp2Out(){
+  const el=$('#cp2Out');if(!el)return;cp2Status();const btn=$('#cp2Go');if(btn)btn.disabled=CP2.busy;
+  const X=CP2.X;if(!X){el.innerHTML='';return}
+  const {A,B,C}=X,miss=s=>s.missing.length?`<li><b>${esc(s.label)}</b>: ${s.missing.length} of ${s.n} day${s.n===1?'':'s'} left out (${esc(s.missing.map(m=>`${shortDay(m.D)} ${m.why}`).join(', '))}).</li>`:`<li><b>${esc(s.label)}</b>: all ${s.n} day${s.n===1?'':'s'} loaded.</li>`;
+  const tmiss=s=>s.trdMiss.length?`<li>${esc(s.label)}: NESO trades did not load for ${s.trdMiss.length} day${s.trdMiss.length===1?'':'s'}, left out of the trades average.</li>`:'';
+  let h=`<h3>What the data covers</h3><ul class="small">${miss(A)}${miss(B)}${tmiss(A)}${tmiss(B)}${A.neso.n||B.neso.n?'':`<li>NESO's published balancing cost is ${COSTS.d?'not published for these days':'not loaded'}, so it is left out.</li>`}</ul>`;
+  if(!C){el.innerHTML=h+`<p class="err">${esc(!A.got?A.label:B.label)} has no days with data, so there is nothing to compare.</p>`;return}
+  const bmt=C.rows.find(r=>r.k==='bmt');
+  h=`<p class="stand">${esc(FIN.bmt[0])} averaged <b>${esc(fmtM(bmt.a))}</b> a day in ${esc(A.label)} against <b>${esc(fmtM(bmt.b))}</b> in ${esc(B.label)}: ${esc(sgnM(bmt.diff))} a day${isFinite(bmt.pct)?` (${esc(sgnP(bmt.pct))})`:''}.</p>`+h;
+  h+=`<h3>A day on average</h3><div class="scroll"><table id="cp2T"><thead><tr><th>Measure</th><th class="num">${esc(A.label)}</th><th class="num">${esc(B.label)}</th><th class="num">Difference</th><th class="num">% change</th></tr></thead><tbody>
+<tr><td>Days with data</td><td class="num">${A.got} of ${A.n}</td><td class="num">${B.got} of ${B.n}</td><td></td><td></td></tr>
+${C.rows.map(r=>`<tr><td>${jt(r.l,'')}<div class="small muted">${esc(r.d)}</div></td><td class="num">${esc(fmtM(r.a))}</td><td class="num">${esc(fmtM(r.b))}</td><td class="num">${esc(sgnM(r.diff))}</td><td class="num"${isFinite(r.pct)?'':' title="No percentage where the earlier figure is zero or has the other sign"'}>${esc(sgnP(r.pct))}</td></tr>`).join('')}</tbody></table></div>
+<p class="small muted">% change is the difference as a share of the second period's figure (its size), so it carries the difference's sign: bids going further below zero show as a fall. It is left blank where the second period's figure is zero or has the other sign, because a percentage would mislead there.</p>
+<h3>Difference charts</h3><p class="small muted">${esc(FIN.net[0])} by day, ${esc(A.label)} against ${esc(B.label)}, lined up by day number, with the difference.</p>
+<div class="fig-box sm" id="cCp2" data-iclabel="Net Balancing Mechanism cashflow by day, two periods"></div>
+<p class="small muted">The difference in each measure a day.</p>${cp2Bars(C.rows.filter(r=>isFinite(r.diff)).map(r=>({l:r.l,v:r.diff})))}
+<h3>Where the change came from</h3><p>${esc(FIN.bmt[0])} changed by <b>${esc(sgnM(C.dTot))}</b> a day: ${C.dec.map(([l,v])=>`${esc(l.toLowerCase())} ${esc(sgnM(v))}`).join(', ')}. The three add up to the change, because each is a per-day average.</p>${cp2Bars(C.dec.map(([l,v])=>({l,v})))}
+<h3>Payments received: owner groups and stations</h3><p class="small">The revenue comparison: offers above zero plus bids NESO paid for, a day on average, by owner group (joint ventures split by stake) and by station (its BM units together). These are payments for balancing actions, not a company's revenue or profit. Largest changes first.</p>
+${cp2Tab('Owner group',C.owners.slice(0,12),A,B)}${cp2Bars(C.owners.slice(0,10).map(x=>({l:x.l,v:x.diff})))}${cp2Tab('Station',C.stations.slice(0,15),A,B)}
+<div class="btnrow"><button type="button" class="ghost" data-cp2csv>Download the comparison (CSV)</button></div>`;
+  el.innerHTML=h;
+  const N=Math.max(A.byDay.length,B.byDay.length),rows=Array.from({length:N},(_,i)=>{const a=A.byDay[i]?.net,b=B.byDay[i]?.net;return {t:`Day ${i+1}`,a:isFinite(a)?a:NaN,b:isFinite(b)?b:NaN}});
+  mount('cCp2',x=>drawLines(x,rows,[{name:A.label,f:r=>r.a,cls:'s-offer',tipFmt:fmtM},{name:B.label,f:r=>r.b,cls:'s-trade',dash:true,tipFmt:fmtM},{name:'Difference',f:r=>r.a-r.b,cls:'s-bid',tipFmt:sgnM}],fmtM,true,{empty:'No days with data on either side.'}));
+}
+function cp2Bars(R){R=R.filter(r=>isFinite(r.v)&&r.v!==0);if(!R.length)return '';const max=Math.max(...R.map(r=>Math.abs(r.v)));
+  return `<div class="pbars">${R.map(r=>`<span class="l">${esc(r.l)}</span><span class="b"><i class="${r.v<0?'neg':''}" style="width:${(Math.abs(r.v)/max*100).toFixed(1)}%"></i></span><span class="v">${esc(sgnM(r.v))}</span>`).join('')}</div>`}
+const cp2Tab=(h,R,A,B)=>!R.length?'':`<div class="scroll"><table><thead><tr><th>${esc(h)}</th><th class="num">${esc(A.label)}</th><th class="num">${esc(B.label)}</th><th class="num">Difference</th><th class="num">% change</th></tr></thead><tbody>${R.map(x=>`<tr><td>${esc(x.l)}</td><td class="num">${esc(fmtM(x.a))}</td><td class="num">${esc(fmtM(x.b))}</td><td class="num">${esc(sgnM(x.diff))}</td><td class="num">${esc(sgnP(x.pct))}</td></tr>`).join('')}</tbody></table></div>`;
+function cp2CsvRows(X){
+  const {A,B,C}=X,r=v=>isFinite(v)?Math.round(v*100)/100:'';
+  const out=[['section','item',`${A.label} (a day)`,`${B.label} (a day)`,'difference','pct_change'],['Periods','Days',cp2Span(A.byDay.map(d=>d.D)),cp2Span(B.byDay.map(d=>d.D)),'',''],['Periods','Days with data',A.got,B.got,'',''],
+    ['Periods','Days left out',A.missing.map(m=>`${m.D} ${m.why}`).join('; '),B.missing.map(m=>`${m.D} ${m.why}`).join('; '),'','']];
+  if(!C)return out;
+  for(const x of C.rows)out.push(['Measures',x.l,r(x.a),r(x.b),r(x.diff),isFinite(x.pct)?Math.round(x.pct*1e4)/1e4:'']);
+  for(const [l,v] of C.dec)out.push(['Where the change came from',l,'','',r(v),'']);
+  for(const x of C.owners)out.push(['Payments received by owner group',x.l,r(x.a),r(x.b),r(x.diff),isFinite(x.pct)?Math.round(x.pct*1e4)/1e4:'']);
+  for(const x of C.stations)out.push(['Payments received by station',x.l,r(x.a),r(x.b),r(x.diff),isFinite(x.pct)?Math.round(x.pct*1e4)/1e4:'']);
+  return out;
+}
+function renderCmp2(){cp2Form();renderCmp2Out()}
+document.addEventListener('click',e=>{
+  const m=e.target.closest('[data-cp2mode]');if(m){CP2.S.mode=m.dataset.cp2mode;cp2Save();cp2Form();return}
+  if(e.target.closest('[data-cp2csv]')&&CP2.X){const X=CP2.X;csv(`constraintiq-compare-${X.mode}-${X.A.a||''}-and-${X.B.a||''}.csv`,cp2CsvRows(X))}
+});
+document.addEventListener('input',e=>{const t=e.target;if(!t.closest?.('#cp2F'))return;
+  const k={cp2a:'a',cp2b:'b',cp2c:'c',cp2d:'d',cp2ev:'ev',cp2n:'n',cp2note:'note'}[t.id];if(!k)return;CP2.S[k]=k==='n'?(+t.value||7):t.value;cp2Save();cp2Plan()});
+document.addEventListener('submit',e=>{if(e.target.id!=='cp2F')return;e.preventDefault();loadCmp2()});
 /* ---------- owners over a period ---------- */
 let OWN=null,ownStop=false;
 $('#ownStop').addEventListener('click',()=>{ownStop=true;$('#ownStop').disabled=true});
@@ -9270,7 +9401,7 @@ const SPEC={
     ['Fuel mix: what kept the lights on','Generation by fuel each half-hour (gas, nuclear, wind, solar, biomass, hydro, imports and the rest), plain-English findings, the carbon intensity, and each fuel\'s share of the electricity set against its share of the money paid for balancing.'],
     ['What the system looked like','Wind forecast against outturn, interconnector flows, the system buy price against the market price, the spare-capacity margin, and system warnings.'],
     ['Morning alert','A Windows notification after an expensive day (desktop app only).'],
-    ['Compare days','Day totals side by side for up to 31 days.'],
+    ['Compare days','Day totals side by side for up to 31 days, and two periods side by side (year on year, winter against summer, before and after an event, or any two periods): each measure a day on average with the difference and % change, a chart by day with the difference, where the change came from (offers, bids, NESO trades), payments received by owner group and station, the days left out on each side, and a CSV.'],
     ['Owners over a period','What each owner group took between two dates, with joint ventures split by stake; optionally against the same days a year earlier, with the net cost week by week, turn-down and turn-up money and battery power by region, what would help where, and a standalone report to download (HTML). Its map can show the main grid boundaries and every battery site.']],
   sources:[
     ['Open-Meteo (open-meteo.com)','Public, no key needed. Free for non-commercial use.',['Hourly temperature and solar radiation at seven points across Great Britain, history and three-day forecast']],
@@ -9640,6 +9771,7 @@ newsShow();
 applyLens();
 showPage(store.get('bmw_page')==='admin'?'data':store.get('bmw_page'));renderGuide();
 URLHOOK=syncUrl;syncUrl();try{arNavDot()}catch(e){logErr('your area: saved areas',e)}
+try{renderCmp2()}catch(e){logErr('compare periods',e)}
 /* ---------- admin ---------- */
 // Local changes to the built-in data (owners, locations, names, BSUoS rates, boundaries). They are kept on this
 // computer (overrides.json in the settings folder on the desktop, localStorage bmw_admin in a browser) and applied
@@ -10059,7 +10191,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
