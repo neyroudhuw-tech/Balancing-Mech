@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-022.
+Last updated: 21 December 2026, after WP-023.
 
 ## Current position
 
@@ -29,7 +29,8 @@ Last updated: 21 December 2026, after WP-022.
 | WP-019 Universal Asset Profiles | Complete, merged to main (PR 46) |
 | WP-020 Universal Search | Complete, merged to main (PR 47) |
 | WP-021 Central Alerts | Complete, merged to main (PR 48) |
-| WP-022 Consistent Exports and Reporting | Complete (PDF through the print window in a browser; A4 file in the desktop app) |
+| WP-022 Consistent Exports and Reporting | Complete, merged to main (PR 49) |
+| WP-023 Central Financial Data Dictionary | Complete (FINANCIAL_DATA_DICTIONARY.md, CALCULATION_REGISTER.md, CALCULATION_TESTS.md) |
 
 ## Completed tasks
 
@@ -502,6 +503,26 @@ No application code, data or configuration was changed.
   download (documentation rather than a report) keeps its own layout.
 - Tests: new WP-022 test; the period, saved areas and dashboard report tests check every standard part.
 
+### WP-023 (21 December 2026)
+
+- **Dictionary** (`FINANCIAL_DATA_DICTIONARY.md`): one definition, unit, basis and function for each of the eleven
+  measures (gross offer and bid payments, net BM cashflow, total balancing expenditure, constraint expenditure,
+  generator receipts, battery revenue, estimated wholesale revenue, revenue per MW, accepted volume, accepted
+  price), plus paid to turn down, NESO trades and BM and trades, and the differences kept on purpose.
+- **Register** (`CALCULATION_REGISTER.md`): every function that calculates each measure, before and after.
+- **One implementation each** (beside `FIN`): `finDay` (the day's money terms, called by seven places that each
+  wrote the sum out), `upOf`/`downOf`/`downUnits` (paid to turn up and down), `recvOf` (payments received),
+  `accPrice` (stack value ÷ volume) and `perMWyr` (per MW a year). Values unchanged.
+- **Standardised without silent change**: owner alerts counted offers above zero day by day, while League tables
+  and Two periods counted the span's offers; alerts now follow the same rule, logged in `DATA_LOG`. On real data
+  (7 days to 19 December, 215 stations) both rules gave £92.1m. Kept on purpose and documented: paid to turn down
+  is per unit on a loaded day and per station and day over a period (the day cache holds station totals; £241k both
+  ways on 20 December); the map's profile sizes by the size of bids, not by what NESO paid.
+- New `CALCS` entries: payments received, constraint expenditure, accepted volume, accepted price. Two periods'
+  "revenue comparison" wording now says payments.
+- **Tests** (`CALCULATION_TESTS.md`): a new WP-023 test pins each measure with worked examples and checks the
+  loaded day adds up the same way on every page; the file lists the earlier tests that pin them too.
+
 ## Live data check (21 December 2026)
 
 Network access to Elexon, NESO, Carbon Intensity, Octopus and Open-Meteo was allowed on 21 December 2026, so the page
@@ -532,7 +553,7 @@ Where to build (use built-in data), the Live grid map (BOALF and PN loaded as pa
 
 | Check | Result |
 |---|---|
-| `npm test` (160 tests after WP-022) | 160 pass, 0 fail (about 5 min) |
+| `npm test` (161 tests after WP-023) | 161 pass, 0 fail (about 7 min) |
 | All ten `sync-*` scripts | "no change": generated blocks match `data/` |
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
 | Real API data | Checked 21 December 2026 (see Live data check) |

@@ -1702,7 +1702,7 @@ function byOwner(stations,D){
     }
   }
   return Object.values(m).map(a=>{
-    a.net=a.off+a.bid;a.price=a.vol>0?a.cost/a.vol:NaN;a.sysShare=a.cost>0?a.sys/a.cost:NaN;a.mapped=a.key!==NOT_MAPPED;
+    a.net=a.off+a.bid;a.price=accPrice(a.cost,a.vol);a.sysShare=a.cost>0?a.sys/a.cost:NaN;a.mapped=a.key!==NOT_MAPPED;
     a.held.sort((x,y)=>Math.abs(y.net)-Math.abs(x.net));
     const n=new Set(a.held.map(h=>h.key)).size;a.n=n;
     a.sub=a.mapped?a.held.slice(0,3).map(h=>h.label+(h.s<1?' '+Math.round(h.s*1000)/10+'%':'')).join(', ')+(n>3?` +${n-3} more`:''):`${n} station${n===1?'':'s'}, mostly traded by route-to-market providers`;
@@ -2445,7 +2445,7 @@ function compute(D,raw,ref){
     const r=ref.by[u.id]||{};
     u.ngu=r.ngu||u.id.replace(/^[A-Z0-9]_+/,'');u.name=unitName(r,u.ngu);u.fuel=fuelOf(r,u.id);
     u.lead=r.lead||cfLead[u.id]||'Unknown';u.region=regionOf(r,ref);u.station=stationKey(u.ngu);
-    u.price=u.offVol>0?u.offCost/u.offVol:NaN;return u;
+    u.price=accPrice(u.offCost,u.offVol);return u;
   });
 
   // market index
@@ -2491,7 +2491,7 @@ function compute(D,raw,ref){
   const agg=(keyF,labelF,codeF,subF)=>{
     const m={};
     for(const u of list){const k=keyF(u);const a=m[k]||(m[k]={key:k,units:[],off:0,bid:0,vol:0,cost:0,sys:0});a.units.push(u);a.off+=u.offCF;a.bid+=u.bidCF;a.vol+=u.offVol;a.cost+=u.offCost;a.sys+=u.offSys}
-    return Object.values(m).map(a=>{a.units.sort((x,y)=>y.offCF-x.offCF);a.price=a.vol>0?a.cost/a.vol:NaN;a.sysShare=a.cost>0?a.sys/a.cost:NaN;a.label=labelF(a);a.code=codeF(a);a.sub=subF(a);return a}).sort((x,y)=>y.off-x.off);
+    return Object.values(m).map(a=>{a.units.sort((x,y)=>y.offCF-x.offCF);a.price=accPrice(a.cost,a.vol);a.sysShare=a.cost>0?a.sys/a.cost:NaN;a.label=labelF(a);a.code=codeF(a);a.sub=subF(a);return a}).sort((x,y)=>y.off-x.off);
   };
   const stations=agg(u=>u.station,a=>NAMES[a.key]||a.units[0].name,a=>[...new Set(a.units.filter(u=>u.offCF||u.bidCF).map(u=>u.ngu))].slice(0,4).join(', '),a=>a.units[0].lead+(a.units[0].region?' · '+GSP[a.units[0].region]:''));
   stations.forEach(s=>{s.lead=s.units[0].lead;s.region=s.units[0].region;s.fuel=s.units[0].fuel});
@@ -2923,7 +2923,7 @@ function renderVs(){queueMicrotask(()=>renderCC());
   const M=MODEL,C=VS,note=$('#figNote');
   if(!M||!C||C.D!==M.D){if(note)note.textContent='';return}
   const prev=C.days.find(x=>x.D===shift(M.D,-1));
-  const cur={off:M.cfOff,bid:M.cfBid,net:M.cfOff+M.cfBid,trd:M.trdOk?M.trdCost:NaN};
+  const {off,bid,net,trd}=finDay(M),cur={off,bid,net,trd};
   const val=(x,k)=>k==='net'?x.off+x.bid:k==='trd'?(x.trdOk?x.trd:NaN):x[k];
   const vs=(c,b,label,tip)=>{
     if(!isFinite(c)||!isFinite(b))return '';
@@ -2974,7 +2974,7 @@ function renderAll(){
   if(AP.k)queueMicrotask(()=>{try{renderAsset()}catch(e){logErr('asset profile',e)}});
   try{chartNums(M)}catch(e){logErr('chart lines',e)}
   if(PAGE==='data'&&DVIEW==='owners')ownAuto().catch(e=>logErr('league tables from saved days',e));
-  const bmNet=M.cfOff+M.cfBid,total=bmNet+M.trdCost;
+  const {net:bmNet,bmt:total}=finDay(M);
   const st=M.stations[0];
   const peak=M.rows.filter(r=>{const h=+r.t.slice(0,2);return h>=16&&h<19});
   const miss=peak.filter(r=>r.wind!=null&&r.wf!=null);
@@ -4159,7 +4159,7 @@ function perTitle(O){
 function insCons(O){
   const ki=keyInfo(),G={},tot={down:0,scot:0,up:0,upEW:0,wind:0,gasUp:0},S=[];
   for(const s of O.stations){
-    const i=ki[s.key]||{},g=i.reg,scot=SCOT.has(g),ew=!!g&&!scot&&!!GSP[g]&&!i.ic,down=s.down||0,up=Math.max(0,s.off),f=stFuel(s.key);
+    const i=ki[s.key]||{},g=i.reg,scot=SCOT.has(g),ew=!!g&&!scot&&!!GSP[g]&&!i.ic,down=s.down||0,up=upOf(s.off),f=stFuel(s.key);
     tot.down+=down;tot.up+=up;
     if(scot){tot.scot+=down;if(f==='Wind')tot.wind+=down}
     if(ew){tot.upEW+=up;if(/^Gas/.test(f))tot.gasUp+=up}
@@ -4598,7 +4598,7 @@ function pipeProjects(){
 }
 function sitSource(){
   if(OWN?.stations?.length)return {st:OWN.stations,what:perLabel(OWN),days:OWN.days,kind:'period'};
-  const M=MODEL;if(M)return {st:M.stations.map(x=>({...x,down:(x.units||[]).reduce((a,u)=>a+Math.max(0,u.bidCF||0),0)})),what:dayLabel(M.D),days:1,kind:'day'};
+  const M=MODEL;if(M)return {st:M.stations.map(x=>({...x,down:downUnits(x.units||[])})),what:dayLabel(M.D),days:1,kind:'day'};
   return null;
 }
 // storage within SIT_KM of a point, by status
@@ -4606,11 +4606,11 @@ function storageNear(L,P){const o={o:0,c:0,a:0,p:0,n:0};for(const p of P){if(Mat
 function siting(src){
   const ki=keyInfo(),P=pipeProjects(),R={},r=g=>R[g]||(R[g]={g,region:GSP[g],down:0,up:0,gasUp:0,windDown:0,o:0,c:0,a:0,p:0,no:0,nc:0});
   let down=0,up=0;
-  for(const s of src.st){const g=ki[s.key]?.reg;if(!g||!GSP[g]||ki[s.key]?.ic)continue;const x=r(g),d=s.down||0,u=Math.max(0,s.off),f=stFuel(s.key);
+  for(const s of src.st){const g=ki[s.key]?.reg;if(!g||!GSP[g]||ki[s.key]?.ic)continue;const x=r(g),d=s.down||0,u=upOf(s.off),f=stFuel(s.key);
     x.down+=d;x.up+=u;down+=d;up+=u;if(f==='Wind'){x.windDown+=d;if(s.bid||d)x.windN=(x.windN||0)+1}if(/^Gas/.test(f))x.gasUp+=u}
   for(const p of P){if(!p.g)continue;const x=r(p.g);x[p.s]+=p.mw;if(p.s==='o')x.no++;if(p.s==='c')x.nc++}
   const rows=REG_ORDER.filter(g=>R[g]).map(g=>{const x=R[g],built=x.o+x.c;x.perMW=built>0?x.down/built:NaN;return x});
-  const stOf=s=>({key:s.key,label:s.label,g:ki[s.key]?.reg,fuel:stFuel(s.key),L:LOC[s.key],down:s.down||0,up:Math.max(0,s.off)});
+  const stOf=s=>({key:s.key,label:s.label,g:ki[s.key]?.reg,fuel:stFuel(s.key),L:LOC[s.key],down:s.down||0,up:upOf(s.off)});
   const located=src.st.filter(s=>LOC[s.key]&&!ki[s.key]?.ic).map(stOf);
   const cands=located.filter(s=>s.down>0).sort((a,b)=>b.down-a.down).slice(0,15).map(s=>({...s,near:storageNear(s.L,P)}));
   const upSites=located.filter(s=>s.up>0&&!SCOT.has(s.g)).sort((a,b)=>b.up-a.up).slice(0,10).map(s=>({...s,near:storageNear(s.L,P)}));
@@ -4618,7 +4618,7 @@ function siting(src){
   return {src,rows,down,up,P,cands,upSites,located,
     scot:{down:sum(scot,'down'),o:sum(scot,'o'),c:sum(scot,'c'),a:sum(scot,'a'),p:sum(scot,'p'),wind:sum(scot,'windDown')},
     ew:{up:sum(ew,'up'),gas:sum(ew,'gasUp'),o:sum(ew,'o'),c:sum(ew,'c'),a:sum(ew,'a'),p:sum(ew,'p')},
-    noLoc:src.st.filter(s=>!ki[s.key]?.ic&&(s.down>0||s.off>0)&&!LOC[s.key]).reduce((a,s)=>a+(s.down||0)+Math.max(0,s.off),0)};
+    noLoc:src.st.filter(s=>!ki[s.key]?.ic&&(s.down>0||s.off>0)&&!LOC[s.key]).reduce((a,s)=>a+recvOf(s.off,s.down),0)};
 }
 // Screen a region (Where to build): everything the site holds on one grid region, with how it ranks against the
 // others. A screening aid for research, not a forecast of what a project there would earn. Fetches nothing.
@@ -5801,7 +5801,7 @@ const SCOT=new Set(['_N','_P']);
 function evNorthSouth(M){
   const ki=keyInfo();let down=0,up=0,downN=0;
   for(const u of M.units){const g=ki[u.station]?.reg||u.region;if(u.fuel==='Interconnector')continue;
-    if(SCOT.has(g)){if(u.bidCF>0){down+=u.bidCF;downN++}}else up+=Math.max(0,u.offCF||0)}
+    if(SCOT.has(g)){if(u.bidCF>0){down+=downOf(u.bidCF);downN++}}else up+=upOf(u.offCF)}
   return {down,up,downN};
 }
 function evHigh(M){
@@ -5960,7 +5960,7 @@ function renderEvidence(){
       "Cutting constraint costs is the biggest lever on this part of the bill. It is a small part of the whole bill, though: wholesale energy, network charges and policy costs are larger.",
       "The rest of the bill. This app sees balancing, not the forward wholesale prices that drive the price cap.")}
   // 6 where: from the period added up on the dashboard, or else the loaded day
-  const W6=OWN?.stations?.length?{st:OWN.stations,what:perLabel(OWN)}:M?{st:M.stations.map(x=>({...x,down:(x.units||[]).reduce((a,u)=>a+Math.max(0,u.bidCF||0),0)})),what:dayLabel(M.D)}:null;
+  const W6=OWN?.stations?.length?{st:OWN.stations,what:perLabel(OWN)}:M?{st:M.stations.map(x=>({...x,down:downUnits(x.units||[])})),what:dayLabel(M.D)}:null;
   if(W6){const R=periodRegions(W6.st);
     html+=card('6. What would help, and where',`Over ${esc(W6.what)}, NESO paid <b>${esc(fmtM(R.down))}</b> to turn plant down${R.down>0?`, <b>${esc(pct(R.scotDown/R.down))}</b> of it to stations in Scotland`:''}, and <b>${esc(fmtM(R.up))}</b> to turn plant up${R.topUp.length?`, most in ${esc(R.topUp.slice(0,3).map(x=>x.region).join(', '))}`:''}. Scotland has ${esc(fmtMW(R.scotBatt))} of batteries in the Balancing Mechanism.`,
       `Three kinds of fix, by place:</p>${helpNotes(R)}${regLinks(R)}<p class="small muted">${OWN?.stations?.length?'From the period added up under Owners over a period.':'From the loaded day; add up a period under Owners over a period for a steadier picture.'} The station map there can show the grid boundaries and every battery site.`,
@@ -6388,7 +6388,7 @@ function cp2Compare(A,B){
   if(A.neso.n&&B.neso.n)rows.push({k:'neso',l:FIN.tot[0],d:FIN.tot[1]+` Only days NESO has published: ${A.neso.n} and ${B.neso.n}.`,a:A.neso.tot,b:B.neso.tot,diff:A.neso.tot-B.neso.tot,pct:cp2Pct(A.neso.tot,B.neso.tot)},
     {k:'cons','l':'Constraint costs (NESO)',d:'The constraints category of NESO\'s published daily cost, same days.',a:A.neso.cons,b:B.neso.cons,diff:A.neso.cons-B.neso.cons,pct:cp2Pct(A.neso.cons,B.neso.cons)});
   const dec=[['Offers',A.avg.off-B.avg.off],['Bids',A.avg.bid-B.avg.bid],['NESO trades',A.avg.trd-B.avg.trd]];
-  const rec=(h,n)=>(Math.max(0,h.off)+(h.down||0))/n;
+  const rec=(h,n)=>recvOf(h.off,h.down)/n;
   const grp=(L,n)=>{const m={};for(const o of L)m[o.label]=o.held.reduce((a,h)=>a+rec(h,n),0);return m};
   const oa=grp(byOwner(A.stations,A.b),A.got),ob=grp(byOwner(B.stations,B.b),B.got);
   const pair=(ma,mb)=>[...new Set([...Object.keys(ma),...Object.keys(mb)])].map(l=>({l,a:ma[l]||0,b:mb[l]||0})).map(x=>({...x,diff:x.a-x.b,pct:cp2Pct(x.a,x.b)})).filter(x=>Math.abs(x.a)+Math.abs(x.b)>=1).sort((p,q)=>Math.abs(q.diff)-Math.abs(p.diff));
@@ -6436,7 +6436,7 @@ ${C.rows.map(r=>`<tr><td>${jt(r.l,'')}<div class="small muted">${esc(r.d)}</div>
 <div class="fig-box sm" id="cCp2" data-iclabel="Net Balancing Mechanism cashflow by day, two periods"></div>
 <p class="small muted">The difference in each measure a day.</p>${cp2Bars(C.rows.filter(r=>isFinite(r.diff)).map(r=>({l:r.l,v:r.diff})))}
 <h3>Where the change came from</h3><p>${esc(FIN.bmt[0])} changed by <b>${esc(sgnM(C.dTot))}</b> a day: ${C.dec.map(([l,v])=>`${esc(l.toLowerCase())} ${esc(sgnM(v))}`).join(', ')}. The three add up to the change, because each is a per-day average.</p>${cp2Bars(C.dec.map(([l,v])=>({l,v})))}
-<h3>Payments received: owner groups and stations</h3><p class="small">The revenue comparison: offers above zero plus bids NESO paid for, a day on average, by owner group (joint ventures split by stake) and by station (its BM units together). These are payments for balancing actions, not a company's revenue or profit. Largest changes first.</p>
+<h3>Payments received: owner groups and stations</h3><p class="small">The payments comparison: offers above zero plus bids NESO paid for, a day on average, by owner group (joint ventures split by stake) and by station (its BM units together). These are payments for balancing actions, not a company's revenue or profit. Largest changes first.</p>
 ${cp2Tab('Owner group',C.owners.slice(0,12),A,B)}${cp2Bars(C.owners.slice(0,10).map(x=>({l:x.l,v:x.diff})))}${cp2Tab('Station',C.stations.slice(0,15),A,B)}
 <div class="btnrow"><button type="button" class="ghost" data-cp2csv>Download the comparison (CSV)</button></div>`;
   el.innerHTML=h;
@@ -6557,7 +6557,7 @@ const ownConfMix=o=>confMixOf(o.held||[]);
 const confMixTxt=c=>Object.entries(c).filter(([,v])=>v>=.005).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${OWN_CONF[k][0]} ${pct(v)}`).join(' · ')||'–';
 // the rows of one ranking: [{name, sub, v, shown, extra, conf}] sorted, with what was left out
 function ownRanking(O,m,lvl){
-  const yr=365/Math.max(1,O.days),posPay=st=>Math.max(0,st.off)+(st.down||0);
+  const yr=365/Math.max(1,O.days),posPay=st=>recvOf(st.off,st.down);
   const PVs=O.prev?Object.fromEntries(O.prev.stations.map(x=>[x.key,x.off+x.bid])):null,PVo=O.prev?Object.fromEntries(O.prev.list.map(o=>[o.label,o.net])):null;
   let rows=[],out=0;
   if(lvl==='station'){
@@ -6608,7 +6608,7 @@ const regLabel=g=>GSP[g]||(g==='IC'?'Interconnectors':'No region');
 // Turn-down paid, turn-up and battery power by region, for a period's stations
 function periodRegions(stations){
   const ki=keyInfo(),R={};const r=g=>R[g]||(R[g]={g,region:regLabel(g),down:0,up:0,net:0,batt:0,n:0});
-  for(const s of stations){const i=ki[s.key]||{},g=i.reg||(i.ic?'IC':'UN'),x=r(g);x.down+=s.down||0;x.up+=Math.max(0,s.off);x.net+=s.off+s.bid;x.n++}
+  for(const s of stations){const i=ki[s.key]||{},g=i.reg||(i.ic?'IC':'UN'),x=r(g);x.down+=s.down||0;x.up+=upOf(s.off);x.net+=s.off+s.bid;x.n++}
   for(const [k,b] of Object.entries(BATT)){const g=ki[k]?.reg;if(g&&b.mw)r(g).batt+=b.mw}
   const rows=REG_ORDER.filter(g=>R[g]).map(g=>R[g]),down=rows.reduce((a,x)=>a+x.down,0),scot=rows.filter(x=>SCOT.has(x.g));
   return {rows,down,up:rows.reduce((a,x)=>a+x.up,0),scotDown:scot.reduce((a,x)=>a+x.down,0),scotBatt:scot.reduce((a,x)=>a+x.batt,0),
@@ -6673,7 +6673,7 @@ function periodReport(O){
   const wk={clientWidth:760,clientHeight:240,innerHTML:''};
   if(W.length>1)drawLines(wk,W,[{name:'This period',f:r=>r.net,cls:'s-offer',tipFmt:fmtM},...(P?[{name:'A year earlier',f:r=>r.prev,cls:'s-ink',dash:true,tipFmt:fmtM}]:[])],v=>shortM(v),true);
   // map: land, boundaries, battery sites, then turn-up (blue) and turn-down (orange) circles on one £ scale
-  const ki=keyInfo(),pts=O.stations.filter(s=>LOC[s.key]).map(s=>({s,up:Math.max(0,s.off),down:s.down||0,xy:mapXY(...LOC[s.key])}));
+  const ki=keyInfo(),pts=O.stations.filter(s=>LOC[s.key]).map(s=>({s,up:upOf(s.off),down:s.down||0,xy:mapXY(...LOC[s.key])}));
   const mx=Math.max(1,...pts.map(p=>Math.max(p.up,p.down))),rad=v=>Math.max(1.5,Math.sqrt(v/mx)*38);
   const RD=Object.fromEntries(R.rows.filter(x=>SHAPES.R[x.g]).map(x=>[x.g,x.down])),rsc=qScale(Object.values(RD)),[under,coast]=mapBase(FR,MAPC_REP,'clipPer');
   let map=under+regionLayer(RD,rsc,MAPC_REP,g=>`${GSP[g]}: paid to turn down ${fmtM(RD[g]||0)}`,'clipPer',false)+coast+mapNames(FR,1,MAPC_REP);
@@ -6784,7 +6784,7 @@ async function checkDay(D,manual){
   let M;
   try{M=await loadDay(D,()=>{})}catch(e){logErr(`morning check of ${D}`,e);$('#alertStatus').textContent=`Could not check ${dayLabel(D)}: ${e.message||e}. Will try again.`;return false}
   if(!(M.cfOff>0)){$('#alertStatus').textContent=`${dayLabel(D)} is not published yet. Will try again.`;return false}
-  const total=M.cfOff+M.cfBid+(M.trdOk?M.trdCost:0);
+  const total=finDay(M).bmt;
   const hot=M.stations.filter(s=>s.off>=1e5&&isFinite(s.price/M.midAvg)&&s.price/M.midAvg>=A.x);
   const st=M.stations[0],big=total>=A.cost*1e6,fire=big||hot.length>0;
   const body=`BM + trades ${fmtM(total)}. Top earner ${st?st.label+' '+fmtM(st.off):'–'}.${hot.length?` ${hot.length} station${hot.length>1?'s':''} at ${A.x}× market or more: ${hot.slice(0,3).map(s=>s.label).join(', ')}.`:''}`;
@@ -6986,7 +6986,7 @@ function renderGuide(){
   const M=MODEL,el=$('#gDay');
   if(!M||M.cfOff<=0&&!M.trdCost){el.innerHTML=`<p class="muted">${M?'No balancing money for this day.':'Loading the latest day… If it does not appear, pick a day under <button type="button" class="linkbtn" data-pg-go="day">Daily settlement</button>.'}</p>`;return}
   const dr=M.rows.filter(r=>r.dem!=null&&r.dem>0),dem=dr.reduce((a,r)=>a+r.dem*.5,0);
-  const cost=M.cfOff+M.cfBid+(M.trdOk?M.trdCost:0),what=M.trdOk?'the Balancing Mechanism and NESO trades':'the Balancing Mechanism (NESO trades did not load)';
+  const cost=finDay(M).bmt,what=M.trdOk?'the Balancing Mechanism and NESO trades':'the Balancing Mechanism (NESO trades did not load)';
   if(dr.length<M.rows.length*.9||!(dem>0)){el.innerHTML=`<p>On ${esc(dayLabel(M.D))}, ${what} came to <b>${esc(fmtM(cost))}</b> net. Demand for that day did not fully load, so the share per home can't be worked out. Load the day again to retry.</p>`;return}
   const perMWh=cost/dem,perDay=isFinite(kwh)?kwh/365/1000*perMWh:NaN;
   el.innerHTML=`<p>On <b>${esc(dayLabel(M.D))}</b>, ${what} came to <b>${esc(fmtM(cost))}</b> net.</p>
@@ -7053,7 +7053,7 @@ function groupUnits(us,by,M){
   }
   const tot=Object.values(m).reduce((a,g)=>a+Math.max(0,g.off),0)||1;
   return Object.values(m).map(g=>({group:g.group,key:g.key,owner_groups:g.own,offers_gbp:g.off,bids_gbp:g.bid,net_gbp:g.off+g.bid,share_of_offers:Math.max(0,g.off)/tot,offer_mwh:g.vol,
-    avg_offer_price:g.vol>0?g.cost/g.vol:NaN,x_market:g.vol>0&&M.midAvg>0?g.cost/g.vol/M.midAvg:NaN,system_share:g.cost>0?g.sys/g.cost:NaN,stations:g.st.size,units:g.units.size})).sort((a,b)=>b.offers_gbp-a.offers_gbp||b.net_gbp-a.net_gbp);
+    avg_offer_price:accPrice(g.cost,g.vol),x_market:g.vol>0&&M.midAvg>0?g.cost/g.vol/M.midAvg:NaN,system_share:g.cost>0?g.sys/g.cost:NaN,stations:g.st.size,units:g.units.size})).sort((a,b)=>b.offers_gbp-a.offers_gbp||b.net_gbp-a.net_gbp);
 }
 // lowest, highest and average of each series over the filtered half-hours
 function seriesStats(R,series){
@@ -8633,7 +8633,7 @@ document.addEventListener('input',e=>{if(e.target.id==='spiQ'){SPI.q=e.target.va
 document.addEventListener('click',e=>{if(e.target.closest('#spiCsv'))spiCsv();
   const b=e.target.closest('[data-spi]');if(b&&MODEL){SPI.sp=+b.dataset.spi;SPI.D=MODEL.D;SPI.cmp=0;renderSpi();ccJump('cost','spSec');URLHOOK?.()}});
 function ccFacts(M){
-  const bm=M.cfOff+M.cfBid,total=bm+(M.trdOk?M.trdCost:0),S=M.split||{};
+  const {net:bm,bmt:total}=finDay(M),S=M.split||{};
   const sys=(S.offSys||0)+(S.bidSys||0),en=(S.offEn||0)+(S.bidEn||0);
   const dr=M.rows.filter(r=>r.dem>0),dem=dr.reduce((a,r)=>a+r.dem*.5,0),perMWh=dr.length>=M.rows.length*.9&&dem>0?total/dem:NaN;
   const home=isFinite(perMWh)?homeKwh()/365/1000*perMWh:NaN;
@@ -8657,6 +8657,22 @@ const FIN={
   act:['Actual revenue','Not shown anywhere on the site: settlement cashflows are payments for balancing actions, not a company\'s revenue or profit.']
 };
 const finDefs=()=>Object.values(FIN).map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('');
+/* ---------- canonical calculations (WP-023) ----------
+   One definition per metric, named in FINANCIAL_DATA_DICTIONARY.md; CALCULATION_REGISTER.md lists every caller
+   and CALCULATION_TESTS.md the tests that pin them. A new page uses these rather than its own sum. */
+// the day's money terms (FIN): gross offers, gross bids, net BM, NESO trades (NaN when they did not load) and
+// Balancing Mechanism and trades (BM net alone when trades did not load: callers must say so with trdOk)
+function finDay(M){const net=M.cfOff+M.cfBid;return {off:M.cfOff,bid:M.cfBid,net,trd:M.trdOk?M.trdCost:NaN,bmt:net+(M.trdOk?M.trdCost:0),trdOk:!!M.trdOk}}
+// paid to turn up: an offer cashflow above zero; paid to turn down: a bid cashflow above zero (NESO paid)
+const upOf=v=>Math.max(0,+v||0),downOf=v=>Math.max(0,+v||0);
+// paid to turn down on a loaded day, unit basis: each unit's positive bid cashflow
+const downUnits=us=>us.reduce((a,u)=>a+downOf(u.bidCF),0);
+// payments received: offers above zero (over the span) plus bids NESO paid for (added up day by day, station basis)
+const recvOf=(off,down)=>upOf(off)+(+down||0);
+// accepted price: stack value ÷ stack volume (£/MWh), NaN with no volume
+const accPrice=(cost,vol)=>vol>0?cost/vol:NaN;
+// per MW a year: £ over `days` scaled to 365 days, ÷ MW; NaN without MW or days
+const perMWyr=(v,mw,days)=>mw>0&&days>0?v/mw*365/days:NaN;
 // NESO's published total for the day, or why there isn't one
 function ccNesoTot(D){const x=COSTS.d?.find(r=>r.D===D);
   return x?{v:x.tot,t:'published'}:COSTS.d?{t:'not published yet'}:COSTS.busy?{t:'loading'}:COSTS.err?{t:'did not load'}:{t:'loads after the day'}}
@@ -9077,6 +9093,10 @@ const prodDs=p=>(PROD_DS[p.id]||[]).map(id=>DSI[id]).filter(Boolean);
 const CALCS=[
   ...Object.entries(FIN).map(([k,[n,d]])=>({id:'fin-'+k,n,how:d,ds:k==='tot'?['neso-costs']:k==='sys'?['elx-stack']:k==='trd'?['elx-dis']:k==='est'?['elx-pn','elx-prices']:k==='act'?[]:['elx-cf'].concat(k==='bmt'?['elx-dis']:[]),
     prods:k==='tot'?['costs']:k==='sys'?['cost','halfhours']:k==='trd'?['trades','cost','compare']:k==='est'?['battrev','battrevgrp']:k==='act'?[]:['cost','rank','compare','owners'],at:'Command Centre (How these money figures are defined)'})),
+  {id:'recv',n:'Payments received',how:'Offer cashflows over the span, counted when above zero, plus bid cashflows NESO paid for (above zero), added up day by day per station (recvOf). Settlement payments for balancing actions, never revenue or profit.',ds:['elx-cf'],prods:['owners','compare'],at:'League tables (payments per MW), Two periods side by side, Alerts (owner)'},
+  {id:'cons',n:'Constraint expenditure',how:'NESO\'s own published daily constraint cost (the constraints category of its balancing costs, with its breakdown). The Balancing Mechanism does not label constraint actions, so ConstraintIQ never calls its own sums constraint expenditure: Scotland turn-down is shown as paid to turn down (the day\'s Insight calls it a sign of constraints only when it is £100k or more and at least a tenth of turn-up in England and Wales).',ds:['neso-costs','neso-cbd'],prods:['costs'],at:'Balancing costs, Insights, Two periods side by side'},
+  {id:'acc-vol',n:'Accepted volume',how:'MWh from Elexon\'s settlement stack for accepted offers (turn up, above zero) and bids (turn down, below zero), BSAD lines and rows with no id left out. Where Elexon\'s indicative volumes (DISPTAV) are used instead (Try a battery, wind farms turned down), the most negative of the four data types per half-hour.',ds:['elx-stack','elx-cf'],prods:['rank','halfhours'],at:'Station table, one half-hour in detail, Where to build'},
+  {id:'acc-price',n:'Accepted price',how:'Stack value ÷ stack volume (£/MWh, accPrice): for a unit, station or group, the volume-weighted average of its accepted offers. Not cashflow ÷ volume: the two come from different Elexon datasets.',ds:['elx-stack'],prods:['rank'],at:'Station table, × market, market checks'},
   {id:'xmkt',n:'× market',how:'A unit\'s average accepted offer price (stack volume × price ÷ volume) ÷ the day\'s volume-weighted market index price (APX). Stations at or above the flag threshold (5× unless changed) are flagged as pointers, not findings.',ds:['elx-stack','elx-prices'],prods:['rank'],at:'Daily settlement, station table; Market checks'},
   {id:'stkey',n:'Station key',how:'The BM unit code with its trailing unit number removed (SEAB-1 → SEAB, DIDCB5 → DIDCB). Owner mapping and station tables use it.',ds:['elx-ref'],prods:['rank','map','owners'],at:'Everywhere stations are added up'},
   {id:'stake',n:'Owner group split by stake',how:'Each station\'s money × each owner\'s equity share (shares add to 1); a group\'s total is the sum of its shares. Undated stakes apply to every date.',ds:['owners','elx-cf'],prods:['owners','rank','battrevgrp'],at:'League tables, Owners over a period'},
@@ -9102,6 +9122,7 @@ const CALCS=[
 const calcsFor=p=>CALCS.filter(c=>c.prods.includes(p.id));
 // changes to the data and how it is worked out, newest first: [date, area, what changed]
 const DATA_LOG=[
+  ['2026-12-21','Payments received','One definition everywhere (offers above zero over the span plus bids NESO paid for day by day). Owner alerts counted offers above zero day by day; they now follow League tables and Two periods side by side. Stored alert history is unchanged.'],
   ['2026-12-21','Data catalogue','Datasets, data dictionary, calculations, API notes, version history and freshness monitoring on the Data products page.'],
   ['2026-12-21','VAT','Domestic electricity at 0% from 1 October 2026 to 31 March 2027 (in law) and to 30 June 2027 (announced); every household figure follows the rate in force. Earlier figures assumed 5%.'],
   ['2026-12-21','NESO demand forecast','Elexon\'s forecast history gives nationalDemand as null since 18 December 2026, so the page falls back to the NDF dataset; the track record\'s NESO figures were blank from 19 December until then.'],
@@ -9532,8 +9553,9 @@ function alPlan(r){const P={};for(const p of areaProjects())if((!r.target||p.c==
 const alDay=()=>shift(londonToday(),-1);
 // the days a period covers, newest last
 const alSpan=(D,per,back=0)=>{const n=per==='week'?AL_DAYS:1,end=shift(D,-n*back);return Array.from({length:n},(_,i)=>shift(end,i-n+1))};
-// payments received per station key from light days: offers above zero, bids NESO paid for (day by day)
-function alRecv(days){const m={};for(const c of days)for(const [k,[o,b]] of Object.entries(c.st||{}))m[k]=(m[k]||0)+Math.max(0,o)+Math.max(0,b);return m}
+// payments received per station key from light days (recvOf): offers over the span above zero, bids NESO paid for day by day
+function alRecv(days){const o={},d={};for(const c of days)for(const [k,[of,b]] of Object.entries(c.st||{})){o[k]=(o[k]||0)+of;d[k]=(d[k]||0)+downOf(b)}
+  return Object.fromEntries(Object.keys(o).map(k=>[k,recvOf(o[k],d[k])]))}
 function alLead(c,k){const v=c.st?.[k];return v?c.leads?.[v[2]]||'':''}
 // work one rule out against what was loaded; {fire, title, sum, ev: [[label, value]], rows: {head, rows}, sig, go}
 function alEval(r,X){
@@ -9835,7 +9857,7 @@ function brBuild(days,L,W,anc,info={}){
   const sum=f=>list.reduce((a,x)=>a+f(x),0),mw=sum(x=>x.mw>0?x.mw:0),sized=sum(x=>x.mw>0?x.total:0);
   const T={bm:sum(x=>x.bm),off:sum(x=>x.off),bid:sum(x=>x.bid),anc:sum(x=>x.anc),respAll:sum(x=>x.respAll),res:sum(x=>x.res),neg:sum(x=>x.neg),ws:sum(x=>x.ws),total:sum(x=>x.total),mw,imw:sum(x=>x.imw>0?x.imw:0),svc:Object.fromEntries(BR_SK.map(k=>[k,sum(x=>x.svc[k])])),complete:list.filter(x=>x.cov.complete).length,prod:!!(anc||[]).some(r=>r.pr)};
   // per MW across the fleet counts only batteries with a known MW
-  T.permw=mw>0?sized/mw*yr:NaN;T.unsized=list.filter(x=>!(x.mw>0)).length;
+  T.permw=perMWyr(sized,mw,n);T.unsized=list.filter(x=>!(x.mw>0)).length;
   const daily=days.map(D=>{const r={D,bm:0,anc:0,ws:0,...z()};for(const x of list){const d=x.days[D];if(d){r.bm+=d.bm;r.anc+=d.anc;r.ws+=d.ws;for(const k of BR_SK)r[k]+=d[k]}}r.total=r.bm+r.anc+r.ws;
     let sz=0;for(const x of list){const d=x.days[D];if(d&&x.mw>0)sz+=d.bm+d.anc+d.ws}r.total_mwyr=mw>0?sz/mw*365:NaN;
     for(const k of ['bm','anc','ws'])r[k+'_mwyr']=mw>0?list.reduce((a,x)=>a+(x.mw>0?x.days[D]?.[k]||0:0),0)/mw*365:NaN;return r});
@@ -9860,7 +9882,7 @@ function brTrend(X,grain){
   const m=new Map();
   for(const r of X.daily){const k=key(r.D),o=m.get(k)||{k,days:0,bm:0,respAll:0,res:0,ws:0,total:0};o.days++;o.bm+=r.bm;o.respAll+=r.dc+r.dm+r.dr+r.resp;o.res+=r.qr+r.sr+r.br;o.ws+=r.ws;o.total+=r.total;m.set(k,o)}
   const mw=X.T.mw;
-  return [...m.values()].map(o=>{const y=v=>mw>0?v/mw*365/o.days:NaN;
+  return [...m.values()].map(o=>{const y=v=>perMWyr(v,mw,o.days);
     return {...o,full:full(o.k),label:grain==='month'?new Date(o.k+'-15T12:00Z').toLocaleDateString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'}):grain==='week'?'w/c '+dayLabel(o.k):dayLabel(o.k),total_mwyr:y(o.total),bm_mwyr:y(o.bm),resp_mwyr:y(o.respAll),res_mwyr:y(o.res),ws_mwyr:y(o.ws)}});
 }
 // the change in each stream's share between the first and last whole period, where every stream is at or above zero
@@ -10803,7 +10825,7 @@ function lensFigs(M,k){
       ['Paid to turn up in England and Wales',fmtM(N.up),'offers from the other 12 regions, interconnectors left out','mapSec']];
   }
   if(k==='policy'){
-    const bm=M.cfOff+M.cfBid,tot=bm+(M.trdOk?M.trdCost:0),N=evNorthSouth(M),own=M.owners.filter(o=>o.mapped).sort((a,b)=>b.off-a.off)[0],ci=M.mix?.ci;
+    const {net:bm,bmt:tot}=finDay(M),N=evNorthSouth(M),own=M.owners.filter(o=>o.mapped).sort((a,b)=>b.off-a.off)[0],ci=M.mix?.ci;
     return [
       ['Balancing cost of the day',fmtM(tot),`Balancing Mechanism ${fmtM(bm)} net${M.trdOk?` plus ${fmtM(M.trdCost)} of NESO trades`:'; NESO trades did not load'}`,'costSec'],
       ['Paid to turn down in Scotland',fmtM(N.down),`${N.downN} units; turn-up in England and Wales came to ${fmtM(N.up)}`,'downSec'],
@@ -10811,7 +10833,7 @@ function lensFigs(M,k){
       ['Carbon intensity',ci?fmtN(ci.avg)+' g':'–',ci?`CO₂ per kWh, day average; ${fmtN(ci.lo.ci)} at ${ci.lo.t} to ${fmtN(ci.hi.ci)} at ${ci.hi.t}`:'did not load for this day','mixSec']];
   }
   if(k==='home'){
-    const kwh=homeKwh(),dr=M.rows.filter(r=>r.dem>0),dem=sum(dr,r=>r.dem*.5),cost=M.cfOff+M.cfBid+(M.trdOk?M.trdCost:0),ok=dr.length>=M.rows.length*.9&&dem>0;
+    const kwh=homeKwh(),dr=M.rows.filter(r=>r.dem>0),dem=sum(dr,r=>r.dem*.5),cost=finDay(M).bmt,ok=dr.length>=M.rows.length*.9&&dem>0;
     const now=londonToday();let t=BSUOS[0];for(const x of BSUOS)if(x.from<=now)t=x;
     const A=TAR.ag[M.D+'|'+TAR.reg],pk=(A?.rows||[]).filter(r=>{const h=+r.t.slice(0,2);return h>=16&&h<19&&isFinite(r.p)}),pa=pk.length?sum(pk,r=>r.p)/pk.length:NaN;
     const ci=M.mix?.ci;
@@ -10869,7 +10891,7 @@ function dayBrief(M,hist){
     if(!fig){fig=String(hot.length);h=`Half-hours with offers at ${BRIEF_T}× the market or more`}}
   if(P.length)out.push({k:'tight',h,fig,t:P.join(' ')});
   // 4. against the days before it, and the days most like it
-  const tot=M.cfOff+M.cfBid+(M.trdOk?M.trdCost:0),H=(hist||[]).filter(x=>x.D<M.D&&Number.isFinite(x.total)),L=H.filter(x=>x.D>=shift(M.D,-30));
+  const tot=finDay(M).bmt,H=(hist||[]).filter(x=>x.D<M.D&&Number.isFinite(x.total)),L=H.filter(x=>x.D>=shift(M.D,-30));
   if(L.length>=10){const md=medianOf(L.map(x=>x.total)),ch=tot/md-1;
     if(md>0){let t=`${fmtM(tot)}${M.trdOk?' (Balancing Mechanism and NESO trades)':''} is ${pct(Math.abs(ch))} ${ch>=0?'above':'below'} the median of the ${L.length===30?'30 days before it':`${L.length} days saved in the 30 before it`} (${fmtM(md)}).`;
       const me=dayWD(M),Sm=H.filter(x=>Number.isFinite(x.wind)&&Number.isFinite(x.dem));
@@ -11419,7 +11441,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{repStd,repAudit,REP_PARTS,REP_BM_LIMITS,csvMeta,madeAt,rsShown,rsWords,RS,arCmpReport,getREPFMT:()=>REPFMT,ALS,AL_TYPES,alCheck,alEval,alClean,alPlan,alDay,getAL:()=>AL,renderAlerts,qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{evNorthSouth,loadLight,finDay,upOf,downOf,downUnits,recvOf,accPrice,perMWyr,alRecv,repStd,repAudit,REP_PARTS,REP_BM_LIMITS,csvMeta,madeAt,rsShown,rsWords,RS,arCmpReport,getREPFMT:()=>REPFMT,ALS,AL_TYPES,alCheck,alEval,alClean,alPlan,alDay,getAL:()=>AL,renderAlerts,qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>

@@ -5176,3 +5176,49 @@ test('consistent exports (WP-022): every report carries the standard parts, save
   assert.equal(T.csvMeta({}).split('\r\n').length, 2, 'generated and the view, always');
   assert.deepEqual(errors.filter(e => !/^Not implemented: window\.(focus|print)$/.test(e)), []);
 });
+
+/* ---------- canonical calculations (WP-023) ---------- */
+
+test('canonical calculations (WP-023): one definition per money and volume measure, and every page agrees on the loaded day', async () => {
+  const {T, errors} = await openPage();
+  const M = T.MODEL(), F = T.finDay(M), near = (a, b, m) => assert.ok(Math.abs(a - b) < 0.01, `${m}: ${a} against ${b}`);
+  // 1–3b: the money terms, and BM and trades never quietly includes trades that did not load
+  near(F.off, M.units.reduce((a, u) => a + u.offCF, 0), 'gross offers are the units\' offer cashflows');
+  near(F.bid, M.units.reduce((a, u) => a + u.bidCF, 0), 'gross bids are the units\' bid cashflows');
+  near(F.net, F.off + F.bid, 'net');
+  near(F.bmt, F.net + (M.trdOk ? M.trdCost : 0), 'BM and trades');
+  assert.equal(F.trdOk, !!M.trdOk);
+  const noTrd = T.finDay({cfOff: 10, cfBid: -3, trdOk: false, trdCost: 99});
+  assert.ok(Number.isNaN(noTrd.trd), 'trades that did not load are missing, not zero');
+  assert.equal(noTrd.bmt, 7, 'BM alone, and trdOk says so');
+  assert.equal(T.finDay({cfOff: 10, cfBid: -3, trdOk: true, trdCost: 2}).bmt, 9);
+  // stations and owner groups add up to the day (stakes add to 1)
+  near(M.stations.reduce((a, s) => a + s.off + s.bid, 0), F.net, 'stations add up to net');
+  near(M.owners.reduce((a, o) => a + o.off + o.bid, 0), F.net, 'owner groups add up to net');
+  // 5a: paid to turn down; the unit basis is never below the station basis on the same day
+  assert.equal(T.downOf(-5), 0); assert.equal(T.downOf(5), 5); assert.equal(T.upOf(-1), 0);
+  const du = T.downUnits(M.units), ds = M.stations.reduce((a, s) => a + T.downOf(s.bid), 0);
+  near(du, M.units.filter(u => u.bidCF > 0).reduce((a, u) => a + u.bidCF, 0), 'unit basis');
+  assert.ok(du >= ds - 0.01, 'unit basis ≥ station basis');
+  near(T.sitSource().st.reduce((a, s) => a + s.down, 0), du, 'Where to build takes the unit basis from a day');
+  assert.ok(T.evNorthSouth(M).down <= du + 0.01, 'Scotland is part of it');
+  // 6: payments received, and the alerts' figure is the same rule as League tables and Two periods
+  assert.equal(T.recvOf(100, 30), 130); assert.equal(T.recvOf(-100, 30), 30, 'negative offers over the span count as zero');
+  const days = [{st: {A: [100, -20, 0], B: [-10, 40, 0]}}, {st: {A: [-30, 25, 0], B: [5, -15, 0]}}];
+  const R = JSON.parse(JSON.stringify(T.alRecv(days)));
+  assert.deepEqual(R, {A: 70 + 25, B: 0 + 40}, 'offers over the span above zero, bids NESO paid for day by day');
+  // 9: per MW a year
+  assert.equal(T.perMWyr(365, 1, 365), 365, "£365 over a year from 1 MW"); assert.equal(T.perMWyr(10, 2, 5), 365);
+  assert.ok(Number.isNaN(T.perMWyr(10, 0, 5)) && Number.isNaN(T.perMWyr(10, 5, 0)));
+  // 10–11: accepted volume and price from the stack
+  assert.equal(T.accPrice(500, 10), 50); assert.ok(Number.isNaN(T.accPrice(500, 0)));
+  for (const s of M.stations.filter(s => s.vol > 0)) near(s.price, s.cost / s.vol, `${s.key} price`);
+  for (const u of M.units.filter(u => u.offVol > 0)) near(u.price, u.offCost / u.offVol, `${u.id} price`);
+  // the products and the hero agree with finDay
+  const rank = T.PRODUCTS.find(p => p.id === 'rank');
+  if (rank) { const S = rank.summary.rows({...rank}, M); const sum = S.reduce((a, r) => a + (r.offers_gbp || 0), 0); if (S.length && 'offers_gbp' in S[0]) near(sum, F.off, 'rank product offers'); }
+  // every measure in the dictionary is a calculation on the site
+  for (const id of ['recv', 'cons', 'acc-vol', 'acc-price', 'br-permw', 'br-ws', 'down']) assert.ok(T.CALCS.some(c => c.id === id), id);
+  assert.match(T.DATA_LOG[0][1], /Payments received/);
+  assert.deepEqual(errors, []);
+});
