@@ -481,6 +481,7 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - **Watchlist** (`#watchSec`, `WATCH`, `bmw_watch`, `starBtn`, `renderWatch`): stars in the station table; the starred stations for the loaded day above it.
 - A Stripe Checkout with Ed25519-signed keys was built and then taken out (commit 92fa16a on the `pro` branch has it) when Pro was set to "coming soon". The terms of sale went with it; add them back before anything is sold. See `docs/gate2-plan.md`.
 - Test: the headless `pro:` test.
+- **Subscription architecture** (WP-029, `docs/SUBSCRIPTION_ARCHITECTURE.md`; a proposal, nothing switched on): Free, Professional and Enterprise mapped feature by feature against today; the recommendation is that nothing free today moves behind payment; one `TIERS` table with today's numbers as `free`; Stage 1 signed keys (the `92fa16a` design), Stage 2 accounts on D1 for the API, seats, server-run alerts and sync; a read-only `/api/v1` over the saved days; restrictions R1 to R12 and owner decisions D1 to D6. Payments need the owner's flag (`PAY_ON`), secrets and the WP-028 conditions first.
 
 ## Your area
 

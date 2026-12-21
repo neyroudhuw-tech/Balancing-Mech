@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-028.
+Last updated: 21 December 2026, after WP-029.
 
 ## Current position
 
@@ -35,7 +35,8 @@ Last updated: 21 December 2026, after WP-028.
 | WP-025 Ownership Mapping Governance | Complete, merged to main (PR 52) |
 | WP-026 Data Pipeline Reliability | Complete, merged to main (PR 53) |
 | WP-027 Security Review | Complete, merged to main (PR 54) |
-| WP-028 Legal and Licensing Review | Complete (LEGAL_AND_LICENSING_REVIEW.md); legal review by a solicitor still needed |
+| WP-028 Legal and Licensing Review | Complete, merged to main (PR 55); legal review by a solicitor still needed |
+| WP-029 Commercial Subscription Architecture | Proposal written (docs/SUBSCRIPTION_ARCHITECTURE.md); awaiting owner decisions D1 to D6; nothing switched on |
 
 ## Completed tasks
 
@@ -634,6 +635,16 @@ and liability, each with what needs a qualified solicitor. Findings for the owne
 Changes: product CSVs carry a `# Credits:` line and the schema a credit per dataset with the statements the licences
 ask for (`dsCredits`); the year in Elexon's credit follows the calendar. Not done: no solicitor has read anything;
 chart images keep the short source line.
+
+### WP-029 (21 December 2026)
+
+Design only, in `docs/SUBSCRIPTION_ARCHITECTURE.md`: today's Pro page and limits reviewed; every feature mapped to Free,
+Professional or Enterprise with the change from today marked; a single entitlement table with today's numbers as the
+free tier; Stage 1 signed keys without accounts (the earlier Stripe build), Stage 2 accounts on Cloudflare D1 for the
+API, seats, portfolios and server-run alerts; a read-only API over the saved days, excluding sources that don't allow
+it; twelve proposed restrictions and six owner decisions. No payment, entitlement or page change was made, so no test
+changed. The work package's Professional list includes features that are free today (saved dashboards, alerts, owner
+analysis, battery benchmarking); the proposal recommends keeping them free and decision D1 asks the owner.
 
 ## Live data check (21 December 2026)
 
