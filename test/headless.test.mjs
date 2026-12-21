@@ -228,11 +228,11 @@ async function openPage(opts = {}) {
           const u = decodeURIComponent(url);
           if (u.includes('package_show?id=eac-auction-results')) return Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result: {resources: [{id: 'rr', name: 'NESO Response-Reserve Results By Unit', datastore_active: true}, {id: 'rr23', name: 'NESO Response-Reserve Results By Unit FY2023 (Archive)', datastore_active: true}, {id: 'bo', name: 'NESO Response-Reserve Buy Orders', datastore_active: true}]}})});
           if (u.includes('"auctionUnit"')) {
-            if (opts.battrev === 'fail') return Promise.resolve({ok: false, status: 503, json: async () => ({})});
+            if (opts.battrev === 'fail' || (opts.battrev === 'noprod' && u.includes('"auctionProduct"'))) return Promise.resolve({ok: false, status: 503, json: async () => ({})});
             (counts.auction = counts.auction || []).push(u);
             const from = u.match(/>='(\d{4}-\d\d-\d\d)'/)[1], to = u.match(/<'(\d{4}-\d\d-\d\d)'/)[1], records = [];
             if (u.includes('FROM "rr"')) for (let D = from; D < to; D = new Date(Date.parse(D + 'T12:00Z') + 864e5).toISOString().slice(0, 10))
-              records.push({u: 'COALB-1', s: 'Response', d: D + 'T00:00:00', v: '100', n: '-20', p: 'Trader'}, {u: 'COALB-2', s: 'Quick Reserve', d: D, v: 200, p: 'Trader'}, {u: 'AG-XYZ01', s: 'Response', d: D, v: 50, p: 'Aggregator Ltd'});
+              records.push({u: 'COALB-1', s: 'Response', d: D + 'T00:00:00', v: '100', n: '-20', p: 'Trader', ...(u.includes('"auctionProduct"') ? {pr: 'Dynamic Containment LF'} : {})}, {u: 'COALB-2', s: 'Quick Reserve', d: D, v: 200, p: 'Trader'}, {u: 'AG-XYZ01', s: 'Response', d: D, v: 50, p: 'Aggregator Ltd'});
             return Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result: {records}})});
           }
         }
@@ -3991,7 +3991,10 @@ test('battery revenue: the Balancing Mechanism, response and reserve and a whole
     // per day: BM £20k − £5k; response 100 × 4 h, quick reserve 200 × ½ h; wholesale 400 MWh out at £140 (half-hour 31 takes 30's price) less 400 MWh in at £40
     assert.deepEqual(Object.keys(T.brMixed()), ['COALB']);
     assert.equal(c.bm, 30000, 'the battery units alone at a mixed station');
-    assert.equal(c.svc.resp, 800); assert.equal(c.svc.qr, 200); assert.equal(c.anc, 1000);
+    assert.equal(c.svc.dc, 800, 'response split by the product NESO names'); assert.equal(c.svc.resp, 0); assert.equal(c.respAll, 800);
+    assert.equal(c.svc.qr, 200); assert.equal(c.res, 200); assert.equal(c.anc, 1000);
+    assert.equal(c.imw, T.BATT.COALB.imw, 'import MW from the unit list');
+    assert.equal(c.cov.complete, true, 'every stream for every day'); assert.equal(X.T.complete, 1); assert.equal(X.T.prod, true);
     assert.equal(c.neg, -160, 'the part that cleared below zero, kept apart (it is inside the net)');
     assert.equal(Math.round(c.ws), 80000);
     assert.equal(Math.round(c.exp), 800); assert.equal(Math.round(c.imp), 800);
@@ -4002,7 +4005,7 @@ test('battery revenue: the Balancing Mechanism, response and reserve and a whole
     assert.equal(X.daily.length, 2); assert.equal(Math.round(X.daily[0].total), 55500);
     // NESO is asked once per results resource and never for the buy orders; PN in one call per 40 units a day
     assert.equal(counts.auction.length, 2);
-    assert.ok(counts.auction.every(u => /"technologyType"='Batteries'/.test(u) && /GROUP BY 1,2,3/.test(u)));
+    assert.ok(counts.auction.every(u => /"technologyType"='Batteries'/.test(u) && /GROUP BY 1,2,3,7/.test(u) && /"auctionProduct" pr/.test(u)));
     assert.equal(counts.pn, 2 * Math.ceil(Object.values(T.BATT).reduce((a, b) => a + b.u.length, 0) / 40));
     // the page: key figures, findings, the table, groups, units outside the list, caveats
     const body = text($('#brRes'));
@@ -4014,7 +4017,32 @@ test('battery revenue: the Balancing Mechanism, response and reserve and a whole
     assert.match(body, /net of £160 the batteries paid NESO for services that cleared below zero/);
     assert.match(body, /Response and reserve can be below zero/);
     assert.match(text($('#brStatus')), /1 Dec 2026 to Wed, 2 Dec 2026: 2 days added up/);
-    assert.equal($('#brRes tbody tr td:nth-child(2)').textContent.includes('COALB'), true);
+    assert.equal($('#brTbl tbody tr td:nth-child(3)').textContent.includes('COALB'), true);
+    // stream by stream: measured and estimated apart, with per MW a year
+    const st = text($('#brStreams'));
+    assert.match(st, /Dynamic ContainmentMeasured£800/);
+    assert.match(st, /Quick reserveMeasured£200/);
+    assert.match(st, /Wholesale tradingEstimate£80k/);
+    assert.doesNotMatch(st, /product not named/, 'no unnamed response line when every product is named');
+    assert.match(text($('#brRes')), /Data coverage1 of 1/);
+    assert.match(text($('#brTbl')), /Complete/);
+    // over time: by week and by month, with partial periods marked
+    assert.equal($('#brTrendT tbody').children.length, 2);
+    const gs = $('#brRes [data-brsel=grain]'); gs.value = 'month'; gs.dispatchEvent(new w.Event('change', {bubbles: true}));
+    assert.equal(w.localStorage.getItem('bmw_brgrain'), 'month');
+    assert.equal($('#brTrendT tbody').children.length, 1);
+    assert.match(text($('#brTrendT')), /Dec 20262 of 31/);
+    const wk = T.brTrend(X, 'week');
+    assert.equal(wk.length, 1); assert.equal(wk[0].k, '2026-11-30', 'weeks from Monday'); assert.equal(Math.round(wk[0].total), 111000);
+    assert.ok(Math.abs(wk[0].total_mwyr - c.permw) < 1e-6, 'per MW a year is the same whatever the grain');
+    const gd = $('#brRes [data-brsel=grain]'); gd.value = 'day'; gd.dispatchEvent(new w.Event('change', {bubbles: true}));
+    // side by side
+    const tick = $('#brTbl [data-brcmp=COALB]'); tick.checked = true; tick.dispatchEvent(new w.Event('change', {bubbles: true}));
+    assert.deepEqual([...T.getBRC()], ['COALB']);
+    assert.match(text($('#brCmpT')), /Duration \(MWh\)Not in the data/);
+    assert.match(text($('#brCmpT')), /Data coverageComplete/);
+    $('#brCmp [data-brcmpdel=COALB]').click();
+    assert.equal(T.getBRC().length, 0);
     // add up by route to market
     const sel = $('#brRes [data-brsel=by]'); sel.value = 'lead'; sel.dispatchEvent(new w.Event('change', {bubbles: true}));
     assert.equal(w.localStorage.getItem('bmw_brby'), 'lead');
@@ -4028,6 +4056,7 @@ test('battery revenue: the Balancing Mechanism, response and reserve and a whole
     const p = T.PRODUCTS.find(x => x.id === 'battrev'), g = T.PRODUCTS.find(x => x.id === 'battrevgrp');
     const S = p.summary.rows(p);
     assert.equal(S.length, 1); assert.equal(S[0].station_key, 'COALB'); assert.equal(S[0].total_gbp, c.total);
+    assert.equal(S[0].dc_gbp, 800); assert.equal(S[0].response_gbp, 800); assert.equal(S[0].coverage, 'complete');
     assert.equal(p.detail.rows(p).length, 2);
     assert.equal(g.summary.rows(g)[0].total_gbp, c.total);
     assert.equal(g.detail.rows(g).length, 2);
@@ -4051,9 +4080,30 @@ test('battery revenue: without the wholesale estimate nothing is downloaded for 
     const X = T.BR.X;
     assert.equal(X.ws, false); assert.equal(X.anc, false);
     assert.equal(X.list[0].total, 2e4);
+    // missing streams are missing, never zero
+    assert.equal(X.list[0].cov.complete, false);
+    assert.match(T.BR.X.list[0].cov.gaps.join('; '), /response and reserve not loaded; wholesale not estimated/);
+    assert.match(text($('#brStreams')), /Dynamic ContainmentMeasuredNot loaded: missing, not zero/);
+    assert.match(text($('#brStreams')), /Wholesale tradingEstimateNot estimated: missing, not zero/);
+    assert.match(text($('#brTbl')), /Partial: response and reserve not loaded/);
     assert.match(text($('#brStatus')), /NESO's auction results did not load .* response and reserve are missing/);
     assert.match(text($('#brRes')), /Not estimated/);
     assert.ok(logs.some(l => /battery revenue: NESO auction results/.test(l)));
+  } finally { BR_CF = null; }
+});
+
+test('battery revenue: when NESO refuses the product column, response is still counted, as one line', async () => {
+  BR_CF = {offer: {'T_COALB-1': 2e4}};
+  try {
+    const {$, T, text, logs, counts} = await openPage({battrev: 'noprod'});
+    T.showPage('battrev'); $('#brWs').click();
+    await T.loadBr('2026-12-01', '2026-12-01');
+    const c = T.BR.X.list[0];
+    assert.equal(c.svc.resp, 400); assert.equal(c.svc.dc, 0); assert.equal(c.respAll, 400);
+    assert.equal(T.BR.X.T.prod, false);
+    assert.match(text($('#brStreams')), /Response, product not namedMeasured£400/);
+    assert.ok(logs.some(l => /NESO results by product \(trying without\)/.test(l)));
+    assert.ok(counts.auction.every(u => !u.includes('"auctionProduct"')));
   } finally { BR_CF = null; }
 });
 
