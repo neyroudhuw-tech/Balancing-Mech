@@ -631,7 +631,7 @@ test('command centre: the dashboard’s first view, with a brief, four figures, 
   assert.deepEqual(tabs, ['cost', 'units', 'batteries', 'bids', 'trades', 'system']);
   const all = [...w.document.querySelectorAll('#pgData>section.band')].map(e => e.id).filter(id => !['hero', 'mapSec', 'cmpSec', 'ownSec', 'alertsBand', 'ccTop', 'ccIntel', 'ccToday'].includes(id));
   for (const id of all) assert.ok(tabs.includes($('#' + id).dataset.tab), id);
-  assert.deepEqual(on(), ['costSec', 'moneySec']);
+  assert.deepEqual(on(), ['costSec', 'moneySec', 'spSec']);
   $('#ccTabs [data-cct=batteries]').click();
   assert.deepEqual(on(), ['battSec']);
   assert.equal(new URL(w.location.href).searchParams.get('tab'), 'batteries');
@@ -2256,6 +2256,47 @@ test('compute skips NESO trade and null-id stack rows, splits system actions and
   assert.equal(M.links[0].label, 'IFA (FR)');
   assert.equal(M.stations[0].key, 'AAA');
   assert.equal(M.stations[0].region, '_C');
+  // WP-006: cashflow per unit and half-hour, and the half-hour's rows: stack volume, price and value beside the cashflow
+  assert.deepEqual({...M.units[0].spOffCF}, {2: 1400}); assert.deepEqual({...M.units[0].spBidCF}, {3: -120});
+  const r1 = T.spiRows(M, 1), r3 = T.spiRows(M, 3);
+  assert.equal(r1.length, 1); assert.equal(r1[0].vol, 10); assert.equal(r1[0].price, 100); assert.equal(r1[0].value, 1000); assert.ok(Number.isNaN(r1[0].cf), 'no cashflow row: no figure invented');
+  assert.equal(r3[0].side, 'bid'); assert.equal(r3[0].vol, -4); assert.equal(r3[0].price, 30); assert.equal(r3[0].value, -120); assert.equal(r3[0].cf, -120);
+  const s2 = T.spiSum(M, 2); assert.equal(s2.offV, 5); assert.equal(s2.off, 400); assert.equal(s2.offCF, 1400); assert.equal(s2.nOff, 1);
+});
+
+test('daily settlement: one half-hour in detail, compared, searched, with its data status and a way in from the charts', async () => {
+  const {$, w, text, T} = await openPage({url: 'https://example.test/?p=day', status: path => /stack\/all\/offer\/[\d-]+\/5$/.test(path) ? 404 : 0});
+  const sec = $('#spSec');
+  assert.ok(sec && sec.dataset.tab === 'cost', 'a dashboard section in the cost tab');
+  assert.equal($('#spiSp').options.length, T.MODEL().nSP || 48);
+  // pick period 5: its acceptances did not load, and the status says so
+  $('#spiSp').value = '5'; $('#spiSp').dispatchEvent(new w.Event('change', {bubbles: true}));
+  assert.match(text($('#spiSum')), /Data status: ?period 5: ?acceptances \(settlement stack\)/);
+  assert.match(new URL(w.location.href).searchParams.get('sp'), /^5$/);
+  // compare with 20 (the fake cashflows sit in period 20)
+  $('#spiCmp').value = '20'; $('#spiCmp').dispatchEvent(new w.Event('change', {bubbles: true}));
+  const sum = text($('#spiSum'));
+  assert.match(sum, /Period 5 · 02:00 ?Period 20 · 09:30 ?Change/);
+  assert.match(sum, /Gross offer payments \(cashflow\)£0 ?£20\.8m ?\+£20\.8m/);
+  assert.equal(new URL(w.location.href).searchParams.get('vs'), '20');
+  const rows = () => [...w.document.querySelectorAll('#spiBody tbody tr')];
+  assert.ok(rows().some(tr => /Seabank/.test(text(tr))), 'Seabank paid in period 20');
+  // search by owner, by lead party and by unit
+  const q = $('#spiQ'), find = v => { q.value = v; q.dispatchEvent(new w.Event('input', {bubbles: true})); };
+  find('CK Infrastructure'); assert.ok(rows().length >= 1 && rows().every(tr => /Seabank/.test(text(tr))));
+  find('RWE Generation'); assert.ok(rows().every(tr => /Didcot|Great Yarmouth|DIDCB|GYAR/.test(text(tr))));
+  find('MOWEO'); assert.ok(rows().every(tr => /MOWEO/.test(text(tr))));
+  find('nothing like this'); assert.match(text($('#spiBody')), /Nothing in these half-hours matches/);
+  find('');
+  $('#spiSide').value = 'bid'; $('#spiSide').dispatchEvent(new w.Event('change', {bubbles: true}));
+  assert.ok(rows().every(tr => /Bid/.test(text(tr))));
+  assert.doesNotThrow(() => $('#spiCsv').click());
+  // from a chart's half-hour into this section
+  const d = T.icDayDetail(20); assert.match(d.html, /data-spi="20"/);
+  const b = w.document.createElement('div'); b.innerHTML = d.html; w.document.body.append(b);
+  b.querySelector('[data-spi]').click();
+  assert.equal(T.SPI.sp, 20); assert.equal(T.SPI.cmp, 0);
+  assert.equal($('#spiSp').value, '20');
 });
 
 test('holdback counts offer half-hours with a zero physical notification', async () => {
