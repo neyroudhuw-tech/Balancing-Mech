@@ -1720,6 +1720,7 @@ test('your area: a postcode finds its council on postcodes.io, and only a postco
   $('#arIn').value = 'IV1 1AA'; $('#arForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
   await until(() => w.localStorage.getItem('bmw_area') === 'Highland', 2000);
   assert.deepEqual(asked, ['https://api.postcodes.io/postcodes/IV11AA']);
+  assert.ok(Object.values(w.localStorage).every(v => !/IV1/.test(v)), 'the postcode is not kept');
   $('#arIn').value = 'ZZ9 9ZZ'; $('#arForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
   await until(() => asked.length === 2, 2000); await new Promise(r => setTimeout(r, 20));
   assert.match($('#arIn').validationMessage, /does not know that postcode/);
@@ -1788,6 +1789,92 @@ test('your area: a council\'s projects by technology and status, its grid region
   w.close();
 });
 
+test('your area: the local profile, constraint history from saved days, and saved areas with what changed', async () => {
+  const {$, w, T, text, blobText, until, errors} = await openPage();
+  $('#side [data-pg=area]').click();
+  assert.match(text($('#arSaved')), /never a postcode/);
+  const all = T.areaTotals().slice().sort((a, b) => b.n - a.n);
+  // a council with a BM station within reach, so the history has something to add up
+  const c = all.map(t => t.c).find(c => T.area(c).st.length) || all[0].c;
+  $('#arIn').value = c; $('#arForm').dispatchEvent(new w.Event('submit', {bubbles: true, cancelable: true}));
+  assert.equal(T.AR.c, c);
+  const X = T.area(c), body = text($('#areaBody'));
+  for (const h of ['Local authority', 'How it compares', 'Generation nearby', 'Battery storage', 'Planning: consented and in planning', 'Constraint history', 'Your saved areas'])
+    assert.ok(body.includes(h), h);
+  // the comparison: its region's councils and GB, ranks in range, medians real numbers
+  const K = X.cmp, R = T.arRegionOf();
+  assert.ok(K.g && T.GSP[K.g], 'a main grid region');
+  assert.equal(K.np, T.areaTotals().filter(t => R[t.c] === K.g).length);
+  assert.equal(K.ng, T.areaTotals().length);
+  for (const r of K.rows) { assert.ok(r.rr >= 1 && r.rr <= K.np, r.l); assert.ok(r.gr >= 1 && r.gr <= K.ng, r.l); assert.ok(isFinite(r.gm) && isFinite(r.rm), r.l); }
+  assert.equal(K.rows.find(r => r.k === 'pipe').v, X.tot.a + X.tot.p);
+  // planning lists exactly what is consented or in planning
+  const nPlan = X.P.filter(p => p.s === 'a' || p.s === 'p').length;
+  if (nPlan) assert.equal($('#arPlan tbody').children.length, nPlan);
+  // every station listed is inside the council or within 10 km of one of its projects
+  for (const s of X.st) assert.ok(s.inside || s.km <= 10, s.key);
+  // the history reads the days saved here, by month, without fetching
+  assert.match(text($('#arHist')), /No days are saved|days? saved/);
+  const k = X.st[0].key, day = (d, off, bid) => ({D: d, off, bid, trd: 0, trdOk: true, st: {[k]: [off, bid, 0]}, leads: ['X']});
+  await T.dayCache.put('2026-10-30', day('2026-10-30', 1000, 500));
+  await T.dayCache.put('2026-11-02', day('2026-11-02', 2000, -300));
+  await T.dayCache.put('2026-11-03', day('2026-11-03', 0, 700));
+  const H = await T.arHist(T.area(c));
+  assert.equal(H.days, 3);
+  assert.deepEqual(H.months.map(m => m.m).join(), '2026-10,2026-11');
+  const nov = H.months[1];
+  assert.equal(nov.n, 2); assert.equal(nov.nd, 700, 'only positive bids count as turn-down'); assert.equal(nov.nu, 2000);
+  $('#areaBody [data-arm=built]').click();
+  await until(() => /3 days saved/.test(text($('#arHist'))), 2000);
+  assert.match(text($('#arHist')), /Oct 2026.*Nov 2026/);
+  // save it: only the council and its projects' status are kept
+  $('#areaBody [data-ar-act=save]').click();
+  assert.equal(T.getARS().length, 1);
+  const kept = JSON.parse(w.localStorage.getItem('bmw_arsave'));
+  assert.equal(kept[0].c, c);
+  assert.deepEqual(Object.keys(kept[0]).sort().join(), 'c,ed,p,saved,seen');
+  assert.equal(Object.keys(kept[0].p).length, X.P.length);
+  assert.match(text($('#areaBody .arhd')), /Saved/);
+  assert.equal(T.arDiff(T.getARS()[0]).n, 0);
+  assert.ok(w.document.querySelector('#side [data-key=area] .ndot').hidden);
+  // pretend the register changed since: one project moved status, one is new, one has gone
+  const S = T.getARS()[0], ids = Object.keys(S.p);
+  S.p[ids[0]] = S.p[ids[0]] === 'p' ? 'a' : 'p'; delete S.p[ids[1]]; S.p['999999999'] = 'p';
+  const D = T.arDiff(S);
+  assert.equal(D.n, 3); assert.equal(D.chg.length, 1); assert.equal(D.add.length, 1); assert.equal(D.gone.length, 1);
+  $('#areaBody [data-arm=pipe]').click();
+  assert.match(text($('#arSaved')), /3 changes since .*1 new, 1 moved status, 1 no longer listed/);
+  assert.equal(w.document.querySelector('#side [data-key=area] .ndot').hidden, false, 'the menu marks a changed saved area');
+  $('#arSaved [data-arseen="0"]').click();
+  assert.equal(T.arDiff(T.getARS()[0]).n, 0);
+  assert.ok(w.document.querySelector('#side [data-key=area] .ndot').hidden);
+  // a second area, then compare side by side
+  const c2 = all.find(t => t.c !== c).c;
+  assert.equal(T.arSaveArea(c2), true);
+  assert.equal(T.arSaveArea(c2), false, 'saved once');
+  $('#areaBody [data-arm=built]').click();
+  assert.equal($('#arCmpT thead tr').children.length, 3);
+  w.__lastBlob = null; $('#arSaved [data-ar-act=cmpcsv]').click();
+  const csv = await blobText();
+  assert.ok(csv.startsWith(`measure,${c},${c2}`) || csv.startsWith(`measure,"${c}"`), csv.slice(0, 60));
+  assert.match(csv, /Main grid region/);
+  w.__lastBlob = null; $('#arSaved [data-ar-act=cmprep]').click();
+  const rep = await blobText();
+  assert.match(rep, /^<!DOCTYPE html>/); assert.match(rep, /Saved areas compared/); assert.doesNotMatch(rep, /<script/i);
+  // the brief carries the local profile
+  w.__lastBlob = null; $('#areaBody [data-ar-act=report]').click();
+  const brief = await blobText();
+  for (const h of ['Local authority and grid region', 'How it compares', 'Generation nearby', 'Battery storage', 'Planning: consented and in planning', 'Constraint history']) assert.ok(brief.includes(h), h);
+  assert.doesNotMatch(brief, /<script/i);
+  // remove
+  $('#arSaved [data-ardel="1"]').click();
+  assert.equal(T.getARS().length, 1);
+  assert.equal(JSON.parse(w.localStorage.getItem('bmw_arsave')).length, 1);
+  assert.doesNotMatch(text($('#areaBody')), /NaN|undefined|Infinity/);
+  assert.deepEqual(errors, []);
+  w.close();
+});
+
 test('where to build: screen a region, with its ranks, the queue, what batteries earn and how far to trust it', async () => {
   const {$, w, T, text, errors} = await openPage({seed: w => Object.defineProperty(w.navigator, 'clipboard', {configurable: true, value: {writeText: async t => { w.__copied = t; }}})});
   $('#side [data-pg=siting]').click();
@@ -1849,12 +1936,16 @@ test('where to build: a site assessment in ten parts for a region or a place, sa
   assert.equal((await T.scrPlace(String(repd[0]))).lon, repd[6]);
   assert.equal(await T.scrPlace('nothing like this'), null);
   $('#scrIn').value = 'G1 1AA'; $('#scrForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
-  await until(() => T.getSCRP()?.label === 'G1 1AA', 2000);
+  await until(() => T.getSCRP()?.label === 'Postcode sector G1 1', 2000);
   assert.deepEqual(asked, ['https://api.postcodes.io/postcodes/G11AA'], 'only the postcode is sent');
   assert.equal($('#scrSel').value, T.regionShapeAt(55.861, -4.25));
-  assert.match(out(), /The assessment, part by part: G1 1AA/);
+  assert.match(out(), /The assessment, part by part: Postcode sector G1 1/);
+  // the postcode itself is never kept: only its sector, at about 1 km
+  const kept = w.localStorage.getItem('bmw_scrp');
+  assert.doesNotMatch(kept, /1AA/);
+  assert.deepEqual([JSON.parse(kept).lat, JSON.parse(kept).lon], [55.86, -4.25]);
   assert.match(out(), /Within 20 km/);
-  assert.match(text($('#scrPlaceNow')), /Assessing G1 1AA/);
+  assert.match(text($('#scrPlaceNow')), /Assessing Postcode sector G1 1/);
   assert.doesNotMatch(out(), /NaN|undefined|Infinity/);
   // save it, then the whole of another region, and compare
   $('#scrOut [data-scr=save]').click();
@@ -1864,13 +1955,14 @@ test('where to build: a site assessment in ten parts for a region or a place, sa
   $('#scrOut [data-scr=save]').click();
   assert.equal(T.getSCRC().length, 2);
   assert.equal($('#scrCmpT thead tr').children.length, 3);
-  assert.match(text($('#scrCmpT')), /G1 1AA/);
+  assert.match(text($('#scrCmpT')), /Postcode sector G1 1/);
+  assert.doesNotMatch(w.localStorage.getItem('bmw_scrcmp'), /1AA/);
   assert.equal(JSON.parse(w.localStorage.getItem('bmw_scrcmp')).length, 2);
   // the same one saved again replaces itself
   $('#scrOut [data-scr=save]').click();
   assert.equal(T.getSCRC().length, 2);
   w.__lastBlob = null; $('#scrCmp [data-scr=cmpcsv]').click();
-  assert.match(await blobText(), /^factor,"G1 1AA, /);
+  assert.match(await blobText(), /^factor,"Postcode sector G1 1, /);
   w.document.querySelector('#scrCmp [data-scrdel="0"]').click();
   assert.equal(T.getSCRC().length, 1);
   // the screening report: every section, no scripts
