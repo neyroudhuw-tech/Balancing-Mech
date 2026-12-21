@@ -733,6 +733,11 @@ body.rail .theme{flex-direction:column}
 .apown,.apcons,.apsrc{margin:0;padding-left:18px}.apown li,.apcons li,.apsrc li{margin:3px 0}
 .apb{font:inherit;font-size:.72rem;line-height:1;padding:3px 7px;border-radius:999px;border:1px solid var(--line);background:var(--canvas);color:var(--link);cursor:pointer;vertical-align:middle;white-space:nowrap}.apb:hover,.apb:focus-visible{border-color:var(--link)}
 @media print{.assetp{display:none}}
+.qbox{position:relative;flex:1 1 240px;max-width:440px;align-self:center}.qbox input{width:100%;box-sizing:border-box}
+#qList{position:absolute;top:100%;left:0;width:max(100%,min(520px,92vw));max-height:min(70vh,540px);overflow:auto;z-index:70;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.18);margin:4px 0 0;padding:4px 0;list-style:none}
+#qList .qh{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);padding:8px 12px 2px}
+#qList [role=option]{display:flex;flex-direction:column;gap:1px;padding:6px 12px;cursor:pointer}#qList [role=option]:hover,#qList [aria-selected=true]{background:var(--canvas)}#qList [aria-selected=true]{box-shadow:inset 3px 0 0 var(--link)}
+#qList .qt{font-weight:600}#qList .qs{font-size:.78rem;color:var(--ink2)}#qList .qnone{padding:10px 12px;font-size:.85rem;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -808,6 +813,7 @@ body.rail .theme{flex-direction:column}
     <button type="button" class="ghost menubtn" id="menuBtn" aria-controls="side" aria-expanded="false">Menu</button>
     <button type="button" class="ghost bell" id="alertsBtn" aria-label="Desktop app and morning alert" title="Desktop app and morning alert"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a4 4 0 0 0-4 4v2.5L2.8 11h10.4L12 8.5V6a4 4 0 0 0-4-4zM6.5 12.5a1.5 1.5 0 0 0 3 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
     <div class="brand"><b>ConstraintIQ</b></div>
+    <form id="qBox" class="qbox" role="search" autocomplete="off"><label class="vh" for="qIn">Search ConstraintIQ</label><input id="qIn" type="search" placeholder="Search stations, owners, regions, pages (/)" role="combobox" aria-autocomplete="list" aria-controls="qList" aria-expanded="false" aria-describedby="qStat" spellcheck="false" enterkeyhint="go"><ul id="qList" role="listbox" aria-label="Search results" hidden></ul><span id="qStat" class="vh" role="status" aria-live="polite"></span></form>
     <form class="ctrl" id="form">
       <span class="daystep"><button type="button" class="ghost" id="prevDay" aria-label="Previous day" title="Previous day">‹</button><label class="f">Settlement date<input type="date" id="date" required></label><button type="button" class="ghost" id="nextDay" aria-label="Next day" title="Next day">›</button></span>
       <label class="f"><span>Flag at <span class="jt" tabindex="0" data-jt="x">× market</span></span><input type="number" id="thr" min="1" max="50" step="0.5" value="5" aria-describedby="thrHint"></label>
@@ -9234,6 +9240,138 @@ document.addEventListener('click',e=>{
   const c=e.target.closest('[data-apcopy]');if(c){const u=location.href;(navigator.clipboard?.writeText?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{c.textContent='Link copied'},()=>{c.textContent='Copy the address bar'})}
 },true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&AP.k&&!e.defaultPrevented&&(e.target.closest?.('#asset')||document.activeElement===document.body)){e.preventDefault();closeAsset()}});
+/* ---------- universal search (WP-020) ---------- */
+// One box in the header finds stations, batteries, BM units, owner groups, lead parties, regions, councils, grid
+// boundaries, Insights, reports, data products, pages and what was saved in this browser, from what the page already
+// holds (no request is made while typing). A result opens its profile or page; each entity appears once.
+const Q_CATS=[['station','Generators'],['battery','Batteries'],['unit','BM units'],['owner','Owner groups'],['lead','Lead parties'],['region','Grid regions'],['council','Local authorities'],['bound','Grid boundaries'],['insight','Insights'],['report','Reports'],['product','Data products'],['page','Pages'],['saved','Saved '+HERE],['postcode','Postcode']];
+const Q_CAT=Object.fromEntries(Q_CATS),Q_ORD=Object.fromEntries(Q_CATS.map(([k],i)=>[k,i]));
+const Q_PER=5,Q_MAX=40,Q_RECENT_MAX=8;
+const Q={idx:null,key:'',res:[],act:-1,recent:(()=>{try{const a=JSON.parse(store.get('bmw_qrecent')||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.c==='string'&&typeof x.id==='string').slice(0,Q_RECENT_MAX):[]}catch(_){return []}})()};
+const qNorm=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim();
+const qTight=s=>qNorm(s).replace(/ /g,'');
+// the reports the site can make: [id, title, what it is, page, element to show]
+const Q_REPORTS=[['day','The day in balancing (HTML report)','The loaded day as a written report, from Home','home','[data-hmact=report]'],
+  ['period','Owners over a period (HTML report)','A period against a year earlier, owner groups, regions and a map','owners','#ownRepBtn'],
+  ['brief','Where to build: the brief (HTML)','Constraint money, storage nearby and a battery replay','siting','[data-sit=report]'],
+  ['screen','Site screening report (HTML)','A region or place in ten parts, no combined score','siting','#sitScr'],
+  ['committee','Committee brief for a council (HTML)','Projects, planning and constraint money for one council','area','#arIn'],
+  ['insight','Insight as a report (HTML)','Any Insights piece with its sources and method','insights','#pgInsights'],
+  ['dash','Dashboard report (HTML)','A dashboard\'s tiles, numbers and sources','builder','#pgBuild'],
+  ['checks','Market checks (CSV)','Records flagged on the loaded day, each with why it can happen','evidence','#evChk'],
+  ['register','Dataset register (CSV)','Every data source with its licence and limitations','data','#pgProducts'],
+  ['spec','Specification (HTML)','A plain breakdown of the pages, sections, data products and sources','about','#specBtn']];
+function qPageLabel(k){return document.querySelector(`#side [data-key="${k}"] .nt`)?.textContent.trim()||''}
+// the index, rebuilt when what it is built from changes
+function qIndex(){
+  const M=MODEL,key=[REF?Object.keys(REF.by).length:0,M?.D||'',WATCH.length,ARS.length,SCRC.length,Object.keys(BLD.boards).length,BR.X?.a||''].join('|');
+  if(Q.idx&&Q.key===key)return Q.idx;
+  const E=new Map(),add=(c,id,t,s,keys,go,extra)=>{const u=c+'|'+id;if(E.has(u))return;E.set(u,{c,id,t,s,n:qNorm(t),w:qNorm(t).split(' '),k:[...new Set((keys||[]).map(qTight).filter(Boolean))],x:qNorm([s,...(extra||[])].join(' ')),go})};
+  const ki=keyInfo(),fuelL=k=>{const f=stFuel(k);return FUEL[f]||f||''},wat=new Set(WATCH);
+  // stations and batteries: every key the unit list, the sites, the owner map or the loaded day knows
+  const keys=new Set([...(REF?Object.values(REF.by).map(r=>stationKey(r.ngu)):[]),...Object.keys(LOC),...Object.keys(OWNERS),...Object.keys(BATT),...(M?M.stations.map(s=>s.key):[])]);
+  const unitsOf={};if(REF)for(const r of Object.values(REF.by)){const k=stationKey(r.ngu);(unitsOf[k]||(unitsOf[k]=[])).push(r)}
+  for(const k of keys){
+    if(!k||!AP_RE.test(k))continue;
+    // supplier, demand and aggregator units with no fuel are found as BM units, not as generators
+    if(!BATT[k]&&!LOC[k]&&!OWNERS[k]&&!(unitsOf[k]||[]).some(r=>r.fuel))continue;
+    const b=BATT[k],nm=stName(k)!==k?stName(k):(b?.n&&!/^[A-Z0-9_-]+$/.test(b.n)?b.n:LOC_NAMES[k]||k),us=unitsOf[k]||[],lead=us[0]?.lead||b?.lp||'';
+    const own=ownersOf(k,lead).map(o=>o.o).filter(o=>o!==NOT_MAPPED),reg=ki[k]?.reg;
+    const sub=[b?'Battery'+(b.mw?` · ${fmtMW(b.mw)}`:''):fuelL(k),reg?GSP[reg]:ki[k]?.ic?'Interconnector':'',own.join(', ')||lead,wat.has(k)?'★ on your watchlist':''].filter(Boolean).join(' · ');
+    add(b?'battery':'station',k,nm,sub,[k,...us.map(u=>u.ngu)],()=>openAsset(k,$('#qIn')),[k,lead,...us.map(u=>u.name||'')]);
+  }
+  // BM units, each once, opening its station's profile
+  if(REF)for(const r of Object.values(REF.by)){const k=stationKey(r.ngu);if(!AP_RE.test(k))continue;
+    add('unit',r.id,r.id,[r.name&&r.name!==r.id?r.name:'',fuelOf(r,r.id),r.lead,`station ${k}`].filter(Boolean).join(' · '),[r.id,r.ngu],()=>openAsset(k,$('#qIn')),[r.name||''])}
+  // owner groups and lead parties: the stations ranked on the loaded day, filtered to them
+  const owners=new Set([...Object.values(OWNERS).flatMap(rs=>rs.map(r=>r[0])),...LEAD_OWNER.map(x=>x[1])]);owners.delete(NOT_MAPPED);
+  for(const o of owners){const n=Object.keys(OWNERS).filter(k=>OWNERS[k].some(r=>r[0]===o)).length;
+    add('owner',o,o,`Owner group${n?` · ${n} station${n===1?'':'s'} in the owner map`:''}`,[],()=>{PF.owner=o;PF.lead='';openProduct('rank')})}
+  const leads={};if(REF)for(const r of Object.values(REF.by))if(r.lead)leads[r.lead]=(leads[r.lead]||0)+1;
+  for(const [l,n] of Object.entries(leads))add('lead',l,l,`Lead party · ${n} BM unit${n===1?'':'s'}`,[],()=>{PF.lead=l;PF.owner='';openProduct('rank')});
+  for(const [g,n] of Object.entries(GSP))add('region',g,n,'Grid region · screen it on Where to build',[g.replace('_','')],()=>{SCR=g;store.set('bmw_scr',g);if(SCRP&&SCRP.g!==g){SCRP=null;store.set('bmw_scrp','')}go('siting');setTimeout(()=>$('#sitScr')?.scrollIntoView?.({block:'start'}),0)});
+  const saved=new Set(ARS.map(s=>s.c));
+  for(const c of AREA.A)add('council',c,c,`Local authority · Your area${saved.has(c)?' · ★ saved':''}`,[],()=>{AR.c=c;store.set('bmw_area',c);go('area')});
+  for(const b of BOUNDS)add('bound',b.g,b.l||b.short,`Grid boundary ${b.short} · NESO group ${b.g} · on the Live grid`,[b.g,b.short],()=>{go('live');setTimeout(()=>liveZoomTo(b.g),0)},[b.short]);
+  for(const p of INS_PIECES)add('insight',p.id,p.tab,`Insight · ${INS_CATS.find(c=>c[0]===p.cat)?.[1]||''}`,[],()=>{INS=p.id;store.set('bmw_ins',INS);go('insights')});
+  for(const [id,t,s,pg,sel] of Q_REPORTS)add('report',id,t,`${s} · on ${qPageLabel(pg)||pg}`,[],()=>{go(pg);setTimeout(()=>{const el=$(sel);el?.scrollIntoView?.({block:'center'});el?.focus?.()},0)});
+  for(const p of PRODUCTS)add('product',p.id,p.name,`Data product · ${p.about||''}`.slice(0,140),[p.id],()=>openProduct(p.id));
+  for(const a of document.querySelectorAll('#side a[data-key]')){const k=a.dataset.key,t=qPageLabel(k);if(t&&!(k==='admin'&&!ADMIN_ON))add('page',k,t,'Page',[k],()=>go(k))}
+  for(const n of Object.keys(BLD.boards))add('saved','dash:'+n,n,`Dashboard · ${(BLD.boards[n].tiles||[]).length||'no'} tile${(BLD.boards[n].tiles||[]).length===1?'':'s'}`,[],()=>{BLD.cur=n;bldSave();go('builder')});
+  for(const s of SCRC)add('saved','asm:'+s.id,s.label,`Saved site assessment · ${s.basis}`,[],()=>{go('siting');setTimeout(()=>$('#scrCmp')?.scrollIntoView?.({block:'start'}),0)});
+  Q.key=key;return Q.idx=[...E.values()];
+}
+// score one entry against the query; 0 is no match
+function qScore(e,q,qt,toks){
+  let s=0;
+  if(qt&&e.k.includes(qt))s=100;
+  else if(e.n===q)s=95;
+  else if(e.n.startsWith(q))s=85;
+  else if(qt.length>=2&&e.k.some(k=>k.startsWith(qt)))s=80;
+  else if(toks.every(t=>e.w.some(w=>w.startsWith(t))))s=70;
+  else if(e.n.includes(q))s=50;
+  else if(toks.every(t=>e.x.includes(t)||e.n.includes(t)))s=30;
+  return s?s-Q_ORD[e.c]*.1:0;
+}
+function qSearch(raw){
+  const q=qNorm(raw),qt=q.replace(/ /g,''),toks=q.split(' ').filter(Boolean);
+  if(!q)return [];
+  const hits=qIndex().map(e=>[e,qScore(e,q,qt,toks)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||a[0].t.length-b[0].t.length||(a[0].t<b[0].t?-1:1));
+  const per={},out=[];for(const [e] of hits){if((per[e.c]=(per[e.c]||0)+1)>Q_PER)continue;out.push(e);if(out.length>=Q_MAX)break}
+  if(PC_RE.test(raw.trim()))out.unshift({c:'postcode',id:raw.trim().toUpperCase(),t:raw.trim().toUpperCase(),s:'Open the council it is in on Your area (the postcode is sent to postcodes.io, nothing is kept)',go:()=>qPostcode(raw.trim())});
+  // grouped by category, in the order of each category's best result
+  const first={};out.forEach((e,i)=>{if(!(e.c in first))first[e.c]=i});
+  return out.map((e,i)=>[e,i]).sort((a,b)=>first[a[0].c]-first[b[0].c]||a[1]-b[1]).map(x=>x[0]);
+}
+async function qPostcode(pc){
+  try{const r=await pcCouncil(pc);if(r.c){AR.c=r.c;store.set('bmw_area',r.c);go('area');return}qMsg(r.none?`No postcode ${pc} found.`:`${pc} is in ${r.name||'a council'} that REPD has no projects for.`)}
+  catch(e){logErr('search: postcode',e);qMsg('postcodes.io did not answer: '+failWords(e))}
+}
+function qMsg(t){const s=$('#qStat');if(s)s.textContent=t}
+function qRecentItems(){const I=qIndex(),m=new Map(I.map(e=>[e.c+'|'+e.id,e]));return Q.recent.map(r=>m.get(r.c+'|'+r.id)).filter(Boolean)}
+function qSavedItems(){const I=qIndex(),m=new Map(I.map(e=>[e.c+'|'+e.id,e]));return [...WATCH.map(k=>m.get('station|'+k)||m.get('battery|'+k)),...ARS.map(s=>m.get('council|'+s.c)),...I.filter(e=>e.c==='saved'&&!(e.id.startsWith('dash:')&&!(BLD.boards[e.id.slice(5)]?.tiles||[]).length))].filter(Boolean)}
+function qRender(){
+  const inp=$('#qIn'),box=$('#qList'),v=inp.value;
+  let groups;
+  if(!v.trim()){const r=qRecentItems(),s=qSavedItems().filter(e=>!r.includes(e));groups=[['Recent',r],['Saved '+HERE,s]].filter(g=>g[1].length);Q.res=groups.flatMap(g=>g[1])}
+  else{Q.res=qSearch(v);const g=[];for(const e of Q.res){const last=g.at(-1);if(last&&last[0]===Q_CAT[e.c])last[1].push(e);else g.push([Q_CAT[e.c],[e]])}groups=g}
+  if(Q.act>=Q.res.length)Q.act=Q.res.length-1;
+  let i=0;
+  const items=groups.map(([h,es],gi)=>`<li role="presentation" class="qh" id="qg${gi}">${esc(h)}</li>${es.map(e=>{const n=i++;return `<li role="option" id="qo${n}" data-qi="${n}" aria-selected="${n===Q.act}" aria-describedby="qg${gi}"><span class="qt">${esc(e.t)}</span><span class="qs">${esc(e.s||'')}</span></li>`}).join('')}`).join('');
+  const none=v.trim()&&!Q.res.length;
+  box.innerHTML=(v.trim()?'':`<li role="presentation" class="qnone">Type a station name or code, a BM unit, an owner group, a lead party, a region, a council, a postcode or a page.</li>`)+items;
+  box.hidden=!$('#qBox').contains(document.activeElement);
+  if(none)box.innerHTML=`<li role="presentation" class="qnone"><b>Nothing matches “${esc(v.trim())}”.</b> Try part of a name (Seabank), a station or unit code (SEAB, T_SEAB-1), an owner group (SSE), a lead party, a region (North Scotland), a council or a full postcode. Substations are not in the data ConstraintIQ holds: search for the station, council or region instead.${REF?'':' The BM unit list is still loading, so units and lead parties may be missing.'}</li>`;
+  inp.setAttribute('aria-expanded',String(!box.hidden));
+  if(Q.act>=0){inp.setAttribute('aria-activedescendant','qo'+Q.act);$('#qo'+Q.act)?.scrollIntoView?.({block:'nearest'})}else inp.removeAttribute('aria-activedescendant');
+  qMsg(v.trim()?(Q.res.length?`${Q.res.length} result${Q.res.length===1?'':'s'}${Q.res.length>=Q_MAX?' (the best '+Q_MAX+')':''}. Up and down to move, Enter to open.`:'No results.'):'');
+}
+function qChoose(n){
+  const e=Q.res[n];if(!e)return;
+  if(e.c!=='postcode'){Q.recent=[{c:e.c,id:e.id},...Q.recent.filter(r=>!(r.c===e.c&&r.id===e.id))].slice(0,Q_RECENT_MAX);store.set('bmw_qrecent',JSON.stringify(Q.recent))}
+  qClose();
+  try{e.go()}catch(err){logErr('search: open '+e.c,err);qMsg('That did not open: '+failWords(err))}
+}
+function qClose(){const b=$('#qList');if(b)b.hidden=true;Q.act=-1;$('#qIn')?.setAttribute('aria-expanded','false');$('#qIn')?.removeAttribute('aria-activedescendant')}
+$('#qIn').addEventListener('input',()=>{Q.act=$('#qIn').value.trim()?0:-1;qRender()});
+$('#qIn').addEventListener('focus',()=>qRender());
+$('#qIn').addEventListener('keydown',e=>{
+  const n=Q.res.length,open=!$('#qList').hidden;
+  if(e.key==='ArrowDown'){e.preventDefault();if(!open)qRender();Q.act=n?(Q.act+1)%n:-1;qRender()}
+  else if(e.key==='ArrowUp'){e.preventDefault();Q.act=n?(Q.act<=0?n-1:Q.act-1):-1;qRender()}
+  else if(e.key==='Home'&&open&&n&&e.ctrlKey){e.preventDefault();Q.act=0;qRender()}
+  else if(e.key==='End'&&open&&n&&e.ctrlKey){e.preventDefault();Q.act=n-1;qRender()}
+  else if(e.key==='Enter'){e.preventDefault();if(Q.act>=0)qChoose(Q.act);else if(n)qChoose(0);else if(PC_RE.test($('#qIn').value.trim()))qPostcode($('#qIn').value.trim())}
+  else if(e.key==='Escape'){if(open){e.preventDefault();e.stopPropagation();qClose()}else if($('#qIn').value){e.preventDefault();$('#qIn').value='';qMsg('')}}
+});
+$('#qBox').addEventListener('submit',e=>e.preventDefault());
+$('#qList').addEventListener('mousedown',e=>{if(e.target.closest('[data-qi]'))e.preventDefault()});
+$('#qList').addEventListener('click',e=>{const o=e.target.closest('[data-qi]');if(o)qChoose(+o.dataset.qi)});
+document.addEventListener('focusin',e=>{if(!$('#qBox').contains(e.target))qClose()});
+document.addEventListener('click',e=>{if(!e.target.closest('#qBox'))qClose()});
+// "/" or Ctrl+K from anywhere but a text field
+document.addEventListener('keydown',e=>{const t=e.target,typing=t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+  if(((e.key==='/'&&!typing)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'))&&!e.altKey){e.preventDefault();const i=$('#qIn');i.focus();i.select?.()}});
 /* ---------- battery revenue ---------- */
 // What each battery earned over a period, per MW of export power a year: the Balancing Mechanism (indicative cashflows, from
 // the day cache), NESO's response and reserve auctions (results by unit, NESO data portal) and an estimate of wholesale
@@ -10892,7 +11030,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
