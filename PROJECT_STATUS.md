@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-006.
+Last updated: 21 December 2026, after WP-007.
 
 ## Current position
 
@@ -13,7 +13,8 @@ Last updated: 21 December 2026, after WP-006.
 | WP-003 Visual design system | Complete |
 | WP-004 Command Centre | Complete, merged to main (PR 31) |
 | WP-005 Live Grid | Complete, merged to main (PR 32) |
-| WP-006 Daily Settlement | Complete |
+| WP-006 Daily Settlement | Complete, merged to main (PR 33) |
+| WP-007 48-hour forecasts | Complete |
 
 ## Completed tasks
 
@@ -137,11 +138,27 @@ No application code, data or configuration was changed.
   stack half-hour, the comparison, the link, the searches, the side filter, the CSV and the chart's way in. Real data
   not checked here (no Elexon access). Files: `app/index.html`, `test/headless.test.mjs`, `CLAUDE.md`, `PROJECT_STATUS.md`.
 
+### WP-007 (21 December 2026)
+
+- **The next 48 hours** (top of `?p=forecasts`): national demand (NESO), wind (Elexon, metered), solar (Elexon day-ahead),
+  de-rated margin (NESO, shortest lead time), each with range, the half-hour to watch, where the forecast stops and when it
+  was published; NESO's boundary forecasts (fullest half-hour, half-hours at 95% or more; limits never assumed) and system
+  warnings from the last 24 hours; a chart of the forecasts. Interconnector flows: stated as not forecast in the sources
+  used. No confidence ranges, because none of these forecasts is published with one.
+- **Forecast accuracy**: mean absolute error, % error and bias, by lead time (wind from the publish times in the data;
+  NESO's 09:30 and noon demand runs) and by technology (demand, metered wind, wind onshore, offshore and solar, each against
+  an actual on the same basis), plus forecast against actual for the last week (actual solid, forecast dashed) and a
+  per-day table. Only complete days and half-hours with both values are scored; a day with no actual says so.
+- Wind onshore and offshore are now kept from the solar answers already fetched (no new requests for that); the 48-hour
+  block and the wind accuracy fetch about 45 small requests when the page opens.
+- Tests: new forecasts test (window, margin horizon, boundaries, wording, every error figure, the missing-actual case).
+  Real data not checked here. Files: `app/index.html`, `test/headless.test.mjs`, `CLAUDE.md`, `PROJECT_STATUS.md`.
+
 ## Test results
 
 | Check | Result |
 |---|---|
-| `npm test` (140 tests after WP-006) | 140 pass, 0 fail (about 4 min) |
+| `npm test` (141 tests after WP-007) | 141 pass, 0 fail (about 4 min) |
 | All ten `sync-*` scripts | "no change": generated blocks match `data/` |
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
 | Real API data | **Not checked**: this cloud session cannot reach `data.elexon.co.uk` (network allow-list) |
@@ -197,5 +214,5 @@ The master order holds, with these adjustments found by the audit:
 
 ## Next recommended task
 
-WP-007, after the owner's approval. The WP-023 data dictionary (FINANCIAL_DATA_DICTIONARY.md, CALCULATION_REGISTER.md)
+WP-008 (What Needs Fixing expansion), after the owner's approval. The WP-023 data dictionary (FINANCIAL_DATA_DICTIONARY.md, CALCULATION_REGISTER.md)
 is still recommended early: WP-004's `FIN` terms are the starting point for it.
