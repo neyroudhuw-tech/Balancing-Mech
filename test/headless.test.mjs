@@ -4291,6 +4291,14 @@ test('forecasts: the daily job records tomorrow once and scores earlier days', a
   assert.equal(r1.neso_mw, '30900');
   assert.equal(r1.actual_mw, '30500');
   assert.equal(rows.size, 96);
+  // WP-026: a run that could not reach NESO left tomorrow's figure blank; the next run fills only that blank
+  rows.get('2026-12-10|1').neso_mw = ''; rows.get('2026-12-10|2').neso_mw = '30000';
+  rows = update(rows, {tom: '2026-12-10', ours, model: 'v5', made: 'y', fc: {'2026-12-10': fc.map(v => v + 7)}, act: {}});
+  assert.equal(rows.get('2026-12-10|1').neso_mw, '31007');
+  assert.equal(rows.get('2026-12-10|2').neso_mw, '30000', 'a figure already there stays');
+  // the snapshot job's missing-day check
+  const {gaps} = await import('../scripts/snapshot-daily.mjs');
+  assert.deepEqual(gaps(new Set(['2026-10-01', '2026-10-03']), '2026-10-05'), ['2026-10-02', '2026-10-04']);
 });
 
 test('insights: written pieces from the data, a report to send on and text to copy', async () => {
@@ -5354,6 +5362,63 @@ test('ownership governance (WP-025): every assignment traced to a source or rule
   const own = [...$('#asset').querySelectorAll('.apsec')].find(s => /Owner/.test(text(s.querySelector('h3'))));
   assert.match(text(own), /Checked against its source/); assert.match(text(own), /Change history \(2\)/);
   assert.ok(own.querySelector('a[href^="mailto:corrections@constraintiq.uk"]'));
-  assert.match(T.DATA_LOG[0][1], /Owner map governance/);
+  assert.ok(T.DATA_LOG.some(r => /Owner map governance/.test(r[1])));
+  assert.deepEqual(errors, []);
+});
+test('data pipeline reliability (WP-026): retries, missing days never £0, job gaps and this visit\'s problems visible, stale days marked', async () => {
+  const {$, w, T, until, text, errors} = await openPage();
+  // fetchRT: a busy server is retried, a refusal is not, a reply that can't be read is retried then named
+  const real = w.fetch;
+  let n = 0;
+  w.fetch = async () => (++n === 1 ? {ok: false, status: 503, json: async () => ({})} : {ok: true, status: 200, json: async () => ({x: 1})});
+  assert.equal((await T.fetchRT('https://example.test/a', 'Test')).data.x, 1); assert.equal(n, 2);
+  n = 0; w.fetch = async () => { n++; return {ok: false, status: 404, json: async () => ({})}; };
+  await assert.rejects(T.fetchRT('https://example.test/b', 'Test'), /HTTP 404 from Test/); assert.equal(n, 1, 'a 404 is not retried');
+  n = 0; assert.equal((await T.fetchRT('https://example.test/b', 'Test', {pass: [404]})).status, 404); assert.equal(n, 1);
+  n = 0; w.fetch = async () => { if (++n < 3) throw new TypeError('network down'); return {ok: true, status: 200, json: async () => [1]}; };
+  assert.deepEqual([...(await T.fetchRT('https://example.test/c', 'Test')).data], [1]); assert.equal(n, 3, 'a dropped connection is retried');
+  n = 0; w.fetch = async () => { n++; return {ok: true, status: 200, json: async () => { throw new SyntaxError('cut off'); }}; };
+  await assert.rejects(T.fetchRT('https://example.test/d', 'Test'), /Test sent a reply that could not be read/); assert.equal(n, 3);
+  n = 0; w.fetch = async () => { n++; return {ok: false, status: 429, json: async () => ({})}; };
+  await assert.rejects(T.fetchRT('https://example.test/e', 'Test'), /HTTP 429 from Test/); assert.equal(n, 3);
+  // a day Elexon has not published: no cashflow rows means "no data", never a day of £0
+  w.fetch = (u, i) => /cashflows\/all\/(offer|bid)\/2026-11-02/.test(String(u)) ? Promise.resolve({ok: true, status: 200, json: async () => ({data: []})}) : real(u, i);
+  const c = await T.loadLight('2026-11-02');
+  assert.equal(c.none, true);
+  $('#cFrom').value = '2026-11-01'; $('#cTo').value = '2026-11-03';
+  $('#cmpForm').dispatchEvent(new w.Event('submit', {cancelable: true}));
+  await until(() => !$('#cmpGo').disabled);
+  const rows = [...w.document.querySelectorAll('#cmp tbody tr')].map(r => r.textContent);
+  assert.equal(rows.length, 3);
+  assert.match(rows[1], /No data: Elexon has not published this day's cashflows \(not counted as £0\)/);
+  assert.doesNotMatch(rows[1].replace('not counted as £0', ''), /£/);
+  assert.match(rows[0], /Seabank/);
+  w.fetch = real;
+  // the daily jobs: missing saved days are listed, the forecast record's gaps named
+  const now = Date.parse('2026-10-08T10:00:00Z');
+  const idx = ['2026-10-07', '2026-10-06', '2026-10-04', '2026-10-01'].map(D => ({D}));
+  const H = T.jobHealth(idx, [{D: '2026-10-05', done: true, nesoN: 48}, {D: '2026-10-06', done: false, nesoN: 0}, {D: '2026-10-08', done: false, nesoN: 48}], now);
+  assert.deepEqual([...H.snaps.missing], ['2026-10-02', '2026-10-03', '2026-10-05']);
+  assert.equal(H.snaps.expect, '2026-10-07'); assert.equal(H.snaps.behind, false);
+  assert.equal(T.jobHealth(idx, [], Date.parse('2026-10-09T10:00:00Z')).snaps.behind, true, 'yesterday was due by 09:00 UTC');
+  assert.deepEqual([...H.track.noNeso], ['2026-10-06']);
+  assert.deepEqual([...H.track.noActual], ['2026-10-06']);
+  assert.equal(H.track.expect, '2026-10-08'); assert.equal(H.track.behind, false);
+  assert.equal(T.jobHealth(null, [{D: '2026-10-08', done: false, nesoN: 48}], Date.parse('2026-10-08T16:00:00Z')).track.behind, true, 'tomorrow was due after 15:00 UTC');
+  // the Data freshness tab: daily jobs, and this visit's problems with a CSV
+  T.ERRLOG.unshift({t: new Date().toISOString(), where: 'test source', msg: 'HTTP 503 from Test'});
+  $('#side [data-pg=products]').click();
+  w.document.querySelector('#catBody [data-cattab=fresh]').click();
+  const f = text($('#catBody'));
+  assert.match(f, /Daily jobs/);
+  assert.match(f, /Saved days are served only on constraintiq\.uk/, 'this copy cannot read them, and says so');
+  assert.match(text($('#errLog')), /test source.*HTTP 503 from Test/);
+  $('#errLog [data-dsact=errcsv]').click();
+  // stale: a recent day fetched over an hour ago, never an older settled one
+  const today = T.londonToday();
+  assert.equal(T.dayStale({D: today, got: new Date(Date.now() - 2 * 36e5).toISOString()}), true);
+  assert.equal(T.dayStale({D: today, got: new Date().toISOString()}), false);
+  assert.equal(T.dayStale({D: T.shift(today, -5), got: new Date(Date.now() - 9 * 36e5).toISOString()}), false);
+  assert.ok(T.DATA_LOG.some(r => /Data pipeline reliability/.test(r[1])));
   assert.deepEqual(errors, []);
 });
