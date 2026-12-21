@@ -5289,6 +5289,9 @@ test('data status labels (WP-024): six labels, every dataset and product labelle
   assert.ok(csv.indexOf('# Data status') < csv.indexOf('# Generated') && csv.trimEnd().split('\r\n').at(-1).startsWith('# Source: ConstraintIQ'));
   $('#prodBody [data-pact=dl-schema]').click();
   const schema = JSON.parse(await blobText());
+  // WP-028: the sources' own credit lines travel with the file
+  assert.match(csv, /\r\n# Credits: Contains BMRS data © Elexon Limited copyright and database right \d{4}\./);
+  assert.ok(schema.provenance.datasets.some(d => /^Contains BMRS data © Elexon Limited/.test(d.credit)));
   assert.ok(schema.provenance.status.some(s => s.label === 'INDICATIVE' && s.meaning && s.why));
   $('#prodBody [data-dqleg]').click();
   assert.equal($('#pgProducts').hidden, false); assert.equal(T.getCATT(), 'datasets'); assert.ok($('#dqLeg'));
@@ -5422,6 +5425,28 @@ test('data pipeline reliability (WP-026): retries, missing days never £0, job g
   assert.ok(T.DATA_LOG.some(r => /Data pipeline reliability/.test(r[1])));
   assert.deepEqual(errors, []);
 });
+test('legal and licensing review (WP-028): attribution statements per licence, Elexon\'s year follows the calendar, the review is written', async () => {
+  const {w, T, $} = await openPage({});
+  const yr = String(new Date().getFullYear());
+  assert.equal(T.ELX_CREDIT, `Contains BMRS data © Elexon Limited copyright and database right ${yr}.`);
+  const cr = id => T.dsCredits([T.DSI[id]]);
+  assert.deepEqual([...cr('elx-cf')], [T.ELX_CREDIT]);
+  assert.deepEqual([...cr('neso-costs')], ['Supported by National Energy SO Open Data.']);
+  assert.ok(cr('meteo').some(t => /Open-Meteo\.com/.test(t)));
+  assert.ok(cr('repd').some(t => /Open Government Licence v3\.0/.test(t)));
+  assert.ok(cr('carbon').some(t => /CC BY 4\.0/.test(t)));
+  // every GB dataset fetched from Elexon or NESO gives its statement
+  for (const d of T.DATASETS.filter(d => d.kind === 'api' && /Elexon|NESO/.test(d.lic[0]))) assert.ok(T.dsCredits([d]).length, d.id);
+  // the About page and footer show this year in Elexon's credit
+  const ys = [...w.document.querySelectorAll('[data-elxyr]')];
+  assert.ok(ys.length >= 2); for (const e of ys) assert.equal(e.textContent, yr);
+  assert.ok(T.DATA_LOG.some(r => r[1] === 'Legal and licensing review'));
+  const fs = await import('node:fs');
+  const doc = fs.readFileSync(new URL('../LEGAL_AND_LICENSING_REVIEW.md', import.meta.url), 'utf8');
+  for (const h of ['Existing terms', 'Privacy policy', 'Data source licences', 'Commercial redistribution', 'Derived-data rights', 'Subscription terms', 'API access', 'Customer information', 'Liability provisions']) assert.match(doc, new RegExp('## \\d+\\. ' + h), h);
+  assert.match(doc, /not legal advice/);
+});
+
 test('security review (WP-027): secrets removed from logs, the desktop bridge only for the app\'s page, session-only AI key, no secrets in the source', async () => {
   const europe = (await import('../europe.js')).default;
   const samples = ['https://web-api.tp.entsoe.eu/api?securityToken=abcd-1234-efgh-5678&documentType=A44', 'x-api-key: sk-ant-api03-abcdefghijklmnop', 'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.abc', '{"client_secret":"s3cr3tvalue99"}', 'apikey=0123456789abcdef', 'HTTP 503 from NESO', 'key SEAB-1 failed'];

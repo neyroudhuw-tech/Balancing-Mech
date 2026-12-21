@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-027.
+Last updated: 21 December 2026, after WP-028.
 
 ## Current position
 
@@ -34,7 +34,8 @@ Last updated: 21 December 2026, after WP-027.
 | WP-024 Data Quality and Provenance | Complete, merged to main (PR 51) |
 | WP-025 Ownership Mapping Governance | Complete, merged to main (PR 52) |
 | WP-026 Data Pipeline Reliability | Complete, merged to main (PR 53) |
-| WP-027 Security Review | Complete (SECURITY_REVIEW.md) |
+| WP-027 Security Review | Complete, merged to main (PR 54) |
+| WP-028 Legal and Licensing Review | Complete (LEGAL_AND_LICENSING_REVIEW.md); legal review by a solicitor still needed |
 
 ## Completed tasks
 
@@ -616,6 +617,24 @@ history, and there are no accounts, admin routes on the server or customer data 
 - Not done: major upgrades of jsdom and electron-builder (dev-only advisories), code signing; the Electron changes are
   not yet run on Windows.
 
+### WP-028 (21 December 2026)
+
+Technical and product report in `LEGAL_AND_LICENSING_REVIEW.md` (not legal advice): existing terms, privacy, data
+source licences, commercial redistribution, derived-data rights, subscription terms, API access, customer information
+and liability, each with what needs a qualified solicitor. Findings for the owner to decide:
+
+- Elexon and NESO allow commercial use with their credit; all 10 NESO datasets used carry the NESO Open Data Licence.
+- Nord Pool's UMM terms forbid making its messages available on a website without written consent; the Europe page
+  shows them on the public site through the proxy.
+- Open-Meteo's free API is for non-commercial use only: a paid Pro would need its paid plan (or no weather in Pro).
+- Octopus publishes no API terms; its website terms forbid redistributing content without consent.
+- The privacy page does not name the operator, a lawful basis or how to exercise rights; the repository is public with
+  no licence file; no subscription terms exist (nothing is sold).
+
+Changes: product CSVs carry a `# Credits:` line and the schema a credit per dataset with the statements the licences
+ask for (`dsCredits`); the year in Elexon's credit follows the calendar. Not done: no solicitor has read anything;
+chart images keep the short source line.
+
 ## Live data check (21 December 2026)
 
 Network access to Elexon, NESO, Carbon Intensity, Octopus and Open-Meteo was allowed on 21 December 2026, so the page
@@ -646,7 +665,7 @@ Where to build (use built-in data), the Live grid map (BOALF and PN loaded as pa
 
 | Check | Result |
 |---|---|
-| `npm test` (165 tests after WP-027) | 165 pass, 0 fail (about 7 min) |
+| `npm test` (166 tests after WP-028) | 166 pass, 0 fail (about 7 min) |
 | All ten `sync-*` scripts | "no change": generated blocks match `data/` |
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
 | Real API data | Checked 21 December 2026 (see Live data check) |
