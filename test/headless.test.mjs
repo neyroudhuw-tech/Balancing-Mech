@@ -1668,6 +1668,110 @@ test('data products page: every product with its title and summary, by group, ea
   assert.equal($('#side [data-pg=data]').getAttribute('aria-current'), 'page');
 });
 
+test('data catalogue (WP-018): datasets with provenance, dictionary, calculations, API examples, versions and freshness', async () => {
+  const {$, w, text, errors, T, until, blobText} = await openPage();
+  // every product is traced to datasets that exist, and every dataset documents the ten things the work package asks for
+  const ids = new Set(T.DATASETS.map(d => d.id));
+  assert.equal(ids.size, T.DATASETS.length, 'dataset ids are unique');
+  for (const p of T.PRODUCTS) {
+    assert.ok(T.PROD_DS[p.id]?.length, `${p.id} names its datasets`);
+    for (const d of T.PROD_DS[p.id]) assert.ok(ids.has(d), `${p.id}: ${d} exists`);
+  }
+  for (const d of T.DATASETS) for (const k of ['n', 'prov', 'src', 'freq', 'hist', 'fmt', 'tx']) assert.ok(String(d[k] || '').length > 2, `${d.id}.${k}`);
+  for (const d of T.DATASETS) assert.ok(d.lic[0].length > 3, `${d.id} licence`);
+  for (const c of T.CALCS) { assert.ok(c.how.length > 20, c.id); for (const d of c.ds) assert.ok(ids.has(d), `${c.id}: ${d}`); for (const p of c.prods) assert.ok(T.PRODUCTS.some(x => x.id === p), `${c.id}: ${p}`); }
+  for (const k of Object.keys(T.FIN)) assert.ok(T.CALCS.some(c => c.id === 'fin-' + k), `money term ${k} is a calculation`);
+  // loading the day recorded when Elexon's datasets last loaded, in this browser
+  for (const id of ['elx-cf', 'elx-stack', 'elx-dis', 'elx-fuel', 'elx-prices']) assert.ok(T.getDSOK()[id]?.ok, `${id} marked as loaded`);
+  await until(() => /elx-cf/.test(w.localStorage.getItem('bmw_dsok') || ''));
+  // the catalogue's tabs
+  $('#side [data-pg=products]').click();
+  assert.deepEqual([...w.document.querySelectorAll('#catBody [data-cattab]')].map(text), JSON.parse(JSON.stringify(T.CAT_TABS.map(t => t[1]))));
+  assert.equal(w.document.querySelectorAll('#catBody .pcard').length, T.PRODUCTS.length, 'the products tab is as before');
+  w.document.querySelector('#catBody [data-cattab=datasets]').click();
+  assert.equal(w.document.querySelector('#catBody [data-cattab=datasets]').getAttribute('aria-selected'), 'true');
+  assert.match(w.location.search, /cat=datasets/);
+  assert.equal(w.document.querySelectorAll('#catBody details.dsitem').length, T.DATASETS.length);
+  const cf = $('#ds-elx-cf');
+  assert.deepEqual([...cf.querySelectorAll('dt')].map(text), ['Provider', 'Source', 'Update frequency', 'Historical coverage', 'Format', 'Licence', 'Transformation', 'Known limitations', 'Last successful update', 'Used by']);
+  assert.match(text(cf.querySelector('.dsst')), /Loaded/);
+  assert.match(text(cf), /Elexon BMRS data licence/);
+  assert.match(text($('#ds-tec')), /TEC Register \(17 December 2026\)/);
+  // the register as CSV
+  w.document.querySelector('#catBody [data-dsact=csv]').click();
+  let csv = await blobText();
+  assert.match(csv.split('\r\n')[0], /^id,name,provider,kind,source,documentation,update_frequency,historical_coverage,format,licence,licence_link,transformation,known_limitations,last_successful_update/);
+  assert.match(csv, /# Source: ConstraintIQ/);
+  // a product names its datasets and calculations, and they open the catalogue there
+  T.openProduct('rank');
+  assert.match(text($('#prodBody .pmeta')), /Datasets ?Indicative settlement cashflows and volumes \(Elexon \(Insights Solution\); loaded /);
+  assert.match(text($('#prodBody .pmeta')), /Calculations ?.*× market/);
+  w.document.querySelector('#prodBody [data-ds=owners]').click();
+  assert.equal($('#pgProducts').hidden, false);
+  assert.equal($('#ds-owners').open, true);
+  T.openProduct('rank');
+  $('#prodBody [data-pact=dl-schema]').click();
+  const schema = JSON.parse(await blobText());
+  assert.ok(schema.provenance.datasets.some(d => d.id === 'elx-cf' && d.last_successful_update));
+  assert.ok(schema.provenance.calculations.some(c => c.id === 'xmkt'));
+  w.document.querySelector('#prodBody [data-calc=xmkt]').click();
+  assert.equal(T.getCATT(), 'calcs');
+  assert.ok($('#calc-xmkt.on'));
+  assert.equal(w.document.querySelectorAll('#catBody .calc').length, T.CALCS.length);
+  // the data dictionary: every column, searchable, as CSV
+  w.document.querySelector('#catBody [data-cattab=dict]').click();
+  const all = T.dictRows().length;
+  assert.ok(all > 500, 'hundreds of columns');
+  assert.match(text($('#ddOut')), new RegExp(`of ${all.toLocaleString('en-GB')} columns`));
+  $('#ddQ').value = 'offers_gbp'; $('#ddQ').dispatchEvent(new w.Event('input', {bubbles: true}));
+  const hits = [...w.document.querySelectorAll('#ddOut tbody tr')];
+  assert.ok(hits.length > 0 && hits.every(r => /offers_gbp/.test(text(r))));
+  w.document.querySelector('#catBody [data-dsact=dictcsv]').click();
+  csv = await blobText();
+  assert.equal(csv.split('\r\n')[0], 'product,product_name,table,column,name,type,description');
+  assert.equal(csv.split('\r\n').filter(l => l && !l.startsWith('#')).length - 1, all);
+  // API documentation: ConstraintIQ's addresses, the requests the page makes for the loaded day, an example CSV
+  w.document.querySelector('#catBody [data-cattab=api]').click();
+  const D = T.MODEL().D;
+  assert.match(text($('#catBody')), /\/data\/index\.json/);
+  assert.match(text($('#catBody')), new RegExp(`indicative/cashflows/all/offer/${D}`));
+  assert.match(text($('#catBody')), /comment='#'/);
+  assert.match(text($('#exCsv')), /^measure|^[a-z_]+,/);
+  $('#exProd').value = 'trades'; $('#exProd').dispatchEvent(new w.Event('change', {bubbles: true}));
+  const ex = text($('#exCsv'));
+  assert.ok(ex.startsWith(T.exCsv(T.PRODUCTS.find(p => p.id === 'trades')).split('\n')[0]));
+  assert.match(ex, /# Source: ConstraintIQ/);
+  // version history and the editions built in
+  w.document.querySelector('#catBody [data-cattab=versions]').click();
+  assert.ok(w.document.querySelectorAll('#catBody tbody tr').length >= T.DATA_LOG.length);
+  assert.match(text($('#catBody')), /Demand model versions/);
+  assert.match(text($('#catBody')), /VAT/);
+  // freshness: one row per dataset; a failed request shows as failed; Check now asks Elexon for today's system prices
+  w.document.querySelector('#catBody [data-cattab=fresh]').click();
+  assert.equal(w.document.querySelectorAll('#catBody tbody tr').length, T.DATASETS.length);
+  T.dsMark('/datasets/SYSWARN?publishDateTimeFrom=x', new Error('HTTP 500 for /datasets/SYSWARN'));
+  assert.equal(T.dsStatus(T.DATASETS.find(d => d.id === 'elx-warn')).k, 'bad');
+  T.dsMark('/datasets/SYSWARN?publishDateTimeFrom=y');
+  assert.equal(T.dsStatus(T.DATASETS.find(d => d.id === 'elx-warn')).k, 'ok');
+  w.document.querySelector('#catBody [data-dsact=check]').click();
+  await until(() => /Check now/.test(text($('#catBody [data-dsact=check]'))));
+  assert.ok(T.getDSOK()['elx-prices'].ok);
+  // the specification lists the datasets and calculations
+  const spec = await T.specDoc();
+  assert.match(spec, /<h2>Datasets<\/h2>/);
+  assert.match(spec, /<h2>Calculations<\/h2>/);
+  // a link opens the tab
+  assert.deepEqual(errors, []);
+});
+
+test('data catalogue: a link with cat= opens that tab', async () => {
+  const {$, text, errors} = await openPage({url: 'https://example.test/?p=data&cat=calcs'});
+  assert.equal($('#pgProducts').hidden, false);
+  assert.equal($('#catBody [data-cattab=calcs]').getAttribute('aria-selected'), 'true');
+  assert.match(text($('#catBody')), /Calculation definitions/);
+  assert.deepEqual(errors, []);
+});
+
 test('data product filters change the chart, the preview and both downloads', async () => {
   const {$, w, text, T, blobText} = await openPage();
   T.openProduct('rank');
