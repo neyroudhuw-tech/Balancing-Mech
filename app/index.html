@@ -236,6 +236,8 @@ ol.mini li.pick[aria-current] b{text-decoration:underline;text-underline-offset:
 .livebar.play{border-color:#b8860b;background:light-dark(#fff8e6,#2a2414)}.plbadge{display:inline-block;padding:2px 8px;border-radius:999px;background:light-dark(#7a4a00,#f2c46d);color:light-dark(#fff,#1d1d1d);font-weight:700;font-size:12px;margin:0}
 .plctl{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:8px}.plctl input[type=range]{flex:1 1 220px;min-width:160px}.plctl button,.plgo button{min-height:34px;font-size:13px;padding:0 10px}.plgo{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
 .lvw{margin:4px 0 0;padding-left:18px}.lvw li.hot b{color:var(--crit-ink)}.lvdl{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:8px 0}.lvdl dt{font-weight:600}.lvdl dd{margin:0}
+.spictl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-end;margin:10px 0}.spictl label{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:600}.spictl label.grow{flex:1 1 240px}.spictl input,.spictl select{min-height:36px}
+table.spit td.d,table.spit th.d{border-left:1px solid var(--line)}.spist{margin:6px 0 0}
 .lvb{margin:8px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 16px}
 .lvb li{display:flex;gap:8px;align-items:baseline}.lvb .bar{flex:0 0 46px;height:8px;border-radius:4px;background:var(--line);position:relative;overflow:hidden;align-self:center}
 .lvb .bar i{position:absolute;inset:0 auto 0 0;border-radius:4px}
@@ -850,6 +852,19 @@ body.rail .theme{flex-direction:column}
     <div class="legend"><span><i style="background:var(--offer)"></i>BM offers</span><span><i style="background:var(--trade)"></i>NESO trades</span><span><i style="background:var(--bid)"></i>BM bids</span></div>
     <div class="fig-box" id="cols" data-icday="1" data-iclabel="Cost by half-hour"></div>
   </div>
+</div></section>
+<section class="band" id="spSec" data-tab="cost"><div class="wrap">
+  <h2>One half-hour in detail</h2>
+  <p class="lede">Trace a figure to the units behind it: every accepted offer and bid in one settlement period, with its volume, price, the half-hour's reference prices and Elexon's indicative cashflow. Compare it with another half-hour, search by unit, station, owner or lead party, and download what you see.</p>
+  <div class="spictl" role="group" aria-label="Choose the half-hours">
+    <label>Settlement period <select id="spiSp"></select></label>
+    <label>Compare with <select id="spiCmp"></select></label>
+    <label>Show <select id="spiSide"><option value="all">Offers and bids</option><option value="off">Offers (turn up)</option><option value="bid">Bids (turn down)</option></select></label>
+    <label class="grow">Search <input type="search" id="spiQ" placeholder="BM unit, station, owner or lead party" autocomplete="off"></label>
+    <button type="button" class="ghost" id="spiCsv">Download CSV</button>
+  </div>
+  <div id="spiSum"></div>
+  <div id="spiBody"><p class="small muted">Loading the day…</p></div>
 </div></section>
 
 <section class="band" id="watchSec" data-tab="units" hidden><div class="wrap">
@@ -2262,8 +2277,8 @@ async function loadDay(D,setProg){
   const bndP=getNeso(bndSql(D)).catch(e=>{logErr(`boundary forecasts for ${D}`,e);return null});
   const keys=Object.keys(ctx);
   // A failed half-hour would otherwise just look like a quiet one, so failures are counted and reported
-  let stackFail=0,stackErr=null;
-  const tasks=[];for(let sp=1;sp<=50;sp++)for(const s of ['offer','bid'])tasks.push(()=>get(`/balancing/settlement/stack/all/${s}/${D}/${sp}`).then(r=>r.map(x=>(x.side=s,x))).catch(e=>{stackFail++;stackErr=e;return []}));
+  let stackFail=0,stackErr=null;const failSp=new Set();
+  const tasks=[];for(let sp=1;sp<=50;sp++)for(const s of ['offer','bid'])tasks.push(()=>get(`/balancing/settlement/stack/all/${s}/${D}/${sp}`).then(r=>r.map(x=>(x.side=s,x))).catch(e=>{stackFail++;stackErr=e;failSp.add(sp);return []}));
   const total=tasks.length+keys.length+12;let done=0;const tick=()=>{done++;setProg(done/total)};
   keys.forEach(k=>ctx[k].then(tick,tick));
   const stack=(await pool(tasks,8,tick)).flat();
@@ -2273,7 +2288,7 @@ async function loadDay(D,setProg){
   if(stackFail)logErr(`${stackFail} of ${tasks.length} acceptance (stack) pulls failed for ${D}; last error`,stackErr);
   if(failed.includes('cfO')&&!stack.length)throw new Error('Elexon returned no balancing data for this date.');
   const M=compute(D,raw,ref);
-  M.failed=failed;M.trdOk=!failed.includes('dis');M.stackFail=stackFail;M.stackN=tasks.length;
+  M.failed=failed;M.trdOk=!failed.includes('dis');M.stackFail=stackFail;M.stackN=tasks.length;M.stackFailSp=[...failSp].sort((a,b)=>a-b);
   M.mix=buildMix(D,raw,M);
   M.bnd=bndDay(await bndP);
   // physical notifications for the top offer earners
@@ -2291,7 +2306,7 @@ async function loadDay(D,setProg){
 
 function compute(D,raw,ref){
   const sd=a=>(a||[]).filter(x=>x.settlementDate===D);
-  const units={};const U=id=>units[id]||(units[id]={id,offCF:0,bidCF:0,offVol:0,offCost:0,offSys:0,bidVol:0,bidCost:0,spOff:{},spBid:{},spOffV:{},spBidV:{}});
+  const units={};const U=id=>units[id]||(units[id]={id,offCF:0,bidCF:0,offVol:0,offCost:0,offSys:0,bidVol:0,bidCost:0,spOff:{},spBid:{},spOffV:{},spBidV:{},spOffCF:{},spBidCF:{}});
   const sps={};const S=n=>sps[n]||(sps[n]={sp:n,off:0,offSys:0,bid:0,bidSys:0,offV:0,offSysV:0,bidSysV:0,trd:0,trdVol:0});
   let nSP=0,created='';
   for(const r of raw.stack){
@@ -2303,8 +2318,8 @@ function compute(D,raw,ref){
     else{u.bidVol+=r.volume;u.bidCost+=c;u.spBid[r.settlementPeriod]=(u.spBid[r.settlementPeriod]||0)+c;u.spBidV[r.settlementPeriod]=(u.spBidV[r.settlementPeriod]||0)+r.volume;s.bid+=c;if(r.soFlag){s.bidSys+=c;s.bidSysV+=r.volume}}
   }
   const cfLead={};
-  for(const x of raw.cfO){if(!x.totalCashflow||!x.bmUnit)continue;U(x.bmUnit).offCF+=x.totalCashflow;cfLead[x.bmUnit]=x.leadPartyName;nSP=Math.max(nSP,x.settlementPeriod||0)}
-  for(const x of raw.cfB){if(!x.totalCashflow||!x.bmUnit)continue;U(x.bmUnit).bidCF+=x.totalCashflow;cfLead[x.bmUnit]=cfLead[x.bmUnit]||x.leadPartyName}
+  for(const x of raw.cfO){if(!x.totalCashflow||!x.bmUnit)continue;const u=U(x.bmUnit);u.offCF+=x.totalCashflow;if(x.settlementPeriod)u.spOffCF[x.settlementPeriod]=(u.spOffCF[x.settlementPeriod]||0)+x.totalCashflow;cfLead[x.bmUnit]=x.leadPartyName;nSP=Math.max(nSP,x.settlementPeriod||0)}
+  for(const x of raw.cfB){if(!x.totalCashflow||!x.bmUnit)continue;const u=U(x.bmUnit);u.bidCF+=x.totalCashflow;if(x.settlementPeriod)u.spBidCF[x.settlementPeriod]=(u.spBidCF[x.settlementPeriod]||0)+x.totalCashflow;cfLead[x.bmUnit]=cfLead[x.bmUnit]||x.leadPartyName}
   const sp=sd(raw.sp);sp.forEach(x=>nSP=Math.max(nSP,x.settlementPeriod));
   if(!nSP)nSP=48;
 
@@ -2470,7 +2485,7 @@ function icDayDetail(sp){
   const ut=(L,f,lab)=>L.length?`<h4>${lab}</h4><div class="scroll"><table class="ptab"><thead><tr><th>Unit</th><th>Station</th><th>Fuel</th><th>Lead party</th><th class="num">£</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.u.name||x.u.id)}</td><td>${esc(stName(x.u.station))}</td><td>${esc(x.u.fuel||'')}</td><td>${esc(x.u.lead||'')}</td><td class="num">${esc(fmtM(f(x)))}</td></tr>`).join('')}</tbody></table></div>`:'';
   return {h:`${r.t}, ${dayLabel(M.D)} (settlement period ${sp})`,
     html:`<dl class="icdl">${kv.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${ut(up,x=>x.o,'Paid most to turn up')}${ut(dn,x=>x.b,'Largest turn-down (bids)')}${!up.length&&!dn.length?'<p class="small muted">No unit had accepted offers or bids in this half-hour.</p>':''}
-      <p><button type="button" class="ghost" data-ichh="${sp}">Open this half-hour as data (every unit)</button></p>`};
+      <p><button type="button" data-spi="${sp}">Investigate this half-hour</button> <button type="button" class="ghost" data-ichh="${sp}">Open this half-hour as data (every unit)</button></p>`};
 }
 // on a data product's page: the product's full-detail rows behind the point
 function icProdDetail(r){
@@ -2879,7 +2894,7 @@ function renderAll(){
     {label:['BM +','trades'],value:M.split.offSys+M.split.offEn+M.split.bidSys+M.split.bidEn+M.trdCost,total:true,cls:'c-total'}
   ]));
   mount('cols',el=>drawCols(el,M.rows));
-  renderCosts();loadCosts();renderTariffs();loadTariffs();renderDemand();if(PAGE==='forecasts')renderForecasts();loadDemand();renderEvidence();renderInsights();renderSiting();renderArea();renderRank();renderMap();renderBatt();renderBids();renderRegions();renderTrades();renderHold();renderMix();renderContext();renderGuide();renderVs();renderProduct();
+  renderCosts();loadCosts();renderTariffs();loadTariffs();renderDemand();if(PAGE==='forecasts')renderForecasts();loadDemand();renderEvidence();renderInsights();renderSiting();renderArea();renderRank();renderMap();renderBatt();renderBids();renderRegions();renderTrades();renderHold();renderMix();renderContext();renderGuide();renderSpi();renderVs();renderProduct();
   const CTX=CTX_NAMES;
   let f=M.failed.length?` Did not load: ${M.failed.map(k=>CTX[k]||k).join(', ')}.`:'';
   if(M.stackFail)f+=` ${M.stackFail} of ${M.stackN} half-hourly acceptance pulls failed, so volumes, £/MWh and × market are understated.`;
@@ -7107,6 +7122,66 @@ function ccFind(id){if(!MAPS['#map']?.P)return;if(MAPM==='live'){MAPM='pro';stor
   selectMap(st,id,true);$('#map')?.scrollIntoView?.({block:'nearest',behavior:'smooth'})}
 document.addEventListener('click',e=>{const r=e.target.closest('tr[data-ccst]');if(r&&!e.target.closest('button,a'))ccFind(r.dataset.ccst)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('tr[data-ccst]')){e.preventDefault();ccFind(e.target.dataset.ccst)}});
+// WP-006: one settlement period in detail (#spSec). Only figures the day load already holds: the settlement stack
+// (accepted volume and price per unit, spOff/spOffV, spBid/spBidV), Elexon's indicative cashflows per unit and
+// half-hour (spOffCF/spBidCF), the half-hour's market index and system price, and which pulls failed.
+const SPI={D:'',sp:0,cmp:0,side:'all',q:'',url:false};
+const spiHi=M=>{const r=[...M.rows].sort((a,b)=>b.off-a.off)[0];return r&&r.off>0?r.sp:1};
+function spiRows(M,sp){
+  const r=M.rows.find(x=>x.sp===sp)||{},out=[];
+  for(const u of M.units)for(const side of ['off','bid']){
+    const o=side==='off',v=(o?u.spOffV:u.spBidV)[sp]||0,c=(o?u.spOff:u.spBid)[sp]||0,cf=(o?u.spOffCF:u.spBidCF)?.[sp];
+    if(!v&&!c&&!cf)continue;
+    const price=v?c/v:NaN;
+    out.push({sp,t:r.t||spClock(sp),side,unit:u.id,ngu:u.ngu,name:u.name,key:u.station,station:stName(u.station),owner:ownText({key:u.station,lead:u.lead})||'Not mapped',lead:u.lead,fuel:u.fuel,
+      vol:v,price,mid:r.mid,x:isFinite(price)&&r.mid>0&&o?price/r.mid:NaN,value:c,cf:cf??NaN});
+  }
+  return out.sort((a,b)=>Math.abs(b.value)-Math.abs(a.value)||Math.abs(b.cf||0)-Math.abs(a.cf||0));
+}
+// the half-hour's totals; sums of the same rows the table shows, plus the period's own reference prices and status
+function spiSum(M,sp){
+  const r=M.rows.find(x=>x.sp===sp)||{},R=spiRows(M,sp),sum=(sd,f)=>R.filter(x=>x.side===sd).reduce((a,x)=>a+(isFinite(f(x))?f(x):0),0);
+  const miss=[];if((M.stackFailSp||[]).includes(sp))miss.push('acceptances (settlement stack)');const F=M.failed||[];if(F.includes('cfO'))miss.push('offer cashflows');if(F.includes('cfB'))miss.push('bid cashflows');
+  if(r.mid==null)miss.push('market index');if(r.sbp==null)miss.push('system price');
+  return {sp,t:r.t||spClock(sp),offV:sum('off',x=>x.vol),off:r.off||0,offSys:r.offSys||0,offCF:sum('off',x=>x.cf),bidV:sum('bid',x=>x.vol),bid:r.bid||0,bidCF:sum('bid',x=>x.cf),
+    trd:M.trdOk?r.trd:NaN,mid:r.mid,sbp:r.sbp,nOff:R.filter(x=>x.side==='off').length,nBid:R.filter(x=>x.side==='bid').length,miss}}
+function spiMatch(x,q){if(!q)return true;q=q.toLowerCase();return [x.unit,x.ngu,x.name,x.station,x.key,x.owner,x.lead].some(v=>String(v||'').toLowerCase().includes(q))}
+function spiView(M){
+  const A=spiRows(M,SPI.sp),B=SPI.cmp?spiRows(M,SPI.cmp):[];
+  return [...A,...B].filter(x=>(SPI.side==='all'||x.side===SPI.side)&&spiMatch(x,SPI.q));
+}
+function renderSpi(){
+  const M=MODEL,body=$('#spiBody');if(!body)return;
+  if(!M||!M.rows?.length){body.innerHTML='<p class="small muted">Load a day.</p>';$('#spiSum').innerHTML='';return}
+  const n=M.nSP||48;
+  if(SPI.D!==M.D){if(!SPI.url){SPI.sp=spiHi(M);SPI.cmp=0}SPI.url=false;SPI.D=M.D}
+  SPI.sp=Math.min(Math.max(1,SPI.sp||1),n);if(SPI.cmp>n||SPI.cmp===SPI.sp)SPI.cmp=0;
+  const opt=(v,sel,none)=>(none?`<option value="0"${!sel?' selected':''}>No comparison</option>`:'')+Array.from({length:n},(_,i)=>i+1).map(sp=>`<option value="${sp}"${sp===sel?' selected':''}>${sp} · ${esc(spClock(sp))}${sp===v?'':''}</option>`).join('');
+  $('#spiSp').innerHTML=opt(0,SPI.sp,false);$('#spiCmp').innerHTML=opt(0,SPI.cmp,true);$('#spiSide').value=SPI.side;if($('#spiQ').value!==SPI.q)$('#spiQ').value=SPI.q;
+  const S=[spiSum(M,SPI.sp),...(SPI.cmp?[spiSum(M,SPI.cmp)]:[])];
+  const m=v=>isFinite(v)?fmtM(v):'–',mwh=v=>isFinite(v)?fmtN(v)+' MWh':'–',pr=v=>v!=null&&isFinite(v)?fmtP(v)+'/MWh':'Not published',
+    dif=(a,b,f)=>isFinite(a)&&isFinite(b)?((b-a)>=0?'+':'−')+f(Math.abs(b-a)):'–';
+  const L=[['Accepted offers, volume',x=>x.offV,mwh],['Accepted offers, stack value (volume × price)',x=>x.off,m],['of which flagged as system actions',x=>x.offSys,m],[FIN.off[0]+' (cashflow)',x=>x.offCF,m],
+    ['Accepted bids, volume',x=>x.bidV,mwh],['Accepted bids, stack value',x=>x.bid,m],[FIN.bid[0]+' (cashflow)',x=>x.bidCF,m],[FIN.trd[0],x=>x.trd,m],
+    ['Market index (reference price)',x=>x.mid,pr],['System price',x=>x.sbp,pr],['Units with accepted offers',x=>x.nOff,v=>fmtN(v)],['Units with accepted bids',x=>x.nBid,v=>fmtN(v)]];
+  $('#spiSum').innerHTML=`<div class="scroll"><table class="instab spit"><thead><tr><th>Measure</th>${S.map(x=>`<th class="num">Period ${x.sp} · ${esc(x.t)}</th>`).join('')}${S[1]?'<th class="num d">Change</th>':''}</tr></thead><tbody>${L.map(([l,f,F])=>`<tr><td>${esc(l)}</td>${S.map(x=>`<td class="num">${esc(F(f(x)))}</td>`).join('')}${S[1]?`<td class="num d">${esc(F===pr?dif(f(S[0]),f(S[1]),v=>fmtP(v)+'/MWh'):F===m?dif(f(S[0]),f(S[1]),fmtM):F===mwh?dif(f(S[0]),f(S[1]),v=>fmtN(v)+' MWh'):dif(f(S[0]),f(S[1]),fmtN))}</td>`:''}</tr>`).join('')}</tbody></table></div>
+<p class="small spist"><b>Data status:</b> ${S.map(x=>`period ${x.sp}: ${x.miss.length?`<span class="err">${esc(x.miss.join(', '))} did not load or ${x.miss.length>1?'were':'was'} not published</span>`:'every part loaded'}`).join('; ')}. Indicative settlement: final runs will move it.</p>`;
+  const R=spiView(M),show=R.slice(0,150);
+  body.innerHTML=R.length?`<div class="scroll"><table class="instab spit"><thead><tr>${SPI.cmp?'<th>Period</th>':''}<th>Side</th><th>BM unit</th><th>Generator (station)</th><th>Owner</th><th>Lead party</th><th>Fuel</th><th class="num">Accepted MWh</th><th class="num">Accepted £/MWh</th><th class="num">× market index</th><th class="num">Stack value</th><th class="num">Cashflow</th></tr></thead><tbody>${show.map(x=>`<tr>${SPI.cmp?`<td>${x.sp} · ${esc(x.t)}</td>`:''}<td>${x.side==='off'?'Offer':'Bid'}</td><td>${esc(x.ngu)}<div class="small muted">${esc(x.unit)}</div></td><td>${esc(x.station)}</td><td>${esc(x.owner)}</td><td>${esc(x.lead)}</td><td>${esc(x.fuel||'')}</td><td class="num">${esc(fmtN(x.vol))}</td><td class="num">${esc(isFinite(x.price)?fmtP(x.price):'–')}</td><td class="num">${isFinite(x.x)?esc(fmtN(x.x,1))+'×':'–'}</td><td class="num">${esc(fmtM(x.value))}</td><td class="num">${esc(isFinite(x.cf)?fmtM(x.cf):'–')}</td></tr>`).join('')}</tbody></table></div>
+${R.length>show.length?`<p class="small muted">Showing the ${show.length} largest of ${R.length} rows; the CSV has them all.</p>`:''}`
+    :`<p class="empty">${SPI.q?`Nothing in ${SPI.cmp?'these half-hours':'this half-hour'} matches “${esc(SPI.q)}”.`:`No unit had accepted ${SPI.side==='off'?'offers':SPI.side==='bid'?'bids':'offers or bids'} in ${SPI.cmp?'these half-hours':'this half-hour'}.`}</p>`;
+  body.innerHTML+=`<p class="small muted">Accepted volume and price are from Elexon's settlement stack (bids are negative volumes; their price is what the unit offered to pay or be paid per MWh). Stack value is volume × price; cashflow is Elexon's indicative settlement cashflow for the unit and half-hour. They are different bases and are never added together. × market index is shown for offers only. Cashflow is not profit. <button type="button" class="linkbtn" data-ichh="${SPI.sp}">This half-hour as a data product ›</button></p>`;
+}
+function spiCsv(){const M=MODEL;if(!M)return;const R=spiView(M);
+  csv(`constraintiq-halfhour-${M.D}-sp${SPI.sp}${SPI.cmp?'-vs-sp'+SPI.cmp:''}.csv`,[['settlement_date','settlement_period','start_local','side','bm_unit','ng_unit','station','station_key','owner_group','lead_party','fuel','accepted_mwh','accepted_price_gbp_mwh','market_index_gbp_mwh','x_market_index','stack_value_gbp','indicative_cashflow_gbp'],
+    ...R.map(x=>[M.D,x.sp,x.t,x.side==='off'?'offer':'bid',x.unit,x.ngu,x.station,x.key,x.owner,x.lead,x.fuel,r2(x.vol),r2(x.price),r2(x.mid),r2(x.x),r2(x.value),r2(x.cf)])])}
+document.addEventListener('change',e=>{const id=e.target.id;
+  if(id==='spiSp'){SPI.sp=+e.target.value;renderSpi();URLHOOK?.()}
+  if(id==='spiCmp'){SPI.cmp=+e.target.value;renderSpi();URLHOOK?.()}
+  if(id==='spiSide'){SPI.side=e.target.value;renderSpi()}});
+document.addEventListener('input',e=>{if(e.target.id==='spiQ'){SPI.q=e.target.value.trim();renderSpi()}});
+document.addEventListener('click',e=>{if(e.target.closest('#spiCsv'))spiCsv();
+  const b=e.target.closest('[data-spi]');if(b&&MODEL){SPI.sp=+b.dataset.spi;SPI.D=MODEL.D;SPI.cmp=0;renderSpi();ccJump('cost','spSec');URLHOOK?.()}});
 function ccFacts(M){
   const bm=M.cfOff+M.cfBid,total=bm+(M.trdOk?M.trdCost:0),S=M.split||{};
   const sys=(S.offSys||0)+(S.bidSys||0),en=(S.offEn||0)+(S.bidEn||0);
@@ -7155,7 +7230,7 @@ function ccFinds(M,F){
   if(isFinite(F.base)||prev)R.push({k:'Change in spend',f:fmtM(F.total),t:`${FIN.bmt[0]} on ${dayLabel(M.D)}${prev?`, ${chg(F.total,bmt(prev))} on the day before (${fmtM(bmt(prev))})`:''}${isFinite(F.base)?`${prev?' and':','} ${chg(F.total,F.base)} on the average of the seven days before (${fmtM(F.base)}, ${C.days.length} days)`:''}.`,src:"Elexon indicative settlement cashflows and DISBSAD, for this day and the seven before.",how:'Gross offer plus gross bid payments plus NESO trades, against the same sum for each earlier day.',j:'cost:moneySec',jl:'Where the money went'});
   else R.push({k:'Change in spend',f:fmtM(F.total),t:`${FIN.bmt[0]} on ${dayLabel(M.D)}. ${C?'The comparison with the seven days before is still loading.':'No earlier days are loaded to compare with.'}`,src:'Elexon indicative settlement cashflows and DISBSAD.',how:'Gross offer plus gross bid payments plus NESO trades.',j:'cost:moneySec',jl:'Where the money went'});
   const hh=M.rows.filter(r=>r.off>0).sort((a,b)=>b.off-a.off)[0];
-  if(hh)R.push({k:'Highest-cost half-hour',f:hh.t,t:`${fmtM(hh.off)} of accepted offers in the half-hour from ${hh.t}${hh.sbp!=null&&isFinite(hh.sbp)?`; the system buy price was ${fmtP(hh.sbp)}/MWh`:''}${hh.mid!=null&&isFinite(hh.mid)?` against a market index of ${fmtP(hh.mid)}`:''}.`,src:"Elexon's settlement stack (accepted offers) and system prices.",how:'Accepted volume × price for offers in each half-hour (the stack basis, not cashflows); the largest.',j:'cost:moneySec',jl:'Cost by half-hour'});
+  if(hh)R.push({k:'Highest-cost half-hour',f:hh.t,t:`${fmtM(hh.off)} of accepted offers in the half-hour from ${hh.t}${hh.sbp!=null&&isFinite(hh.sbp)?`; the system buy price was ${fmtP(hh.sbp)}/MWh`:''}${hh.mid!=null&&isFinite(hh.mid)?` against a market index of ${fmtP(hh.mid)}`:''}.`,src:"Elexon's settlement stack (accepted offers) and system prices.",how:'Accepted volume × price for offers in each half-hour (the stack basis, not cashflows); the largest.',j:'cost:moneySec',jl:'Cost by half-hour',spi:hh.sp});
   const st=M.stations.filter(r=>r.off>0).sort((a,b)=>b.off-a.off)[0];
   if(st){const x=isFinite(st.price)&&M.midAvg>0?st.price/M.midAvg:NaN;
     R.push({k:'Generator activity',f:st.label,t:`paid ${fmtM(st.off)} to turn up, the most of any station${ownText(st)?` (${ownText(st)})`:''}${isFinite(x)?`, at an average ${fmtN(x,1)}× the market index`:''}. ${F.nFlag} station${F.nFlag===1?' was':'s were'} at ${F.T}× or more.`,src:"Elexon indicative settlement cashflows by unit, grouped by station; ConstraintIQ's owner map.",how:'Gross offer payments by station; average accepted offer price ÷ the day\'s average market index.',j:'units:rankSec',jl:'The station table'})}
@@ -7271,7 +7346,7 @@ function renderCC(){
   const F=ccFacts(M),[s1,s2,s3]=ccText(M,F);M.ccText=`${s1} ${s2} ${s3}`;
   const N=ccNesoTot(M.D);
   $('#ccTot').innerHTML=`<b>${esc(FIN.tot[0])}</b> (NESO, all services): ${N.v!=null?`<b class="tnum">${esc(fmtM(N.v))}</b>, against ${esc(fmtM(F.total))} for the Balancing Mechanism and trades`:esc(N.t)}. <button type="button" class="linkbtn" data-ccj="cost:costSec">Balancing costs by category ›</button>`;
-  $('#ccFind').innerHTML=ccFinds(M,F).map(x=>`<li><span class="fk">${esc(x.k)}</span><span class="ff tnum">${esc(x.f)}</span><p>${esc(x.t)}</p><p class="fs"><b>Source:</b> ${esc(x.src)}</p><p class="fs"><b>How:</b> ${esc(x.how)}</p><button type="button" class="linkbtn" data-ccj="${x.j}">${esc(x.jl)} ›</button></li>`).join('');
+  $('#ccFind').innerHTML=ccFinds(M,F).map(x=>`<li><span class="fk">${esc(x.k)}</span><span class="ff tnum">${esc(x.f)}</span><p>${esc(x.t)}</p><p class="fs"><b>Source:</b> ${esc(x.src)}</p><p class="fs"><b>How:</b> ${esc(x.how)}</p><span><button type="button" class="linkbtn" data-ccj="${x.j}">${esc(x.jl)} ›</button>${x.spi?` <button type="button" class="linkbtn" data-spi="${x.spi}">The units in it ›</button>`:''}</span></li>`).join('');
   el.innerHTML=[s1,s2,s3].map(esc).join(' ');
   $('#ccPills').innerHTML=`<button type="button" data-ccj="cost:moneySec">Where the money went ›</button><button type="button" data-ccj="bids:downSec">Turn-down and the north–south pattern ›</button><button type="button" data-ccj="batteries:battSec">Batteries and gas by half-hour ›</button>`;
   const K=[
@@ -8381,6 +8456,7 @@ function urlState(){
     if(DVIEW==='overview'&&CCT!=='cost')q.set('tab',CCT);
     if(MAPM!=='pro')q.set('map',MAPM);
     const sel=MAPS['#map']?MAPS['#map'].sel:URLSEL;if(sel)q.set('st',sel);
+    if(MODEL&&SPI.D===MODEL.D&&SPI.sp&&SPI.sp!==spiHi(MODEL))q.set('sp',SPI.sp);if(MODEL&&SPI.D===MODEL.D&&SPI.cmp)q.set('vs',SPI.cmp);
   }
   if(PAGE==='product'){q.set('prod',PROD);if(PF.owner)q.set('owner',PF.owner)}
   if(PAGE==='siting'&&G2.on){q.set('view','gate2');q.set('window',G2.w);q.set('tech',G2.t)}
@@ -8402,6 +8478,7 @@ function syncUrl(){
   if(CC_TABS.includes(g('tab')))CCT=g('tab');
   if(MAPV[g('map')]){MAPM=g('map');store.set('bmw_mapm',MAPM)}
   if(g('st'))URLSEL=g('st');
+  {const a=+g('sp'),b=+g('vs');if(a>=1&&a<=50){SPI.sp=a;SPI.url=true;if(b>=1&&b<=50)SPI.cmp=b}}
   if(LENSES[g('lens')]){LENS=g('lens');store.set('bmw_lens',LENS)}
   if(PRODUCTS.some(p=>p.id===g('prod'))){PROD=g('prod');store.set('bmw_prod',PROD)}
   if(g('owner'))PF.owner=g('owner');
@@ -8849,7 +8926,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>

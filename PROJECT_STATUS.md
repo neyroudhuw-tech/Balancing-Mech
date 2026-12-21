@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-005.
+Last updated: 21 December 2026, after WP-006.
 
 ## Current position
 
@@ -12,7 +12,8 @@ Last updated: 21 December 2026, after WP-005.
 | WP-002 Navigation restructuring | Complete |
 | WP-003 Visual design system | Complete |
 | WP-004 Command Centre | Complete, merged to main (PR 31) |
-| WP-005 Live Grid | Complete |
+| WP-005 Live Grid | Complete, merged to main (PR 32) |
+| WP-006 Daily Settlement | Complete |
 
 ## Completed tasks
 
@@ -116,11 +117,31 @@ No application code, data or configuration was changed.
   assumed. Full suite: see Test results. In Chromium only the failed-load state could be seen (no Elexon or NESO access
   here). Files: `app/index.html`, `test/headless.test.mjs`, `CLAUDE.md`, `PROJECT_STATUS.md`.
 
+### WP-006 (21 December 2026)
+
+- **One half-hour in detail** (new section on Daily settlement, in the Cost tab): pick any settlement period (it opens
+  on the dearest turn-up half-hour) and see, from data the day load already fetches: accepted offers and bids
+  (MWh, stack value, the part NESO flagged as system actions), the gross offer and bid payments from the indicative
+  cashflows for that half-hour, NESO trades, the market index and system buy price. The stack value and the cashflow
+  are shown side by side and never added together; a note says why they differ.
+- **Compare two half-hours**: a second period adds its column and the change.
+- **Units table**: every unit accepted in the half-hour with station, owner group, lead party, side, MWh, price,
+  × market (offers), stack value and cashflow (blank where there is none), searchable by unit, station, owner or lead
+  party and filterable by side; top 150 shown, all in the CSV download.
+- **Data status**: names a failed stack half-hour (new `M.stackFailSp`), failed context datasets and a missing market
+  index or system price for the period.
+- **Ways in**: "Investigate this half-hour" in every day chart's point detail, "The units in it" on the Command
+  Centre's highest-cost finding, and links (`sp=`, `vs=`) that reopen the same comparison. Existing URLs unchanged.
+- `compute()` now also keeps cashflows per unit per half-hour (`spOffCF`, `spBidCF`). No new requests.
+- Tests: the compute test checks the per-half-hour cashflows and sums; a new test checks the section with a failed
+  stack half-hour, the comparison, the link, the searches, the side filter, the CSV and the chart's way in. Real data
+  not checked here (no Elexon access). Files: `app/index.html`, `test/headless.test.mjs`, `CLAUDE.md`, `PROJECT_STATUS.md`.
+
 ## Test results
 
 | Check | Result |
 |---|---|
-| `npm test` (139 tests after WP-005) | 139 pass, 0 fail (about 4 min) |
+| `npm test` (140 tests after WP-006) | 140 pass, 0 fail (about 4 min) |
 | All ten `sync-*` scripts | "no change": generated blocks match `data/` |
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
 | Real API data | **Not checked**: this cloud session cannot reach `data.elexon.co.uk` (network allow-list) |
@@ -176,5 +197,5 @@ The master order holds, with these adjustments found by the audit:
 
 ## Next recommended task
 
-WP-006 (Daily Settlement), after the owner's approval. The WP-023 data dictionary (FINANCIAL_DATA_DICTIONARY.md, CALCULATION_REGISTER.md)
+WP-007, after the owner's approval. The WP-023 data dictionary (FINANCIAL_DATA_DICTIONARY.md, CALCULATION_REGISTER.md)
 is still recommended early: WP-004's `FIN` terms are the starting point for it.
