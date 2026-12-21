@@ -3179,7 +3179,10 @@ test('insights: written pieces from the data, a report to send on and text to co
   assert.equal($('#pgInsights').hidden, false);
   assert.equal(w.localStorage.getItem('bmw_page'), 'insights');
   const piece = () => text($('#insBody .inspiece'));
+  // nothing chosen and no period added up: it opens on the loaded day's piece, which is ready
+  assert.match(piece(), /^Insight · .*The day in balancing/);
   // constraints: needs a period added up first, and offers to add up winter to date
+  $('#insBody [data-ins=constraints]').click();
   assert.match(piece(), /Who earned what from constraints, by owner group.*Add up winter to date/);
   $('#oYoY').checked = true;
   await runOwners(p, '2026-11-01', '2026-11-03');

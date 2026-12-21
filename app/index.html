@@ -67,6 +67,7 @@ button.go{background:var(--ink);color:var(--bg);border-color:var(--ink);padding:
 button.ghost{background:transparent}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 button:disabled{opacity:.5;cursor:progress}
+p,li,dd{overflow-wrap:break-word}ul.notes li,ol.notes li{overflow-wrap:anywhere}
 .status{margin-top:14px;display:flex;gap:12px;align-items:center;min-height:22px;font-size:14px;color:var(--ink2)}
 .prog{flex:0 0 200px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
@@ -85,6 +86,7 @@ button:disabled{opacity:.5;cursor:progress}
 #figNote{font-size:13px;margin:10px 0 0;opacity:.85}
 .jt{border-bottom:1px dotted currentColor;cursor:help}
 .jt:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:2px}
+#pgData[data-view=overview] #viewH{display:none}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hint{flex-basis:100%;margin:0;font-size:12.5px;line-height:1.4;color:var(--ink2);max-width:62ch}
 .sumline{font-size:17px;font-weight:500;color:var(--ink);margin:0 0 14px;max-width:62ch}
@@ -290,7 +292,7 @@ table.sub{font-size:13px}table.sub td{padding:5px 8px;border-bottom:1px solid va
 .tag{display:inline-block;font-size:11px;font-weight:500;color:var(--ink2);border:1px solid var(--axis);border-radius:10px;padding:0 6px;margin-left:6px;vertical-align:1px}
 tr.nm td{color:var(--ink2)}tr.tot td{font-weight:600;border-top:1px solid var(--axis)}
 @media(max-width:1000px){.figs{grid-template-columns:repeat(3,minmax(0,1fr))}.two,.half{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.quad{grid-template-columns:minmax(0,1fr)}.prog{flex-basis:120px}table{font-size:13px}.hide-sm{display:none}}
+@media(max-width:640px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.quad{grid-template-columns:minmax(0,1fr)}.status{flex-wrap:wrap;gap:6px 12px}.prog{flex:1 1 100%}table{font-size:13px}.hide-sm{display:none}}
 @media(prefers-reduced-motion:reduce){.prog i{transition:none}}
 /* menu and data products */
 body{display:grid;grid-template-columns:248px minmax(0,1fr);align-items:start}
@@ -589,6 +591,9 @@ td.regln{white-space:nowrap}tr.hlrow td{background:color-mix(in srgb,var(--offer
 .diff ul{margin:6px 0 0;padding-left:20px}
 
 header.band .brand{display:none}@media(max-width:900px){header.band .brand{display:block}}
+/* narrow screens: Menu, the name and the bell on one row, then the day's controls; the flag's explanation shows while its box is in use */
+@media(max-width:900px){header.band .bar{align-items:center}header.band .menubtn{order:0}header.band .brand{order:1;margin-right:auto}header.band .bell{order:2;margin-left:0}header.band #form{order:3;flex-basis:100%}}
+@media(max-width:640px){header.band #form:not(:focus-within) #thrHint{display:none}}
 .sidetop{border-bottom:1px solid var(--line);margin:0 0 8px;padding:0 0 10px}
 .sidetop .pulse{cursor:default}
 .slens span{white-space:nowrap}
@@ -729,6 +734,7 @@ body.rail .theme{flex-direction:column}
 </div></header>
 
 <div id="pgData" data-view="overview">
+<h1 class="vh" id="viewH"></h1>
 <aside class="news" id="newsG2" hidden aria-labelledby="newsG2h"><div class="newsin">
   <div class="kick">News · 18 December 2026</div>
   <h2 id="newsG2h">Grid connection offers for 2031 to 2035 are paused (Gate 2 Phase 2)</h2>
@@ -2682,7 +2688,7 @@ function renderAll(){
     $('#figs').innerHTML='';$('#figNote').textContent='';
   }else{
     $('#finding').textContent=`NESO paid ${fmtM(M.cfOff)} to turn plant up; ${M.stations.length>=8?'eight stations took '+pct(M.top8Share):'the top stations took most of it'}`;
-    $('#subline').textContent=`${st?`Biggest earner: ${st.label} (${fmtM(st.off)}, lead party ${st.lead}). `:''}${ownTop?`Largest owner group: ${ownTop.label}, ${fmtM(ownTop.net)} net of bids (${fmtM(ownTop.off)} in offers). `:''}${M.trdOk?`On top of the Balancing Mechanism, NESO spent ${fmtM(M.trdCost)} on trades${M.trdVol>0?` at an average ${fmtP(M.trdCost/M.trdVol)}/MWh`:''}.`:'NESO trade data did not load.'}`;
+    $('#subline').textContent=`${st?`Biggest earner: ${st.label} (${fmtM(st.off)}, lead party ${st.lead}). `:''}${ownTop?`Largest owner group: ${ownTop.label}, ${fmtM(ownTop.net)} net of bids (${fmtM(ownTop.off)} in offers). `:''}${M.trdOk?`On top of the Balancing Mechanism, ${M.trdCost<0?`NESO's trades brought in ${fmtM(-M.trdCost)} net`:`NESO spent ${fmtM(M.trdCost)} on trades`}${M.trdCost>=0&&M.trdVol>0?` at an average ${fmtP(M.trdCost/M.trdVol)}/MWh`:''}.`:'NESO trade data did not load.'}`;
     // label, jargon note, figure, line under it, comparison key
     const F=[
       ['Paid to turn up','offers',fmtM(M.cfOff),`${fmtN(M.offVol)} MWh at avg ${fmtP(M.avgOffer)}/MWh`,'off'],
@@ -2707,7 +2713,7 @@ function renderAll(){
     {label:['BM +','trades'],value:M.split.offSys+M.split.offEn+M.split.bidSys+M.split.bidEn+M.trdCost,total:true,cls:'c-total'}
   ]));
   mount('cols',el=>drawCols(el,M.rows));
-  renderCosts();loadCosts();renderTariffs();loadTariffs();renderDemand();loadDemand();renderEvidence();renderInsights();renderSiting();renderArea();renderRank();renderMap();renderBatt();renderBids();renderRegions();renderTrades();renderHold();renderMix();renderContext();renderGuide();renderVs();renderProduct();
+  renderCosts();loadCosts();renderTariffs();loadTariffs();renderDemand();if(PAGE==='forecasts')renderForecasts();loadDemand();renderEvidence();renderInsights();renderSiting();renderArea();renderRank();renderMap();renderBatt();renderBids();renderRegions();renderTrades();renderHold();renderMix();renderContext();renderGuide();renderVs();renderProduct();
   const CTX={cfO:'offer cashflows',cfB:'bid cashflows',dis:'NESO trades',mid:'market index',sp:'system prices',fuel:'generation by fuel',sol:'solar estimate',ci:'carbon intensity',wf:'wind forecast',dem:'demand',lolp:'margin and loss-of-load probability',warn:'system warnings'};
   let f=M.failed.length?` Did not load: ${M.failed.map(k=>CTX[k]||k).join(', ')}.`:'';
   if(M.stackFail)f+=` ${M.stackFail} of ${M.stackN} half-hourly acceptance pulls failed, so volumes, £/MWh and × market are understated.`;
@@ -3564,11 +3570,11 @@ function fcRisk(){
     card('Biggest gap, ours against NESO',gap?esc((gap.d<0?'−':'+')+fmtN(Math.abs(gap.d)))+' MW':'–',gap?`Tomorrow from ${hh(gap.sp)}; model v${DEM_V} on forecast weather`:'Needs tomorrow\'s forecast weather and NESO\'s forecast'),
     card('Margin or capacity warnings',W?String(W.length):'–',W?`Published for ${esc(dayLabel(M.D))}`:'Load a day to see them')].join('')}</div>`;
 }
-function renderForecasts(){lazyRender('forecasts',renderForecastsNow,()=>{const el=$('#fcBody');if(el&&PAGE==='forecasts')el.insertAdjacentHTML('afterbegin','<p class="small muted" id="fcWait">Fitting the model for each test day…</p>')})}
+function renderForecasts(){lazyRender('forecasts',renderForecastsNow,()=>{const el=$('#fcBody');if(el&&PAGE==='forecasts'){const at=el.querySelector('.lede');if(!$('#fcWait'))(at||el).insertAdjacentHTML(at?'afterend':'afterbegin','<p class="small muted" id="fcWait">Fitting the model for each test day…</p>')}})}
 function renderForecastsNow(){
   const el=$('#fcBody');if(!el||PAGE!=='forecasts')return;
   const head=`<div class="kick muted">Forecasts</div><h1>The demand model, opened up</h1><p class="lede">How our forecast of national demand is made, how it compares with NESO's day-ahead forecast, where it goes wrong, and a log for testing changes to it. The dashboard's demand section uses model v${DEM_V}.</p>`;
-  if(!DEM.act||DEM.busy){el.innerHTML=head+`<p class="small muted">${DEM.busy?'Loading two years of demand, weather and NESO\'s forecasts…':DEM.err?`Demand did not load: ${esc(DEM.err)}.`:'Demand loads after the first day on the dashboard.'}</p>${DEM.busy?'':'<div class="btnrow"><button type="button" class="go" data-fc="load">Load demand data</button></div>'}`;return}
+  if(!DEM.act||DEM.busy){el.innerHTML=head+fcRisk()+`<p class="small muted">${DEM.busy?'Loading two years of demand, weather and NESO\'s forecasts…':DEM.err?`Demand did not load: ${esc(DEM.err)}.`:'Demand loads after the first day on the dashboard.'}</p>${DEM.busy?'':'<div class="btnrow"><button type="button" class="go" data-fc="load">Load demand data</button></div>'}`;return}
   const S=mkSpec(FS.g,FS.wx,{hl:FS.hl,res:FS.res,sk:FS.sk,ad:FS.ad}),need=S.wx==='fc';
   if(S.g.includes('emb')&&!DEM.emb){el.innerHTML=head+`<p class="small err">NESO's forecasts of rooftop solar and local wind did not load, so models that use them can't be tested. <button type="button" class="linkbtn" data-fc="noemb">Leave that input out</button></p>`;return}
   if(S.res&&!DEM.nh){el.innerHTML=head+`<p class="small err">NESO's record of its forecasts did not load, so the corrected forecast can't be tested. <button type="button" class="linkbtn" data-fc="nores">Test our model alone</button></p>`;return}
@@ -3658,7 +3664,7 @@ document.addEventListener('click',e=>{
 // Each piece is built from data the app already has (a period added up, NESO's costs, the loaded day, demand) into one
 // shape, {ready, kick, title, stand, keys, parts, cant, method}, drawn on the Insights page and saved as a standalone report.
 // The commentary is generated from the numbers. Keep it neutral: it says what the data shows, not who is to blame.
-let INS=store.get('bmw_ins')||'constraints',STFUEL=null,STFUEL_REF=null;
+let INS=store.get('bmw_ins')||'',STFUEL=null,STFUEL_REF=null;
 // a station's fuel: the most common fuel among its units
 function stFuel(k){
   if(!REF)return '';
@@ -3837,7 +3843,8 @@ let INSX=null;
 function renderInsights(){lazyRender('insights',renderInsightsNow)}
 function renderInsightsNow(){
   const el=$('#insBody');if(!el||PAGE!=='insights')return;
-  const P=INS_PIECES.find(p=>p.id===INS)||INS_PIECES[0],X=INSX=P.build();
+  // not chosen yet: the constraints piece once a period is added up, otherwise the loaded day's
+  const P=INS_PIECES.find(p=>p.id===(INS||(OWN||!MODEL?'constraints':'day')))||INS_PIECES[0],X=INSX=P.build();
   el.innerHTML=`<div class="kick muted">Insights</div><h1>What the data shows</h1><p class="lede">Short written pieces on what the balancing data shows, with the key numbers, a plain commentary, and what the data can't show. Each is written from data loaded in the app, so it updates with it, and can be saved as a report to send on or copied as text.</p>
 <div class="instabs" role="tablist" aria-label="Pieces">${INS_PIECES.map(p=>`<button type="button" role="tab" data-ins="${p.id}" aria-selected="${p===P}">${esc(p.tab)}</button>`).join('')}</div>
 <article class="inspiece">${X.ready?`${insHtml(X,false)}<div class="btnrow"><button type="button" class="go" data-ins-act="report">Download as a report (HTML)</button><button type="button" class="ghost" data-ins-act="copy">Copy as text</button><span class="small muted" id="insMsg" role="status"></span></div>`
@@ -5342,9 +5349,13 @@ if(!ADMIN_ON)$('#admBtn').remove();
 const DVIEWS=['overview','day','live','compare','owners'];
 let DVIEW=DVIEWS.includes(store.get('bmw_view'))?store.get('bmw_view'):'overview';
 const URL_PAGE={batteries:'battrev',data:'products'},PAGE_URL={battrev:'batteries',products:'data'};
+// the tab's title follows the page (bookmarks and history name it), from the menu's own words
+function pageTitle(){try{const nk=navKey(),lab=document.querySelector(`#side [data-key="${nk}"] .nt`)?.textContent.trim(),pr=PAGE==='product'&&PRODUCTS.find(x=>x.id===PROD)?.name;
+  document.title=nk==='overview'||!lab&&!pr?'ConstraintIQ: GB grid balancing intelligence':`${pr||lab} · ConstraintIQ`}catch(e){}}
 const navKey=()=>PAGE==='data'?DVIEW:PAGE==='product'?'data':PAGE_URL[PAGE]||PAGE;
+const VIEWH={day:'Daily settlement',live:'Live grid',compare:'Compare days',owners:'League tables'};
 function setView(v){
-  if(!DVIEWS.includes(v))return;DVIEW=v;store.set('bmw_view',v);$('#pgData').dataset.view=v;
+  if(!DVIEWS.includes(v))return;DVIEW=v;store.set('bmw_view',v);$('#pgData').dataset.view=v;$('#viewH').textContent=VIEWH[v]||'';
   if(v==='live'&&MAPM!=='live'){MAPM='live';store.set('bmw_mapm',MAPM);if(MODEL)renderMap()}
   if(v==='overview')ccTab(CCT);
   if(v==='owners'&&PAGE==='data')ownAuto().catch(e=>logErr('league tables from saved days',e));
@@ -5361,8 +5372,9 @@ function showPage(p){
   PAGE=['guide','admin','product','products','builder','pro','evidence','europe','insights','forecasts','siting','area','battrev','about'].includes(p)?p:'data';store.set('bmw_page',PAGE);
   for(const [id,k] of [['#pgData','data'],['#pgGuide','guide'],['#pgAdmin','admin'],['#pgProduct','product'],['#pgProducts','products'],['#pgEvidence','evidence'],['#pgPro','pro'],['#pgEurope','europe'],['#pgInsights','insights'],['#pgForecasts','forecasts'],['#pgSiting','siting'],['#pgArea','area'],['#pgBuild','builder'],['#pgBattRev','battrev'],['#pgAbout','about']])$(id).hidden=PAGE!==k;
   document.body.classList.toggle('pg-europe',PAGE==='europe');
-  $('#pgData').dataset.view=DVIEW;
+  $('#pgData').dataset.view=DVIEW;$('#viewH').textContent=VIEWH[DVIEW]||'';
   const nk=navKey();document.querySelectorAll('#side [data-key]').forEach(b=>{if(b.dataset.key===nk)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  pageTitle();
   closeSide();
   if(PAGE==='admin')openAdmin();
   if(PAGE==='product')renderProduct();
@@ -6006,15 +6018,15 @@ function euStatus(){
 function renderEuKey(){
   const el=$('#euKey');if(!el)return;
   if(!window.bmw?.europe){el.innerHTML=`<div class="note">Most of the Europe page needs the desktop app or the ConstraintIQ proxy. ENTSO-E asks each user for a personal security token and doesn't let web pages call it directly, so something outside the page has to make the requests. Either open ConstraintIQ from the Start menu, run <code>npm run web</code> and use <a href="http://localhost:8787">localhost:8787</a>, or deploy the proxy in the project's <code>worker</code> folder to Cloudflare (free) and give its address here.</div>
-    <form class="ctrl" id="euProxyForm"><label class="f">Proxy address<input type="url" id="euProxyIn" autocomplete="off" spellcheck="false" placeholder="https://balancing-mech.neyroudhuw.workers.dev" style="width:24em" value="${esc(store.get('bmw_proxy')||'')}"></label><button type="submit" class="go">Use proxy</button></form>${WEB.err?`<p class="admsg bad">${esc(WEB.err)}</p>`:''}`;return}
+    <form class="ctrl" id="euProxyForm"><label class="f">Proxy address<input type="url" id="euProxyIn" autocomplete="off" spellcheck="false" placeholder="https://balancing-mech.neyroudhuw.workers.dev" style="width:min(24em,100%)" value="${esc(store.get('bmw_proxy')||'')}"></label><button type="submit" class="go">Use proxy</button></form>${WEB.err?`<p class="admsg bad">${esc(WEB.err)}</p>`:''}`;return}
   const m=EU.keyMsg?`<p class="admsg ${EU.keyMsg.ok?'good':'bad'}">${esc(EU.keyMsg.t)}</p>`:'';
   if(window.bmw.europe.web){
     const px=`<p class="small muted">Using the ConstraintIQ proxy at ${esc(WEB.url)}.${WEB.saved?' <button type="button" class="linkbtn" id="euProxyDel">Stop using it</button>':''}</p>`;
-    const form=`<form class="ctrl" id="euKeyForm"><label class="f">ENTSO-E security token<input type="password" id="euKeyIn" autocomplete="off" spellcheck="false" placeholder="Paste it here" style="width:24em"></label><button type="submit" class="go">Save token</button>${EU.key?.set?'<button type="button" class="ghost" id="euKeyDel">Remove token</button>':''}</form>`;
+    const form=`<form class="ctrl" id="euKeyForm"><label class="f">ENTSO-E security token<input type="password" id="euKeyIn" autocomplete="off" spellcheck="false" placeholder="Paste it here" style="width:min(24em,100%)"></label><button type="submit" class="go">Save token</button>${EU.key?.set?'<button type="button" class="ghost" id="euKeyDel">Remove token</button>':''}</form>`;
     if(EU.key?.set){el.innerHTML=`<details><summary>ENTSO-E token saved in this browser. Change it</summary>${form}</details>${px}${m}`;return}
     el.innerHTML=`<div class="note"><b>You need a free ENTSO-E security token.</b><ol class="small"><li>Register at <a href="https://transparency.entsoe.eu/" target="_blank" rel="noopener">transparency.entsoe.eu</a>.</li><li>Email <b>transparency@entsoe.eu</b> with the subject “Restful API access”, giving the email address you registered with.</li><li>Once they have turned it on (usually within a few working days), sign in, open My Account Settings and generate a security token.</li><li>Paste it here. It is kept in this browser (not encrypted), and sent with each request to the proxy, which passes it to ENTSO-E alone and stores nothing.</li></ol></div>${form}${px}${m}`;return;
   }
-  const form=`<form class="ctrl" id="euKeyForm"><label class="f">ENTSO-E security token<input type="password" id="euKeyIn" autocomplete="off" spellcheck="false" placeholder="Paste it here" style="width:24em"></label><button type="submit" class="go">Save token</button>${EU.key?.set?'<button type="button" class="ghost" id="euKeyDel">Remove token</button>':''}</form>`;
+  const form=`<form class="ctrl" id="euKeyForm"><label class="f">ENTSO-E security token<input type="password" id="euKeyIn" autocomplete="off" spellcheck="false" placeholder="Paste it here" style="width:min(24em,100%)"></label><button type="submit" class="go">Save token</button>${EU.key?.set?'<button type="button" class="ghost" id="euKeyDel">Remove token</button>':''}</form>`;
   if(EU.key?.set){el.innerHTML=`<details><summary>ENTSO-E token saved ${EU.key.browser?'in this browser':'on this computer'}${EU.key.encrypted?', encrypted by Windows':''}. Change it</summary>${form}</details>${m}`;return}
   el.innerHTML=`<div class="note"><b>You need a free ENTSO-E security token.</b><ol class="small"><li>Register at <a href="https://transparency.entsoe.eu/" target="_blank" rel="noopener">transparency.entsoe.eu</a>.</li><li>Email <b>transparency@entsoe.eu</b> with the subject “Restful API access”, giving the email address you registered with.</li><li>Once they have turned it on (usually within a few working days), sign in, open My Account Settings and generate a security token.</li><li>Paste it here. It is kept in the app's settings folder${EU.key?.encrypted===false?'':', encrypted by Windows'}, and only the desktop app sends it, to ENTSO-E alone.</li></ol></div>${form}${m}`;
 }
