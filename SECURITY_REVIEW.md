@@ -1,0 +1,45 @@
+# ConstraintIQ security review (WP-027)
+
+Reviewed 21 December 2026 against the code on `main` (after WP-026): `app/index.html`, `main.js`, `preload.js`,
+`europe.js`, `ai.js`, `proxy.js`, `worker/`, `wrangler.toml`, the GitHub workflows and the dependencies.
+Key handling for Europe was reviewed separately in `docs/europe-keys.md` (WP-013); this review builds on it.
+
+## What the site is, for security purposes
+
+- A static single page (`app/index.html`) with no server-side accounts, no database and no customer data. Everything a
+  visitor saves (watchlist, dashboards, alerts, saved areas, keys) stays in their own browser or, in the desktop app,
+  their own settings folder.
+- A Cloudflare Worker that serves the page, the daily pages and a stateless proxy for European sources without CORS.
+- A Windows desktop app (Electron) that adds a tray, notifications, an error log and encrypted key storage.
+- Two GitHub Actions jobs that write public data (snapshots, forecast record) to orphan branches.
+
+## Findings and what was done
+
+| Area | Finding | Done in WP-027 |
+|---|---|---|
+| API keys in source | No real key, token or private key in the shipped files or the git history (searched for Claude, AWS, GitHub, Stripe and private-key patterns; the only hits are the tests' fake keys). The Worker's secrets (`VISIT_SALT`) and Cloudflare's API token live in Cloudflare and the shell, never the repo. | A test now fails if a secret pattern appears in any shipped file. |
+| Keys in logs | The ENTSO-E token travels in a query string (`securityToken=`), so an error message carrying the URL could have reached the console, the desktop error log or the freshness tab's list. Nothing does so today, but nothing stopped it. | `redact()` (page) and `europe.redact()` (main process, proxy) remove the token, Claude keys, bearer tokens and key values from every log line and every proxy error. Tested to give the same result on both sides. |
+| Browser storage | The ENTSO-E token, national keys and the Claude key are kept in `localStorage`, unencrypted, in the browser copy (the page says so). The ENTSO-E token already had a session-only option. | The Claude key (the one that can run up a bill) can now be kept for the tab only (`sessionStorage`, "Forget it when I close this tab"). The national keys stay as they are: they are free, read-only keys and the desktop app is the recommended place for them. |
+| Desktop: bridge | `contextIsolation`, `sandbox` and no Node in the page were already set; new windows are denied and navigation away from the app's file is blocked; links open only if `https:`. But the IPC handlers did not check who was calling. | Every channel goes through `handle`/`on`, which answer only the main window's top frame on a `file:` address and log anything refused. A test checks no channel is registered without it. |
+| Desktop: permissions | Electron grants web permissions by default. | Only notifications and clipboard writes are allowed; anything else (camera, location and so on) is refused. |
+| Desktop: PDF window | The report HTML is laid out with JavaScript off, but it could still have fetched remote images or styles. | The PDF window uses its own session that cancels every network request, so a report can't call out. |
+| Page CSP | `default-src 'self'`, scripts and styles only inline or from the site, `connect-src` limited to the listed hosts. `script-src 'unsafe-inline'` is needed because the page is one self-contained file. | Added `object-src 'none'` and `base-uri 'none'`. |
+| Cross-site scripting | Data from the APIs and from links is escaped (`esc`) before it is written to the page. A probe with a script payload in every link parameter that reaches the page (`dash`, `asset`, `area`, `ins`, `zone`, `st`, `prod`, `owner`, `window`, `tech`, `sp`, `vs`) created no element and ran nothing. Shared dashboards (`dash=`) pass through `bldClean`, which keeps only known products, fields and choices. | No change needed. The probe was a one-off, not a permanent test. |
+| Authentication and authorisation | The site has no accounts, so there is nothing to sign in to or escalate. The proxy answers only allowed origins (its own, localhost, the GitHub Pages copy) and is rate-limited (120 calls a minute per IP, `PROXY_RL`). | No change. Accounts (and with them authorised sharing, emailed reports and Pro) remain an open decision; they will need their own review. |
+| Admin routes | There is no admin route on the Worker. The Admin page is a client-side editor of the visitor's own local overrides; it is removed from the public copies (`ADMIN_ON`), and even if opened it can only change that browser's own view. Write to repo exists only in the desktop app run from source (`repoOk`). | No change. |
+| Customer data | None is collected. Visits are counted with a daily salted hash (no cookies, no address stored). Postcodes go only to postcodes.io and are kept as a sector at most. AI requests send schemas and summed-up figures, never detail rows or keys beyond the header. | No change. |
+| Export permissions | "Locked" downloads on the public site (`DL_LOCK`) are a product choice, not a security control: the data is public and the sample is already on the page. Europe downloads are locked because of ENTSO-E's terms (`lockedFor`). | No change; recorded here so nobody relies on it as access control. |
+| Logging | The desktop error log is in the user's own settings folder and rolls over at 1 MB; the page keeps the visit's last 50 problems in memory only. | Both now go through `redact`. |
+| Dependencies | `npm audit --omit=dev` finds nothing in what ships. The dev tools had a critical advisory in `cross-spawn` (Windows command injection), fixed by `npm audit fix` (7.0.6 → 7.1.2). Remaining advisories are in dev-only tools (jsdom's `parse5`, electron-builder's `tar`, `plist`, `minimatch`, `semver`) and need major upgrades. | `cross-spawn` updated. The rest is listed below. |
+| CI and the daily jobs | Jobs run with `contents: write` only, on public data, with no secrets beyond the built-in token. | No change. |
+
+## Not done, and why
+
+- **Major upgrades of jsdom and electron-builder**: they fix denial-of-service advisories in tools that only run in tests
+  and when building the installer, on trusted input. Worth doing as its own change, with a full test run and a Windows build.
+- **Encrypting keys in the browser**: anything the page can decrypt, a script on the page can too. The real fixes are
+  the desktop app (Windows encryption) or a server-held key, which needs the accounts decision.
+- **Removing `'unsafe-inline'`** from the CSP would need the scripts split out of the single file or hashed on every
+  build; the page has no build step by design.
+- **Code signing and auto-update** for the desktop app (already listed in `CLAUDE.md` under not yet done).
+- The Electron changes were checked by syntax and by tests of the source; they have not been run on a Windows machine yet.

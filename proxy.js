@@ -52,7 +52,7 @@ async function handle(req, {origins, fetch = globalThis.fetch, limit = null} = {
     }
     return out({error: 'Unknown route'}, 404);
   } catch (e) {
-    return out({error: String(e.message || e).slice(0, 400), code: e.code || ''});
+    return out({error: europe.redact(String(e.message || e)).slice(0, 400), code: e.code || ''});
   }
 }
 

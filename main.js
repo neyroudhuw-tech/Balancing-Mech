@@ -1,5 +1,5 @@
 // BM Winners: desktop shell (window, tray, single instance, start with Windows)
-const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell, Notification, safeStorage, dialog } = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell, Notification, safeStorage, dialog, session } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const europe = require('./europe');
@@ -23,7 +23,7 @@ function logError(source, err) {
   try {
     const f = logFile();
     try { if (fs.statSync(f).size > LOG_MAX) fs.renameSync(f, f + '.1'); } catch (_) {}
-    const msg = String((err && (err.stack || err.message)) || err).slice(0, 4000).replace(/\s+$/, '');
+    const msg = europe.redact(String((err && (err.stack || err.message)) || err)).slice(0, 4000).replace(/\s+$/, '');
     fs.appendFileSync(f, `${new Date().toISOString()} [${source}] ${msg}\n`);
   } catch (_) {}
 }
@@ -58,6 +58,8 @@ if (!app.requestSingleInstanceLock()) {
   };
 
   function createWindow() {
+    // WP-027: the page asks for nothing beyond notifications and writing to the clipboard; anything else is refused
+    try { session.defaultSession.setPermissionRequestHandler((_wc, perm, cb) => cb(['notifications', 'clipboard-sanitized-write'].includes(perm))); } catch (e) { logError('main', e); }
     win = new BrowserWindow({
       width: 1320,
       height: 900,
@@ -143,59 +145,64 @@ if (!app.requestSingleInstanceLock()) {
     tray.on('click', showWin);
   }
 
-  ipcMain.on('bmw:show', showWin);
-  ipcMain.handle('bmw:getLogin', () => loginOn());
-  ipcMain.handle('bmw:setLogin', (_e, on) => setLogin(on));
-  ipcMain.handle('bmw:version', () => app.getVersion());
-  ipcMain.on('bmw:log', (_e, msg) => logError('page', String(msg)));
+  // WP-027: only the app's own page may use the bridge: the main window's top frame on a file: address. The preload
+  // runs only there, but a check here also covers a frame or another window that somehow reaches ipcRenderer.
+  const trusted = (e) => { try { const f = e.senderFrame; return !!(win && e.sender === win.webContents && f && !f.parent && /^file:/i.test(f.url)); } catch (_) { return false; } };
+  const handle = (ch, fn) => ipcMain.handle(ch, (e, ...a) => { if (!trusted(e)) { logError('ipc', `refused ${ch} from ${e.senderFrame?.url || 'unknown'}`); throw new Error('Not allowed'); } return fn(e, ...a); });
+  const on = (ch, fn) => ipcMain.on(ch, (e, ...a) => { if (!trusted(e)) { logError('ipc', `refused ${ch} from ${e.senderFrame?.url || 'unknown'}`); return; } fn(e, ...a); });
+  on('bmw:show', showWin);
+  handle('bmw:getLogin', () => loginOn());
+  handle('bmw:setLogin', (_e, v) => setLogin(v));
+  handle('bmw:version', () => app.getVersion());
+  on('bmw:log', (_e, msg) => logError('page', String(msg).slice(0, 8000)));
 
   // Admin page. Local changes live in <userData>\overrides.json. From source (npm start) they can also be written
   // into data/ and synced into app/index.html by scripts/admin-write.mjs; the installed app has no data/ folder.
   const overridesFile = () => path.join(app.getPath('userData'), 'overrides.json');
   const repoOk = () => DEV && fs.existsSync(path.join(__dirname, 'data', 'owners.csv')) && fs.existsSync(path.join(__dirname, 'scripts', 'admin-write.mjs'));
   const writer = () => import(require('url').pathToFileURL(path.join(__dirname, 'scripts', 'admin-write.mjs')).href);
-  ipcMain.handle('bmw:adminLoad', () => {
+  handle('bmw:adminLoad', () => {
     try { return JSON.parse(fs.readFileSync(overridesFile(), 'utf8')); }
     catch (e) { if (e.code !== 'ENOENT') logError('admin', e); return null; }
   });
-  ipcMain.handle('bmw:adminSave', (_e, o) => {
+  handle('bmw:adminSave', (_e, o) => {
     const f = overridesFile();
     if (!o) { try { fs.unlinkSync(f); } catch (e) { if (e.code !== 'ENOENT') throw e; } return true; }
     fs.writeFileSync(f + '.tmp', JSON.stringify(o, null, 1));
     fs.renameSync(f + '.tmp', f);
     return true;
   });
-  ipcMain.handle('bmw:repoStatus', () => ({ source: repoOk(), root: repoOk() ? __dirname : null, settings: app.getPath('userData') }));
-  ipcMain.handle('bmw:repoRead', async () => (repoOk() ? (await writer()).readRepo() : null));
-  ipcMain.handle('bmw:repoWrite', async (_e, changes) => {
+  handle('bmw:repoStatus', () => ({ source: repoOk(), root: repoOk() ? __dirname : null, settings: app.getPath('userData') }));
+  handle('bmw:repoRead', async () => (repoOk() ? (await writer()).readRepo() : null));
+  handle('bmw:repoWrite', async (_e, changes) => {
     if (!repoOk()) throw new Error('Writing to the repo only works when the app runs from source (npm start).');
     try { return (await writer()).writeRepo(changes); }
     catch (e) { logError('admin: writing to the repo', e); throw e; }
   });
-  ipcMain.handle('bmw:readLog', () => {
+  handle('bmw:readLog', () => {
     const read = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch (_) { return ''; } };
     return (read(logFile() + '.1') + read(logFile())).slice(-64 * 1024);
   });
-  ipcMain.handle('bmw:clearLog', () => {
+  handle('bmw:clearLog', () => {
     for (const f of [logFile(), logFile() + '.1']) { try { fs.unlinkSync(f); } catch (e) { if (e.code !== 'ENOENT') logError('admin', e); } }
     return true;
   });
-  ipcMain.on('bmw:openLog', openLog);
-  ipcMain.on('bmw:openSettings', () => shell.openPath(app.getPath('userData')));
+  on('bmw:openLog', openLog);
+  on('bmw:openSettings', () => shell.openPath(app.getPath('userData')));
 
   // Europe page: ENTSO-E Transparency Platform queries, made here because they need the user's token and
   // ENTSO-E sends no CORS headers. The token stays in <userData>\entsoe.json, encrypted where Windows allows.
   const euTok = europe.tokenStore(fs, path.join(app.getPath('userData'), 'entsoe.json'), safeStorage);
   const euLimit = europe.limiter();
-  ipcMain.handle('bmw:euStatus', () => { try { return { set: !!euTok.get(), encrypted: euTok.encrypted() }; } catch (e) { logError('europe: token', e); return { set: false, encrypted: false }; } });
-  ipcMain.handle('bmw:euSetKey', (_e, tok) => { euTok.set(tok); return { set: !!euTok.get(), encrypted: euTok.encrypted() }; });
-  ipcMain.handle('bmw:euQuery', async (_e, params) => {
+  handle('bmw:euStatus', () => { try { return { set: !!euTok.get(), encrypted: euTok.encrypted() }; } catch (e) { logError('europe: token', e); return { set: false, encrypted: false }; } });
+  handle('bmw:euSetKey', (_e, tok) => { euTok.set(tok); return { set: !!euTok.get(), encrypted: euTok.encrypted() }; });
+  handle('bmw:euQuery', async (_e, params) => {
     try { return await europe.query(params, euTok.get(), { limit: euLimit }); }
     catch (e) { return { error: e.message, code: e.code || '' }; }
   });
   // open European sources that send no CORS headers (Energinet, Nord Pool's outage messages): no token involved
   const openLimit = europe.limiter(120, 4);
-  ipcMain.handle('bmw:euOpen', async (_e, src, p, q) => {
+  handle('bmw:euOpen', async (_e, src, p, q) => {
     try { return await europe.openJson(src, p, q, { limit: openLimit }); }
     catch (e) { return { error: e.message }; }
   });
@@ -203,9 +210,9 @@ if (!app.requestSingleInstanceLock()) {
   const euKeys = europe.keyStore(fs, path.join(app.getPath('userData'), 'keys.json'), safeStorage);
   // Fingrid allows one request every two seconds per key, so keyed calls run one at a time, 25 a minute
   const keyed = europe.keyedFetcher(euKeys, { limit: europe.limiter(25, 1) });
-  ipcMain.handle('bmw:euKeys', () => { try { return euKeys.status(); } catch (e) { logError('europe: keys', e); return {}; } });
-  ipcMain.handle('bmw:euSetKeys', (_e, src, vals) => { euKeys.set(String(src), vals || null); return euKeys.status(); });
-  ipcMain.handle('bmw:euKeyed', async (_e, src, p, q) => {
+  handle('bmw:euKeys', () => { try { return euKeys.status(); } catch (e) { logError('europe: keys', e); return {}; } });
+  handle('bmw:euSetKeys', (_e, src, vals) => { euKeys.set(String(src), vals || null); return euKeys.status(); });
+  handle('bmw:euKeyed', async (_e, src, p, q) => {
     try { return await keyed(String(src), String(p), q || {}); }
     catch (e) { return { error: e.message, code: e.code || '' }; }
   });
@@ -215,22 +222,29 @@ if (!app.requestSingleInstanceLock()) {
   const aiKeys = europe.keyStore(fs, path.join(app.getPath('userData'), 'ai.json'), safeStorage, ai.SOURCES);
   const askClaude = ai.claudeFetcher(aiKeys, { limit: europe.limiter(20, 2) });
   const aiState = () => { const s = aiKeys.status(); return { set: !!s.claude, encrypted: s.encrypted }; };
-  ipcMain.handle('bmw:aiStatus', () => { try { return aiState(); } catch (e) { logError('ai: key', e); return { set: false, encrypted: false }; } });
-  ipcMain.handle('bmw:aiSetKey', (_e, k) => { aiKeys.set('claude', k ? { key: String(k) } : null); return aiState(); });
-  ipcMain.handle('bmw:aiAsk', async (_e, body) => {
+  handle('bmw:aiStatus', () => { try { return aiState(); } catch (e) { logError('ai: key', e); return { set: false, encrypted: false }; } });
+  handle('bmw:aiSetKey', (_e, k) => { aiKeys.set('claude', k ? { key: String(k) } : null); return aiState(); });
+  handle('bmw:aiAsk', async (_e, body) => {
     try { return await askClaude(body); }
     catch (e) { return { error: e.message, code: e.code || '' }; }
   });
 
   // Reports as PDF: the page sends a report's HTML (inline styles, no scripts); it is laid out in a hidden
   // window with JavaScript off, printed to A4 and saved where the user chooses.
-  ipcMain.handle('bmw:pdf', async (_e, html, name) => {
+  // the report window loads nothing from the network (a report is self-contained), so a report can't call out
+  let pdfReady = false;
+  const pdfPartition = () => {
+    const p = 'constraintiq-pdf';
+    if (!pdfReady) { session.fromPartition(p).webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (_d, cb) => cb({ cancel: true })); pdfReady = true; }
+    return p;
+  };
+  handle('bmw:pdf', async (_e, html, name) => {
     const tmp = path.join(app.getPath('temp'), `constraintiq-report-${process.pid}-${Date.now()}.html`);
     let w = null;
     try {
       const file = String(name || 'constraintiq-report.pdf').replace(/[\\/:*?"<>|]+/g, '-').replace(/\.html?$/i, '').replace(/(\.pdf)?$/i, '.pdf');
       fs.writeFileSync(tmp, String(html || ''), 'utf8');
-      w = new BrowserWindow({ show: false, webPreferences: { javascript: false, sandbox: true, contextIsolation: true } });
+      w = new BrowserWindow({ show: false, webPreferences: { javascript: false, sandbox: true, contextIsolation: true, partition: pdfPartition() } });
       await w.loadFile(tmp);
       const pdf = await w.webContents.printToPDF({ pageSize: 'A4', printBackground: true });
       const r = await dialog.showSaveDialog(win && !win.isDestroyed() ? win : undefined, { defaultPath: path.join(app.getPath('downloads'), file), filters: [{ name: 'PDF', extensions: ['pdf'] }] });
