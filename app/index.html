@@ -1050,6 +1050,7 @@ body.rail .theme{flex-direction:column}
     <button type="button" class="ghost" id="ownStCsv" disabled>Download owner stations (CSV)</button>
     <button type="button" class="ghost" id="ownRepBtn" disabled>Download report (HTML)</button>
   </div>
+  <div id="ownRank"></div>
   <div id="ownRep" hidden></div><div id="ownRepLinks"></div>
   <div id="ownMapWrap" class="mapwrap" hidden>
     <div class="head ownhead">
@@ -1509,17 +1510,17 @@ let REF=null;
 async function loadRef(){
   if(REF)return REF;
   let c=null;try{c=JSON.parse(store.get('bmw_ref')||'null')}catch(e){}
-  if(c&&Date.now()-c.t<7*864e5&&Array.isArray(c.u)){REF=buildRef(c.u);return REF}
+  if(c&&Date.now()-c.t<7*864e5&&Array.isArray(c.u)&&c.u[0]?.length>=10){REF=buildRef(c.u);return REF}
   const all=await get('/reference/bmunits/all');
-  const u=all.map(x=>[x.elexonBmUnit,x.nationalGridBmUnit,x.bmUnitName,x.fuelType,x.leadPartyName,x.transmissionLossFactor,x.gspGroupId,x.interconnectorId,x.bmUnitType]);
+  const u=all.map(x=>[x.elexonBmUnit,x.nationalGridBmUnit,x.bmUnitName,x.fuelType,x.leadPartyName,x.transmissionLossFactor,x.gspGroupId,x.interconnectorId,x.bmUnitType,x.generationCapacity??null]);
   store.set('bmw_ref',JSON.stringify({t:Date.now(),u}));
   REF=buildRef(u);return REF;
 }
 function buildRef(rows){
   const by={},tl={},icp={};
-  for(const [id,ngu,name,fuel,lead,tlf,gsp,ic,type] of rows){
+  for(const [id,ngu,name,fuel,lead,tlf,gsp,ic,type,cap] of rows){
     if(!id)continue;
-    by[id]={id,ngu:ngu||id.replace(/^[A-Z0-9]_+/,''),name,fuel,lead,tlf,gsp,ic,type};
+    by[id]={id,ngu:ngu||id.replace(/^[A-Z0-9]_+/,''),name,fuel,lead,tlf,gsp,ic,type,cap:cap==null||cap===''?NaN:+cap};
     if(gsp&&GSP[gsp]&&tlf!=null){(tl[tlf]=tl[tlf]||{})[gsp]=(tl[tlf][gsp]||0)+1}
     if(ic&&ngu){const p=ngu.slice(0,3);(icp[p]=icp[p]||{})[ic]=(icp[p][ic]||0)+1}
   }
@@ -1541,6 +1542,7 @@ const fuelOf=(r,id)=>{if(r.fuel)return /^INT/.test(r.fuel)?'Interconnector':(FUE
 const OWNERS={"SEAB":[["SSE",0.5],["CK Infrastructure group",0.5]],"CNQPS":[["Uniper",1]],"ROCK":[["Creditas (InterGen UK)",1]],"RYHPS":[["Vitol (VPI)",1]],"COSO":[["Creditas (InterGen UK)",1]],"LAGA":[["TotalEnergies",0.5],["EPH",0.5]],"MRWD":[["SSE",0.5],["Munich Re (MEAG)",0.5]],"GRAI":[["Uniper",1]],"KEAD":[["SSE",1]],"SVRP":[["Centrica",1]],"WBURB":[["TotalEnergies",0.5],["EPH",0.5]],"DIDCB":[["RWE",1]],"CARR":[["ESB",1]],"SHOS":[["Vitol (VPI)",1]],"SUTB":[["Sutton Bridge Power Generation Holdings",1]],"PEHE":[["SSE",1]],"DRAXX":[["Drax Group",1]],"EECL":[["Uniper",1]],"SPLN":[["Creditas (InterGen UK)",1]],"PEMB":[["RWE",1]],"MOWEO":[["Ocean Winds (EDPR/Engie)",0.4],["Diamond Green",0.334],["Equitix",0.166],["China Three Gorges",0.1]],"DINO":[["Engie",0.75],["CDPQ (La Caisse)",0.25]],"SHBA":[["TotalEnergies",0.5],["EPH",0.5]],"CDCL":[["Uniper",1]],"DAMC":[["Vitol (VPI)",1]],"COALB":[["Alcemi",1]],"STAY":[["RWE",1]],"HUMR":[["Vitol (VPI)",1]],"FOYE":[["SSE",1]],"SCCL":[["SSE",0.5],["Equinor",0.5]],"SGRWO":[["SSE",0.49],["TotalEnergies",0.255],["PTTEP",0.255]],"MOWWO":[["Ocean Winds (EDPR/Engie)",0.95],["Ignitis",0.05]],"BEATO":[["SSE",0.4],["Red Rock Power",0.25],["TRIG",0.175],["Equitix",0.175]],"CRUA":[["Drax Group",1]],"BLHLB":[["Zenobē",1]],"KILSB":[["Zenobē",1]],"LIONB":[["Sembcorp",1]],"NNGAO":[["EDF",0.5],["ESB",0.5]],"HIRWN":[["Drax Group",1]],"GLNDO":[["SSE",1]],"STLGW":[["SSE",1]],"FERRB":[["SSE",1]],"VKNGW":[["SSE",1]],"FFES":[["Engie",0.75],["CDPQ (La Caisse)",0.25]],"SLOY":[["SSE",1]],"WHILW":[["Iberdrola (ScottishPower)",1]],"GRIFW":[["SSE",1]],"FASN":[["SSE",1]],"KLGLW":[["Iberdrola (ScottishPower)",1]],"GORDW":[["SSE",1]],"ERRO":[["SSE",1]],"BHLAW":[["SSE",1]],"BLLA":[["Iberdrola (ScottishPower)",1]],"LBAR":[["RWE",1]],"COWE":[["RWE",1]],"KLYN-A":[["RWE",1]],"CLAC":[["SSE",1]],"BROXB":[["Engie",1]],"CATHB":[["Engie",1]],"COVNB":[["EDF",1]],"BUSTB":[["EDF",1]],"SUNDB":[["EDF",1]],"BREDB":[["EDF",1]],"TYLNB":[["EDF",1]],"INDQ":[["SSE",0.5],["Equinor",0.5]],"CORB":[["TotalEnergies",0.5],["EPH",0.5]]};
 for(const [k,v] of Object.entries({"SEAB":"Seabank","CNQPS":"Connah's Quay","ROCK":"Rocksavage","RYHPS":"Rye House","COSO":"Coryton","LAGA":"Langage","MRWD":"Marchwood","GRAI":"Grain","KEAD":"Keadby","SVRP":"Severn","WBURB":"West Burton B","DIDCB":"Didcot B","CARR":"Carrington","SHOS":"Shoreham","SUTB":"Sutton Bridge","PEHE":"Peterhead","DRAXX":"Drax","EECL":"Enfield","SPLN":"Spalding","PEMB":"Pembroke","MOWEO":"Moray East","DINO":"Dinorwig","SHBA":"South Humber Bank","CDCL":"Cottam Development Centre","DAMC":"Damhead Creek","COALB":"Coalburn BESS","STAY":"Staythorpe","HUMR":"VPI Immingham CHP","FOYE":"Foyers","SCCL":"Saltend","SGRWO":"Seagreen","MOWWO":"Moray West","BEATO":"Beatrice","CRUA":"Cruachan","BLHLB":"Blackhillock BESS","KILSB":"Kilmarnock South BESS","LIONB":"Wilton BESS","NNGAO":"Neart na Gaoithe","HIRWN":"Hirwaun OCGT","GLNDO":"Glendoe","STLGW":"Stronelairg","FERRB":"Ferrybridge BESS","VKNGW":"Viking","FFES":"Ffestiniog","SLOY":"Sloy","WHILW":"Whitelee","GRIFW":"Griffin","FASN":"Fasnakyle","KLGLW":"Kilgallioch","GORDW":"Gordonbush","ERRO":"Errochty","BHLAW":"Bhlaraidh","BLLA":"Black Law","LBAR":"Little Barford","COWE":"Cowes OCGT","KLYN-A":"King's Lynn A","CLAC":"Clachan","BROXB":"Broxburn BESS","CATHB":"Cathkin BESS","COVNB":"Coventry BESS","BUSTB":"Bustleholme BESS","SUNDB":"Sundon BESS","BREDB":"Bredbury BESS","TYLNB":"Tye Lane BESS","INDQ":"Indian Queens","CORB":"Corby"}))if(!NAMES[k])NAMES[k]=v;
 const OWNER_VIA_LEAD=new Set(["BHLAW","BLHLB","BLLA","BREDB","BROXB","BUSTB","CATHB","CLAC","COALB","COVNB","COWE","CRUA","DIDCB","DRAXX","ERRO","FASN","FERRB","FOYE","GLNDO","GORDW","GRIFW","KILSB","KLGLW","KLYN-A","LBAR","LIONB","PEHE","PEMB","SLOY","STAY","STLGW","SUNDB","TYLNB","VKNGW","WHILW"]);
+const OWNER_SRC={"SEAB":"https://gem.wiki/Seabank_power_station","CNQPS":"https://inkl.com/news/power-generator-uniper-nationalised-by-german-government-as-stabilisation-measure-over-energy-crisis","ROCK":"https://www.newpower.info/?p=12084","RYHPS":"https://www.vitol.com/vitols-vpi-holding-to-acquire-four-ccgts-in-the-uk/","COSO":"https://www.newpower.info/?p=12084","LAGA":"https://epuki.co.uk/about","MRWD":"https://www.ssethermal.com/flexible-generation/operational/marchwood","GRAI":"https://inkl.com/news/power-generator-uniper-nationalised-by-german-government-as-stabilisation-measure-over-energy-crisis","KEAD":"https://modern-slavery-statement-registry.service.gov.uk/statement-summary/CjZd3n1C/2025/group","SVRP":"https://www.centrica.com/media-centre/news/2026/centrica-completes-acquisition-of-850mw-severn-power-station/","WBURB":"https://www.hydrocarbonengineering.com/gas-processing/16122024/totalenergies-sells-50-of-its-shares-in-a-gas-power-plant-in-the-uk","CARR":"https://esb.ie/what-we-do/generation-and-trading/carrington---thermal","SHOS":"https://www.vitol.com/vitols-vpi-holding-to-acquire-four-ccgts-in-the-uk/","SUTB":"https://open.endole.co.uk/insight/company/02586357-sutton-bridge-power-generation","EECL":"https://inkl.com/news/power-generator-uniper-nationalised-by-german-government-as-stabilisation-measure-over-energy-crisis","SPLN":"https://www.newpower.info/?p=12084","MOWEO":"https://www.evwind.es/?p=94301","DINO":"https://www.engie.co.uk/news/engie-invests-300m-in-north-wales-electric-mountain/","SHBA":"https://epuki.co.uk/about","CDCL":"https://inkl.com/news/power-generator-uniper-nationalised-by-german-government-as-stabilisation-measure-over-energy-crisis","DAMC":"https://www.vitol.com/vitols-vpi-holding-to-acquire-four-ccgts-in-the-uk/","HUMR":"https://www.vitol.com/vitols-vpi-holding-to-acquire-four-ccgts-in-the-uk/","SCCL":"https://www.sse.com/news-and-views/2025/03/provisional-results-gb-t-4-2028-29-acution/","SGRWO":"https://www.seagreenwindenergy.com/about-us","MOWWO":"https://www.thecrownestate.co.uk/our-business/marine/wind-farm-ownership","BEATO":"https://www.oedigital.com/amp/news/541070-trig-to-exit-batrice-offshore-wind-farm-in-200m-stake-sale-deal","NNGAO":"https://www.thecrownestate.co.uk/our-business/marine/wind-farm-ownership","HIRWN":"https://www.drax.com/uk/what-we-do/hirwaun-power/","FFES":"https://www.engie.co.uk/news/engie-invests-300m-in-north-wales-electric-mountain/","INDQ":"https://www.sse.com/news-and-views/2025/03/provisional-results-gb-t-4-2028-29-acution/","CORB":"https://epuki.co.uk/about"};
 /* OWNERS:END */
 /* LOCATIONS:BEGIN (generated from data/locations.csv by `npm run locations`; do not edit by hand) */
 const LOC={"ABERU":[51.7112,-3.4493],"ABRBO":[57.2226,-1.9728],"ABRTW":[55.6218,-3.9887],"ABTH":[51.3873,-3.4049],"ACHLW":[58.4479,-3.4565],"ACHRW":[56.3429,-5.3937],"AFTOW":[55.3128,-4.1691],"AIRSW":[54.9709,-4.7134],"AKGLW":[55.9233,-2.493],"ANSUW":[56.0659,-5.4492],"ARCHW":[55.1412,-4.6362],"ASHWW":[55.5149,-3.8142],"ASLVW":[55.2228,-4.8257],"BABAW":[58.4305,-4.3726],"BAGE":[51.7202,-5.0317],"BARK":[51.5566,0.1538],"BARKB":[51.5566,0.1538],"BDCHW":[58.4194,-3.4209],"BEATO":[58.1299,-3.07],"BEINW":[57.1756,-4.7891],"BETHW":[58.0779,-4.4275],"BHLAW":[57.223,-4.6689],"BLHLB":[57.5184,-2.9475],"BLKWW":[55.118,-4.034],"BLLA":[55.5908,-3.4827],"BLPFB":[51.5392,0.3399],"BNWKW":[58.352,-3.2143],"BOWLW":[53.9833,-3.2833],"BRBEO":[53.4877,-3.1958],"BRDUW":[56.42,-3.3618],"BRGG":[53.4423,-0.3296],"BRIDU":[51.1275,-3.006],"BRNLW":[56.844,-2.3746],"BROXB":[55.93,-3.47],"BRYBW":[57.3621,-3.9661],"BRYP":[51.3718,-3.3398],"BTUIW":[55.6838,-5.5371],"BURBW":[53.4877,-3.1958],"BUSTB":[52.5532,-1.957],"CAIRW":[57.505,-3.0639],"CAPNB":[53.2679,-2.9503],"CARR":[53.4553,-2.5049],"CAS-BEU":[57.4447,-4.5526],"CAS-CLU":[56.7169,-3.7784],"CAS-CON":[57.6192,-4.8301],"CAS-GAR":[57.0661,-5.2892],"CAS-KIL":[56.4707,-4.3078],"CAS-MOR":[57.1449,-4.9625],"CATHB":[55.8,-4.21],"CDCL":[53.2192,-0.8679],"CGTHW":[57.1901,-4.3596],"CLAC":[56.2776,-4.9187],"CLAYB":[51.55,0.33],"CLDCW":[55.3104,-3.3508],"CLDNW":[55.3104,-3.3508],"CLDRW":[57.3087,-2.9224],"CLDSW":[55.3104,-3.3508],"CLFLW":[56.2831,-4.9579],"CMSTW":[58.4069,-3.2701],"CNCLW":[57.7903,-4.3801],"CNQPS":[53.2319,-3.0807],"COALB":[55.6106,-3.8486],"COCK":[55.9685,-2.9684],"CORB":[52.248,-0.8679],"COSO":[51.5429,0.835],"COTPS":[53.2455,-0.6482],"COUWW":[55.6807,-5.4849],"COVNB":[52.4544,-1.4643],"COWE":[50.7459,-1.2864],"CRDEW":[55.1763,-3.1698],"CREAW":[58.213,-4.502],"CRGHW":[56.3896,-4.79],"CRMLW":[57.6942,-4.8385],"CROYD":[51.37,-0.1],"CRUA":[56.3653,-5.2185],"CRYRW":[55.8938,-2.395],"CUPAB":[56.5421,-3.2733],"CWMD":[53.0659,-4.0115],"DALQW":[55.5845,-3.8885],"DALSW":[55.1837,-3.6628],"DAMC":[51.4609,0.5493],"DDGNO":[53.249,1.39],"DEEP":[53.1402,-3.208],"DERBY":[52.92,-1.47],"DERW":[52.9058,-1.3994],"DIDC":[51.6236,-1.2676],"DIDCB":[51.6236,-1.2676],"DINO":[53.0808,-3.9661],"DNGB":[50.9139,0.9639],"DNLWW":[55.7766,-2.2961],"DOREW":[57.3479,-3.1238],"DOUGW":[55.5749,-3.8558],"DRAXX":[53.7366,-0.9966],"DRSLW":[55.3113,-4.4842],"DUNGW":[57.2515,-4.2558],"EAAO":[52.233,2.499],"EDINW":[57.279,-6.2292],"EECL":[51.6623,-0.0228],"EGGPS":[53.7097,-0.835],"ERRO":[56.7346,-3.7903],"EWHLW":[55.2287,-3.2051],"EXETR":[50.72,-3.53],"FAARW":[57.325,-4.0942],"FALGW":[55.9369,-2.7686],"FASN":[57.3259,-4.7937],"FAWL":[50.8167,-1.3289],"FAWN":[50.8304,-1.3514],"FDUNT":[50.8304,-1.3514],"FELL":[50.8304,-1.3514],"FERR":[53.7357,-1.0327],"FERRB":[53.71,-1.28],"FFES":[53.0082,-3.9771],"FIDL":[53.3506,-2.8235],"FIFE":[56.1689,-3.3061],"FINL":[56.28,-3.6145],"FOYE":[57.2374,-4.3616],"FSDLW":[55.7808,-5.4799],"GAOFO":[51.893,2.035],"GDSTW":[57.4609,-2.4841],"GFLDW":[53.6684,-0.8724],"GLCHW":[54.9634,-4.7543],"GLNDO":[57.1541,-5.1746],"GLOFW":[57.2196,-2.8784],"GLWSW":[55.5343,-3.9219],"GNAPW":[55.0214,-5.0269],"GNFSW":[51.7394,1.1744],"GORDW":[58.0663,-3.8342],"GRAI":[51.4745,0.7031],"GRGBW":[52.066,1.7139],"GRIFW":[56.5292,-3.3948],"GRMO":[55.9307,-3.0322],"GYAR":[52.5964,1.626],"GYMRO":[53.459,-3.584],"GYMRW":[53.459,-3.584],"HADHW":[55.2478,-4.7021],"HAMHB":[52.5359,-1.7153],"HBHDW":[55.8153,-3.5475],"HEYM":[54.0289,-2.9161],"HINB":[51.138,-3.3179],"HIRWN":[51.74,-3.52],"HLGLW":[57.5105,-3.6156],"HLTWW":[57.4863,-2.406],"HMGTO":[53.644,0.293],"HOWAO":[53.8849,1.791],"HRHLW":[55.4057,-4.0541],"HRSTW":[55.229,-3.6365],"HRTL":[54.6865,-1.0986],"HUMR":[53.6902,0],"HUNB":[55.6466,-4.823],"HYWDW":[57.483,-1.35],"ILMEB":[51.73,-0.88],"INDQ":[50.3735,-5.0647],"IRNPS":[52.603,-2.5049],"KEAD":[53.586,-0.4944],"KEADGT":[53.586,-0.4944],"KENNW":[55.5212,-3.9239],"KILBW":[58.0395,-4.0564],"KILLPG":[53.6595,-0.2551],"KILNS":[53.6595,-0.2551],"KILSB":[55.5782,-4.4675],"KINCW":[56.9835,-1.8774],"KINO":[51.4189,0.6027],"KLGLW":[55.05,-4.7653],"KLYN-A":[52.7273,0.3801],"KNLCV":[56.7023,-4.865],"KPMRW":[55.6073,-4.1062],"KTHLW":[55.8173,-2.8255],"LAGA":[50.4925,-3.9661],"LARYO":[51.6453,1.3623],"LBAR":[52.2211,-0.2307],"LCLTW":[57.7394,-4.5593],"LCSMH":[56.829,-5.073],"LIMKW":[58.53,-3.7],"LIONB":[54.5727,-1.1296],"LITRB":[56.12,-3.32],"LITT":[51.4653,0.2417],"LITTD":[51.4653,0.2417],"LNCSO":[53.2652,0.5273],"LNCSW":[53.2652,0.5273],"LNMTH":[55.2042,-1.5208],"LOAN":[56.0475,-3.4387],"MARK":[57.4804,-3.6035],"MDHLW":[56.9647,-2.482],"MEDP":[51.3786,0.8899],"MIDMW":[55.51,-3.8093],"MILWW":[57.2196,-4.8669],"MINSW":[55.0406,-3.4717],"MKFRB":[53.7544,-1.2651],"MKHLW":[55.16,-4.823],"MOWEO":[58.188,-2.72],"MOWWO":[58.1,-3.05],"MOYEW":[57.3903,-4.0649],"MRWD":[50.8988,-1.4372],"MYGPW":[55.2488,-3.5148],"NANT":[56.1639,-5.2515],"NEWPB":[51.58,-2.99],"NLSTB":[55.8455,-4.4267],"NTAWB":[50.7968,-3.9123],"OCHLB":[52.542,-2.0335],"OLDS":[51.6489,-2.5708],"OMNDD":[54.1,-3.4],"OMNDO":[54.1,-3.4],"OMNDW":[54.1,-3.4],"PAUHW":[57.4519,-3.4582],"PEHE":[57.5276,-1.8677],"PEMB":[51.6844,-4.9964],"PETEM":[52.5769,-0.2047],"PGBIW":[55.8344,-2.8533],"PILLB":[53.8013,-0.4151],"PNYCW":[51.7107,-3.5614],"RATS":[52.8559,-1.2195],"RATSGT":[52.8559,-1.2195],"RCBKO":[53.276,0.841],"REDGT":[52.3002,-1.9328],"RHEI":[52.3962,-3.8993],"RMPNO":[50.67,-0.27],"ROCK":[53.3309,-2.5928],"ROOS":[54.156,-3.1531],"ROTH":[57.505,-3.0639],"RREW":[54.75,-3.7167],"RRWW":[54.75,-3.7167],"RSHLW":[58.0033,-4.5508],"RUGGT":[52.7296,-1.9446],"RUGPS":[52.7296,-1.9446],"RYHPS":[51.8154,-0.2856],"SAKNW":[55.378,-4.0259],"SANQW":[55.3227,-4.0234],"SCCL":[53.8331,-0.1318],"SEAB":[51.4814,-2.6147],"SEEL":[52.81,-0.13],"SEVIU":[51.128,0.9075],"SGRWO":[56.5715,-1.9657],"SHBA":[53.6186,-0.1318],"SHOS":[50.8822,-0.2527],"SHOT":[53.2338,-3.0326],"SHRSO":[53.135,1.147],"SHRSW":[53.135,1.147],"SIZB":[52.215,1.6197],"SKELB":[53.55,-2.78],"SLOY":[56.2006,-4.7351],"SOKYW":[55.3247,-4.3245],"SOLUU":[51.5877,-2.9983],"SPLN":[52.816,-0.2527],"STALB":[53.62,-0.21],"STAY":[53.0412,-0.9888],"STLGW":[57.0999,-4.4613],"STRNW":[58.3853,-3.8909],"SUNDB":[51.9311,-0.4988],"SUTB":[52.6231,0.0989],"SVRP":[51.5492,-2.9734],"TAYL":[51.546,-0.2575],"TDBNW":[55.77,-2.81],"TEBWB":[51.9215,-0.5775],"TESI":[54.5735,-1.1302],"TGP":[51.47,0.3326],"THMRB":[51.75,-0.97],"THNTO":[51.3855,1.4612],"THNTW":[51.3855,1.4612],"THURB":[51.47,0.36],"TILB":[51.4549,0.3917],"TKNEW":[53.478,0.839],"TKNWW":[53.478,0.839],"TLYMW":[56.6717,-3.2944],"TORN":[55.8136,-2.0544],"TRLGW":[55.2337,-4.8074],"TULWW":[56.6623,-2.5818],"TWSHW":[55.3154,-3.9156],"USKM":[51.6112,-3.0432],"VKNGW":[60.3,-1.3],"WBUGT":[53.3637,-0.5383],"WBUPS":[53.3637,-0.5383],"WBURB":[53.3645,-0.7984],"WDNSO":[53.9238,-3.7683],"WDNSW":[53.9238,-3.7683],"WDRGW":[55.2718,-4.1761],"WHIHW":[55.3239,-4.0178],"WHILW":[55.7024,-4.043],"WHTBB":[53.754,-2.4454],"WINN":[53.2662,-2.5347],"WISTW":[55.2552,-4.1412],"WLNYO":[54.044,-3.522],"WLNYW":[54.044,-3.522],"WOLVB":[52.59,-2.13],"WTGRW":[58.4395,-3.2296],"WTGTB":[53.5322,-2.1658],"WTMSD":[53.9432,0.6812],"WTMSO":[53.9432,0.6812],"WYLF":[53.3702,-4.4055],"MNFRB":[53.7536,-1.2676],"SANDB":[51.312,1.3468],"USKMB":[51.5485,-2.9492],"BLWNB":[53.8972,-0.8171],"CLVHB":[51.3388,0.9139],"LKSDB":[53.7327,-0.9896],"DOLLB":[51.5937,0.5638],"FBPG":[54.0752,-1.5232],"RICHB":[51.312,1.343],"ENDRB":[52.5993,-1.2159],"NTRVB":[53.2649,-2.9461],"LARKB":[51.5779,-2.4774],"NEWTB":[53.1391,-1.3219],"BREDB":[53.4138,-2.1339],"WISHB":[55.7691,-3.9384],"KEMB":[51.3668,0.7425],"COWB":[51.7176,-1.186],"WHLWB":[55.6955,-4.1714],"CHAPB":[51.9258,-0.5],"COYLB":[55.4463,-4.4284],"ROARB":[56.2075,-3.2033],"BFENB":[52.9224,-0.2109],"JAMBB":[56.3477,-3.2984],"OVRHB":[57.4035,-2.5217],"ROOSB":[54.1052,-3.19],"TOLLB":[51.7352,-0.2372],"NURSB":[50.9492,-1.4718],"INDQB":[50.3909,-4.895],"DALMB":[55.8364,-4.2071],"SHILB":[55.9126,-4.476],"POTES":[54.9773,-1.4559],"ARBRB":[56.5651,-2.6205],"STSDB":[56.6565,-2.875],"CRSSB":[53.4199,-2.9276],"GRCRB":[51.5785,-0.531],"WNCHB":[51.0369,-1.3668],"BROAB":[51.4134,0.3288],"CAMFB":[53.7359,-1.0205],"GLSBB":[51.0916,0.5163],"BHOLB":[50.7263,-1.9902],"AG-CBS":[53.541,-0.5057],"PNYCB":[51.6555,-3.6957]};
@@ -1582,20 +1584,32 @@ const EU_OWNERS=[["^Electrabel\\b","company","ENGIE","BE","known","Electrabel is
 /* EUOWNERS:END */
 const LEAD_OWNER=[[/^RWE Generation/i,'RWE'],[/^SSE (Generation|Thermal|Battery)/i,'SSE'],[/^Drax (Power|Pumped)/i,'Drax Group'],[/^SP Renewables/i,'Iberdrola (ScottishPower)'],[/^VPI /i,'Vitol (VPI)'],[/^Zenob/i,'Zenobē'],[/^Pivoted Power/i,'EDF']];
 const NOT_MAPPED='Not mapped';
-function ownersOf(key,lead){
-  if(OWNERS[key])return OWNERS[key].map(([o,s])=>({o,s,via:OWNER_VIA_LEAD.has(key)?'lead':'checked'}));
-  for(const [re,o] of LEAD_OWNER)if(re.test(lead||''))return [{o,s:1,via:'lead'}];
-  return [{o:NOT_MAPPED,s:1,via:'none'}];
+// Ownership confidence: verified (in owners.csv, checked against its source), high (in owners.csv: the lead party is in
+// the owner group, not separately checked), inferred (not in owners.csv: the lead party's name matches LEAD_OWNER), unmapped.
+const OWN_CONF={verified:['Verified','In the owner map and checked against its source.'],high:['High confidence','In the owner map because the lead party belongs to the owner group; not separately checked.'],
+  inferred:['Inferred','Not in the owner map: the owner group is taken from the lead party\'s name.'],unmapped:['Unmapped','No owner group known: counted under Not mapped.']};
+// rows active on day D (YYYY-MM-DD; today when left out): a dated row counts from effective_from to effective_to, inclusive
+const ownRows=(key,D)=>{const R=OWNERS[key];if(!R)return null;if(!R.some(r=>r[2]||r[3]))return R;const d=D||londonToday();return R.filter(r=>(!r[2]||r[2]<=d)&&(!r[3]||d<=r[3]))};
+function ownersOf(key,lead,D){
+  const R=ownRows(key,D);
+  if(R&&R.length){const v=OWNER_VIA_LEAD.has(key);return R.map(([o,s,f,t])=>({o,s,via:v?'lead':'checked',conf:v?'high':'verified',from:f||'',to:t||''}))}
+  for(const [re,o] of LEAD_OWNER)if(re.test(lead||''))return [{o,s:1,via:'lead',conf:'inferred',from:'',to:''}];
+  return [{o:NOT_MAPPED,s:1,via:'none',conf:'unmapped',from:'',to:''}];
 }
+// stations whose recorded ownership changes inside a period (after its first day, up to its last)
+const ownChanges=(stations,a,b)=>stations.filter(st=>(OWNERS[st.key]||[]).some(r=>(r[2]&&r[2]>a&&r[2]<=b)||(r[3]&&r[3]>=a&&r[3]<b))).map(st=>st.key);
+// registered generation capacity of a station's units (Elexon's unit list), MW; NaN where none is given
+let STMW=null;
+function stMW(k){if(!REF)return NaN;if(!STMW){STMW={};for(const r of Object.values(REF.by)){if(!(r.cap>0))continue;const sk=stationKey(r.ngu);STMW[sk]=(STMW[sk]||0)+r.cap}}return STMW[k]||NaN}
 // stations: [{key,label,lead,off,bid,vol?,cost?,sys?}] → owner groups, mapped first by net, Not mapped last
-function byOwner(stations){
+function byOwner(stations,D){
   const m={};
   for(const st of stations){
     if(!st.off&&!st.bid)continue;
-    for(const {o,s,via} of ownersOf(st.key,st.lead)){
+    for(const {o,s,via,conf,from,to} of ownersOf(st.key,st.lead,D)){
       const a=m[o]||(m[o]={key:o,label:o,off:0,bid:0,vol:0,cost:0,sys:0,held:[]});
       a.off+=st.off*s;a.bid+=st.bid*s;a.vol+=(st.vol||0)*s;a.cost+=(st.cost||0)*s;a.sys+=(st.sys||0)*s;
-      a.held.push({label:st.label,key:st.key,s,via,lead:st.lead,off:st.off*s,bid:st.bid*s,net:(st.off+st.bid)*s});
+      a.held.push({label:st.label,key:st.key,s,via,conf,from,to,lead:st.lead,off:st.off*s,bid:st.bid*s,net:(st.off+st.bid)*s,down:(st.down||0)*s});
     }
   }
   return Object.values(m).map(a=>{
@@ -1605,11 +1619,13 @@ function byOwner(stations){
     a.sub=a.mapped?a.held.slice(0,3).map(h=>h.label+(h.s<1?' '+Math.round(h.s*1000)/10+'%':'')).join(', ')+(n>3?` +${n-3} more`:''):`${n} station${n===1?'':'s'}, mostly traded by route-to-market providers`;
     return a}).sort((x,y)=>x.mapped===y.mapped?y.net-x.net:(x.mapped?-1:1));
 }
+const ownEff=h=>h.from||h.to?`${h.from?'from '+dayLabel(h.from):''}${h.from&&h.to?' ':''}${h.to?'to '+dayLabel(h.to):''}`:'dates not recorded';
+const ownConfTxt=h=>`${(OWN_CONF[h.conf]||OWN_CONF.unmapped)[0]}${h.conf==='verified'||h.conf==='high'?`, ${ownEff(h)}`:''}`;
 const viaTag=h=>h.via==='lead'?'<span class="tag">by lead party</span>':'';
 const stakeTxt=s=>s<1?(Math.round(s*1000)/10)+'%':'100%';
 function ownerDetail(a,showLead){
   const rows=a.held.slice(0,a.mapped?60:25);
-  return `<table class="sub"><thead><tr><th>Station</th><th class="num">Stake</th><th class="num">Net</th><th class="num">Offers</th><th class="num">Bids</th>${showLead?'<th class="hide-sm">Lead party</th>':''}</tr></thead><tbody>${rows.map(h=>`<tr><td>${esc(h.label)}${viaTag(h)}</td><td class="num">${esc(stakeTxt(h.s))}</td><td class="num"><b>${esc(fmtM(h.net))}</b></td><td class="num">${esc(fmtM(h.off))}</td><td class="num">${esc(fmtM(h.bid))}</td>${showLead?`<td class="hide-sm">${esc(h.lead)}</td>`:''}</tr>`).join('')}${a.held.length>rows.length?`<tr><td colspan="6" class="muted">…and ${a.held.length-rows.length} more in the CSV</td></tr>`:''}</tbody></table>`;
+  return `<table class="sub"><thead><tr><th>Station</th><th class="num">Stake</th><th class="num">Net</th><th class="num">Offers</th><th class="num">Bids</th><th class="hide-sm">Ownership</th>${showLead?'<th class="hide-sm">Lead party</th>':''}</tr></thead><tbody>${rows.map(h=>`<tr><td>${esc(h.label)}${viaTag(h)}</td><td class="num">${esc(stakeTxt(h.s))}</td><td class="num"><b>${esc(fmtM(h.net))}</b></td><td class="num">${esc(fmtM(h.off))}</td><td class="num">${esc(fmtM(h.bid))}</td><td class="hide-sm small">${esc(ownConfTxt(h))}${OWNER_SRC[h.key]&&h.conf==='verified'?` <a href="${esc(OWNER_SRC[h.key])}" target="_blank" rel="noopener">source</a>`:''}</td>${showLead?`<td class="hide-sm">${esc(h.lead)}</td>`:''}</tr>`).join('')}${a.held.length>rows.length?`<tr><td colspan="7" class="muted">…and ${a.held.length-rows.length} more in the CSV</td></tr>`:''}</tbody></table>`;
 }
 function wireExpand(tableSel){
   const t=$(tableSel);if(t.dataset.wired)return;t.dataset.wired='1';
@@ -1623,7 +1639,8 @@ function stName(k){
   if(!SNAMES&&REF){SNAMES={};for(const r of Object.values(REF.by)){const sk=stationKey(r.ngu);if(!SNAMES[sk])SNAMES[sk]=unitName(r,r.ngu)}}
   return (SNAMES&&SNAMES[k])||k;
 }
-const ownerCsvRows=list=>list.flatMap(a=>a.held.map(h=>[a.label,h.label,h.key,Math.round(h.s*1000)/1000,h.via==='lead'?'lead party':h.via==='none'?'not mapped':'checked',r2(h.net),r2(h.off),r2(h.bid),h.lead]));
+const ownerCsvRows=list=>list.flatMap(a=>a.held.map(h=>[a.label,h.label,h.key,Math.round(h.s*1000)/1000,h.via==='lead'?'lead party':h.via==='none'?'not mapped':'checked',r2(h.net),r2(h.off),r2(h.bid),h.lead,(OWN_CONF[h.conf]||OWN_CONF.unmapped)[0],h.from||'',h.to||'',OWNER_SRC[h.key]||'']));
+const OWNER_CSV_HEAD=['owner_group','station','station_key','stake','basis','net_gbp','offer_cashflow_gbp','bid_cashflow_gbp','lead_party','ownership_confidence','effective_from','effective_to','source'];
 
 /* ---------- station map ---------- */
 // GB end of each interconnector (converter station or landfall), approximate
@@ -2379,7 +2396,7 @@ function compute(D,raw,ref){
   const stations=agg(u=>u.station,a=>NAMES[a.key]||a.units[0].name,a=>[...new Set(a.units.filter(u=>u.offCF||u.bidCF).map(u=>u.ngu))].slice(0,4).join(', '),a=>a.units[0].lead+(a.units[0].region?' · '+GSP[a.units[0].region]:''));
   stations.forEach(s=>{s.lead=s.units[0].lead;s.region=s.units[0].region;s.fuel=s.units[0].fuel});
   const leads=agg(u=>u.lead,a=>a.key,()=> '',a=>{const n=new Set(a.units.filter(u=>u.offCF>0).map(u=>u.station)).size;return n+' station'+(n===1?'':'s')+' paid'});
-  const owners=byOwner(stations);
+  const owners=byOwner(stations,D);
   const fuels=agg(u=>u.fuel,a=>a.key,()=> '',a=>{const n=a.units.filter(u=>u.offCF>0).length;return n+' unit'+(n===1?'':'s')+' paid'});
 
   // regions
@@ -5631,7 +5648,7 @@ document.addEventListener('click',e=>{
   if(k==='units')csv(`bm-units-${M.D}.csv`,[['bm_unit','ng_unit','name','fuel','lead_party','region','offer_cashflow_gbp','bid_cashflow_gbp','offer_mwh','bid_mwh','avg_offer_price_gbp_mwh','x_market','system_flag_share'],...M.units.filter(u=>u.offCF||u.bidCF||u.offVol||u.bidVol).sort((a,b)=>b.offCF-a.offCF).map(u=>[u.id,u.ngu,u.name,u.fuel,u.lead,u.region?GSP[u.region]:'',r2(u.offCF),r2(u.bidCF),r2(u.offVol),r2(u.bidVol),r2(u.price),r2(u.price/M.midAvg),r2(u.offCost>0?u.offSys/u.offCost:NaN)])]);
   if(k==='stations')csv(`bm-stations-${M.D}.csv`,[['station','units','lead_party','region','fuel','offer_cashflow_gbp','bid_cashflow_gbp','offer_mwh','avg_offer_price_gbp_mwh','x_market','share_of_offers'],...M.stations.filter(s=>s.off||s.bid).map(s=>[s.label,s.code,s.lead,s.region?GSP[s.region]:'',s.fuel,r2(s.off),r2(s.bid),r2(s.vol),r2(s.price),r2(s.price/M.midAvg),r2(s.off/M.cfOff)])]);
   if(k==='periods')csv(`bm-halfhours-${M.D}.csv`,[['settlement_period','start_local','offers_gbp','offers_system_gbp','bids_gbp','bids_system_gbp','trades_gbp','trades_mwh','system_buy_price','market_index','wind_outturn_mw','wind_forecast_mw','interconnector_net_mw','demand_itsdo_mw','derated_margin_mw','lolp'],...M.rows.map(r=>[r.sp,r.t,r2(r.off),r2(r.offSys),r2(r.bid),r2(r.bidSys),r2(r.trd),r2(r.trdVol),r.sbp??'',r.mid??'',r.wind??'',r.wf??'',r.ic??'',r.dem??'',r.margin??'',r.lolp??''])]);
-  if(k==='owners')csv(`bm-owners-${M.D}.csv`,[['owner_group','station','station_key','stake','basis','net_gbp','offer_cashflow_gbp','bid_cashflow_gbp','lead_party'],...ownerCsvRows(M.owners)]);
+  if(k==='owners')csv(`bm-owners-${M.D}.csv`,[OWNER_CSV_HEAD,...ownerCsvRows(M.owners)]);
   if(k==='trades')csv(`neso-trades-${M.D}.csv`,[['settlement_period','asset_id','link','party','service','so_flag','volume_mwh','cost_gbp'],...M.trdRows]);
 });
 
@@ -5759,8 +5776,8 @@ $('#ownForm').addEventListener('submit',async e=>{
   const sts=x=>Object.entries(x.acc).map(([k,v])=>({key:k,label:stName(k),lead:v[2],off:v[0],bid:v[1],down:v[3]}));
   const paint=()=>{
     const stations=sts(X[0]),P=X[1],pa=yearBefore(a)||shift(a,-365),pb=yearBefore(b)||shift(b,-365);
-    OWN={a,b,days:X[0].got.length,list:byOwner(stations),stations,off:X[0].off,bid:X[0].bid,trd:X[0].trd,trdMiss:X[0].trdMiss,byDay:X[0].byDay,missing:X[0].missing,
-      prev:yoy?{a:pa,b:pb,days:P.got.length,stations:sts(P),list:byOwner(sts(P)),off:P.off,bid:P.bid,trd:P.trd,trdMiss:P.trdMiss,byDay:P.byDay,missing:P.missing}:null};
+    OWN={a,b,days:X[0].got.length,list:byOwner(stations,b),chg:ownChanges(stations,a,b),stations,off:X[0].off,bid:X[0].bid,trd:X[0].trd,trdMiss:X[0].trdMiss,byDay:X[0].byDay,missing:X[0].missing,
+      prev:yoy?{a:pa,b:pb,days:P.got.length,stations:sts(P),list:byOwner(sts(P),pb),chg:ownChanges(sts(P),pa,pb),off:P.off,bid:P.bid,trd:P.trd,trdMiss:P.trdMiss,byDay:P.byDay,missing:P.missing}:null};
     renderOwn();
   };
   const t0=performance.now();let lastPaint=0;
@@ -5807,9 +5824,70 @@ function renderOwn(){
   const gap=Math.abs(tot.off-O.off)+Math.abs(tot.bid-O.bid);
   $('#own').innerHTML=`<thead><tr><th class="num">#</th><th>Owner group</th><th class="num">Net</th><th class="num">Offers</th><th class="num">Bids</th>${PV?`<th class="num" data-tip="Net over ${esc(dayLabel(O.prev.a))} to ${esc(dayLabel(O.prev.b))}">Net, a year earlier</th><th class="num">Change</th>`:''}<th class="num hide-sm">Share of offers</th><th class="hide-sm"></th></tr></thead><tbody>${mapped.map(row).join('')}${nm?row(nm,0):''}<tr class="tot"><td></td><td>Total, ${O.days} day${O.days===1?'':'s'}${gap>1e4?` <span class="muted small">(Elexon day totals ${esc(fmtM(O.off))} offers, ${esc(fmtM(O.bid))} bids)</span>`:''}</td><td class="num">${esc(fmtM(tot.off+tot.bid))}</td><td class="num">${esc(fmtM(tot.off))}</td><td class="num">${esc(fmtM(tot.bid))}</td>${PV?`<td class="num">${esc(fmtM(O.prev.off+O.prev.bid))}</td><td class="num">${esc(times(O.off+O.bid,O.prev.off+O.prev.bid))}</td>`:''}<td class="num hide-sm">${esc(pct(O.off?mapped.reduce((a,o)=>a+o.off,0)/O.off:NaN))} mapped</td><td class="hide-sm"></td></tr></tbody>`;
   wireExpand('#own');
+  renderOwnRank();
   renderOwnRep();renderInsights();renderSiting();renderArea();
   renderOwnMap();
 }
+/* ---------- rankings and ownership confidence (WP-011) ---------- */
+// Each ranking has one defined metric over the period added up; owner groups split each station by equity stake,
+// stations are whole. Payments per MW use Elexon's registered generation capacity, only for stations of ORK_MINMW or more.
+const ORK_MINMW=10,ORK_N=20;
+const ORK_M=[
+  ['offer','Highest offer receipts','Offer cashflows over the period: what NESO paid to turn plant up (indicative settlement).'],
+  ['bid','Highest bid receipts','What NESO paid to turn plant down: bid cashflows above zero, added up day by day for each station. Days a station paid NESO to turn down are left out.'],
+  ['net','Largest net BM cashflow','Offers plus bids over the period. Bids are usually below zero, so a station paid to turn down a lot can still be large either way; ranked by size, sign shown.'],
+  ['permw','Highest payments per MW','(Offer receipts above zero plus bid receipts) ÷ registered generation capacity from Elexon\'s unit list, scaled to a year. Only stations of '+ORK_MINMW+' MW or more with a capacity; an owner group adds up stake × payments and stake × MW over those stations.'],
+  ['act','Highest balancing activity','Gross balancing cashflow: offers plus the size of bids. The period\'s day cache keeps money, not volumes, so activity here is in £, not MWh.'],
+  ['yoy','Biggest year-on-year changes','Net BM cashflow this period minus the same days a year earlier, ranked by size either way. Needs "Against the same days a year earlier"; the year earlier uses the ownership recorded for its own dates.']];
+const ORK=(()=>{const m=store.get('bmw_orank'),l=store.get('bmw_orlvl');return {m:ORK_M.some(x=>x[0]===m)?m:'offer',lvl:l==='station'?'station':'owner'}})();
+const confMixOf=held=>{const w={verified:0,high:0,inferred:0,unmapped:0};let t=0;for(const h of held){const v=Math.abs(h.off)+Math.abs(h.bid);w[h.conf||'unmapped']+=v;t+=v}return Object.fromEntries(Object.entries(w).map(([k,v])=>[k,t>0?v/t:NaN]))};
+const ownConfMix=o=>confMixOf(o.held||[]);
+const confMixTxt=c=>Object.entries(c).filter(([,v])=>v>=.005).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${OWN_CONF[k][0]} ${pct(v)}`).join(' · ')||'–';
+// the rows of one ranking: [{name, sub, v, shown, extra, conf}] sorted, with what was left out
+function ownRanking(O,m,lvl){
+  const yr=365/Math.max(1,O.days),posPay=st=>Math.max(0,st.off)+(st.down||0);
+  const PVs=O.prev?Object.fromEntries(O.prev.stations.map(x=>[x.key,x.off+x.bid])):null,PVo=O.prev?Object.fromEntries(O.prev.list.map(o=>[o.label,o.net])):null;
+  let rows=[],out=0;
+  if(lvl==='station'){
+    for(const st of O.stations){const ow=ownersOf(st.key,st.lead,O.b),r={name:st.label,key:st.key,sub:ow.map(o=>o.o+(o.s<1?` (${stakeTxt(o.s)})`:'')).join(', '),conf:(OWN_CONF[ow[0].conf]||OWN_CONF.unmapped)[0]+(ow[0].conf==='verified'||ow[0].conf==='high'?', '+ownEff(ow[0]):'')};
+      if(m==='offer')r.v=st.off;else if(m==='bid')r.v=st.down||0;else if(m==='net')r.v=st.off+st.bid;else if(m==='act')r.v=Math.abs(st.off)+Math.abs(st.bid);
+      else if(m==='permw'){const mw=stMW(st.key);if(!(mw>=ORK_MINMW)){if(posPay(st)>0)out++;continue}r.v=posPay(st)/mw*yr;r.extra=`${fmtN(mw)} MW`}
+      else if(m==='yoy'){if(!PVs)continue;const p=PVs[st.key]||0;r.v=st.off+st.bid-p;r.extra=`${fmtM(p)} a year earlier`}
+      rows.push(r)}
+  }else{
+    for(const o of O.list){const r={name:o.label,sub:`${o.held.length} station${o.held.length===1?'':'s'}`,conf:confMixTxt(ownConfMix(o))};
+      if(m==='offer')r.v=o.off;else if(m==='bid')r.v=o.held.reduce((a,h)=>a+(h.down||0),0);else if(m==='net')r.v=o.net;else if(m==='act')r.v=o.held.reduce((a,h)=>a+Math.abs(h.off)+Math.abs(h.bid),0);
+      else if(m==='permw'){let pay=0,mw=0,n=0;for(const h of o.held){const M=stMW(h.key);if(!(M>=ORK_MINMW))continue;const st=O.stations.find(x=>x.key===h.key);pay+=posPay(st)*h.s;mw+=M*h.s;n++}if(!(mw>0)){out++;continue}r.v=pay/mw*yr;r.extra=`${fmtN(mw)} MW, ${n} of ${o.held.length} stations`}
+      else if(m==='yoy'){if(!PVo)continue;const p=PVo[o.label]||0;r.v=o.net-p;r.extra=`${fmtM(p)} a year earlier`}
+      rows.push(r)}
+  }
+  const bySize=m==='net'||m==='yoy';
+  rows=rows.filter(r=>isFinite(r.v)&&r.v!==0).sort((a,b)=>(bySize?Math.abs(b.v)-Math.abs(a.v):b.v-a.v)||a.name.localeCompare(b.name));
+  return {rows,out};
+}
+function renderOwnRank(){
+  const el=$('#ownRank'),O=OWN;if(!el)return;if(!O||!O.stations.length){el.innerHTML='';return}
+  const def=ORK_M.find(x=>x[0]===ORK.m),R=ownRanking(O,ORK.m,ORK.lvl),fmt=ORK.m==='permw'?v=>`£${fmtN(v/1e3,1)}k`:fmtM;
+  const dated=Object.values(OWNERS).filter(L=>L.some(r=>r[2]||r[3])).length,stn=Object.keys(OWNERS).length;
+  const chg=(O.chg||[]).map(k=>stName(k));
+  el.innerHTML=`<h3 style="margin-top:22px">Rankings</h3>
+<div class="ctrl"><label class="f">Rank by<select data-ork="m">${ORK_M.map(([k,l])=>`<option value="${k}"${k===ORK.m?' selected':''}${k==='yoy'&&!O.prev?' disabled':''}>${esc(l)}${k==='yoy'&&!O.prev?' (needs a year earlier)':''}</option>`).join('')}</select></label>
+<div class="cctabs sm" role="group" aria-label="Rank">${[['owner','Owner groups'],['station','Stations']].map(([k,l])=>`<button type="button" data-ork-lvl="${k}" aria-pressed="${ORK.lvl===k}">${l}</button>`).join('')}</div></div>
+<p class="small"><b>${esc(def[1])}:</b> ${esc(def[2])} ${ORK.lvl==='owner'?'Owner groups take each station\'s figures × their equity stake.':'Stations are whole, whoever owns them.'} Period: ${esc(perLabel(O))}.</p>
+${ORK.m==='yoy'&&!O.prev?'<p class="small muted">Tick "Against the same days a year earlier" above and add up again to rank the changes.</p>':`<div class="scroll"><table class="instab" id="ownRankT"><thead><tr><th class="num">#</th><th>${ORK.lvl==='owner'?'Owner group':'Station'}</th><th class="num">${esc(def[1].replace(/^(Highest|Largest|Biggest) /,'').replace(/^./,c=>c.toUpperCase()))}</th><th class="hide-sm">${ORK.m==='permw'||ORK.m==='yoy'?'Basis':''}</th><th>Ownership confidence</th></tr></thead><tbody>
+${R.rows.slice(0,ORK_N).map((r,i)=>`<tr><td class="num">${i+1}</td><td><b>${esc(r.name)}</b><span class="code">${esc(r.key||'')}</span><br><span class="small muted">${esc(r.sub)}</span></td><td class="num"><b>${esc(fmt(r.v))}</b></td><td class="hide-sm small">${esc(r.extra||'')}</td><td class="small">${esc(r.conf)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Nothing to rank in this period.</td></tr>'}</tbody></table></div>
+<p class="small muted">The top ${Math.min(ORK_N,R.rows.length)} of ${R.rows.length}.${ORK.m==='permw'&&R.out?` ${R.out} ${ORK.lvl==='owner'?'owner groups have':'stations paid in the period have'} no registered capacity of ${ORK_MINMW} MW or more in Elexon's unit list and are left out.`:''}</p>
+<div class="btnrow"><button type="button" class="ghost" data-ork="csv">Download this ranking (CSV)</button></div>`}
+<details class="ownjv"><summary>How joint ventures, ownership confidence and dates are handled</summary>
+<p class="small"><b>Joint ventures.</b> Each station's offers and bids are multiplied by each owner's equity stake from the owner map (stakes add to 1), so a 50/50 joint venture puts half of every £ with each partner and nothing is counted twice: the owner groups add up to the stations' total. A filter by owner keeps whole stations; only "by owner group" splits by stake. Tolling deals are not ownership: where output is tolled the map follows equity (Marchwood) and says so in its note.</p>
+<p class="small"><b>Ownership confidence.</b> ${Object.values(OWN_CONF).map(([l,d])=>`<b>${esc(l)}</b>: ${esc(d)}`).join(' ')} Owner groups show the share of their money at each level.</p>
+<p class="small"><b>Ownership over time.</b> The owner map can date each stake (effective from and to). ${dated?`${dated} of ${stn} stations have dated stakes.`:`None of its ${stn} stations has a date recorded yet, so the ownership as recorded is used for every period and each stake reads "dates not recorded"; a sale before or during a period is not reflected until it is dated.`} A period uses the ownership in force on its last day, and the year earlier the ownership on its own last day.${chg.length?` <b>Ownership changes during this period</b> at ${esc(chg.join(', '))}: their whole period is counted with the owners on the last day.`:''}</p></details>`;
+}
+$('#ownRank').addEventListener('change',e=>{const s=e.target.closest('[data-ork="m"]');if(!s)return;ORK.m=s.value;store.set('bmw_orank',ORK.m);renderOwnRank()});
+$('#ownRank').addEventListener('click',e=>{
+  const l=e.target.closest('[data-ork-lvl]');if(l){ORK.lvl=l.dataset.orkLvl;store.set('bmw_orlvl',ORK.lvl);renderOwnRank();return}
+  const c=e.target.closest('[data-ork="csv"]');if(!c||!OWN)return;const R=ownRanking(OWN,ORK.m,ORK.lvl),def=ORK_M.find(x=>x[0]===ORK.m);
+  csv(`constraintiq-ranking-${ORK.m}-${ORK.lvl}-${OWN.a}-to-${OWN.b}.csv`,[['rank',ORK.lvl==='owner'?'owner_group':'station','station_key','metric','value','basis','ownership_confidence','period_from','period_to','definition'],...R.rows.map((r,i)=>[i+1,r.name,r.key||'',def[1],r2(r.v),r.extra||'',r.conf,OWN.a,OWN.b,def[2]])])});
 // "2.3×" when both are above zero, otherwise a dash
 const times=(a,b)=>a>0&&b>0?(a/b).toFixed(1)+'×':'–';
 // North to south, then interconnectors and units with no region
@@ -5911,8 +5989,8 @@ ${T(['Region','Paid to turn down','Paid to turn up','Net','Batteries in the BM']
 <h2>Method and caveats</h2><ul class="m"><li>Elexon's indicative settlement cashflows for every unit, day by day, added up by station. Later settlement runs (SF, R1 and later) will move them. NESO trades: Elexon's DISBSAD.</li><li>Owners from ConstraintIQ' owner map, one row per stake; stations not in it fall back to their lead party's group where clear, or show as Not mapped.</li><li>Paid to turn down: each station's bid cashflow on days it was above zero (NESO paid it), added up.</li><li>The data can't say whether any price was too high, or why NESO chose one station over another. Cashflow is not profit.</li><li>${esc(STAMP)} Made on ${esc(dayLabel(londonToday()))}.</li></ul>
 </body></html>`;
 }
-$('#ownCsv').addEventListener('click',()=>{if(!OWN)return;csv(`bm-owners-${OWN.a}-to-${OWN.b}.csv`,[['owner_group','net_gbp','offer_cashflow_gbp','bid_cashflow_gbp','stations','days'],...OWN.list.map(o=>[o.label,r2(o.net),r2(o.off),r2(o.bid),o.n,OWN.days])])});
-$('#ownStCsv').addEventListener('click',()=>{if(!OWN)return;csv(`bm-owner-stations-${OWN.a}-to-${OWN.b}.csv`,[['owner_group','station','station_key','stake','basis','net_gbp','offer_cashflow_gbp','bid_cashflow_gbp','lead_party'],...ownerCsvRows(OWN.list)])});
+$('#ownCsv').addEventListener('click',()=>{if(!OWN)return;csv(`bm-owners-${OWN.a}-to-${OWN.b}.csv`,[['owner_group','net_gbp','offer_cashflow_gbp','bid_cashflow_gbp','stations','days','verified_share','high_confidence_share','inferred_share','unmapped_share'],...OWN.list.map(o=>{const c=ownConfMix(o);return [o.label,r2(o.net),r2(o.off),r2(o.bid),o.n,OWN.days,...['verified','high','inferred','unmapped'].map(k=>isFinite(c[k])?Math.round(c[k]*1000)/1000:'')]})])});
+$('#ownStCsv').addEventListener('click',()=>{if(!OWN)return;csv(`bm-owner-stations-${OWN.a}-to-${OWN.b}.csv`,[OWNER_CSV_HEAD,...ownerCsvRows(OWN.list)])});
 
 /* ---------- wiring ---------- */
 const setProg=f=>{$('#progbar').style.width=Math.min(100,f*100).toFixed(0)+'%'};
@@ -6374,9 +6452,9 @@ const PRODUCTS=[
   source:'Elexon indicative cashflows, one day at a time; data/owners.csv for owners.',
   notes:['Cashflow is not profit. Stations not in the owner list fall back to their lead party where it belongs to a known group.'],
   summary:{grain:'One row per owner group.',fields:[fld('owner_group','Owner group','text','The owner. "Not mapped" collects stations with no known owner.'),fld('net_gbp','Net','gbp','Offers plus bids, split by stake.'),fld('offers_gbp','Offers','gbp','Paid to turn up, split by stake.'),fld('bids_gbp','Bids','gbp','Bid cashflows, split by stake.'),fld('share_of_offers','Share of offers','share','Part of all offers shown.'),fld('stations','Stations','int','Stations with a stake.')],
-    rows:(p)=>{const L=byOwner(pOwnStations(p)).filter(o=>!on(p,'owner')||o.label===PF.owner),tot=L.reduce((a,o)=>a+Math.max(0,o.off),0)||1;return L.map(o=>({owner_group:o.label,net_gbp:o.net,offers_gbp:o.off,bids_gbp:o.bid,share_of_offers:Math.max(0,o.off)/tot,stations:o.held.length}))}},
+    rows:(p)=>{const L=byOwner(pOwnStations(p),OWN?.b).filter(o=>!on(p,'owner')||o.label===PF.owner),tot=L.reduce((a,o)=>a+Math.max(0,o.off),0)||1;return L.map(o=>({owner_group:o.label,net_gbp:o.net,offers_gbp:o.off,bids_gbp:o.bid,share_of_offers:Math.max(0,o.off)/tot,stations:o.held.length}))}},
   detail:{grain:'One row per owner group and station (a joint venture appears once for each owner).',fields:[fld('owner_group','Owner group','text','The owner.'),fld('station','Station','text','Station name.'),fld('station_key','Station key','text','Unit code without its number.'),fld('stake','Stake','share','The owner\'s share of the station.'),fld('basis','Basis','text','checked: verified against a source; lead party: the lead party belongs to the group; not mapped.'),fld('net_gbp','Net','gbp','Offers plus bids for the stake.'),fld('offers_gbp','Offers','gbp','For the stake.'),fld('bids_gbp','Bids','gbp','For the stake.'),fld('lead_party','Lead party','text','Company registered to trade it.')],
-    rows:(p)=>byOwner(pOwnStations(p)).filter(o=>!on(p,'owner')||o.label===PF.owner).flatMap(o=>o.held.map(h=>({owner_group:o.label,station:h.label,station_key:h.key,stake:h.s,basis:h.via==='lead'?'lead party':h.via==='none'?'not mapped':'checked',net_gbp:h.net,offers_gbp:h.off,bids_gbp:h.bid,lead_party:h.lead})))},
+    rows:(p)=>byOwner(pOwnStations(p),OWN?.b).filter(o=>!on(p,'owner')||o.label===PF.owner).flatMap(o=>o.held.map(h=>({owner_group:o.label,station:h.label,station_key:h.key,stake:h.s,basis:h.via==='lead'?'lead party':h.via==='none'?'not mapped':'checked',net_gbp:h.net,offers_gbp:h.off,bids_gbp:h.bid,lead_party:h.lead})))},
   draw:(el,S)=>hbars(el,S,r=>r.owner_group,r=>r.net_gbp,fmtM)},
 
 {id:'oweeks',name:'Week by week against a year earlier',group:'period',anchor:'#ownRep',host:'#ownRepLinks',need:'own',filters:['period'],chart:'html',
@@ -7425,7 +7503,7 @@ const pHold=(p,M)=>(M.hold||[]).filter(h=>pUnits(p,{...M,units:[h.u]}).length);
 const pDays=p=>(CMPRES||[]).filter(r=>!r.err&&(!PF.da||r.D>=PF.da)&&(!PF.db||r.D<=PF.db));
 function pOwnStations(p){
   const ki=keyInfo();
-  return (OWN?.stations||[]).filter(s=>!on(p,'region')||(ki[s.key]?.reg||'UN')===PF.region||(PF.region==='IC'&&ki[s.key]?.ic)).filter(s=>!on(p,'owner')||ownersOf(s.key,s.lead).some(x=>x.o===PF.owner));
+  return (OWN?.stations||[]).filter(s=>!on(p,'region')||(ki[s.key]?.reg||'UN')===PF.region||(PF.region==='IC'&&ki[s.key]?.ic)).filter(s=>!on(p,'owner')||ownersOf(s.key,s.lead,OWN?.b).some(x=>x.o===PF.owner));
 }
 
 /* the product page */
@@ -9057,9 +9135,9 @@ function applyAdmin(){
 // Everything already on screen picks up the change
 function refreshViews(){
   try{
-    if(MODEL){for(const x of MODEL.stations)x.label=NAMES[x.key]||x.units?.[0]?.name||x.label;MODEL.owners=byOwner(MODEL.stations);renderAll()}
+    if(MODEL){for(const x of MODEL.stations)x.label=NAMES[x.key]||x.units?.[0]?.name||x.label;MODEL.owners=byOwner(MODEL.stations,MODEL.D);renderAll()}
     else renderMap();
-    if(OWN){for(const x of OWN.stations)x.label=NAMES[x.key]||x.label;OWN.list=byOwner(OWN.stations);renderOwn()}
+    if(OWN){for(const x of OWN.stations)x.label=NAMES[x.key]||x.label;OWN.list=byOwner(OWN.stations,OWN.b);renderOwn()}
     if(LIVE.data){LIVE.data.stations=liveStations(LIVE.data.units);if(MAPM==='live')renderLive()}
     if(PLAY.cur)PLAY.cur.stations=liveStations(PLAY.cur.units);
     fillTar();renderGuide();
@@ -9439,7 +9517,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>

@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-010.
+Last updated: 21 December 2026, after WP-011.
 
 ## Current position
 
@@ -17,7 +17,8 @@ Last updated: 21 December 2026, after WP-010.
 | WP-007 48-hour forecasts | Complete, merged to main (PR 34) |
 | WP-008 What Needs Fixing | Complete, merged to main (PR 35) |
 | WP-009 Where to Build | Complete, merged to main (PR 36) |
-| WP-010 Battery Revenue | Complete |
+| WP-010 Battery Revenue | Complete, merged to main (PR 37) |
+| WP-011 League Tables | Complete |
 
 ## Completed tasks
 
@@ -216,11 +217,31 @@ No application code, data or configuration was changed.
   missing streams; a new test for NESO refusing the product column. Files: `app/index.html`, `test/headless.test.mjs`,
   `CLAUDE.md`, `PROJECT_STATUS.md`.
 
+### WP-011 (21 December 2026)
+
+- **Rankings** on `?p=owners` under the owner table, each with its metric defined on the page and in the CSV: highest
+  offer receipts, highest bid receipts (what NESO paid to turn down), largest net BM cashflow, highest payments per MW
+  (registered generation capacity from Elexon's unit list, now kept with the unit list; stations under 10 MW left out
+  and counted), highest balancing activity (gross £, since the period cache keeps no volumes) and biggest year-on-year
+  changes (needs the year earlier). By owner group (split by stake) or by station (whole).
+- **Ownership confidence**: Verified, High confidence, Inferred, Unmapped, defined on the page; per stake in the
+  drill-down (with the source link) and the CSVs, and as the share of each owner group's money in the rankings.
+- **Effective dates**: `data/owners.csv` gains `effective_from` and `effective_to`; the sync script checks dated stakes add
+  up on every date. No dates were added (none verified here), so every stake reads "dates not recorded" and the page says
+  that sales are not reflected until dated. Days use their own date, periods their last day, the year earlier its own
+  last day, and a change inside a period is named. Historical ownership is never silently replaced once dated.
+- **Joint ventures** documented on the page: stakes multiply each station's figures, so owner groups add up to the
+  stations (tested).
+- Retained: owner aggregation, JV split, drill-down, CSVs (new columns added at the end), year-earlier comparison, map.
+- Tests: new league-tables test (each ranking, confidence, dated stakes, CSV headers, drill-down) and a sync-script test
+  for dated stakes. Files: `app/index.html`, `data/owners.csv`, `scripts/sync-owners.mjs`, `scripts/admin-write.mjs`,
+  `test/headless.test.mjs`, `CLAUDE.md`, `PROJECT_STATUS.md`.
+
 ## Test results
 
 | Check | Result |
 |---|---|
-| `npm test` (144 tests after WP-010) | 144 pass, 0 fail (about 4 min) |
+| `npm test` (146 tests after WP-011) | 146 pass, 0 fail (about 4 min) |
 | All ten `sync-*` scripts | "no change": generated blocks match `data/` |
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
 | Real API data | **Not checked**: this cloud session cannot reach `data.elexon.co.uk` (network allow-list) |

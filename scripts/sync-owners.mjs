@@ -34,23 +34,35 @@ export function parseCsv(text) {
   return body.map(r => Object.fromEntries(head.map((h, i) => [h.trim(), (r[i] ?? '').trim()])));
 }
 
+// effective_from / effective_to (YYYY-MM-DD, either may be blank) date a stake: a row with neither is the ownership
+// as recorded, with no date. Shares must add to 1 on every date a dated row starts or ends, and among undated rows.
+const ISO = /^\d{4}-\d\d-\d\d$/;
 export function buildBlock(records, eol = '\n') {
-  const owners = {}, names = {}, viaLead = new Set(), problems = [];
+  const owners = {}, names = {}, viaLead = new Set(), src = {}, rowsBy = {}, problems = [];
   for (const r of records) {
-    const k = r.station_key, share = Number(r.share);
+    const k = r.station_key, share = Number(r.share), from = r.effective_from || '', to = r.effective_to || '';
     if (!k || !r.owner_group) { problems.push(`missing key or owner: ${JSON.stringify(r)}`); continue; }
     if (!(share > 0 && share <= 1)) problems.push(`${k}: share ${r.share} is not between 0 and 1`);
-    (owners[k] ||= []).push([r.owner_group, share]);
+    for (const [n, d] of [['effective_from', from], ['effective_to', to]]) if (d && !ISO.test(d)) problems.push(`${k}: ${n} ${d} is not YYYY-MM-DD`);
+    if (from && to && from > to) problems.push(`${k}: effective_from ${from} is after effective_to ${to}`);
+    (owners[k] ||= []).push(from || to ? [r.owner_group, share, from, to] : [r.owner_group, share]);
+    (rowsBy[k] ||= []).push({share, from, to});
     if (r.station && !names[k]) names[k] = r.station;
     if (/^lead/i.test(r.basis)) viaLead.add(k);
+    if (r.source && /^https?:\/\//.test(r.source) && !src[k]) src[k] = r.source;
   }
-  for (const [k, list] of Object.entries(owners)) {
-    const t = list.reduce((a, [, s]) => a + s, 0);
-    if (Math.abs(t - 1) > 0.001) problems.push(`${k}: shares add up to ${t.toFixed(3)}, not 1`);
+  for (const [k, list] of Object.entries(rowsBy)) {
+    const dated = list.filter(x => x.from || x.to), plain = list.filter(x => !x.from && !x.to);
+    const check = (L, when) => { const t = L.reduce((a, x) => a + x.share, 0); if (Math.abs(t - 1) > 0.001) problems.push(`${k}: shares add up to ${t.toFixed(3)}${when}, not 1`); };
+    if (!dated.length) { check(plain, ''); continue; }
+    if (plain.length) problems.push(`${k}: mixes dated and undated rows; date them all`);
+    const days = [...new Set(dated.flatMap(x => [x.from, x.to]).filter(Boolean))].sort();
+    for (const d of days) check(dated.filter(x => (!x.from || x.from <= d) && (!x.to || d <= x.to)), ` on ${d}`);
   }
   const js = 'const OWNERS=' + JSON.stringify(owners) + ';' + eol
     + 'for(const [k,v] of Object.entries(' + JSON.stringify(names) + '))if(!NAMES[k])NAMES[k]=v;' + eol
-    + 'const OWNER_VIA_LEAD=new Set(' + JSON.stringify([...viaLead].sort()) + ');' + eol;
+    + 'const OWNER_VIA_LEAD=new Set(' + JSON.stringify([...viaLead].sort()) + ');' + eol
+    + 'const OWNER_SRC=' + JSON.stringify(src) + ';' + eol;
   return {js, problems, stations: Object.keys(owners).length};
 }
 
