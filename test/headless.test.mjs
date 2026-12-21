@@ -1772,6 +1772,83 @@ test('data catalogue: a link with cat= opens that tab', async () => {
   assert.deepEqual(errors, []);
 });
 
+test('asset profiles (WP-019): one panel per station from every page, over the page, with its own link', async () => {
+  const {$, w, T, text, until, errors} = await openPage({url: 'https://example.test/?p=overview'});
+  const q = () => Object.fromEntries(new w.URLSearchParams(w.location.search));
+  const heads = () => [...w.document.querySelectorAll('#asset .apsec h3')].map(text);
+  const panel = $('#asset');
+  assert.equal(panel.hidden, true);
+  // from the Command Centre's top cost drivers: the page underneath stays as it was
+  const view = $('#pgData').dataset.view;
+  const b = $('#ccIntelBody [data-asset]');
+  assert.ok(b, 'the cost drivers carry a profile button');
+  const k = b.dataset.asset;
+  b.focus(); b.click();
+  assert.equal(panel.hidden, false);
+  assert.equal(T.getAP().k, k);
+  assert.equal(q().asset, k, 'the address carries the profile');
+  assert.equal($('#pgData').hidden, false); assert.equal($('#pgData').dataset.view, view, 'the investigation underneath is untouched');
+  await until(() => !T.getAP().busy && /Days saved/.test(text(panel)));
+  assert.deepEqual(heads(), ['What it is', 'Owner', 'Activity', 'Revenue', 'Constraints around it', 'Data sources']);
+  for (const re of [/Asset name/, /Technology/, /Lead party/, /Capacity/, /Location/, /BM units/, /dates not recorded|to now/, /Payments received are shown under activity/]) assert.match(text(panel), re);
+  assert.ok(panel.querySelector('[data-ds=elx-cf]'), 'its data sources open the catalogue');
+  // Escape closes it and gives focus back
+  panel.querySelector('h2').closest('aside').focus();
+  panel.dispatchEvent(new w.KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+  assert.equal(panel.hidden, true);
+  assert.equal(w.document.activeElement, b, 'focus returns to the button that opened it');
+  assert.equal(q().asset, undefined);
+  // from the station table (Daily settlement)
+  const r = $('#rankSec [data-asset=SEAB]');
+  assert.ok(r); r.click();
+  assert.match(text($('#apH')), /^Seabank/);
+  const P = T.assetProfile('SEAB');
+  assert.ok(P.known && P.units.length && P.L && P.reg, 'units, a site and a region');
+  assert.ok(P.day && P.day.off > 0, 'paid on the loaded day');
+  assert.match(text(panel), /Gross offer payments£20\.0m/); assert.match(text(panel), /this station 0% of the turn-down and 96% of the turn-up/);
+  panel.querySelector('[data-apclose]').click();
+  assert.equal(panel.hidden, true);
+  // from Where to build
+  $('#side [data-pg=siting]').click();
+  // Where to build's station tables (the fake day has none located outside Scotland, so drawn from a list)
+  const tb = w.document.createElement('div'); tb.innerHTML = T.sitCandTable([{key: 'SEAB', label: 'Seabank', fuel: 'Gas (CCGT)', g: '_N', up: 1e6, down: 0, near: {o: 0, c: 0, a: 0, p: 0, list: []}}], 'up');
+  w.document.querySelector('#sitBody').append(tb);
+  const s = tb.querySelector('[data-asset=SEAB]');
+  assert.ok(s); s.click();
+  assert.equal($('#pgSiting').hidden, false); assert.equal(panel.hidden, false);
+  T.closeAsset();
+  // a station nothing is known about says so
+  await T.openAsset('ZZQQ');
+  assert.match(text(panel), /holds nothing on ZZQQ/);
+  T.closeAsset();
+  // nonsense is not opened
+  await T.openAsset('<b>');
+  assert.equal(panel.hidden, true);
+  assert.deepEqual(errors, []);
+});
+
+test('asset profiles: a link with asset= opens the profile, and batteries show what they earned', async () => {
+  const D = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10);
+  const a = await openPage({url: `https://example.test/?date=${D}&st=st%3ASEAB&asset=SEAB`});
+  await a.until(() => a.T.MODEL()?.D === D && a.T.getAP().k === 'SEAB' && !a.$('#asset').hidden, 3000);
+  assert.match(a.text(a.$('#apH')), /^Seabank/);
+  assert.equal(new a.w.URLSearchParams(a.w.location.search).get('asset'), 'SEAB');
+  // the day map's station panel links to the profile too
+  await a.until(() => a.$('#mapPanel [data-asset=SEAB]'), 3000);
+  assert.deepEqual(a.errors, []);
+  const {$, T, text, until, errors} = await openPage({battrev: true});
+  await T.loadBr('2026-12-02', '2026-12-01');
+  T.showPage('battrev');
+  const b = $('#brTbl [data-asset=COALB]');
+  assert.ok(b, 'Battery revenue links each battery'); b.click();
+  await until(() => !T.getAP().busy);
+  const rev = [...$('#asset').querySelectorAll('.apsec')].find(s => /Revenue/.test(text(s.querySelector('h3'))));
+  assert.match(text(rev), /Per MW a year/); assert.match(text(rev), /Response and reserve/); assert.match(text(rev), /Coverage(Complete|Partial)/);
+  assert.match(text($('#asset')), /Battery storage/);
+  assert.equal($('#pgBattRev').hidden, false);
+  assert.deepEqual(errors, []);
+});
+
 test('data product filters change the chart, the preview and both downloads', async () => {
   const {$, w, text, T, blobText} = await openPage();
   T.openProduct('rank');
@@ -2270,7 +2347,7 @@ test('where to build: the wind farms turned down most, with their volumes and a 
   assert.equal(r.score, 100, 'alone in the list, it is top on every count');
   const body = text($('#sitBody'));
   assert.match(body, /1 wind farm turned down 0\.8 GWh in 1 day, and NESO paid them £15k for it net \(£18\/MWh\)/);
-  assert.match(body, /1Moray EastSouth Scotland0\.8£15k£1844%100/);
+  assert.match(body, /1Moray East ?ProfileSouth Scotland0\.8£15k£1844%100/);
   // the score: half energy, three tenths how often, a fifth the price by rank (lowest first)
   const S = T.curtScore([{mwh: 100, share: .5, pm: 50}, {mwh: 50, share: .25, pm: -10}]);
   assert.deepEqual(S.map(x => x.score), [80, 60]);

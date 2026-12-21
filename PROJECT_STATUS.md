@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-018.
+Last updated: 21 December 2026, after WP-019.
 
 ## Current position
 
@@ -25,7 +25,8 @@ Last updated: 21 December 2026, after WP-018.
 | WP-015 Compare Days enhancements | Complete, merged to main (PR 42) |
 | WP-016 Balancing and Your Bill | Complete, merged to main (PR 43) |
 | WP-017 Dashboard Builder | Complete, merged to main (PR 44) |
-| WP-018 Data Products and Specs | Complete |
+| WP-018 Data Products and Specs | Complete, merged to main (PR 45) |
+| WP-019 Universal Asset Profiles | Complete |
 
 ## Completed tasks
 
@@ -392,6 +393,31 @@ No application code, data or configuration was changed.
   own beyond the static addresses.
 - Tests: new WP-018 test and a link test.
 
+### WP-019 (21 December 2026)
+
+- **Asset profile**: one panel for any station (by station key), opened over the page it was opened from, so the
+  investigation underneath (page, view, tab, map, filters, period) is untouched; close or Escape returns focus to the
+  button that opened it. The address carries `asset=<key>`, so a link opens the same profile.
+- Sections: **What it is** (name, technology, lead party, capacity from Elexon's unit list and, for batteries, export
+  and import MW, location with site or approximate basis, council and grid region, BM units table); **Owner** (every
+  stake with ownership confidence, effective dates or "dates not recorded", and the source link); **Activity** (the
+  loaded day's gross offer and bid payments and net cashflow, accepted offers, paid with no plan to run, then the days
+  saved in this browser by month); **Revenue** (batteries: Battery revenue's period by stream with coverage, or a link
+  to add one up; other plant: payments received are not revenue); **Constraints around it** (its region's turn-down and
+  turn-up on the loaded day and the station's share, the three nearest boundaries with their forecast half-hours at
+  95% of the limit or more, and its market checks), described as what lines up, never a cause; **Data sources** (each
+  opens the WP-018 catalogue). Copy link, Show on the day map, and the station's winter page on constraintiq.uk.
+- Entry points ("Profile" buttons): Command Centre top cost drivers, the station table (Daily settlement), the day
+  map's station panel, the Live grid's station panel, League tables' rankings at station level, Battery revenue's
+  table, and Where to build's station tables and wind farms.
+- Fetches nothing of its own except Elexon's unit list if it is not loaded yet; history comes from the day cache.
+- Live check (21 December 2026, day 20 December): seven stations (five gas, two batteries) opened with units, lead
+  party, capacity, site, region, owners, the day's figures, boundaries and market checks; no script errors. West Burton B
+  now reads "Gas (CCGT) and battery storage" (it shares a station key).
+- Not done: revenue for non-battery plant (no source beyond settlement cashflows), ownership effective dates (none
+  recorded, WP-025), an asset search box (WP-020).
+- Tests: two new WP-019 tests (every entry point, link, focus, sections; battery revenue in the profile).
+
 ## Live data check (21 December 2026)
 
 Network access to Elexon, NESO, Carbon Intensity, Octopus and Open-Meteo was allowed on 21 December 2026, so the page
@@ -422,7 +448,7 @@ Where to build (use built-in data), the Live grid map (BOALF and PN loaded as pa
 
 | Check | Result |
 |---|---|
-| `npm test` (155 tests after WP-018) | 155 pass, 0 fail (about 5 min) |
+| `npm test` (157 tests after WP-019) | 157 pass, 0 fail (about 5 min) |
 | All ten `sync-*` scripts | "no change": generated blocks match `data/` |
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
 | Real API data | Checked 21 December 2026 (see Live data check) |
