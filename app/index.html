@@ -726,6 +726,13 @@ body.rail .theme{flex-direction:column}
 .cctabs.sm button{padding:5px 11px;font-size:12.5px}
 #ccTabs{position:sticky;top:0;z-index:5;background:var(--canvas);padding:8px 4px;margin:6px 0 0}
 .xbadge{display:inline-block;padding:1px 6px;border-radius:6px;background:color-mix(in srgb,var(--offer) 18%,var(--card));color:var(--ink);font-size:11.5px;font-weight:600}
+.assetp{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);overflow:auto;background:var(--card);color:var(--ink);border-left:1px solid var(--line);box-shadow:-12px 0 32px rgba(0,0,0,.18);z-index:60;padding:18px 20px 28px}
+.assetp:focus{outline:none}.assetp .aphead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.assetp h2{margin:2px 0 4px;font-size:1.3rem}
+.assetp .apsec{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}.assetp .apsec h3{font-size:1rem;margin:0 0 6px}.assetp h4{font-size:.85rem;margin:10px 0 4px;color:var(--ink2)}
+.apdl{display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:4px 12px;margin:0}.apdl dt{color:var(--ink2);font-size:.85rem}.apdl dd{margin:0}
+.apown,.apcons,.apsrc{margin:0;padding-left:18px}.apown li,.apcons li,.apsrc li{margin:3px 0}
+.apb{font:inherit;font-size:.72rem;line-height:1;padding:3px 7px;border-radius:999px;border:1px solid var(--line);background:var(--canvas);color:var(--link);cursor:pointer;vertical-align:middle;white-space:nowrap}.apb:hover,.apb:focus-visible{border-color:var(--link)}
+@media print{.assetp{display:none}}
 </style>
 </head>
 <body>
@@ -1981,7 +1988,7 @@ function renderMapPanel(st){
   const fig=(l,v,s,cls)=>`<div class="mfig"><div class="fig-l">${l}</div><div class="mfn${cls?' '+cls:''}">${esc(fmtM(v))}</div><div class="small muted">${s}</div></div>`;
   let head,sub,body='';
   if(p.kind==='site'){
-    const s=p.st;head=p.label;
+    const s=p.st;head=p.label;body+=`<p class="small">${apBtn(s.key,p.label,'Asset profile')}</p>`;
     sub=[s.fuel,s.region?GSP[s.region]:'',s.lead?`lead party ${s.lead}`:''].filter(Boolean).map(esc).join(' · ');
     const us=s.units||[],bidVol=us.reduce((a,u)=>a+(u.bidVol||0),0);
     const x=day&&M&&isFinite(s.price/M.midAvg)?(s.price/M.midAvg).toFixed(1)+'× market':'';
@@ -2309,7 +2316,7 @@ function renderLivePanel(st,p,pn){
       +row('Actual output','Not shown: metered output by unit is published by Elexon after the event, not live')
       +row('Data status',esc(`${pl?`Playback of ${dayLabel(D.D)}, half-hour from ${hhmm(D.t0)}`:`Live pull at ${hhmm(D.now)}`}; acceptance at ${hhmm(us[0]?.at)}; ${D.pnOk===false?'plans did not all load':'plans loaded'}`))
       +`</dl>`;
-    body+=`<p class="small">${DAYPAGES?`<a href="/station/${encodeURIComponent(s.key)}">This station's activity this winter</a> · `:''}<button type="button" class="linkbtn" data-livehist="${esc(s.key)}">${esc(p.label)} on the loaded settlement day</button></p>`}
+    body+=`<p class="small">${DAYPAGES?`<a href="/station/${encodeURIComponent(s.key)}">This station's activity this winter</a> · `:''}<button type="button" class="linkbtn" data-livehist="${esc(s.key)}">${esc(p.label)} on the loaded settlement day</button> · ${apBtn(s.key,p.label,'Asset profile')}</p>`}
   body+=`<h4>Units</h4><div class="scroll"><table class="sub"><thead><tr><th>Unit</th><th class="num">Plan</th><th class="num">Instructed</th><th class="num">Change</th><th class="num">Accepted</th></tr></thead><tbody>${us.map(u=>`<tr><td>${esc(u.ngu)}${u.sys?' <span class="tag">system</span>':''}</td><td class="num">${esc(F(u.pn))}</td><td class="num">${esc(F(u.acc))}</td><td class="num"><b>${esc((u.d>0?'+':'')+F(u.d))}</b></td><td class="num">${esc(hhmm(u.at))}</td></tr>`).join('')}</tbody></table></div>`;
   body+=`<p class="small muted">Plan is the unit's final physical notification; instructed is the level in NESO's latest acceptance, at ${esc(hhmm(Math.max(...us.map(u=>u.t))))}${pl?'':' or now if it is still running'}. "System" marks acceptances NESO flagged as system actions, such as managing a constraint. What it was paid appears on the other tabs once Elexon publishes the day.</p>`;
   pn.innerHTML=`<div class="mphead"><div><h3>${esc(head)}</h3><div class="small muted">${sub}</div></div><button type="button" class="ghost mclose" data-close aria-label="Close details">×</button></div><div class="small muted">${esc(st.what)}</div>${body}`;
@@ -2951,6 +2958,7 @@ function chartNums(M){
 }
 function renderAll(){
   const M=MODEL;if(!M)return;
+  if(AP.k)queueMicrotask(()=>{try{renderAsset()}catch(e){logErr('asset profile',e)}});
   try{chartNums(M)}catch(e){logErr('chart lines',e)}
   if(PAGE==='data'&&DVIEW==='owners')ownAuto().catch(e=>logErr('league tables from saved days',e));
   const bmNet=M.cfOff+M.cfBid,total=bmNet+M.trdCost;
@@ -3033,7 +3041,7 @@ function renderStationRank(){
   const th=(k,label,cls='',j)=>`<th class="${cls}"${RS.sort===k?` aria-sort="${k==='owner'||k==='name'?'ascending':'descending'}"`:''}><button type="button" class="sorth" data-sort="${k}">${esc(label)}</button>${j?' '+`<span class="jt" tabindex="0" data-tip="${esc(JT[j])}" aria-label="What is ${esc(label)}?">?</span>`:''}</th>`;
   const medal=n=>n<=3?`<span class="medal m${n}" data-tip="${['','Paid the most','Paid the second most','Paid the third most'][n]} to turn up on ${esc(dayLabel(M.D))}">${n}</span>`:n;
   $('#rank').innerHTML=`<thead><tr><th class="num">#</th>${th('name','Station')}${th('owner','Owner','',  'owner')}<th class="hide-sm">Lead party · region</th>${th('paid','Paid','num','paid')}<th class="num">${jt('Share','share')}</th>${th('vol','MWh','num')}${th('price','Avg £/MWh','num','price')}${th('x','× market','num','x')}<th class="num hide-sm">${jt('System','system')}</th><th class="hide-sm"></th></tr></thead><tbody>${
-    list.map(r=>{const x=r.price/M.midAvg;return `<tr${r.rank<=3?' class="top"':''}><td class="num">${medal(r.rank)}</td><td>${starBtn(r)}<b>${esc(r.label)}</b>${r.code?`<span class="code">${esc(r.code)}</span>`:''}</td><td>${r.own?esc(r.own)+(r.via==='lead'?' <span class="tag" title="Taken from the company that trades the station (the lead party); not separately checked">by lead party</span>':''):'<span class="muted">Not mapped</span>'}</td><td class="hide-sm">${esc(r.sub)}</td><td class="num"><b>${esc(fmtM(r.off))}</b></td><td class="num">${esc(pct(r.off/M.cfOff))}</td><td class="num">${esc(fmtN(r.vol))}</td><td class="num">${esc(fmtP(r.price))}</td><td class="num">${isFinite(x)?(x>=T?`<span class="flag">${esc(x.toFixed(1))}×</span>`:esc(x.toFixed(1))+'×'):'–'}</td><td class="num hide-sm">${esc(pct(r.sysShare))}</td><td class="barcell hide-sm"><span class="hbar" style="width:${(r.off/max*100).toFixed(1)}%"></span></td></tr>`}).join('')
+    list.map(r=>{const x=r.price/M.midAvg;return `<tr${r.rank<=3?' class="top"':''}><td class="num">${medal(r.rank)}</td><td>${starBtn(r)}<b>${esc(r.label)}</b>${r.code?`<span class="code">${esc(r.code)}</span>`:''} ${apBtn(r.key,r.label)}</td><td>${r.own?esc(r.own)+(r.via==='lead'?' <span class="tag" title="Taken from the company that trades the station (the lead party); not separately checked">by lead party</span>':''):'<span class="muted">Not mapped</span>'}</td><td class="hide-sm">${esc(r.sub)}</td><td class="num"><b>${esc(fmtM(r.off))}</b></td><td class="num">${esc(pct(r.off/M.cfOff))}</td><td class="num">${esc(fmtN(r.vol))}</td><td class="num">${esc(fmtP(r.price))}</td><td class="num">${isFinite(x)?(x>=T?`<span class="flag">${esc(x.toFixed(1))}×</span>`:esc(x.toFixed(1))+'×'):'–'}</td><td class="num hide-sm">${esc(pct(r.sysShare))}</td><td class="barcell hide-sm"><span class="hbar" style="width:${(r.off/max*100).toFixed(1)}%"></span></td></tr>`}).join('')
   }</tbody>`;
   renderWatch();
   if(!all.length)$('#rank').innerHTML='<tr><td class="empty">No offer payments for this date.</td></tr>';
@@ -4941,7 +4949,7 @@ function sitRegionTable(X,cls='',links){
   return `<table${cls}><thead><tr><th>Region</th><th class="num">Paid to turn down</th><th class="num">Paid to turn up</th><th class="num">Storage operating</th><th class="num">Under construction</th><th class="num">Consented</th><th class="num">In planning</th><th class="num">Turn-down £ per MW built or building</th>${links?'<th>Go to</th>':''}</tr></thead><tbody>${X.rows.map(x=>`<tr><td>${esc(x.region)}</td><td class="num">${esc(fmtM(x.down))}</td><td class="num">${esc(fmtM(x.up))}</td><td class="num">${esc(fmtMW(x.o))}</td><td class="num">${esc(fmtMW(x.c))}</td><td class="num">${esc(fmtMW(x.a))}</td><td class="num">${esc(fmtMW(x.p))}</td><td class="num">${x.down>0?esc(fmtK(x.perMW)):'–'}</td>${links?`<td class="small regln"><button type="button" class="linkbtn" data-regbr="${esc(x.g)}" title="Battery revenue, added up by region">Batteries ›</button> <button type="button" class="linkbtn" data-regst="${esc(x.g)}" title="Stations in this region on the loaded day">Stations ›</button></td>`:''}</tr>`).join('')}</tbody></table>`;
 }
 function sitCandTable(list,kind){
-  return `<table><thead><tr><th>Station</th><th>Fuel</th><th>Region</th><th class="num">Paid to turn ${kind}</th><th class="num">Storage within ${SIT_KM} km: operating or building</th><th class="num">Consented or planned</th></tr></thead><tbody>${list.map(c=>`<tr><td>${esc(c.label)}</td><td>${esc(FUEL[c.fuel]||c.fuel||'–')}</td><td>${esc(GSP[c.g]||'–')}</td><td class="num">${esc(fmtM(kind==='down'?c.down:c.up))}</td><td class="num">${c.near.o+c.near.c>0?esc(fmtMW(c.near.o+c.near.c)):'none'}</td><td class="num">${c.near.a+c.near.p>0?esc(fmtMW(c.near.a+c.near.p)):'none'}</td></tr>`).join('')}</tbody></table>`;
+  return `<table><thead><tr><th>Station</th><th>Fuel</th><th>Region</th><th class="num">Paid to turn ${kind}</th><th class="num">Storage within ${SIT_KM} km: operating or building</th><th class="num">Consented or planned</th></tr></thead><tbody>${list.map(c=>`<tr><td>${esc(c.label)} ${apBtn(c.key,c.label)}</td><td>${esc(FUEL[c.fuel]||c.fuel||'–')}</td><td>${esc(GSP[c.g]||'–')}</td><td class="num">${esc(fmtM(kind==='down'?c.down:c.up))}</td><td class="num">${c.near.o+c.near.c>0?esc(fmtMW(c.near.o+c.near.c)):'none'}</td><td class="num">${c.near.a+c.near.p>0?esc(fmtMW(c.near.a+c.near.p)):'none'}</td></tr>`).join('')}</tbody></table>`;
 }
 let SITX=null;
 function renderSiting(){
@@ -5135,7 +5143,7 @@ function curtHtml(src){
   const sub=`${R.what}, ${R.days} day${R.days===1?'':'s'}`;
   return head+`<p class="small">${rows.length} wind farm${rows.length===1?'':'s'} turned down <b>${esc(fmtN(T.mwh/1e3,T.mwh<1e4?1:0))} GWh</b> in ${R.days} day${R.days===1?'':'s'}${T.gbp>=0?`, and NESO paid them <b>${esc(fmtM(T.gbp))}</b> for it net (${esc(fmtPs(T.mwh>0?T.gbp/T.mwh:NaN))}/MWh)`:`; net, they paid NESO <b>${esc(fmtM(-T.gbp))}</b> to turn down (${esc(fmtPs(T.mwh>0?-T.gbp/T.mwh:NaN))}/MWh)`}.${R.days<R.of?` ${R.of-R.days} day${R.of-R.days>1?'s':''} did not load and ${R.of-R.days>1?'are':'is'} left out.`:''}</p>
 <div class="btnrow"><label class="f">Sort by <select id="curtSort">${CURT_SORT.map(([v,l])=>`<option value="${v}"${v===k?' selected':''}>${l}</option>`).join('')}</select></label>${cardImgBtn('#curtTbl','Where trapped power sits: the wind farms turned down most',sub)}</div>
-<div class="scroll" id="curtTbl"><table class="instab"><thead><tr><th class="num">#</th><th>Wind farm</th><th>Region</th><th class="num">Turned down (GWh)</th><th class="num">NESO paid (net)</th><th class="num">£ per MWh</th><th class="num">Half-hours with turn-down</th><th class="num">Co-location score</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td class="num">${i+1}</td><td>${esc(r.label)}</td><td>${esc(GSP[r.g]||'–')}</td><td class="num">${esc(fmtN(r.mwh/1e3,1))}</td><td class="num">${esc(fmtM(r.gbp))}</td><td class="num">${isFinite(r.pm)?esc(fmtPs(r.pm)):'–'}</td><td class="num">${esc(pctS(r.share))}</td><td class="num"><b>${r.score}</b></td></tr>`).join('')}</tbody></table></div>
+<div class="scroll" id="curtTbl"><table class="instab"><thead><tr><th class="num">#</th><th>Wind farm</th><th>Region</th><th class="num">Turned down (GWh)</th><th class="num">NESO paid (net)</th><th class="num">£ per MWh</th><th class="num">Half-hours with turn-down</th><th class="num">Co-location score</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td class="num">${i+1}</td><td>${esc(r.label)} ${apBtn(r.key,r.label)}</td><td>${esc(GSP[r.g]||'–')}</td><td class="num">${esc(fmtN(r.mwh/1e3,1))}</td><td class="num">${esc(fmtM(r.gbp))}</td><td class="num">${isFinite(r.pm)?esc(fmtPs(r.pm)):'–'}</td><td class="num">${esc(pctS(r.share))}</td><td class="num"><b>${r.score}</b></td></tr>`).join('')}</tbody></table></div>
 <p class="small muted">The co-location score (0 to 100) ranks these wind farms against each other only: half for the energy turned down, three tenths for the share of half-hours with any turned down, and a fifth for how little NESO paid per MWh (lowest first). A low or negative price usually means the farm gives up a subsidy when it stops, so it gains little from turning down. It is a pointer to where power is turned down most and most often, not a valuation of a site: the farm's contracts, its connection, land and planning decide what is possible. Indicative settlement; later runs will move the figures.</p>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-curt]');if(b&&b.dataset.curt==='load')loadCurt()});
@@ -6486,7 +6494,7 @@ function renderOwnRank(){
 <div class="cctabs sm" role="group" aria-label="Rank">${[['owner','Owner groups'],['station','Stations']].map(([k,l])=>`<button type="button" data-ork-lvl="${k}" aria-pressed="${ORK.lvl===k}">${l}</button>`).join('')}</div></div>
 <p class="small"><b>${esc(def[1])}:</b> ${esc(def[2])} ${ORK.lvl==='owner'?'Owner groups take each station\'s figures × their equity stake.':'Stations are whole, whoever owns them.'} Period: ${esc(perLabel(O))}.</p>
 ${ORK.m==='yoy'&&!O.prev?'<p class="small muted">Tick "Against the same days a year earlier" above and add up again to rank the changes.</p>':`<div class="scroll"><table class="instab" id="ownRankT"><thead><tr><th class="num">#</th><th>${ORK.lvl==='owner'?'Owner group':'Station'}</th><th class="num">${esc(def[1].replace(/^(Highest|Largest|Biggest) /,'').replace(/^./,c=>c.toUpperCase()))}</th><th class="hide-sm">${ORK.m==='permw'||ORK.m==='yoy'?'Basis':''}</th><th>Ownership confidence</th></tr></thead><tbody>
-${R.rows.slice(0,ORK_N).map((r,i)=>`<tr><td class="num">${i+1}</td><td><b>${esc(r.name)}</b><span class="code">${esc(r.key||'')}</span><br><span class="small muted">${esc(r.sub)}</span></td><td class="num"><b>${esc(fmt(r.v))}</b></td><td class="hide-sm small">${esc(r.extra||'')}</td><td class="small">${esc(r.conf)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Nothing to rank in this period.</td></tr>'}</tbody></table></div>
+${R.rows.slice(0,ORK_N).map((r,i)=>`<tr><td class="num">${i+1}</td><td><b>${esc(r.name)}</b><span class="code">${esc(r.key||'')}</span>${ORK.lvl==='station'?' '+apBtn(r.key,r.name):''}<br><span class="small muted">${esc(r.sub)}</span></td><td class="num"><b>${esc(fmt(r.v))}</b></td><td class="hide-sm small">${esc(r.extra||'')}</td><td class="small">${esc(r.conf)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Nothing to rank in this period.</td></tr>'}</tbody></table></div>
 <p class="small muted">The top ${Math.min(ORK_N,R.rows.length)} of ${R.rows.length}.${ORK.m==='permw'&&R.out?` ${R.out} ${ORK.lvl==='owner'?'owner groups have':'stations paid in the period have'} no registered capacity of ${ORK_MINMW} MW or more in Elexon's unit list and are left out.`:''}</p>
 <div class="btnrow"><button type="button" class="ghost" data-ork="csv">Download this ranking (CSV)</button></div>`}
 <details class="ownjv"><summary>How joint ventures, ownership confidence and dates are handled</summary>
@@ -8712,7 +8720,7 @@ function renderCCI(){
   const T=thr();let h='';
   if(CCI==='drivers'){
     const top=M.stations.filter(r=>r.off>0).slice(0,5),down=[...M.stations].filter(r=>r.bid>0).sort((a,b)=>b.bid-a.bid).slice(0,3);
-    const row=(r,v)=>{const x=r.off>0&&M.midAvg>0?r.price/M.midAvg:NaN;return `<tr class="ccrow" data-ccst="st:${esc(r.key)}" tabindex="0" title="Show ${esc(r.label)} on the map"><td><b>${esc(r.label)}</b><div class="small muted">${esc(ownText(r)||'Not mapped')} · ${esc(stFuel(r.key)||'')}</div></td><td class="num">${esc(fmtN(v==='off'?r.vol||0:Math.abs(r.units.reduce((a,u)=>a+(u.bidVol||0),0))))}</td><td class="num"><b>${esc(fmtM(v==='off'?r.off:r.bid))}</b>${v==='off'&&x>=T?` <span class="xbadge">${esc(fmtN(x,1))}×</span>`:''}</td></tr>`};
+    const row=(r,v)=>{const x=r.off>0&&M.midAvg>0?r.price/M.midAvg:NaN;return `<tr class="ccrow" data-ccst="st:${esc(r.key)}" tabindex="0" title="Show ${esc(r.label)} on the map"><td><b>${esc(r.label)}</b> ${apBtn(r.key,r.label)}<div class="small muted">${esc(ownText(r)||'Not mapped')} · ${esc(stFuel(r.key)||'')}</div></td><td class="num">${esc(fmtN(v==='off'?r.vol||0:Math.abs(r.units.reduce((a,u)=>a+(u.bidVol||0),0))))}</td><td class="num"><b>${esc(fmtM(v==='off'?r.off:r.bid))}</b>${v==='off'&&x>=T?` <span class="xbadge">${esc(fmtN(x,1))}×</span>`:''}</td></tr>`};
     h=`<h3>Paid most to turn up</h3><div class="scroll"><table class="instab"><thead><tr><th>Station</th><th class="num">MWh</th><th class="num">£</th></tr></thead><tbody>${top.map(r=>row(r,'off')).join('')}</tbody></table></div>
 ${down.length?`<h3>Paid most to turn down</h3><div class="scroll"><table class="instab"><tbody>${down.map(r=>row(r,'bid')).join('')}</tbody></table></div>`:''}
 <p class="small muted">Choose a station to find it on the map. An orange badge marks an average offer at ${T}× the market index or more. Cashflow is not profit. <button type="button" class="linkbtn" data-ccj="units:rankSec">The full table ›</button></p>`;
@@ -9137,6 +9145,95 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='ddQ'){DDQ=e.target.value;const o=$('#ddOut');if(o)o.innerHTML=dictTable()}});
 document.addEventListener('change',e=>{if(e.target.id==='exProd'){EXP=e.target.value;const p=PRODUCTS.find(x=>x.id===EXP),o=$('#exCsv');if(o&&p)o.innerHTML=`<code>${esc(exCsv(p))}# ${esc(STAMP)}</code>`}});
+/* ---------- asset profiles (WP-019) ---------- */
+// One profile for any station (by station key), opened from any page as a panel over it, so the page underneath keeps
+// its state: what it is, its BM units, technology, owners with confidence and dates, lead party, capacity, where it is,
+// what it was paid (the loaded day and the days saved here), battery revenue where added up, the constraints around it
+// and the data sources. Fetches nothing of its own beyond the unit list; history comes from the day cache.
+const AP={k:null,from:null,H:{},busy:''};
+const AP_RE=/^[A-Z0-9][A-Z0-9_.-]{0,23}$/i;
+document.body.insertAdjacentHTML('beforeend','<aside id="asset" class="assetp" role="dialog" aria-modal="false" aria-labelledby="apH" hidden tabindex="-1"><div id="apBody"></div></aside>');
+const apBtn=(k,label,txt='Profile')=>k?`<button type="button" class="apb" data-asset="${esc(k)}" aria-label="Asset profile: ${esc(label||k)}" title="Open the asset profile">${esc(txt)}</button>`:'';
+const unitKey=id=>stationKey(REF?.by?.[id]?.ngu||String(id).replace(/^[A-Z0-9]_+/,''));
+// everything the page holds on a station, worked out without fetching
+function assetProfile(k){
+  const units=REF?Object.values(REF.by).filter(r=>stationKey(r.ngu)===k):[],ki=keyInfo()[k]||{},M=MODEL,b=BATT[k];
+  const leads=[...new Set(units.map(u=>u.lead).filter(Boolean))],lead=leads[0]||M?.stations.find(s=>s.key===k)?.lead||'';
+  const L=LOC[k]||null,reg=ki.reg||(L?regionShapeAt(L[0],L[1]):null);
+  const council=L?(()=>{const [x,y]=mapXY(L[0],L[1]);const c=SHAPES.L.find(l=>inRings(ringsOf(l[2]),x,y));return c?c[1]:''})():'';
+  const owners=ownersOf(k,lead,M?.D);
+  const day=M?M.stations.find(s=>s.key===k)||null:null;
+  const hold=M?.hold?.filter(h=>unitKey(h.u.id)===k)||[];
+  let region=null;if(M&&reg){const rs=M.stations.filter(s=>keyInfo()[s.key]?.reg===reg&&!keyInfo()[s.key]?.ic);region={down:rs.reduce((a,s)=>a+Math.max(0,s.bid),0),up:rs.reduce((a,s)=>a+Math.max(0,s.off),0),n:rs.length}}
+  const bnd=L?bndNear(L,M).slice(0,3):[];
+  let checks=[];if(M){try{checks=marketChecks(M,MCK.H||[],MCHK,thr()).filter(a=>a.key===k)}catch(e){logErr('asset profile: market checks',e)}}
+  const br=BR.X?.list.find(x=>x.key===k)||null;
+  const known=!!(units.length||day||OWNERS[k]||L||b);
+  return {k,known,name:stName(k)!==k?stName(k):(b?.n||LOC_NAMES[k]||day?.label||k),units,ic:ki.ic||null,tech:(f=>b?(f&&!/batt|stor|other/i.test(f)?f+' and battery storage':'Battery storage'):f)(FUEL[stFuel(k)]||stFuel(k)||day?.fuel||''),fuelRaw:stFuel(k),
+    owners,lead,leads,mw:stMW(k),batt:b||null,L,approx:LOC_APPROX.has(k),reg,council,day,hold,region,bnd,checks,br,src:OWNER_SRC[k]||''};
+}
+// payments in the days saved in this browser: by month, with how many days it was paid each way
+async function assetHist(k){
+  const keys=(await dayCache.keys()).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort(),id=keys.length+'|'+(keys.at(-1)||'');
+  if(AP.H[k]?.id===id)return AP.H[k];
+  const Mo={};let days=0,dOff=0,dDown=0,off=0,bid=0;
+  for(const d of keys){const c=await dayCache.get(d);if(!c||c.D!==d||!c.st)continue;days++;const v=c.st[k];if(!v)continue;
+    const [o,b]=v,m=Mo[d.slice(0,7)]||(Mo[d.slice(0,7)]={m:d.slice(0,7),n:0,off:0,bid:0,down:0});m.n++;m.off+=o||0;m.bid+=b||0;m.down+=Math.max(0,b||0);
+    off+=o||0;bid+=b||0;if(o>0)dOff++;if(b>0)dDown++}
+  return AP.H[k]={id,days,from:keys[0]||null,to:keys.at(-1)||null,dOff,dDown,off,bid,months:Object.values(Mo).sort((a,b)=>a.m<b.m?-1:1)};
+}
+function assetHtml(P,H){
+  const M=MODEL,row=(t,v)=>`<dt>${esc(t)}</dt><dd>${v}</dd>`,sec=(id,h,body)=>`<section class="apsec" aria-labelledby="ap-${id}"><h3 id="ap-${id}">${esc(h)}</h3>${body}</section>`;
+  const conf=c=>(OWN_CONF[c]||OWN_CONF.unmapped);
+  const own=P.owners.map(o=>`<li><b>${esc(o.o)}</b>${o.s<1?` ${esc(stakeTxt(o.s))}`:''} · <span title="${esc(conf(o.conf)[1])}">${esc(conf(o.conf)[0])}</span> · ${o.from||o.to?`${esc(o.from?dayLabel(o.from):'start')} to ${esc(o.to?dayLabel(o.to):'now')}`:'dates not recorded'}</li>`).join('');
+  const units=P.units.length?`<div class="scroll"><table class="sub"><thead><tr><th>BM unit</th><th>Name</th><th>Fuel</th><th>Lead party</th><th class="num">MW</th><th>Region</th></tr></thead><tbody>${P.units.map(u=>`<tr><td><code>${esc(u.id)}</code></td><td>${esc(u.name||'')}</td><td>${esc(FUEL[fuelOf(u,u.id)]||fuelOf(u,u.id)||'')}</td><td>${esc(u.lead||'')}</td><td class="num">${isFinite(u.cap)?esc(fmtN(u.cap)):'–'}</td><td>${esc(GSP[regionOf(u,REF)]||'')}</td></tr>`).join('')}</tbody></table></div>`:`<p class="small muted">${REF?'No BM units with this station key in Elexon\'s unit list.':'Loading Elexon\'s unit list…'}</p>`;
+  const cap=[isFinite(P.mw)?`${fmtMW(P.mw)} registered generation capacity (Elexon's unit list)`:'',P.batt?.mw?`${fmtMW(P.batt.mw)} export${P.batt.imw>0?`, ${fmtMW(P.batt.imw)} import`:''} (battery list); energy capacity (MWh) is not published in these sources`:''].filter(Boolean);
+  const where=P.L?`${P.L[0].toFixed(3)}, ${P.L[1].toFixed(3)} (${P.approx?'approximate: placed by hand at the town or substation in its name':'site'})${P.council?` · ${esc(P.council)}`:''}`:P.ic?`Interconnector (${esc(LINKS[P.ic]||P.ic)}): placed at its GB landing point`:'No location held';
+  const D=P.day,x=D&&M?.midAvg>0&&D.off>0?D.price/M.midAvg:NaN;
+  const dayHtml=M?(D?`<dl class="apdl">${row(FIN.off[0],esc(fmtM(D.off)))}${row(FIN.bid[0],esc(fmtM(D.bid)))}${row(FIN.net[0],esc(fmtM(D.off+D.bid)))}${D.vol?row('Accepted offers',`${esc(fmtN(D.vol))} MWh at ${esc(fmtP(D.price))}/MWh${isFinite(x)?` · ${esc(x.toFixed(1))}× market`:''}`):''}${P.hold.length?row('Paid with no plan to run',P.hold.map(h=>`${esc(fmtM(h.bmOnly))} in ${h.hh} of ${h.hhAll} half-hours (${esc(h.u.id)})`).join('; ')):''}</dl>`:`<p class="small">Not paid in the Balancing Mechanism on ${esc(dayLabel(M.D))}.</p>`):'<p class="small muted">No day loaded.</p>';
+  const hist=!H?'<p class="small muted">Reading the days saved '+HERE+'…</p>':!H.days?`<p class="small muted">No days saved ${HERE} yet. Days you load, compare or add up are kept (three or more days old).</p>`
+    :`<p class="small">${esc(fmtN(H.days))} days saved ${HERE}, ${esc(dayLabel(H.from))} to ${esc(dayLabel(H.to))}: paid to turn up on ${H.dOff}, paid to turn down on ${H.dDown}. Offers ${esc(fmtM(H.off))}, bids ${esc(fmtM(H.bid))} in all.</p>${H.months.length?`<div class="scroll"><table class="sub"><thead><tr><th>Month</th><th class="num">Days with payments</th><th class="num">Offers</th><th class="num">Bids</th><th class="num">Paid to turn down</th></tr></thead><tbody>${H.months.map(m=>`<tr><td>${esc(monLabel(m.m))}</td><td class="num">${m.n}</td><td class="num">${esc(fmtM(m.off))}</td><td class="num">${esc(fmtM(m.bid))}</td><td class="num">${esc(fmtM(m.down))}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+  const rev=P.batt?(P.br?`<dl class="apdl">${row('Period',esc(`${dayLabel(BR.X.a)} to ${dayLabel(BR.X.b)}`))}${row('Total',esc(fmtM(P.br.total)))}${row('Per MW a year',esc(isFinite(P.br.permw)?(P.br.permw<0?'−£':'£')+fmtN(Math.round(Math.abs(P.br.permw)/1e3))+'k':'–'))}${row('Balancing Mechanism',esc(fmtM(P.br.bm)))}${row('Response and reserve',esc(BR.X.anc?fmtM(P.br.anc):'not loaded'))}${row('Wholesale (estimate)',esc(BR.X.ws?fmtM(P.br.ws):'not estimated'))}${row('Coverage',esc(brCovTxt(P.br.cov)))}</dl>`
+      :`<p class="small">Add up a period on Battery revenue to see what this battery earned from the Balancing Mechanism, response and reserve, and a wholesale estimate. <button type="button" class="linkbtn" data-apgo="battrev">Battery revenue</button></p>`)
+    :`<p class="small">Payments received are shown under activity: they are settlement cashflows for balancing actions, not revenue or profit. Revenue by stream is worked out for batteries only.</p>`;
+  const cons=[P.reg&&P.region?`<li>${esc(GSP[P.reg])} on ${esc(dayLabel(M.D))}: ${esc(fmtM(P.region.down))} paid to turn down and ${esc(fmtM(P.region.up))} to turn up across ${P.region.n} stations${D?`; this station ${esc(pct(Math.max(0,D.bid)/(P.region.down||1)))} of the turn-down and ${esc(pct(Math.max(0,D.off)/(P.region.up||1)))} of the turn-up`:''}.</li>`:'',
+    ...P.bnd.map(b=>`<li>${esc(b.l||b.short)}: ${esc(fmtN(b.km))} km away${b.n?`; NESO's forecast flow was at ${Math.round(BRIEF_TIGHT*100)}% of its limit or more in ${b.tight} of ${b.n} half-hours on the loaded day`:''}.</li>`),
+    ...P.checks.map(c=>`<li>Market check: ${esc(c.obs)}. <span class="muted">${esc(c.why)}</span></li>`)].filter(Boolean);
+  const ds=['elx-ref','elx-cf','elx-stack','owners',P.L?'locs':'',P.batt?'repd':'',P.batt?'tec':'',P.br?'neso-eac':'',P.bnd.length?'neso-bound':'',P.hold.length?'elx-pn':''].filter(Boolean);
+  return `<div class="aphead"><div><div class="kick muted">Asset profile</div><h2 id="apH">${esc(P.name)}</h2><div class="small muted"><code>${esc(P.k)}</code>${P.tech?' · '+esc(P.tech):''}${P.reg?' · '+esc(GSP[P.reg]):''}</div></div><button type="button" class="ghost mclose" data-apclose aria-label="Close the asset profile">×</button></div>
+    ${P.known?'':`<p class="note">ConstraintIQ holds nothing on ${esc(P.k)} yet${REF?'':' (the unit list is still loading)'}.</p>`}
+    <p class="btnrow apacts">${M&&D&&MAPS['#map']?`<button type="button" class="ghost" data-apmap="${esc(P.k)}">Show on the day map</button>`:''}${DAYPAGES?`<a href="/station/${encodeURIComponent(P.k)}">This winter, day by day</a>`:''}<button type="button" class="ghost" data-apcopy>Copy link</button></p>
+    ${sec('id','What it is',`<dl class="apdl">${row('Asset name',esc(P.name))}${row('Technology',esc(P.tech||'Not recorded'))}${row('Lead party',esc(P.leads.join(', ')||P.lead||'Not published'))}${row('Capacity',esc(cap.join('; ')||'Not held'))}${row('Location',where)}${P.reg?row('Grid region',esc(GSP[P.reg])):''}</dl><h4>BM units</h4>${units}`)}
+    ${sec('own','Owner',`<ul class="apown">${own}</ul><p class="small muted">${P.src?`Source: <a href="${esc(P.src)}" target="_blank" rel="noopener">${esc(P.src.replace(/^https?:\/\//,'').slice(0,60))}</a>. `:''}Shares split payments by stake. Ownership effective dates are not yet recorded for any station, so the stakes above apply to every date.</p>`)}
+    ${sec('act','Activity',`<h4>${M?esc(dayLabel(M.D)):'The loaded day'}</h4>${dayHtml}<h4>Days saved ${esc(HERE)}</h4>${hist}`)}
+    ${sec('rev','Revenue',rev)}
+    ${sec('cons','Constraints around it',cons.length?`<ul class="apcons">${cons.join('')}</ul><p class="small muted">What lines up in time and place, not a cause: the Balancing Mechanism does not label constraint actions.</p>`:'<p class="small muted">Load a day to see the region and boundaries around it.</p>')}
+    ${sec('src','Data sources',`<ul class="apsrc">${ds.map(id=>`<li><button type="button" class="linkbtn" data-ds="${id}">${esc(DSI[id].n)}</button> <span class="muted">(${esc(DSI[id].prov)})</span></li>`).join('')}</ul><p class="small muted">${esc(STAMP)}</p>`)}`;
+}
+function renderAsset(){
+  const el=$('#asset');if(!el)return;
+  if(!AP.k){el.hidden=true;return}
+  const k=AP.k,P=assetProfile(k),H=AP.H[k];
+  el.hidden=false;$('#apBody').innerHTML=assetHtml(P,H&&AP.busy!==k?H:null);
+}
+async function openAsset(k,from){
+  if(!AP_RE.test(k||''))return;
+  AP.k=k;if(from)AP.from=from;renderAsset();
+  $('#asset').focus?.({preventScroll:true});syncUrl();
+  if(!REF){try{await loadRef();renderAsset()}catch(e){logErr('asset profile: unit list',e)}}
+  AP.busy=k;try{await assetHist(k)}catch(e){logErr('asset profile: saved days',e)}AP.busy='';if(AP.k===k)renderAsset();
+}
+function closeAsset(){if(!AP.k)return;AP.k=null;renderAsset();syncUrl();const f=AP.from;AP.from=null;if(f&&document.contains(f))f.focus?.()}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-asset]');if(a){e.preventDefault();e.stopPropagation();openAsset(a.dataset.asset,a);return}
+  if(!e.target.closest('#asset'))return;
+  if(e.target.closest('[data-apclose]'))closeAsset();
+  else if(e.target.closest('[data-ds]'))closeAsset();
+  const m=e.target.closest('[data-apmap]');if(m){const k=m.dataset.apmap;closeAsset();if(PAGE!=='data')showPage('data');ccFind('st:'+k);return}
+  const g=e.target.closest('[data-apgo]');if(g){closeAsset();showPage(g.dataset.apgo);return}
+  const c=e.target.closest('[data-apcopy]');if(c){const u=location.href;(navigator.clipboard?.writeText?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{c.textContent='Link copied'},()=>{c.textContent='Copy the address bar'})}
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&AP.k&&!e.defaultPrevented&&(e.target.closest?.('#asset')||document.activeElement===document.body)){e.preventDefault();closeAsset()}});
 /* ---------- battery revenue ---------- */
 // What each battery earned over a period, per MW of export power a year: the Balancing Mechanism (indicative cashflows, from
 // the day cache), NESO's response and reserve auctions (results by unit, NESO data portal) and an estimate of wholesale
@@ -9329,6 +9426,7 @@ async function loadBr(a,b){
   finally{BR.busy=false;brProgress();renderBr();renderInsights();if(PAGE==='product'||PAGE==='products')renderProduct()}
 }
 function renderBr(){
+  if(AP.k)queueMicrotask(()=>{try{renderAsset()}catch(e){logErr('asset profile',e)}});
   const el=$('#brRes');if(!el||PAGE!=='battrev')return;
   brProgress();
   const X=BR.X;
@@ -9363,7 +9461,7 @@ ${R.map(r=>`<tr><td>${esc(r.label)}</td><td class="num">${r.days}${r.days<r.full
 <h2>Batteries</h2>
 <div class="ctrl">${sel('sort',[['permw','Per MW a year'],['total','Total earned']],BR.sort,'Rank by')}${cardImgBtn('#brTbl','What batteries earned, per MW',`${dayLabel(X.a)} to ${dayLabel(X.b)}`)}</div>
 <div class="scroll" id="brTbl"><table class="instab"><thead><tr><th><span class="vh">Compare</span></th><th class="num">#</th><th>Battery</th><th>Owner group</th><th class="hide-sm">Route to market</th><th class="hide-sm">Region</th><th class="num">Export MW</th><th class="num hide-sm">Import MW</th><th class="num">Balancing Mechanism</th><th class="num">Response and reserve</th><th class="num"><i>Wholesale (estimate)</i></th><th class="num">Total</th><th class="num">Per MW a year</th><th>Data coverage</th></tr></thead><tbody>
-${L.slice(0,N).map((x,i)=>`<tr><td><input type="checkbox" data-brcmp="${esc(x.key)}" aria-label="Compare ${esc(x.name)}"${BRC.includes(x.key)?' checked':''}></td><td class="num">${i+1}</td><td><b>${esc(x.name)}</b><span class="code">${esc(x.key)}</span></td><td>${esc(x.owner)}</td><td class="hide-sm">${esc(x.lead)}</td><td class="hide-sm">${esc(regLabel(x.reg||''))}</td><td class="num">${esc(fmtN(x.mw))}</td><td class="num hide-sm">${esc(x.imw>0?fmtN(x.imw):'–')}</td><td class="num">${esc(x.bmMiss.length?fmtM(x.bm)+'*':fmtM(x.bm))}</td><td class="num">${esc(X.anc?fmtM(x.anc):'–')}</td><td class="num est">${esc(X.ws?fmtM(x.ws):'–')}</td><td class="num"><b>${esc(fmtM(x.total))}</b></td><td class="num"><b>${esc(isFinite(x.permw)?k(x.permw):'–')}</b></td><td class="small">${esc(brCovTxt(x.cov))}${x.cov.late?esc(`; active from ${dayLabel(x.cov.late)}, so per MW a year understates it`):''}</td></tr>`).join('')}
+${L.slice(0,N).map((x,i)=>`<tr><td><input type="checkbox" data-brcmp="${esc(x.key)}" aria-label="Compare ${esc(x.name)}"${BRC.includes(x.key)?' checked':''}></td><td class="num">${i+1}</td><td><b>${esc(x.name)}</b><span class="code">${esc(x.key)}</span> ${apBtn(x.key,x.name)}</td><td>${esc(x.owner)}</td><td class="hide-sm">${esc(x.lead)}</td><td class="hide-sm">${esc(regLabel(x.reg||''))}</td><td class="num">${esc(fmtN(x.mw))}</td><td class="num hide-sm">${esc(x.imw>0?fmtN(x.imw):'–')}</td><td class="num">${esc(x.bmMiss.length?fmtM(x.bm)+'*':fmtM(x.bm))}</td><td class="num">${esc(X.anc?fmtM(x.anc):'–')}</td><td class="num est">${esc(X.ws?fmtM(x.ws):'–')}</td><td class="num"><b>${esc(fmtM(x.total))}</b></td><td class="num"><b>${esc(isFinite(x.permw)?k(x.permw):'–')}</b></td><td class="small">${esc(brCovTxt(x.cov))}${x.cov.late?esc(`; active from ${dayLabel(x.cov.late)}, so per MW a year understates it`):''}</td></tr>`).join('')}
 </tbody></table></div>
 ${L.length>N?`<p class="small muted">The top ${N} of ${L.length}; every battery is in the data product.</p>`:''}
 <p class="small muted">– means the stream did not load or was not estimated: it is missing, not zero, and the total leaves it out (* marks Balancing Mechanism days missing). Duration (storage hours, MWh) is not in any source used here, so batteries are compared per MW of export power.</p>
@@ -10325,6 +10423,7 @@ function urlState(){
   if(PAGE==='area'&&AR.c)q.set('area',AR.c);
   if(PAGE==='insights')q.set('ins',INS);
   if(PAGE==='products'&&CATT!=='products')q.set('cat',CATT);
+  if(AP.k)q.set('asset',AP.k);
   if(PAGE==='europe')q.set('zone',EU.sel);
   return q;
 }
@@ -10348,6 +10447,7 @@ function syncUrl(){
   if(AREA.A.includes(g('area'))){AR.c=g('area');store.set('bmw_area',AR.c)}
   if(INS_PIECES.some(p=>p.id===g('ins'))){INS=g('ins');store.set('bmw_ins',INS)}
   if(CAT_TABS.some(t=>t[0]===g('cat'))){CATT=g('cat');store.set('bmw_cattab',CATT)}
+  if(AP_RE.test(g('asset')))AP.url=g('asset');
   if(g('view')==='gate2'){G2.on=true;G2.go=true;G2.goId='sitG2';if(G2_W.some(x=>x[0]===g('window')))G2.w=g('window');if(G2_T.some(x=>x[0]===g('tech')))G2.t=g('tech');store.set('bmw_g2',JSON.stringify({w:G2.w,t:G2.t}))}
   if(EUZ[g('zone')]){EU.sel=g('zone');store.set('bmw_euzone',EU.sel)}
   // a link names its page, and one with no page is the dashboard's
@@ -10370,7 +10470,7 @@ newsShow();
 // the admin page is never reopened at start-up (and its code is not set up yet here)
 applyLens();
 showPage(store.get('bmw_page')==='admin'?'data':store.get('bmw_page'));renderGuide();
-URLHOOK=syncUrl;syncUrl();try{arNavDot()}catch(e){logErr('your area: saved areas',e)}
+URLHOOK=syncUrl;syncUrl();if(AP.url)openAsset(AP.url);try{arNavDot()}catch(e){logErr('your area: saved areas',e)}
 try{renderCmp2()}catch(e){logErr('compare periods',e)}
 try{bldNavDot()}catch(e){logErr('dashboard builder',e)}
 /* ---------- admin ---------- */
@@ -10792,7 +10892,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
