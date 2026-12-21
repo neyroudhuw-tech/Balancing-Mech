@@ -650,6 +650,8 @@ body.rail .railbtn{margin:6px 0 0;transform:scaleX(-1)}
 body.rail .side nav a[data-pg],body.rail .side nav a.navlink,body.rail .side nav button{justify-content:center;padding:7px 0}
 body.rail .ndot{position:absolute;margin:0;transform:translate(14px,-10px)}
 body.rail .side nav a[data-pg]{position:relative}
+.side .sidehd.on{color:var(--ink)}
+.side .sidehd.on .nt::before{content:"";display:inline-block;width:3px;height:.9em;border-radius:2px;background:var(--green);margin-right:6px;vertical-align:-1px}
 body.rail .pulse{justify-content:center;padding:7px 0}
 body.rail .theme{flex-direction:column}
 @media(max-width:767px){body.rail{display:block}.railbtn{display:none}}
@@ -705,40 +707,52 @@ body.rail .theme{flex-direction:column}
   <nav aria-label="Home" class="navhome">
     <a href="?p=home" data-pg="home" data-key="home" title="Home"><i class="ni" aria-hidden="true">⌂</i><span class="nt">Home</span><span class="ndot" hidden></span></a>
   </nav>
-  <div class="sidehd" id="nvCons"><span class="nt">Constraint intelligence</span></div>
-  <nav aria-labelledby="nvCons">
+  <div class="sidehd" id="nvOver"><span class="nt">Overview</span></div>
+  <nav aria-labelledby="nvOver">
     <a href="?p=overview" data-pg="data" data-view="overview" data-key="overview" title="Command Centre"><i class="ni" aria-hidden="true">CC</i><span class="nt">Command Centre</span><span class="ndot" hidden></span></a>
     <a href="?p=live" data-pg="data" data-view="live" data-key="live" title="Live grid"><i class="ni" aria-hidden="true">LG</i><span class="nt">Live grid</span><span class="ndot" hidden></span></a>
+  </nav>
+  <div class="sidehd" id="nvGrid"><span class="nt">Grid intelligence</span></div>
+  <nav aria-labelledby="nvGrid">
     <a href="?p=day" data-pg="data" data-view="day" data-key="day" title="Daily settlement" id="navDay"><i class="ni" aria-hidden="true">DS</i><span class="nt">Daily settlement</span><span class="ndot" hidden></span></a>
     <a href="?p=forecasts" data-pg="forecasts" data-key="forecasts" title="48h forecasts" id="navFc"><i class="ni" aria-hidden="true">FC</i><span class="nt">48h forecasts</span><span class="ndot" hidden></span></a>
-    <a href="?p=owners" data-pg="data" data-view="owners" data-key="owners" title="League tables"><i class="ni" aria-hidden="true">LT</i><span class="nt">League tables</span><span class="ndot" hidden></span></a>
-    <a href="?p=compare" data-pg="data" data-view="compare" data-key="compare" title="Compare days"><i class="ni" aria-hidden="true">CD</i><span class="nt">Compare days</span><span class="ndot" hidden></span></a>
     <a href="?p=evidence" data-pg="evidence" data-key="evidence" title="What needs fixing"><i class="ni" aria-hidden="true">WF</i><span class="nt">What needs fixing</span><span class="ndot" hidden></span></a>
   </nav>
-  <div class="sidehd" id="nvOpp"><span class="nt">Market opportunities</span></div>
-  <nav aria-labelledby="nvOpp">
+  <div class="sidehd" id="nvInv"><span class="nt">Investment intelligence</span></div>
+  <nav aria-labelledby="nvInv">
     <a href="?p=siting" data-pg="siting" data-key="siting" title="Where to build"><i class="ni" aria-hidden="true">WB</i><span class="nt">Where to build</span><span class="ndot" hidden></span></a>
     <a href="?p=batteries" data-pg="battrev" data-key="batteries" title="Battery revenue"><i class="ni" aria-hidden="true">BR</i><span class="nt">Battery revenue</span><span class="ndot" hidden></span></a>
-    <a href="?p=area" data-pg="area" data-key="area" title="Your area"><i class="ni" aria-hidden="true">YA</i><span class="nt">Your area</span><span class="ndot" hidden></span></a>
+    <a href="?p=owners" data-pg="data" data-view="owners" data-key="owners" title="League tables"><i class="ni" aria-hidden="true">LT</i><span class="nt">League tables</span><span class="ndot" hidden></span></a>
+  </nav>
+  <div class="sidehd" id="nvRes"><span class="nt">Research</span></div>
+  <nav aria-labelledby="nvRes">
     <a href="?p=europe" data-pg="europe" data-key="europe" title="Europe: one market day"><i class="ni" aria-hidden="true">EU</i><span class="nt">Europe: one market day</span><span class="ndot" hidden></span></a>
-  </nav>
-  <div class="sidehd" id="nvExp"><span class="nt">Grid explained</span></div>
-  <nav aria-labelledby="nvExp">
-    <a href="?p=guide" data-pg="guide" data-key="guide" title="Balancing and your bill"><i class="ni" aria-hidden="true">£</i><span class="nt">Balancing and your bill</span><span class="ndot" hidden></span></a>
     <a href="?p=insights" data-pg="insights" data-key="insights" title="Insights"><i class="ni" aria-hidden="true">IN</i><span class="nt">Insights</span><span class="ndot" hidden></span></a>
+    <a href="?p=compare" data-pg="data" data-view="compare" data-key="compare" title="Compare days"><i class="ni" aria-hidden="true">CD</i><span class="nt">Compare days</span><span class="ndot" hidden></span></a>
   </nav>
-  <div class="sidehd" id="nvTools"><span class="nt">Workspace and tools</span></div>
-  <nav aria-labelledby="nvTools">
+  <div class="sidehd" id="nvWork"><span class="nt">My workspace</span></div>
+  <nav aria-labelledby="nvWork">
+    <a href="?p=area" data-pg="area" data-key="area" title="Your area"><i class="ni" aria-hidden="true">YA</i><span class="nt">Your area</span><span class="ndot" hidden></span></a>
     <a href="?p=builder" data-pg="builder" data-key="builder" title="Dashboard builder"><i class="ni" aria-hidden="true">DB</i><span class="nt">Dashboard builder</span><span class="ndot" hidden></span></a>
+    <button type="button" id="navAlerts" aria-haspopup="dialog" title="Desktop app and morning alert"><i class="ni" aria-hidden="true">AL</i><span class="nt">Alerts</span></button>
+  </nav>
+  <div class="sidehd" id="nvDocs"><span class="nt">Data and documentation</span></div>
+  <nav aria-labelledby="nvDocs">
     <a href="?p=data" data-pg="products" data-key="data" title="Data products and specs"><i class="ni" aria-hidden="true">DP</i><span class="nt">Data products and specs</span><span class="ndot" hidden></span></a>
+    <a href="?p=guide" data-pg="guide" data-key="guide" title="Balancing and your bill"><i class="ni" aria-hidden="true">£</i><span class="nt">Balancing and your bill</span><span class="ndot" hidden></span></a>
+    <button type="button" id="specBtn" title="Download the specification: pages, sections, data products, sources and caveats"><i class="ni" aria-hidden="true">SP</i><span class="nt">Specification (download)</span></button>
+    <a href="?p=about" data-pg="about" data-key="about" title="About, sources and terms"><i class="ni" aria-hidden="true">AB</i><span class="nt">About, sources and terms</span><span class="ndot" hidden></span></a>
+  </nav>
+  <div id="admGrp">
+  <div class="sidehd" id="nvAdmin"><span class="nt">Administration</span></div>
+  <nav aria-labelledby="nvAdmin">
+    <a href="?p=admin" data-pg="admin" data-key="admin" id="admBtn" title="Admin"><i class="ni" aria-hidden="true">⚙</i><span class="nt">Admin</span><span class="ndot" hidden></span></a>
   </nav>
   </div>
+  </div>
   <div class="sidefoot">
-  <nav aria-label="About and settings" id="aboutNav" class="footstrip">
+  <nav aria-label="ConstraintIQ Pro" id="aboutNav" class="footstrip">
     <a href="?p=pro" data-pg="pro" data-key="pro" title="ConstraintIQ Pro (coming soon)"><i class="ni" aria-hidden="true">PR</i><span class="nt">Pro</span></a>
-    <a href="?p=about" data-pg="about" data-key="about" title="About, sources and terms"><i class="ni" aria-hidden="true">AB</i><span class="nt">About</span></a>
-    <button type="button" id="specBtn" title="Download the specification"><i class="ni" aria-hidden="true">SP</i><span class="nt">Spec</span></button>
-    <a href="?p=admin" data-pg="admin" data-key="admin" id="admBtn" title="Admin"><i class="ni" aria-hidden="true">⚙</i><span class="nt">Admin</span></a>
   </nav>
   <div class="sidehd" id="themeHd">Appearance</div>
   <div class="theme" role="group" aria-labelledby="themeHd" id="themeSw"><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button><button type="button" data-theme="auto">Auto</button></div>
@@ -5436,7 +5450,7 @@ let PAGE='data';
 // Admin is for whoever keeps the data: the desktop app, a copy on this computer (npm run web or the file itself)
 // and the tests. The public web copies (GitHub Pages, Cloudflare) leave it out.
 const ADMIN_ON=!!window.bmw?.desktop||location.protocol==='file:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||!!(TEST&&!TEST.publicWeb);
-if(!ADMIN_ON)$('#admBtn').remove();
+if(!ADMIN_ON)$('#admGrp').remove();
 // The dashboard (#pgData, PAGE 'data') has views (DVIEW): the Command Centre (overview, the default), the whole
 // day (day), the live map (live), Compare days (compare) and Owners over a period (owners). They show the same
 // sections in different ways (CSS on data-view), so nothing is ever in two places. URL keys (?p=) differ from the
@@ -5470,6 +5484,8 @@ function showPage(p){
   document.body.classList.toggle('pg-europe',PAGE==='europe');
   $('#pgData').dataset.view=DVIEW;$('#viewH').textContent=VIEWH[DVIEW]||'';
   const nk=navKey();document.querySelectorAll('#side [data-key]').forEach(b=>{if(b.dataset.key===nk)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  // the menu group holding the current page is marked too, so the section shows as well as the page
+  for(const n of document.querySelectorAll('#pgTabs nav[aria-labelledby]'))document.getElementById(n.getAttribute('aria-labelledby'))?.classList.toggle('on',!!n.querySelector('[aria-current=page]'));
   pageTitle();
   closeSide();
   if(PAGE==='admin')openAdmin();
@@ -5479,7 +5495,7 @@ function showPage(p){
   if(PAGE==='evidence'){renderEvidence();loadCosts()}
   if(PAGE==='insights'){renderInsights();renderSiting();renderArea();if(MODEL)loadCosts()}
   if(PAGE==='forecasts'){loadDemand();loadLab();loadTrack();renderForecasts()}
-  if(PAGE==='siting')renderSiting();renderArea();
+  if(PAGE==='siting'){renderSiting();renderArea()}
   if(PAGE==='area')renderArea();
   if(PAGE==='battrev')renderBr();
   if(PAGE==='pro')renderPro();
@@ -7152,7 +7168,7 @@ $('#railBtn').addEventListener('click',()=>{const on=!document.body.classList.co
 // the desktop app and morning alert, as a dialog
 function alertsOpen(on){const b=$('#alertsBand');b.classList.toggle('open',on);document.querySelector('.alertsBack')?.remove();
   if(on){const k=document.createElement('div');k.className='alertsBack';k.addEventListener('click',()=>alertsOpen(false));document.body.append(k);b.focus()}else $('#alertsBtn').focus()}
-$('#alertsBtn').addEventListener('click',()=>{closeSide();alertsOpen(true)});$('#alertsX').addEventListener('click',()=>alertsOpen(false));
+$('#alertsBtn').addEventListener('click',()=>{closeSide();alertsOpen(true)});$('#navAlerts').addEventListener('click',()=>{closeSide();alertsOpen(true)});$('#alertsX').addEventListener('click',()=>alertsOpen(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#alertsBand').classList.contains('open'))alertsOpen(false)});
 /* ---------- watchlist ---------- */
 // Stations starred in the station table, shown for the loaded day (bmw_watch). Three free; as many as you like with Pro.

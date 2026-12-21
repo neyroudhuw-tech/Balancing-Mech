@@ -2,14 +2,16 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-001.
+Last updated: 21 December 2026, after WP-002.
 
 ## Current position
 
 | Work package | Status |
 |---|---|
-| WP-001 Repository and architecture discovery | **Complete, awaiting owner approval** |
-| WP-002 onwards | Not started (waiting for approval of the audit) |
+| WP-001 Repository and architecture discovery | Complete, approved 21 December 2026 |
+| WP-002 Navigation restructuring | Complete |
+| WP-003 Visual design system | In progress |
+| WP-004 Command Centre | Not started (owner asked for it after WP-003) |
 
 ## Completed tasks
 
@@ -29,6 +31,24 @@ Deliverables in `docs/audit/`:
 
 No application code, data or configuration was changed.
 
+### WP-002 (21 December 2026)
+
+- The menu is now Home, then **Overview** (Command Centre, Live grid), **Grid intelligence** (Daily settlement, 48h forecasts,
+  What needs fixing), **Investment intelligence** (Where to build, Battery revenue, League tables), **Research** (Europe,
+  Insights, Compare days), **My workspace** (Your area, Dashboard builder, Alerts), **Data and documentation** (Data products
+  and specs, Balancing and your bill, the specification download, About) and **Administration** (Admin, only where Admin is
+  available). Pro and Appearance stay in the footer.
+- The heading of the group holding the current page is marked, as well as the page itself.
+- "Alerts" in My workspace opens the existing desktop app and morning alert dialog (the header bell still does too).
+- Not added, because they don't exist yet: Saved assets, Saved searches, Reports, a Methodology page. They go in when built
+  (no placeholders). "Balancing and your bill", which the master plan didn't place, sits in Data and documentation.
+- Fixed audit defect 1: `showPage` no longer redraws Your area on every page change.
+- Every `?p=` key and alias still works; no page removed. Files: `app/index.html`, `test/headless.test.mjs`, `CLAUDE.md`.
+- Tests: full suite 137/137 pass; the menu test now checks every group and its order, that no page is missing or listed
+  twice, the group marker, the Alerts item, and old links (`battrev`, `products`, `thr`). Checked in Chromium at
+  1440 × 900 (menu, keyboard Tab order, Enter on a link), the 64 px rail, and the phone drawer at 390 × 844 (it closes
+  after choosing a page).
+
 ## Test results
 
 | Check | Result |
@@ -45,7 +65,7 @@ No application code, data or configuration was changed.
 
 ## Known defects (from the audit, not fixed)
 
-1. `showPage` runs `renderArea()` on every page change (missing braces, `app/index.html` line 5482). Low.
+1. ~~`showPage` runs `renderArea()` on every page change~~ fixed in WP-002.
 2. Insights writes an empty `ins=` to the address before a piece is chosen. Cosmetic.
 3. `?p=admin` links never open Admin directly (by design). Note for WP-030.
 
@@ -89,5 +109,5 @@ The master order holds, with these adjustments found by the audit:
 
 ## Next recommended task
 
-On approval: the documentation part of WP-023 (financial data dictionary and calculation register), then WP-002.
-If the owner prefers the master order unchanged, start WP-002.
+WP-003, then WP-004 (as the owner asked). The WP-023 data dictionary is still recommended before WP-004's financial
+terminology changes; WP-004 will keep the existing calculations and only document and label them.

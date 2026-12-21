@@ -503,18 +503,39 @@ test('home: a first visit opens on what the site does and the day as five questi
   assert.deepEqual(errors, []);
 });
 
-test('the menu is Home, then the three products and the tools, with real links for every page', async () => {
+test('the menu is Home, then Overview, the intelligence and research groups, the workspace, documentation and Admin, with real links for every page', async () => {
   const {w} = await openPage();
   const groups = [...w.document.querySelectorAll('#pgTabs nav[aria-labelledby]')].map(n => [w.document.getElementById(n.getAttribute('aria-labelledby')).textContent, n.querySelectorAll('a[data-key]').length]);
-  assert.deepEqual(groups, [['Constraint intelligence', 7], ['Market opportunities', 4], ['Grid explained', 2], ['Workspace and tools', 2]]);
+  assert.deepEqual(groups, [['Overview', 2], ['Grid intelligence', 3], ['Investment intelligence', 3], ['Research', 3], ['My workspace', 2], ['Data and documentation', 3], ['Administration', 1]]);
+  // every group in order, with its pages in order (WP-002); Alerts opens the morning alert and the specification downloads, as before
+  const keys = id => [...w.document.querySelectorAll(`nav[aria-labelledby=${id}] a[data-key]`)].map(a => a.dataset.key);
+  assert.deepEqual(keys('nvOver'), ['overview', 'live']);
+  assert.deepEqual(keys('nvGrid'), ['day', 'forecasts', 'evidence']);
+  assert.deepEqual(keys('nvInv'), ['siting', 'batteries', 'owners']);
+  assert.deepEqual(keys('nvRes'), ['europe', 'insights', 'compare']);
+  assert.deepEqual(keys('nvWork'), ['area', 'builder']);
+  assert.deepEqual(keys('nvDocs'), ['data', 'guide', 'about']);
+  assert.ok(w.document.querySelector('nav[aria-labelledby=nvWork] #navAlerts'));
+  assert.ok(w.document.querySelector('nav[aria-labelledby=nvDocs] #specBtn'));
+  w.document.querySelector('#navAlerts').click(); assert.ok(w.document.querySelector('#alertsBand').classList.contains('open'));
+  w.document.querySelector('#alertsX').click(); assert.ok(!w.document.querySelector('#alertsBand').classList.contains('open'));
+  // the group of the page on screen is marked, and only that one
+  w.document.querySelector('#side a[data-key=siting]').click();
+  assert.deepEqual([...w.document.querySelectorAll('#pgTabs .sidehd.on')].map(e => e.id), ['nvInv']);
+  w.document.querySelector('#side a[data-key=compare]').click();
+  assert.deepEqual([...w.document.querySelectorAll('#pgTabs .sidehd.on')].map(e => e.id), ['nvRes']);
+  w.document.querySelector('#side a[data-key=home]').click();
+  assert.deepEqual([...w.document.querySelectorAll('#pgTabs .sidehd.on')].map(e => e.id), []);
   assert.equal(w.document.querySelector('#pgTabs nav:first-child a[data-key]').dataset.key, 'home');
-  // one league tables item; the live pulse is a status, not a link; alerts are a bell in the header; Pro, About, the specification and Admin sit in the footer strip
+  // one league tables item; the live pulse is a status, not a link; alerts are also a bell in the header; Pro sits in the footer strip
   assert.equal([...w.document.querySelectorAll('#side a')].filter(a => /League tables/.test(a.textContent)).length, 1);
   assert.equal(w.document.querySelector('#pulse').tagName, 'DIV'); assert.equal(w.document.querySelector('#pulse').getAttribute('role'), 'status');
   assert.ok(w.document.querySelector('header #alertsBtn')); assert.equal(w.document.querySelector('#side #alertsBtn'), null);
-  assert.deepEqual([...w.document.querySelectorAll('#aboutNav [data-key], #aboutNav button')].map(e => e.dataset.key || e.id), ['pro', 'about', 'specBtn', 'admin']);
+  assert.deepEqual([...w.document.querySelectorAll('#aboutNav [data-key], #aboutNav button')].map(e => e.dataset.key || e.id), ['pro']);
   const hrefs = [...w.document.querySelectorAll('#side a[data-key]')].map(a => a.getAttribute('href'));
-  for (const k of ['overview', 'live', 'day', 'forecasts', 'evidence', 'siting', 'area', 'batteries', 'owners', 'europe', 'guide', 'compare', 'builder', 'data', 'about', 'admin']) assert.ok(hrefs.includes('?p=' + k), k);
+  for (const k of ['home', 'overview', 'live', 'day', 'forecasts', 'evidence', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'compare', 'builder', 'data', 'pro', 'about', 'admin']) assert.ok(hrefs.includes('?p=' + k), k);
+  // every page the app can show is in the menu once (no page orphaned)
+  assert.equal(new Set(hrefs).size, hrefs.length);
 });
 
 test('charts: a line of the day\'s figures above the main charts, and 16:00 to 19:00 shaded on the half-hourly forecasts', async () => {
@@ -622,7 +643,12 @@ test('command centre: the dashboard’s first view, with a brief, four figures, 
   const c = await openPage({url: 'https://example.test/?p=live'}); assert.equal(c.$('#pgData').dataset.view, 'live');
   const d = await openPage({url: 'https://example.test/?tab=trades&flag=3'}); assert.equal(d.$('#pgData').dataset.view, 'overview');
   assert.deepEqual([...d.w.document.querySelectorAll('#pgData>[data-tab].tabon')].map(e => e.id), ['trdSec']); assert.equal(d.$('#thr').value, '3');
-  for (const x of [{w}, b, c, d]) x.w.close();
+  // old links still open the same pages after the menu moved (WP-002): battrev, products, thr, and every page key
+  const e = await openPage({url: 'https://example.test/?p=battrev'}); assert.equal(e.T.PAGE(), 'battrev');
+  const f = await openPage({url: 'https://example.test/?p=products'}); assert.equal(f.T.PAGE(), 'products');
+  const g = await openPage({url: 'https://example.test/?p=owners&thr=4'}); assert.equal(g.$('#pgData').dataset.view, 'owners'); assert.equal(g.$('#thr').value, '4');
+  assert.equal(g.$('#nvInv').classList.contains('on'), true, 'the group of a linked page is marked from the start');
+  for (const x of [{w}, b, c, d, e, f, g]) x.w.close();
 });
 
 test('owner map in the page matches data/owners.csv', () => {
@@ -3768,7 +3794,7 @@ test('go-live: on a domain of its own the page finds its proxy, and the About pa
     $('footer.band [data-goabout]').click();
     assert.equal($('#pgAbout').hidden, false);
     assert.equal(w.localStorage.getItem('bmw_page'), 'about');
-    assert.equal($('#aboutNav [data-pg=about]').getAttribute('aria-current'), 'page');
+    assert.equal($('#side a[data-key=about]').getAttribute('aria-current'), 'page');
     const body = text($('#pgAbout'));
     assert.match(body, /No cookies, no advertising and no tracking scripts/);
     assert.match(body, /The address itself is not kept/);
@@ -3780,6 +3806,7 @@ test('go-live: on a domain of its own the page finds its proxy, and the About pa
     assert.match(text($('#aboutContact')), /please tell us at corrections@constraintiq\.uk, with the station/);
     assert.equal($('#aboutContact a').getAttribute('href'), 'mailto:corrections@constraintiq.uk');
     assert.equal($('#admBtn'), null, 'no Admin on a public domain');
+    assert.equal($('#nvAdmin'), null, 'nor its heading');
     assert.deepEqual(errors, []);
   } finally { w.close(); }
 });
