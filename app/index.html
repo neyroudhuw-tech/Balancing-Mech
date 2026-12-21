@@ -148,6 +148,7 @@ svg .icx{stroke:var(--ink2);stroke-width:1;stroke-dasharray:3 3;pointer-events:n
 /* dashboard builder */
 .btiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:14px;margin:16px 0 30px}
 .btile{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.bsrc{margin:8px 0 0;font-size:14px}.bsrc summary{cursor:pointer;color:var(--link)}.bsrc .icdl{margin:6px 0}.bdue,.bshare{margin:10px 0}
 .btile.wide{grid-column:1/-1}
 .btile header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 10px;align-items:flex-start}
 .btile h3{margin:4px 0}
@@ -9136,11 +9137,74 @@ const BLD_TPL={
     {title:'Energy turned down by region',product:'regions',chart:'bar',x:'region',y:['turned_down_mwh'],wide:true},
     {title:'Bid money by region (negative: units paid NESO)',product:'regions',chart:'bar',x:'region',y:['bids_gbp']},
     {title:'Turned up by region',product:'regions',chart:'bar',x:'region',y:['turned_up_mwh']},
-    {title:'Wind against its forecast',product:'wind',table:'detail',chart:'line',x:'start',y:['wind_outturn_mw','wind_forecast_mw','difference_mw'],wide:true}]
+    {title:'Wind against its forecast',product:'wind',table:'detail',chart:'line',x:'start',y:['wind_outturn_mw','wind_forecast_mw','difference_mw'],wide:true}],
+  // WP-017: one per role. Period and reference tiles fill in once their data is added up on their own pages.
+  'Battery developer':[
+    {title:'What batteries earned, per MW a year',product:'battrev',chart:'bar',x:'station',y:['gbp_per_mw_year'],sort:'desc',limit:15,wide:true},
+    {title:'Turn-down paid per MW of storage, by region',product:'siting',chart:'bar',x:'region',y:['turn_down_per_mw_built_gbp']},
+    {title:'Battery projects by region and status',product:'pipeline',chart:'stack',x:'region',series:'status',y:['mw']},
+    {title:'Batteries and gas turned up, by half-hour',product:'battgas',table:'detail',chart:'line',x:'start',y:['battery_mwh','gas_mwh'],wide:true}],
+  'Energy trader':[
+    {title:'System buy price against the market index',product:'prices',table:'detail',chart:'line',x:'start',y:['system_buy_price','market_index'],wide:true},
+    {title:'Cost by half-hour',product:'halfhours',chart:'stack',x:'start',y:['offers_gbp','bids_gbp','trades_gbp'],wide:true},
+    {title:'De-rated margin',product:'margin',table:'detail',chart:'line',x:'start',y:['derated_margin_mw']},
+    {title:'Wind against its forecast',product:'wind',table:'detail',chart:'line',x:'start',y:['wind_outturn_mw','wind_forecast_mw']},
+    {title:'NESO trades by link',product:'trades',chart:'bar',x:'group',y:['cost_gbp'],sort:'desc',limit:10},
+    {title:'System warnings',product:'warnings',table:'detail',chart:'table',x:'',y:[]}],
+  'Renewable developer':[
+    {title:'Energy turned down by region',product:'regions',chart:'bar',x:'region',y:['turned_down_mwh'],wide:true},
+    {title:'Turn-down paid for, by fuel',product:'turndown',chart:'bar',x:'fuel',y:['paid_by_neso_gbp'],sort:'desc'},
+    {title:'Wind turn-down paid, by region (period)',product:'siting',chart:'bar',x:'region',y:['wind_turn_down_gbp']},
+    {title:'Projects by technology and status',product:'area',chart:'stack',x:'technology',series:'status',y:['mw'],wide:true},
+    {title:'Wind against its forecast',product:'wind',table:'detail',chart:'line',x:'start',y:['wind_outturn_mw','wind_forecast_mw']}],
+  'Generator owner':[
+    {title:'Stations paid most to turn up',product:'rank',chart:'bar',x:'group',y:['offers_gbp'],sort:'desc',limit:10,wide:true},
+    {title:'Average offer price against the market',product:'rank',chart:'bar',x:'group',y:['x_market'],sort:'desc',limit:10},
+    {title:'Paid with no plan to run, by fuel',product:'hold',chart:'bar',x:'fuel',y:['from_zero_plan_gbp'],sort:'desc'},
+    {title:'Turn-up money by fuel',product:'fuelmix',chart:'bar',x:'fuel',y:['turn_up_gbp'],sort:'desc'},
+    {title:'Owner groups over a period',product:'owners',chart:'bar',x:'owner_group',y:['net_gbp'],sort:'desc',limit:10,wide:true}],
+  'Market analyst':[
+    {title:'Where the money went',product:'cost',chart:'bar',x:'item',y:['value_gbp']},
+    {title:'Balancing costs and constraints by day (NESO)',product:'costs',table:'detail',chart:'line',x:'date',y:['total_gbp','constraints_gbp'],wide:true},
+    {title:'Compared days',product:'compare',table:'detail',chart:'line',x:'date',y:['bm_net_gbp','trades_gbp'],wide:true},
+    {title:'Generation share by fuel',product:'fuelmix',chart:'bar',x:'fuel',y:['share'],sort:'desc'},
+    {title:'Demand forecast misses',product:'demfc',chart:'line',x:'date',y:['forecast_miss_mw']}]
 };
+const BLD_ROLES=['Battery developer','Energy trader','Renewable developer','Generator owner','Market analyst'];
+// a board made safe: tiles cleaned, a dashboard date (a day to load, or '' for the loaded day), a report schedule
+const BLD_EVERY=[['off','No schedule'],['daily','Every day'],['weekly','Every week'],['monthly','Every month']];
+function bldBoardClean(b,keepIds){
+  const tiles=(Array.isArray(b?.tiles)?b.tiles:[]).map(bldClean).filter(Boolean).map(t=>keepIds?t:{...t,id:bldId()});
+  const D=typeof b?.date==='string'&&/^\d{4}-\d\d-\d\d$/.test(b.date)&&b.date>='2016-01-01'&&b.date<=londonToday()?b.date:'';
+  const ev=BLD_EVERY.some(([k])=>k===b?.sched?.every)?b.sched.every:'off',last=/^\d{4}-\d\d-\d\d$/.test(b?.sched?.last||'')?b.sched.last:'';
+  return {tiles,date:D,sched:{every:ev,last}};
+}
+// when a scheduled report is next due (no backend: it is prepared when the dashboard is next opened)
+function bldDue(sc,today){
+  if(!sc||sc.every==='off')return null;if(!sc.last)return today;
+  const d=new Date(sc.last+'T12:00:00Z');if(sc.every==='daily')d.setUTCDate(d.getUTCDate()+1);else if(sc.every==='weekly')d.setUTCDate(d.getUTCDate()+7);else d.setUTCMonth(d.getUTCMonth()+1);
+  return d.toISOString().slice(0,10);
+}
+const bldIsDue=(b,today)=>{const n=bldDue(b?.sched,today);return !!n&&n<=today};
+function bldNavDot(){const a=$('#side [data-key=builder] .ndot');if(!a)return;const t=londonToday(),n=Object.values(BLD.boards).filter(b=>bldIsDue(b,t)).length;a.hidden=!n;a.title=n?`${n} dashboard report${n>1?'s':''} due`:''}
+// a shareable link: the layout only (tiles, date), never data, notes or keys
+const b64u={enc:s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),
+  dec:s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))};
+function bldShareLink(name){
+  const b=BLD.boards[name];if(!b)return '';
+  const o={n:name,d:b.date||'',t:b.tiles.map(t=>{const {id,note,noteAt,...r}=t;return r})};
+  const base=/^https?:/.test(location.protocol)?location.origin+location.pathname:'https://constraintiq.uk/';
+  return `${base}?p=builder&dash=${b64u.enc(JSON.stringify(o))}`;
+}
+function bldShareRead(q){
+  try{const o=JSON.parse(b64u.dec(q));if(!o||!Array.isArray(o.t))return null;const b=bldBoardClean({tiles:o.t,date:o.d});if(!b.tiles.length)return null;
+    return {name:String(o.n||'Shared dashboard').slice(0,60),board:b,skipped:o.t.length-b.tiles.length}}catch(e){return null}
+}
+// read when the builder is first drawn (bldClean needs the rest of the builder defined)
+let BSHARE=null,BSHARE_Q=new URLSearchParams(location.search).get('dash');
 function bldFromTpl(k){const L=BLD_TPL[k];if(!L)return null;let nm=k;if(BLD.boards[nm])for(let i=2;;i++)if(!BLD.boards[`${nm} (${i})`]){nm=`${nm} (${i})`;break}
-  BLD.boards[nm]={tiles:L.map(bldClean).filter(Boolean)};BLD.cur=nm;BED=null;bldSave();renderBuilder();bldMsg(`Made "${nm}" with ${BLD.boards[nm].tiles.length} tiles: change or remove any of them.`);return nm}
-const bldBoard=()=>BLD.boards[BLD.cur]||(BLD.boards[BLD.cur]={tiles:[]});
+  BLD.boards[nm]={tiles:L.map(bldClean).filter(Boolean),date:'',sched:{every:'off',last:''}};BLD.cur=nm;BED=null;bldSave();renderBuilder();bldMsg(`Made "${nm}" with ${BLD.boards[nm].tiles.length} tiles: change or remove any of them.`);return nm}
+const bldBoard=()=>BLD.boards[BLD.cur]||(BLD.boards[BLD.cur]={tiles:[],date:'',sched:{every:'off',last:''}});
 const bldId=()=>'t'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
 // a tile spec made safe: known product, table, chart, fields and choices only
 function bldClean(t){
@@ -9240,8 +9304,36 @@ function bldTileBody(t,d,id){
     return `<div class="scroll btab"><table class="ptab"><thead><tr>${cols.map(([,l,ty])=>`<th class="${BLD_TXT.includes(ty)?'':'num'}">${esc(l)}</th>`).join('')}</tr></thead><tbody>${P.slice(0,N).map(r=>`<tr>${cols.map(([k,,ty])=>`<td class="${BLD_TXT.includes(ty)?'':'num'}">${esc(String((ty==='text'?v=>v??'':bldFmt(ty))(r[k])))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${P.length>N?`<p class="small muted">The first ${N} of ${fmtN(P.length)}.</p>`:''}`}
   return `<div class="fig-box sm" id="${id}" data-iclabel="${esc(t.title)}"></div>${d.mixed?'<p class="small muted">These measures are in different units on one axis. Tick "Show as an index" to compare their shapes.</p>':''}`;
 }
+// what a tile's data is and where it comes from (WP-017)
+function bldAbout(t,d){
+  const p=d?.p||PRODUCTS.find(x=>x.id===t.product);if(!p)return '';const view=t.table==='detail'?p.detail:p.summary,F=Object.fromEntries(pFields(view).map(f=>[f.k,f]));
+  const used=[t.x,t.series,...t.y,...t.filters.map(c=>c.f)].filter((k,i,a)=>k&&a.indexOf(k)===i&&F[k]);
+  return `<details class="bsrc"><summary>About this data</summary><p>${esc(p.about||'')}</p>
+    <dl class="icdl"><dt>Source</dt><dd>${esc(p.source||'')}</dd><dt>Covers now</dt><dd>${esc(pCovers(p,MODEL))}</dd><dt>Each row</dt><dd>${esc(view.grain||'')}</dd>
+    ${used.map(k=>`<dt>${esc(F[k].label)}</dt><dd>${esc(F[k].desc)}</dd>`).join('')}</dl>
+    ${(p.notes||[]).length?`<ul class="small">${p.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
+    <p class="small"><button type="button" class="linkbtn" data-prod="${esc(p.id)}">Open the ${esc(p.name)} data product</button></p></details>`;
+}
+// the dashboard as a standalone report: each tile's chart (where drawn), its numbers and its sources; no scripts
+function bldReport(name){
+  const b=BLD.boards[name];if(!b)return '';
+  const parts=b.tiles.map(t=>{let d;try{d=bldData(t)}catch(e){d={err:'This tile could not be drawn.'}}
+    const p=d.p||PRODUCTS.find(x=>x.id===t.product),el=document.getElementById('bt-'+t.id),sv=el?chartSvg(el):null;
+    let body;
+    if(d.err)body=`<p>${esc(d.err)}</p>`;else if(d.wait)body=`<p>Not in this report: ${esc(pCovers(d.wait,MODEL))}.</p>`;else if(!d.n)body='<p>No rows match these filters.</p>';
+    else{const P=bldPoints(t,d),ks=d.table?d.cols.map(f=>f.k):Object.keys(P[0]||{}),hd=d.table?d.cols.map(f=>f.label):ks;
+      body=`${sv?`<div class="c">${sv.svg}</div>`:''}<table><thead><tr>${hd.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${P.slice(0,100).map(r=>`<tr>${ks.map(k=>`<td>${esc(typeof r[k]==='number'?fmtN(r[k],Math.abs(r[k])<10?2:0):String(r[k]??''))}</td>`).join('')}</tr>`).join('')}</tbody></table>${P.length>100?`<p class="m">The first 100 of ${fmtN(P.length)} rows.</p>`:''}`}
+    return `<section><h2>${esc(t.title)}</h2><p class="m">${esc(p?.name||t.product)} · ${t.table==='detail'?'full detail':'summed-up numbers'}${bldFiltTxt(t)?' · '+esc(bldFiltTxt(t)):''} · ${esc(p?pCovers(p,MODEL):'')}</p>${body}<p class="m">Source: ${esc(p?.source||'')}</p></section>`}).join('');
+  return `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>${esc(name)}: ConstraintIQ dashboard</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font:15px/1.5 system-ui,Segoe UI,sans-serif;color:#1d2329;max-width:960px;margin:32px auto;padding:0 18px}h1{font-size:26px;margin:0 0 6px}h2{font-size:19px;margin:28px 0 4px}.m{color:#5c6670;font-size:13px}table{border-collapse:collapse;font-size:13px;margin:8px 0}th,td{border-bottom:1px solid #dde3e8;padding:3px 8px;text-align:left}td{font-variant-numeric:tabular-nums}.c svg{max-width:100%;height:auto}</style></head>
+<body><p class="m">ConstraintIQ dashboard report</p><h1>${esc(name)}</h1><p class="m">Made ${esc(dayLabel(londonToday()))}. Day tiles: ${esc(MODEL?dayLabel(MODEL.D):'no day loaded')}${b.date?` (the dashboard is set to ${esc(dayLabel(b.date))})`:''}. All Balancing Mechanism figures are indicative settlement.</p>${parts||'<p>No tiles.</p>'}
+<footer class="m"><p>${esc(STAMP)}</p></footer></body></html>`;
+}
+let BDLOAD='';
+function bldLoadDate(D){if(!D||MODEL?.D===D||$('#go')?.disabled)return false;$('#date').value=D;$('#form').dispatchEvent(new Event('submit',{cancelable:true}));return true}
 function renderBuilder(){
   const el=$('#bldBody');if(!el||PAGE!=='builder')return;
+  if(BSHARE_Q){BSHARE=bldShareRead(BSHARE_Q)||{bad:true};BSHARE_Q=null}
   BROWS.clear();
   const B=bldBoard(),names=Object.keys(BLD.boards),ds=B.tiles.map(t=>{try{return bldData(t)}catch(e){logErr('dashboard builder tile',e);return {err:'This tile could not be drawn.'}}});
   el.innerHTML=`<div class="kick muted">Dashboard builder</div><h1>Dashboard builder</h1>
@@ -9255,7 +9347,20 @@ function renderBuilder(){
       <button type="button" class="ghost" data-bact="export">Export (JSON)</button>
       <label class="ghost bimp">Import (JSON)<input type="file" id="bldImp" accept=".json,application/json"></label>
     </div>
+    <div class="bboards pfilters" role="group" aria-label="This dashboard">
+      <button type="button" data-bact="dup">Duplicate</button>
+      <button type="button" data-bact="share">Copy a share link</button>
+      <button type="button" class="ghost" data-bact="export1">Export this dashboard</button>
+      <button type="button" class="ghost" data-bact="report">Download report (HTML)</button>
+      <label class="f">Dashboard date<input type="date" id="bldDate" value="${esc(B.date||'')}" min="2016-01-01" max="${londonToday()}"></label>
+      ${B.date?'<button type="button" class="ghost" data-bact="dateclear">Follow the loaded day</button>':''}
+      <label class="f">Scheduled report<select id="bldEvery">${BLD_EVERY.map(([k,l])=>`<option value="${k}"${(B.sched?.every||'off')===k?' selected':''}>${l}</option>`).join('')}</select></label>
+    </div>
+    <p class="small muted" id="bldDateNote">${bldDateNote(B)}</p>
+    ${bldDueHtml(B)}
+    ${bldShareHtml()}
     <p class="small" id="bldMsg" aria-live="polite"></p>
+    <div id="bldShareOut"></div>
     ${aiHtml()}
     <div class="btnrow"><button type="button" class="go" data-bact="add">Add a tile</button>${B.tiles.length?`<span class="small muted">${B.tiles.length} tile${B.tiles.length>1?'s':''}. Move them with the arrows; "Wide" takes the full row.</span>`:''}</div>
     <div id="bldEd"></div>
@@ -9267,10 +9372,30 @@ function renderBuilder(){
         <button type="button" data-bt="csv"${d.n?'':' disabled'}>CSV</button><button type="button" class="ghost" data-bt="rm" aria-label="Remove ${esc(t.title)}">Remove</button></div></header>
         <p class="small muted">${esc(p?.name||t.product)} · ${t.table==='detail'?'full detail':'summed-up numbers'}${ft?' · '+esc(ft):''}${d.n!=null&&!d.wait?` · ${fmtN(d.n)} row${d.n===1?'':'s'}`:''}</p>
         ${bldTileBody(t,d,'bt-'+t.id)}
+        ${bldAbout(t,d)}
         ${t.note?`<div class="bnote"><p>${esc(t.note)}</p><p class="small muted">Written by Claude from the numbers in this tile${t.noteAt?` on ${esc(t.noteAt)}`:''}. Check it against the chart: it describes, it does not explain why.</p></div>`:''}
       </article>`}).join(''):'<p class="note">No tiles yet. Add one, or ask for some above.</p>'}</div>`;
   B.tiles.forEach((t,i)=>{const d=ds[i];if(!d.err&&!d.wait&&d.n&&!['table','number'].includes(t.chart)&&$('#bt-'+t.id))mount('bt-'+t.id,e=>bldDraw(e,t,d))});
   if(BED)renderBed();
+  bldNavDot();
+  // a dashboard with its own date loads that day once when it is opened
+  if(B.date&&MODEL?.D!==B.date&&BDLOAD!==BLD.cur+'|'+B.date){BDLOAD=BLD.cur+'|'+B.date;if(bldLoadDate(B.date))bldMsg(`Loading ${dayLabel(B.date)}, this dashboard's date…`)}
+}
+function bldDateNote(B){
+  const day=MODEL?dayLabel(MODEL.D):'no day loaded yet';
+  if(!B.date)return `Day tiles show the day loaded on the dashboard (${esc(day)}). Set a date to keep this dashboard on one day. Period and reference tiles show what was last added up on their own pages; each says what it covers.`;
+  return MODEL?.D===B.date?`This dashboard is set to ${esc(dayLabel(B.date))}, and that day is loaded. Period and reference tiles show what was last added up on their own pages.`
+    :`This dashboard is set to ${esc(dayLabel(B.date))}; the loaded day is ${esc(day)}. <button type="button" class="linkbtn" data-bact="dateload">Load ${esc(dayLabel(B.date))}</button>`;
+}
+function bldDueHtml(B){
+  const ev=B.sched?.every||'off';if(ev==='off')return '';const today=londonToday(),n=bldDue(B.sched,today);
+  return n<=today?`<p class="note bdue">The ${ev==='daily'?'daily':ev==='weekly'?'weekly':'monthly'} report for this dashboard is due. <button type="button" class="go" data-bact="report">Download it now</button> <span class="small muted">There are no accounts or servers here, so reports are prepared when you open the dashboard, not emailed.</span></p>`
+    :`<p class="small muted">Next ${ev==='daily'?'daily':ev==='weekly'?'weekly':'monthly'} report due ${esc(dayLabel(n))}${B.sched.last?`; last made ${esc(dayLabel(B.sched.last))}`:''}. It is prepared when you open the dashboard on or after that day (the menu marks it), not emailed.</p>`;
+}
+function bldShareHtml(){
+  if(!BSHARE)return '';
+  if(BSHARE.bad)return `<p class="note">The shared dashboard in this link could not be read. <button type="button" class="ghost" data-bact="sharex">Dismiss</button></p>`;
+  return `<p class="note bshare">A dashboard was shared with you: <b>${esc(BSHARE.name)}</b>, ${BSHARE.board.tiles.length} tile${BSHARE.board.tiles.length>1?'s':''}${BSHARE.board.date?`, set to ${esc(dayLabel(BSHARE.board.date))}`:''}${BSHARE.skipped?` (${BSHARE.skipped} tile${BSHARE.skipped>1?'s':''} named data this version doesn't have)`:''}. It holds the layout only: the tiles show your own loaded data. <button type="button" class="go" data-bact="shareadd">Add it to my dashboards</button> <button type="button" class="ghost" data-bact="sharex">Dismiss</button></p>`;
 }
 /* the tile editor */
 function bedForm(){
@@ -9312,9 +9437,11 @@ function bldNewSpec(id){const p=PRODUCTS.find(x=>x.id===id)||PRODUCTS.find(pAvai
   return {title:p.name,product:p.id,table:'summary',chart:'bar',x:(fs.find(f=>f.k==='start')||fs.find(f=>!bldNum(f))||{}).k||'',y:[(fs.find(f=>bldNum(f)&&f.type!=='int')||fs.find(bldNum)||{}).k].filter(Boolean),series:'',agg:'sum',filters:[],sort:'x',limit:0,index:false,wide:false}}
 function bldMsg(m,err){const e=$('#bldMsg');if(e){e.textContent=m;e.className='small'+(err?' err':'')}}
 function bldAdd(spec){const t=bldClean(spec);if(!t)return null;bldBoard().tiles.push(t);bldSave();return t}
-function bldExport(){
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({kind:'bm-winners-dashboards',v:1,boards:BLD.boards},null,2)],{type:'application/json'}));
-  a.download='bm-winners-dashboards.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
+function bldExport(one){
+  const boards=one?{[one]:BLD.boards[one]}:BLD.boards,fn=one?`constraintiq-dashboard-${one.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'dashboard'}.json`:'bm-winners-dashboards.json';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({kind:'bm-winners-dashboards',v:1,boards},null,2)],{type:'application/json'}));
+  a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
+  return fn;
 }
 // merges dashboards from an export; a name already in use gets " (2)" and so on
 function bldImport(text){
@@ -9323,8 +9450,8 @@ function bldImport(text){
   let n=0,skipped=0;
   for(const [name,b] of Object.entries(o.boards)){if(!Array.isArray(b?.tiles))continue;
     let nm=String(name).slice(0,60)||'Imported';for(let i=2;BLD.boards[nm];i++)nm=`${String(name).slice(0,54)} (${i})`;
-    const tiles=b.tiles.map(bldClean);skipped+=tiles.filter(x=>!x).length;
-    BLD.boards[nm]={tiles:tiles.filter(Boolean).map(t=>({...t,id:bldId()}))};n++;if(n===1)BLD.cur=nm}
+    const c=bldBoardClean(b);skipped+=b.tiles.length-c.tiles.length;
+    BLD.boards[nm]=c;n++;if(n===1)BLD.cur=nm}
   if(!n)throw new Error('No dashboards in that file.');
   bldSave();return {n,skipped};
 }
@@ -9342,6 +9469,18 @@ document.addEventListener('click',e=>{
   if(a==='del'){if(BDEL!==BLD.cur){BDEL=BLD.cur;renderBuilder();$('[data-bact=del]')?.focus();return}
     const old=BLD.cur;delete BLD.boards[old];BDEL='';if(!Object.keys(BLD.boards).length)BLD.boards['My dashboard']={tiles:[]};BLD.cur=Object.keys(BLD.boards)[0];bldSave();renderBuilder();bldMsg(`Deleted "${old}".`);return}
   if(a==='export'){bldExport();bldMsg('Saved bm-winners-dashboards.json.');return}
+  if(a==='export1'){const fn=bldExport(BLD.cur);bldMsg(`Saved ${fn}.`);return}
+  if(a==='dup'){const src=BLD.cur;let nm=`${src} (copy)`.slice(0,60);for(let i=2;BLD.boards[nm];i++)nm=`${src.slice(0,50)} (copy ${i})`;
+    BLD.boards[nm]={...JSON.parse(JSON.stringify(bldBoard())),sched:{every:'off',last:''}};BLD.boards[nm].tiles.forEach(t=>t.id=bldId());BLD.cur=nm;BED=null;bldSave();renderBuilder();bldMsg(`Made "${nm}", a copy of "${src}".`);return}
+  if(a==='share'){const u=bldShareLink(BLD.cur),o=$('#bldShareOut');
+    o.innerHTML=`<label class="f">Share link (the layout only: no data, notes or keys)<input id="bldShareUrl" readonly value="${esc(u)}"></label>`;
+    (navigator.clipboard?.writeText?navigator.clipboard.writeText(u):Promise.reject()).then(()=>bldMsg('Copied a link to this dashboard. Anyone who opens it can add the layout to their own dashboards.'),()=>{bldMsg('Copy the link below.');$('#bldShareUrl')?.select?.()});return}
+  if(a==='shareadd'&&BSHARE&&!BSHARE.bad){let nm=BSHARE.name;for(let i=2;BLD.boards[nm];i++)nm=`${BSHARE.name.slice(0,54)} (${i})`;BLD.boards[nm]=BSHARE.board;BLD.cur=nm;BSHARE=null;bldSave();renderBuilder();bldMsg(`Added "${nm}".`);return}
+  if(a==='sharex'){BSHARE=null;renderBuilder();return}
+  if(a==='report'){const B=bldBoard(),fn=`constraintiq-dashboard-${BLD.cur.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'dashboard'}-${londonToday()}.html`;
+    savePage(fn,bldReport(BLD.cur));if(B.sched&&B.sched.every!=='off')B.sched.last=londonToday();bldSave();renderBuilder();bldMsg(`Saved ${fn}.`);return}
+  if(a==='dateload'){const B=bldBoard();if(B.date&&!bldLoadDate(B.date))bldMsg('A day is already loading: try again when it has finished.',true);return}
+  if(a==='dateclear'){bldBoard().date='';bldSave();renderBuilder();bldMsg('This dashboard now follows the loaded day.');return}
   if(a==='aikey'){aiSaveKey();return}
   if(a==='aikeyrm'){aiSaveKey(true);return}
   if(a==='ask'){aiSuggest();return}
@@ -9360,6 +9499,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
   if(e.target.id==='bldTpl'){if(e.target.value)bldFromTpl(e.target.value);return}
   if(e.target.id==='bldSel'){BLD.cur=e.target.value;BED=null;BDEL='';bldSave();renderBuilder();return}
+  if(e.target.id==='bldDate'){const v=e.target.value,B=bldBoard();if(v&&!(v>='2016-01-01'&&v<=londonToday())){bldMsg('Choose a day from 2016 to today.',true);return}B.date=v;bldSave();BDLOAD='';renderBuilder();return}
+  if(e.target.id==='bldEvery'){const B=bldBoard();B.sched={every:e.target.value,last:B.sched?.last||''};bldSave();renderBuilder();bldMsg(e.target.value==='off'?'No scheduled report.':`A ${e.target.value==='daily'?'daily':e.target.value==='weekly'?'weekly':'monthly'} report: it is prepared when you open this dashboard and it is due.`);return}
   if(e.target.id==='bldImp'){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const {n,skipped}=bldImport(String(r.result));renderBuilder();bldMsg(`Imported ${n} dashboard${n>1?'s':''}${skipped?`; ${skipped} tile${skipped>1?'s':''} named a data product this version doesn't have and were left out`:''}.`)}catch(x){bldMsg(x.message,true)}};r.readAsText(f);return}
   if(!e.target.closest('#bedForm'))return;
   bedRead();
@@ -9509,7 +9650,7 @@ const SPEC={
     ['Battery revenue','What each battery in the Balancing Mechanism earned over a period of up to 92 days, in total and per MW of export power a year: the Balancing Mechanism, NESO\'s frequency response and reserve auctions, and an estimate of wholesale trading; ranked, and added up by owner group, route to market (lead party) and region, with the fleet day by day.'],
     ['Command Centre','The default page: a three-sentence brief of the loaded day worked out in the page (cost against the week before and per home, the share NESO flagged as system actions, Scotland turn-down against England and Wales turn-up, gas against batteries 16:00–19:00, the highest × market), four headline figures, the map beside top cost drivers, wind forecast misses and the next 48 hours, and every dashboard section in six tabs (cost, units and owners, batteries and gas, turn-downs and regions, interconnectors and trades, system, fuel and bills). Daily settlement shows the same sections in one page; Live grid, Compare days and Owner league tables are pages of their own. The menu has four groups, a live pulse, the lens, status dots and a collapsed icon rail.'],
     ['ConstraintIQ Pro (coming soon)','A page announcing a planned subscription for people who use the data at work (longer history, every Great Britain download, an unlimited watchlist). Not on sale: nothing is bought or kept on the site. The watchlist (three stations) is free now.'],
-    ['Dashboard builder','Make your own dashboards from any data product: each tile is a line, bar, stacked bar, scatter, table or single number, with the columns, grouping, filters, sorting and limit you choose. Dashboards are saved by name in this browser or app, and can be exported and imported as JSON. Optional AI help (Claude, with your own key) suggests tiles from a plain-English request and writes a short neutral commentary on a tile.'],
+    ['Dashboard builder','Make your own dashboards from any data product: each tile is a line, bar, stacked bar, scatter, table or single number, with the columns, grouping, filters, sorting and limit you choose. Dashboards are saved by name in this browser or app, can be duplicated, set to a day of their own, shared as a link (the layout only), exported and imported as JSON, and downloaded as an HTML report, on a schedule if wanted (prepared when the dashboard is next opened). Eight templates, five of them by role (battery developer, energy trader, renewable developer, generator owner, market analyst). Each tile says where its data comes from. Optional AI help (Claude, with your own key) suggests tiles from a plain-English request and writes a short neutral commentary on a tile.'],
     ['Admin','Keeps the app\'s own reference data up to date: station owners, locations, names, BSUoS rates and grid boundaries, plus health checks. In the desktop app and on this computer only; the public web copies leave it out.']],
   sections:[
     ['Interactive charts','Every time-axis chart shows each series under the pointer, lets you show or hide a series from its legend, zoom by dragging across it, lay another measure of the day over it (scaled to the one axis, with its own values in the readout), and click a point for the rows behind it. All of it works from the keyboard too.'],
@@ -9903,6 +10044,7 @@ applyLens();
 showPage(store.get('bmw_page')==='admin'?'data':store.get('bmw_page'));renderGuide();
 URLHOOK=syncUrl;syncUrl();try{arNavDot()}catch(e){logErr('your area: saved areas',e)}
 try{renderCmp2()}catch(e){logErr('compare periods',e)}
+try{bldNavDot()}catch(e){logErr('dashboard builder',e)}
 /* ---------- admin ---------- */
 // Local changes to the built-in data (owners, locations, names, BSUoS rates, boundaries). They are kept on this
 // computer (overrides.json in the settings folder on the desktop, localStorage bmw_admin in a browser) and applied
@@ -10322,7 +10464,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>

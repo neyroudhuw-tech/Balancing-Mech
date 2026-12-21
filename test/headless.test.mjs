@@ -4176,14 +4176,15 @@ test('interactive charts: readout, legend chips, an overlay of the day, zoom and
   w.close();
 });
 
-test('dashboard builder: three starter dashboards, every tile keeping its fields', async () => {
+test('dashboard builder: starter dashboards and the five role templates, every tile keeping its fields', async () => {
   const {$, w, T, text} = await openPage();
   $('#side [data-pg=builder]').click();
   const sel = $('#bldTpl'), names = [...sel.options].map(o => o.value).filter(Boolean);
-  assert.deepEqual(names, ['Trading morning screen', 'Battery operator monitor', 'Scottish wind constraint tracker']);
+  assert.deepEqual(names, ['Trading morning screen', 'Battery operator monitor', 'Scottish wind constraint tracker', 'Battery developer', 'Energy trader', 'Renewable developer', 'Generator owner', 'Market analyst']);
   for (const n of names) for (const spec of T.BLD_TPL[n]) {
     const t = T.bldClean(spec);
-    assert.ok(t, `${n}: ${spec.title}`); assert.deepEqual(t.y, spec.y, `${n}: ${spec.title} keeps its measures`); assert.equal(t.x, spec.x, `${n}: ${spec.title} keeps its x`);
+    assert.ok(t, `${n}: ${spec.title}`); assert.deepEqual(JSON.parse(JSON.stringify(t.y)), JSON.parse(JSON.stringify(spec.y)), `${n}: ${spec.title} keeps its measures`); assert.equal(t.x, spec.x, `${n}: ${spec.title} keeps its x`);
+    assert.equal(t.series, spec.series || '', `${n}: ${spec.title} keeps its series`);
   }
   sel.value = names[0]; sel.dispatchEvent(new w.Event('change', {bubbles: true}));
   assert.equal(T.BLD().cur, names[0]);
@@ -4296,6 +4297,85 @@ function fakeClaude(calls, state = {}) {
     return Promise.resolve({ok: true, status: 200, json: async () => ({id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-opus-5-5', stop_reason: 'end_turn', content: [{type: 'text', text: JSON.stringify(ans)}]})});
   };
 }
+
+test('dashboard builder (WP-017): role templates on real data, duplicate, share link, dashboard date, data sources, scheduled report, kept across sessions', async () => {
+  const {w, $, T, text, until, errors} = await openPage();
+  T.showPage('builder');
+  const pick = (sel, v) => { const e = $(sel); e.value = v; e.dispatchEvent(new w.Event('change', {bubbles: true})); };
+  // every role template draws the loaded day's real rows, or says what its period tile needs
+  for (const n of T.BLD_ROLES) {
+    pick('#bldTpl', n);
+    const B = T.getBld().boards[n];
+    assert.equal(B.tiles.length, T.BLD_TPL[n].length, n);
+    let drawn = 0;
+    for (const t of B.tiles) { const d = T.bldData(t); assert.ok(!d.err, `${n}: ${t.title}: ${d.err}`); if (!d.wait && d.n > 0) drawn++; }
+    assert.ok(drawn >= 2, `${n}: ${drawn} tiles draw the loaded day's rows`);
+    assert.equal($('#pgBuild').querySelectorAll('.btile details.bsrc').length, B.tiles.length, 'each tile explains its data');
+  }
+  pick('#bldSel', 'Energy trader');
+  assert.match(text($('.btile details.bsrc')), /Source.*Elexon/);
+  assert.match(text($('.btile details.bsrc')), /System buy price/);
+  // duplicate
+  $('[data-bact=dup]').click();
+  let bd = T.getBld();
+  assert.equal(bd.cur, 'Energy trader (copy)');
+  assert.equal(bd.boards['Energy trader (copy)'].tiles.length, 6);
+  assert.notEqual(bd.boards['Energy trader (copy)'].tiles[0].id, bd.boards['Energy trader'].tiles[0].id);
+  // a share link holds the layout only
+  bd.boards['Energy trader (copy)'].tiles[0].note = 'private note';
+  const url = T.bldShareLink('Energy trader (copy)'), q = new URL(url).searchParams;
+  assert.equal(q.get('p'), 'builder');
+  const sh = T.bldShareRead(q.get('dash'));
+  assert.equal(sh.name, 'Energy trader (copy)');
+  assert.equal(sh.board.tiles.length, 6);
+  assert.ok(!JSON.stringify(sh).includes('private note'), 'no notes in the link');
+  assert.equal(T.bldShareRead('not-a-dashboard'), null);
+  $('[data-bact=share]').click();
+  assert.equal($('#bldShareUrl').value, url);
+  // export this dashboard only
+  $('[data-bact=export1]').click();
+  assert.match(text($('#bldMsg')), /Saved constraintiq-dashboard-energy-trader-copy\.json/);
+  // dashboard date: set a day, it loads
+  const D0 = T.MODEL().D, D1 = T.shift(D0, -1);
+  pick('#bldDate', D1);
+  await until(() => T.MODEL()?.D === D1 && !$('#go').disabled);
+  assert.equal(T.getBld().boards[T.getBld().cur].date, D1);
+  T.showPage('builder');
+  assert.match(text($('#bldDateNote')), /is set to .+, and that day is loaded/);
+  $('[data-bact=dateclear]').click();
+  assert.equal(T.getBld().boards[T.getBld().cur].date, '');
+  assert.match(text($('#bldDateNote')), /Day tiles show the day loaded/);
+  // a weekly report: due now, made on download, then due in a week
+  assert.equal(T.bldDue({every: 'weekly', last: '2026-12-01'}, '2026-12-05'), '2026-12-08');
+  assert.equal(T.bldDue({every: 'monthly', last: '2026-11-30'}, '2026-12-05'), '2026-12-30');
+  assert.equal(T.bldDue({every: 'off', last: ''}, '2026-12-05'), null);
+  pick('#bldEvery', 'weekly');
+  assert.match(text($('.bdue')), /weekly report for this dashboard is due/);
+  assert.equal($('#side [data-key=builder] .ndot').hidden, false, 'the menu marks a report due');
+  const html = T.bldReport(T.getBld().cur);
+  assert.match(html, /<h2>System buy price against the market index<\/h2>/);
+  assert.match(html, /Source: ConstraintIQ/);
+  assert.ok(!/<script/i.test(html), 'no scripts in the report');
+  $('.bdue [data-bact=report]').click();
+  assert.equal(T.getBld().boards[T.getBld().cur].sched.last, T.londonToday());
+  assert.match(text($('#bldDateNote').parentNode), /Next weekly report due/);
+  assert.equal($('#side [data-key=builder] .ndot').hidden, true);
+  assert.deepEqual(errors, []);
+  // kept across sessions: a new page with the same storage has every dashboard, the date and the schedule
+  const saved = w.localStorage.getItem('bmw_dash');
+  const p2 = await openPage({seed: x => x.localStorage.setItem('bmw_dash', saved)});
+  p2.T.showPage('builder');
+  const b2 = p2.T.getBld();
+  assert.ok(T.BLD_ROLES.every(n => b2.boards[n]), 'every role dashboard is still there');
+  assert.equal(b2.boards['Energy trader (copy)'].sched.every, 'weekly');
+  // a shared link opens on the builder and offers the dashboard
+  const p3 = await openPage({url: url.replace(/^https?:\/\/[^/]+\/?/, 'https://example.test/')});
+  assert.equal(p3.$('#pgBuild').hidden, false);
+  assert.match(p3.text(p3.$('.bshare')), /A dashboard was shared with you: Energy trader \(copy\), 6 tiles/);
+  p3.$('.bshare [data-bact=shareadd]').click();
+  assert.equal(p3.T.getBld().boards['Energy trader (copy)'].tiles.length, 6);
+  assert.equal(p3.T.getBSHARE(), null);
+});
 
 test('dashboard builder AI in a browser: proposes tiles from the schemas and writes a commentary, with the key kept in the browser', async () => {
   const calls = [], state = {}, KEY = 'sk-ant-test-0123456789abcdef';

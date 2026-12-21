@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-016.
+Last updated: 21 December 2026, after WP-017.
 
 ## Current position
 
@@ -23,7 +23,8 @@ Last updated: 21 December 2026, after WP-016.
 | WP-013 Europe | Complete, merged to main (PR 40) |
 | WP-014 Insights expansion | Complete, merged to main (PR 41) |
 | WP-015 Compare Days enhancements | Complete, merged to main (PR 42) |
-| WP-016 Balancing and Your Bill | Complete |
+| WP-016 Balancing and Your Bill | Complete, merged to main (PR 43) |
+| WP-017 Dashboard Builder | Complete |
 
 ## Completed tasks
 
@@ -343,6 +344,23 @@ No application code, data or configuration was changed.
 - Retained: the short version, every explanation, the calculator, the day share, common questions and the glossary.
 - Tests: new WP-016 test; guide, costs and tariffs tests updated for 0% VAT and 2,500 kWh.
 
+### WP-017 (21 December 2026)
+
+- **Five role templates**: battery developer, energy trader, renewable developer, generator owner, market analyst,
+  beside the three starter dashboards. Checked against live data on 21 December 2026: 20 of the 24 tiles drew real rows
+  straight away; the other 4 (projects by council, owner groups over a period, compared days, demand forecast misses)
+  say what they need until that data is added up on its own page.
+- **Added**: duplicate, export one dashboard, a share link (the layout only: no data, notes or keys; the person opening it
+  adds it to their own dashboards), a dashboard-level date (loads that day when the dashboard opens, or follows the
+  loaded day), "About this data" under every tile (source, coverage, grain, each column used), a report download
+  (HTML, charts and numbers, no scripts) and a scheduled report.
+- **Not possible without a backend**: sharing limited to authorised people (there are no accounts, so a link is open to
+  whoever has it) and emailed reports. A scheduled report is prepared when the dashboard is next opened and due, and the
+  menu marks it. Both would need the backend and accounts decision.
+- Retained: save, rename, delete, import, export all, tiles, editor, AI help. Dashboards stay in `bmw_dash` and survive
+  a restart (tested by reopening the page with the same storage).
+- Tests: new WP-017 test; the starter test now covers all eight templates.
+
 ## Live data check (21 December 2026)
 
 Network access to Elexon, NESO, Carbon Intensity, Octopus and Open-Meteo was allowed on 21 December 2026, so the page
@@ -373,7 +391,7 @@ Where to build (use built-in data), the Live grid map (BOALF and PN loaded as pa
 
 | Check | Result |
 |---|---|
-| `npm test` (152 tests after WP-016) | 152 pass, 0 fail (about 5 min) |
+| `npm test` (153 tests after WP-017) | 153 pass, 0 fail (about 5 min) |
 | All ten `sync-*` scripts | "no change": generated blocks match `data/` |
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
 | Real API data | Checked 21 December 2026 (see Live data check) |
