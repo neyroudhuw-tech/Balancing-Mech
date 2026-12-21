@@ -207,7 +207,7 @@ async function openPage(opts = {}) {
             (counts.auction = counts.auction || []).push(u);
             const from = u.match(/>='(\d{4}-\d\d-\d\d)'/)[1], to = u.match(/<'(\d{4}-\d\d-\d\d)'/)[1], records = [];
             if (u.includes('FROM "rr"')) for (let D = from; D < to; D = new Date(Date.parse(D + 'T12:00Z') + 864e5).toISOString().slice(0, 10))
-              records.push({u: 'COALB-1', s: 'Response', d: D + 'T00:00:00', v: '100', p: 'Trader'}, {u: 'COALB-2', s: 'Quick Reserve', d: D, v: 200, p: 'Trader'}, {u: 'AG-XYZ01', s: 'Response', d: D, v: 50, p: 'Aggregator Ltd'});
+              records.push({u: 'COALB-1', s: 'Response', d: D + 'T00:00:00', v: '100', n: '-20', p: 'Trader'}, {u: 'COALB-2', s: 'Quick Reserve', d: D, v: 200, p: 'Trader'}, {u: 'AG-XYZ01', s: 'Response', d: D, v: 50, p: 'Aggregator Ltd'});
             return Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result: {records}})});
           }
         }
@@ -3662,6 +3662,7 @@ test('battery revenue: the Balancing Mechanism, response and reserve and a whole
     assert.deepEqual(Object.keys(T.brMixed()), ['COALB']);
     assert.equal(c.bm, 30000, 'the battery units alone at a mixed station');
     assert.equal(c.svc.resp, 800); assert.equal(c.svc.qr, 200); assert.equal(c.anc, 1000);
+    assert.equal(c.neg, -160, 'the part that cleared below zero, kept apart (it is inside the net)');
     assert.equal(Math.round(c.ws), 80000);
     assert.equal(Math.round(c.exp), 800); assert.equal(Math.round(c.imp), 800);
     assert.equal(Math.round(c.total), 111000);
@@ -3680,6 +3681,8 @@ test('battery revenue: the Balancing Mechanism, response and reserve and a whole
     assert.match(body, /27% came from the Balancing Mechanism, 1% came from response and reserve, 72% came from wholesale trading \(estimated\)/);
     assert.match(body, /AG-XYZ01Aggregator Ltd£400/);
     assert.match(body, /Cashflow is not profit/);
+    assert.match(body, /net of £160 the batteries paid NESO for services that cleared below zero/);
+    assert.match(body, /Response and reserve can be below zero/);
     assert.match(text($('#brStatus')), /1 Dec 2026 to Wed, 2 Dec 2026: 2 days added up/);
     assert.equal($('#brRes tbody tr td:nth-child(2)').textContent.includes('COALB'), true);
     // add up by route to market
