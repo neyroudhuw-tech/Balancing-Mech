@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-013.
+Last updated: 21 December 2026, after WP-014.
 
 ## Current position
 
@@ -20,7 +20,8 @@ Last updated: 21 December 2026, after WP-013.
 | WP-010 Battery Revenue | Complete, merged to main (PR 37) |
 | WP-011 League Tables | Complete, merged to main (PR 38) |
 | WP-012 Your Area | Complete, merged to main (PR 39) |
-| WP-013 Europe | Complete |
+| WP-013 Europe | Complete, merged to main (PR 40) |
+| WP-014 Insights expansion | Complete |
 
 ## Completed tasks
 
@@ -284,11 +285,31 @@ No application code, data or configuration was changed.
 - Tests: new Europe comparison test; the refused-token and browser-copy tests extended. Files: `app/index.html`,
   `test/headless.test.mjs`, `docs/europe-keys.md`, `CLAUDE.md`, `PROJECT_STATUS.md`.
 
+### WP-014 (21 December 2026)
+
+- **Categories**: the Insights page groups its pieces under the seven categories in the work package: daily market
+  findings, weekly constraint reports, monthly market analysis, battery performance, owner activity, regional
+  opportunities and forecast performance.
+- **Standard format** for every piece, on the page, in the HTML report and in the copied text: headline, summary, key
+  figures, why it matters, supporting evidence, relevant charts (numbered, plus links to the interactive ones),
+  data sources (with links), methodology, what the data can't show, related pages and "Reproduce it" (what the piece was
+  built from, when, and a link). A new "Download the numbers (CSV)" gives every figure behind a piece.
+- **New pieces**: constraints this week (the last 7 complete days against the 7 before, from saved days where
+  possible), the last full month of NESO's balancing costs (against the month before and a year earlier, with NESO's
+  constraint breakdown), what batteries earned (from Battery revenue), owner group rankings (from League tables, with how
+  sure the ownership is) and where storage could help by region (from Where to build). The demand forecast piece adds
+  Elexon's wind forecast accuracy when it has been loaded.
+- Nothing is invented: every figure comes from data the page already loads; a piece without its data says what it
+  needs and offers the step. Not checked against the real APIs here (network). Retained: the four earlier pieces, their
+  reports and text, `?ins=` links.
+- Tests: new insights expansion test; the earlier insights test unchanged. Files: `app/index.html`,
+  `test/headless.test.mjs`, `CLAUDE.md`, `PROJECT_STATUS.md`.
+
 ## Test results
 
 | Check | Result |
 |---|---|
-| `npm test` (148 tests after WP-013) | 148 pass, 0 fail (about 5 min) |
+| `npm test` (149 tests after WP-014) | 149 pass, 0 fail (about 5 min) |
 | All ten `sync-*` scripts | "no change": generated blocks match `data/` |
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
 | Real API data | **Not checked**: this cloud session cannot reach `data.elexon.co.uk` (network allow-list) |
