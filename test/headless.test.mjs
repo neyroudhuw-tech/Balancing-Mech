@@ -112,7 +112,7 @@ function fakeApi(path, counts) {
   if ((m = path.match(/cashflows\/all\/(offer|bid)\/(\d{4}-\d\d-\d\d)/))) {
     counts.cashflows++;
     const src = {...(m[1] === 'offer' ? OFFER(m[2]) : BID(m[2])), ...(BR_CF?.[m[1]] || {})};
-    return Object.entries(src).map(([bmUnit, v]) => ({bmUnit, leadPartyName: 'x', settlementPeriod: 20, totalCashflow: v}));
+    return Object.entries(src).map(([bmUnit, v]) => ({bmUnit, leadPartyName: 'x', settlementPeriod: 20, createdDateTime: '2026-11-29T01:00:00Z', totalCashflow: v}));
   }
   if ((m = path.match(/demand\/outturn\?settlementDateFrom=(\d{4}-\d\d-\d\d)&settlementDateTo=(\d{4}-\d\d-\d\d)/))) {
     const out = [];
@@ -1693,7 +1693,7 @@ test('data catalogue (WP-018): datasets with provenance, dictionary, calculation
   assert.match(w.location.search, /cat=datasets/);
   assert.equal(w.document.querySelectorAll('#catBody details.dsitem').length, T.DATASETS.length);
   const cf = $('#ds-elx-cf');
-  assert.deepEqual([...cf.querySelectorAll('dt')].map(text), ['Provider', 'Source', 'Update frequency', 'Historical coverage', 'Format', 'Licence', 'Transformation', 'Known limitations', 'Last successful update', 'Used by']);
+  assert.deepEqual([...cf.querySelectorAll('dt')].map(text), ['Provider', 'Source', 'Update frequency', 'Historical coverage', 'Format', 'Licence', 'Data status', 'Transformation', 'Known limitations', 'Last successful update', 'Used by']);
   assert.match(text(cf.querySelector('.dsst')), /Loaded/);
   assert.match(text(cf), /Elexon BMRS data licence/);
   assert.match(text($('#ds-tec')), /TEC Register \(17 December 2026\)/);
@@ -4906,9 +4906,9 @@ test('battery revenue: the Balancing Mechanism, response and reserve and a whole
     assert.equal($('#brTbl tbody tr td:nth-child(3)').textContent.includes('COALB'), true);
     // stream by stream: measured and estimated apart, with per MW a year
     const st = text($('#brStreams'));
-    assert.match(st, /Dynamic ContainmentMeasured£800/);
-    assert.match(st, /Quick reserveMeasured£200/);
-    assert.match(st, /Wholesale tradingEstimate£80k/);
+    assert.match(st, /Dynamic ContainmentMeasured ACTUAL£800/);
+    assert.match(st, /Quick reserveMeasured ACTUAL£200/);
+    assert.match(st, /Wholesale tradingEstimate ESTIMATED£80k/);
     assert.doesNotMatch(st, /product not named/, 'no unnamed response line when every product is named');
     assert.match(text($('#brRes')), /Data coverage1 of 1/);
     assert.match(text($('#brTbl')), /Complete/);
@@ -4969,8 +4969,8 @@ test('battery revenue: without the wholesale estimate nothing is downloaded for 
     // missing streams are missing, never zero
     assert.equal(X.list[0].cov.complete, false);
     assert.match(T.BR.X.list[0].cov.gaps.join('; '), /response and reserve not loaded; wholesale not estimated/);
-    assert.match(text($('#brStreams')), /Dynamic ContainmentMeasuredNot loaded: missing, not zero/);
-    assert.match(text($('#brStreams')), /Wholesale tradingEstimateNot estimated: missing, not zero/);
+    assert.match(text($('#brStreams')), /Dynamic ContainmentMeasured ACTUALNot loaded: missing, not zero/);
+    assert.match(text($('#brStreams')), /Wholesale tradingEstimate ESTIMATEDNot estimated: missing, not zero/);
     assert.match(text($('#brTbl')), /Partial: response and reserve not loaded/);
     assert.match(text($('#brStatus')), /NESO's auction results did not load .* response and reserve are missing/);
     assert.match(text($('#brRes')), /Not estimated/);
@@ -4987,7 +4987,7 @@ test('battery revenue: when NESO refuses the product column, response is still c
     const c = T.BR.X.list[0];
     assert.equal(c.svc.resp, 400); assert.equal(c.svc.dc, 0); assert.equal(c.respAll, 400);
     assert.equal(T.BR.X.T.prod, false);
-    assert.match(text($('#brStreams')), /Response, product not namedMeasured£400/);
+    assert.match(text($('#brStreams')), /Response, product not namedMeasured ACTUAL£400/);
     assert.ok(logs.some(l => /NESO results by product \(trying without\)/.test(l)));
     assert.ok(counts.auction.every(u => !u.includes('"auctionProduct"')));
   } finally { BR_CF = null; }
@@ -5219,6 +5219,81 @@ test('canonical calculations (WP-023): one definition per money and volume measu
   if (rank) { const S = rank.summary.rows({...rank}, M); const sum = S.reduce((a, r) => a + (r.offers_gbp || 0), 0); if (S.length && 'offers_gbp' in S[0]) near(sum, F.off, 'rank product offers'); }
   // every measure in the dictionary is a calculation on the site
   for (const id of ['recv', 'cons', 'acc-vol', 'acc-price', 'br-permw', 'br-ws', 'down']) assert.ok(T.CALCS.some(c => c.id === id), id);
-  assert.match(T.DATA_LOG[0][1], /Payments received/);
+  assert.ok(T.DATA_LOG.some(r => /Payments received/.test(r[1])));
+  assert.deepEqual(errors, []);
+});
+
+/* ---------- data quality and provenance (WP-024) ---------- */
+
+test('data status labels (WP-024): six labels, every dataset and product labelled, record panels with source and fetch times, labels in CSVs, schemas and reports', async () => {
+  const p = await openPage({costs: true, battrev: true}), {$, w, text, until, T, blobText, errors} = p;
+  // the six labels, each with one meaning, and nothing else
+  assert.deepEqual([...T.DQ_KEYS], ['actual', 'indicative', 'estimated', 'forecast', 'inferred', 'unverified']);
+  assert.deepEqual([...T.DQ_KEYS].map(k => T.DQ[k][0]), ['ACTUAL', 'INDICATIVE', 'ESTIMATED', 'FORECAST', 'INFERRED', 'UNVERIFIED']);
+  assert.equal(T.dqTag('nonsense'), '', 'an unknown label draws nothing');
+  assert.match(T.dqTag('forecast'), /class="dq dq-forecast"[^>]*aria-label="Status: forecast\./);
+  assert.equal(T.dqWords(['forecast', 'actual', 'forecast', 'bogus']), 'ACTUAL; FORECAST', 'sorted, unique, known only');
+  // every dataset carries at least one label with a reason; every product inherits labels from its datasets
+  for (const d of T.DATASETS) {
+    const st = T.DS_ST[d.id]; assert.ok(st && Object.keys(st).length, `${d.id} has a status`);
+    for (const [k, why] of Object.entries(st)) { assert.ok(T.DQ[k], `${d.id}: ${k}`); assert.ok(why.length > 10, `${d.id}: why ${k}`); }
+  }
+  assert.deepEqual(Object.keys(T.DS_ST).filter(id => !T.DATASETS.some(d => d.id === id)), [], 'no status for a dataset that does not exist');
+  for (const pr of T.PRODUCTS) assert.ok(T.prodDq(pr).length, `${pr.id} is labelled`);
+  const lab = id => T.prodDq(T.PRODUCTS.find(x => x.id === id)).map(x => x.k);
+  assert.ok(lab('rank').includes('indicative'), 'Balancing Mechanism money is indicative');
+  assert.ok(lab('battrev').includes('estimated'), 'battery revenue carries the wholesale estimate');
+  assert.ok(lab('demand').includes('forecast'));
+  assert.ok(lab('costs').includes('actual'), "NESO's published costs");
+  // ownership: checked rows carry no label; the owner map by lead party is UNVERIFIED; the name rule INFERRED
+  assert.equal(T.ownDq({conf: 'verified'}), ''); assert.equal(T.ownDq({conf: 'high'}), 'unverified');
+  assert.equal(T.ownDq({conf: 'inferred'}), 'inferred'); assert.equal(T.ownDq({conf: 'unmapped'}), '');
+  const leadRows = [...w.document.querySelectorAll('#rankBody tr, #rankSec tbody tr')].filter(r => /by lead party/.test(text(r)));
+  assert.ok(leadRows.length, 'the station table has a station by lead party');
+  assert.ok(leadRows.every(r => r.querySelector('.dq-inferred, .dq-unverified')), 'and it is labelled');
+  // the loaded day as a record: source, source timestamp, fetched, status, no invented confidence
+  const M = T.MODEL(), R = T.dayRec(M);
+  assert.ok(R.srcAt && R.ingAt, 'source and fetch times ' + JSON.stringify([R.srcAt, R.ingAt, M.created, M.cfCreated])); assert.deepEqual([...R.st], ['indicative']); assert.equal(R.conf, null);
+  assert.ok(Date.parse(R.ingAt) >= Date.parse(R.srcAt), 'fetched after the source made it');
+  const cs = $('#ccStatus');
+  assert.ok(cs.querySelector('.dq-indicative')); assert.match(text(cs), /Fetched /);
+  const rec = $('#ccRec'); assert.ok(rec, 'the record panel');
+  assert.match(text(rec), /Source timestamp/); assert.match(text(rec), /Fetched/); assert.match(text(rec), /Confidence ?No confidence level: the source gives none, and ConstraintIQ does not assign one/);
+  assert.match(text(rec), /Known limitations ?Indicative settlement/);
+  // NESO's balancing costs: ACTUAL, no publish time claimed
+  await until(() => $('#costRec'));
+  assert.ok($('#costRec .dq-actual')); assert.match(text($('#costRec')), /Source timestamp ?Not given by the source/);
+  // the catalogue: each dataset lists its labels, the legend explains all six, the register CSV carries them
+  T.showPage('products'); w.document.querySelector('#catBody [data-cattab=datasets]').click();
+  assert.equal($('#dqLeg').querySelectorAll('tbody tr').length, 6);
+  assert.match(text($('#ds-elx-cf')), /Data status ?INDICATIVE/);
+  assert.match(text($('#ds-owners')), /UNVERIFIED/); assert.match(text($('#ds-owners')), /INFERRED/);
+  w.document.querySelector('#catBody [data-dsact=csv]').click();
+  let csv = await blobText();
+  assert.match(csv.split('\r\n')[0], /,data_status_labels$/);
+  assert.match(csv, /\nelx-ndf,.*,FORECAST\r\n/);
+  // a product shows its labels, its CSV says them, its schema explains them; "What the labels mean" opens the legend
+  T.openProduct('rank');
+  assert.ok($('#prodBody .pdq .dq-indicative'));
+  $('#prodBody [data-pact=dl-summary]').click();
+  csv = await blobText();
+  assert.match(csv, /\r\n# Data status: INDICATIVE; ACTUAL|\r\n# Data status: ACTUAL; INDICATIVE/);
+  assert.ok(csv.indexOf('# Data status') < csv.indexOf('# Generated') && csv.trimEnd().split('\r\n').at(-1).startsWith('# Source: ConstraintIQ'));
+  $('#prodBody [data-pact=dl-schema]').click();
+  const schema = JSON.parse(await blobText());
+  assert.ok(schema.provenance.status.some(s => s.label === 'INDICATIVE' && s.meaning && s.why));
+  $('#prodBody [data-dqleg]').click();
+  assert.equal($('#pgProducts').hidden, false); assert.equal(T.getCATT(), 'datasets'); assert.ok($('#dqLeg'));
+  // reports name their data status in the facts box
+  const h = T.repStd('<html><head></head><body><h1>x</h1></body></html>', {title: 't', ds: ['elx-cf', 'elx-ndf']});
+  assert.match(h, /<dt>Data status<\/dt><dd data-rep="status">INDICATIVE; FORECAST<\/dd>/);
+  assert.match(T.repStd('<html><head></head><body></body></html>', {title: 't'}), /data-rep="status">Not labelled</);
+  // battery revenue: the wholesale stream is ESTIMATED, NESO's results ACTUAL, BM cashflows INDICATIVE
+  await T.loadBr('2026-12-01', '2026-12-02'); T.showPage('battrev');
+  const st = $('#brStreams');
+  assert.ok(st.querySelector('.dq-actual') && st.querySelector('.dq-indicative'));
+  if (/Estimate/.test(text(st))) assert.ok(st.querySelector('.dq-estimated'));
+  // the change is logged
+  assert.match(T.DATA_LOG[0][1], /Data status labels/);
   assert.deepEqual(errors, []);
 });

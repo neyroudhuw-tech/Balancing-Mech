@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-023.
+Last updated: 21 December 2026, after WP-024.
 
 ## Current position
 
@@ -30,7 +30,8 @@ Last updated: 21 December 2026, after WP-023.
 | WP-020 Universal Search | Complete, merged to main (PR 47) |
 | WP-021 Central Alerts | Complete, merged to main (PR 48) |
 | WP-022 Consistent Exports and Reporting | Complete, merged to main (PR 49) |
-| WP-023 Central Financial Data Dictionary | Complete (FINANCIAL_DATA_DICTIONARY.md, CALCULATION_REGISTER.md, CALCULATION_TESTS.md) |
+| WP-023 Central Financial Data Dictionary | Complete, merged to main (PR 50) |
+| WP-024 Data Quality and Provenance | Complete (DATA_QUALITY_AND_PROVENANCE.md) |
 
 ## Completed tasks
 
@@ -523,6 +524,30 @@ No application code, data or configuration was changed.
 - **Tests** (`CALCULATION_TESTS.md`): a new WP-023 test pins each measure with worked examples and checks the
   loaded day adds up the same way on every page; the file lists the earlier tests that pin them too.
 
+### WP-024 (21 December 2026)
+
+- **Six labels** (`DQ`, `dqTag`): ACTUAL, INDICATIVE, ESTIMATED, FORECAST, INFERRED, UNVERIFIED, each with one
+  meaning, drawn the same way everywhere (text colours from the design system; dashed for INFERRED and UNVERIFIED).
+- **Every dataset labelled** (`DS_ST`: the labels its records can carry, each with why, taken from the dataset's own
+  frequency and limitations); **every data product** inherits its datasets' labels plus its own (`PROD_DQ`: battery
+  revenue's wholesale estimate, the demand model, regions taken from the nearest station). Shown on the product page,
+  in the schema JSON (`provenance.status`), in every product CSV (`# Data status`), on each dataset, in the register
+  CSV (`data_status_labels`), and in every report's facts box (`data-rep="status"`, from its datasets).
+- **Record metadata** (`dqRec`, `dqHtml`): source, source timestamp, fetched (ingestion) time, status, confidence,
+  transformation, known limitations, for the loaded day (`dayRec`: Elexon's latest `createdDateTime`; `M.got`), NESO's
+  balancing costs (`costRec`: NESO gives no publish time, so none is claimed) and the next 48 hours (the latest
+  publish time). The Command Centre's status line now says INDICATIVE, when the day was fetched and, once NESO
+  publishes the day, ACTUAL beside its total.
+- **On the figures**: owner map rows by lead party read UNVERIFIED and owners taken from a lead party's name
+  INFERRED (station table, owner detail, asset profile); approximate sites UNVERIFIED; battery revenue's streams
+  INDICATIVE (BM cashflows), ACTUAL (NESO's auction results) and ESTIMATED (wholesale); forecast cards FORECAST.
+- **Confidence not assigned arbitrarily**: shown only where the data already carries a scheme (ownership, location
+  basis, battery links, market checks, site assessment parts); every other record says it has none.
+- Live check (21 December 2026, day 20 December): source time 21:14 (Elexon), fetched 21:41; of 119 stations paid to
+  turn up, 13 UNVERIFIED and 2 INFERRED owners; NESO's costs ACTUAL with no source time claimed; no errors.
+- Not done: labels on every individual chart point (a chart carries its product's labels), and a server-side
+  ingestion log (there is no server; fetch times are per browser).
+
 ## Live data check (21 December 2026)
 
 Network access to Elexon, NESO, Carbon Intensity, Octopus and Open-Meteo was allowed on 21 December 2026, so the page
@@ -553,7 +578,7 @@ Where to build (use built-in data), the Live grid map (BOALF and PN loaded as pa
 
 | Check | Result |
 |---|---|
-| `npm test` (161 tests after WP-023) | 161 pass, 0 fail (about 7 min) |
+| `npm test` (162 tests after WP-024) | 162 pass, 0 fail (about 7 min) |
 | All ten `sync-*` scripts | "no change": generated blocks match `data/` |
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
 | Real API data | Checked 21 December 2026 (see Live data check) |
