@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-003.
+Last updated: 21 December 2026, after WP-004.
 
 ## Current position
 
@@ -11,7 +11,7 @@ Last updated: 21 December 2026, after WP-003.
 | WP-001 Repository and architecture discovery | Complete, approved 21 December 2026 |
 | WP-002 Navigation restructuring | Complete |
 | WP-003 Visual design system | Complete |
-| WP-004 Command Centre | In progress |
+| WP-004 Command Centre | Complete |
 
 ## Completed tasks
 
@@ -64,6 +64,34 @@ No application code, data or configuration was changed.
 - Tests: full suite 138/138 (new design-system test: every colour variable is defined, text tokens meet 4.5:1 on cards,
   canvas and mist in both themes, error wording). Checked in Chromium at 390, 1024, 1280, 1440 and 1920 px, light and
   dark. Files: `app/index.html`, `test/headless.test.mjs`, `docs/DESIGN_SYSTEM.md`, `CLAUDE.md`.
+
+### WP-004 (21 December 2026)
+
+- **Money terms in one place** (`FIN`): gross offer payments, gross bid payments, net Balancing Mechanism cashflow,
+  NESO trades, Balancing Mechanism and trades, total balancing expenditure (NESO's own published daily cost), system
+  cost (flagged, the stack basis), estimated revenue and actual revenue, each with its source. Listed on the Command
+  Centre under "How these money figures are defined". No calculation changed.
+- The first figure was "Total balancing spend", which was the Balancing Mechanism plus NESO trades, not NESO's total.
+  It is now "Balancing Mechanism and trades", and NESO's own total for the day is shown beside it once NESO has
+  published it ("not published yet" until then). The brief's first sentence starts "Balancing Mechanism and trades £…".
+  The stack-based "share flagged as system actions" says it is on the stack basis.
+- **Data status** (`#ccStatus`): the settlement date, indicative settlement, when Elexon created the data, whether
+  every part loaded or which did not (context datasets, acceptance half-hours, physical notifications, boundary
+  forecasts), the comparison window, and whether NESO's total is published. A failed load says so there, and that an
+  earlier day is still on screen.
+- **Today's Grid Intelligence** (`#ccToday`, `ccFinds`): up to six findings: change in spend against the day before
+  and the seven-day average, the highest-cost half-hour, generator activity, battery participation, the regional
+  pattern and forecast risk. Each has its figure, source, how it is worked out and a link to its section. Neutral
+  wording. Battery participation gives the day only: a day-on-day change needs battery history the site doesn't keep.
+- The work package's 13-part structure maps onto what is there: heading and explanation, date and status, the brief
+  (three findings), the four figures and total expenditure at the top; cost by half-hour, generators and owners,
+  batteries, regions, interconnectors, generation and demand, forecasts and warnings in the explorer tabs and the
+  intelligence tabs, each with links to deeper pages.
+- Tests: full suite 138/138 (the command centre test now checks the status strip, the findings with sources and links,
+  the nine definitions with no duplicates, the relabelled figure, and the half-hour and forecast-risk findings on a
+  modified day). Checked in Chromium at 1440 and 390 px: with no Elexon access here, only the failed-load state could
+  be seen; the loaded state is covered by the headless tests. Files: `app/index.html`, `test/headless.test.mjs`,
+  `CLAUDE.md`, `PROJECT_STATUS.md`.
 
 ## Test results
 
@@ -125,5 +153,5 @@ The master order holds, with these adjustments found by the audit:
 
 ## Next recommended task
 
-WP-003, then WP-004 (as the owner asked). The WP-023 data dictionary is still recommended before WP-004's financial
-terminology changes; WP-004 will keep the existing calculations and only document and label them.
+WP-005, after the owner's approval. The WP-023 data dictionary (FINANCIAL_DATA_DICTIONARY.md, CALCULATION_REGISTER.md)
+is still recommended early: WP-004's `FIN` terms are the starting point for it.

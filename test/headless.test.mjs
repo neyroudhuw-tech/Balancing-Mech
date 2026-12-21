@@ -597,14 +597,37 @@ test('command centre: the dashboard’s first view, with a brief, four figures, 
   const secs = [...w.document.querySelectorAll('#pgData > section.band')].map(e => e.id);
   assert.ok(secs.indexOf('moneySec') < secs.indexOf('sysSec') && secs.indexOf('sysSec') < secs.indexOf('tarSec'));
   const brief = $('#ccBrief').textContent;
-  assert.match(brief, /^Balancing cost £[\d.]+m on /); assert.match(brief, /flagged as system actions|System-flagged/); assert.match(brief, /16:00 to 19:00/);
+  assert.match(brief, /^Balancing Mechanism and trades £[\d.]+m on /); assert.match(brief, /flagged as system actions|System-flagged/); assert.match(brief, /16:00 to 19:00/);
   assert.doesNotMatch(brief, /skip/i);
   assert.equal(w.document.querySelectorAll('#ccKpis .kpi').length, 4);
   assert.equal(w.document.querySelectorAll('#ccPills [data-ccj]').length, 3);
+  // WP-004: data status, Today's Grid Intelligence with sources and drill-downs, one set of money terms
+  const stat = $('#ccStatus').textContent;
+  assert.match(stat, /Settlement date: /); assert.match(stat, /Indicative settlement/); assert.match(stat, /Every part loaded|Incomplete: /); assert.match(stat, /NESO's total for the day: /);
+  const finds = [...w.document.querySelectorAll('#ccFind li')];
+  // the half-hour and forecast-risk findings appear only when the stack and the forecasts have something to show (this fake day has neither)
+  const keys = finds.map(li => li.querySelector('.fk').textContent);
+  assert.ok(finds.length >= 4 && finds.length <= 6, keys.join());
+  assert.deepEqual(keys.filter(k => !['Highest-cost half-hour', 'Forecast risk'].includes(k)), ['Change in spend', 'Generator activity', 'Battery participation', 'Regional pattern']);
+  for (const li of finds) { assert.match(li.textContent, /Source: /); assert.match(li.textContent, /How: /); assert.ok(li.querySelector('[data-ccj]'), li.textContent); }
+  assert.doesNotMatch($('#ccFind').textContent, /skip|because|caused/i);
+  assert.match($('#ccTot').textContent, /Total balancing expenditure/);
+  const defs = [...w.document.querySelectorAll('#ccDefsList dt')].map(d => d.textContent);
+  assert.deepEqual(defs, ['Gross offer payments', 'Gross bid payments', 'Net Balancing Mechanism cashflow', 'NESO trades', 'Balancing Mechanism and trades', 'Total balancing expenditure', 'System cost (flagged)', 'Estimated revenue', 'Actual revenue']);
+  assert.equal(new Set(defs).size, defs.length);
+  assert.equal($('#ccKpis .kpi .kl').textContent, 'Balancing Mechanism and trades');
+  { // with a dear half-hour, a margin and a wind miss, the other two findings appear, and there are never more than six
+    const T = w.__bmwTest, M0 = T.MODEL(), M = {...M0, rows: M0.rows.map(r => ({...r, off: r.sp === 5 ? 2.5e6 : 0, sbp: r.sp === 5 ? 320 : r.sbp, margin: r.sp === 6 ? 1800 : 5000, wf: r.wind + (r.sp === 10 ? 900 : 0)}))};
+    const X = T.ccFinds(M, T.ccFacts(M)), hh = X.find(x => x.k === 'Highest-cost half-hour'), fr = X.find(x => x.k === 'Forecast risk');
+    assert.ok(X.length <= 6, X.map(x => x.k + ':' + x.f).join());
+    assert.equal(hh.f, '02:00'); assert.match(hh.t, /^£2\.50?m of accepted offers .*system buy price was £320/);
+    assert.match(fr.t, /lowest de-rated margin was 1,800 MW, from 02:30/); assert.match(fr.t, /wind forecast miss was −900 MW, from 04:30/);
+  }
+  assert.doesNotMatch(w.document.querySelector('#pgData').textContent, /Total balancing spend/);
   // every dashboard section is in exactly one tab, except the map (beside the intelligence tabs) and the tools with pages of their own
   const tabs = [...w.document.querySelectorAll('#ccTabs [data-cct]')].map(b => b.dataset.cct);
   assert.deepEqual(tabs, ['cost', 'units', 'batteries', 'bids', 'trades', 'system']);
-  const all = [...w.document.querySelectorAll('#pgData>section.band')].map(e => e.id).filter(id => !['hero', 'mapSec', 'cmpSec', 'ownSec', 'alertsBand', 'ccTop', 'ccIntel'].includes(id));
+  const all = [...w.document.querySelectorAll('#pgData>section.band')].map(e => e.id).filter(id => !['hero', 'mapSec', 'cmpSec', 'ownSec', 'alertsBand', 'ccTop', 'ccIntel', 'ccToday'].includes(id));
   for (const id of all) assert.ok(tabs.includes($('#' + id).dataset.tab), id);
   assert.deepEqual(on(), ['costSec', 'moneySec']);
   $('#ccTabs [data-cct=batteries]').click();

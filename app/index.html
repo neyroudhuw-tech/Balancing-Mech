@@ -684,6 +684,14 @@ body.rail .theme{flex-direction:column}
 .ccbadge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--mist);color:var(--ink2);font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:none}
 #ccH{font-size:clamp(22px,2.4vw,30px);margin:4px 0 8px}
 .ccbrief{font-size:16px;line-height:1.6;max-width:80ch;margin:0 0 10px}
+.ccintro{margin:4px 0 8px;color:var(--ink2);max-width:80ch}
+.ccstat{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px;font-size:13px;color:var(--ink2)}.ccstat>span{white-space:normal}.ccstat .ok{color:var(--ok);font-weight:600}.ccstat .bad{color:var(--crit-ink);font-weight:600}
+#pgData[data-view=overview]>#ccToday{order:2}
+.ccfind{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.ccfind li{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.ccfind .fk{font-size:12px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}.ccfind .ff{font-size:22px;font-weight:700}.ccfind p{margin:0}.ccfind .fs{font-size:12px;color:var(--ink2)}.ccfind button{align-self:flex-start;margin-top:auto}
+.cctot{margin:0 0 12px}.ccdefs{margin:12px 0 0}.ccdefs summary{cursor:pointer;font-weight:600}.ccdefs dl{display:grid;grid-template-columns:minmax(160px,max-content) 1fr;gap:6px 16px;margin:10px 0 0;font-size:13px}.ccdefs dt{font-weight:600}.ccdefs dd{margin:0;color:var(--ink2)}
+@media(max-width:600px){.ccdefs dl{grid-template-columns:1fr}.ccdefs dd{margin-bottom:6px}}
 .ccpills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.ccpills button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;color:var(--ink)}.ccpills button:hover{background:var(--mist)}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.kpis.two{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 14px}
 @media(max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.kpis{grid-template-columns:1fr}}
@@ -796,8 +804,17 @@ body.rail .theme{flex-direction:column}
   <div class="ccacts"><button type="button" class="ghost" id="ccCopy">Copy brief</button><a class="btn ghost" id="ccDayPg" hidden>Page for this day</a><button type="button" class="ghost" id="ccShare">Share link 🔗</button><span class="small" id="ccMsg" role="status"></span></div>
   <div class="kick">Daily intelligence brief <span class="ccbadge">Indicative settlement</span></div>
   <h1 id="ccH">GB grid balancing intelligence</h1>
+  <p class="ccintro">Who NESO paid to balance Great Britain's grid on one settlement day, what it cost, where, and what lined up with it. Choose the day in the controls above; every figure links to the data behind it.</p>
+  <p class="ccstat" id="ccStatus" aria-live="polite"></p>
   <p class="ccbrief" id="ccBrief">Loading the day…</p>
   <div class="ccpills" id="ccPills"></div>
+</div></section>
+<section class="band cc" id="ccToday" aria-labelledby="ccTodayH"><div class="wrap">
+  <h2 id="ccTodayH">Today's Grid Intelligence</h2>
+  <p class="small muted" style="margin:4px 0 10px">Up to six findings worked out from the loaded day's published data. Each says where its figure comes from and how it is worked out, and links to the data behind it. They say what the data shows and what lined up, never why.</p>
+  <p class="cctot" id="ccTot"></p>
+  <ol class="ccfind" id="ccFind"></ol>
+  <details class="ccdefs" id="ccDefs"><summary>How these money figures are defined</summary><dl id="ccDefsList"></dl></details>
 </div></section>
 <section class="band cc" id="ccIntel" aria-label="Intelligence"><div class="wrap">
   <div class="kpis two" id="ccKpis" aria-busy="true"><div class="kpi skel" aria-hidden="true"><div class="kl"></div><div class="kn"></div><div class="ks"></div></div><div class="kpi skel" aria-hidden="true"><div class="kl"></div><div class="kn"></div><div class="ks"></div></div><div class="kpi skel" aria-hidden="true"><div class="kl"></div><div class="kn"></div><div class="ks"></div></div><div class="kpi skel" aria-hidden="true"><div class="kl"></div><div class="kn"></div><div class="ks"></div></div></div>
@@ -2771,7 +2788,7 @@ function renderAll(){
   ]));
   mount('cols',el=>drawCols(el,M.rows));
   renderCosts();loadCosts();renderTariffs();loadTariffs();renderDemand();if(PAGE==='forecasts')renderForecasts();loadDemand();renderEvidence();renderInsights();renderSiting();renderArea();renderRank();renderMap();renderBatt();renderBids();renderRegions();renderTrades();renderHold();renderMix();renderContext();renderGuide();renderVs();renderProduct();
-  const CTX={cfO:'offer cashflows',cfB:'bid cashflows',dis:'NESO trades',mid:'market index',sp:'system prices',fuel:'generation by fuel',sol:'solar estimate',ci:'carbon intensity',wf:'wind forecast',dem:'demand',lolp:'margin and loss-of-load probability',warn:'system warnings'};
+  const CTX=CTX_NAMES;
   let f=M.failed.length?` Did not load: ${M.failed.map(k=>CTX[k]||k).join(', ')}.`:'';
   if(M.stackFail)f+=` ${M.stackFail} of ${M.stackN} half-hourly acceptance pulls failed, so volumes, £/MWh and × market are understated.`;
   if(M.pnFail)f+=` Physical notifications did not load for ${M.pnFail} unit${M.pnFail>1?'s':''}, so the "Running only on NESO's instruction" table is incomplete.`;
@@ -2838,6 +2855,8 @@ function renderRank(){
 /* ---------- batteries ---------- */
 // Battery stations are those in BATT (built from Elexon's unit list by scripts/build-batteries.mjs); gas is CCGT and OCGT.
 const isGas=u=>u.fuel===FUEL.CCGT||u.fuel===FUEL.OCGT;
+// the day load's context datasets, by the names the status line and the Command Centre use
+const CTX_NAMES={cfO:'offer cashflows',cfB:'bid cashflows',dis:'NESO trades',mid:'market index',sp:'system prices',fuel:'generation by fuel',sol:'solar estimate',ci:'carbon intensity',wf:'wind forecast',dem:'demand',lolp:'margin and loss-of-load probability',warn:'system warnings'};
 function battDay(M){
   const st={},bat={vol:0,cost:0},gas={vol:0,cost:0},sp={};
   for(const u of M.units){
@@ -2907,7 +2926,7 @@ async function loadCosts(){
       if(!by[t]||(rank[x.pub]||1)>(rank[by[t].pub]||1))by[t]=x}
     COSTS.d=days;COSTS.tar=Object.values(by).sort((a,b)=>a.from.localeCompare(b.from));
   }catch(e){COSTS.err=e.message||String(e);logErr('balancing costs from NESO',e)}
-  COSTS.busy=false;renderCosts();renderEvidence();renderInsights();renderSiting();renderArea();if(PAGE==='product')renderProduct();
+  COSTS.busy=false;renderCosts();renderCC();renderEvidence();renderInsights();renderSiting();renderArea();if(PAGE==='product')renderProduct();
 }
 const homeKwh=()=>{const v=typeof gKwh==='function'?gKwh():NaN;return isFinite(v)?v:2700};
 // the last n days of NESO data, and what they add up to
@@ -5362,6 +5381,9 @@ async function run(){
     logErr(`loading ${D}`,err);
     $('#statusText').innerHTML=`<span class="err">Could not load ${esc(dayLabel(D))}: ${esc(err.message||err)}. Check your connection, or try an earlier date.</span>`;
     $('#finding').textContent='Data not loaded';
+    // the Command Centre's data status says so too; a day loaded earlier stays on screen and the strip says which
+    const cs=$('#ccStatus');if(cs)cs.innerHTML=`<span class="bad">${esc(dayLabel(D))} did not load: ${esc(failWords(err))}</span>${MODEL?`<span>Still showing ${esc(dayLabel(MODEL.D))}</span>`:''}`;
+    if(!MODEL){$('#ccBrief').textContent='Choose Load day to try again, or an earlier date.';$('#ccFind').innerHTML='<li><p class="small muted">No findings: the day did not load.</p></li>'}
   }finally{$('#go').disabled=false}
 }
 $('#form').addEventListener('submit',e=>{e.preventDefault();run()});
@@ -7004,8 +7026,59 @@ function ccFacts(M){
   const topB=B.list.filter(x=>isFinite(x.perMW)).sort((a,b)=>b.perMW-a.perMW)[0];
   return {bm,total,sys,en,share:sys+en>0&&sys>=0&&en>=0?sys/(sys+en):NaN,perMWh,home,base,NS,gasShare:pb+pg>0?pg/(pb+pg):NaN,pb,pg,xs,top:xs[0],nFlag:xs.filter(r=>r.x>=T).length,T,topB,B};
 }
+// WP-004: one set of money terms for the Command Centre (and its "How these money figures are defined" list).
+// Each says what it adds up and from which source. Cashflow and stack figures are different bases: never add one to the other.
+const FIN={
+  off:['Gross offer payments',"Elexon's indicative settlement cashflows for accepted offers (units turning up), summed over the day's 48 half-hours."],
+  bid:['Gross bid payments',"Elexon's indicative settlement cashflows for accepted bids (units turning down). Below zero means generators paid NESO, net, to turn down."],
+  net:['Net Balancing Mechanism cashflow','Gross offer payments plus gross bid payments.'],
+  trd:['NESO trades',"NESO's balancing trades outside the Balancing Mechanism (Elexon's DISBSAD), net."],
+  bmt:['Balancing Mechanism and trades','Net Balancing Mechanism cashflow plus NESO trades. Not the same as NESO\'s total balancing cost: that also covers reserve, response and other services.'],
+  tot:['Total balancing expenditure',"NESO's own published daily balancing cost, all six categories (energy imbalance, frequency control, positive and negative reserve, constraints, other). NESO publishes it after the day; until then the page says it is not published yet."],
+  sys:['System cost (flagged)',"The settlement stack's accepted volume × price for actions NESO flagged as system actions, against energy balancing. A different basis from cashflows: it splits the money, it is never added to it."],
+  est:['Estimated revenue',"A figure ConstraintIQ estimates, always marked as an estimate (for example batteries' wholesale trading on Battery revenue). None on this page."],
+  act:['Actual revenue','Not shown anywhere on the site: settlement cashflows are payments for balancing actions, not a company\'s revenue or profit.']
+};
+const finDefs=()=>Object.values(FIN).map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('');
+// NESO's published total for the day, or why there isn't one
+function ccNesoTot(D){const x=COSTS.d?.find(r=>r.D===D);
+  return x?{v:x.tot,t:'published'}:COSTS.d?{t:'not published yet'}:COSTS.busy?{t:'loading'}:COSTS.err?{t:'did not load'}:{t:'loads after the day'}}
+// data status: the day, which parts loaded, the comparison window and NESO's total
+function ccStatus(M){
+  const miss=M.failed.map(k=>CTX_NAMES[k]||k);
+  if(M.stackFail)miss.push(`${M.stackFail} of ${M.stackN} half-hours of acceptances`);
+  if(M.pnFail)miss.push(`physical notifications for ${M.pnFail} unit${M.pnFail>1?'s':''}`);
+  if(M.bnd===null)miss.push('boundary forecasts');
+  const C=VS&&VS.D===M.D?VS:null,N=ccNesoTot(M.D);
+  const P=[`<span><b>Settlement date:</b> ${esc(dayLabel(M.D))}</span>`,`<span>Indicative settlement: final runs will move it</span>`];
+  if(M.created)P.push(`<span>Data created ${esc(new Date(M.created).toLocaleString('en-GB',{timeZone:'Europe/London',dateStyle:'medium',timeStyle:'short'}))}</span>`);
+  P.push(miss.length?`<span class="bad">Incomplete: ${esc(miss.join(', '))} did not load</span>`:'<span class="ok">Every part loaded</span>');
+  P.push(`<span>${C?(C.done<C.n?`Comparing with the seven days before: ${C.done} of ${C.n} checked`:`Compared with ${C.days.length} of the seven days before`):'Not compared with earlier days'}</span>`);
+  P.push(`<span>NESO's total for the day: ${esc(N.t)}</span>`);
+  return P.join('')}
+// Today's Grid Intelligence: up to six findings, each {k, f, t, src, how, j, jl}. Existing calculations only.
+function ccFinds(M,F){
+  const R=[],bmt=x=>x.off+x.bid+(x.trdOk?x.trd:0),C=VS&&VS.D===M.D?VS:null,prev=C?.days.find(x=>x.D===shift(M.D,-1));
+  const chg=(c,b)=>{const d=c-b;return `${d>=0?'up':'down'} ${c>0&&b>0?pct(Math.abs(d)/b):fmtM(Math.abs(d))}`};
+  if(isFinite(F.base)||prev)R.push({k:'Change in spend',f:fmtM(F.total),t:`${FIN.bmt[0]} on ${dayLabel(M.D)}${prev?`, ${chg(F.total,bmt(prev))} on the day before (${fmtM(bmt(prev))})`:''}${isFinite(F.base)?`${prev?' and':','} ${chg(F.total,F.base)} on the average of the seven days before (${fmtM(F.base)}, ${C.days.length} days)`:''}.`,src:"Elexon indicative settlement cashflows and DISBSAD, for this day and the seven before.",how:'Gross offer plus gross bid payments plus NESO trades, against the same sum for each earlier day.',j:'cost:moneySec',jl:'Where the money went'});
+  else R.push({k:'Change in spend',f:fmtM(F.total),t:`${FIN.bmt[0]} on ${dayLabel(M.D)}. ${C?'The comparison with the seven days before is still loading.':'No earlier days are loaded to compare with.'}`,src:'Elexon indicative settlement cashflows and DISBSAD.',how:'Gross offer plus gross bid payments plus NESO trades.',j:'cost:moneySec',jl:'Where the money went'});
+  const hh=M.rows.filter(r=>r.off>0).sort((a,b)=>b.off-a.off)[0];
+  if(hh)R.push({k:'Highest-cost half-hour',f:hh.t,t:`${fmtM(hh.off)} of accepted offers in the half-hour from ${hh.t}${hh.sbp!=null&&isFinite(hh.sbp)?`; the system buy price was ${fmtP(hh.sbp)}/MWh`:''}${hh.mid!=null&&isFinite(hh.mid)?` against a market index of ${fmtP(hh.mid)}`:''}.`,src:"Elexon's settlement stack (accepted offers) and system prices.",how:'Accepted volume × price for offers in each half-hour (the stack basis, not cashflows); the largest.',j:'cost:moneySec',jl:'Cost by half-hour'});
+  const st=M.stations.filter(r=>r.off>0).sort((a,b)=>b.off-a.off)[0];
+  if(st){const x=isFinite(st.price)&&M.midAvg>0?st.price/M.midAvg:NaN;
+    R.push({k:'Generator activity',f:st.label,t:`paid ${fmtM(st.off)} to turn up, the most of any station${ownText(st)?` (${ownText(st)})`:''}${isFinite(x)?`, at an average ${fmtN(x,1)}× the market index`:''}. ${F.nFlag} station${F.nFlag===1?' was':'s were'} at ${F.T}× or more.`,src:"Elexon indicative settlement cashflows by unit, grouped by station; ConstraintIQ's owner map.",how:'Gross offer payments by station; average accepted offer price ÷ the day\'s average market index.',j:'units:rankSec',jl:'The station table'})}
+  const B=F.B,L=B.list,bo=L.reduce((a,x)=>a+x.off,0);
+  R.push(L.length?{k:'Battery participation',f:`${L.length} batteries`,t:`had accepted actions and were paid ${fmtM(bo)} to turn up (${pct(M.cfOff>0?bo/M.cfOff:NaN)} of gross offer payments). They turned up ${fmtN(B.bat.vol)} MWh against gas's ${fmtN(B.gas.vol)} MWh.`,src:"Elexon cashflows and settlement stack for the battery units in ConstraintIQ's battery list.",how:'Gross offer payments and accepted turn-up MWh for battery units, against gas (CCGT and OCGT). A day-on-day change needs battery history the site does not keep yet.',j:'batteries:battSec',jl:'Batteries and gas'}
+    :{k:'Battery participation',f:'None',t:`No battery had accepted actions on ${dayLabel(M.D)}.`,src:"Elexon settlement data for the battery units in ConstraintIQ's battery list.",how:'Battery units with any accepted offer or bid.',j:'batteries:battSec',jl:'Batteries and gas'});
+  const NS=F.NS;
+  R.push({k:'Regional pattern',f:fmtM(NS.down),t:NS.down>0?`paid to turn ${fmtN(NS.downN)} unit${NS.downN===1?'':'s'} down in Scotland, while ${fmtM(NS.up)} was paid to turn plant up in England and Wales.`:`No unit in Scotland was paid to turn down; ${fmtM(NS.up)} was paid to turn plant up in England and Wales.`,src:'Elexon indicative settlement cashflows by unit and grid region.',how:'Gross bid payments to units in the North and South Scotland regions, against gross offer payments in the other 12; interconnectors left out.',j:'bids:downSec',jl:'Turn-down by region'});
+  const mr=M.rows.filter(r=>r.margin!=null&&isFinite(r.margin)),lo=mr.length?mr.reduce((a,r)=>r.margin<a.margin?r:a):null;
+  const hot=/MARGIN|CAPACITY|EMERGENCY|DEMAND CONTROL|NRAPM|HIGH RISK/i,W=(M.warns||[]).filter(w=>hot.test(w.type+' '+w.text));
+  const wm=M.rows.filter(r=>r.wind!=null&&r.wf!=null).map(r=>({...r,d:r.wind-r.wf})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d))[0];
+  if(lo||wm||W.length)R.push({k:'Forecast risk',f:lo?fmtMW(lo.margin):W.length?`${W.length} warning${W.length>1?'s':''}`:`${wm.d<0?'−':'+'}${fmtN(Math.abs(wm.d))} MW`,t:`${lo?`The lowest de-rated margin was ${fmtMW(lo.margin)}, from ${lo.t}. `:''}${W.length?`${W.length} margin or capacity warning${W.length>1?'s were':' was'} published. `:'No margin or capacity warning was published. '}${wm?`The biggest wind forecast miss was ${wm.d<0?'−':'+'}${fmtN(Math.abs(wm.d))} MW, from ${wm.t}.`:''}`,src:"Elexon's de-rated margin, NESO's system warnings and Elexon's day-ahead wind forecast against outturn.",how:'The smallest de-rated margin of the day; warnings whose type or text names margin or capacity; outturn minus forecast, largest either way.',j:'system:sysSec',jl:'The system charts'});
+  return R.slice(0,6)}
 function ccText(M,F){
-  const s1=`Balancing cost ${fmtM(F.total)} on ${dayLabel(M.D)}: ${fmtM(M.cfOff)} to turn plant up, ${M.cfBid<0?`less ${fmtM(-M.cfBid)} that generators paid NESO, net, for turn-down`:`${fmtM(M.cfBid)} for turn-down`}${M.trdOk?(M.trdCost<0?` and ${fmtM(-M.trdCost)} that NESO received, net, on trades`:` and ${fmtM(M.trdCost)} of NESO trades`):''}${isFinite(F.base)&&F.base>0?`, ${F.total>=F.base?"up":"down"} ${pct(Math.abs(F.total-F.base)/F.base)} on the average of the seven days before`:''}${isFinite(F.home)?`; spread over the day's demand that is about ${money(F.home)} for a home using ${fmtN(homeKwh())} kWh a year`:''}.`;
+  const s1=`Balancing Mechanism and trades ${fmtM(F.total)} on ${dayLabel(M.D)}: ${fmtM(M.cfOff)} to turn plant up, ${M.cfBid<0?`less ${fmtM(-M.cfBid)} that generators paid NESO, net, for turn-down`:`${fmtM(M.cfBid)} for turn-down`}${M.trdOk?(M.trdCost<0?` and ${fmtM(-M.trdCost)} that NESO received, net, on trades`:` and ${fmtM(M.trdCost)} of NESO trades`):''}${isFinite(F.base)&&F.base>0?`, ${F.total>=F.base?"up":"down"} ${pct(Math.abs(F.total-F.base)/F.base)} on the average of the seven days before`:''}${isFinite(F.home)?`; spread over the day's demand that is about ${money(F.home)} for a home using ${fmtN(homeKwh())} kWh a year`:''}.`;
   const s2=`${isFinite(F.share)?`${pct(F.share)} of the Balancing Mechanism money (${fmtM(F.sys)}) was for actions NESO flagged as system actions, against ${fmtM(F.en)} for energy balancing`:`System-flagged actions came to ${fmtM(F.sys)} and energy balancing to ${fmtM(F.en)}`}; NESO paid ${fmtM(F.NS.down)} to turn plant down in Scotland and ${fmtM(F.NS.up)} to turn plant up in England and Wales.`;
   const s3=`${isFinite(F.gasShare)?`From 16:00 to 19:00, gas gave ${pct(F.gasShare)} of the turn-up taken from gas and batteries (${fmtN(F.pg)} MWh against ${fmtN(F.pb)} MWh)`:'No turn-up was taken from gas or batteries from 16:00 to 19:00'}${F.top?`; the highest average offer was ${F.top.label} at ${fmtN(F.top.x,1)}× the market index`:''}.`;
   return [s1,s2,s3];
@@ -7097,16 +7170,21 @@ document.addEventListener('click',e=>{
 });
 function renderCC(){
   const M=MODEL,el=$('#ccBrief');if(!el)return;
-  if(!M){el.textContent='Loading the day…';return}
+  $('#ccDefsList').innerHTML=finDefs();
+  if(!M){el.textContent='Loading the day…';$('#ccFind').innerHTML='<li><p class="small muted">The findings appear once the day has loaded.</p></li>';return}
   $('#ccH').textContent=`GB grid balancing intelligence: ${dayLabel(M.D)}`;
   const dp=$('#dayPg'),cp=$('#ccDayPg');if(dp&&cp){cp.hidden=dp.hidden;if(dp.href)cp.href=dp.href}
-  if(!(M.cfOff>0)&&!M.trdCost){el.textContent='No balancing data published for this date yet. Indicative data usually appears the morning after the settlement day.';$('#ccKpis').innerHTML='';$('#ccKpis').removeAttribute('aria-busy');$('#ccPills').innerHTML='';renderCCI();navDots();return}
+  $('#ccStatus').innerHTML=ccStatus(M);
+  if(!(M.cfOff>0)&&!M.trdCost){el.textContent='No balancing data published for this date yet. Indicative data usually appears the morning after the settlement day.';$('#ccKpis').innerHTML='';$('#ccKpis').removeAttribute('aria-busy');$('#ccPills').innerHTML='';$('#ccFind').innerHTML='';$('#ccTot').textContent='';renderCCI();navDots();return}
   const F=ccFacts(M),[s1,s2,s3]=ccText(M,F);M.ccText=`${s1} ${s2} ${s3}`;
+  const N=ccNesoTot(M.D);
+  $('#ccTot').innerHTML=`<b>${esc(FIN.tot[0])}</b> (NESO, all services): ${N.v!=null?`<b class="tnum">${esc(fmtM(N.v))}</b>, against ${esc(fmtM(F.total))} for the Balancing Mechanism and trades`:esc(N.t)}. <button type="button" class="linkbtn" data-ccj="cost:costSec">Balancing costs by category ›</button>`;
+  $('#ccFind').innerHTML=ccFinds(M,F).map(x=>`<li><span class="fk">${esc(x.k)}</span><span class="ff tnum">${esc(x.f)}</span><p>${esc(x.t)}</p><p class="fs"><b>Source:</b> ${esc(x.src)}</p><p class="fs"><b>How:</b> ${esc(x.how)}</p><button type="button" class="linkbtn" data-ccj="${x.j}">${esc(x.jl)} ›</button></li>`).join('');
   el.innerHTML=[s1,s2,s3].map(esc).join(' ');
   $('#ccPills').innerHTML=`<button type="button" data-ccj="cost:moneySec">Where the money went ›</button><button type="button" data-ccj="bids:downSec">Turn-down and the north–south pattern ›</button><button type="button" data-ccj="batteries:battSec">Batteries and gas by half-hour ›</button>`;
   const K=[
-    ['Total balancing spend',fmtM(F.total),`Offers ${fmtM(M.cfOff)} · bids ${fmtM(M.cfBid)} · NESO trades ${M.trdOk?fmtM(M.trdCost):'–'}${isFinite(F.perMWh)?` · £${fmtN(F.perMWh,2)} per MWh of demand`:''}`,'cost:moneySec'],
-    ['Share flagged as system actions',isFinite(F.share)?pct(F.share):'–',`${fmtM(F.sys)} system-flagged against ${fmtM(F.en)} energy balancing`,'cost:moneySec'],
+    [FIN.bmt[0],fmtM(F.total),`Gross offers ${fmtM(M.cfOff)} · gross bids ${fmtM(M.cfBid)} · NESO trades ${M.trdOk?fmtM(M.trdCost):'–'}${isFinite(F.perMWh)?` · £${fmtN(F.perMWh,2)} per MWh of demand`:''}`,'cost:moneySec'],
+    ['Share flagged as system actions',isFinite(F.share)?pct(F.share):'–',`${fmtM(F.sys)} system-flagged against ${fmtM(F.en)} energy balancing (stack basis)`,'cost:moneySec'],
     ['Gas share of evening turn-up',isFinite(F.gasShare)?pct(F.gasShare):'–',`16:00–19:00, turn-up MWh from gas and batteries${F.topB?` · top battery ${F.topB.label}, £${fmtN(F.topB.perMW)} per MW`:''}`,'batteries:battSec'],
     ['Highest offer against the market',F.top?fmtN(F.top.x,1)+'×':'–',`${F.top?`${F.top.label}, ${fmtP(F.top.price)}/MWh against ${fmtP(M.midAvg)} · `:''}${F.nFlag} station${F.nFlag===1?'':'s'} at ${F.T}× or more`,'units:rankSec']];
   $('#ccKpis').removeAttribute('aria-busy');$('#ccKpis').innerHTML=K.map(k=>`<div class="kpi"><div class="kl">${esc(k[0])}</div><div class="kn">${esc(k[1])}</div><div class="ks">${esc(k[2])}</div><button type="button" class="linkbtn" data-ccj="${k[3]}">See the detail ›</button></div>`).join('');
@@ -7140,6 +7218,7 @@ ${down.length?`<h3>Paid most to turn down</h3><div class="scroll"><table class="
   el.innerHTML=h;
 }
 $('#ccIntelTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ci]');if(!b)return;CCI=b.dataset.ci;store.set('bmw_cci',CCI);renderCCI()});
+$('#ccDefsList').innerHTML=finDefs();$('#ccFind').innerHTML='<li><p class="small muted">The findings appear once the day has loaded.</p></li>';
 $('#ccCopy').addEventListener('click',async()=>{const M=MODEL;if(!M?.ccText)return;$('#ccMsg').textContent=await copyText(`${$('#ccH').textContent}\n\n${M.ccText}\n\nIndicative settlement. ${location.href}\n${STAMP}`)?'Brief copied.':'Could not copy.'});
 $('#ccShare').addEventListener('click',async()=>{syncUrl();$('#ccMsg').textContent=await copyText(location.href)?'Link copied.':'Copy the address bar to share this view.'});
 // previous and next day in the header
@@ -8677,7 +8756,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{GB,GSP,chartNums,failWords,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
