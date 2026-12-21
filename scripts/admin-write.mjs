@@ -35,7 +35,8 @@ export function mergeChanges({ownersCsv, locationsCsv, config}, ch) {
     const rows = v.del ? [] : (v.rows || []).map(r => {
       const was = old.find(o => o.owner_group === r.owner) || {};
       return {station_key: k, station: v.name || old[0]?.station || '', owner_group: r.owner, share: String(Number(r.share)),
-        basis: r.basis || 'checked', source: r.source || was.source || '', note: r.note ?? was.note ?? ''};
+        basis: r.basis || 'checked', source: r.source || was.source || '', note: r.note ?? was.note ?? '',
+        effective_from: r.effective_from ?? was.effective_from ?? '', effective_to: r.effective_to ?? was.effective_to ?? ''};
     });
     owners = replaceRows(owners, k, rows);
     done.push(`${v.del ? 'removed owners of' : 'owners of'} ${k}`);

@@ -33,6 +33,7 @@ const REF = [
   ['T_MOWEO-1', 'MOWEO-1', 'Moray East 1', 'WIND', 'Moray Offshore Windfarm East'],
   ['I_EAD-FRAN1', 'EAD-FRAN1', 'IFA France', '', 'Some Trader', 'FRANCE'],   // reference only: no cashflows
 ].map(u => ({elexonBmUnit: u[0], nationalGridBmUnit: u[1], bmUnitName: u[2], fuelType: u[3], leadPartyName: u[4],
+  generationCapacity: {'T_SEAB-1': 1234, 'T_PEHE-1': 1180, 'T_DIDCB5': 735, 'T_GYAR-1': 420, 'E_TESLB-1': 5, 'T_MOWEO-1': 950}[u[0]] ?? null,
   transmissionLossFactor: 0.98, gspGroupId: u[5] ? null : '_N', interconnectorId: u[5] || null, bmUnitType: u[5] ? 'I' : 'T'}));
 const dayN = D => +D.slice(8, 10);
 const OFFER = D => ({'T_SEAB-1': 1e6 * dayN(D), 'T_PEHE-1': 1e5, 'T_DIDCB5': 5e5, 'T_GYAR-1': 2e5, 'E_TESLB-1': 3e4});
@@ -742,6 +743,86 @@ test('owners over a period: totals reconcile and repeat runs come from the cache
   await runOwners(p, '2026-11-01', '2026-11-05');
   assert.equal(p.counts.cashflows - again, 0, 'days older than three days should be cached');
   assert.ok(p.w.localStorage.getItem('bmw_l2_2026-11-01'), 'cached in localStorage when there is no IndexedDB');
+});
+
+test('league tables: rankings with defined metrics, ownership confidence, dates, and joint ventures counted once', async () => {
+  const p = await openPage(), {T, $, w, text, blobText, errors} = p;
+  await runOwners(p, '2026-11-01', '2026-11-05');
+  const O = T.getOWN();
+  // confidence: checked in the map, in the map by lead party, inferred from the lead party, unmapped
+  assert.equal(T.ownersOf('SEAB', '')[0].conf, 'verified');
+  assert.equal(T.ownersOf('PEHE', 'SSE Thermal Generation')[0].conf, 'high');
+  assert.equal(T.ownersOf('GYAR', 'RWE Generation UK plc')[0].conf, 'inferred');
+  assert.equal(T.ownersOf('XYZ', 'Nobody Ltd')[0].conf, 'unmapped');
+  // owner groups add up to the stations: joint ventures are split, never doubled
+  const sum = O.list.reduce((a, o) => a + o.off, 0), st = O.stations.reduce((a, x) => a + x.off, 0);
+  assert.ok(Math.abs(sum - st) < 1e-6);
+  // rankings: offer receipts by owner group, Seabank's halves
+  const body = () => text($('#ownRank'));
+  assert.match(body(), /Highest offer receipts: Offer cashflows over the period/);
+  const top = T.ownRanking(O, 'offer', 'owner').rows;
+  assert.equal(top[0].name, 'SSE'); assert.equal(top[0].v, 8e6, 'half of Seabank plus Peterhead');
+  assert.equal(top[1].name, 'CK Infrastructure group'); assert.equal(top[1].v, 7.5e6);
+  assert.match(text($('#ownRankT tbody tr')), /SSE.*£8\.00m.*Verified 75% · High confidence 25%/);
+  // stations are whole
+  w.document.querySelector('#ownRank [data-ork-lvl=station]').click();
+  assert.equal(w.localStorage.getItem('bmw_orlvl'), 'station');
+  assert.match(text($('#ownRankT tbody tr')), /Seabank.*SSE \(50%\), CK Infrastructure group \(50%\).*£15\.0m.*Verified, dates not recorded/);
+  // bid receipts: what NESO paid to turn down (none in the fake data: every bid is below zero)
+  const sel = () => $('#ownRank [data-ork=m]');
+  sel().value = 'bid'; sel().dispatchEvent(new w.Event('change', {bubbles: true}));
+  assert.equal(w.localStorage.getItem('bmw_orank'), 'bid');
+  assert.match(body(), /Nothing to rank in this period/);
+  // per MW: registered capacity, small stations left out, a year's worth
+  const pm = T.ownRanking(O, 'permw', 'station');
+  const seab = pm.rows.find(r => r.key === 'SEAB');
+  assert.ok(Math.abs(seab.v - 15e6 / 1234 * 365 / 5) < 1e-6);
+  assert.ok(!pm.rows.some(r => r.key === 'TESLB'), 'under 10 MW is left out'); assert.equal(pm.out, 1);
+  // net is ranked by size either way; activity is gross
+  const net = T.ownRanking(O, 'net', 'station').rows; assert.ok(Math.abs(net[0].v) >= Math.abs(net[1].v));
+  const act = T.ownRanking(O, 'act', 'station').rows.find(r => r.key === 'PEHE'); assert.equal(act.v, 5 * (1e5 + 4e5));
+  // year on year needs a year earlier
+  sel().value = 'net'; sel().dispatchEvent(new w.Event('change', {bubbles: true}));
+  assert.ok($('#ownRank option[value=yoy]').disabled);
+  assert.equal(T.ownRanking(O, 'yoy', 'owner').rows.length, 0);
+  // the ranking downloads with its definition
+  w.__lastBlob = null; $('#ownRank [data-ork=csv]').click();
+  const c = await blobText();
+  assert.match(c.split('\r\n')[0], /^rank,station,station_key,metric,value,basis,ownership_confidence,period_from,period_to,definition/);
+  assert.match(text($('#ownRank .ownjv')), /50\/50 joint venture puts half of every £ with each partner/);
+  assert.match(text($('#ownRank .ownjv')), /None of its \d+ stations has a date recorded yet/);
+  // dated stakes: ownership on the day, never today's for an earlier date
+  const was = T.OWNERS.SEAB;
+  try {
+    T.OWNERS.SEAB = [['Old Owner', 1, '2020-01-01', '2026-11-03'], ['SSE', 0.5, '2026-11-04', ''], ['CK Infrastructure group', 0.5, '2026-11-04', '']];
+    assert.equal(T.ownersOf('SEAB', '', '2026-11-02')[0].o, 'Old Owner');
+    assert.equal(T.ownersOf('SEAB', '', '2026-11-05').map(x => x.o).join(), 'SSE,CK Infrastructure group');
+    assert.equal(T.ownersOf('SEAB', '', '2026-11-05')[0].from, '2026-11-04');
+    assert.equal(T.ownChanges(O.stations, '2026-11-01', '2026-11-05').join(), 'SEAB', 'a change inside the period is named');
+    assert.equal(T.ownChanges(O.stations, '2026-11-04', '2026-11-05').length, 0);
+    const L = T.byOwner(O.stations, '2026-11-02');
+    assert.ok(L.some(o => o.label === 'Old Owner') && !L.some(o => o.label === 'CK Infrastructure group'));
+  } finally { T.OWNERS.SEAB = was; }
+  // the owner stations CSV carries confidence and dates
+  w.__lastBlob = null; $('#ownStCsv').click();
+  assert.match((await blobText()).split('\r\n')[0], /lead_party,ownership_confidence,effective_from,effective_to,source$/);
+  w.__lastBlob = null; $('#ownCsv').click();
+  assert.match((await blobText()).split('\r\n')[0], /verified_share,high_confidence_share,inferred_share,unmapped_share$/);
+  // the drill-down names each stake's confidence
+  $('#own tr.click').click();
+  assert.match(text($('#own tr.det')), /Verified, dates not recorded/);
+  assert.deepEqual(errors, []);
+});
+
+test('owner map: dated stakes must add up on every date', async () => {
+  const {buildBlock} = await import('../scripts/sync-owners.mjs');
+  const r = (k, o, s, f = '', t = '') => ({station_key: k, owner_group: o, share: String(s), basis: 'checked', effective_from: f, effective_to: t});
+  assert.deepEqual(buildBlock([r('A', 'X', 1, '2020-01-01', '2024-12-31'), r('A', 'Y', 1, '2025-01-01')]).problems, []);
+  assert.match(buildBlock([r('A', 'X', 1, '2020-01-01', '2025-06-30'), r('A', 'Y', 1, '2025-01-01')]).problems.join(), /A: shares add up to 2\.000 on 2025-01-01/);
+  assert.match(buildBlock([r('A', 'X', 1, '2025-01-01'), r('A', 'Y', .5)]).problems.join(), /mixes dated and undated/);
+  assert.match(buildBlock([r('A', 'X', 1, '1 Jan 2025')]).problems.join(), /not YYYY-MM-DD/);
+  assert.match(buildBlock([r('A', 'X', 1, '2025-01-01', '2024-01-01')]).problems.join(), /after effective_to/);
+  assert.match(buildBlock([r('A', 'X', 1, '2020-01-01', '2024-12-31')]).js, /"A":\[\["X",1,"2020-01-01","2024-12-31"\]\]/);
 });
 
 test('compare days still works from the cached light pulls', async () => {
