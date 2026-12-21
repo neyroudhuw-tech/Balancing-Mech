@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-020.
+Last updated: 21 December 2026, after WP-021.
 
 ## Current position
 
@@ -27,7 +27,8 @@ Last updated: 21 December 2026, after WP-020.
 | WP-017 Dashboard Builder | Complete, merged to main (PR 44) |
 | WP-018 Data Products and Specs | Complete, merged to main (PR 45) |
 | WP-019 Universal Asset Profiles | Complete, merged to main (PR 46) |
-| WP-020 Universal Search | Complete |
+| WP-020 Universal Search | Complete, merged to main (PR 47) |
+| WP-021 Central Alerts | Complete (email as a draft only: no server) |
 
 ## Completed tasks
 
@@ -446,6 +447,34 @@ No application code, data or configuration was changed.
   operators' registers are not loaded) and searching inside report text.
 - Tests: new WP-020 test.
 
+### WP-021 (21 December 2026)
+
+- **Alerts page** (`?p=alerts`, My workspace; the header bell opens it in a browser). Create, edit, switch off and
+  on, and delete (asks once more) alert rules; thresholds for each; a monitoring period of the day or the 7 days to it.
+- **Alert types**: high balancing expenditure (offers + bids + NESO trades a day), expensive accepted offers (× market
+  and £, from the full day), a selected station, owner payment changes (payments received split by stake, against the
+  period before), battery revenue changes (Balancing Mechanism net, one battery or all, against the period before),
+  regional constraint activity (turn-down paid in a region), forecast warnings (NESO's system warnings in the last
+  24 hours) and new planning applications (REPD projects new to a council, or whose status moved, since the rule was
+  set up or last alerted).
+- **Evidence**: each alert carries the figures behind it, the stations or days, the thresholds, the period, notes
+  (days that did not load, "not NESO's total", cashflow not profit, the BM does not label constraints) and a link to
+  the page that shows it. Money labels use `FIN`.
+- **No duplicates**: each finding has a signature; a check that finds it again records "already alerted" on the rule
+  and adds nothing.
+- **History**: newest first, up to 200, unread marked (and a dot on the menu), Mark as read, CSV.
+- **When checks run**: Check now; on opening the page (once a day, on by default); on opening the site (once a day,
+  if chosen); each morning in the desktop app after the morning alert's time, with a Windows notification if the rule
+  asks.
+- **Email delivery**: an address the user saves only after ticking that it is their own; an alert set to email gets an
+  "Email it" button that opens a draft with the evidence. The site sends nothing itself: automatic email needs the
+  backend and accounts decision. Rules can't arrive by link or import, so only alerts the user set up run.
+- Live check (21 December 2026, day 20 December): eight rules, one of each type, checked in 8 s; cost (£11.4m a day
+  over 7 days), Seabank (£2.19m), batteries, North Scotland turn-down (£231k) and a simulated new REPD project fired;
+  owner (SSE down 5%) and price (none at 5×) stayed below their thresholds; no NESO warning in the last 24 hours.
+- Not done: email or push sent by the site (needs a server), alerts on Europe data.
+- Tests: new WP-021 test; the menu test now expects Alerts as a page.
+
 ## Live data check (21 December 2026)
 
 Network access to Elexon, NESO, Carbon Intensity, Octopus and Open-Meteo was allowed on 21 December 2026, so the page
@@ -476,7 +505,7 @@ Where to build (use built-in data), the Live grid map (BOALF and PN loaded as pa
 
 | Check | Result |
 |---|---|
-| `npm test` (158 tests after WP-020) | 158 pass, 0 fail (about 5 min) |
+| `npm test` (159 tests after WP-021) | 159 pass, 0 fail (about 5 min) |
 | All ten `sync-*` scripts | "no change": generated blocks match `data/` |
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
 | Real API data | Checked 21 December 2026 (see Live data check) |

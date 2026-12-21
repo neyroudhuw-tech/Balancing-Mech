@@ -738,6 +738,8 @@ body.rail .theme{flex-direction:column}
 #qList .qh{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);padding:8px 12px 2px}
 #qList [role=option]{display:flex;flex-direction:column;gap:1px;padding:6px 12px;cursor:pointer}#qList [role=option]:hover,#qList [aria-selected=true]{background:var(--canvas)}#qList [aria-selected=true]{box-shadow:inset 3px 0 0 var(--link)}
 #qList .qt{font-weight:600}#qList .qs{font-size:.78rem;color:var(--ink2)}#qList .qnone{padding:10px 12px;font-size:.85rem;color:var(--ink)}
+.alform{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--canvas)}.alform h3{margin:0 0 8px}.aldl{border:0;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px 18px}.aldl legend{font-weight:600;margin-bottom:4px}
+#alRules tr.aloff td{opacity:.6}.alh{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}.alh.unread{box-shadow:inset 3px 0 0 var(--link)}.alh h3{margin:2px 0 6px;font-size:1rem}
 </style>
 </head>
 <body>
@@ -780,7 +782,7 @@ body.rail .theme{flex-direction:column}
   <nav aria-labelledby="nvWork">
     <a href="?p=area" data-pg="area" data-key="area" title="Your area"><i class="ni" aria-hidden="true">YA</i><span class="nt">Your area</span><span class="ndot" hidden></span></a>
     <a href="?p=builder" data-pg="builder" data-key="builder" title="Dashboard builder"><i class="ni" aria-hidden="true">DB</i><span class="nt">Dashboard builder</span><span class="ndot" hidden></span></a>
-    <button type="button" id="navAlerts" aria-haspopup="dialog" title="Desktop app and morning alert"><i class="ni" aria-hidden="true">AL</i><span class="nt">Alerts</span></button>
+    <a href="?p=alerts" data-pg="alerts" data-key="alerts" id="navAlerts" title="Alerts"><i class="ni" aria-hidden="true">AL</i><span class="nt">Alerts</span><span class="ndot" hidden></span></a>
   </nav>
   <div class="sidehd" id="nvDocs"><span class="nt">Data and documentation</span></div>
   <nav aria-labelledby="nvDocs">
@@ -1038,7 +1040,7 @@ body.rail .theme{flex-direction:column}
 
 <section class="band" id="alertsBand" role="dialog" aria-modal="true" aria-labelledby="alertsH" tabindex="-1"><div class="wrap"><button type="button" class="newsx" id="alertsX" aria-label="Close">×</button>
   <div class="head"><div><h2 id="alertsH">Desktop app and morning alert</h2><p class="lede">Each morning after the time you set, the app checks yesterday and sends a Windows notification if it was an expensive day. It keeps running in the system tray when you close the window.</p></div>
-  <button type="button" class="ghost" id="checkNow">Check yesterday now</button></div>
+  <div class="btnrow"><button type="button" class="ghost" id="checkNow">Check yesterday now</button><button type="button" class="ghost" id="alRulesBtn">Alert rules</button></div></div>
   <form class="ctrl" id="alertForm" onsubmit="return false">
     <label class="f">Alert when BM + trades exceeds (£m)<input type="number" id="aCost" min="1" step="1" value="40"></label>
     <label class="f">Or a station averages at least (× market)<input type="number" id="aX" min="1" step="0.5" value="8"></label>
@@ -1430,6 +1432,9 @@ body.rail .theme{flex-direction:column}
 </main>
 <main id="pgHome" hidden>
 <div id="homeBody"></div>
+</main>
+<main id="pgAlerts" class="alerts" hidden>
+<section class="band"><div class="wrap" id="alBody"></div></section>
 </main>
 <main id="pgPro" class="guide" hidden>
 <section class="band"><div class="wrap gprose" id="proBody"></div></section>
@@ -6764,8 +6769,8 @@ function go(key){
 function showPage(p){
   if(DVIEWS.includes(p)){setView(p);p='data'}
   if(p==='admin'&&!ADMIN_ON)p='data';
-  PAGE=['home','guide','admin','product','products','builder','pro','evidence','europe','insights','forecasts','siting','area','battrev','about'].includes(p)?p:'data';store.set('bmw_page',PAGE);
-  for(const [id,k] of [['#pgHome','home'],['#pgData','data'],['#pgGuide','guide'],['#pgAdmin','admin'],['#pgProduct','product'],['#pgProducts','products'],['#pgEvidence','evidence'],['#pgPro','pro'],['#pgEurope','europe'],['#pgInsights','insights'],['#pgForecasts','forecasts'],['#pgSiting','siting'],['#pgArea','area'],['#pgBuild','builder'],['#pgBattRev','battrev'],['#pgAbout','about']])$(id).hidden=PAGE!==k;
+  PAGE=['home','guide','admin','product','products','builder','pro','alerts','evidence','europe','insights','forecasts','siting','area','battrev','about'].includes(p)?p:'data';store.set('bmw_page',PAGE);
+  for(const [id,k] of [['#pgHome','home'],['#pgData','data'],['#pgGuide','guide'],['#pgAdmin','admin'],['#pgProduct','product'],['#pgProducts','products'],['#pgEvidence','evidence'],['#pgPro','pro'],['#pgAlerts','alerts'],['#pgEurope','europe'],['#pgInsights','insights'],['#pgForecasts','forecasts'],['#pgSiting','siting'],['#pgArea','area'],['#pgBuild','builder'],['#pgBattRev','battrev'],['#pgAbout','about']])$(id).hidden=PAGE!==k;
   document.body.classList.toggle('pg-europe',PAGE==='europe');
   $('#pgData').dataset.view=DVIEW;$('#viewH').textContent=VIEWH[DVIEW]||'';
   const nk=navKey();document.querySelectorAll('#side [data-key]').forEach(b=>{if(b.dataset.key===nk)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
@@ -6784,6 +6789,7 @@ function showPage(p){
   if(PAGE==='area')renderArea();
   if(PAGE==='battrev')renderBr();
   if(PAGE==='pro')renderPro();
+  if(PAGE==='alerts'){renderAlerts();alAuto('page')}
   if(PAGE==='home')renderHome();
   if(PAGE==='europe')openEurope();
   if(PAGE==='data'){if(DVIEW==='overview')ccTab(CCT);if(DVIEW==='owners')ownAuto().catch(e=>logErr('league tables from saved days',e));if(DVIEW==='compare')cmpAuto().catch(e=>logErr('compare days from saved days',e));for(const st of Object.values(MAPS))if(st.P)paintMap(st)}
@@ -8786,7 +8792,7 @@ $('#railBtn').addEventListener('click',()=>{const on=!document.body.classList.co
 // the desktop app and morning alert, as a dialog
 function alertsOpen(on){const b=$('#alertsBand');b.classList.toggle('open',on);document.querySelector('.alertsBack')?.remove();
   if(on){const k=document.createElement('div');k.className='alertsBack';k.addEventListener('click',()=>alertsOpen(false));document.body.append(k);b.focus()}else $('#alertsBtn').focus()}
-$('#alertsBtn').addEventListener('click',()=>{closeSide();alertsOpen(true)});$('#navAlerts').addEventListener('click',()=>{closeSide();alertsOpen(true)});$('#alertsX').addEventListener('click',()=>alertsOpen(false));
+$('#alertsBtn').addEventListener('click',()=>{closeSide();if(window.bmw?.desktop)alertsOpen(true);else go('alerts')});$('#alRulesBtn').addEventListener('click',()=>{alertsOpen(false);go('alerts')});$('#alertsX').addEventListener('click',()=>alertsOpen(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#alertsBand').classList.contains('open'))alertsOpen(false)});
 /* ---------- watchlist ---------- */
 // Stations starred in the station table, shown for the loaded day (bmw_watch). Three free; as many as you like with Pro.
@@ -9372,6 +9378,298 @@ document.addEventListener('click',e=>{if(!e.target.closest('#qBox'))qClose()});
 // "/" or Ctrl+K from anywhere but a text field
 document.addEventListener('keydown',e=>{const t=e.target,typing=t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
   if(((e.key==='/'&&!typing)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'))&&!e.altKey){e.preventDefault();const i=$('#qIn');i.focus();i.select?.()}});
+/* ---------- central alerts (WP-021) ---------- */
+// Alert rules the user sets up, kept in this browser (bmw_alerts): each a type, a target where the type needs one,
+// thresholds and a monitoring period. A check works out every rule that is on for the latest settled day (or the
+// period ending then), records what it found on the rule and, where it fired, one entry in the history with the
+// evidence. The same finding is never alerted twice (sig). There is no server: checks run when the user asks, when
+// the Alerts page opens (if chosen), when the site opens (if chosen) and in the desktop app each morning. Email is
+// a draft to the user's own confirmed address, never sent by the site.
+const AL_KEEP=200,AL_DAYS=7;
+const AL_TYPES={
+  cost:{n:'High balancing expenditure',what:'The Balancing Mechanism and NESO trades (offers + bids + trades) above a level, a day on average over the period.',
+    th:[['m','Above (£m a day)',30]],period:1,data:'light'},
+  price:{n:'Expensive accepted offers',what:'Stations whose average accepted offer was at least a multiple of the market index price, with at least a minimum paid. The day only (it needs the settlement stack).',
+    th:[['x','At least (× market)',5],['min','And paid at least (£k)',100]],data:'day'},
+  station:{n:'Selected generator activity',what:'A station paid to turn up or down (offers above zero plus bids NESO paid for) at least an amount over the period.',
+    th:[['min','Paid at least (£k)',10]],target:'station',period:1,data:'light'},
+  owner:{n:'Owner payment changes',what:'An owner group\'s payments received (offers above zero plus bids NESO paid for, split by stake) against the period before, when the change is at least a share and an amount.',
+    th:[['pct','Change of at least (%)',50],['min','And at least (£k)',100]],target:'owner',period:1,data:'light',prev:1},
+  battery:{n:'Battery revenue changes',what:'Balancing Mechanism payments to one battery, or to every battery in the list, against the period before. Response, reserve and wholesale are not checked here: Battery revenue adds them up.',
+    th:[['pct','Change of at least (%)',50],['min','And at least (£k)',20]],target:'battery',period:1,data:'light',prev:1},
+  region:{n:'Regional constraint activity',what:'Turn-down NESO paid for in a grid region (bids above zero, by station) above an amount over the period.',
+    th:[['min','Turn-down paid of at least (£k)',250]],target:'region',period:1,data:'light'},
+  forecast:{n:'Forecast warnings',what:'NESO\'s system warnings published in the last 24 hours: margin, capacity and demand control warnings, or any warning.',
+    th:[],target:'warn',data:'warn'},
+  planning:{n:'New planning applications',what:'Renewable and storage projects in REPD that are new to a council (or to GB), or whose status moved, since the rule was set up or last alerted. REPD is built into the site each quarter, so this fires after a new edition.',
+    th:[['mw','Projects of at least (MW)',1]],target:'council',data:'repd'}};
+const AL_PER=[['day','The day'],['week','The 7 days to it']];
+const AL_WARN=[['hot','Margin, capacity and demand control warnings'],['any','Any system warning']];
+const AL_HOT=/MARGIN|CAPACITY|EMERGENCY|DEMAND CONTROL|NRAPM|HIGH RISK/i;
+const ALS=(()=>{let a;try{a=JSON.parse(store.get('bmw_alerts')||'null')}catch(_){a=null}
+  a=a&&typeof a==='object'?a:{};
+  const rules=Array.isArray(a.rules)?a.rules.filter(r=>r&&AL_TYPES[r.type]&&typeof r.id==='string').slice(0,100):[];
+  const hist=Array.isArray(a.hist)?a.hist.filter(h=>h&&typeof h.sig==='string').slice(0,AL_KEEP):[];
+  const em=a.email&&typeof a.email.addr==='string'?{addr:a.email.addr.slice(0,200),ok:!!a.email.ok}:{addr:'',ok:false};
+  return {v:1,rules,hist,email:em,auto:!!a.auto,open:a.open!==false}})();
+const AL={ed:null,busy:false,stat:'',del:''};
+const alSave=()=>{store.set('bmw_alerts',JSON.stringify(ALS));alNavDot()};
+const alId=()=>'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const AL_EMAIL_RE=/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
+function alNavDot(){const a=$('#navAlerts .ndot');if(!a)return;const n=ALS.hist.filter(h=>!h.read).length;a.hidden=!n;a.title=n?`${n} alert${n>1?'s':''} not read yet`:''}
+function alOwners(){const o=new Set([...Object.values(OWNERS).flatMap(rs=>rs.map(r=>r[0])),...LEAD_OWNER.map(x=>x[1])]);o.delete(NOT_MAPPED);return [...o].sort()}
+function alTargetName(r){
+  const t=AL_TYPES[r.type].target;
+  if(t==='station'||t==='battery')return r.target?`${stName(r.target)!==r.target?stName(r.target):(BATT[r.target]?.n||r.target)} (${r.target})`:(t==='battery'?'Every battery':'');
+  if(t==='region')return GSP[r.target]||'';
+  if(t==='council')return r.target||'Great Britain';
+  if(t==='warn')return (AL_WARN.find(w=>w[0]===r.target)||AL_WARN[0])[1];
+  return r.target||'';
+}
+// a rule as saved: only known fields, thresholds as numbers, a target that exists
+function alClean(r,draft){
+  const T=AL_TYPES[r?.type];if(!T)return null;
+  const th={};for(const [k,,d] of T.th){const v=+r.th?.[k];th[k]=isFinite(v)&&v>=0?v:d}
+  let target=String(r.target||'');
+  if(draft){if(T.target==='region'&&!GSP[target])target='_P';if(T.target==='warn'&&!target)target='hot'}
+  else{
+  if(T.target==='station'&&!AP_RE.test(target))return null;
+  if(T.target==='battery'&&target&&!BATT[target])return null;
+  if(T.target==='owner'&&!target)return null;
+  if(T.target==='region'&&!GSP[target])return null;
+  if(T.target==='council'&&target&&!AREA.A.includes(target))return null;
+  if(T.target==='warn'&&!AL_WARN.some(w=>w[0]===target))target='hot';
+  }
+  const dl={desktop:!!r.dl?.desktop,email:!!r.dl?.email};
+  return {id:typeof r.id==='string'?r.id:alId(),type:r.type,name:String(r.name||T.n).slice(0,80),on:r.on!==false,target,th,
+    per:T.period&&r.per==='week'?'week':'day',dl,made:r.made||new Date().toISOString(),seen:r.seen||null,chk:r.chk||null};
+}
+// the REPD projects a planning rule watches: {id: status}
+function alPlan(r){const P={};for(const p of areaProjects())if((!r.target||p.c===r.target)&&p.mw>=(r.th.mw||0))P[String(p.id)]=p.s;return P}
+// the settled day to check: yesterday in London
+const alDay=()=>shift(londonToday(),-1);
+// the days a period covers, newest last
+const alSpan=(D,per,back=0)=>{const n=per==='week'?AL_DAYS:1,end=shift(D,-n*back);return Array.from({length:n},(_,i)=>shift(end,i-n+1))};
+// payments received per station key from light days: offers above zero, bids NESO paid for (day by day)
+function alRecv(days){const m={};for(const c of days)for(const [k,[o,b]] of Object.entries(c.st||{}))m[k]=(m[k]||0)+Math.max(0,o)+Math.max(0,b);return m}
+function alLead(c,k){const v=c.st?.[k];return v?c.leads?.[v[2]]||'':''}
+// work one rule out against what was loaded; {fire, title, sum, ev: [[label, value]], rows: {head, rows}, sig, go}
+function alEval(r,X){
+  const T=AL_TYPES[r.type],D=X.D,per=r.per,span=alSpan(D,per),lab=per==='week'?`the 7 days to ${dayLabel(D)}`:dayLabel(D);
+  const L=span.map(d=>X.L[d]).filter(Boolean),miss=span.filter(d=>!X.L[d]);
+  const missTxt=miss.length?`${miss.length} of ${span.length} days did not load (${miss.map(dayLabel).join(', ')}), so the figures leave them out.`:'';
+  const k1=v=>v*1e3;
+  if(T.data==='light'&&!L.length)return {err:`No settlement data for ${lab}.`};
+  if(r.type==='cost'){
+    const tot=L.reduce((a,c)=>a+c.off+c.bid+(c.trdOk?c.trd:0),0),avg=tot/L.length,noT=L.filter(c=>!c.trdOk).length;
+    const R=alRecvTop(L,3);
+    return {fire:avg>=r.th.m*1e6,title:`Balancing ${fmtM(avg)} a day${per==='week'?' on average':''}, ${lab}`,
+      sum:`Offers + bids + NESO trades came to ${fmtM(tot)} (${fmtM(avg)} a day) against your level of £${r.th.m}m a day.`,
+      ev:[[FIN.off[0],fmtM(L.reduce((a,c)=>a+c.off,0))],[FIN.bid[0],fmtM(L.reduce((a,c)=>a+c.bid,0))],[FIN.trd[0],noT?`${fmtM(L.reduce((a,c)=>a+(c.trdOk?c.trd:0),0))} (${noT} day${noT>1?'s':''} did not load)`:fmtM(L.reduce((a,c)=>a+c.trd,0))],[FIN.bmt[0],fmtM(tot)],['Paid most',R]],
+      note:[missTxt,'Not NESO\'s total balancing cost: that is published later and covers more.'].filter(Boolean).join(' '),sig:`${r.id}|${span.at(-1)}|${per}`,go:{day:D}};
+  }
+  if(r.type==='price'){
+    const M=X.M;if(!M)return {err:`${dayLabel(D)} did not load in full.`};
+    const hot=M.stations.filter(s=>s.off>=k1(r.th.min)&&M.midAvg>0&&s.price/M.midAvg>=r.th.x).sort((a,b)=>b.price/M.midAvg-a.price/M.midAvg);
+    return {fire:hot.length>0,title:hot.length?`${hot.length} station${hot.length>1?'s':''} at ${r.th.x}× market or more, ${dayLabel(D)}`:`No station at ${r.th.x}× market, ${dayLabel(D)}`,
+      sum:`Market index ${fmtP(M.midAvg)}/MWh. ${hot.length?hot.slice(0,3).map(s=>`${s.label} ${fmtP(s.price)}/MWh (${(s.price/M.midAvg).toFixed(1)}×, ${fmtM(s.off)})`).join('; '):'None above your thresholds.'}`,
+      rows:{head:['Station','Paid to turn up','Accepted','Average £/MWh','× market'],rows:hot.slice(0,20).map(s=>[s.label,fmtM(s.off),fmtN(s.vol)+' MWh',fmtP(s.price),(s.price/M.midAvg).toFixed(1)+'×'])},
+      ev:[['Market index (day average)',fmtP(M.midAvg)+'/MWh'],['Stations checked',fmtN(M.stations.length)]],
+      note:[M.stackFail?`${M.stackFail} of ${M.stackN} half-hourly stack pulls failed, so × market may be understated.`:'','A high price is a pointer, not a finding: see "Why it can happen" in Market checks.'].filter(Boolean).join(' '),
+      sig:`${r.id}|${D}|${hot.map(s=>s.key).sort().join(',')}`,go:{day:D}};
+  }
+  if(r.type==='station'){
+    const k=r.target,by=L.map(c=>[c.D,c.st?.[k]?.[0]||0,c.st?.[k]?.[1]||0]),got=by.reduce((a,[,o,b])=>a+Math.max(0,o)+Math.max(0,b),0);
+    return {fire:got>0&&got>=k1(r.th.min),title:`${alTargetName(r)}: ${fmtM(got)} received, ${lab}`,
+      sum:`Offers above zero plus bids NESO paid for came to ${fmtM(got)} against your level of £${r.th.min}k.`,
+      rows:{head:['Day','Offers','Bids'],rows:by.map(([d,o,b])=>[dayLabel(d),fmtM(o),fmtM(b)])},ev:[['Station key',k],['Lead party',L.map(c=>alLead(c,k)).find(Boolean)||'–']],
+      note:[missTxt,'Cashflow, not profit.'].filter(Boolean).join(' '),sig:`${r.id}|${span.at(-1)}|${per}`,go:{asset:k}};
+  }
+  if(r.type==='owner'||r.type==='battery'){
+    const prev=alSpan(D,per,1).map(d=>X.L[d]).filter(Boolean);
+    if(!prev.length)return {err:`The period before ${lab} did not load, so there is nothing to compare with.`};
+    const sum=(days)=>{if(r.type==='battery'){const ks=r.target?[r.target]:Object.keys(BATT);return days.reduce((a,c)=>a+ks.reduce((s,k)=>s+(c.st?.[k]?.[0]||0)+(c.st?.[k]?.[1]||0),0),0)/days.length}
+      let t=0;for(const c of days)for(const [k,[o,b]] of Object.entries(c.st||{})){const sh=ownersOf(k,alLead(c,k),c.D).find(x=>x.o===r.target);if(sh)t+=(Math.max(0,o)+Math.max(0,b))*sh.s}return t/days.length};
+    const a=sum(L),b=sum(prev),d=a-b,p=b?d/Math.abs(b):NaN;
+    const fire=Math.abs(d)>=k1(r.th.min)&&(isFinite(p)?Math.abs(p)*100>=r.th.pct:true);
+    const what=r.type==='battery'?'Balancing Mechanism net payments':'Payments received';
+    return {fire,title:`${alTargetName(r)}: ${r.type==='battery'?what:what.toLowerCase()} ${d>=0?'up':'down'} ${isFinite(p)?Math.round(Math.abs(p)*100)+'%':fmtM(Math.abs(d))}, ${lab}`,
+      sum:`${what} averaged ${fmtM(a)} a day against ${fmtM(b)} a day in the ${per==='week'?'7 days':'day'} before (${d>=0?'+':'−'}${fmtM(Math.abs(d))}${isFinite(p)?`, ${d>=0?'+':'−'}${Math.round(Math.abs(p)*100)}%`:''}).`,
+      ev:[['This period (a day)',fmtM(a)],['The period before (a day)',fmtM(b)],['Days with data',`${L.length} and ${prev.length}`]],
+      note:[missTxt,r.type==='battery'?'Balancing Mechanism only: response, reserve and wholesale are on Battery revenue.':'Split by stake; cashflow, not profit.'].filter(Boolean).join(' '),
+      sig:`${r.id}|${span.at(-1)}|${per}`,go:r.type==='battery'?(r.target?{asset:r.target}:{page:'battrev'}):{owner:r.target}};
+  }
+  if(r.type==='region'){
+    const ki=keyInfo(),m={};for(const c of L)for(const [k,[,b]] of Object.entries(c.st||{}))if(b>0&&ki[k]?.reg===r.target)m[k]=(m[k]||0)+b;
+    const tot=Object.values(m).reduce((a,v)=>a+v,0),top=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,10);
+    return {fire:tot>=k1(r.th.min),title:`${GSP[r.target]}: ${fmtM(tot)} paid to turn down, ${lab}`,
+      sum:`NESO paid ${fmtM(tot)} to ${Object.keys(m).length} station${Object.keys(m).length===1?'':'s'} in ${GSP[r.target]} to turn down, against your level of £${r.th.min}k.`,
+      rows:{head:['Station','Paid to turn down'],rows:top.map(([k,v])=>[stName(k),fmtM(v)])},ev:[],
+      note:[missTxt,REF?'':'The unit list did not load, so stations could not be placed in regions.','The Balancing Mechanism does not label constraint actions: this is turn-down paid in the region, which lines up with constraints, not proof of them.'].filter(Boolean).join(' '),
+      sig:`${r.id}|${span.at(-1)}|${per}`,go:{region:r.target}};
+  }
+  if(r.type==='forecast'){
+    const W=X.W;if(!W)return {err:'NESO\'s system warnings did not load.'};
+    const ws=W.filter(w=>r.target==='any'||AL_HOT.test(w.type+' '+w.text));
+    return {fire:ws.length>0,title:ws.length?`${ws.length} NESO warning${ws.length>1?'s':''} in the last 24 hours`:'No NESO warning in the last 24 hours',
+      sum:ws.length?ws.slice(0,2).map(w=>`${w.type}: ${w.text.slice(0,160)}`).join(' · '):'Nothing published that matches.',
+      rows:{head:['Published','Type','Text'],rows:ws.slice(0,10).map(w=>[w.t.replace('T',' ').slice(0,16),w.type,w.text.slice(0,300)])},ev:[],
+      note:'From Elexon\'s SYSWARN (NESO\'s system warnings), as published.',sig:`${r.id}|${ws.map(w=>w.t).sort().join(',')}`,go:{page:'forecasts'}};
+  }
+  if(r.type==='planning'){
+    const now=alPlan(r),was=r.seen?.p||{},add=[],chg=[];
+    const A=new Map(areaProjects().map(p=>[String(p.id),p]));
+    for(const [id,s] of Object.entries(now)){if(!(id in was))add.push(A.get(id));else if(was[id]!==s)chg.push([A.get(id),was[id]])}
+    const n=add.length+chg.length;
+    return {fire:n>0,title:n?`${alTargetName(r)}: ${add.length} new project${add.length===1?'':'s'} and ${chg.length} status change${chg.length===1?'':'s'} in REPD`:`${alTargetName(r)}: no change in REPD`,
+      sum:`Against ${r.seen?.ed||'the edition when the rule was set up'}: REPD now ${AREA.ed}.`,
+      rows:{head:['Project','Technology','MW','Status','Before'],rows:[...add.map(p=>[p.site,p.tech,fmtN(p.mw,1),PIPE_ST[p.s],'new']),...chg.map(([p,w])=>[p.site,p.tech,fmtN(p.mw,1),PIPE_ST[p.s],PIPE_ST[w]])].slice(0,40)},ev:[],
+      note:'REPD gives planning status, not connection dates; projects under 1 MW are left out (batteries apart).',sig:`${r.id}|${AREA.ed}|${[...add.map(p=>p.id),...chg.map(([p])=>p.id+':'+p.s)].sort().join(',')}`,
+      go:r.target?{council:r.target}:{page:'area'},seen:{ed:AREA.ed,p:now}};
+  }
+  return {err:'Unknown type.'};
+}
+function alRecvTop(L,n){const m=alRecv(L);return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,n).map(([k,v])=>`${stName(k)} ${fmtM(v)}`).join(', ')||'–'}
+// load what the rules that are on need, then work each out; returns the new history entries
+async function alCheck(why){
+  if(AL.busy)return [];
+  const rules=ALS.rules.filter(r=>r.on);if(!rules.length){AL.stat='No alert is switched on.';renderAlerts();return []}
+  AL.busy=true;const D=alDay(),X={D,L:{},M:null,W:null},fails=[];
+  try{
+    AL.stat=`Checking ${dayLabel(D)}…`;renderAlerts();
+    const need=new Set();for(const r of rules){const T=AL_TYPES[r.type];if(T.data==='light'){for(const d of alSpan(D,r.per))need.add(d);if(T.prev)for(const d of alSpan(D,r.per,1))need.add(d)}}
+    for(const d of [...need].sort()){try{const c=await loadLight(d);if(c&&(c.off||c.bid))X.L[d]=c}catch(e){logErr(`alerts: ${d}`,e);fails.push(dayLabel(d))}}
+    if(rules.some(r=>AL_TYPES[r.type].data==='day')){try{X.M=MODEL?.D===D&&!MODEL.stackFail?MODEL:await loadDay(D,()=>{});if(!(X.M.cfOff>0))X.M=null}catch(e){logErr('alerts: the day',e);fails.push(dayLabel(D)+' in full')}}
+    if(rules.some(r=>AL_TYPES[r.type].data==='warn')){const now=Date.now();try{X.W=warnRows(await get(`/datasets/SYSWARN?publishDateTimeFrom=${isoMin(now-24*36e5)}&publishDateTimeTo=${isoMin(now)}`))}catch(e){logErr('alerts: system warnings',e);fails.push('system warnings')}}
+    const out=[],at=new Date().toISOString(),seen=new Set(ALS.hist.map(h=>h.sig));
+    for(const r of rules){
+      let res;try{res=alEval(r,X)}catch(e){logErr('alert '+r.type,e);res={err:failWords(e)}}
+      r.chk={D,at,err:res.err||'',fired:!!res.fire,title:res.title||'',why};
+      if(!res.fire||res.err)continue;
+      if(seen.has(res.sig)){r.chk.dup=1;continue}
+      const h={sig:res.sig,rule:r.id,name:r.name,type:r.type,target:alTargetName(r),D,at,title:res.title,sum:res.sum,ev:res.ev||[],rows:res.rows||null,note:res.note||'',go:res.go,read:false,
+        th:AL_TYPES[r.type].th.map(([k,l])=>[l,r.th[k]]),per:AL_TYPES[r.type].period?(AL_PER.find(p=>p[0]===r.per)||[])[1]:''};
+      if(res.seen)r.seen=res.seen;
+      ALS.hist.unshift(h);seen.add(h.sig);out.push(h);
+      if(r.dl.desktop&&window.bmw?.desktop)notify(`ConstraintIQ alert: ${r.name}`,`${h.title}. ${h.sum}`.slice(0,240),D);
+    }
+    ALS.hist=ALS.hist.slice(0,AL_KEEP);alSave();
+    AL.stat=`Checked ${dayLabel(D)} at ${londonHM()}: ${out.length?`${out.length} new alert${out.length>1?'s':''}.`:'nothing new.'}${fails.length?` Did not load: ${fails.join(', ')}.`:''}`;
+    return out;
+  }finally{AL.busy=false;renderAlerts()}
+}
+function alMail(h){
+  const L=[h.title,'',h.sum,'',...h.ev.map(([a,b])=>`${a}: ${b}`),...(h.rows?['',h.rows.head.join(' | '),...h.rows.rows.slice(0,15).map(r=>r.join(' | '))]:[]),'',h.note,'',`Rule: ${h.name}${h.target?' ('+h.target+')':''}. Thresholds: ${h.th.map(([l,v])=>`${l} ${v}`).join('; ')||'none'}.`,`Checked ${h.at.slice(0,16).replace('T',' ')} UTC for ${dayLabel(h.D)}.`,'',STAMP];
+  return `mailto:${encodeURIComponent(ALS.email.addr)}?subject=${encodeURIComponent('ConstraintIQ alert: '+h.title)}&body=${encodeURIComponent(L.filter(x=>x!=null).join('\n').slice(0,1800))}`;
+}
+function alGo(g){
+  if(!g)return;
+  if(g.day){$('#date').value=g.day;go('day');run()}
+  else if(g.asset)openAsset(g.asset);
+  else if(g.owner){PF.owner=g.owner;PF.lead='';openProduct('rank')}
+  else if(g.region){SCR=g.region;store.set('bmw_scr',g.region);go('siting')}
+  else if(g.council){AR.c=g.council;store.set('bmw_area',g.council);go('area')}
+  else if(g.page)go(g.page);
+}
+function alForm(){
+  const r=AL.ed,T=AL_TYPES[r.type],num=(k,l)=>`<label class="f">${esc(l)}<input type="number" min="0" step="any" data-alth="${k}" value="${esc(String(r.th[k]))}" required></label>`;
+  const opt=(v,l,s)=>`<option value="${esc(v)}"${v===s?' selected':''}>${esc(l)}</option>`;
+  let tgt='';
+  if(T.target==='station')tgt=`<label class="f">Station key or name<input data-alf="target" list="alStList" value="${esc(r.target)}" required placeholder="e.g. SEAB"></label><datalist id="alStList">${Object.keys(LOC).concat(Object.keys(OWNERS)).filter((k,i,a)=>a.indexOf(k)===i).sort().map(k=>`<option value="${esc(k)}">${esc(stName(k))}</option>`).join('')}</datalist>`;
+  if(T.target==='battery')tgt=`<label class="f">Battery<select data-alf="target">${opt('','Every battery in the list',r.target)}${Object.keys(BATT).sort((a,b)=>stName(a)<stName(b)?-1:1).map(k=>opt(k,`${BATT[k].n&&!/^[A-Z0-9_-]+$/.test(BATT[k].n)?BATT[k].n:stName(k)} (${k})`,r.target)).join('')}</select></label>`;
+  if(T.target==='owner')tgt=`<label class="f">Owner group<select data-alf="target" required>${opt('','Choose…',r.target)}${alOwners().map(o=>opt(o,o,r.target)).join('')}</select></label>`;
+  if(T.target==='region')tgt=`<label class="f">Grid region<select data-alf="target">${Object.entries(GSP).map(([g,n])=>opt(g,n,r.target)).join('')}</select></label>`;
+  if(T.target==='council')tgt=`<label class="f">Council<select data-alf="target">${opt('','All of Great Britain',r.target)}${AREA.A.map(c=>opt(c,c,r.target)).join('')}</select></label>`;
+  if(T.target==='warn')tgt=`<label class="f">Warnings<select data-alf="target">${AL_WARN.map(([v,l])=>opt(v,l,r.target||'hot')).join('')}</select></label>`;
+  const desk=!!window.bmw?.desktop;
+  return `<form id="alForm" class="alform" aria-labelledby="alFormH"><h3 id="alFormH">${ALS.rules.some(x=>x.id===r.id)?'Edit the alert':'New alert'}</h3>
+<div class="ctrl"><label class="f">Type<select data-alf="type"${ALS.rules.some(x=>x.id===r.id)?' disabled':''}>${Object.entries(AL_TYPES).map(([k,t])=>opt(k,t.n,r.type)).join('')}</select></label>
+<label class="f">Name<input data-alf="name" value="${esc(r.name)}" maxlength="80" required></label>${tgt}</div>
+<p class="small muted">${esc(T.what)}</p>
+<div class="ctrl">${T.th.map(([k,l])=>num(k,l)).join('')}${T.period?`<label class="f">Monitoring period<select data-alf="per">${AL_PER.map(([v,l])=>opt(v,l,r.per)).join('')}</select></label>`:''}</div>
+<fieldset class="aldl"><legend>Delivery</legend><label class="chk"><input type="checkbox" checked disabled>On this page, with the evidence (always)</label>
+<label class="chk"><input type="checkbox" data-alf="desktop"${r.dl.desktop?' checked':''}${desk?'':' disabled'}>Windows notification${desk?'':' (the desktop app only)'}</label>
+<label class="chk"><input type="checkbox" data-alf="email"${r.dl.email?' checked':''}${ALS.email.ok?'':' disabled'}>Email${ALS.email.ok?` to ${esc(ALS.email.addr)} (a draft you send)`:' (set up your address under Email delivery first)'}</label></fieldset>
+<div class="btnrow"><button class="go" type="submit">Save the alert</button><button type="button" class="ghost" data-al="cancel">Cancel</button></div><p class="small err" id="alFormErr" role="alert"></p></form>`;
+}
+function alRuleRow(r){
+  const T=AL_TYPES[r.type],c=r.chk,th=T.th.map(([k,l])=>`${l}: ${r.th[k]}`).join("; ");
+  return `<tr${r.on?'':' class="aloff"'}><td><b>${esc(r.name)}</b><div class="small muted">${esc(T.n)}${alTargetName(r)?' · '+esc(alTargetName(r)):''}</div></td>
+<td class="small">${esc(th||'–')}${T.period?`<br>${esc((AL_PER.find(p=>p[0]===r.per)||[])[1])}`:''}</td>
+<td class="small">${['page',r.dl.desktop&&'Windows',r.dl.email&&'email'].filter(Boolean).join(', ')}</td>
+<td class="small">${c?`${esc(dayLabel(c.D))}: ${c.err?`<span class="err">${esc(c.err)}</span>`:esc(c.fired?(c.dup?'fired (already alerted)':'fired'):'below the thresholds')}`:'Not checked yet'}</td>
+<td class="btnrow"><button type="button" class="ghost" data-al="edit" data-alr="${esc(r.id)}">Edit</button><button type="button" class="ghost" data-al="toggle" data-alr="${esc(r.id)}" aria-pressed="${!r.on}">${r.on?'Switch off':'Switch on'}</button>${AL.del===r.id?`<button type="button" class="go" data-al="delok" data-alr="${esc(r.id)}">Delete it</button><button type="button" class="ghost" data-al="delno">Keep</button>`:`<button type="button" class="ghost" data-al="del" data-alr="${esc(r.id)}">Delete</button>`}</td></tr>`;
+}
+function alHistHtml(h,i){
+  return `<article class="alh${h.read?'':' unread'}" aria-labelledby="alh${i}"><div class="kick muted">${esc(h.name)}${h.target?' · '+esc(h.target):''} · ${esc(dayLabel(h.D))} · checked ${esc(h.at.slice(0,16).replace('T',' '))} UTC${h.read?'':' · <b>new</b>'}</div>
+<h3 id="alh${i}">${esc(h.title)}</h3><p>${esc(h.sum)}</p>
+${h.ev.length?`<dl class="apdl">${h.ev.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`:''}
+${h.rows&&h.rows.rows.length?`<div class="scroll"><table class="sub"><thead><tr>${h.rows.head.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${h.rows.rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}
+<p class="small muted">Thresholds: ${esc(h.th.map(([l,v])=>`${l} ${v}`).join('; ')||'none')}${h.per?` · ${esc(h.per)}`:''}. ${esc(h.note)}</p>
+<div class="btnrow"><button type="button" class="ghost" data-al="go" data-ali="${i}">See the evidence</button>${ALS.email.ok?`<a class="ghost btn" href="${esc(alMail(h))}">Email it to ${esc(ALS.email.addr)}</a>`:''}${h.read?'':`<button type="button" class="ghost" data-al="read" data-ali="${i}">Mark as read</button>`}</div></article>`;
+}
+function renderAlerts(){
+  const el=$('#alBody');if(!el||PAGE!=='alerts')return;alNavDot();
+  const unread=ALS.hist.filter(h=>!h.read).length;
+  el.innerHTML=`<div class="head"><div><h1>Alerts</h1><p class="lede">Set up alerts on balancing costs, high prices, a station, an owner group, batteries, a region, NESO's warnings and new planning applications. They are kept ${HERE} and checked against the latest settled day (${esc(dayLabel(alDay()))}): when you press Check now${window.bmw?.desktop?', each morning in the desktop app,':''} or when you open this page or the site, if you choose. There is no account or server, so nothing is sent anywhere unless you send it.</p></div>
+<div class="btnrow"><button type="button" class="go" data-al="check"${AL.busy||!ALS.rules.some(r=>r.on)?' disabled':''}>Check now</button><button type="button" class="ghost" data-al="new">New alert</button>${window.bmw?.desktop?'<button type="button" class="ghost" data-al="desk">Desktop app and morning alert</button>':''}</div></div>
+<p class="small" id="alStat" role="status">${esc(AL.stat)}</p>
+${AL.ed?alForm():''}
+<h2>Your alerts</h2>${ALS.rules.length?`<div class="scroll"><table class="instab" id="alRules"><thead><tr><th>Alert</th><th>Thresholds and period</th><th>Delivery</th><th>Last check</th><th><span class="vh">Actions</span></th></tr></thead><tbody>${ALS.rules.map(alRuleRow).join('')}</tbody></table></div>`:'<p class="small muted">No alerts yet. "New alert" sets one up.</p>'}
+<div class="ctrl"><label class="chk"><input type="checkbox" data-alset="open"${ALS.open?' checked':''}>Check when I open this page (once a day)</label><label class="chk"><input type="checkbox" data-alset="auto"${ALS.auto?' checked':''}>Check when I open ConstraintIQ (once a day)</label></div>
+<h2>Email delivery</h2><form id="alEmail" class="ctrl"><label class="f">Your email address<input type="email" id="alAddr" value="${esc(ALS.email.addr)}" autocomplete="email"></label>
+<label class="chk"><input type="checkbox" id="alAddrOk"${ALS.email.ok?' checked':''}>This is my own address, and I want alert emails to go to it</label><button class="ghost" type="submit">Save</button>${ALS.email.addr?'<button type="button" class="ghost" data-al="noemail">Remove it</button>':''}</form>
+<p class="small muted">ConstraintIQ has no server, so it cannot send email by itself. An alert set to email gets an "Email it" button that opens a draft to this address in your email app, with the evidence; nothing goes until you send it. The address is kept ${HERE} only. Sending by itself would need accounts, which are not built.</p>
+<h2>History${unread?` <span class="small muted">(${unread} new)</span>`:''}</h2>${ALS.hist.length?`<div class="btnrow"><button type="button" class="ghost" data-al="readall"${unread?'':' disabled'}>Mark all as read</button><button type="button" class="ghost" data-al="csv">Download the history (CSV)</button><button type="button" class="ghost" data-al="clear">Clear the history</button></div>${ALS.hist.slice(0,50).map(alHistHtml).join('')}${ALS.hist.length>50?`<p class="small muted">The latest 50 of ${ALS.hist.length}; the CSV has them all.</p>`:''}`:'<p class="small muted">No alert has fired yet.</p>'}
+<p class="small muted">Each finding is alerted once: a check that finds the same thing again records it on the alert as "already alerted". An alert is a pointer from public data, not a finding of wrongdoing.</p>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-al]');if(!b||!b.closest('#alBody'))return;
+  const a=b.dataset.al,r=ALS.rules.find(x=>x.id===b.dataset.alr),h=ALS.hist[+b.dataset.ali];
+  if(a==='check')alCheck('manual');
+  else if(a==='new'){AL.ed=alClean({type:'cost'},true);renderAlerts();$('#alForm [data-alf=name]')?.focus()}
+  else if(a==='edit'&&r){AL.ed=JSON.parse(JSON.stringify(r));renderAlerts();$('#alForm [data-alf=name]')?.focus()}
+  else if(a==='cancel'){AL.ed=null;renderAlerts()}
+  else if(a==='toggle'&&r){r.on=!r.on;alSave();renderAlerts()}
+  else if(a==='del'&&r){AL.del=r.id;renderAlerts();$('#alRules [data-al=delok]')?.focus()}
+  else if(a==='delno'){AL.del='';renderAlerts()}
+  else if(a==='delok'&&r){ALS.rules=ALS.rules.filter(x=>x!==r);AL.del='';alSave();AL.stat=`Deleted "${r.name}". Its past alerts stay in the history.`;renderAlerts()}
+  else if(a==='go'&&h){h.read=true;alSave();alGo(h.go)}
+  else if(a==='read'&&h){h.read=true;alSave();renderAlerts()}
+  else if(a==='readall'){ALS.hist.forEach(x=>x.read=true);alSave();renderAlerts()}
+  else if(a==='clear'){ALS.hist=[];alSave();AL.stat='History cleared. Findings already alerted may be alerted again.';renderAlerts()}
+  else if(a==='csv')csv(`constraintiq-alerts-${londonToday()}.csv`,[['checked_at','day','alert','type','target','title','summary','thresholds','period','evidence','note'],...ALS.hist.map(x=>[x.at,x.D,x.name,AL_TYPES[x.type]?.n||x.type,x.target,x.title,x.sum,x.th.map(([l,v])=>`${l} ${v}`).join('; '),x.per,x.ev.map(([l,v])=>`${l}: ${v}`).join('; ')+(x.rows?' | '+x.rows.rows.map(r=>r.join(' / ')).join('; '):''),x.note])]);
+  else if(a==='noemail'){ALS.email={addr:'',ok:false};ALS.rules.forEach(x=>x.dl.email=false);alSave();renderAlerts()}
+  else if(a==='desk')alertsOpen(true);
+});
+document.addEventListener('change',e=>{
+  const s=e.target.closest('[data-alset]');if(s){ALS[s.dataset.alset]=s.checked;alSave();return}
+  const f=e.target.closest('#alForm [data-alf=type]');if(f&&AL.ed){const old=AL.ed,nm=old.name===AL_TYPES[old.type].n;AL.ed=alClean({type:f.value,id:old.id,dl:old.dl},true);if(!nm)AL.ed.name=old.name;renderAlerts();$('#alForm [data-alf=type]')?.focus()}
+});
+document.addEventListener('submit',e=>{
+  if(e.target.id==='alEmail'){e.preventDefault();const v=$('#alAddr').value.trim(),ok=$('#alAddrOk').checked;
+    if(v&&!AL_EMAIL_RE.test(v)){$('#alAddr').setCustomValidity('That does not look like an email address');$('#alAddr').reportValidity?.();return}$('#alAddr').setCustomValidity('');
+    if(v&&!ok){AL.stat='Tick "This is my own address" to use it: alerts only go where you say.';renderAlerts();return}
+    ALS.email={addr:v,ok:!!v&&ok};if(!ALS.email.ok)ALS.rules.forEach(x=>x.dl.email=false);alSave();AL.stat=v?`Alert emails will be drafted to ${v}.`:'Email delivery is off.';renderAlerts();return}
+  if(e.target.id!=='alForm'||!AL.ed)return;e.preventDefault();
+  const F=e.target,v=k=>F.querySelector(`[data-alf="${k}"]`),T=AL_TYPES[AL.ed.type],th={};
+  for(const [k] of T.th)th[k]=+F.querySelector(`[data-alth="${k}"]`).value;
+  let target=v('target')?.value?.trim()||'';
+  if(T.target==='station'){const q=target.toUpperCase();target=AP_RE.test(q)&&(LOC[q]||OWNERS[q]||BATT[q]||(REF&&Object.values(REF.by).some(u=>stationKey(u.ngu)===q)))?q:(Object.keys({...LOC,...OWNERS}).find(k=>stName(k).toLowerCase()===target.toLowerCase())||'')}
+  const r=alClean({...AL.ed,name:v('name').value.trim()||T.n,target,th,per:v('per')?.value,dl:{desktop:v('desktop')?.checked,email:v('email')?.checked&&ALS.email.ok}});
+  if(!r){$('#alFormErr').textContent=T.target==='station'?'No station with that key or name: try its code, such as SEAB.':'Choose what the alert is about.';return}
+  const old=ALS.rules.find(x=>x.id===r.id);
+  if(r.type==='planning'&&(!r.seen||!old||old.target!==r.target||old.th.mw!==r.th.mw))r.seen={ed:AREA.ed,p:alPlan(r)};
+  const i=ALS.rules.findIndex(x=>x.id===r.id);if(i>=0){r.chk=null;ALS.rules[i]=r}else ALS.rules.push(r);
+  AL.ed=null;alSave();AL.stat=`Saved "${r.name}".${r.type==='planning'?` It watches ${Object.keys(r.seen.p).length} projects from ${AREA.ed} and fires when a later edition adds or moves one.`:''}`;renderAlerts();
+});
+// once a day when chosen: on opening the page, or the site
+async function alAuto(where){const D=alDay();if(!ALS.rules.some(r=>r.on)||!(where==='page'?ALS.open:ALS.auto)||store.get('bmw_alauto')===D)return;store.set('bmw_alauto',D);try{await alCheck(where)}catch(e){logErr('alerts: automatic check',e)}}
+alNavDot();
+// the desktop app checks the rules each morning, after the morning alert's time
+if(window.bmw?.desktop)setInterval(()=>{const D=alDay();if(ALS.rules.some(r=>r.on)&&store.get('bmw_alday')!==D&&londonHM()>=A.time){store.set('bmw_alday',D);alCheck('morning').catch(e=>logErr('alerts: morning check',e))}},10*60*1000);
+// when chosen, once a day when the site opens
+setTimeout(()=>alAuto('site'),TEST?0:4000);
 /* ---------- battery revenue ---------- */
 // What each battery earned over a period, per MW of export power a year: the Balancing Mechanism (indicative cashflows, from
 // the day cache), NESO's response and reserve auctions (results by unit, NESO data portal) and an estimate of wholesale
@@ -10210,6 +10508,7 @@ const SPEC={
     ['Battery revenue','What each battery in the Balancing Mechanism earned over a period of up to 92 days, in total and per MW of export power a year: the Balancing Mechanism, NESO\'s frequency response and reserve auctions, and an estimate of wholesale trading; ranked, and added up by owner group, route to market (lead party) and region, with the fleet day by day.'],
     ['Command Centre','The default page: a three-sentence brief of the loaded day worked out in the page (cost against the week before and per home, the share NESO flagged as system actions, Scotland turn-down against England and Wales turn-up, gas against batteries 16:00–19:00, the highest × market), four headline figures, the map beside top cost drivers, wind forecast misses and the next 48 hours, and every dashboard section in six tabs (cost, units and owners, batteries and gas, turn-downs and regions, interconnectors and trades, system, fuel and bills). Daily settlement shows the same sections in one page; Live grid, Compare days and Owner league tables are pages of their own. The menu has four groups, a live pulse, the lens, status dots and a collapsed icon rail.'],
     ['ConstraintIQ Pro (coming soon)','A page announcing a planned subscription for people who use the data at work (longer history, every Great Britain download, an unlimited watchlist). Not on sale: nothing is bought or kept on the site. The watchlist (three stations) is free now.'],
+    ['Alerts','Alert rules kept in this browser or app: high balancing expenditure, expensive accepted offers, a chosen station, an owner group\'s payments against the period before, battery Balancing Mechanism payments, turn-down in a region, NESO\'s system warnings and new or moved REPD projects in a council. Each has thresholds and, where it applies, a day or 7-day period; checks run on request, on opening the page or site if chosen, and each morning in the desktop app. Each finding is alerted once, with its evidence; email is a draft to an address the user confirms as their own, never sent by the site.'],
     ['Dashboard builder','Make your own dashboards from any data product: each tile is a line, bar, stacked bar, scatter, table or single number, with the columns, grouping, filters, sorting and limit you choose. Dashboards are saved by name in this browser or app, can be duplicated, set to a day of their own, shared as a link (the layout only), exported and imported as JSON, and downloaded as an HTML report, on a schedule if wanted (prepared when the dashboard is next opened). Eight templates, five of them by role (battery developer, energy trader, renewable developer, generator owner, market analyst). Each tile says where its data comes from. Optional AI help (Claude, with your own key) suggests tiles from a plain-English request and writes a short neutral commentary on a tile.'],
     ['Admin','Keeps the app\'s own reference data up to date: station owners, locations, names, BSUoS rates and grid boundaries, plus health checks. In the desktop app and on this computer only; the public web copies leave it out.']],
   sections:[
@@ -11030,7 +11329,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{ALS,AL_TYPES,alCheck,alEval,alClean,alPlan,alDay,getAL:()=>AL,renderAlerts,qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
