@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-015.
+Last updated: 21 December 2026, after WP-016.
 
 ## Current position
 
@@ -22,7 +22,8 @@ Last updated: 21 December 2026, after WP-015.
 | WP-012 Your Area | Complete, merged to main (PR 39) |
 | WP-013 Europe | Complete, merged to main (PR 40) |
 | WP-014 Insights expansion | Complete, merged to main (PR 41) |
-| WP-015 Compare Days enhancements | Complete |
+| WP-015 Compare Days enhancements | Complete, merged to main (PR 42) |
+| WP-016 Balancing and Your Bill | Complete |
 
 ## Completed tasks
 
@@ -322,14 +323,60 @@ No application code, data or configuration was changed.
   Not checked against the real APIs here (network).
 - Tests: new two-periods test. Files: `app/index.html`, `test/headless.test.mjs`, `CLAUDE.md`, `PROJECT_STATUS.md`.
 
+### WP-016 (21 December 2026)
+
+- **Wholesale, balancing and network charges separated**: a new section splits the price cap's electricity bill at
+  Ofgem's typical use into wholesale, balancing (BSUoS, estimated as typical kWh × NESO's rate and taken out of the
+  network allowance that includes it), the rest of networks, government schemes, supplier costs, adjustments and VAT,
+  for any cap period and payment method, plus the visitor's own year.
+- **BSUoS explained**: what it pays for, who pays, how the rate is set, how it reaches a bill and what it is not.
+- **Dates shown**: every BSUoS rate with the dates it applies, NESO's status (final or draft) and its source; the cap
+  period on every cap figure; "Figures checked on 21 December 2026".
+- **VAT corrected**: domestic electricity has been zero-rated since 1 October 2026 (HMRC; to 31 March 2027 in law,
+  extended to 30 June 2027 in the Budget of 28 October 2026). The calculator, the balancing costs section, the lens and
+  the costs product added 5% throughout; they now use the rate in force (`ELEC_VAT`). The default use is now Ofgem's
+  typical figure in the cap in force (2,500 kWh, was 2,700).
+- **Monthly and annual illustrations**: the next 12 months (BSUoS rate, VAT and cap in force each month; caps not yet
+  published are shown as not published) and a year at each of the last eight caps.
+- **Assumptions listed** beside the calculator; "Technical detail" links to the costs, tariffs and definitions sections,
+  the evidence page and the `costs`, `pricecap` and `tariffs` data products.
+- Retained: the short version, every explanation, the calculator, the day share, common questions and the glossary.
+- Tests: new WP-016 test; guide, costs and tariffs tests updated for 0% VAT and 2,500 kWh.
+
+## Live data check (21 December 2026)
+
+Network access to Elexon, NESO, Carbon Intensity, Octopus and Open-Meteo was allowed on 21 December 2026, so the page
+was run against the real APIs for the first time in this work (jsdom, about 5 minutes for every part below).
+
+| Part | Live result |
+|---|---|
+| Day load (20 Dec 2026), Command Centre, data status | Every part loaded; stack offers £7.50m against cashflows £7.51m |
+| Daily snapshot job (18 Dec 2026) | Saved, 176 stations, no failed parts; brief lines all present |
+| NESO balancing costs and BSUoS tariffs | 624 days to 15 Dec 2026; NESO's tariffs match `data/config.json` (13.74, 12.49, drafts 21.67 and 18.42) |
+| WP-006 one half-hour | Renders from the real stack |
+| WP-007 next 48 hours | **Bug found and fixed**: NESO's demand forecast was blank (see below); wind, solar, margin, boundaries and warnings loaded |
+| WP-007 forecast accuracy | Loaded, no failed parts |
+| WP-008 market checks | 27 flags on 20 Dec 2026, 7 of 7 earlier days compared |
+| WP-010 battery revenue (7 days) | 90 batteries, 6,958 MW, every stream for every day; NESO's `auctionProduct` query accepted |
+| WP-014 Insights week | Loaded |
+| WP-015 two periods | Both periods 7 of 7 days; offers + bids + trades add up to the change |
+| WP-016 guide | As designed; the cap's split adds up to the bill |
+| Octopus tariffs and Agile | Loaded |
+
+**Found by the live check**: since 18 December 2026 Elexon's `/forecast/demand/day-ahead/history` returns
+`nationalDemand` as null (transmission demand only), while the `/datasets/NDF` dataset still carries it. The 48-hour
+view showed no demand forecast, and the daily track record (`forecasts.csv`) has no NESO figure for 19 December
+onwards. `demFcHist` now falls back to the NDF dataset. Not re-checked live: Europe (needs a token), Your area and
+Where to build (use built-in data), the Live grid map (BOALF and PN loaded as part of the day).
+
 ## Test results
 
 | Check | Result |
 |---|---|
-| `npm test` (150 tests after WP-015) | 150 pass, 0 fail (about 5 min) |
+| `npm test` (152 tests after WP-016) | 152 pass, 0 fail (about 5 min) |
 | All ten `sync-*` scripts | "no change": generated blocks match `data/` |
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
-| Real API data | **Not checked**: this cloud session cannot reach `data.elexon.co.uk` (network allow-list) |
+| Real API data | Checked 21 December 2026 (see Live data check) |
 
 ## Outstanding tasks
 

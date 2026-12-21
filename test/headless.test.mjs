@@ -65,6 +65,7 @@ function fakeLive(path, counts) {
 // Demand and weather for the demand section: temperature follows the season and the hour; demand rises as it gets colder,
 // has a daytime hump and is lower at weekends (settlement periods treated as UTC half-hours, close enough for the fakes)
 const fakeTemp = (D, h) => { const doy = (Date.parse(D + 'T12:00Z') - Date.parse(D.slice(0, 4) + '-01-01T12:00Z')) / 864e5; return 10 - 6 * Math.cos(2 * Math.PI * (doy - 15) / 365) + 3 * Math.sin(2 * Math.PI * (h - 9) / 24); };
+let NDF_NULL = false;
 const fakeDemand = (D, sp) => { const d = new Date(D + 'T12:00Z').getUTCDay(); return Math.round(26000 + 7000 * Math.sin(Math.PI * sp / 49) - 500 * fakeTemp(D, (sp - 1) / 2) - (d === 0 || d === 6 ? 3000 : 0)); };
 function fakeMeteo(url) {
   if (!url.includes('open-meteo.com/')) return null;
@@ -119,10 +120,16 @@ function fakeApi(path, counts) {
       for (let sp = 1; sp <= 48; sp++) out.push({settlementDate: D, settlementPeriod: sp, initialTransmissionSystemDemandOutturn: 25000, initialDemandOutturn: fakeDemand(D, sp)});
     return out;
   }
-  // NESO's day-ahead forecast: the day after the publish time, 500 MW high
+  // NESO's day-ahead forecast: the day after the publish time, 500 MW high (NDF_NULL: national demand null, as Elexon's
+  // history endpoint has given it since 18 Dec 2026, with the NDF dataset still carrying it)
   if ((m = path.match(/^\/forecast\/demand\/day-ahead\/history\?publishTime=(\d{4}-\d\d-\d\d)/))) {
     const D = new Date(Date.parse(m[1] + 'T12:00Z') + 864e5).toISOString().slice(0, 10);
-    return Array.from({length: 48}, (_, i) => ({settlementDate: D, settlementPeriod: i + 1, nationalDemand: fakeDemand(D, i + 1) + 500}));
+    return Array.from({length: 48}, (_, i) => ({settlementDate: D, settlementPeriod: i + 1, transmissionSystemDemand: 25000, nationalDemand: NDF_NULL ? null : fakeDemand(D, i + 1) + 500}));
+  }
+  if ((m = path.match(/^\/datasets\/NDF\?publishDateTimeFrom=([\dT:Z-]+)&publishDateTimeTo=(\d{4}-\d\d-\d\d)T(\d\d:\d\d)Z/))) {
+    const D = new Date(Date.parse(m[2] + 'T12:00Z') + 864e5).toISOString().slice(0, 10);
+    const rows = pt => Array.from({length: 48}, (_, i) => ({dataset: 'NDF', publishTime: pt, settlementDate: D, settlementPeriod: i + 1, demand: fakeDemand(D, i + 1) + 500 + (pt.endsWith('43:00Z') ? 0 : 99)}));
+    return [...rows(m[2] + 'T11:13:00Z'), ...rows(m[2] + 'T11:43:00Z')];
   }
   // generation by fuel: gas and wind swap at midday; France importing, NSL exporting; pumping before 03:00
   if ((m = path.match(/^\/datasets\/FUELHH\?settlementDateFrom=(\d{4}-\d\d-\d\d)&settlementDateTo=(\d{4}-\d\d-\d\d)/))) {
@@ -1013,14 +1020,15 @@ test('guide tab: switches pages, works out the balancing charge for a home, and 
   // a contents list from the guide's headings
   assert.ok(w.document.querySelectorAll('#gToc li').length >= 8);
   assert.equal($('#gToc a').getAttribute('href'), '#' + w.document.querySelector('#pgGuide>section h2[id]').id);
-  // calculator: 2,700 kWh at £12.49/MWh = £33.72, £35.41 with VAT
+  // calculator: Ofgem's typical 2,500 kWh at £12.49/MWh = £31.23, no VAT while domestic electricity is zero-rated (WP-016)
   const tar = $('#gTar'); tar.value = '1'; tar.dispatchEvent(new w.Event('change'));
-  assert.match(text($('#gOut')), /^£35.41 a year ?including 5% VAT \(£33\.72 before VAT\), about £2\.95 a month, for 2,700 kWh a year at £12\.49 per MWh \(1\.25p per kWh\)\. ?Apr to Sep 2027 \(draft\): £21\.67 per MWh, so £61\.43 a year with VAT, £26\.03 more\. NESO's draft, which may change\.$/);
+  assert.equal($('#gKwh').value, '2500');
+  assert.match(text($('#gOut')), /^£31\.23 a year ?with no VAT \(domestic electricity is zero-rated\), about £2\.60 a month, for 2,500 kWh a year at £12\.49 per MWh \(1\.25p per kWh\)\. NESO's final rate for 1 Oct 2026 to 31 Mar 2027\. ?Apr to Sep 2027 \(draft\): £21\.67 per MWh from 1 Apr 2027, so £54\.18 a year with no VAT, £22\.95 more\. NESO's draft, which may change\.$/);
   const kwh = $('#gKwh'); kwh.value = '4000'; kwh.dispatchEvent(new w.Event('input'));
-  assert.match(text($('#gOut')), /^£52\.46 a year/);
+  assert.match(text($('#gOut')), /^£49\.96 a year/);
   assert.equal(w.localStorage.getItem('bmw_kwh'), '4000');
   tar.value = '2'; tar.dispatchEvent(new w.Event('change'));
-  assert.match(text($('#gOut')), /This rate is a draft and may change\. ?Oct 2027 to Mar 2028 \(draft\): £18\.42 per MWh, so £77\.36 a year with VAT, £13\.65 less\./);
+  assert.match(text($('#gOut')), /This rate is a draft and may change\. VAT on electricity over this period: 0%, then 5% from 1 Jul 2027; the figure uses 0%\. ?Oct 2027 to Mar 2028 \(draft\): £18\.42 per MWh from 1 Oct 2027, so £77\.36 a year with 5% VAT, £9\.32 less\./);
   tar.value = String(tar.options.length - 1); tar.dispatchEvent(new w.Event('change'));
   assert.ok(!$('#gOut .gnext'), 'no rate after the last one');
   kwh.value = ''; kwh.dispatchEvent(new w.Event('input'));
@@ -1033,6 +1041,75 @@ test('guide tab: switches pages, works out the balancing charge for a home, and 
   $('#pgGuide [data-goto="#map"]').click();
   assert.equal($('#pgData').hidden, false);
   assert.equal($('#mapTabs button[data-m=pro]').getAttribute('aria-selected'), 'true');
+});
+
+test('balancing and your bill (WP-016): dated rates, VAT, the bill split, months, years and assumptions', async () => {
+  const {$, w, text, T} = await openPage();
+  // VAT on domestic electricity: 0% from 1 Oct 2026 to 30 Jun 2027 (the last quarter announced), 5% either side
+  assert.equal(T.vatAt('2026-09-30').r, 0.05);
+  assert.equal(T.vatAt('2026-10-01').r, 0);
+  assert.equal(T.vatAt('2027-06-30').r, 0);
+  assert.equal(T.vatAt('2027-07-01').r, 0.05);
+  assert.equal(T.vatAt('2027-05-01').basis, 'announced');
+  assert.equal(T.vatSpan('2027-04-01', '2027-09-30'), '0%, then 5% from 1 Jul 2027');
+  // each BSUoS rate with its dates and NESO's status
+  const P = T.bsuosPeriods();
+  assert.deepEqual(JSON.parse(JSON.stringify(P.map(p => [p.from, p.to, p.st]))), [['2026-04-01', '2026-09-30', 'final'], ['2026-10-01', '2027-03-31', 'final'], ['2027-04-01', '2027-09-30', 'draft'], ['2027-10-01', '2028-03-31', 'draft']]);
+  assert.equal(T.bsuosAt('2026-12-21').r, 12.49);
+  assert.equal(T.bsuosAt('2026-01-01'), null);
+  assert.equal(T.capTyp(), 2500);
+  // the cap's bill with balancing taken out of networks: the parts still add up to the bill
+  const S = T.guideSplit('2026-10-01', 'dd');
+  const sum = S.rows.reduce((a, r) => a + r.v, 0);
+  assert.ok(Math.abs(sum - S.e.bill) < 0.01, 'parts add up to the bill');
+  const bal = S.rows.find(r => r.k === 'bal');
+  assert.ok(Math.abs(bal.v - 2500 / 1000 * 12.49) < 1e-9, 'BSUoS × typical kWh, no VAT');
+  assert.ok(Math.abs(S.rows.find(r => r.k === 'network').v - (228.59 - bal.v)) < 1e-6);
+  assert.equal(T.guideSplit('2025-10-01', 'dd').rows.some(r => r.k === 'bal'), false, 'no BSUoS rate held before April 2026');
+  // months: rate, VAT and cap in force on the 15th; use spread by day; nothing guessed past the last cap
+  const Ms = T.guideMonths(3650, 'dd', '2026-12-21');
+  assert.equal(Ms.length, 12);
+  assert.equal(Ms[0].m, '2026-12-01');
+  assert.equal(Ms[0].use, 310);
+  assert.ok(Math.abs(Ms[0].bal - 0.31 * 12.49) < 1e-9);
+  assert.ok(Math.abs(Ms[0].bill - (26.322 * 310 + 53.88 * 31) / 100) < 1e-9);
+  assert.equal(Ms[4].m, '2027-04-01');
+  assert.equal(Ms[4].rate, 21.67);
+  assert.equal(Ms[4].draft, true);
+  assert.equal(Ms[7].vat.r, 0.05, 'July 2027 back at 5%');
+  assert.ok(Number.isNaN(Ms[4].bill), 'no cap published for April 2027');
+  // on the page
+  $('#side a[data-key=guide]').click();
+  assert.match(text($('#gShortB')), /From 1 Oct 2026 to 31 Mar 2027 it is £12\.49 for every 1,000 kWh you use: about £31 a year for a home using 2,500 kWh \(Ofgem's typical use\), with no VAT/);
+  assert.equal($('#gRates tbody').rows.length, 4);
+  assert.match(text($('#gRates tbody tr.on')), /Oct 2026 to Mar 2027 \(now\)1 Oct 2026 to 31 Mar 2027Final12\.491\.250%£31\.23/);
+  assert.match(text($('#gRates')), /0%, then 5% from 1 Jul 2027/);
+  assert.match(text($('#gAssume')), /Assumptions behind these figures/);
+  assert.match(text($('#gAssume')), /spread evenly over the year/);
+  assert.match(text($('#gAssume')), /announced in the Budget/);
+  assert.match(text($('#gSplit')), /From 1 Oct 2026 to 31 Dec 2026, paying by Direct Debit, the cap's electricity bill at Ofgem's typical 2,500 kWh is £854\.72 a year: wholesale energy 44%, balancing about 4% and the rest of the networks 23%/);
+  assert.match(text($('#gSplit')), /Balancing \(BSUoS\), estimated£31\.23/);
+  $('#gPay').value = 'ppm'; $('#gPay').dispatchEvent(new w.Event('change'));
+  assert.match(text($('#gSplit')), /paying prepayment/);
+  assert.equal($('#gMonths tbody').rows.length, 13);
+  assert.match(text($('#gMonths')), /not published/);
+  assert.match(text($('#gYears')), /Jan 2027 to Mar 2027/);
+  for (const b of $('#pgGuide').querySelectorAll('[data-gprod]')) assert.ok(T.PRODUCTS.some(p => p.id === b.dataset.gprod), b.dataset.gprod);
+  $('#pgGuide [data-gprod=pricecap]').dispatchEvent(new w.MouseEvent('click', {bubbles: true, cancelable: true}));
+  assert.equal($('#pgProduct').hidden, false);
+});
+
+test('demand forecast: falls back to the NDF dataset when Elexon gives national demand as null', async () => {
+  const {T} = await openPage();
+  const a = await T.demFcHist('2026-12-19T12:00:00Z');
+  assert.ok(a.every(r => r.nationalDemand > 0), 'history used while it carries national demand');
+  NDF_NULL = true;
+  try {
+    const b = await T.demFcHist('2026-12-19T12:00:00Z');
+    assert.equal(b.length, 48);
+    assert.ok(b.every(r => r.publishTime === '2026-12-19T11:43:00Z'), 'the latest NDF publish at or before the time');
+    assert.deepEqual(b.map(r => r.nationalDemand), a.map(r => r.nationalDemand));
+  } finally { NDF_NULL = false; }
 });
 
 test('live view: units moved from plan, interconnector flows and boundaries, refreshing only while open', async () => {
@@ -2393,11 +2470,11 @@ test('balancing costs and your bill: 12 months from NESO, per home, constraints 
   const sum = text($('#costBody .sumline'));
   // 365 days × £115k; constraints £100k a day; demand 800,000 MWh a day
   assert.match(sum, /balancing the grid cost £42\.0m, of which constraints, as NESO categorises them, were £36\.5m \(87%\)/);
-  assert.match(sum, /that is £0\.14 per MWh, or about £0 a year for a home using 2,700 kWh/);
+  assert.match(sum, /that is £0\.14 per MWh, or about £0 a year for a home using 2,500 kWh/);
   assert.match(text($('#costBody')), /Since Thu, 1 Oct 2026, when the current fixed rate of £12\.49\/MWh began/, 'the final rate wins over the draft');
   assert.match(text($('#costBody')), /below the rate/);
-  // (21.67 − 12.49) × 2.7 MWh × 1.05 = £26
-  assert.match(text($('#costBody')), /draft rate from Thu, 1 Apr 2027 is £21\.67\/MWh, up from £12\.49\. For a home using 2,700 kWh a year that is about £26 a year more/);
+  // (21.67 − 12.49) × 2.5 MWh, VAT 0% on both dates (zero rate to June 2027) = £23
+  assert.match(text($('#costBody')), /draft rate from Thu, 1 Apr 2027 is £21\.67\/MWh, up from £12\.49\. For a home using 2,500 kWh a year that is about £23 a year more/);
   w.document.querySelector('#costBody [data-crange="30"]').click();
   assert.match(text($('#costBody .sumline')), /cost £3\.45m/);
   assert.equal(w.localStorage.getItem('bmw_crange'), '30');
@@ -3572,7 +3649,7 @@ test('tariffs: the price cap, Flexible Octopus by region and Agile Octopus on th
   const today = new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/London'}).format(new Date()), e = T.capAt(today, 'dd', 'elec');
   if (e) {
     assert.match(body(), new RegExp(`is ${e.unit.toFixed(2)}p per kWh of electricity with a ${e.sc.toFixed(2)}p daily standing charge`));
-    assert.match(body(), /For a home using 2,700 kWh of electricity a year that is about £[\d,]+ a year/);
+    assert.match(body(), /For a home using 2,500 kWh of electricity a year that is about £[\d,]+ a year/);
   } else assert.match(body(), /No price cap figures for today/);
   assert.match(body(), /Flexible Octopus \(VAR-22-11-01\) in London: 26\.60p\/kWh and 41\.39p a day for electricity, 8\.15p\/kWh and 29\.24p a day for gas, by Direct Debit/);
   assert.ok(calls.some(u => u.includes('&page=2')), 'follows the next page');

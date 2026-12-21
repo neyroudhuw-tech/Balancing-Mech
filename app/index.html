@@ -439,6 +439,11 @@ pre.adlog{max-height:380px;overflow:auto;font-size:12px;line-height:1.45;backgro
 .guide details p{max-width:75ch;line-height:1.55;margin:6px 0 12px}
 .gloss dt{font-weight:600;margin-top:10px}.gloss dd{margin:2px 0 0;color:var(--ink2)}
 .gsrc li{margin:8px 0;line-height:1.45}.guide a{color:var(--link)}
+.gbsuos{max-width:80ch}.gbsuos dt{font-weight:600;margin-top:10px}.gbsuos dd{margin:2px 0 0;color:var(--ink2);line-height:1.5}
+.grates tr.on td,.gsplit tr.on td{background:var(--mist)}
+.gassume{margin-top:16px;max-width:85ch}.gassume li{margin:4px 0;line-height:1.45}.gtech{margin-top:14px}
+.gbillf{display:flex;flex-wrap:wrap;gap:12px 20px;max-width:none}.gbillf .f{flex:1 1 16em;max-width:24em}
+.gsplit td.b{width:38%}.gsplit .bar{display:block;height:10px;border-radius:3px;background:var(--bid)}.gsplit .bar.bal{background:var(--offer)}
 @media(max-width:1000px){.gcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.gcards,.gcols{grid-template-columns:minmax(0,1fr)}.gflow{flex-direction:column}.garrow{transform:rotate(90deg)}}
 /* Europe page */
@@ -1101,7 +1106,7 @@ body.rail .theme{flex-direction:column}
     <ol>
       <li>Electricity has to be made at the same moment it is used. Across Great Britain, supply and demand must match every second.</li>
       <li>Most power is bought in advance. In the last hour before each half-hour, the <b>National Energy System Operator (NESO)</b> fixes whatever is left over by paying power stations, batteries and others to turn up or turn down. That's the <b>Balancing Mechanism</b>, and it's what the data tab shows.</li>
-      <li>The cost lands on electricity bills through a charge called <b>BSUoS</b>. From October 2026 to March 2027 it is <b>£12.49 for every 1,000 kWh</b> you use: roughly <b>£35 a year</b>, VAT included, for a home using 2,700 kWh.</li>
+      <li id="gShortB">The cost lands on electricity bills through a charge called <b>BSUoS</b>. From October 2026 to March 2027 it is <b>£12.49 for every 1,000 kWh</b> you use: about <b>£31 a year</b> for a home using 2,500 kWh, with no VAT while domestic electricity is zero-rated.</li>
       <li>An expensive day doesn't change your bill the next day. The charge is fixed six months at a time, so overspending now shows up in later rates.</li>
       <li>The biggest single cost is the wiring. There aren't enough cables to carry Scotland's wind power south, so wind farms are paid to switch off and gas plants nearer the cities are paid to switch on.</li>
     </ol>
@@ -1155,6 +1160,7 @@ body.rail .theme{flex-direction:column}
     <p>New cables from Scotland to England, some under the sea, are being built to ease this. Until they are running, constraint costs are expected to stay high.</p>
   </div>
   <p><button type="button" class="ghost" data-goto="#map" data-mapm="pro">Show me on the map</button></p>
+  <p class="gtech small"><b>Technical detail:</b> <button type="button" class="linkbtn" data-ccj="cost:costSec">NESO's daily balancing costs by category, last 12 months</button> · <button type="button" class="linkbtn" data-pg-go="siting">Where wind is turned down and gas turned up (Where to build)</button> · <button type="button" class="linkbtn" data-pg-go="evidence">What needs fixing: the evidence</button></p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -1165,11 +1171,21 @@ body.rail .theme{flex-direction:column}
     <li><b>Your supplier passes it on</b> in the price of each unit. On a standard variable tariff it sits inside the "network costs" part of Ofgem's price cap, alongside the cost of the cables and poles themselves.</li>
     <li><b>Over- and underspends are settled later.</b> If NESO spends more than it collected, the gap is added to a later rate, and the other way round. NESO's draft rates for April 2027 to March 2028 are higher than this year's.</li>
   </ol>
+  <h3>BSUoS in detail</h3>
+  <dl class="gbsuos">
+    <dt>What it pays for</dt><dd>NESO's cost of balancing the system: the Balancing Mechanism's offers and bids, NESO's trades, reserve and response contracts, and constraint payments. It is not the cost of the wires themselves, which are paid for by separate network charges (transmission and distribution use of system).</dd>
+    <dt>Who pays it</dt><dd>Suppliers and other electricity users connected to the grid, per MWh of their metered demand. Since April 2023 generators no longer pay it.</dd>
+    <dt>How the rate is set</dt><dd>A fixed £/MWh rate for each six-month period (April to September, October to March), published by NESO in advance: an initial forecast, then a draft, then the final rate.</dd>
+    <dt>How it reaches a bill</dt><dd>Through the supplier's unit rate. In Ofgem's price cap it is part of the network costs allowance; it does not appear as a line on a bill.</dd>
+    <dt>What it is not</dt><dd>The day's balancing cost. A dear day is pooled with every other day, and any gap between what NESO spent and what it collected goes into later rates.</dd>
+  </dl>
+  <h3>BSUoS rates and when they apply</h3>
+  <div id="gRates"></div>
   <div class="gcols">
     <form class="gcalc" id="gCalc" onsubmit="return false">
       <h3>Your share of the balancing charge</h3>
       <label class="f">Electricity you use in a year (kWh)<input type="number" id="gKwh" min="0" max="100000" step="100" value="2700" inputmode="numeric"></label>
-      <p class="small muted">Your annual kWh is on your bill or your supplier's app. Ofgem's typical figure for a home is 2,700 kWh.</p>
+      <p class="small muted">Your annual kWh is on your bill or your supplier's app. Ofgem's typical figure for a home is <span id="gTyp">2,500</span> kWh.</p>
       <label class="f">BSUoS rate<select id="gTar"></select></label>
       <div id="gOut" aria-live="polite"></div>
       <p class="small muted">Rough guide: suppliers pay BSUoS on their customers' metered use adjusted for losses on the grid, and set their own tariffs.</p>
@@ -1179,10 +1195,27 @@ body.rail .theme{flex-direction:column}
       <div id="gDay"><p class="muted">Loading the latest day…</p></div>
     </div>
   </div>
+  <div id="gAssume" class="gassume"></div>
+  <p class="gtech small"><b>Technical detail:</b> <button type="button" class="linkbtn" data-ccj="cost:costSec">Balancing costs against the BSUoS rate (early warning)</button> · <button type="button" class="linkbtn" data-ccj="cost:ccDefs">How the money figures are defined</button> · <button type="button" class="linkbtn" data-gprod="costs">Balancing costs as data</button> · <button type="button" class="linkbtn" data-pg-go="day">Daily settlement</button></p>
+</div></section>
+
+<section class="band" id="gBill"><div class="wrap">
+  <h2>5. What's in an electricity bill</h2>
+  <p class="lede">Ofgem's price cap splits a typical bill into what it pays for. Here the balancing charge is taken out of the network costs so wholesale, balancing and the wires can be seen side by side, for the period and payment method you choose.</p>
+  <form class="gcalc gbillf" id="gBillF" onsubmit="return false">
+    <label class="f">Price cap period<select id="gCapP"></select></label>
+    <label class="f">How you pay<select id="gPay"><option value="dd">Direct Debit</option><option value="sc">Standard credit (pay on receipt of bill)</option><option value="ppm">Prepayment</option></select></label>
+  </form>
+  <div id="gSplit" aria-live="polite"></div>
+  <h3>Month by month, the next 12 months</h3>
+  <div id="gMonths"></div>
+  <h3>A year at each price cap</h3>
+  <div id="gYears"></div>
+  <p class="gtech small"><b>Technical detail:</b> <button type="button" class="linkbtn" data-ccj="system:tarSec">Tariffs and the price cap since 2019</button> · <button type="button" class="linkbtn" data-gprod="pricecap">The price cap as data</button> · <button type="button" class="linkbtn" data-gprod="tariffs">Octopus tariffs and Agile prices as data</button></p>
 </div></section>
 
 <section class="band"><div class="wrap">
-  <h2>5. Why electricity prices rise and fall</h2>
+  <h2>6. Why electricity prices rise and fall</h2>
   <p class="lede">Balancing is only part of the story. The biggest part of most bills is the wholesale cost of the power itself.</p>
   <div class="gcards">
     <div class="gcard"><h3>Gas usually sets the price</h3><p>In the wholesale market the price is set by the most expensive power station still needed. That is often a gas plant, so when gas is dear, electricity is dear, even if most power that hour came from wind.</p></div>
@@ -1195,7 +1228,7 @@ body.rail .theme{flex-direction:column}
 </div></section>
 
 <section class="band"><div class="wrap">
-  <h2>6. What you can do</h2>
+  <h2>7. What you can do</h2>
   <ul class="gdo">
     <li><b>Know your usage.</b> Find your annual kWh on a bill and put it in the calculator above. Most of what you pay scales with it.</li>
     <li><b>Use less between 4pm and 7pm in winter</b> where you can: run the washing machine or dishwasher later, and charge an electric car overnight. That's when the grid is tightest and power dearest.</li>
@@ -1241,8 +1274,10 @@ body.rail .theme{flex-direction:column}
       <li>Typical use: <a href="https://www.ofgem.gov.uk/information-consumers/energy-advice-households/average-gas-and-electricity-use-explained" target="_blank" rel="noopener">Ofgem, average gas and electricity use</a>.</li>
       <li>Price cap and bill make-up: <a href="https://www.ofgem.gov.uk/information-consumers/energy-advice-households/energy-price-cap-explained" target="_blank" rel="noopener">Ofgem, energy price cap explained</a>; <a href="https://www.ofgem.gov.uk/information-consumers/energy-advice-households/costs-your-energy-bill-0" target="_blank" rel="noopener">Ofgem, understand your bill</a>.</li>
       <li>Help with bills: <a href="https://www.citizensadvice.org.uk/consumer/energy/energy-supply/" target="_blank" rel="noopener">Citizens Advice, energy</a>.</li>
+      <li>VAT on domestic electricity: <a href="https://www.gov.uk/government/publications/temporary-zero-rate-of-vat-for-domestic-electricity-in-great-britain/temporary-zero-rate-of-vat-in-great-britain-for-domestic-electricity" target="_blank" rel="noopener">HMRC, temporary zero rate in Great Britain, 1 October 2026 to 31 March 2027</a> (published 8 September 2026); extension to 30 June 2027 announced in the Budget of 28 October 2026, as reported by <a href="https://selectra.co.uk/energy/news/vat-electricity-extended-1-july-2027-end-date" target="_blank" rel="noopener">Selectra</a>. Gas stays at 5%.</li>
+      <li>Price cap levels and the split of the bill: <span id="gCapSrc">Ofgem's default tariff cap level workbook</span>.</li>
     </ul>
-    <p class="small muted">Figures checked in November 2026. BSUoS rates change every April and October; the day figures come from the data you load.</p>
+    <p class="small muted">Figures checked on 21 December 2026. BSUoS rates change every April and October, the price cap every January, April, July and October; the day figures come from the data you load.</p>
   </div>
 </div></section>
 </main>
@@ -2033,6 +2068,17 @@ function genOf(fuel){if(!fuel||!fuel.length)return {gen:null,ics:[],at:null};
   return {gen:G,ics:Object.entries(IC_FUEL).filter(([k])=>G[k]!=null).map(([k,ic])=>({k,ic,mw:G[k]})),at}}
 const warnRows=rows=>(rows||[]).map(w=>({t:w.publishTime,type:w.warningType||'Warning',text:String(w.warningText||'').replace(/\\r|\\n|\r|\n/g,' ').replace(/\s+/g,' ').trim()})).sort((a,b)=>a.t<b.t?1:-1);
 const isoMin=t=>new Date(t).toISOString().slice(0,16)+'Z';
+// NESO's day-ahead demand forecast as published at a time. Since 18 Dec 2026 Elexon's history endpoint gives
+// nationalDemand as null (transmission demand only); the NDF dataset still carries it, so fall back to the latest
+// NDF publish at or before that time (within two hours; NDF is published every 30 minutes).
+async function demFcHist(pt){
+  const rows=await get(`/forecast/demand/day-ahead/history?publishTime=${pt}`);
+  if(rows.some(r=>r.nationalDemand>0))return rows;
+  const to=Date.parse(pt);if(!isFinite(to))return rows;
+  const nd=await get(`/datasets/NDF?publishDateTimeFrom=${isoMin(to-2*36e5)}&publishDateTimeTo=${isoMin(to)}`);
+  const last=nd.reduce((m,r)=>r.publishTime>m?r.publishTime:m,'');
+  return last?nd.filter(r=>r.publishTime===last).map(r=>({...r,nationalDemand:r.demand})):rows;
+}
 // London wall-clock half-hour starting at or before t, as NESO writes it (2026-11-28T09:00:00)
 const londonSlot=t=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t)).map(x=>[x.type,x.value]));
   return `${p.year}-${p.month}-${p.day}T${p.hour}:${+p.minute<30?'00':'30'}:00`};
@@ -3065,14 +3111,14 @@ async function loadCosts(){
   }catch(e){COSTS.err=e.message||String(e);logErr('balancing costs from NESO',e)}
   COSTS.busy=false;renderCosts();renderCC();renderEvidence();renderInsights();renderSiting();renderArea();if(PAGE==='product')renderProduct();
 }
-const homeKwh=()=>{const v=typeof gKwh==='function'?gKwh():NaN;return isFinite(v)?v:2700};
+const homeKwh=()=>{const v=typeof gKwh==='function'?gKwh():NaN;return isFinite(v)?v:capTyp()};
 // the last n days of NESO data, and what they add up to
 function costSpan(n){
   const all=COSTS.d||[],last=all.at(-1)?.D;if(!last)return null;
   const from=shift(last,-(n-1)),ds=all.filter(x=>x.D>=from);
   const sum=f=>ds.reduce((a,x)=>a+f(x),0),withDem=ds.filter(x=>isFinite(x.dem));
   const tot=sum(x=>x.tot),cat=COST_CATS.map((_,i)=>sum(x=>x.c[i])),perMWh=withDem.length?withDem.reduce((a,x)=>a+x.tot,0)/withDem.reduce((a,x)=>a+x.dem,0):NaN;
-  return {ds,from:ds[0]?.D,to:last,tot,cat,perMWh,home:perMWh*homeKwh()/1000*1.05,cons:cat[3],consShare:tot>0?cat[3]/tot:NaN,days:ds.length};
+  return {ds,from:ds[0]?.D,to:last,tot,cat,perMWh,home:perMWh*homeKwh()/1000*vatMul(londonToday()),cons:cat[3],consShare:tot>0?cat[3]/tot:NaN,days:ds.length};
 }
 function tariffNow(){
   const T=COSTS.tar||[],last=COSTS.d?.at(-1)?.D;if(!T.length||!last)return {};
@@ -3098,13 +3144,13 @@ function renderCosts(){
     const over=G.perMWh/G.cur.rate-1;
     gauge=`<h3>Early warning: costs against the BSUoS rate</h3><p>Since ${esc(dayLabel(G.cur.from))}, when the current fixed rate of <b>${fmtR(G.cur.rate)}/MWh</b> began, balancing has cost <b>${fmtR(G.perMWh)}</b> per MWh of demand (${G.days} days). `
       +(isFinite(over)?(over>0?`That is ${esc(pct(over))} above the rate. When costs run above it, NESO collects the shortfall through later tariffs, so this points to upward pressure.`:`That is ${esc(pct(-over))} below the rate, so this period should not add to later tariffs.`):'')+`</p>`;
-    if(G.next){const d=(G.next.rate-G.cur.rate)*kwh/1000*1.05;
-      gauge+=`<p>NESO's ${esc(G.next.pub.toLowerCase()||'published')} rate from ${esc(dayLabel(G.next.from))} is <b>${fmtR(G.next.rate)}/MWh</b>, ${G.next.rate>=G.cur.rate?'up':'down'} from ${fmtR(G.cur.rate)}. For a home using ${esc(fmtN(kwh))} kWh a year that is about <b>£${esc(Math.abs(d).toFixed(0))} a year ${d>=0?'more':'less'}</b> on the balancing part of the bill, including VAT. Ofgem's price cap allows for BSUoS using NESO's published rates, so this shows which way that part of the cap will move.</p>`}
+    if(G.next){const d=(G.next.rate*vatMul(G.next.from)-G.cur.rate*vatMul(londonToday()))*kwh/1000;
+      gauge+=`<p>NESO's ${esc(G.next.pub.toLowerCase()||'published')} rate from ${esc(dayLabel(G.next.from))} is <b>${fmtR(G.next.rate)}/MWh</b>, ${G.next.rate>=G.cur.rate?'up':'down'} from ${fmtR(G.cur.rate)}. For a home using ${esc(fmtN(kwh))} kWh a year that is about <b>£${esc(Math.abs(d).toFixed(0))} a year ${d>=0?'more':'less'}</b> on the balancing part of the bill, with VAT as it applies on each date (electricity ${esc(vatPct(vatAt(londonToday())))} now, ${esc(vatPct(vatAt(G.next.from)))} from ${esc(dLab(G.next.from))}). Ofgem's price cap allows for BSUoS using NESO's published rates, so this shows which way that part of the cap will move.</p>`}
     gauge+=`<p class="small muted">The fixed rate also covers costs outside this data, such as NESO's own running costs, and is charged on a slightly different measure of demand, so read the direction rather than the exact gap. BSUoS is a few per cent of an electricity bill: wholesale prices, which this app does not see, drive most of the price cap.</p>`;
   }
   el.innerHTML=`<div class="pchips" role="group" aria-label="Period">${[[30,'Last 30 days'],[90,'Last 90 days'],[365,'Last 12 months']].map(([n,l])=>`<button type="button" class="pchip" data-crange="${n}" aria-pressed="${COSTS.rng===n}">${l}</button>`).join('')}</div>
-    <p class="sumline">From ${esc(dayLabel(S.from))} to ${esc(dayLabel(S.to))}, balancing the grid cost <b>${esc(fmtM(S.tot))}</b>, of which constraints, as NESO categorises them, were <b>${esc(fmtM(S.cons))}</b> (${esc(pct(S.consShare))}). Spread over the electricity used, that is ${fmtR(S.perMWh)} per MWh, or about <b>£${esc(isFinite(S.home)?S.home.toFixed(0):'–')} a year</b> for a home using ${esc(fmtN(kwh))} kWh, including VAT.</p>
-    <div class="mfigs cfigs">${fig('Balancing cost',fmtM(S.tot),`${S.days} days, all balancing services`)}${fig('Per MWh used',fmtR(S.perMWh),'cost ÷ demand')}${fig('A typical home, a year',isFinite(S.home)?'£'+S.home.toFixed(0):'–',`at ${fmtN(kwh)} kWh, with VAT`)}${fig('Constraints',pct(S.consShare),esc(fmtM(S.cons)))}</div>
+    <p class="sumline">From ${esc(dayLabel(S.from))} to ${esc(dayLabel(S.to))}, balancing the grid cost <b>${esc(fmtM(S.tot))}</b>, of which constraints, as NESO categorises them, were <b>${esc(fmtM(S.cons))}</b> (${esc(pct(S.consShare))}). Spread over the electricity used, that is ${fmtR(S.perMWh)} per MWh, or about <b>£${esc(isFinite(S.home)?S.home.toFixed(0):'–')} a year</b> for a home using ${esc(fmtN(kwh))} kWh, with VAT on electricity at today's ${esc(vatPct(vatAt(londonToday())))}.</p>
+    <div class="mfigs cfigs">${fig('Balancing cost',fmtM(S.tot),`${S.days} days, all balancing services`)}${fig('Per MWh used',fmtR(S.perMWh),'cost ÷ demand')}${fig('A typical home, a year',isFinite(S.home)?'£'+S.home.toFixed(0):'–',`at ${fmtN(kwh)} kWh, VAT ${vatPct(vatAt(londonToday()))}`)}${fig('Constraints',pct(S.consShare),esc(fmtM(S.cons)))}</div>
     <h3>Daily cost, 7-day average</h3><div class="legend"><span><i class="ln" style="background:var(--bid)"></i>All balancing</span><span><i class="ln" style="background:var(--offer)"></i>Constraints</span></div><div class="fig-box sm" id="cCost"></div>
     <p class="why"><b>Why this matters:</b> constraints are what NESO pays when the network can't carry power from where it is made to where it is used, mostly Scottish wind turned down and stations further south turned up. It is the part of balancing that more transmission capacity would cut.</p>
     ${gauge}
@@ -3134,6 +3180,21 @@ const capAt=(D,pay,fuel)=>capObj(CAP.rows.find(r=>r[2]===pay&&r[3]===fuel&&r[0]<
 const capPeriods=()=>[...new Set(CAP.rows.map(r=>r[0]))].sort();
 const capLabel=from=>{const r=CAP.rows.find(x=>x[0]===from);if(!r)return from;const m=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'});return `${m(r[0])} to ${m(r[1])}`};
 const fmtPk=v=>isFinite(v)?fmtN(v,2)+'p':'–';
+// VAT on domestic electricity in Great Britain: the 5% reduced rate, except the periods listed (WP-016). Update when HMRC or the Treasury changes it.
+const ELEC_VAT=[
+  {from:'2026-10-01',to:'2027-03-31',r:0,basis:'law',l:'temporary zero rate for domestic electricity in Great Britain (HMRC, published 8 September 2026)',src:'https://www.gov.uk/government/publications/temporary-zero-rate-of-vat-for-domestic-electricity-in-great-britain/temporary-zero-rate-of-vat-in-great-britain-for-domestic-electricity'},
+  {from:'2027-04-01',to:'2027-06-30',r:0,basis:'announced',l:'zero rate extended to 1 July 2027 in the Budget of 28 October 2026 (announced; as reported by Selectra)',src:'https://selectra.co.uk/energy/news/vat-electricity-extended-1-july-2027-end-date'}];
+const VAT_STD={r:.05,basis:'law',l:'the 5% reduced rate on domestic fuel'};
+const vatAt=D=>ELEC_VAT.find(x=>x.from<=D&&x.to>=D)||VAT_STD;
+const vatMul=D=>1+vatAt(D).r;
+const vatPct=v=>Math.round(v.r*100)+'%';
+// how VAT runs over a span: "0% to 30 Jun 2027, then 5%"
+function vatSpan(a,b){const cuts=[a,...ELEC_VAT.flatMap(x=>[x.from,shift(x.to,1)]).filter(d=>d>a&&d<=b)].sort(),segs=[];
+  for(const d of cuts){const v=vatAt(d);if(!segs.length||segs.at(-1).v.r!==v.r)segs.push({d,v})}
+  return segs.map((x,i)=>(i?`then ${vatPct(x.v)} from ${dLab(x.d)}`:vatPct(x.v))).join(', ')}
+const dLab=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+// Ofgem's typical yearly electricity use in the cap in force (2,500 kWh from July 2026)
+const capTyp=()=>(capAt(londonToday(),'dd','elec')||capObj(capRows('dd','elec').at(-1)))?.kwh||2700;
 const TAR={reg:store.get('bmw_treg')||'_C',pay:store.get('bmw_tpay')||'dd',prod:null,flex:{},ag:{},busy:false,err:''};
 const octPay=pay=>pay==='dd'?'DIRECT_DEBIT':pay==='sc'?'NON_DIRECT_DEBIT':null;
 async function octGet(path){
@@ -3357,7 +3418,7 @@ async function loadDemand(){
     // NESO's day-ahead forecast for each of the last 60 days, as published by noon UTC the day before, and the latest for tomorrow
     const days=[];for(let d=shift(to,-(DEM_FC-1));d<=to;d=shift(d,1))days.push(d);
     let i=0,nf=0;const tom=tom0;
-    const one=(D,pt)=>get(`/forecast/demand/day-ahead/history?publishTime=${pt}`).then(rows=>{const a=[];for(const r of rows)if(r.settlementDate===D&&r.nationalDemand>0)a[r.settlementPeriod]=r.nationalDemand;if(a.length)DEM.fc[D]=a});
+    const one=(D,pt)=>demFcHist(pt).then(rows=>{const a=[];for(const r of rows)if(r.settlementDate===D&&r.nationalDemand>0)a[r.settlementPeriod]=r.nationalDemand;if(a.length)DEM.fc[D]=a});
     await Promise.all(Array.from({length:6},async()=>{while(i<days.length){const D=days[i++];await one(D,shift(D,-1)+'T12:00:00Z').catch(e=>{nf++;logErr(`demand forecast ${D}`,e)})}}));
     if(nf)DEM.fail.push(`NESO forecasts for ${nf} day${nf>1?'s':''}`);
     await one(tom,new Date().toISOString().slice(0,19)+'Z').catch(e=>fail("NESO's forecast for tomorrow",e));
@@ -3889,7 +3950,7 @@ async function load48(){
   const now=Date.now(),today=londonToday(),d2=shift(today,2),fail=w=>e=>{logErr('next 48 hours: '+w,e);if(!F48.fail.includes(w))F48.fail.push(w);return null};
   try{
     const [dem,wind,dgws,lolp,warn,...bnd]=await Promise.all([
-      get(`/forecast/demand/day-ahead/history?publishTime=${isoMin(now)}`).catch(fail("NESO's demand forecast")),
+      demFcHist(isoMin(now)).catch(fail("NESO's demand forecast")),
       get(`/forecast/generation/wind/history?publishTime=${isoMin(now)}`).catch(fail("Elexon's wind forecast")),
       get(`/forecast/generation/wind-and-solar/day-ahead?processType=day%20ahead&from=${today}&to=${d2}`).catch(fail("Elexon's solar forecast")),
       get(`/forecast/system/loss-of-load?from=${isoMin(now)}&to=${isoMin(now+48*36e5)}`).catch(fail('the de-rated margin forecast')),
@@ -4137,7 +4198,7 @@ function pieceCosts(){
         table:{head:['Category','Cost','Share'],rows:order.map(x=>[esc(x.c),esc(fmtM(x.v)),esc(pct(S.tot?x.v/S.tot:NaN))]),num:[1,2]}},
       {h:'What it means for bills',ps:ps2}],
     cant:['Why each category moved. Weather, outages and network work all play a part; the daily totals don\'t say which.','The exact household cost: BSUoS is charged per MWh across all demand, and suppliers pass it on in different ways.','NESO revises recent days; the last two weeks or so are not yet published.'],
-    method:['NESO\'s daily balancing costs by category, from the NESO data portal (one resource per financial year). Per MWh uses Elexon\'s daily demand. The household figure is per MWh × the yearly kWh set in the guide × 1.05 for VAT.'],
+    method:['NESO\'s daily balancing costs by category, from the NESO data portal (one resource per financial year). Per MWh uses Elexon\'s daily demand. The household figure is per MWh × the yearly kWh set in the guide, plus VAT on electricity as it applies today (0% from 1 October 2026 to 30 June 2027, otherwise 5%).'],
     inputs:[['12 months',`${dayLabel(S.from)} to ${dayLabel(S.to)}`],['Home use a year',`${fmtN(homeKwh())} kWh`]],
     file:`bm-insight-costs-${S.from}-to-${S.to}`};
 }
@@ -6708,10 +6769,41 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if
   $(g.dataset.goto)?.scrollIntoView?.({block:'start'})});
 // NESO's fixed BSUoS tariffs (data/config.json; final for 2026/27, draft for 2027/28). Update each April and October.
 const BSUOS=CFG.bsuos;
+// WP-016: each rate with the dates it applies, NESO's status and the document it comes from
+const BSUOS_SRC={final:['https://www.neso.energy/document/375086/download','NESO, final BSUoS tariffs for April 2026 to March 2027'],draft:['https://www.neso.energy/balancing-services-use-system-bsuos-draft-tariff-9-and-10-apr-27-mar-28-webinar-slides','NESO, draft BSUoS tariffs for April 2027 to March 2028 (webinar slides)']};
+function bsuosPeriods(){return BSUOS.map((t,i)=>{const nx=BSUOS[i+1];let to;
+  if(nx)to=shift(nx.from,-1);else{const d=new Date(t.from+'T12:00:00Z');d.setUTCMonth(d.getUTCMonth()+6);to=shift(d.toISOString().slice(0,10),-1)}
+  const draft=/draft/i.test(t.l);return {...t,i,to,draft,st:draft?'draft':'final',src:BSUOS_SRC[draft?'draft':'final']}})}
+const bsuosAt=D=>bsuosPeriods().find(t=>t.from<=D&&t.to>=D)||null;
 function fillTar(){const now=londonToday();let cur=0;BSUOS.forEach((t,i)=>{if(t.from<=now)cur=i});
  $('#gTar').innerHTML=BSUOS.map((t,i)=>`<option value="${i}"${i===cur?' selected':''}>${t.l}: £${t.r.toFixed(2)}/MWh${i===cur?' (now)':''}</option>`).join('')}
 fillTar();
+$('#gKwh').value=capTyp();
 if(store.get('bmw_kwh'))$('#gKwh').value=store.get('bmw_kwh');
+$('#gTyp').textContent=fmtN(capTyp());
+$('#gPay').value=TAR.pay;
+{const now=londonToday(),ps=capPeriods().filter(f=>capRows('dd','elec').some(r=>r[0]===f)).reverse(),cur=ps.find(f=>f<=now)||ps[0];
+ $('#gCapP').innerHTML=ps.map(f=>`<option value="${f}"${f===cur?' selected':''}>${esc(capLabel(f))}${f===cur?' (now)':''}</option>`).join('')}
+{const m=CAP.src[0]?.match(/files\/(\d{4})-(\d\d)/);if(m&&CAP.src[0])$('#gCapSrc').innerHTML=`<a href="${esc(CAP.src[0])}" target="_blank" rel="noopener">Ofgem, default tariff cap level workbook (${new Date(`${m[1]}-${m[2]}-15T12:00:00Z`).toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})} edition)</a>, GB average, before the levelisation allowance`}
+// the cap's electricity bill at Ofgem's typical use, with balancing (BSUoS at NESO's rate, an estimate) taken out of networks
+function guideSplit(from,pay){
+  const e=capObj(CAP.rows.find(r=>r[0]===from&&r[2]===pay&&r[3]==='elec'));if(!e)return null;
+  const t=bsuosAt(e.from),vm=vatMul(e.from),bal=t?e.kwh/1000*t.r*vm:NaN,P=e.parts;
+  const rows=[['wholesale','Wholesale energy',P.wholesale],['bal','Balancing (BSUoS), estimated',bal],['network',t?'Networks, excluding balancing':'Networks (balancing included)',t?P.network-bal:P.network],
+    ['policy',CAPN.policy,P.policy],['operating',CAPN.operating,P.operating],['margin',CAPN.margin,P.margin],['adjustment',CAPN.adjustment,P.adjustment],['vat','VAT',P.vat]].filter(r=>r[0]==='bal'?t:true);
+  return {e,t,vat:vatAt(e.from),bal,rows:rows.map(([k,l,v])=>({k,l,v,share:e.bill?v/e.bill:NaN}))};
+}
+// month by month from this month: BSUoS, VAT and the cap in force, with use spread evenly over the year
+function guideMonths(kwh,pay,today){
+  const out=[];let d=today.slice(0,7)+'-01';
+  for(let i=0;i<12;i++){const n=new Date(d+'T12:00:00Z');n.setUTCMonth(n.getUTCMonth()+1);const nx=n.toISOString().slice(0,10),days=Math.round((Date.parse(nx)-Date.parse(d))/864e5),mid=shift(d,14);
+    const t=bsuosAt(mid),v=vatAt(mid),c=capAt(mid,pay,'elec'),use=kwh*days/365;
+    out.push({m:d,t:new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'}),days,use,rate:t?.r??NaN,draft:!!t?.draft,vat:v,bal:t?use/1000*t.r*(1+v.r):NaN,
+      bill:c?(c.unit*use+c.sc*days)/100:NaN,cap:c?capLabel(c.from):''});
+    d=nx}
+  return out;
+}
+
 const gbp=v=>'£'+fmtN(v,2),money=v=>Math.abs(v)<1?(v<0?'−':'')+fmtN(Math.abs(v)*100,1)+'p':gbp(v);
 const gKwh=()=>{const t=$('#gKwh').value,v=Number(t);return t!==''&&isFinite(v)&&v>=0&&v<=100000?v:NaN};
 // a region's links: battery revenue added up by region with that region marked, or the stations data product for it
@@ -6724,12 +6816,49 @@ document.addEventListener('click',e=>{
 // the guide's contents, from its section headings
 {const ol=$('#gToc ol');let n=0;for(const h of document.querySelectorAll('#pgGuide>section h2')){if(!h.id)h.id='g'+(++n);ol.insertAdjacentHTML('beforeend',`<li><a href="#${h.id}">${esc(h.textContent.replace(/^\d+\.\s*/,''))}</a></li>`)}
  ol.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();document.getElementById(a.hash.slice(1))?.scrollIntoView({behavior:'smooth',block:'start'})})}
+// WP-016: the short version's figure, the rates with their dates, the bill split, months and years, and the assumptions
+function renderGuideBill(kwh,P,today,typ){
+  const cur=bsuosAt(today),ok=isFinite(kwh),you=ok?kwh:typ,link=([u,l])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`;
+  if(cur){const v=vatAt(today),y=typ/1000*cur.r*(1+v.r);
+    $('#gShortB').innerHTML=`The cost lands on electricity bills through a charge called <b>BSUoS</b>. From ${esc(dLab(cur.from))} to ${esc(dLab(cur.to))} it is <b>£${cur.r.toFixed(2)} for every 1,000 kWh</b> you use: about <b>£${Math.round(y)} a year</b> for a home using ${esc(fmtN(typ))} kWh (Ofgem's typical use), ${v.r?`including ${vatPct(v)} VAT`:'with no VAT while domestic electricity is zero-rated'}.`}
+  $('#gRates').innerHTML=`<div class="scroll"><table class="grates"><thead><tr><th>Period</th><th>Applies</th><th>NESO's status</th><th class="num">£ per MWh</th><th class="num">p per kWh</th><th>VAT on electricity</th><th class="num">A year at ${esc(fmtN(you))} kWh</th></tr></thead><tbody>${P.map(t=>{const v=vatAt(t.from),vs=vatSpan(t.from,t.to),now=t.from<=today&&t.to>=today;
+    return `<tr${now?' class="on"':''}><td>${esc(t.l)}${now?' <b>(now)</b>':''}</td><td>${esc(dLab(t.from))} to ${esc(dLab(t.to))}</td><td><a href="${esc(t.src[0])}" target="_blank" rel="noopener">${t.draft?'Draft':'Final'}</a></td><td class="num">${t.r.toFixed(2)}</td><td class="num">${fmtN(t.r/10,2)}</td><td>${esc(vs)}</td><td class="num">${gbp(you/1000*t.r*(1+v.r))}</td></tr>`}).join('')}</tbody></table></div>
+    <p class="small muted">A year at each rate uses VAT as it applies on the period's first day. Sources: ${link(BSUOS_SRC.final)}; ${link(BSUOS_SRC.draft)}. A draft can change before NESO publishes the final rate.</p>`;
+  const vb=vatAt(today),vsrc=ELEC_VAT.map(x=>`${dLab(x.from)} to ${dLab(x.to)}: 0%, ${esc(x.l)} (<a href="${esc(x.src)}" target="_blank" rel="noopener">source</a>)`).join('; ');
+  $('#gAssume').innerHTML=`<h3>Assumptions behind these figures</h3><ul>
+    <li><b>Your use:</b> ${ok?`${esc(fmtN(kwh))} kWh a year, as entered`:`Ofgem's typical ${esc(fmtN(typ))} kWh a year`} (Ofgem's typical figure in the cap in force is ${esc(fmtN(typ))} kWh; it was 2,700 from January to June 2026 and 3,100 before that).</li>
+    <li><b>Balancing charge:</b> kWh × NESO's fixed BSUoS rate for the period. Suppliers are charged on metered use adjusted for losses on the grid, and set their own tariffs, so what you pay for balancing can differ a little.</li>
+    <li><b>VAT on electricity:</b> ${esc(vatPct(vb))} today. ${vsrc}; otherwise 5%. Gas stays at 5%.${ELEC_VAT.some(x=>x.basis==='announced')?' The extension to June 2027 was announced in the Budget; check it has come into force before relying on it.':''}</li>
+    <li><b>Months:</b> use spread evenly over the year (kWh × days ÷ 365). Real use is higher in winter, so winter months would cost more and summer months less.</li>
+    <li><b>Price cap:</b> Ofgem's GB average for the period and payment method, from the ${esc(CAP.src[0]?.match(/files\/(\d{4}-\d\d)/)?.[1]||'')} workbook, before the levelisation allowance (standing charges about 1p a day under Ofgem's quoted rates). Unit rates and standing charges include VAT as it applied. Tariffs other than the cap are not covered.</li>
+    <li><b>One day:</b> the loaded day's Balancing Mechanism and NESO trades (indicative settlement) ÷ that day's transmission demand. It leaves out reserve contracts and other costs that BSUoS also recovers.</li></ul>`;
+  // the bill split
+  const pay=$('#gPay').value||'dd',S=guideSplit($('#gCapP').value,pay),el=$('#gSplit');
+  if(!S)el.innerHTML='<p class="empty">No price cap for this period and payment method.</p>';
+  else{const {e,t}=S,max=Math.max(...S.rows.map(r=>Math.abs(r.v)||0)),yb=isFinite(kwh)?(e.unit*kwh+e.sc*365)/100:NaN,yBal=t&&isFinite(kwh)?kwh/1000*t.r*(1+S.vat.r):NaN,w=S.rows.find(r=>r.k==='wholesale'),nw=S.rows.find(r=>r.k==='network'),bl=S.rows.find(r=>r.k==='bal');
+    el.innerHTML=`<p class="sumline">From ${esc(dLab(e.from))} to ${esc(dLab(e.to))}, paying ${esc(PAYW[pay])}, the cap's electricity bill at Ofgem's typical ${esc(fmtN(e.kwh))} kWh is <b>${gbp(e.bill)} a year</b>: wholesale energy ${esc(pct(w.share))}${bl?`, balancing about ${esc(pct(bl.share))}`:''} and ${bl?'the rest of the ':''}networks ${esc(pct(nw.share))}.</p>
+    <div class="scroll"><table class="gsplit"><thead><tr><th>What it pays for</th><th class="num">£ a year</th><th class="num">Share</th><th></th></tr></thead><tbody>${S.rows.map(r=>`<tr><td>${esc(r.l)}</td><td class="num">${isFinite(r.v)?gbp(r.v):'–'}</td><td class="num">${isFinite(r.share)?esc(pct(r.share)):'–'}</td><td class="b"><span class="bar${r.k==='bal'?' bal':''}" style="width:${max>0&&r.v>0?(r.v/max*100).toFixed(1):0}%"></span></td></tr>`).join('')}
+    <tr><td><b>Electricity bill</b></td><td class="num"><b>${gbp(e.bill)}</b></td><td class="num">100%</td><td></td></tr></tbody></table></div>
+    <p class="small muted">${t?`Balancing is estimated as ${esc(fmtN(e.kwh))} kWh × NESO's ${t.st} BSUoS rate of £${t.r.toFixed(2)}/MWh for ${esc(dLab(t.from))} onwards${S.vat.r?` plus ${vatPct(S.vat)} VAT`:''}, and taken out of Ofgem's network allowance, which includes it. Ofgem's own BSUoS allowance includes losses, so the split between balancing and the rest of the networks is approximate.`:'The app holds BSUoS rates from April 2026, so for this period balancing stays inside networks.'} Unit rate ${esc(fmtPk(e.unit))}/kWh, standing charge ${esc(fmtPk(e.sc))} a day, VAT included.</p>
+    ${isFinite(yb)?`<p>For <b>${esc(fmtN(kwh))} kWh</b> a year at this cap: about <b>${gbp(yb)} a year</b> (${gbp(yb/12)} a month on average)${isFinite(yBal)?`, of which balancing about ${gbp(yBal)}`:''}.</p>`:''}`}
+  // month by month
+  const Ms=guideMonths(you,pay,today),mx=Math.max(...Ms.map(m=>m.bal).filter(isFinite),0),bt=Ms.reduce((a,m)=>a+(isFinite(m.bal)?m.bal:0),0),nb=Ms.filter(m=>isFinite(m.bill)).length,bills=Ms.reduce((a,m)=>a+(isFinite(m.bill)?m.bill:0),0);
+  $('#gMonths').innerHTML=`<div class="scroll"><table class="gsplit"><thead><tr><th>Month</th><th class="num">BSUoS £/MWh</th><th>VAT</th><th class="num">Use (kWh)</th><th class="num">Balancing charge</th><th></th><th class="num">Electricity at the cap</th><th>Cap period</th></tr></thead><tbody>${Ms.map(m=>`<tr><td>${esc(m.t)}</td><td class="num">${isFinite(m.rate)?m.rate.toFixed(2)+(m.draft?' (draft)':''):'not published'}</td><td>${esc(vatPct(m.vat))}</td><td class="num">${fmtN(m.use)}</td><td class="num">${isFinite(m.bal)?gbp(m.bal):'–'}</td><td class="b"><span class="bar bal" style="width:${mx>0&&m.bal>0?(m.bal/mx*100).toFixed(1):0}%"></span></td><td class="num">${isFinite(m.bill)?gbp(m.bill):'not published'}</td><td>${esc(m.cap)}</td></tr>`).join('')}
+    <tr><td><b>12 months</b></td><td></td><td></td><td class="num">${fmtN(you)}</td><td class="num"><b>${gbp(bt)}</b></td><td></td><td class="num">${nb===12?`<b>${gbp(bills)}</b>`:`${gbp(bills)} for ${nb} of 12 months`}</td><td></td></tr></tbody></table></div>
+    <p class="small muted">${esc(fmtN(you))} kWh a year spread evenly by day, paying ${esc(PAYW[pay])}. Each month takes the BSUoS rate, VAT and price cap in force on its 15th. Ofgem publishes each cap about five weeks before it starts, so later months show as not published rather than guessed.</p>`;
+  // a year at each recent cap
+  const ys=capRows(pay,'elec').slice(-8).reverse().map(capObj);
+  $('#gYears').innerHTML=`<div class="scroll"><table class="gsplit"><thead><tr><th>Price cap period</th><th class="num">Unit rate</th><th class="num">Standing charge</th><th>VAT</th><th class="num">A year at ${esc(fmtN(you))} kWh</th><th class="num">of which balancing</th></tr></thead><tbody>${ys.map(c=>{const t=bsuosAt(c.from),v=vatAt(c.from),y=(c.unit*you+c.sc*365)/100,b=t?you/1000*t.r*(1+v.r):NaN;
+    return `<tr${c.from<=today&&c.to>=today?' class="on"':''}><td>${esc(capLabel(c.from))}</td><td class="num">${esc(fmtPk(c.unit))}/kWh</td><td class="num">${esc(fmtPk(c.sc))} a day</td><td>${esc(vatPct(v))}</td><td class="num">${gbp(y)}</td><td class="num">${isFinite(b)?`${gbp(b)} (${esc(pct(b/y))})`:'–'}</td></tr>`}).join('')}</tbody></table></div>
+    <p class="small muted">What a whole year would cost if that period's cap applied all year, paying ${esc(PAYW[pay])}. Balancing is shown from April 2026, the first BSUoS rate the app holds.</p>`;
+}
 function renderGuide(){
-  const kwh=gKwh(),t=BSUOS[+$('#gTar').value]||BSUOS[1];
+  const kwh=gKwh(),P=bsuosPeriods(),t=P[+$('#gTar').value]||P[1]||P[0],tv=vatAt(t.from),today=londonToday(),typ=capTyp();
+  renderGuideBill(kwh,P,today,typ);
   if(!isFinite(kwh))$('#gOut').innerHTML='<p class="err">Enter your yearly use in kWh, from 0 to 100,000.</p>';
-  else{const yr=kwh/1000*t.r,inc=yr*1.05;
-    $('#gOut').innerHTML=`<div class="gbig">${gbp(inc)} a year</div><p class="small">including 5% VAT (${gbp(yr)} before VAT), about ${money(inc/12)} a month, for ${fmtN(kwh)} kWh a year at £${t.r.toFixed(2)} per MWh (${fmtN(t.r/10,2)}p per kWh).${t.l.includes('draft')?' This rate is a draft and may change.':''}</p>${(()=>{const nx=BSUOS[BSUOS.indexOf(t)+1];if(!nx)return '';const n=kwh/1000*nx.r*1.05,d=n-inc;
-      return `<p class="gnext"><b>${esc(nx.l)}</b>: £${nx.r.toFixed(2)} per MWh, so ${gbp(n)} a year with VAT, ${Math.abs(d)<0.5?'about the same':`${gbp(Math.abs(d))} ${d>0?'more':'less'}`}.${nx.l.includes('draft')?' NESO\'s draft, which may change.':''}</p>`})()}`}
+  else{const yr=kwh/1000*t.r,inc=yr*(1+tv.r),vs=vatSpan(t.from,t.to);
+    $('#gOut').innerHTML=`<div class="gbig">${gbp(inc)} a year</div><p class="small">${tv.r?`including ${vatPct(tv)} VAT (${gbp(yr)} before VAT)`:'with no VAT (domestic electricity is zero-rated)'}, about ${money(inc/12)} a month, for ${fmtN(kwh)} kWh a year at £${t.r.toFixed(2)} per MWh (${fmtN(t.r/10,2)}p per kWh). NESO's ${t.st} rate for ${esc(dLab(t.from))} to ${esc(dLab(t.to))}.${t.draft?' This rate is a draft and may change.':''}${vs.includes('then')?` VAT on electricity over this period: ${esc(vs)}; the figure uses ${vatPct(tv)}.`:''}</p>${(()=>{const nx=P[t.i+1];if(!nx)return '';const nv=vatAt(nx.from),n=kwh/1000*nx.r*(1+nv.r),d=n-inc;
+      return `<p class="gnext"><b>${esc(nx.l)}</b>: £${nx.r.toFixed(2)} per MWh from ${esc(dLab(nx.from))}, so ${gbp(n)} a year ${nv.r?`with ${vatPct(nv)} VAT`:'with no VAT'}, ${Math.abs(d)<0.5?'about the same':`${gbp(Math.abs(d))} ${d>0?'more':'less'}`}.${nx.draft?' NESO\'s draft, which may change.':''}</p>`})()}`}
   const M=MODEL,el=$('#gDay');
   if(!M||M.cfOff<=0&&!M.trdCost){el.innerHTML=`<p class="muted">${M?'No balancing money for this day.':'Loading the latest day… If it does not appear, pick a day under <button type="button" class="linkbtn" data-pg-go="day">Daily settlement</button>.'}</p>`;return}
   const dr=M.rows.filter(r=>r.dem!=null&&r.dem>0),dem=dr.reduce((a,r)=>a+r.dem*.5,0);
@@ -6743,6 +6872,8 @@ function renderGuide(){
 }
 $('#gKwh').addEventListener('input',()=>{if(isFinite(gKwh()))store.set('bmw_kwh',$('#gKwh').value);renderGuide();renderCosts();renderTariffs()});
 $('#gTar').addEventListener('change',renderGuide);
+$('#gCapP').addEventListener('change',renderGuide);$('#gPay').addEventListener('change',renderGuide);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gprod]');if(b){e.preventDefault();openProduct(b.dataset.gprod)}});
 /* ---------- data products ---------- */
 // Every chart and table on the dashboard as a data product: a page with what it is, every column in plain English,
 // filters, the chart redrawn from the filtered data, a preview, and downloads of both the full detail and the
@@ -6960,7 +7091,7 @@ const PRODUCTS=[
   source:"NESO daily balancing costs (BSUoS cost data) and constraint breakdown, from the NESO data portal; daily demand from Elexon (/demand/outturn/daily).",
   notes:['Costs are as NESO first publishes them, a few days behind; they are revised later.','Demand here is Elexon\'s daily outturn, close to but not the same as the demand BSUoS is charged on.'],
   summary:{grain:'One row per balancing cost category, plus a total.',fields:[fld('category','Category','text',"NESO's category: energy imbalance, frequency control, positive and negative reserve, constraints, other."),fld('cost_gbp','Cost','gbp','Added up over the period.'),fld('share','Share','share','Part of the total.'),fld('per_mwh','Per MWh of demand','price','Cost ÷ demand over the period.'),fld('home_per_year_gbp','A typical home, a year','gbp','Per MWh × the household kWh set in the guide (2,700 by default) ÷ 1,000, plus 5% VAT.')],
-    rows:()=>{const S=costSpan(COSTS.rng);if(!S)return [];const dem=S.ds.filter(x=>isFinite(x.dem)).reduce((a,x)=>a+x.dem,0),k=homeKwh()/1000*1.05;
+    rows:()=>{const S=costSpan(COSTS.rng);if(!S)return [];const dem=S.ds.filter(x=>isFinite(x.dem)).reduce((a,x)=>a+x.dem,0),k=homeKwh()/1000*vatMul(londonToday());
       return [...COST_CATS.map((c,i)=>[c,S.cat[i]]),['All balancing',S.tot]].map(([category,v])=>({category,cost_gbp:v,share:S.tot?v/S.tot:NaN,per_mwh:dem>0?v/dem:NaN,home_per_year_gbp:dem>0?v/dem*k:NaN}))}},
   detail:{grain:'One row per day.',fields:[fld('date','Date','date','Settlement day.'),...COST_CATS.map((c,i)=>fld(['energy_imbalance','frequency_control','positive_reserve','constraints','negative_reserve','other'][i]+'_gbp',c,'gbp',`NESO's ${c.toLowerCase()} cost for the day.`)),fld('total_gbp','All balancing','gbp','All categories.'),fld('thermal_constraints_gbp','Thermal constraints','gbp','From NESO\'s constraint breakdown: lines running full.'),fld('voltage_constraints_gbp','Voltage constraints','gbp','From the constraint breakdown: holding voltage.'),fld('demand_mwh','Demand','mwh','Elexon daily demand outturn.'),fld('per_mwh','Per MWh','price','All balancing ÷ demand.')],
     rows:()=>(costSpan(COSTS.rng)?.ds||[]).map(x=>{const o={date:x.D};['energy_imbalance','frequency_control','positive_reserve','constraints','negative_reserve','other'].forEach((k,i)=>o[k+'_gbp']=x.c[i]);return {...o,total_gbp:x.tot,thermal_constraints_gbp:x.k?x.k.th:NaN,voltage_constraints_gbp:x.k?x.k.vo:NaN,demand_mwh:x.dem,per_mwh:x.dem>0?x.tot/x.dem:NaN}})},
@@ -9363,7 +9494,7 @@ const SPEC={
     ['Terms of use and disclaimer','On the About page (and linked from every footer): who runs the site (an individual, in a personal capacity), information only and not advice, no warranty, what naming a company does and does not mean, the limit on liability, reuse and credit, fair use, and the law of England and Wales.'],
     ['The connection queue against the constraints','On Where to build: NESO\'s TEC register by transmission owner\'s area (North Scotland, South Scotland, England and Wales), technology and connection date (by 2030, 2031 to 2035, 2036 on), with the register\'s own Gate column, beside what NESO paid to turn plant down and up in each area in the period.'],
     ['Privacy, sources and corrections','What the site keeps about visitors (no cookies; a daily hashed visit count), every data source with its credit and licence, what the figures are and are not, and how to report a mistake.'],
-    ['Guide: balancing and your bill','A plain-English guide for households: what balancing is, offers and bids, constraints, how the cost reaches bills, a calculator and a glossary.'],
+    ['Guide: balancing and your bill','A plain-English guide for households: what balancing is, offers and bids, constraints, BSUoS in detail with each rate\'s dates and status, a calculator, the electricity bill split into wholesale, balancing, networks and the rest (Ofgem\'s price cap), 12 months month by month, a year at each recent cap, the assumptions behind every figure, links to the technical sections, and a glossary.'],
     ['Forecasts','The demand model opened up: choose its inputs (temperature, sunshine, wind, calendar, recent demand, the week before, solar generation) and the weather (as it happened, or as forecast a day ahead for a fair test), and see how it compares with NESO\'s day-ahead forecast over 14, 28 or 56 days, where it goes wrong (by half-hour, day type, temperature and sunshine), each input\'s part in a forecast, a log of experiments, the model\'s versions, and a daily track record of forecasts made before the day.'],
     ['Insights','Written pieces in seven categories (daily market findings, weekly constraint reports, monthly market analysis, battery performance, owner activity, regional opportunities, forecast performance), each in one format: headline, summary, why it matters, supporting evidence, relevant charts, data sources, methodology, what the data can\'t show, related pages and how to reproduce it. Pieces: the loaded day; the last 7 days against the 7 before; the last full month of NESO\'s costs against the month before and a year earlier; 12 months of costs; what batteries earned; owner group rankings; constraints by owner group; where storage could help by region; NESO\'s demand and Elexon\'s wind forecasts. Each can be saved as a standalone report (HTML), copied as text or downloaded as the numbers behind it (CSV).'],
     ['Your area','For council planners: every wind, solar, battery, hydro and bioenergy project of 1 MW or more (and every battery) in a council, by status from operating to in planning (REPD; each in the council whose ONS boundary its site is in), on a map of every council shaded by capacity, its rank among councils, the grid region it sits in, what NESO paid stations within 10 km to turn down and up, a map and a committee brief.'],
@@ -9594,7 +9725,7 @@ function lensFigs(M,k){
     const ci=M.mix?.ci;
     return [
       ['Your share of the day',ok?money(kwh/365/1000*cost/dem):'–',ok?`for a home using ${fmtN(kwh)} kWh a year, before VAT: the day's balancing spread over everything used`:'demand did not fully load','costSec'],
-      ['BSUoS rate now','£'+t.r.toFixed(2),`per MWh, about ${gbp(kwh/1000*t.r*1.05)} a year for ${fmtN(kwh)} kWh with VAT (${t.l})`,'costSec'],
+      ['BSUoS rate now','£'+t.r.toFixed(2),`per MWh, about ${gbp(kwh/1000*t.r*vatMul(t.from))} a year for ${fmtN(kwh)} kWh, VAT ${vatPct(vatAt(t.from))} (${t.l})`,'costSec'],
       ['Agile, 16:00–19:00',isFinite(pa)?fmtPk(pa):'–',isFinite(pa)?`per kWh average in ${GSP[TAR.reg]} this day, the dearest stretch for most homes`:'Agile prices load with the tariffs section','tarSec'],
       ['Cleanest half-hour',ci?ci.lo.t:'–',ci?`${fmtN(ci.lo.ci)} g CO₂ per kWh, against ${fmtN(ci.avg)} on average`:'carbon intensity did not load','mixSec']];
   }
@@ -10191,7 +10322,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
