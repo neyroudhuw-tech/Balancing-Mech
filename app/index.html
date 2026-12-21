@@ -71,7 +71,7 @@ p,li,dd{overflow-wrap:break-word}ul.notes li,ol.notes li{overflow-wrap:anywhere}
 .status{margin-top:14px;display:flex;gap:12px;align-items:center;min-height:22px;font-size:14px;color:var(--ink2)}
 .prog{flex:0 0 200px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
-.err{color:var(--crit)}
+.err{color:var(--crit-ink)}
 /* finding band */
 .hero{background:var(--green);color:var(--onGreen)}
 .hero .kick{font-weight:600;font-size:15px}
@@ -243,7 +243,7 @@ svg .bhit{fill:none;stroke:transparent;stroke-width:16;vector-effect:non-scaling
 svg .sdot{fill:var(--offer);opacity:.7}svg .sdot:hover{opacity:1}
 svg .bnd.st{stroke:var(--crit);opacity:.75;stroke-width:2.2}svg .bsite{fill:var(--ink);opacity:.45}svg .bsite:hover{opacity:.8}
 .legend i.bndk{background:transparent!important;width:16px;height:0;border-top:2px dashed var(--crit);border-radius:0;vertical-align:3px}.legend i.bsq{background:var(--ink);opacity:.5;border-radius:1px}
-.yoy td.up{color:var(--crit)}.yoy td.down{color:var(--ok,var(--ink2))}
+.yoy td.up{color:var(--crit-ink)}.yoy td.down{color:var(--ink2)}
 .helps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:8px 0}.helps>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.helps h4{margin:0 0 4px}.helps p{margin:0;font-size:14px}
 svg .blab{font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-linejoin:round;pointer-events:none}
 svg .blab.ok{fill:var(--ink2)}svg .blab.near{fill:var(--serious)}svg .blab.over{fill:var(--crit)}
@@ -315,10 +315,10 @@ body{display:grid;grid-template-columns:248px minmax(0,1fr);align-items:start}
 .pcard{display:flex;flex-direction:column;gap:6px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card);color:inherit;font:inherit;cursor:pointer}
 .pcard:hover,.pcard:focus-visible{border-color:var(--ink2)}
 .pcard b{font-size:15.5px}.pcard .about{color:var(--ink2);font-size:13.5px;line-height:1.45}
-.pcard .cov{font-size:12.5px;color:var(--ink2);margin-top:auto;padding-top:4px}.pcard .cov.ok::before{content:'● ';color:var(--good,#2a7)}
+.pcard .cov{font-size:12.5px;color:var(--ink2);margin-top:auto;padding-top:4px}.pcard .cov.ok::before{content:'● ';color:var(--good)}
 .pcard .cov.no::before{content:'○ '}
 .catgrp p{margin:2px 0 0;max-width:72ch}
-.linkbtn{border:0;background:none;padding:0;min-height:0;font-size:14px;font-weight:500;color:var(--offer);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.linkbtn{border:0;background:none;padding:0;min-height:0;font-size:14px;font-weight:500;color:var(--link);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .product h1{font-size:clamp(28px,3vw,40px);margin:4px 0 8px}
 .product h2{margin-top:30px}
 .pmeta{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;font-size:14px;margin:16px 0;max-width:110ch}
@@ -358,7 +358,7 @@ table.ptab.schema th{cursor:auto}table.ptab.schema td:last-child{min-width:28ch}
 #costBody h3{margin:22px 0 6px}
 .evidence h1{font-size:clamp(28px,3vw,40px);margin:4px 0 8px}
 #fcBody h2{font-size:21px;margin:30px 0 6px}.fcform{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;margin:10px 0}.fcform fieldset{border:1px solid var(--line);border-radius:10px;padding:6px 12px 8px;margin:0}.fcform legend{font-size:13px;color:var(--ink2);padding:0 4px}.fcform .chk{display:inline-flex;gap:5px;align-items:center;margin:3px 12px 3px 0;font-size:14px}
-#fcBody .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}#fcBody .mfn{font-size:19px;font-weight:700}.fcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:4px 20px}#fcBody td.up{color:var(--ok,#1f8a4c);font-weight:600}#fcBody td.down{color:var(--bad,#c0392b)}
+#fcBody .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}#fcBody .mfn{font-size:19px;font-weight:700}.fcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:4px 20px}#fcBody td.up{color:var(--ok);font-weight:600}#fcBody td.down{color:var(--bad)}
 .instabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 18px}.instabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 13px;font:inherit;font-size:14px;cursor:pointer}.instabs button[aria-selected=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .inspiece{border:1px solid var(--line);border-radius:12px;padding:18px 22px;background:var(--card);max-width:110ch}.inspiece h2{font-size:24px;line-height:1.25;margin:0 0 8px}.inspiece h3{font-size:17px;margin:22px 0 6px}.inspiece .stand{font-size:18px;line-height:1.5;color:var(--ink2)}.inspiece .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}.inspiece .mfn{font-size:19px;font-weight:700}.inspiece .btnrow{margin-top:18px;align-items:center}
 #areaBody .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}#areaBody .mfn{font-size:19px;font-weight:700}.arlay{display:grid;grid-template-columns:minmax(0,calc(min(78vh,760px) * .839)) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;margin-top:10px}.arlay h3{margin:0 0 6px}.arproj{max-height:560px;overflow:auto}#areaBody .legend .dotk{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}@media(max-width:860px){.arlay{grid-template-columns:minmax(0,1fr)}}
@@ -382,7 +382,7 @@ body.sbxopen{overflow:hidden}.sbx{position:fixed;inset:0;z-index:40;background:v
 .adbar button,.admin .btnrow button,.admin .adcard button,.adfind button{min-height:38px;font-size:14px;font-weight:500}
 .adbar details{flex-basis:100%}.adbar details ul{margin:6px 0 0;padding-left:20px}.adbar details li{margin:4px 0}
 .adbar details button{min-height:30px;font-size:13px;padding:0 8px;margin-left:6px}
-.admsg{flex-basis:100%;margin:2px 0 0;font-size:14px}.admsg.bad{color:var(--crit)}.admsg.good{color:var(--green)}
+.admsg{flex-basis:100%;margin:2px 0 0;font-size:14px}.admsg.bad{color:var(--crit-ink)}.admsg.good{color:var(--green)}
 .adtabs{margin:4px 0 18px}
 .adgrid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:start}
 .adgrid h3{font-size:17px;margin:18px 0 4px}
@@ -393,7 +393,7 @@ table.adtab th{text-align:left;font-size:12px;color:var(--ink2);font-weight:600;
 table.adtab td{padding:3px 4px;vertical-align:top}
 table.adtab input,table.adtab select,table.adtab textarea{width:100%;min-height:36px;font-size:14px;padding:0 8px}
 table.adtab textarea{padding:6px 8px;min-height:84px;font-family:inherit;resize:vertical}
-table.adtab td.ok{color:var(--green)}table.adtab td.bad{color:var(--crit)}
+table.adtab td.ok{color:var(--green)}table.adtab td.bad{color:var(--crit-ink)}
 .adfind{display:flex;gap:8px;align-items:flex-end;margin-bottom:6px}.adfind .f{flex:1}
 .admin .f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink2)}.admin .f input,.admin .f select{color:var(--ink);font-size:15px}
 .adform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
@@ -431,7 +431,7 @@ pre.adlog{max-height:380px;overflow:auto;font-size:12px;line-height:1.45;backgro
 .gdo{max-width:80ch;padding-left:20px}.gdo li{margin:10px 0;line-height:1.5}
 .guide details p{max-width:75ch;line-height:1.55;margin:6px 0 12px}
 .gloss dt{font-weight:600;margin-top:10px}.gloss dd{margin:2px 0 0;color:var(--ink2)}
-.gsrc li{margin:8px 0;line-height:1.45}.guide a{color:var(--offer)}
+.gsrc li{margin:8px 0;line-height:1.45}.guide a{color:var(--link)}
 @media(max-width:1000px){.gcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.gcards,.gcols{grid-template-columns:minmax(0,1fr)}.gflow{flex-direction:column}.garrow{transform:rotate(90deg)}}
 /* Europe page */
@@ -452,6 +452,10 @@ form.euks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:1
 /* LOOK (2026-12): light by default, sections as cards on a soft canvas, the finding on a deep green gradient.
    Dark is a choice (Menu, Appearance), or follows Windows with "Auto". Colours stay on the same variables. */
 :root[data-theme=dark]{color-scheme:dark}
+/* DESIGN SYSTEM (WP-003, docs/DESIGN_SYSTEM.md): text colours that meet WCAG AA (4.5:1) on cards, the canvas and mist in
+   both themes. Series colours (--offer, --bid, --trade…) stay for charts and marks; text uses these. */
+:root{--muted:var(--ink2);--link:light-dark(#1b65c2,#6fb0ff);--crit-ink:light-dark(#b42318,#ff8a80);--ok:light-dark(#1f7a45,#5fcf8f);--good:var(--ok);--bad:var(--crit-ink)}
+#viewH:empty{display:none}
 /* maps, after web maps: grey-blue sea, pale neighbours, white land, areas shaded on a stepped green scale with white edges */
 :root{--sea:light-dark(#d2dde7,#0b121a);--near:light-dark(#eef0ec,#1c232c);--landc:light-dark(#ffffff,#222a34);--coast:light-dark(#b3bfca,#3b4757);
 --placec:light-dark(#4a5563,#aeb8c4);--waterc:light-dark(#7e94a8,#5f7890);--edge:light-dark(#ffffff,#0f151c);
@@ -624,6 +628,7 @@ header.band .brand{display:none}@media(max-width:900px){header.band .brand{displ
 .sidetop .pulse{cursor:default}
 .slens span{white-space:nowrap}
 .bell{display:inline-grid;place-items:center;width:38px;height:38px;padding:0;margin-left:auto;order:9;border-radius:10px}.bell svg{width:18px;height:18px}
+@media(min-width:901px){header.band .bar{flex-wrap:nowrap;align-items:flex-start}header.band #form{flex:1 1 auto;min-width:0}header.band .bell{flex:none;margin-top:22px}}
 .footstrip{display:flex;flex-wrap:wrap;gap:2px}
 .side .footstrip a[data-pg],.side .footstrip button{width:auto;flex:1 1 0;flex-direction:column;gap:3px;padding:6px 2px;font-size:11px;min-height:0;justify-content:center;align-items:center;text-align:center}
 body.rail .footstrip{flex-direction:column}
@@ -1408,6 +1413,11 @@ for(const e of document.querySelectorAll('[data-here]'))e.textContent=HERE;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms*(window.__bmwTest?.backoff??1)));
 // Errors go to the console and, in the desktop app, to error.log in the app's settings folder (tray: Open error log)
+// WP-003 error state: why something did not load, in words, without a trailing full stop (the sentence adds one);
+// a browser's network failure ("Failed to fetch" and the like) is named as one
+function failWords(e){let m=String(e?.message??e??'').trim().replace(/[.\s]+$/,'');
+  if(/^(TypeError: )?(Failed to fetch|NetworkError|Load failed|Network request failed)/i.test(m))m='the connection failed (offline, blocked, or the source did not answer)';
+  return m||'no reason given'}
 const logErr=(where,e)=>{const m=`${where}: ${(e&&(e.stack||e.message))||e}`;try{console.error(m)}catch(_){}try{window.bmw?.logError?.(m)}catch(_){}};
 window.addEventListener('error',e=>logErr('uncaught',e.error||e.message));
 window.addEventListener('unhandledrejection',e=>logErr('unhandled promise',e.reason));
@@ -2923,7 +2933,7 @@ const fmtR=v=>isFinite(v)?'£'+v.toFixed(2):'–';
 const shortGBP=v=>{const a=Math.abs(v);return sign(v)+'£'+(a>=1e6?(a/1e6).toFixed(a>=1e7||a%1e6===0?0:1)+'m':a>=1e3?Math.round(a/1e3)+'k':Math.round(a))};
 function renderCosts(){
   const el=$('#costBody');if(!el)return;
-  if(!COSTS.d){el.innerHTML=`<p class="small muted">${COSTS.busy?'Loading 12 months of balancing costs from NESO…':COSTS.err?`Could not load NESO's balancing costs: ${esc(COSTS.err)}. <button type="button" class="linkbtn" data-act="costs-retry">Try again</button>`:'Balancing costs load from NESO after the first day.'}</p>`;return}
+  if(!COSTS.d){el.innerHTML=`<p class="small muted">${COSTS.busy?'Loading 12 months of balancing costs from NESO…':COSTS.err?`Could not load NESO's balancing costs: ${esc(failWords(COSTS.err))}. <button type="button" class="linkbtn" data-act="costs-retry">Try again</button>`:'Balancing costs load from NESO after the first day.'}</p>`;return}
   const S=costSpan(COSTS.rng);if(!S){el.innerHTML='<p class="empty">NESO has published no balancing costs yet.</p>';return}
   const kwh=homeKwh(),G=costGauge();
   const fig=(l,v,s)=>`<div class="mfig"><div class="fig-l">${l}</div><div class="mfn">${esc(v)}</div><div class="small muted">${s}</div></div>`;
@@ -3305,7 +3315,7 @@ function renderDemand(){
 }
 function renderDemandNow(){
   const el=$('#demBody');if(!el)return;
-  if(!DEM.act){el.innerHTML=DEM.busy?'<p class="small muted">Loading two years of demand from Elexon, weather from Open-Meteo and NESO\'s forecasts…</p>':DEM.err?`<p class="err">Demand did not load: ${esc(DEM.err)}. <button type="button" class="linkbtn" data-act="dem-retry">Try again</button></p>`:'<p class="small muted">Loads after the first day.</p>';return}
+  if(!DEM.act){el.innerHTML=DEM.busy?'<p class="small muted">Loading two years of demand from Elexon, weather from Open-Meteo and NESO\'s forecasts…</p>':DEM.err?`<p class="err">Demand did not load: ${esc(failWords(DEM.err))}. <button type="button" class="linkbtn" data-act="dem-retry">Try again</button></p>`:'<p class="small muted">Loads after the first day.</p>';return}
   const M=MODEL,D=M&&DEM.act[M.D]?M.D:DEM.to,X=demDay(D),S=demSeasons(),B=demBacktest(),E=demErrCost(),tom=shift(londonToday(),1),T=DEM.fwx?demPredict(tom,DEM.wx,tom):null,NT0=DEM.fc[tom],NT=NT0&&NT0.filter(v=>v>0).length>=46?NT0:null;
   const bn=meanOf(B.map(x=>x.neso)),bo=meanOf(B.map(x=>x.ours));
   const ec=E.filter(x=>isFinite(x.cost)&&isFinite(x.mae)),r=corr(ec.map(x=>x.mae),ec.map(x=>x.cost));
@@ -3621,7 +3631,7 @@ function renderForecasts(){lazyRender('forecasts',renderForecastsNow,()=>{const 
 function renderForecastsNow(){
   const el=$('#fcBody');if(!el||PAGE!=='forecasts')return;
   const head=`<div class="kick muted">Forecasts</div><h1>The demand model, opened up</h1><p class="lede">How our forecast of national demand is made, how it compares with NESO's day-ahead forecast, where it goes wrong, and a log for testing changes to it. The dashboard's demand section uses model v${DEM_V}.</p>`;
-  if(!DEM.act||DEM.busy){el.innerHTML=head+fcRisk()+`<p class="small muted">${DEM.busy?'Loading two years of demand, weather and NESO\'s forecasts…':DEM.err?`Demand did not load: ${esc(DEM.err)}.`:'Demand loads after the first day on the dashboard.'}</p>${DEM.busy?'':'<div class="btnrow"><button type="button" class="go" data-fc="load">Load demand data</button></div>'}`;return}
+  if(!DEM.act||DEM.busy){el.innerHTML=head+fcRisk()+`<p class="small muted">${DEM.busy?'Loading two years of demand, weather and NESO\'s forecasts…':DEM.err?`Demand did not load: ${esc(failWords(DEM.err))}.`:'Demand loads after the first day on the dashboard.'}</p>${DEM.busy?'':'<div class="btnrow"><button type="button" class="go" data-fc="load">Load demand data</button></div>'}`;return}
   const S=mkSpec(FS.g,FS.wx,{hl:FS.hl,res:FS.res,sk:FS.sk,ad:FS.ad}),need=S.wx==='fc';
   if(S.g.includes('emb')&&!DEM.emb){el.innerHTML=head+`<p class="small err">NESO's forecasts of rooftop solar and local wind did not load, so models that use them can't be tested. <button type="button" class="linkbtn" data-fc="noemb">Leave that input out</button></p>`;return}
   if(S.res&&!DEM.nh){el.innerHTML=head+`<p class="small err">NESO's record of its forecasts did not load, so the corrected forecast can't be tested. <button type="button" class="linkbtn" data-fc="nores">Test our model alone</button></p>`;return}
@@ -3672,7 +3682,7 @@ ${L.length?`<div class="scroll"><table class="instab"><thead><tr><th>Run</th><th
 <div class="scroll"><table class="instab"><thead><tr><th>Version</th><th>Date</th><th>Change</th><th>Weather</th><th class="num">Ours</th><th class="num">NESO</th></tr></thead><tbody>${DEM_LOG.slice().reverse().map(x=>`<tr><td>v${esc(x.v)}</td><td>${esc(dayLabel(x.date))}</td><td>${esc(x.change)}</td><td>${x.wx==='fc'?'Forecast':'Actual'}</td>${cell(x.ours,x.neso)}<td class="num">${esc(mw(x.neso))}</td></tr>`).join('')}</tbody></table></div>
 <h2>Track record: forecasts made before the day</h2>
 <p class="small">A scheduled job forecasts tomorrow each day soon after NESO publishes its noon forecast, records both, and scores them once Elexon publishes the day. Unlike the tests above, nothing here is fitted after the event.</p>
-${LAB.trackBusy?'<p class="small muted">Loading the track record…</p>':LAB.trackErr?`<p class="small err">The track record did not load: ${esc(LAB.trackErr)}.</p>`:!TR?'':!TR.length?'<p class="small muted">No forecasts recorded yet: the daily job has not run.</p>':(()=>{const done=TR.filter(x=>x.done&&isFinite(x.ours)),bn=done.filter(x=>isFinite(x.neso));
+${LAB.trackBusy?'<p class="small muted">Loading the track record…</p>':LAB.trackErr?`<p class="small err">The track record did not load: ${esc(failWords(LAB.trackErr))}.</p>`:!TR?'':!TR.length?'<p class="small muted">No forecasts recorded yet: the daily job has not run.</p>':(()=>{const done=TR.filter(x=>x.done&&isFinite(x.ours)),bn=done.filter(x=>isFinite(x.neso));
   return `<div class="keys">${[['Days scored',String(done.length),`since ${dayLabel(TR[0].D)}`],['Our average miss',mw(meanOf(done.map(x=>x.ours))),'a half-hour'],['NESO\'s',mw(meanOf(bn.map(x=>x.neso))),'same days'],...(done.some(x=>isFinite(x.corr))?[['NESO, corrected',mw(meanOf(done.filter(x=>isFinite(x.corr)).map(x=>x.corr))),'days it was made']]:[]),['Days we beat NESO',bn.length?`${bn.filter(x=>x.ours<x.neso).length} of ${bn.length}`:'–','']].map(([l,v,s])=>`<div class="mfig"><div class="fig-l">${esc(l)}</div><div class="mfn">${esc(v)}</div><div class="small muted">${esc(s)}</div></div>`).join('')}</div>
 <div class="scroll"><table class="instab"><thead><tr><th>Day</th><th>Model</th><th>Made</th><th class="num">Our peak</th><th class="num">Ours</th><th class="num">NESO</th><th class="num">Corrected</th></tr></thead><tbody>${TR.slice(-21).reverse().map(x=>`<tr><td>${esc(dayLabel(x.D))}</td><td>v${esc(x.model||'?')}</td><td>${esc((x.made||'').replace('T',' ').slice(0,16))}</td><td class="num">${esc(fmtGW(x.peak))}</td>${x.done?cell(x.ours,x.neso)+`<td class="num">${esc(mw(x.neso))}</td>`+cell(x.corr,x.neso):'<td class="num muted" colspan="3">waiting for the day</td>'}</tr>`).join('')}</tbody></table></div>`})()}
 <p class="small muted">Demand is Elexon's initial national demand outturn (INDO). NESO's forecast is its national demand forecast (NDF). Weather from Open-Meteo, seven points weighted by population; solar from Elexon (AGWS actual, DGWS day-ahead forecast); rooftop solar and local wind from NESO's forecasts as published by noon the day before (NESO data portal, "Embedded Wind and Solar Forecasts" archive). NESO, corrected learns from NESO's record of its day-ahead forecasts (NESO data portal, "Day Ahead Half Hourly Demand Forecast Performance").</p>`;
@@ -3798,7 +3808,7 @@ function pieceCons(){
 }
 function pieceCosts(){
   const base={id:'costs',title:'What balancing cost over the last 12 months'};
-  if(!COSTS.d)return {...base,ready:false,need:`<p>${COSTS.busy?'Loading 12 months of balancing costs from NESO…':COSTS.err?`NESO's balancing costs did not load: ${esc(COSTS.err)}.`:'This piece is written from NESO\'s daily balancing costs, which load after the first day.'}</p>`,act:COSTS.busy?null:{k:'costs',label:'Load NESO\'s balancing costs'}};
+  if(!COSTS.d)return {...base,ready:false,need:`<p>${COSTS.busy?'Loading 12 months of balancing costs from NESO…':COSTS.err?`NESO's balancing costs did not load: ${esc(failWords(COSTS.err))}.`:'This piece is written from NESO\'s daily balancing costs, which load after the first day.'}</p>`,act:COSTS.busy?null:{k:'costs',label:'Load NESO\'s balancing costs'}};
   const S=costSpan(365);if(!S)return {...base,ready:false,need:'<p>NESO has published no balancing costs yet.</p>'};
   const G=costGauge(),all=COSTS.d,prev=all.filter(x=>x.D>=shift(S.from,-365)&&x.D<shift(S.to,-364)),pc=prev.reduce((a,x)=>a+x.c[3],0),yoy=prev.length>=300&&pc>0?S.cons/pc-1:NaN;
   const mon={};for(const x of S.ds){const m=x.D.slice(0,7),r=mon[m]||(mon[m]={m,tot:0,cons:0,n:0});r.tot+=x.tot;r.cons+=x.c[3];r.n++}
@@ -3843,7 +3853,7 @@ function pieceDay(){
 }
 function pieceDemand(){
   const base={id:'demand',title:'How close NESO\'s demand forecasts get'};
-  if(!DEM.act)return {...base,ready:false,need:`<p>${DEM.busy?'Loading two years of demand, weather and NESO\'s forecasts…':DEM.err?`Demand did not load: ${esc(DEM.err)}.`:'This piece is written from the demand section, which loads after the first day.'}</p>`};
+  if(!DEM.act)return {...base,ready:false,need:`<p>${DEM.busy?'Loading two years of demand, weather and NESO\'s forecasts…':DEM.err?`Demand did not load: ${esc(failWords(DEM.err))}.`:'This piece is written from the demand section, which loads after the first day.'}</p>`};
   const B=demBacktest().filter(x=>isFinite(x.neso)),E=demErrCost().filter(x=>isFinite(x.mae));
   if(!E.length)return {...base,ready:false,need:'<p>No days with both NESO\'s forecast and the outturn yet.</p>'};
   const mae=meanOf(E.map(x=>x.mae)),bias=meanOf(E.map(x=>x.bias)),worst=E.reduce((a,x)=>x.mae>a.mae?x:a),bo=meanOf(B.map(x=>x.ours)),bn=meanOf(B.map(x=>x.neso));
@@ -4803,7 +4813,7 @@ function evHigh(M){
 // batteries already running. Neutral, like the rest of the page.
 const G2_SRC='https://www.neso.energy/industry-information/connections-reform/connections-reform-timeline';
 function g2Card(S){
-  const cons=S?`NESO's balancing costs put constraints at <b>${esc(fmtM(S.cons))}</b> in the 12 months to ${esc(dayLabel(S.to))}, <b>${esc(pct(S.consShare))}</b> of all balancing costs, which reach bills through BSUoS.`:COSTS.err?`NESO's balancing costs did not load: ${esc(COSTS.err)}`:'Loading NESO\'s balancing costs…';
+  const cons=S?`NESO's balancing costs put constraints at <b>${esc(fmtM(S.cons))}</b> in the 12 months to ${esc(dayLabel(S.to))}, <b>${esc(pct(S.consShare))}</b> of all balancing costs, which reach bills through BSUoS.`:COSTS.err?`NESO's balancing costs did not load: ${esc(failWords(COSTS.err))}.`:'Loading NESO\'s balancing costs…';
   return `<article class="evcard" id="evG2"><div class="kick muted">18 December 2026</div><h2>The pause on new grid connection offers (Gate 2 Phase 2)</h2>
 <h3>What is paused, and what isn't</h3><ul>
 <li>Ministers have asked NESO and the network companies to stop developing and issuing <b>Gate 2 Phase 2</b> connection offers, for projects connecting from about 2031 to 2035, while further reforms are made.</li>
@@ -4831,7 +4841,7 @@ function renderEvidence(){
       'Not enough network to carry power from where it is made (Scottish and North Sea wind) to where it is used. The remedies are building transmission faster (for example the Eastern Green Link cables), connecting new generation and storage where the network has room, and using flexible demand and storage on the far side of a constraint.',
       "Whether a particular line is worth its cost, or how quickly it can be built. Those are network-planning cost-benefit questions for NESO and Ofgem.",
       `<h3>Constraint cost by month</h3><div id="evMon"></div>`);
-  }else html+=`<article class="evcard"><h2>1. Constraints</h2>${wait(COSTS.busy?'Loading 12 months of balancing costs from NESO…':COSTS.err?'NESO\'s balancing costs did not load: '+esc(COSTS.err):'Loading NESO\'s balancing costs…')}</article>`;
+  }else html+=`<article class="evcard"><h2>1. Constraints</h2>${wait(COSTS.busy?'Loading 12 months of balancing costs from NESO…':COSTS.err?'NESO\'s balancing costs did not load: '+esc(failWords(COSTS.err))+'.':'Loading NESO\'s balancing costs…')}</article>`;
   // 2 north-south, loaded day
   if(M){const N=evNorthSouth(M);
     html+=card('2. Paying the north to turn down and the south to turn up',`On ${esc(dayLabel(M.D))}, NESO ${N.downN?`paid <b>${esc(fmtM(N.down))}</b> to ${N.downN} unit${N.downN>1?"s":""} in Scotland to turn down`:"paid no unit in Scotland to turn down"}, and <b>${esc(fmtM(N.up))}</b> to stations in England and Wales to turn up.`,
@@ -8667,7 +8677,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{GB,GSP,chartNums,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{GB,GSP,chartNums,failWords,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>

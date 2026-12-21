@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-002.
+Last updated: 21 December 2026, after WP-003.
 
 ## Current position
 
@@ -10,8 +10,8 @@ Last updated: 21 December 2026, after WP-002.
 |---|---|
 | WP-001 Repository and architecture discovery | Complete, approved 21 December 2026 |
 | WP-002 Navigation restructuring | Complete |
-| WP-003 Visual design system | In progress |
-| WP-004 Command Centre | Not started (owner asked for it after WP-003) |
+| WP-003 Visual design system | Complete |
+| WP-004 Command Centre | In progress |
 
 ## Completed tasks
 
@@ -48,6 +48,22 @@ No application code, data or configuration was changed.
   twice, the group marker, the Alerts item, and old links (`battrev`, `products`, `thr`). Checked in Chromium at
   1440 × 900 (menu, keyboard Tab order, Enter on a link), the 64 px rail, and the phone drawer at 390 × 844 (it closes
   after choosing a page).
+
+### WP-003 (21 December 2026)
+
+- `docs/DESIGN_SYSTEM.md`: the tokens, the components already in use (page headings, KPI cards, tables, charts, filters,
+  date selection, tabs, modals, tooltips, status, loading, error, empty and export controls), layout breakpoints and an
+  accessibility checklist. It names what exists; nothing was redesigned and no chart was changed.
+- Text colour tokens that meet WCAG AA in light and dark: `--link`, `--crit-ink`, `--ok`, plus `--muted`, `--good`,
+  `--bad`, which the page used but never defined. Error text and link-style buttons used series colours that were below
+  4.5:1 on white (`--crit` 4.4, `--offer` 4.1); they now use the AA tokens.
+- The header: from 901 px the alert bell stays on the date controls' row instead of wrapping onto a row of its own.
+- Errors: a failed load reads "X did not load: reason." with one full stop, and a browser network failure ("Failed to
+  fetch") is named as a connection failure (`failWords`). The evidence page had run the error into the next sentence.
+- The empty, visually hidden view heading on the Command Centre is no longer announced to screen readers.
+- Tests: full suite 138/138 (new design-system test: every colour variable is defined, text tokens meet 4.5:1 on cards,
+  canvas and mist in both themes, error wording). Checked in Chromium at 390, 1024, 1280, 1440 and 1920 px, light and
+  dark. Files: `app/index.html`, `test/headless.test.mjs`, `docs/DESIGN_SYSTEM.md`, `CLAUDE.md`.
 
 ## Test results
 

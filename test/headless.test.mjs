@@ -3827,3 +3827,34 @@ test('pro: coming soon, with nothing to buy, and a watchlist of three stations',
   assert.equal(p.w.document.querySelectorAll('[data-pro], a[href*="stripe"], input#proKeyIn').length, 0);
   assert.doesNotMatch(html, /stripe\.com|\/pay\/|ciq-pay|LICENCE_PUB/i);
 });
+
+// WP-003 design system: every colour variable the page uses is defined, and the text colours meet WCAG AA (4.5:1) on
+// cards, the canvas and mist in both themes. Failures read as one sentence, and an empty heading is never announced.
+test('design system: colour variables are defined, text colours meet AA in light and dark, failures read as a sentence', async () => {
+  const css = [...html.slice(0, 250000).matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n');
+  const defined = new Set([...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map(m => m[1]));
+  const runtime = new Set(['--mh']); // set from script when the map fills the window
+  const missing = [...new Set([...html.matchAll(/var\((--[a-z0-9-]+)\)/g)].map(m => m[1]))].filter(v => !defined.has(v) && !runtime.has(v));
+  assert.deepEqual(missing, [], 'colour variables used without a definition (or a fallback)');
+  // the last light-dark() definition of each variable wins, as in the browser
+  const val = {};
+  for (const m of css.matchAll(/(--[a-z0-9-]+)\s*:\s*light-dark\((#[0-9a-f]{6})\s*,\s*(#[0-9a-f]{6})\)/gi)) val[m[1]] = [m[2], m[3]];
+  const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+  for (const fg of ['--ink', '--link', '--crit-ink', '--ok']) for (const bg of ['--card', '--canvas', '--mist']) for (const t of [0, 1]) {
+    assert.ok(val[fg] && val[bg], fg + ' ' + bg);
+    assert.ok(ratio(val[fg][t], val[bg][t]) >= 4.5, `${fg} on ${bg} (${t ? 'dark' : 'light'}): ${ratio(val[fg][t], val[bg][t]).toFixed(2)}`);
+  }
+  for (const bg of ['--card', '--canvas']) assert.ok(ratio(val['--ink2'][0], val[bg][0]) >= 4.5, '--ink2 on ' + bg + ' (light)');
+  // text never uses a series colour that fails AA
+  assert.doesNotMatch(css, /\.err\{color:var\(--crit\)\}|\.linkbtn\{[^}]*color:var\(--offer\)/);
+  const {T, $, w} = await openPage();
+  try {
+    assert.equal(T.failWords(new TypeError('Failed to fetch')), 'the connection failed (offline, blocked, or the source did not answer)');
+    assert.equal(T.failWords('HTTP 503.'), 'HTTP 503');
+    assert.equal(T.failWords(''), 'no reason given');
+    // the dashboard's hidden view heading is empty on the Command Centre, so it is not shown to screen readers
+    assert.equal($('#viewH').textContent, '');
+    assert.equal(w.getComputedStyle($('#viewH')).display, 'none');
+  } finally { w.close(); }
+});
