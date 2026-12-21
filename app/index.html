@@ -233,6 +233,9 @@ ol.mini li.pick[aria-current] b{text-decoration:underline;text-underline-offset:
 .lvpulse{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 var(--green);animation:lvp 2s infinite}
 @keyframes lvp{0%{box-shadow:0 0 0 0 rgba(0,168,98,.6)}70%{box-shadow:0 0 0 8px rgba(0,168,98,0)}100%{box-shadow:0 0 0 0 rgba(0,168,98,0)}}
 .lvrow{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}.lvrow span b{font-variant-numeric:tabular-nums}
+.livebar.play{border-color:#b8860b;background:light-dark(#fff8e6,#2a2414)}.plbadge{display:inline-block;padding:2px 8px;border-radius:999px;background:light-dark(#7a4a00,#f2c46d);color:light-dark(#fff,#1d1d1d);font-weight:700;font-size:12px;margin:0}
+.plctl{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:8px}.plctl input[type=range]{flex:1 1 220px;min-width:160px}.plctl button,.plgo button{min-height:34px;font-size:13px;padding:0 10px}.plgo{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
+.lvw{margin:4px 0 0;padding-left:18px}.lvw li.hot b{color:var(--crit-ink)}.lvdl{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:8px 0}.lvdl dt{font-weight:600}.lvdl dd{margin:0}
 .lvb{margin:8px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 16px}
 .lvb li{display:flex;gap:8px;align-items:baseline}.lvb .bar{flex:0 0 46px;height:8px;border-radius:4px;background:var(--line);position:relative;overflow:hidden;align-self:center}
 .lvb .bar i{position:absolute;inset:0 auto 0 0;border-radius:4px}
@@ -1966,6 +1969,24 @@ const GEN_FUEL=[['WIND','Wind'],['CCGT+OCGT','Gas'],['NUCLEAR','Nuclear'],['BIOM
 // Positive flow runs south (into the South East for SEIMPPR23). Label at point lab.
 const BOUNDS=CFG.bounds;
 const LIVE={data:null,busy:false,timer:null,err:[],next:0,paused:false};
+// WP-005 playback: an earlier day, one settlement half-hour at a time (the finest step the acceptances, plans and
+// NESO's boundary forecasts share). Never shown as live: the bar, the map's heading and the panel all say playback.
+const PLAY={on:false,D:'',sp:1,n:48,cache:new Map(),bnd:{},warn:{},busy:false,playing:false,timer:null,cur:null,err:[]};
+const PLAY_STEP=TEST?.playStep||4000;
+// what the live map is showing: the half-hour being played back, else the latest live pull
+const LD=()=>PLAY.on?PLAY.cur:LIVE.data;
+// UTC time of London midnight on settlement day D, and the day's number of settlement periods (46 or 50 when the clocks change)
+const londonMid=D=>Date.parse(D+'T00:00Z')-(new Date(D+'T00:00Z').toLocaleString('en-GB',{timeZone:'Europe/London',hour:'2-digit',hourCycle:'h23'})==='01'?36e5:0);
+const spCount=D=>Math.round((londonMid(shift(D,1))-londonMid(D))/18e5);
+// one boundary's forecast row: flow, limit, how full, headroom left (negative: over by) and which way it runs.
+// The limit is only ever NESO's own figure: a boundary without one is left out, never given a guessed limit.
+function boundRow(b,flow,limit){if(!isFinite(flow)||!(limit>0))return null;
+  const se=b.g==='SEIMPPR23';return {...b,flow,limit,ratio:flow/limit,head:limit-flow,dir:flow>=0?(se?'into the South East':'southward'):(se?'out of the South East':'northward')}}
+// generation by fuel and interconnector flows from the latest FUELINST interval in the rows
+function genOf(fuel){if(!fuel||!fuel.length)return {gen:null,ics:[],at:null};
+  const at=fuel.reduce((a,x)=>x.startTime>a?x.startTime:a,''),G={};for(const x of fuel.filter(x=>x.startTime===at))G[x.fuelType]=(G[x.fuelType]||0)+x.generation;
+  return {gen:G,ics:Object.entries(IC_FUEL).filter(([k])=>G[k]!=null).map(([k,ic])=>({k,ic,mw:G[k]})),at}}
+const warnRows=rows=>(rows||[]).map(w=>({t:w.publishTime,type:w.warningType||'Warning',text:String(w.warningText||'').replace(/\\r|\\n|\r|\n/g,' ').replace(/\s+/g,' ').trim()})).sort((a,b)=>a.t<b.t?1:-1);
 const isoMin=t=>new Date(t).toISOString().slice(0,16)+'Z';
 // London wall-clock half-hour starting at or before t, as NESO writes it (2026-11-28T09:00:00)
 const londonSlot=t=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t)).map(x=>[x.type,x.value]));
@@ -2011,11 +2032,12 @@ async function loadLive(){
   renderLiveBar(true);
   try{
     const ref=await loadRef();
-    const [fuel,acc,freq,bnd]=await Promise.all([
+    const [fuel,acc,freq,bnd,wr]=await Promise.all([
       get(`/datasets/FUELINST?publishDateTimeFrom=${isoMin(now-40*60e3)}&publishDateTimeTo=${isoMin(now)}`).catch(e=>fail('generation by fuel',e)),
       get(`/datasets/BOALF?from=${isoMin(now-30*60e3)}&to=${isoMin(now+60e3)}`).catch(e=>fail('acceptances',e)),
       get(`/system/frequency?from=${isoMin(now-4*60e3)}&to=${isoMin(now)}`).catch(e=>fail('frequency',e)),
-      getNeso(`SELECT "Constraint Group","Limit_MW","Flow_MW" FROM "${BOUND_RES}" WHERE "Date_ Time GMT_BST" = '${londonSlot(now)}'`).catch(e=>fail('boundary flows',e))
+      getNeso(`SELECT "Constraint Group","Limit_MW","Flow_MW" FROM "${BOUND_RES}" WHERE "Date_ Time GMT_BST" = '${londonSlot(now)}'`).catch(e=>fail('boundary flows',e)),
+      get(`/datasets/SYSWARN?publishDateTimeFrom=${isoMin(now-24*36e5)}&publishDateTimeTo=${isoMin(now)}`).catch(e=>fail('system warnings',e))
     ]);
     // plans for each settlement period the acceptances touch
     let units=[];
@@ -2026,22 +2048,60 @@ async function loadLive(){
       if(pnFail)err.push('plans (physical notifications)');
       units=liveUnits(acc,pnBy,ref,now);
     }
-    let gen=null,ics=[],at=null;
-    if(fuel&&fuel.length){
-      at=fuel.reduce((a,x)=>x.startTime>a?x.startTime:a,'');const last=fuel.filter(x=>x.startTime===at),G={};
-      for(const x of last)G[x.fuelType]=(G[x.fuelType]||0)+x.generation;
-      gen=G;ics=Object.entries(IC_FUEL).filter(([k])=>G[k]!=null).map(([k,ic])=>({k,ic,mw:G[k]}));
-    }
+    const {gen,ics,at}=genOf(fuel);
     const fr=freq&&freq.length?freq[freq.length-1]:null;
-    const bounds=bnd?BOUNDS.map(b=>{const r=bnd.find(x=>x['Constraint Group']===b.g);if(!r)return null;const fl=Number(r.Flow_MW),lim=Number(r.Limit_MW);return isFinite(fl)&&lim>0?{...b,flow:fl,limit:lim,ratio:fl/lim}:null}).filter(Boolean):[];
-    LIVE.data={now,units,stations:liveStations(units),gen,ics,at,freq:fr,bounds,slot:londonSlot(now),nAcc:acc?new Set(acc.map(r=>r.bmUnit)).size:0,boa:acc&&acc.length?acc.reduce((a,r)=>(r.acceptanceTime||r.timeFrom||'')>a?(r.acceptanceTime||r.timeFrom):a,''):null};
+    const bounds=bnd?BOUNDS.map(b=>{const r=bnd.find(x=>x['Constraint Group']===b.g);return r?boundRow(b,Number(r.Flow_MW),Number(r.Limit_MW)):null}).filter(Boolean):[];
+    LIVE.data={now,warns:wr?warnRows(wr):null,pnOk:!err.includes('plans (physical notifications)'),units,stations:liveStations(units),gen,ics,at,freq:fr,bounds,slot:londonSlot(now),nAcc:acc?new Set(acc.map(r=>r.bmUnit)).size:0,boa:acc&&acc.length?acc.reduce((a,r)=>(r.acceptanceTime||r.timeFrom||'')>a?(r.acceptanceTime||r.timeFrom):a,''):null};
   }catch(e){fail('reference data',e)}
   finally{LIVE.err=err;LIVE.busy=false;LIVE.next=Date.now()+LIVE_EVERY}
-  if(MAPM==='live')renderLive();
+  if(MAPM==='live'&&!PLAY.on)renderLive();
 }
+// one half-hour of an earlier day: the acceptances in it, each unit's plan for it, generation and interconnectors at its
+// last five-minute reading, NESO's day-ahead boundary forecast for it and the warnings published in the 24 hours to its end
+async function playSlot(D,sp){
+  const k=D+'|'+sp;if(PLAY.cache.has(k))return PLAY.cache.get(k);
+  const P=(async()=>{
+    const err=[],fail=(w,e)=>{logErr(`playback ${w} for ${D} period ${sp}`,e);err.push(w);return null};
+    const t0=londonMid(D)+(sp-1)*18e5,t1=t0+18e5;
+    if(!PLAY.bnd[D])PLAY.bnd[D]=getNeso(bndSql(D)).then(bndDay).catch(e=>{logErr(`playback boundary forecasts for ${D}`,e);return null});
+    if(!PLAY.warn[D])PLAY.warn[D]=get(`/datasets/SYSWARN?publishDateTimeFrom=${shift(D,-1)}T00:00Z&publishDateTimeTo=${D}T23:59Z`).catch(e=>{logErr(`playback system warnings for ${D}`,e);return null});
+    const ref=await loadRef();
+    const [fuel,acc,pn,bd,wr]=await Promise.all([
+      get(`/datasets/FUELINST?publishDateTimeFrom=${isoMin(t0+5*60e3)}&publishDateTimeTo=${isoMin(t1+5*60e3)}`).catch(e=>fail('generation by fuel',e)),
+      get(`/datasets/BOALF?from=${isoMin(t0)}&to=${isoMin(t1)}`).catch(e=>fail('acceptances',e)),
+      get(`/datasets/PN?settlementDate=${D}&settlementPeriod=${sp}`).catch(e=>fail('plans (physical notifications)',e)),
+      PLAY.bnd[D],PLAY.warn[D]]);
+    if(!bd)err.push('boundary forecasts');if(!wr)err.push('system warnings');
+    const pnBy={};for(const r of pn||[])(pnBy[r.bmUnit]=pnBy[r.bmUnit]||[]).push(r);
+    const units=acc&&pn?liveUnits(acc,pnBy,ref,t0+15*60e3):[],{gen,ics,at}=genOf(fuel);
+    const bounds=bd?BOUNDS.map(b=>{const x=bd[b.g]?.[sp];return x?boundRow(b,x[0],x[1]):null}).filter(Boolean):[];
+    const warns=wr?warnRows(wr).filter(w=>{const t=Date.parse(w.t);return t<=t1&&t>t1-24*36e5}):null;
+    return {play:true,D,sp,t0,t1,now:t1,units,stations:liveStations(units),gen,ics,at,freq:null,bounds,warns,pnOk:!!pn,slot:londonSlot(t0),
+      nAcc:acc?new Set(acc.map(r=>r.bmUnit)).size:0,boa:acc&&acc.length?acc.reduce((a,r)=>(r.acceptanceTime||r.timeFrom||'')>a?(r.acceptanceTime||r.timeFrom):a,''):null,err};
+  })();
+  PLAY.cache.set(k,P);P.catch(()=>PLAY.cache.delete(k));
+  return P;
+}
+// show half-hour sp of the day being played back; while playing, move on after PLAY_STEP
+async function playGo(sp){
+  if(!PLAY.on)return;sp=Math.max(1,Math.min(PLAY.n,sp));PLAY.sp=sp;PLAY.busy=true;clearTimeout(PLAY.timer);renderLiveBar(false);
+  let d=null;try{d=await playSlot(PLAY.D,sp)}catch(e){logErr(`playback ${PLAY.D} period ${sp}`,e);PLAY.err=[failWords(e)]}
+  if(!PLAY.on||PLAY.sp!==sp)return;
+  PLAY.busy=false;if(d){PLAY.cur=d;PLAY.err=d.err}
+  if(MAPM==='live')renderLive();
+  if(sp<PLAY.n)playSlot(PLAY.D,sp+1).catch(()=>{});
+  if(PLAY.playing){if(sp>=PLAY.n){PLAY.playing=false;renderLiveBar(false)}else PLAY.timer=setTimeout(()=>{if(PLAY.on&&PLAY.playing)playGo(PLAY.sp+1)},PLAY_STEP)}
+}
+function playStart(D){
+  if(!/^\d{4}-\d\d-\d\d$/.test(D||'')||D>londonToday())return;
+  if(PLAY.D!==D){PLAY.cache.clear();PLAY.cur=null}
+  Object.assign(PLAY,{on:true,D,n:spCount(D),playing:false,err:[]});if(PLAY.sp>PLAY.n)PLAY.sp=1;
+  liveTimer();playGo(PLAY.sp);
+}
+function playStop(){clearTimeout(PLAY.timer);Object.assign(PLAY,{on:false,playing:false,busy:false});liveTimer();renderLive()}
 // refresh while the Live tab is open on the data page; skip ticks while the window is hidden
 function liveTimer(){
-  const on=MAPM==='live'&&PAGE==='data';
+  const on=MAPM==='live'&&PAGE==='data'&&!PLAY.on;
   // ticks each second for the countdown; refreshes once the next refresh is due, unless paused or the window is hidden
   if(on&&!LIVE.timer){LIVE.timer=setInterval(()=>{if(document.hidden||LIVE.paused||LIVE.busy)return;if(Date.now()>=LIVE.next)loadLive();else liveCount()},Math.min(1000,LIVE_EVERY));if(!LIVE.data||Date.now()-LIVE.data.now>LIVE_EVERY)loadLive()}
   else if(!on&&LIVE.timer){clearInterval(LIVE.timer);LIVE.timer=null}
@@ -2056,32 +2116,46 @@ function liveZoomTo(g){
   if(st.z<3)st.z=3;clampMap(st);paintMap(st);
 }
 function renderLiveBar(busy){renderPulse();
-  const el=$('#liveBar'),D=LIVE.data;if(MAPM!=='live'){el.hidden=true;return}
-  el.hidden=false;
+  const el=$('#liveBar'),D=LD(),pl=PLAY.on;if(MAPM!=='live'){el.hidden=true;return}
+  el.hidden=false;el.classList.toggle('play',pl);
+  const foc=document.activeElement&&el.contains(document.activeElement)?document.activeElement.id:'';
   const gw=v=>(v<=-50?'−':'')+fmtN(Math.abs(v)/1000,1)+' GW';
-  let h=`<div class="lvtop"><span class="lvpulse" aria-hidden="true"></span><b>Live</b><span class="muted">${busy?'Updating…':D?`Updated ${esc(hhmm(D.now))}${D.at?` · generation and interconnectors to ${esc(hhmm(D.at))}`:''}${D.boa?` · latest acceptance ${esc(hhmm(D.boa))}`:''} · refreshes every 5 minutes while this tab is open`:'Loading…'}</span><span class="small" id="lvCount" role="timer">${busy?'':LIVE.paused?'Paused':D?`Next refresh in ${liveLeft()}`:''}</span><button type="button" class="ghost" id="livePause" aria-pressed="${LIVE.paused}">${LIVE.paused?'Resume':'Pause'}</button><button type="button" id="liveNow"${busy?' disabled':''}>Refresh now</button></div>`;
+  const sl=sp=>{const t=londonMid(PLAY.D)+(sp-1)*18e5;return `${hhmm(t)}–${hhmm(t+18e5)}`};
+  let h=pl?`<div class="lvtop"><b class="plbadge">Playback, not live</b><span class="muted">${esc(dayLabel(PLAY.D))}, half-hour ${esc(sl(PLAY.sp))} UK time (settlement period ${PLAY.sp} of ${PLAY.n})${PLAY.busy?' · loading…':D?.at?` · generation and interconnectors at ${esc(hhmm(D.at))}`:''}</span><button type="button" id="playLive">Back to live</button></div>
+<div class="plctl" role="group" aria-label="Playback controls"><label class="small">Day <input type="date" id="playDate" value="${esc(PLAY.D)}" max="${esc(londonToday())}" min="2016-01-01"></label><button type="button" class="ghost" id="playPrev" aria-label="Previous half-hour"${PLAY.sp<=1?' disabled':''}>‹</button><button type="button" id="playToggle" aria-pressed="${PLAY.playing}">${PLAY.playing?'Pause':'Play'}</button><button type="button" class="ghost" id="playNext" aria-label="Next half-hour"${PLAY.sp>=PLAY.n?' disabled':''}>›</button><input type="range" id="playSp" min="1" max="${PLAY.n}" value="${PLAY.sp}" aria-label="Settlement half-hour" aria-valuetext="${esc(sl(PLAY.sp))}"><span class="small muted">One step is one settlement half-hour, the finest the acceptances, plans and boundary forecasts share.</span></div>`
+    :`<div class="lvtop"><span class="lvpulse" aria-hidden="true"></span><b>Live</b><span class="muted">${busy?'Updating…':D?`Updated ${esc(hhmm(D.now))}${D.at?` · generation and interconnectors to ${esc(hhmm(D.at))}`:''}${D.boa?` · latest acceptance ${esc(hhmm(D.boa))}`:''} · refreshes every 5 minutes while this tab is open`:'Loading…'}</span><span class="small" id="lvCount" role="timer">${busy?'':LIVE.paused?'Paused':D?`Next refresh in ${liveLeft()}`:''}</span><button type="button" class="ghost" id="livePause" aria-pressed="${LIVE.paused}">${LIVE.paused?'Resume':'Pause'}</button><button type="button" id="liveNow"${busy?' disabled':''}>Refresh now</button><span class="plgo"><label class="small">Play back <input type="date" id="playDate" value="${esc(PLAY.D||shift(londonToday(),-1))}" max="${esc(londonToday())}" min="2016-01-01"></label><button type="button" class="ghost" id="playOpen">Play back this day</button></span></div>`;
   if(D&&D.bounds.length){const top=[...D.bounds].sort((a,b)=>b.ratio-a.ratio).slice(0,3);
-    h+=`<div class="lvpills" role="group" aria-label="Fullest boundaries now"><span class="small muted">Fullest boundaries now:</span>${top.map(b=>`<button type="button" class="lvpill b${bcls(b.ratio)}" data-bzoom="${esc(b.g)}" title="Zoom the map to ${esc(b.l)}">${esc(b.short||b.g)}: ${esc(pct(b.ratio))} of limit</button>`).join('')}</div>`}
+    h+=`<div class="lvpills" role="group" aria-label="Fullest boundaries"><span class="small muted">${pl?'Fullest boundaries in this half-hour':'Fullest boundaries now'}:</span>${top.map(b=>`<button type="button" class="lvpill b${bcls(b.ratio)}" data-bzoom="${esc(b.g)}" title="Zoom the map to ${esc(b.l)}">${esc(b.short||b.g)}: ${esc(pct(b.ratio))} of limit</button>`).join('')}</div>`}
   h+=`<p class="lvlegend small muted"><span class="lgdot up"></span>Turned up from plan · <span class="lgdot dn"></span>Turned down from plan · green arrows importing, grey exporting · dashed lines: boundaries, coloured by how full · a dashed circle is a region's units with no mapped site</p>`;
-  if(D){
+  if(D&&!(pl&&PLAY.busy)){
     if(D.gen){const imp=D.ics.reduce((a,x)=>a+Math.max(0,x.mw),0),exp=D.ics.reduce((a,x)=>a+Math.max(0,-x.mw),0);
-      h+=`<div class="lvrow">${GEN_FUEL.map(([k,l])=>{const v=k.split('+').reduce((a,x)=>a+(D.gen[x]||0),0);return Math.abs(v)>=50?`<span>${l} <b>${esc(gw(v))}</b></span>`:''}).join('')}<span>Imports <b>${esc(gw(imp))}</b></span><span>Exports <b>${esc(gw(exp))}</b></span>${D.freq?`<span>Frequency <b>${esc(D.freq.frequency.toFixed(2))} Hz</b></span>`:''}</div>`}
-    h+=`<div class="lvrow small muted"><span>${D.nAcc} unit${D.nAcc===1?'':'s'} instructed in the last 30 minutes; ${D.units.length} moved away from plan.</span></div>`;
-    if(!D.bounds.length&&!LIVE.err.includes('boundary flows'))h+=`<p class="small muted" style="margin:8px 0 0">NESO has not published its boundary forecast for ${esc(D.slot.slice(11,16))} yet, so no boundary is shown.</p>`;
-    if(D.bounds.length)h+=`<div class="small" style="margin-top:8px"><b>Grid boundaries</b> <span class="muted">NESO's day-ahead forecast for ${esc(D.slot.slice(11,16))}, before balancing actions. Over 100% means NESO has to turn generation down on the near side and up beyond it.</span></div><ul class="lvb small">${D.bounds.map(b=>`<li><span class="bar"><i class="b${bcls(b.ratio)}" style="width:${Math.min(100,Math.max(0,b.ratio*100)).toFixed(0)}%"></i></span><span><b>${esc(pct(b.ratio))}</b> ${esc(b.l.replace(/ \(.*\)$/,''))}: ${esc(gw(b.flow))} against ${esc(gw(b.limit))}</span></li>`).join('')}</ul>`;
+      h+=`<div class="lvrow">${GEN_FUEL.map(([k,l])=>{const v=k.split('+').reduce((a,x)=>a+(D.gen[x]||0),0);return Math.abs(v)>=50?`<span>${l} <b>${esc(gw(v))}</b></span>`:''}).join('')}<span>Imports <b>${esc(gw(imp))}</b></span><span>Exports <b>${esc(gw(exp))}</b></span>${D.freq?`<span>Frequency <b>${esc(D.freq.frequency.toFixed(2))} Hz</b>${D.freq.measurementTime?` <span class="muted">at ${esc(hhmm(D.freq.measurementTime))}</span>`:''}</span>`:''}</div>`}
+    else h+=`<div class="lvrow small muted"><span>No generation or interconnector figures${pl?' for this half-hour':' yet'}.</span></div>`;
+    h+=`<div class="lvrow small muted"><span>${D.nAcc} unit${D.nAcc===1?'':'s'} instructed ${pl?'in this half-hour':'in the last 30 minutes'}; ${D.units.length} moved away from plan${pl?' at its midpoint':''}.${D.boa?` Latest acceptance ${esc(hhmm(D.boa))}.`:''}</span>${pl?'<span>Frequency is not played back.</span>':''}</div>`;
+    const berr=pl?D.err.includes('boundary forecasts'):LIVE.err.includes('boundary flows');
+    if(!D.bounds.length&&!berr)h+=`<p class="small muted" style="margin:8px 0 0">NESO ${pl?'published no':'has not published its'} boundary forecast for ${esc(D.slot.slice(11,16))}${pl?'':' yet'}, so no boundary is shown. No limit is assumed where NESO gives none.</p>`;
+    if(D.bounds.length)h+=`<div class="small" style="margin-top:8px"><b>Grid boundaries</b> <span class="muted">NESO's day-ahead forecast for ${esc(D.slot.slice(11,16))}, before balancing actions: flow, NESO's limit, how full, the headroom left and the direction (from the sign of NESO's figure: positive is taken as southward, or into the South East for LE1). Over 100% means NESO has to turn generation down on the near side and up beyond it.</span></div><ul class="lvb small">${D.bounds.map(b=>`<li><span class="bar"><i class="b${bcls(b.ratio)}" style="width:${Math.min(100,Math.max(0,b.ratio*100)).toFixed(0)}%"></i></span><span><b>${esc(pct(b.ratio))}</b> ${esc(b.l.replace(/ \(.*\)$/,''))}: ${esc(gw(b.flow))} ${esc(b.dir)} against ${esc(gw(b.limit))}; ${b.head>=0?`headroom ${esc(gw(b.head))}`:`<b>over by ${esc(gw(-b.head))}</b>`}</span></li>`).join('')}</ul>`;
+    if(D.warns){const hot=/MARGIN|CAPACITY|EMERGENCY|DEMAND CONTROL|NRAPM|HIGH RISK/i,W=D.warns.slice(0,3);
+      h+=`<div class="small" style="margin-top:8px"><b>System warnings</b> <span class="muted">published by NESO in the 24 hours to ${esc(hhmm(D.now))}: ${D.warns.length||'none'}</span></div>${W.length?`<ul class="lvw small">${W.map(w=>`<li class="${hot.test(w.type+' '+w.text)?'hot':''}"><b>${esc(w.type)}</b> <span class="muted">${esc(new Date(w.t).toLocaleString('en-GB',{timeZone:'Europe/London',weekday:'short',hour:'2-digit',minute:'2-digit'}))}</span> ${esc(w.text.slice(0,200))}${w.text.length>200?'…':''}</li>`).join('')}</ul>`:''}`}
   }
-  if(LIVE.err.length)h+=`<p class="small err" style="margin:8px 0 0">Did not load: ${esc(LIVE.err.join(', '))}. It will try again at the next refresh.</p>`;
+  const er=pl?PLAY.err:LIVE.err;
+  if(er.length)h+=`<p class="small err" style="margin:8px 0 0">Did not load: ${esc(er.join(', '))}. ${pl?'Step to the half-hour again to retry.':'It will try again at the next refresh.'}</p>`;
   el.innerHTML=h;
+  if(foc)document.getElementById(foc)?.focus?.();
 }
 function renderLive(){
   renderLiveBar(LIVE.busy);
+  if(PLAY.on){
+    $('#mapLede').textContent=`Playback, not live: ${dayLabel(PLAY.D)}, one settlement half-hour at a time. Which units NESO had turned up (blue) or down (orange) from their plans at the middle of the half-hour, sized by megawatts; interconnector flows at the half-hour's last five-minute reading; and NESO's day-ahead forecast of how full the main boundaries would be.`;
+    const D=PLAY.cur;if(!D)return;
+    renderMapInto({map:'#map',key:'#mapKey',list:'#mapList',cov:'#mapCov',panel:'#mapPanel'},D.stations,'live',`${dayLabel(D.D)}, the half-hour from ${hhmm(D.t0)} (playback, not live)`,'live',1);return}
   $('#mapLede').textContent='Live: which units NESO has turned up (blue) or down (orange) from their plans in the last 30 minutes, sized by megawatts; the flow on each interconnector (green arrows importing, grey exporting); and how close the main grid boundaries are forecast to be to their limits. Refreshes every 5 minutes while this tab is open. Megawatts, not pounds: payments are published the next morning.';
   if(!LIVE.data){if(!LIVE.busy)loadLive();return}
   renderMapInto({map:'#map',key:'#mapKey',list:'#mapList',cov:'#mapCov',panel:'#mapPanel'},LIVE.data.stations,'live',`the 30 minutes to ${hhmm(LIVE.data.now)}`,'live',1);
 }
 // each boundary's name and how full it is, at its east end (or point lab); flipped left if it would run off the map
 function liveLabels(st,b){
-  const D=LIVE.data;if(!D)return [];
+  const D=LD();if(!D)return [];
   const z=st.z,FS=17/z;
   return D.bounds.map(B=>{const [x,y]=mapXY(...B.pts[B.lab??B.pts.length-1]),t=B.short+' '+pct(B.ratio),w=t.length*FS*.56,c=bcls(B.ratio);
     const end=x+6/z+w>b.x+b.w-2/z,tx=end?x-6/z:x+6/z,ty=y-6/z;
@@ -2089,11 +2163,11 @@ function liveLabels(st,b){
 }
 // interconnector arrows and boundary lines, drawn under the markers
 function liveLayers(st){
-  const D=LIVE.data;if(!D)return '';
+  const D=LD();if(!D)return '';
   const z=st.z,FS=19/z;let s='';
   for(const b of D.bounds){
     const xy=b.pts.map(([la,lo])=>mapXY(la,lo)),d='M'+xy.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L'),c=bcls(b.ratio);
-    const tip=`${b.l}\nNESO day-ahead forecast for ${D.slot.slice(11,16)}: ${fmtN(b.flow)} MW against a limit of ${fmtN(b.limit)} MW (${pct(b.ratio)})\nForecast before balancing actions; over 100% means NESO must turn generation down before the boundary and up beyond it.`;
+    const tip=`${b.l}\nNESO day-ahead forecast for ${D.slot.slice(11,16)}${D.play?` on ${dayLabel(D.D)} (playback)`:''}: ${fmtN(Math.abs(b.flow))} MW ${b.dir} against a limit of ${fmtN(b.limit)} MW (${pct(b.ratio)}); ${b.head>=0?`headroom ${fmtN(b.head)} MW`:`over by ${fmtN(-b.head)} MW`}\nForecast before balancing actions; over 100% means NESO must turn generation down before the boundary and up beyond it.`;
     s+=`<path class="bnd ${c}" d="${d}"/><path class="bhit" d="${d}" data-tip="${esc(tip)}"/>`;
   }
   for(const x of D.ics){
@@ -2112,16 +2186,34 @@ function renderLivePanel(st,p,pn){
   const us=(p.kind==='site'?p.st.units:p.items.flatMap(s=>s.units)).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
   const head=p.kind==='reg'?`${p.label} (region)`:p.label;
   const sub=p.kind==='site'?[p.st.fuel,p.st.region?GSP[p.st.region]:'',p.st.lead?`lead party ${p.st.lead}`:''].filter(Boolean).map(esc).join(' · '):p.kind==='reg'?`${p.n} station${p.n>1?'s':''} without a mapped site`:'Interconnector trading units, at the GB landing point';
-  let body=`<div class="mfigs">${fig('Turned up',p.off,'above plan now','c-o')}${fig('Turned down',p.bid,'below plan now','c-b')}${fig('Net',p.off+p.bid,'change from plan','')}</div>`;
+  const D=LD()||{},pl=!!D.play,when=pl?'in this half-hour':'now';
+  let body=`${pl?'<p class="plbadge small">Playback, not live</p>':''}<div class="mfigs">${fig('Turned up',p.off,`above plan ${when}`,'c-o')}${fig('Turned down',p.bid,`below plan ${when}`,'c-b')}${fig('Net',p.off+p.bid,'change from plan','')}</div>`;
+  if(p.kind==='site'){const s=p.st,b=BATT[s.key],ids=[...new Set(us.map(u=>u.id))];
+    const row=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;
+    body+=`<dl class="lvdl small">${row('Station',esc(p.label)+` <span class="muted">(${esc(s.key)})</span>`)}${row('BM units',esc(ids.join(', ')))}${row('Owner group',ownerLine(s.key,s.lead))}${row('Lead party',esc(s.lead||'Not published'))}${row('Technology',esc(s.fuel||'Not published'))}`
+      +row('Installed capacity',b?.mw?`${esc(fmtMW(b.mw))} export (battery list, from Elexon's unit data)`:'Not held: ConstraintIQ has no verified capacity for this station yet')
+      +row('Instructed and planned','In the table below: the level in NESO\'s latest acceptance against the unit\'s final physical notification')
+      +row('Actual output','Not shown: metered output by unit is published by Elexon after the event, not live')
+      +row('Data status',esc(`${pl?`Playback of ${dayLabel(D.D)}, half-hour from ${hhmm(D.t0)}`:`Live pull at ${hhmm(D.now)}`}; acceptance at ${hhmm(us[0]?.at)}; ${D.pnOk===false?'plans did not all load':'plans loaded'}`))
+      +`</dl>`;
+    body+=`<p class="small">${DAYPAGES?`<a href="/station/${encodeURIComponent(s.key)}">This station's activity this winter</a> · `:''}<button type="button" class="linkbtn" data-livehist="${esc(s.key)}">${esc(p.label)} on the loaded settlement day</button></p>`}
   body+=`<h4>Units</h4><div class="scroll"><table class="sub"><thead><tr><th>Unit</th><th class="num">Plan</th><th class="num">Instructed</th><th class="num">Change</th><th class="num">Accepted</th></tr></thead><tbody>${us.map(u=>`<tr><td>${esc(u.ngu)}${u.sys?' <span class="tag">system</span>':''}</td><td class="num">${esc(F(u.pn))}</td><td class="num">${esc(F(u.acc))}</td><td class="num"><b>${esc((u.d>0?'+':'')+F(u.d))}</b></td><td class="num">${esc(hhmm(u.at))}</td></tr>`).join('')}</tbody></table></div>`;
-  body+=`<p class="small muted">Plan is the unit's final physical notification; instructed is the level in NESO's latest acceptance, at ${esc(hhmm(Math.max(...us.map(u=>u.t))))} or now if it is still running. "System" marks acceptances NESO flagged as system actions, such as managing a constraint. What it was paid appears on the other tabs once Elexon publishes the day.</p>`;
-  if(p.kind==='site')body+=`<p class="small"><b>Owner group:</b> ${ownerLine(p.st.key,p.st.lead)}</p>`;
+  body+=`<p class="small muted">Plan is the unit's final physical notification; instructed is the level in NESO's latest acceptance, at ${esc(hhmm(Math.max(...us.map(u=>u.t))))}${pl?'':' or now if it is still running'}. "System" marks acceptances NESO flagged as system actions, such as managing a constraint. What it was paid appears on the other tabs once Elexon publishes the day.</p>`;
   pn.innerHTML=`<div class="mphead"><div><h3>${esc(head)}</h3><div class="small muted">${sub}</div></div><button type="button" class="ghost mclose" data-close aria-label="Close details">×</button></div><div class="small muted">${esc(st.what)}</div>${body}`;
   pn.hidden=false;
 }
 document.addEventListener('click',e=>{if(e.target.closest('#liveNow'))loadLive();
+  if(e.target.closest('#playOpen'))playStart($('#playDate')?.value);
+  if(e.target.closest('#playLive'))playStop();
+  if(e.target.closest('#playPrev')){PLAY.playing=false;playGo(PLAY.sp-1)}
+  if(e.target.closest('#playNext')){PLAY.playing=false;playGo(PLAY.sp+1)}
+  if(e.target.closest('#playToggle')){PLAY.playing=!PLAY.playing;if(PLAY.playing){if(PLAY.sp>=PLAY.n)PLAY.sp=0;playGo(PLAY.busy?PLAY.sp:PLAY.sp+1)}else{clearTimeout(PLAY.timer);renderLiveBar(false)}}
+  const lh=e.target.closest('[data-livehist]');if(lh){const st=MAPS['#map'];if(st)st.sel='st:'+lh.dataset.livehist;MAPM='pro';store.set('bmw_mapm',MAPM);renderMap();liveTimer()}
   if(e.target.closest('#livePause')){LIVE.paused=!LIVE.paused;if(!LIVE.paused&&Date.now()>=LIVE.next)loadLive();else renderLiveBar(LIVE.busy)}
   const z=e.target.closest('[data-bzoom]');if(z)liveZoomTo(z.dataset.bzoom)});
+document.addEventListener('change',e=>{
+  if(e.target.id==='playSp'){PLAY.playing=false;playGo(+e.target.value)}
+  if(e.target.id==='playDate'&&PLAY.on&&e.target.value)playStart(e.target.value)});
 // Full-window map: the section's heading, tabs, map, filter, list and panel fill the window until closed (button or Escape)
 let MAXST=null;
 function sizeMax(){
@@ -8379,6 +8471,7 @@ function refreshViews(){
     else renderMap();
     if(OWN){for(const x of OWN.stations)x.label=NAMES[x.key]||x.label;OWN.list=byOwner(OWN.stations);renderOwn()}
     if(LIVE.data){LIVE.data.stations=liveStations(LIVE.data.units);if(MAPM==='live')renderLive()}
+    if(PLAY.cur)PLAY.cur.stations=liveStations(PLAY.cur.units);
     fillTar();renderGuide();
   }catch(e){logErr('admin: refreshing the views',e)}
 }
@@ -8756,7 +8849,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>

@@ -57,6 +57,8 @@ function fakeLive(path, counts) {
     return [pn('T_SEAB-1', 300), pn('T_MOWEO-1', 200), pn('T_PEHE-1', 250)]; // Peterhead's acceptance matches its plan: left off
   }
   if (path.startsWith('/system/frequency')) return [{measurementTime: liveIso(-1), frequency: 50.012}];
+  if (path.startsWith('/datasets/SYSWARN?publishDateTimeFrom=' + new Date().getUTCFullYear()) && /T\d\d:\d\dZ&/.test(path) && !/T00:00Z&publishDateTimeTo=\d{4}-\d\d-\d\dT23:59Z$/.test(path))
+    return [{publishTime: liveIso(-90), warningType: 'ELECTRICITY MARGIN NOTICE', warningText: 'A margin notice for the evening peak.'}];
   return null;
 }
 // Demand and weather for the demand section: temperature follows the season and the hour; demand rises as it gets colder,
@@ -163,7 +165,7 @@ async function openPage(opts = {}) {
   virtualConsole.on('error', m => logs.push(String(m)));
   virtualConsole.on('jsdomError', e => errors.push(e.message));
   const dom = new JSDOM(html, {url: opts.url || 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(w) {
-    w.__bmwTest = {timeout: 100, backoff: 0, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, demDays: opts.demDays, demFc: opts.demFc};
+    w.__bmwTest = {timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, demDays: opts.demDays, demFc: opts.demFc};
     if (opts.bmw) w.bmw = opts.bmw(w);
     w.ResizeObserver = class { observe() {} disconnect() {} };
     // WebCrypto and text encoding, as browsers have them (Pro keys are checked with Ed25519)
@@ -881,10 +883,13 @@ test('live view: units moved from plan, interconnector flows and boundaries, ref
   try {
   await until(() => /Updated/.test($('#liveBar').textContent));
   const bar = text($('#liveBar'));
-  assert.match(bar, /Wind 10\.0 GW ?Gas 5\.0 GW ?Nuclear 4\.0 GW ?Imports 1\.0 GW ?Exports 0\.7 GW ?Frequency 50\.01 Hz/);
+  assert.match(bar, /Wind 10\.0 GW ?Gas 5\.0 GW ?Nuclear 4\.0 GW ?Imports 1\.0 GW ?Exports 0\.7 GW ?Frequency 50\.01 Hz at \d\d:\d\d/);
   assert.match(bar, /3 units instructed in the last 30 minutes; 2 moved away from plan\./);
-  assert.match(bar, /120% Scotland to England, boundary B6: 6\.0 GW against 5\.0 GW/);
-  assert.match(bar, /50% North to the Midlands and south, boundary B9/);
+  // WP-005: flow, limit, use, headroom and direction; the warnings published in the last 24 hours
+  assert.match(bar, /120% Scotland to England, boundary B6: 6\.0 GW southward against 5\.0 GW; over by 1\.0 GW/);
+  assert.match(bar, /50% North to the Midlands and south, boundary B9: 5\.0 GW southward against 10\.0 GW; headroom 5\.0 GW/);
+  assert.match(bar, /System warnings published by NESO in the 24 hours to \d\d:\d\d: 1 ?ELECTRICITY MARGIN NOTICE/);
+  assert.doesNotMatch(bar, /Playback/);
   const cls = id => w.document.querySelector(`#map circle[data-id="${id}"]`)?.getAttribute('class') || '';
   assert.match(cls('st:SEAB'), /c-offer/);
   assert.match(cls('st:MOWEO'), /c-bid/);
@@ -901,6 +906,9 @@ test('live view: units moved from plan, interconnector flows and boundaries, ref
   // the panel compares plan with instruction
   w.document.querySelector('#map circle[data-id="st:MOWEO"]').dispatchEvent(new w.MouseEvent('click', {bubbles: true}));
   assert.match(text($('#mapPanel')), /MOWEO-1 ?system ?200 MW ?0 MW ?−200 MW/);
+  const panel = text($('#mapPanel'));
+  for (const re of [/Station ?Moray East/, /BM units ?T_MOWEO-1/, /Lead party ?Moray Offshore Windfarm East/, /Technology ?Wind/, /Installed capacity ?Not held/, /Actual output ?Not shown/, /Data status ?Live pull at \d\d:\d\d/]) assert.match(panel, re);
+  assert.ok($('#mapPanel [data-livehist="MOWEO"]'), 'a link to the station on the settlement day');
   // the fullest boundaries as pills that zoom the map; a countdown that can be paused
   const pill = $('#liveBar [data-bzoom]');
   assert.match(text(pill), /120% of limit/);
@@ -917,6 +925,51 @@ test('live view: units moved from plan, interconnector flows and boundaries, ref
   assert.equal($('#liveBar').hidden, true);
   assert.ok(counts.neso >= 1);
   } finally { if (T.LIVE.timer) $('#mapTabs button[data-m=pro]').click(); }
+});
+
+test('live playback: an earlier day by settlement half-hour, never shown as live', async () => {
+  const {$, w, text, until, counts, T} = await openPage({url: 'https://example.test/?p=overview'});
+  $('#mapTabs button[data-m=live]').click();
+  try {
+    await until(() => /Updated/.test($('#liveBar').textContent));
+    const D = T.shift(T.londonToday(), -2);
+    $('#playDate').value = D; $('#playOpen').click();
+    assert.equal(T.LIVE.timer, null, 'the live refresh stops while playing back');
+    await until(() => T.PLAY.cur && !T.PLAY.busy);
+    let bar = text($('#liveBar'));
+    assert.match(bar, /^Playback, not live/);
+    assert.match(bar, /half-hour 00:00–00:30 UK time \(settlement period 1 of (46|48|50)\)/);
+    assert.doesNotMatch(bar, /Refresh now|Next refresh/);
+    assert.match(text($('#mapLede')), /^Playback, not live/);
+    // NESO's forecast for that half-hour (the fake: B6 at 5,600 of 5,000 MW before midday), no frequency
+    assert.match(bar, /112% Scotland to England, boundary B6: 5\.6 GW southward against 5\.0 GW; over by 0\.6 GW/);
+    assert.match(bar, /Frequency is not played back/);
+    assert.match(text($('#mapCov')), /\(playback, not live\)/);
+    // stepping: next half-hour, the slider, and the afternoon's boundary forecast
+    $('#playNext').click(); await until(() => T.PLAY.sp === 2 && !T.PLAY.busy);
+    assert.match(text($('#liveBar')), /00:30–01:00 UK time \(settlement period 2 /);
+    const sl = $('#playSp'); sl.value = '30'; sl.dispatchEvent(new w.Event('change', {bubbles: true}));
+    await until(() => T.PLAY.sp === 30 && !T.PLAY.busy);
+    assert.match(text($('#liveBar')), /60% Scotland to England, boundary B6: 3\.0 GW southward against 5\.0 GW; headroom 2\.0 GW/);
+    // the panel says playback
+    w.document.querySelector('#map circle[data-id="st:MOWEO"]').dispatchEvent(new w.MouseEvent('click', {bubbles: true}));
+    assert.match(text($('#mapPanel')), /Playback, not live/);
+    assert.match(text($('#mapPanel')), /Data status ?Playback of /);
+    // play moves on by itself, pause stops it
+    $('#playToggle').click(); assert.equal($('#playToggle').textContent, 'Pause');
+    await until(() => T.PLAY.sp >= 32);
+    $('#playToggle').click(); const at = T.PLAY.sp;
+    await new Promise(r => setTimeout(r, 120)); assert.equal(T.PLAY.sp, at, 'paused');
+    // back to live: the refresh resumes and the bar says Live
+    $('#playLive').click();
+    assert.equal(T.PLAY.on, false); assert.ok(T.LIVE.timer);
+    assert.match(text($('#liveBar')), /^Live/);
+    // a future day is refused
+    $('#playDate').value = T.shift(T.londonToday(), 2); $('#playOpen').click(); assert.equal(T.PLAY.on, false);
+    assert.equal(T.spCount('2026-03-29'), 46); assert.equal(T.spCount('2026-10-25'), 50); assert.equal(T.spCount('2026-12-01'), 48);
+    assert.equal(new Date(T.londonMid('2026-07-01')).toISOString(), '2026-06-30T23:00:00.000Z');
+    assert.equal(T.boundRow({g: 'X'}, 100, 0), null, 'no limit, no row: a limit is never assumed');
+  } finally { if (T.PLAY.on) T.playStop(); if (T.LIVE.timer) $('#mapTabs button[data-m=pro]').click(); }
 });
 
 test('live helpers: a level between two points, and the London half-hour NESO uses', async () => {
