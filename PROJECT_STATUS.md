@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-004.
+Last updated: 21 December 2026, after WP-005.
 
 ## Current position
 
@@ -11,7 +11,8 @@ Last updated: 21 December 2026, after WP-004.
 | WP-001 Repository and architecture discovery | Complete, approved 21 December 2026 |
 | WP-002 Navigation restructuring | Complete |
 | WP-003 Visual design system | Complete |
-| WP-004 Command Centre | Complete |
+| WP-004 Command Centre | Complete, merged to main (PR 31) |
+| WP-005 Live Grid | Complete |
 
 ## Completed tasks
 
@@ -93,11 +94,33 @@ No application code, data or configuration was changed.
   be seen; the loaded state is covered by the headless tests. Files: `app/index.html`, `test/headless.test.mjs`,
   `CLAUDE.md`, `PROJECT_STATUS.md`.
 
+### WP-005 (21 December 2026)
+
+- **Boundary monitoring**: each boundary now gives NESO's forecast flow, its limit, how full it is, the headroom left
+  (or how far over) and the direction, from the sign of NESO's figure (positive taken as southward, as the code already
+  assumed; into the South East for LE1). A boundary without a NESO limit is left out: no limit is ever assumed.
+- **System warnings**: NESO's warnings published in the 24 hours to the time shown, the latest three listed, margin and
+  capacity notices marked. Timestamps added for frequency and the latest acceptance.
+- **Playback** ("Play back this day" in the live bar): an earlier day, one settlement half-hour at a time, with a day
+  picker, previous and next, a slider, Play and Pause, and Back to live. Each half-hour loads the acceptances in it, every
+  unit's plan for it (compared at its midpoint), the last five-minute generation and interconnector reading, NESO's
+  day-ahead boundary forecast for it and the warnings to its end. Half-hours are the finest step all of these share.
+  The live refresh stops while playing back. Playback is always labelled "Playback, not live" (bar, map heading,
+  coverage line, panel); frequency is not played back. Days with 46 or 50 periods are handled.
+- **Station detail** (live and playback): station and key, BM units, owner group, lead party, technology, installed
+  capacity only where held (batteries' export MW; otherwise "not held"), instructed against planned by unit, actual
+  output stated as not available live, data status, and links to the station's winter page (where served) and to the
+  station on the loaded settlement day. The universal asset profile (WP-019) will replace these links.
+- Tests: the live test checks headroom, direction and warnings, and the panel; a new playback test checks the label,
+  stepping, the slider, Play and Pause, Back to live, a future day refused, 46/50-period days and that no limit is
+  assumed. Full suite: see Test results. In Chromium only the failed-load state could be seen (no Elexon or NESO access
+  here). Files: `app/index.html`, `test/headless.test.mjs`, `CLAUDE.md`, `PROJECT_STATUS.md`.
+
 ## Test results
 
 | Check | Result |
 |---|---|
-| `npm test` (137 tests: 126 headless, 6 pages, 5 visits) | 137 pass, 0 fail (3 min 23 s) |
+| `npm test` (139 tests after WP-005) | 139 pass, 0 fail (about 4 min) |
 | All ten `sync-*` scripts | "no change": generated blocks match `data/` |
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
 | Real API data | **Not checked**: this cloud session cannot reach `data.elexon.co.uk` (network allow-list) |
@@ -153,5 +176,5 @@ The master order holds, with these adjustments found by the audit:
 
 ## Next recommended task
 
-WP-005, after the owner's approval. The WP-023 data dictionary (FINANCIAL_DATA_DICTIONARY.md, CALCULATION_REGISTER.md)
+WP-006 (Daily Settlement), after the owner's approval. The WP-023 data dictionary (FINANCIAL_DATA_DICTIONARY.md, CALCULATION_REGISTER.md)
 is still recommended early: WP-004's `FIN` terms are the starting point for it.
