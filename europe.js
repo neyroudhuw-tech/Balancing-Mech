@@ -253,4 +253,14 @@ function keyedFetcher(keys, {fetch = globalThis.fetch, timeout = 60000, limit} =
   };
 }
 
-module.exports = {query, unzip, limiter, checkParams, tokenStore, BASE, openUrl, openJson, OPEN, KEYED, keyStore, keyedUrl, keyedFetcher};
+// Secrets never reach a log or an error shown on the page (WP-027): the ENTSO-E token in a query string, Claude keys,
+// bearer tokens and key=value / "key": "value" pairs with a long value are replaced. The page has the same rule (redact).
+function redact(s) {
+  return String(s)
+    .replace(/(securityToken=)[^&\s"']+/gi, '$1[removed]')
+    .replace(/sk-ant-[A-Za-z0-9_-]+/g, 'sk-ant-[removed]')
+    .replace(/\b(Bearer)\s+[A-Za-z0-9._~+\/=-]+/gi, '$1 [removed]')
+    .replace(/((?:x-api-key|apikey|api_key|client_secret|access_token|token|key)["']?\s*[:=]\s*["']?)[A-Za-z0-9._~+\/=-]{8,}/gi, '$1[removed]');
+}
+
+module.exports = {redact, query, unzip, limiter, checkParams, tokenStore, BASE, openUrl, openJson, OPEN, KEYED, keyStore, keyedUrl, keyedFetcher};

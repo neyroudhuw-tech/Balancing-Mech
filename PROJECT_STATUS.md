@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-026.
+Last updated: 21 December 2026, after WP-027.
 
 ## Current position
 
@@ -33,7 +33,8 @@ Last updated: 21 December 2026, after WP-026.
 | WP-023 Central Financial Data Dictionary | Complete, merged to main (PR 50) |
 | WP-024 Data Quality and Provenance | Complete, merged to main (PR 51) |
 | WP-025 Ownership Mapping Governance | Complete, merged to main (PR 52) |
-| WP-026 Data Pipeline Reliability | Complete |
+| WP-026 Data Pipeline Reliability | Complete, merged to main (PR 53) |
+| WP-027 Security Review | Complete (SECURITY_REVIEW.md) |
 
 ## Completed tasks
 
@@ -599,6 +600,22 @@ error log). What changed:
 - Not done: no server-side monitor or alerting (the site has no backend; GitHub's warnings and the freshness tab are what
   there is), and no retry for the ENTSO-E and keyed sources, which have their own rate limiters in `europe.js`.
 
+### WP-027 (21 December 2026)
+
+Audit of API keys, browser storage, authentication, authorisation, admin routes, customer data, logging, export
+permissions and desktop integration, written up in `SECURITY_REVIEW.md`. No real secret is in the source or the git
+history, and there are no accounts, admin routes on the server or customer data to protect. Changes:
+
+- Secrets are removed from every log line and proxy error (`redact`), in the page and the main process alike.
+- The desktop bridge answers only the app's own page; web permissions beyond notifications and the clipboard are
+  refused; the PDF window loads nothing from the network.
+- The page's CSP adds `object-src 'none'` and `base-uri 'none'`.
+- In a browser the Claude key can be kept for the tab only.
+- `cross-spawn` (dev tools, critical advisory) updated; what ships has no known advisory.
+- A probe with a script payload in every link parameter ran nothing (all output is escaped).
+- Not done: major upgrades of jsdom and electron-builder (dev-only advisories), code signing; the Electron changes are
+  not yet run on Windows.
+
 ## Live data check (21 December 2026)
 
 Network access to Elexon, NESO, Carbon Intensity, Octopus and Open-Meteo was allowed on 21 December 2026, so the page
@@ -629,7 +646,7 @@ Where to build (use built-in data), the Live grid map (BOALF and PN loaded as pa
 
 | Check | Result |
 |---|---|
-| `npm test` (164 tests after WP-026) | 164 pass, 0 fail (about 7 min) |
+| `npm test` (165 tests after WP-027) | 165 pass, 0 fail (about 7 min) |
 | All ten `sync-*` scripts | "no change": generated blocks match `data/` |
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
 | Real API data | Checked 21 December 2026 (see Live data check) |

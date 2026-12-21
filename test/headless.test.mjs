@@ -5422,3 +5422,45 @@ test('data pipeline reliability (WP-026): retries, missing days never £0, job g
   assert.ok(T.DATA_LOG.some(r => /Data pipeline reliability/.test(r[1])));
   assert.deepEqual(errors, []);
 });
+test('security review (WP-027): secrets removed from logs, the desktop bridge only for the app\'s page, session-only AI key, no secrets in the source', async () => {
+  const europe = (await import('../europe.js')).default;
+  const samples = ['https://web-api.tp.entsoe.eu/api?securityToken=abcd-1234-efgh-5678&documentType=A44', 'x-api-key: sk-ant-api03-abcdefghijklmnop', 'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.abc', '{"client_secret":"s3cr3tvalue99"}', 'apikey=0123456789abcdef', 'HTTP 503 from NESO', 'key SEAB-1 failed'];
+  const {w, $, T, text, until, errors} = await openPage({claude: fakeClaude([], {})});
+  for (const s of samples) assert.equal(T.redact(s), europe.redact(s), 'the page and the main process remove the same things');
+  for (const s of samples.slice(0, 5)) assert.doesNotMatch(T.redact(s), /abcd-1234|abcdefghijklmnop|eyJhbGci|s3cr3tvalue99|0123456789abcdef/);
+  assert.equal(T.redact('HTTP 503 from NESO'), 'HTTP 503 from NESO');
+  // logErr: nothing secret reaches the console or the freshness tab's list
+  const seen = []; const ce = w.console.error; w.console.error = m => seen.push(String(m));
+  T.logErr('europe: query', new Error('fetch failed for https://web-api.tp.entsoe.eu/api?securityToken=abcd-1234-efgh-5678&x=1'));
+  w.console.error = ce;
+  assert.match(seen.join(), /securityToken=\[removed\]/); assert.doesNotMatch(seen.join(), /abcd-1234/);
+  assert.match(T.ERRLOG[0].msg, /securityToken=\[removed\]/);
+  // the page's CSP: no plugins, no <base> rewrite
+  const csp = w.document.querySelector('meta[http-equiv="Content-Security-Policy"]').content;
+  assert.match(csp, /object-src 'none'/); assert.match(csp, /base-uri 'none'/);
+  // the AI key in a browser can be kept for this tab only
+  T.showPage('builder');
+  await until(() => T.BAI.key && $('#aiKeySess'));
+  $('#aiKey').value = 'sk-ant-test-session-0123456789';
+  $('#aiKeySess').checked = true;
+  $('[data-bact=aikey]').click();
+  await until(() => /Claude API key: saved/.test(text($('.bai'))));
+  assert.equal(w.sessionStorage.getItem('bmw_aikey'), 'sk-ant-test-session-0123456789');
+  assert.equal(w.localStorage.getItem('bmw_aikey'), null, 'not kept beyond the tab');
+  assert.equal(T.aiWebKey(), 'sk-ant-test-session-0123456789');
+  assert.match(text($('.baikey')), /Kept for this tab only/);
+  $('[data-bact=aikeyrm]').click();
+  await until(() => /Key removed/.test(text($('.bai'))));
+  assert.equal(w.sessionStorage.getItem('bmw_aikey'), null);
+  // the desktop bridge: every channel the preload exposes is registered through the sender check, none directly
+  const main = readFileSync(new URL('../main.js', import.meta.url), 'utf8'), pre = readFileSync(new URL('../preload.js', import.meta.url), 'utf8');
+  assert.equal((main.match(/ipcMain\.(handle|on)\(/g) || []).length, 2, 'only the two checked helpers call ipcMain');
+  for (const ch of new Set([...pre.matchAll(/'(bmw:[a-zA-Z]+)'/g)].map(m => m[1]).filter(c => c !== 'bmw:check'))) assert.match(main, new RegExp(`\\b(handle|on)\\('${ch}'`), `${ch} goes through the check`);
+  assert.match(main, /setPermissionRequestHandler/); assert.match(main, /onBeforeRequest/);
+  assert.match(main, /contextIsolation: true/); assert.match(main, /nodeIntegration: false/); assert.match(main, /sandbox: true/);
+  // no secrets in the shipped source
+  for (const f of ['app/index.html', 'main.js', 'preload.js', 'europe.js', 'ai.js', 'proxy.js', 'worker/index.js', 'worker/visits.mjs', 'worker/pages.mjs', 'wrangler.toml'])
+    assert.doesNotMatch(readFileSync(new URL('../' + f, import.meta.url), 'utf8'), /sk-ant-api\d\d-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}|sk_live_[A-Za-z0-9]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY/, `${f} holds no secret`);
+  assert.ok(T.DATA_LOG.some(r => /Security review/.test(r[1])));
+  assert.deepEqual(errors, []);
+});
