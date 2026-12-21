@@ -3338,8 +3338,13 @@ async function loadDemand(){
 // Elexon's solar estimate (AGWS) and its day-ahead solar forecast (DGWS) for the whole range and tomorrow: model v5 is
 // fitted on the forecast
 const solarKeep=(o,r)=>{if(r.psrType!=='Solar'||!r.settlementDate||!(r.quantity>=0))return;(o[r.settlementDate]=o[r.settlementDate]||[])[r.settlementPeriod]=r.quantity};
+// the same answers carry wind onshore and offshore: kept by technology for the forecast accuracy (LAB.ta actual, LAB.tf forecast)
+const TECHK={'Solar':'sol','Wind Onshore':'on','Wind Offshore':'off'};
+const techKeep=dst=>(o,r)=>{solarKeep(o,r);const k=TECHK[r.psrType];if(!k||!r.settlementDate||!(r.quantity>=0))return;const t=dst[k]||(dst[k]={});(t[r.settlementDate]=t[r.settlementDate]||[])[r.settlementPeriod]=+r.quantity};
 async function loadSolar(from,to,tom){
-  const [sol,solf]=await Promise.all([elexonWeeks('/generation/actual/per-type/wind-and-solar?',from,to,solarKeep),elexonWeeks('/forecast/generation/wind-and-solar/day-ahead?processType=day%20ahead&',from,tom,solarKeep)]);
+  const ta={},tf={};
+  const [sol,solf]=await Promise.all([elexonWeeks('/generation/actual/per-type/wind-and-solar?',from,to,techKeep(ta)),elexonWeeks('/forecast/generation/wind-and-solar/day-ahead?processType=day%20ahead&',from,tom,techKeep(tf))]);
+  LAB.ta=ta;LAB.tf={...tf,...(LAB.tf||{})};
   LAB.sol=sol;LAB.solf={...solf,...(LAB.solf||{})};LAB.solk=solFit();
 }
 // NESO's own record of its day-ahead forecast (published about 09:30 the day before), every half-hour since 2021, in one
@@ -3754,10 +3759,11 @@ function fcRisk(){
     card('Margin or capacity warnings',W?String(W.length):'–',W?`Published for ${esc(dayLabel(M.D))}`:'Load a day to see them')].join('')}</div>`;
 }
 function renderForecasts(){lazyRender('forecasts',renderForecastsNow,()=>{const el=$('#fcBody');if(el&&PAGE==='forecasts'){const at=el.querySelector('.lede');if(!$('#fcWait'))(at||el).insertAdjacentHTML(at?'afterend':'afterbegin','<p class="small muted" id="fcWait">Fitting the model for each test day…</p>')}})}
-function renderForecastsNow(){
+function renderForecastsNow(){fcLabNow();f48Draw();accDraw()}
+function fcLabNow(){
   const el=$('#fcBody');if(!el||PAGE!=='forecasts')return;
-  const head=`<div class="kick muted">Forecasts</div><h1>The demand model, opened up</h1><p class="lede">How our forecast of national demand is made, how it compares with NESO's day-ahead forecast, where it goes wrong, and a log for testing changes to it. The dashboard's demand section uses model v${DEM_V}.</p>`;
-  if(!DEM.act||DEM.busy){el.innerHTML=head+fcRisk()+`<p class="small muted">${DEM.busy?'Loading two years of demand, weather and NESO\'s forecasts…':DEM.err?`Demand did not load: ${esc(failWords(DEM.err))}.`:'Demand loads after the first day on the dashboard.'}</p>${DEM.busy?'':'<div class="btnrow"><button type="button" class="go" data-fc="load">Load demand data</button></div>'}`;return}
+  const head=`<div class="kick muted">Forecasts</div><h1>The next 48 hours, and how good the forecasts are</h1><p class="lede">Elexon's and NESO's published forecasts for the next 48 hours, how close their forecasts have come, and our own demand model opened up. Forecasts and actuals are kept apart, and every figure says when it was published.</p>`+fcRisk()+f48Html()+accHtml()+`<h2>The demand model, opened up</h2><p class="small">How our forecast of national demand is made, how it compares with NESO's day-ahead forecast, where it goes wrong, and a log for testing changes to it. The dashboard's demand section uses model v${DEM_V}.</p>`;
+  if(!DEM.act||DEM.busy){el.innerHTML=head+`<p class="small muted">${DEM.busy?'Loading two years of demand, weather and NESO\'s forecasts…':DEM.err?`Demand did not load: ${esc(failWords(DEM.err))}.`:'Demand loads after the first day on the dashboard.'}</p>${DEM.busy?'':'<div class="btnrow"><button type="button" class="go" data-fc="load">Load demand data</button></div>'}`;return}
   const S=mkSpec(FS.g,FS.wx,{hl:FS.hl,res:FS.res,sk:FS.sk,ad:FS.ad}),need=S.wx==='fc';
   if(S.g.includes('emb')&&!DEM.emb){el.innerHTML=head+`<p class="small err">NESO's forecasts of rooftop solar and local wind did not load, so models that use them can't be tested. <button type="button" class="linkbtn" data-fc="noemb">Leave that input out</button></p>`;return}
   if(S.res&&!DEM.nh){el.innerHTML=head+`<p class="small err">NESO's record of its forecasts did not load, so the corrected forecast can't be tested. <button type="button" class="linkbtn" data-fc="nores">Test our model alone</button></p>`;return}
@@ -3769,8 +3775,7 @@ function renderForecastsNow(){
   const delta=isFinite(T.ours)&&isFinite(v2.ours)&&S.key!==V2.key?T.ours-v2.ours:NaN;
   const mw=v=>fmtMWr(v),cell=(a,b)=>`<td class="num${isFinite(a)&&isFinite(b)?(a<b?' up':a>b?' down':''):''}">${esc(mw(a))}</td>`;
   const L=flog().slice().reverse(),TR=LAB.track;
-  const risk=fcRisk();
-  el.innerHTML=head+risk+`
+  el.innerHTML=head+`
 <h2>Test a model</h2>
 <p class="small">Choose the inputs and the weather, and for each test day the model is fitted on the days (up to two years) up to two before it (all that was complete when NESO published) and scored, half-hour by half-hour, against NESO's day-ahead forecast (published by noon the day before).</p>
 <div class="fcform"><fieldset><legend>Inputs</legend>${FGROUPS.map(f=>`<label class="chk" data-tip="${esc(f.desc)}"><input type="checkbox" data-fcg="${f.k}"${S.g.includes(f.k)?' checked':''}> ${esc(f.label)}</label>`).join('')}</fieldset>
@@ -3818,6 +3823,154 @@ ${LAB.trackBusy?'<p class="small muted">Loading the track record…</p>':LAB.tra
   const pr=FS.D===tom?predictS(tom,S,tom):T.rows.find(r=>r.D===FS.D)?.pr||[],dr=[];for(let sp=1;sp<=48;sp++){const nf=DEM.fc[FS.D]?.[sp]||NaN;dr.push({sp,t:spClock(sp),a:DEM.act[FS.D]?.[sp]||NaN,m:pr[sp],f:nf,b:isFinite(pr[sp])&&nf>0?(pr[sp]+nf)/2:NaN})}
   mount('cFcDay',x=>drawLines(x,dr,[{name:'Actual',f:r=>r.a,cls:'s-offer',tipFmt:fmtMWr},{name:'Our model',f:r=>r.m,cls:'s-trade',tipFmt:fmtMWr},{name:'NESO',f:r=>r.f,cls:'s-bid',dash:true,tipFmt:fmtMWr},{name:'Equal blend',f:r=>r.b,cls:'s-ink',tipFmt:fmtMWr}],fmtGW,false,{peak:true}));
 }
+/* ---------- the next 48 hours and how good the forecasts have been (WP-007) ---------- */
+// Everything here is published by Elexon or NESO; nothing is forecast by ConstraintIQ. A forecast and an actual are
+// compared only where both are for the same thing and the same half-hour, and only for complete days.
+const F48={busy:false,fail:[],X:null,at:0},ACC={busy:false,fail:[],W:null,ind:'demand'};
+const ACC_DAYS=7,ACC_PUB=['03:00','09:00','15:00','21:00'],ACC_LEAD=[[0,6],[6,12],[12,24],[24,36],[36,48],[48,Infinity]];
+const k2=(D,sp)=>D+'|'+sp;
+const lonWhen=t=>isFinite(t)?new Date(t).toLocaleString('en-GB',{timeZone:'Europe/London',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}):'–';
+// the next 96 settlement half-hours from the one now under way (46 or 50 on the days the clocks change)
+function f48Slots(now){
+  let D=londonToday(),sp=Math.floor((now-londonMid(D))/18e5)+1;const out=[];
+  while(sp>spCount(D)){sp-=spCount(D);D=shift(D,1)}
+  for(let i=0;i<96;i++){out.push({D,sp,t:londonMid(D)+(sp-1)*18e5});if(++sp>spCount(D)){D=shift(D,1);sp=1}}
+  return out;
+}
+// raw answers → per half-hour values, each with the latest publish time the data gives
+function f48Build(raw,now){
+  const S=f48Slots(now),key=new Set(S.map(s=>k2(s.D,s.sp))),pub={};
+  const take=(name,rows,val,keep)=>{const o={};let p='';for(const r of rows||[]){const k=k2(r.settlementDate,r.settlementPeriod),v=val(r);if(!key.has(k)||!isFinite(v))continue;if(keep&&!keep(r,k))continue;o[k]=v;if(r.publishTime&&r.publishTime>p)p=r.publishTime}pub[name]=p;return o};
+  const dem=take('dem',raw.dem,r=>r.nationalDemand>0?+r.nationalDemand:NaN);
+  const wind=take('wind',raw.wind,r=>r.generation>=0?+r.generation:NaN);
+  // Elexon's wind forecast is hourly: an hour's figure stands for its second half-hour only where the next hour has one too
+  S.forEach((s,i)=>{const k=k2(s.D,s.sp);if(wind[k]==null&&i>0&&i<S.length-1){const a=wind[k2(S[i-1].D,S[i-1].sp)],b=wind[k2(S[i+1].D,S[i+1].sp)];if(a!=null&&b!=null)wind[k]=a}});
+  const sol=take('sol',(raw.dgws||[]).filter(r=>r.psrType==='Solar'),r=>r.quantity>=0?+r.quantity:NaN);
+  const hz={};const mar=take('mar',raw.lolp,r=>isFinite(+r.deratedMargin)?+r.deratedMargin:NaN,(r,k)=>{if(hz[k]!=null&&!(r.forecastHorizon<hz[k]))return false;hz[k]=r.forecastHorizon;return true});
+  // NESO's day-ahead boundary forecasts: the fullest half-hour of each boundary in the window
+  const bd={};(raw.bnd||[]).forEach((rows,i)=>{const D=shift(londonToday(),i),B=bndDay(rows);if(B)for(const [g,o] of Object.entries(B))for(const [sp,v] of Object.entries(o))(bd[g]=bd[g]||{})[k2(D,sp)]=v});
+  const bounds=BOUNDS.map(b=>{let top=null,hot=0,n=0;for(const s of S){const v=bd[b.g]?.[k2(s.D,s.sp)];const r=v&&boundRow(b,v[0],v[1]);if(!r)continue;n++;if(Math.abs(r.ratio)>=BRIEF_TIGHT)hot++;if(!top||Math.abs(r.ratio)>Math.abs(top.ratio))top={...r,t:s.t}}return top?{...top,hot,n}:null}).filter(Boolean).sort((a,b)=>Math.abs(b.ratio)-Math.abs(a.ratio));
+  const ser=o=>S.map(s=>o[k2(s.D,s.sp)]??NaN);
+  return {S,now,pub,dem:ser(dem),wind:ser(wind),sol:ser(sol),mar:ser(mar),bounds,bndOk:(raw.bnd||[]).some(Boolean),warns:raw.warn?warnRows(raw.warn):null};
+}
+async function load48(){
+  if(F48.X||F48.busy||(TEST&&!TEST.f48))return;
+  F48.busy=true;F48.fail=[];renderForecasts();
+  const now=Date.now(),today=londonToday(),d2=shift(today,2),fail=w=>e=>{logErr('next 48 hours: '+w,e);if(!F48.fail.includes(w))F48.fail.push(w);return null};
+  try{
+    const [dem,wind,dgws,lolp,warn,...bnd]=await Promise.all([
+      get(`/forecast/demand/day-ahead/history?publishTime=${isoMin(now)}`).catch(fail("NESO's demand forecast")),
+      get(`/forecast/generation/wind/history?publishTime=${isoMin(now)}`).catch(fail("Elexon's wind forecast")),
+      get(`/forecast/generation/wind-and-solar/day-ahead?processType=day%20ahead&from=${today}&to=${d2}`).catch(fail("Elexon's solar forecast")),
+      get(`/forecast/system/loss-of-load?from=${isoMin(now)}&to=${isoMin(now+48*36e5)}`).catch(fail('the de-rated margin forecast')),
+      get(`/datasets/SYSWARN?publishDateTimeFrom=${isoMin(now-24*36e5)}&publishDateTimeTo=${isoMin(now)}`).catch(fail("NESO's system warnings")),
+      ...[today,shift(today,1),d2].map(D=>getNeso(bndSql(D)).catch(fail("NESO's boundary forecasts")))]);
+    F48.X=f48Build({dem,wind,dgws,lolp,warn,bnd},now);F48.at=now;
+  }catch(e){logErr('next 48 hours',e);F48.fail.push(failWords(e))}
+  F48.busy=false;renderForecasts();
+}
+function f48Html(){
+  const X=F48.X,ref=`<div class="btnrow"><button type="button" class="ghost" data-fc="f48">Refresh the next 48 hours</button></div>`;
+  let h=`<h2 id="fc48">The next 48 hours</h2><p class="small">What Elexon and NESO forecast for the next 48 hours, from the half-hour under way. These are their published forecasts, not ConstraintIQ's, and none of them is published with a confidence range, so none is shown. UK time.</p>`;
+  if(!X)return h+`<p class="small muted">${F48.busy?'Loading the latest forecasts…':F48.fail.length?`Did not load: ${esc(F48.fail.join('; '))}.`:'The latest forecasts load when this page opens.'}</p>${F48.busy?'':ref}`;
+  const S=X.S,end=t=>lonWhen(t+18e5);
+  const row=(name,vals,how,fmt,src,pk)=>{const i=vals.map((v,j)=>isFinite(v)?j:-1).filter(j=>j>=0);if(!i.length)return `<tr><td>${esc(name)}</td><td colspan="4" class="muted">Not published for this window${F48.fail.length?' or did not load':''}</td><td>${esc(src)}</td></tr>`;
+    const lo=i.reduce((a,j)=>vals[j]<vals[a]?j:a),hi=i.reduce((a,j)=>vals[j]>vals[a]?j:a),pick=how==='min'?lo:hi;
+    return `<tr><td>${esc(name)}</td><td class="num">${esc(fmt(vals[lo]))} to ${esc(fmt(vals[hi]))}</td><td>${how==='min'?'Lowest':'Highest'} ${esc(fmt(vals[pick]))}, ${esc(lonWhen(S[pick].t))}</td><td>${esc(end(S[i.at(-1)].t))}</td><td>${X.pub[pk]?esc(lonWhen(Date.parse(X.pub[pk]))):'<span class="muted">not given</span>'}</td><td>${esc(src)}</td></tr>`};
+  const hot=/MARGIN|CAPACITY|EMERGENCY|DEMAND CONTROL|NRAPM|HIGH RISK/i,W=X.warns;
+  h+=`<p class="small muted">Loaded ${esc(lonWhen(F48.at))}. The window runs from ${esc(lonWhen(S[0].t))} to ${esc(end(S.at(-1).t))}; "Covers to" is where each forecast stops.</p>${F48.fail.length?`<p class="small err">Did not load: ${esc(F48.fail.join('; '))}.</p>`:''}
+<div class="scroll"><table class="instab" id="f48Tab"><thead><tr><th>Indicator</th><th class="num">Range</th><th>Watch</th><th>Covers to</th><th>Published</th><th>Source</th></tr></thead><tbody>
+${row('National demand',X.dem,'max',fmtGW,"NESO's day-ahead national demand forecast",'dem')}
+${row('Wind generation',X.wind,'min',fmtGW,"Elexon's wind forecast (metered wind; hourly figures held for the half-hour after)",'wind')}
+${row('Solar generation',X.sol,'max',fmtGW,"Elexon's day-ahead solar forecast",'sol')}
+${row('De-rated margin',X.mar,'min',fmtMWr,"NESO's de-rated margin forecast (shortest lead time for each half-hour)",'mar')}
+<tr><td>Interconnector flows</td><td colspan="4" class="muted">Not shown: none of the sources ConstraintIQ uses publishes a forecast of interconnector flows. The Live grid shows the latest measured flows.</td><td>–</td></tr>
+</tbody></table></div>
+<div class="legend"><span><i class="ln" style="background:var(--offer)"></i>National demand (forecast)</span><span><i class="ln" style="background:var(--trade)"></i>Wind (forecast)</span><span><i class="ln" style="background:var(--bid)"></i>Solar (forecast)</span></div>
+<div class="fig-box sm" id="cF48" data-iclabel="Forecasts for the next 48 hours"></div>
+<h3>Grid boundaries</h3>
+${X.bounds.length?`<p class="small">NESO's day-ahead forecast of flow against its limit, before balancing actions, for each boundary's fullest half-hour in the window, and how many half-hours are at ${Math.round(BRIEF_TIGHT*100)}% of the limit or more. NESO publishes a day at a time, so the later hours may not be there yet.</p><div class="scroll"><table class="instab"><thead><tr><th>Boundary</th><th class="num">Fullest</th><th>When</th><th class="num">Flow</th><th class="num">Limit</th><th class="num">Half-hours at ${Math.round(BRIEF_TIGHT*100)}% or more</th></tr></thead><tbody>${X.bounds.map(b=>`<tr><td>${esc(b.l)}</td><td class="num">${esc(pct(b.ratio))}</td><td>${esc(lonWhen(b.t))}</td><td class="num">${esc(fmtMWr(b.flow))} ${esc(b.dir)}</td><td class="num">${esc(fmtMWr(b.limit))}</td><td class="num">${b.hot} of ${b.n}</td></tr>`).join('')}</tbody></table></div>`:`<p class="small muted">${X.bndOk?'NESO has published no boundary forecasts for this window yet.':"NESO's boundary forecasts did not load."}</p>`}
+<h3>System warnings</h3>
+${W?(W.length?`<ul class="small lvw">${W.slice(0,5).map(w=>`<li${hot.test(w.type+' '+w.text)?' class="hot"':''}><b>${esc(w.type)}</b>, published ${esc(lonWhen(Date.parse(w.t)))}: ${esc(w.text.slice(0,260))}${w.text.length>260?'…':''}</li>`).join('')}</ul>`:'<p class="small muted">NESO published no system warnings in the last 24 hours.</p>'):'<p class="small muted">NESO\'s system warnings did not load.</p>'}${ref}`;
+  return h;
+}
+function f48Draw(){
+  const X=F48.X;if(!X||!$('#cF48'))return;
+  const lab=t=>new Date(t).toLocaleString('en-GB',{timeZone:'Europe/London',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),rows=X.S.map((s,i)=>({sp:s.sp,t:lab(s.t),d:X.dem[i],w:X.wind[i],s:X.sol[i]}));
+  mount('cF48',x=>drawLines(x,rows,[{name:'National demand (forecast)',f:r=>r.d,cls:'s-offer',tipFmt:fmtMWr},{name:'Wind (forecast)',f:r=>r.w,cls:'s-trade',tipFmt:fmtMWr},{name:'Solar (forecast)',f:r=>r.s,cls:'s-bid',tipFmt:fmtMWr}],fmtGW,true,{empty:'No forecasts published for the next 48 hours.'}));
+}
+// error figures for pairs of forecast and actual. mode 'pct': the mean of each half-hour's miss as a share of its actual
+// (demand, never near zero); 'share': the total miss as a share of the total actual (wind and solar, which can be near zero)
+function errStats(P,mode){
+  const Q=P.filter(p=>isFinite(p.f)&&isFinite(p.a)&&(mode!=='pct'||p.a>0));if(!Q.length)return null;
+  let s=0,b=0,sa=0,sp=0;for(const p of Q){const e=p.f-p.a;s+=Math.abs(e);b+=e;sa+=p.a;if(mode==='pct')sp+=Math.abs(e)/p.a}
+  const n=Q.length;return {n,mae:s/n,bias:b/n,pct:mode==='pct'?sp/n:sa>0?s/sa:NaN,mode,days:new Set(Q.map(p=>p.D)).size};
+}
+async function loadAcc(){
+  if(ACC.W||ACC.busy||(TEST&&!TEST.f48))return;
+  ACC.busy=true;ACC.fail=[];renderForecasts();
+  const b=shift(londonToday(),-1),a=shift(b,-(ACC_DAYS-1));
+  try{
+    const pubs=[];for(let D=shift(a,-2);D<=b;D=shift(D,1))for(const h of ACC_PUB)pubs.push(`${D}T${h}Z`);
+    let nf=0;
+    const [fuel,...wf]=await pool([()=>get(`/datasets/FUELHH?settlementDateFrom=${a}&settlementDateTo=${b}`),...pubs.map(p=>()=>get(`/forecast/generation/wind/history?publishTime=${p}`).catch(e=>{nf++;logErr(`wind forecast published ${p}`,e);return null}))],6);
+    const act={};for(const r of fuel||[])if(r.fuelType==='WIND'&&r.settlementDate>=a&&r.settlementDate<=b&&isFinite(r.generation))act[k2(r.settlementDate,r.settlementPeriod)]=+r.generation;
+    if(!Object.keys(act).length)throw new Error('Elexon returned no wind outturn');
+    const pairs=[],da={};
+    wf.forEach((rows,i)=>{const p0=Date.parse(pubs[i]);for(const r of rows||[]){const D=r.settlementDate,sp=+r.settlementPeriod,k=k2(D,sp);if(!(D>=a&&D<=b)||act[k]==null||!(r.generation>=0))continue;
+      const t=londonMid(D)+(sp-1)*18e5,lead=(t-(Date.parse(r.publishTime)||p0))/36e5;if(!(lead>=0))continue;pairs.push({D,sp,f:+r.generation,a:act[k],lead});
+      if(pubs[i]===`${shift(D,-1)}T09:00Z`)da[k]=+r.generation}});
+    if(nf)ACC.fail.push(`${nf} of ${pubs.length} wind forecasts`);
+    ACC.W={a,b,act,pairs,da};
+  }catch(e){logErr('forecast accuracy',e);ACC.fail.push('wind: '+failWords(e))}
+  ACC.busy=false;renderForecasts();
+}
+// the last n complete days of a {D: [sp]} pair of forecast and actual
+function dayPairs(F,A,days,keep){const P=[];for(const D of days)for(let sp=1;sp<=50;sp++){const f=F?.[D]?.[sp],a=A?.[D]?.[sp];if(isFinite(f)&&isFinite(a)&&(!keep||keep(f,a)))P.push({D,sp,f,a})}return P}
+const accDays=(to,n)=>Array.from({length:n},(_,i)=>shift(to,i-n+1));
+function accSeries(ind){
+  const W=ACC.W,to=shift(londonToday(),-1),days=accDays(to,ACC_DAYS);
+  if(ind==='wind'){if(!W)return null;const A={},F={};for(const [k,v] of Object.entries(W.act)){const [D,sp]=k.split('|');(A[D]=A[D]||[])[sp]=v}for(const [k,v] of Object.entries(W.da)){const [D,sp]=k.split('|');(F[D]=F[D]||[])[sp]=v}return {days,A,F,mode:'share',name:'Wind (metered)',src:"Elexon's wind forecast published 09:00 the day before, against metered wind generation (FUELHH)"}}
+  if(ind==='solar'){if(!LAB.ta?.sol)return null;return {days,A:LAB.ta.sol,F:LAB.tf?.sol,mode:'share',keep:(f,a)=>f>0||a>0,name:'Solar',src:"Elexon's day-ahead solar forecast against its solar estimate (half-hours with any sun)"}}
+  if(!DEM.act)return null;return {days,A:DEM.act,F:DEM.fc,mode:'pct',keep:(f,a)=>a>0,name:'National demand',src:"NESO's day-ahead forecast published by noon the day before, against Elexon's initial outturn (INDO)"};
+}
+function accHtml(){
+  let h=`<h2 id="fcAcc">How good the forecasts have been</h2><p class="small">Each forecast against what happened, half-hour by half-hour, only for complete days and only where the forecast and the actual measure the same thing. A half-hour with no actual yet is left out, never counted as a hit or a miss. <b>Mean absolute error</b> is the average size of the miss; <b>% error</b> is the miss as a share of the actual (for wind and solar, the total miss as a share of the total output, because a half-hour's output can be close to zero); <b>bias</b> is whether the forecast ran high (+) or low (−).</p>`;
+  const W=ACC.W,fmtP=v=>isFinite(v)?(v*100).toFixed(1)+'%':'–',bias=v=>isFinite(v)?(v>=0?'+':'−')+fmtMWr(Math.abs(v)):'–';
+  const line=(name,st,src)=>`<tr><td>${esc(name)}</td>${st?`<td class="num">${esc(fmtMWr(st.mae))}</td><td class="num">${esc(fmtP(st.pct))}</td><td class="num">${esc(bias(st.bias))}</td><td class="num">${fmtN(st.n)} over ${st.days} day${st.days>1?'s':''}</td>`:'<td colspan="4" class="muted">Not enough data with both a forecast and an actual</td>'}<td>${esc(src)}</td></tr>`;
+  const head='<thead><tr><th>Forecast</th><th class="num">Mean absolute error</th><th class="num">% error</th><th class="num">Bias</th><th class="num">Half-hours compared</th><th>What is compared</th></tr></thead>';
+  if(ACC.busy&&!W)h+=`<p class="small muted">Loading a week of Elexon's wind forecasts and metered wind…</p>`;
+  if(ACC.fail.length)h+=`<p class="small err">Did not load: ${esc(ACC.fail.join('; '))}.</p>`;
+  // by lead time: wind from the publish times in the data; demand from NESO's two day-ahead runs
+  const lt=[];
+  if(W)for(const [lo,hi] of ACC_LEAD){const st=errStats(W.pairs.filter(p=>p.lead>=lo&&p.lead<hi),'share');if(st)lt.push(line(`Wind, ${hi===Infinity?`${lo} hours or more`:`${lo} to ${hi} hours`} ahead`,st,`Elexon's wind forecasts published at ${ACC_PUB.join(', ')} UTC over ${ACC_DAYS} days, against metered wind`))}
+  const to=DEM.to,d28=to?accDays(to,28):[];
+  if(DEM.act&&DEM.nh)lt.push(line('Demand, published 09:30 the day before',errStats(dayPairs(DEM.nh,DEM.act,d28),'pct'),"NESO's record of its day-ahead forecast (about 14 to 38 hours ahead), last 28 days, against INDO"));
+  if(DEM.act)lt.push(line('Demand, published by noon the day before',errStats(dayPairs(DEM.fc,DEM.act,d28),'pct'),"NESO's day-ahead forecast (about 12 to 36 hours ahead), last 28 days, against INDO"));
+  h+=`<h3>By lead time</h3>${lt.length?`<div class="scroll"><table class="instab" id="accLead">${head}<tbody>${lt.join('')}</tbody></table></div>`:`<p class="small muted">${ACC.busy||DEM.busy?'Loading…':'Needs the wind forecasts or the demand data.'}</p>`}`;
+  // by technology: Elexon's day-ahead forecast of each against its own estimate of what was generated (the same basis)
+  const tt=[];
+  if(DEM.act)tt.push(line('National demand',errStats(dayPairs(DEM.fc,DEM.act,d28),'pct'),"NESO's day-ahead forecast against INDO, last 28 days"));
+  if(W)tt.push(line('Wind (metered)',errStats(Object.entries(W.da).map(([k,f])=>({D:k.split('|')[0],f,a:W.act[k]})),'share'),`Elexon's wind forecast published 09:00 the day before, against FUELHH, last ${ACC_DAYS} days`));
+  const td=to?accDays(to,28):[];
+  for(const [k,name,keep] of [['on','Wind onshore'],['off','Wind offshore'],['sol','Solar',(f,a)=>f>0||a>0]])if(LAB.ta?.[k]&&LAB.tf?.[k])tt.push(line(name,errStats(dayPairs(LAB.tf[k],LAB.ta[k],td,keep),'share'),`Elexon's day-ahead forecast against its own estimate of output, last 28 days${k==='sol'?', half-hours with any sun':''}`));
+  h+=`<h3>By technology</h3>${tt.length?`<div class="scroll"><table class="instab" id="accTech">${head}<tbody>${tt.join('')}</tbody></table></div>`:`<p class="small muted">${DEM.busy||ACC.busy?'Loading…':'Loads with the demand data.'}</p>`}`;
+  // forecast against actual, the last week
+  const Z=accSeries(ACC.ind);
+  h+=`<h3>Forecast against actual, the last ${ACC_DAYS} days</h3><div class="fcform"><label class="f">Forecast<select id="accInd">${[['demand','National demand'],['wind','Wind (metered)'],['solar','Solar']].map(([v,l])=>`<option value="${v}"${v===ACC.ind?' selected':''}>${l}</option>`).join('')}</select></label></div>`;
+  if(!Z)return h+`<p class="small muted">${DEM.busy||ACC.busy?'Loading…':'Not loaded yet.'}</p>`;
+  const dt=Z.days.map(D=>{const st=errStats(dayPairs(Z.F,Z.A,[D],Z.keep),Z.mode),hasA=Z.A?.[D]?.some?.(isFinite);return `<tr><td>${esc(dayLabel(D))}</td>${st?`<td class="num">${fmtN(st.n)}</td><td class="num">${esc(fmtMWr(st.mae))}</td><td class="num">${esc(fmtP(st.pct))}</td><td class="num">${esc(bias(st.bias))}</td>`:`<td colspan="4" class="muted">${hasA?'No forecast for this day':'No actual yet'}: not scored</td>`}</tr>`}).join('');
+  h+=`<p class="small muted">${esc(Z.src)}. The actual is the solid line, the forecast dashed.</p><div class="legend"><span><i class="ln" style="background:var(--offer)"></i>Actual</span><span><i class="ln dash" style="color:var(--trade)"></i>Forecast</span></div><div class="fig-box sm" id="cAcc" data-iclabel="Forecast against actual"></div>
+<div class="scroll"><table class="instab" id="accDays"><thead><tr><th>Day</th><th class="num">Half-hours</th><th class="num">Mean absolute error</th><th class="num">% error</th><th class="num">Bias</th></tr></thead><tbody>${dt}</tbody></table></div>`;
+  return h;
+}
+function accDraw(){
+  const Z=accSeries(ACC.ind);if(!Z||!$('#cAcc'))return;
+  const rows=[],every=Math.max(1,Math.ceil(Z.days.length/7));
+  Z.days.forEach((D,i)=>{for(let sp=1;sp<=48;sp++){const a=Z.A?.[D]?.[sp],f=Z.F?.[D]?.[sp];rows.push({sp:sp===1&&i%every===0?1:2,t:sp===1?shortDay(D):`${shortDay(D)} ${spClock(sp)}`,a:isFinite(a)?a:NaN,f:isFinite(f)?f:NaN})}});
+  mount('cAcc',x=>drawLines(x,rows,[{name:'Actual',f:r=>r.a,cls:'s-offer',tipFmt:fmtMWr},{name:'Forecast',f:r=>r.f,cls:'s-trade',dash:true,tipFmt:fmtMWr}],fmtGW,true,{empty:'Nothing to compare for these days.'}));
+}
+document.addEventListener('change',e=>{if(e.target.id==='accInd'){ACC.ind=e.target.value;renderForecasts()}});
 const saveFS=()=>store.set('bmw_fspec',JSON.stringify({v5:1,g:FS.g,wx:FS.wx,hl:FS.hl,sk:FS.sk,ad:FS.ad,res:FS.res,n:FS.n}));
 document.addEventListener('change',e=>{
   const t=e.target;if(!t.closest?.('#fcBody'))return;
@@ -3835,6 +3988,7 @@ document.addEventListener('click',e=>{
   const d=e.target.closest('[data-fcd]');if(d){FS.D=d.dataset.fcd;renderForecasts();$('#fcDay')?.scrollIntoView?.({block:'center'});return}
   const b=e.target.closest('[data-fc]');if(!b)return;const a=b.dataset.fc;
   if(a==='load'){DEM.err='';loadDemand()}
+  else if(a==='f48'){F48.X=null;load48()}
   else if(a==='v2'){const D=demSpec();FS.g=[...D.g];FS.wx=D.wx;FS.hl=D.hl;FS.sk=D.sk;FS.ad=D.ad;FS.res=false;saveFS();renderForecasts()}
   else if(a==='corr'){const C=corrSpec();FS.g=[...C.g];FS.wx=C.wx;FS.hl=C.hl;FS.sk=C.sk;FS.ad=0;FS.res=true;saveFS();renderForecasts()}
   else if(a==='nores'){FS.res=false;saveFS();renderForecasts()}
@@ -5633,7 +5787,7 @@ function showPage(p){
   if(PAGE==='builder')renderBuilder();
   if(PAGE==='evidence'){renderEvidence();loadCosts()}
   if(PAGE==='insights'){renderInsights();renderSiting();renderArea();if(MODEL)loadCosts()}
-  if(PAGE==='forecasts'){loadDemand();loadLab();loadTrack();renderForecasts()}
+  if(PAGE==='forecasts'){loadDemand();loadLab();loadTrack();load48();loadAcc();renderForecasts()}
   if(PAGE==='siting'){renderSiting();renderArea()}
   if(PAGE==='area')renderArea();
   if(PAGE==='battrev')renderBr();
@@ -8926,7 +9080,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>

@@ -75,6 +75,8 @@ function fakeMeteo(url) {
   return Array.from({length: 7}, () => ({hourly: {time, ['temperature_2m' + suf]: T, ['shortwave_radiation' + suf]: R, ['wind_speed_100m' + suf]: V}}));
 }
 let SOLAR_GAP = [];
+// the 48-hour forecasts test switches on Elexon's wind forecast and margin forecast (the day load asks for them too)
+let WINDFC = false;
 // battery revenue: extra cashflows by unit ({offer: {unit: £}, bid: {…}}), set by the test that needs them
 let BR_CF = null;
 const brDay = (from) => new Date(Date.parse(from) + 864e5).toISOString().slice(0, 10);   // from = the day before, 22:00
@@ -122,16 +124,37 @@ function fakeApi(path, counts) {
     return Array.from({length: 48}, (_, i) => ({settlementDate: D, settlementPeriod: i + 1, nationalDemand: fakeDemand(D, i + 1) + 500}));
   }
   // generation by fuel: gas and wind swap at midday; France importing, NSL exporting; pumping before 03:00
-  if ((m = path.match(/^\/datasets\/FUELHH\?settlementDateFrom=(\d{4}-\d\d-\d\d)/))) {
-    const D = m[1];
-    return Array.from({length: 48}, (_, i) => i + 1).flatMap(sp => [['CCGT', sp <= 24 ? 10000 : 4000], ['WIND', sp <= 24 ? 3000 : 9000], ['NUCLEAR', 4000], ['INTFR', 1000], ['INTNSL', -500], ['PS', sp < 6 ? -200 : 300]]
-      .map(([fuelType, generation]) => ({settlementDate: D, settlementPeriod: sp, fuelType, generation})));
+  if ((m = path.match(/^\/datasets\/FUELHH\?settlementDateFrom=(\d{4}-\d\d-\d\d)&settlementDateTo=(\d{4}-\d\d-\d\d)/))) {
+    const out = [];
+    for (let D = m[1]; D <= m[2]; D = new Date(Date.parse(D + 'T12:00Z') + 864e5).toISOString().slice(0, 10))
+      out.push(...Array.from({length: 48}, (_, i) => i + 1).flatMap(sp => [['CCGT', sp <= 24 ? 10000 : 4000], ['WIND', sp <= 24 ? 3000 : 9000], ['NUCLEAR', 4000], ['INTFR', 1000], ['INTNSL', -500], ['PS', sp < 6 ? -200 : 300]]
+        .map(([fuelType, generation]) => ({settlementDate: D, settlementPeriod: sp, fuelType, generation}))));
+    return out;
+  }
+  // Elexon's wind forecast: 5,000 MW every half-hour for 48 hours from the publish time (December, so UTC is UK time)
+  if (WINDFC && (m = path.match(/^\/forecast\/generation\/wind\/history\?publishTime=([^&]+)/))) {
+    const P = Date.parse(m[1]), out = [];
+    for (let t = Math.ceil(P / 18e5) * 18e5; t < P + 48 * 36e5; t += 18e5) {
+      const d = new Date(t), D = d.toISOString().slice(0, 10);
+      out.push({publishTime: new Date(P).toISOString().slice(0, 19) + 'Z', startTime: d.toISOString().slice(0, 19) + 'Z', settlementDate: D, settlementPeriod: d.getUTCHours() * 2 + (d.getUTCMinutes() >= 30 ? 1 : 0) + 1, generation: 5000});
+    }
+    return out;
+  }
+  // NESO's de-rated margin forecast: 4,000 MW at the shortest lead time (2,500 MW in the fifth half-hour), 9,999 MW at a longer one
+  if (WINDFC && (m = path.match(/^\/forecast\/system\/loss-of-load\?from=([^&]+)&to=([^&]+)/))) {
+    const out = []; let i = 0;
+    for (let t = Math.floor(Date.parse(m[1]) / 18e5) * 18e5; t < Date.parse(m[2]); t += 18e5, i++) {
+      const d = new Date(t), D = d.toISOString().slice(0, 10), sp = d.getUTCHours() * 2 + (d.getUTCMinutes() >= 30 ? 1 : 0) + 1;
+      out.push({settlementDate: D, settlementPeriod: sp, forecastHorizon: 8, deratedMargin: 9999, lossOfLoadProbability: 0}, {settlementDate: D, settlementPeriod: sp, forecastHorizon: 1, deratedMargin: i === 4 ? 2500 : 4000, lossOfLoadProbability: 0});
+    }
+    return out;
   }
   if ((m = path.match(/^\/(generation\/actual\/per-type|forecast\/generation)\/wind-and-solar.*from=(\d{4}-\d\d-\d\d)&to=(\d{4}-\d\d-\d\d)/))) {
     const out = [], fc = m[1] !== 'generation/actual/per-type';
     for (let D = m[2]; D <= m[3]; D = new Date(Date.parse(D + 'T12:00Z') + 864e5).toISOString().slice(0, 10)) {
       if (SOLAR_GAP.includes(D)) continue;
       for (let i = 0; i < 11; i++) out.push({settlementDate: D, settlementPeriod: 20 + i, psrType: 'Solar', quantity: fc ? 550 : 500});
+      for (let sp = 1; sp <= 48; sp++) out.push({settlementDate: D, settlementPeriod: sp, psrType: 'Wind Onshore', quantity: fc ? 2200 : 2000}, {settlementDate: D, settlementPeriod: sp, psrType: 'Wind Offshore', quantity: fc ? 5400 : 6000});
     }
     return out;
   }
@@ -165,7 +188,7 @@ async function openPage(opts = {}) {
   virtualConsole.on('error', m => logs.push(String(m)));
   virtualConsole.on('jsdomError', e => errors.push(e.message));
   const dom = new JSDOM(html, {url: opts.url || 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(w) {
-    w.__bmwTest = {timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, demDays: opts.demDays, demFc: opts.demFc};
+    w.__bmwTest = {timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, f48: !!opts.f48, demDays: opts.demDays, demFc: opts.demFc};
     if (opts.bmw) w.bmw = opts.bmw(w);
     w.ResizeObserver = class { observe() {} disconnect() {} };
     // WebCrypto and text encoding, as browsers have them (Pro keys are checked with Ed25519)
@@ -3367,6 +3390,59 @@ test('forecasts: the lab tests a model day by day against NESO, explains a forec
     assert.equal(R[1].done, false);
     assert.deepEqual(errors, []);
   } finally { SOLAR_GAP = []; p.w.close(); }
+});
+
+test('forecasts: the next 48 hours with publish times and coverage, and forecast accuracy only where there is an actual', async () => {
+  const day = k => new Date(Date.now() + k * 864e5).toISOString().slice(0, 10);
+  WINDFC = true; SOLAR_GAP = [day(-2)];
+  const p = await openPage({demand: true, f48: true, demDays: 60, demFc: 20, open: fakeMeteo}), {$, w, text, until, T, errors} = p;
+  try {
+    $('#side [data-pg=forecasts]').click();
+    await until(() => T.F48.X && T.ACC.W && T.DEM.act && !T.DEM.busy && /Wind, 0 to 6 hours ahead/.test(text($('#fcBody'))), 20000);
+    const X = T.F48.X, body = text($('#fcBody'));
+    assert.match(body, /The next 48 hours, and how good the forecasts are/);
+    assert.match(body, /The demand model, opened up/);
+    // 96 half-hours from the one under way; the wind forecast starts at the next half-hour
+    assert.equal(X.S.length, 96);
+    assert.ok(X.S[0].t <= Date.now() && X.S[0].t + 18e5 > Date.now());
+    assert.equal(X.wind.filter(Number.isFinite).length, 95);
+    assert.ok(X.wind.slice(1).every(v => v === 5000));
+    assert.ok(X.dem.some(Number.isFinite), "NESO's forecast for tomorrow is in the window");
+    // the margin at the shortest lead time
+    assert.equal(Math.min(...X.mar.filter(Number.isFinite)), 2500);
+    assert.ok(!X.mar.includes(9999));
+    // boundaries: SCOTEX is over its limit in the first 24 half-hours of each day, and its limit is never assumed
+    assert.equal(X.bounds[0].g, 'SCOTEX'); assert.ok(Math.abs(X.bounds[0].ratio - 1.12) < 1e-9); assert.ok(X.bounds[0].hot > 0);
+    // explicit horizon and publish times; interconnectors said to have no forecast; no confidence ranges
+    const tab = text($('#f48Tab'));
+    assert.match(tab, /Wind generation.*5\.0 GW to 5\.0 GW/);
+    assert.match(tab, /De-rated margin.*Lowest 2,500 MW/);
+    assert.match(tab, /Interconnector flows.*none of the sources ConstraintIQ uses publishes a forecast/);
+    assert.match(body, /Covers to/); assert.match(body, /Loaded /);
+    assert.match(body, /none of them is published with a confidence range/);
+    assert.ok($('#cF48'));
+    // by lead time: wind 5,000 MW against 3,000 then 9,000, so 3,000 MW out and 50% of the output
+    const lead = text($('#accLead'));
+    assert.match(lead, /Wind, 0 to 6 hours ahead3,000 MW50\.0%/);
+    assert.match(lead, /Demand, published by noon the day before[\d,]+ MW[\d.]+%\+500 MW/);
+    assert.match(lead, /Demand, published 09:30 the day before[\d,]+ MW[\d.]+%\+400 MW/);
+    // by technology, each against its own basis
+    const tech = text($('#accTech'));
+    assert.match(tech, /Wind onshore200 MW10\.0%\+200 MW/);
+    assert.match(tech, /Wind offshore600 MW10\.0%−600 MW/);
+    assert.match(tech, /Solar50 MW10\.0%\+50 MW/);
+    assert.match(tech, /Wind \(metered\)3,000 MW50\.0%/);
+    // a missing actual is never scored
+    assert.equal(T.errStats([{f: 100, a: NaN}], 'pct'), null);
+    assert.equal(T.errStats([{f: 100, a: 0, D: 'x'}], 'pct'), null, 'no percentage of a zero actual');
+    const sel = $('#accInd'); sel.value = 'solar'; sel.dispatchEvent(new w.Event('change', {bubbles: true}));
+    assert.equal(T.ACC.ind, 'solar');
+    // Elexon published no solar for two days ago: that day says so, and the other days are scored
+    await until(() => /No actual yet: not scored/.test(text($('#accDays'))), 5000);
+    assert.match(text($('#accDays')), /50 MW10\.0%\+50 MW/);
+    assert.ok($('#cAcc'));
+    assert.deepEqual(errors, []);
+  } finally { WINDFC = false; SOLAR_GAP = []; p.w.close(); }
 });
 
 test('forecasts: the daily job records tomorrow once and scores earlier days', async () => {
