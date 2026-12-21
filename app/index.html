@@ -7234,8 +7234,8 @@ async function brAnc(a,b){
   if(!ids.length)throw new Error('NESO auction results by unit not found');
   const out=[];
   for(let s=a;s<=b;s=shift(s,31)){const e=shift(s,31)<=b?shift(s,31):shift(b,1);
-    const rs=await Promise.all(ids.map(id=>getNeso(`SELECT "auctionUnit" u,"serviceType" s,"deliveryStart"::date d,SUM("executedQuantity"::numeric*"clearingPrice"::numeric) v,MAX("registeredAuctionParticipant") p FROM "${id}" WHERE "technologyType"='Batteries' AND "deliveryStart">='${s}' AND "deliveryStart"<'${e}' GROUP BY 1,2,3`)));
-    for(const r of rs.flat())out.push({u:String(r.u||''),s:r.s,d:String(r.d).slice(0,10),v:+r.v||0,p:r.p||''})}
+    const rs=await Promise.all(ids.map(id=>getNeso(`SELECT "auctionUnit" u,"serviceType" s,"deliveryStart"::date d,SUM("executedQuantity"::numeric*"clearingPrice"::numeric) v,SUM(CASE WHEN "clearingPrice"::numeric<0 THEN "executedQuantity"::numeric*"clearingPrice"::numeric ELSE 0 END) n,MAX("registeredAuctionParticipant") p FROM "${id}" WHERE "technologyType"='Batteries' AND "deliveryStart">='${s}' AND "deliveryStart"<'${e}' GROUP BY 1,2,3`)));
+    for(const r of rs.flat())out.push({u:String(r.u||''),s:r.s,d:String(r.d).slice(0,10),v:+r.v||0,n:+r.n||0,p:r.p||''})}
   return out;
 }
 // one day's wholesale estimate per battery: [MWh exported, MWh imported, £] from the PN at the market index price
@@ -7269,14 +7269,14 @@ async function brBmUnits(D,units){
 }
 function brBuild(days,L,W,anc,info={}){
   const set=new Set(days),ki=keyInfo(),S={},z=()=>({resp:0,qr:0,sr:0,br:0});
-  const mk=k=>S[k]||(S[k]={key:k,name:brName(k),lead:BATT[k].lp||'',mw:BATT[k].mw||0,reg:ki[k]?.reg||BATT[k].g||'',off:0,bid:0,svc:z(),ws:0,exp:0,imp:0,days:{}});
+  const mk=k=>S[k]||(S[k]={key:k,name:brName(k),lead:BATT[k].lp||'',mw:BATT[k].mw||0,reg:ki[k]?.reg||BATT[k].g||'',off:0,bid:0,svc:z(),neg:0,ws:0,exp:0,imp:0,days:{}});
   const dd=(x,D)=>x.days[D]||(x.days[D]={bm:0,anc:0,ws:0});
   const mixed=info.mixed||{},MB=info.mb||{};
   for(const D of days){const st={...L[D].st};for(const k in mixed){delete st[k];if(MB[D]?.[k])st[k]=MB[D][k]}
     for(const [k,[o,b]] of Object.entries(st)){if(!BATT[k])continue;const x=mk(k);x.off+=o;x.bid+=b;dd(x,D).bm+=o+b}}
   const other={};
   for(const r of anc||[]){if(!set.has(r.d))continue;const sv=BR_SVC.find(s=>s[0]===r.s);if(!sv)continue;const v=r.v*sv[2],k=stationKey(r.u);
-    if(BATT[k]){const x=mk(k);x.svc[sv[3]]+=v;dd(x,r.d).anc+=v}
+    if(BATT[k]){const x=mk(k);x.svc[sv[3]]+=v;x.neg+=(r.n||0)*sv[2];dd(x,r.d).anc+=v}
     else{const o=other[r.u]||(other[r.u]={unit:r.u,party:r.p,v:0,svc:z()});o.v+=v;o.svc[sv[3]]+=v}}
   if(W)for(const D of days){const w=W[D];if(!w)continue;for(const [k,[e,im,v]] of Object.entries(w.st)){const x=mk(k);x.ws+=v;x.exp+=e;x.imp+=im;dd(x,D).ws+=v}}
   const n=days.length,yr=n?365/n:0;
@@ -7285,7 +7285,7 @@ function brBuild(days,L,W,anc,info={}){
     x.owners=ownersOf(x.key,x.lead);x.owner=x.owners.map(o=>o.s<1?`${o.o} (${pct(o.s)})`:o.o).join(', ');return x})
     .filter(x=>x.total||x.exp||x.imp).sort((a,b)=>b.total-a.total);
   const sum=f=>list.reduce((a,x)=>a+f(x),0),mw=sum(x=>x.mw>0?x.mw:0),sized=sum(x=>x.mw>0?x.total:0);
-  const T={bm:sum(x=>x.bm),anc:sum(x=>x.anc),ws:sum(x=>x.ws),total:sum(x=>x.total),mw,svc:Object.fromEntries(BR_SVC.map(s=>[s[3],sum(x=>x.svc[s[3]])]))};
+  const T={bm:sum(x=>x.bm),anc:sum(x=>x.anc),neg:sum(x=>x.neg),ws:sum(x=>x.ws),total:sum(x=>x.total),mw,svc:Object.fromEntries(BR_SVC.map(s=>[s[3],sum(x=>x.svc[s[3]])]))};
   // per MW across the fleet counts only batteries with a known MW
   T.permw=mw>0?sized/mw*yr:NaN;T.unsized=list.filter(x=>!(x.mw>0)).length;
   const daily=days.map(D=>{const r={D,bm:0,anc:0,ws:0};for(const x of list){const d=x.days[D];if(d){r.bm+=d.bm;r.anc+=d.anc;r.ws+=d.ws}}r.total=r.bm+r.anc+r.ws;
@@ -7311,11 +7311,13 @@ function brPoints(X){
   if(ok.length>=4){const v=ok.map(x=>x.permw),top=ok.reduce((a,x)=>x.permw>a.permw?x:a);out.push(`The middle battery (of ${ok.length} of 5 MW or more) earned £${fmtN(med(v)/1e3,1)}k per MW a year; ${top.name} earned most per MW, £${fmtN(top.permw/1e3,1)}k.`)}
   const g=brGroups(X,'owner').filter(o=>o.group!==NOT_MAPPED&&o.mw>=50);
   if(g.length>=2)out.push(`Among owner groups with 50 MW or more, ${g[0].group} earned most per MW (£${fmtN(g[0].permw/1e3,1)}k a year) and ${g.at(-1).group} least (£${fmtN(g.at(-1).permw/1e3,1)}k).`);
+  if(T.neg<0)out.push(`Response and reserve is net of ${fmtM(-T.neg)} the batteries paid NESO for services that cleared below zero (this winter mostly dynamic regulation high, which absorbs power when frequency runs high): the battery pays for the availability. ${X.list.filter(x=>x.anc<0).length} batter${X.list.filter(x=>x.anc<0).length===1?'y':'ies'} came out below zero on response and reserve.`);
   const oth=X.other.reduce((a,o)=>a+o.v,0);
   if(oth>0)out.push(`A further ${fmtM(oth)} of response and reserve went to battery units that are not in the Balancing Mechanism or are traded together (${X.other.length} unit${X.other.length===1?'':'s'}); they are listed separately and not in the figures above.`);
   return out;
 }
-const BR_CANT=['Cashflow is not profit: nothing here says what a battery paid for its energy beyond what is shown, or what it cost to build and run.',
+const BR_CANT=['Response and reserve can be below zero: some services clear at negative prices in NESO\'s auctions (dynamic regulation high has, most of this winter), so the provider pays NESO for the availability. What the battery gains in return (energy taken in while providing it) is not counted here.',
+  'Cashflow is not profit: nothing here says what a battery paid for its energy beyond what is shown, or what it cost to build and run.',
   'The wholesale figure is an estimate: each battery\'s planned output (its final physical notification) valued at Elexon\'s market index price for the half-hour. Batteries also trade ahead of the day at other prices, and some of their plan reflects deals not shown anywhere.',
   'Balancing Mechanism figures are indicative settlement and later runs will move them. Energy a battery is told to take in the Balancing Mechanism shows as negative bids.',
   'The Capacity Market is left out: its register does not name Balancing Mechanism units, so its payments can\'t be matched to batteries without a reviewed list.',
