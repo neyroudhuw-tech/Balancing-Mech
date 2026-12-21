@@ -71,7 +71,7 @@ p,li,dd{overflow-wrap:break-word}ul.notes li,ol.notes li{overflow-wrap:anywhere}
 .status{margin-top:14px;display:flex;gap:12px;align-items:center;min-height:22px;font-size:14px;color:var(--ink2)}
 .prog{flex:0 0 200px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
-.err{color:var(--crit)}
+.err{color:var(--crit-ink)}
 /* finding band */
 .hero{background:var(--green);color:var(--onGreen)}
 .hero .kick{font-weight:600;font-size:15px}
@@ -243,7 +243,7 @@ svg .bhit{fill:none;stroke:transparent;stroke-width:16;vector-effect:non-scaling
 svg .sdot{fill:var(--offer);opacity:.7}svg .sdot:hover{opacity:1}
 svg .bnd.st{stroke:var(--crit);opacity:.75;stroke-width:2.2}svg .bsite{fill:var(--ink);opacity:.45}svg .bsite:hover{opacity:.8}
 .legend i.bndk{background:transparent!important;width:16px;height:0;border-top:2px dashed var(--crit);border-radius:0;vertical-align:3px}.legend i.bsq{background:var(--ink);opacity:.5;border-radius:1px}
-.yoy td.up{color:var(--crit)}.yoy td.down{color:var(--ok,var(--ink2))}
+.yoy td.up{color:var(--crit-ink)}.yoy td.down{color:var(--ink2)}
 .helps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:8px 0}.helps>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.helps h4{margin:0 0 4px}.helps p{margin:0;font-size:14px}
 svg .blab{font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-linejoin:round;pointer-events:none}
 svg .blab.ok{fill:var(--ink2)}svg .blab.near{fill:var(--serious)}svg .blab.over{fill:var(--crit)}
@@ -315,10 +315,10 @@ body{display:grid;grid-template-columns:248px minmax(0,1fr);align-items:start}
 .pcard{display:flex;flex-direction:column;gap:6px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card);color:inherit;font:inherit;cursor:pointer}
 .pcard:hover,.pcard:focus-visible{border-color:var(--ink2)}
 .pcard b{font-size:15.5px}.pcard .about{color:var(--ink2);font-size:13.5px;line-height:1.45}
-.pcard .cov{font-size:12.5px;color:var(--ink2);margin-top:auto;padding-top:4px}.pcard .cov.ok::before{content:'● ';color:var(--good,#2a7)}
+.pcard .cov{font-size:12.5px;color:var(--ink2);margin-top:auto;padding-top:4px}.pcard .cov.ok::before{content:'● ';color:var(--good)}
 .pcard .cov.no::before{content:'○ '}
 .catgrp p{margin:2px 0 0;max-width:72ch}
-.linkbtn{border:0;background:none;padding:0;min-height:0;font-size:14px;font-weight:500;color:var(--offer);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.linkbtn{border:0;background:none;padding:0;min-height:0;font-size:14px;font-weight:500;color:var(--link);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .product h1{font-size:clamp(28px,3vw,40px);margin:4px 0 8px}
 .product h2{margin-top:30px}
 .pmeta{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;font-size:14px;margin:16px 0;max-width:110ch}
@@ -358,7 +358,7 @@ table.ptab.schema th{cursor:auto}table.ptab.schema td:last-child{min-width:28ch}
 #costBody h3{margin:22px 0 6px}
 .evidence h1{font-size:clamp(28px,3vw,40px);margin:4px 0 8px}
 #fcBody h2{font-size:21px;margin:30px 0 6px}.fcform{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;margin:10px 0}.fcform fieldset{border:1px solid var(--line);border-radius:10px;padding:6px 12px 8px;margin:0}.fcform legend{font-size:13px;color:var(--ink2);padding:0 4px}.fcform .chk{display:inline-flex;gap:5px;align-items:center;margin:3px 12px 3px 0;font-size:14px}
-#fcBody .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}#fcBody .mfn{font-size:19px;font-weight:700}.fcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:4px 20px}#fcBody td.up{color:var(--ok,#1f8a4c);font-weight:600}#fcBody td.down{color:var(--bad,#c0392b)}
+#fcBody .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}#fcBody .mfn{font-size:19px;font-weight:700}.fcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:4px 20px}#fcBody td.up{color:var(--ok);font-weight:600}#fcBody td.down{color:var(--bad)}
 .instabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 18px}.instabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 13px;font:inherit;font-size:14px;cursor:pointer}.instabs button[aria-selected=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .inspiece{border:1px solid var(--line);border-radius:12px;padding:18px 22px;background:var(--card);max-width:110ch}.inspiece h2{font-size:24px;line-height:1.25;margin:0 0 8px}.inspiece h3{font-size:17px;margin:22px 0 6px}.inspiece .stand{font-size:18px;line-height:1.5;color:var(--ink2)}.inspiece .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}.inspiece .mfn{font-size:19px;font-weight:700}.inspiece .btnrow{margin-top:18px;align-items:center}
 #areaBody .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}#areaBody .mfn{font-size:19px;font-weight:700}.arlay{display:grid;grid-template-columns:minmax(0,calc(min(78vh,760px) * .839)) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;margin-top:10px}.arlay h3{margin:0 0 6px}.arproj{max-height:560px;overflow:auto}#areaBody .legend .dotk{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}@media(max-width:860px){.arlay{grid-template-columns:minmax(0,1fr)}}
@@ -382,7 +382,7 @@ body.sbxopen{overflow:hidden}.sbx{position:fixed;inset:0;z-index:40;background:v
 .adbar button,.admin .btnrow button,.admin .adcard button,.adfind button{min-height:38px;font-size:14px;font-weight:500}
 .adbar details{flex-basis:100%}.adbar details ul{margin:6px 0 0;padding-left:20px}.adbar details li{margin:4px 0}
 .adbar details button{min-height:30px;font-size:13px;padding:0 8px;margin-left:6px}
-.admsg{flex-basis:100%;margin:2px 0 0;font-size:14px}.admsg.bad{color:var(--crit)}.admsg.good{color:var(--green)}
+.admsg{flex-basis:100%;margin:2px 0 0;font-size:14px}.admsg.bad{color:var(--crit-ink)}.admsg.good{color:var(--green)}
 .adtabs{margin:4px 0 18px}
 .adgrid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:start}
 .adgrid h3{font-size:17px;margin:18px 0 4px}
@@ -393,7 +393,7 @@ table.adtab th{text-align:left;font-size:12px;color:var(--ink2);font-weight:600;
 table.adtab td{padding:3px 4px;vertical-align:top}
 table.adtab input,table.adtab select,table.adtab textarea{width:100%;min-height:36px;font-size:14px;padding:0 8px}
 table.adtab textarea{padding:6px 8px;min-height:84px;font-family:inherit;resize:vertical}
-table.adtab td.ok{color:var(--green)}table.adtab td.bad{color:var(--crit)}
+table.adtab td.ok{color:var(--green)}table.adtab td.bad{color:var(--crit-ink)}
 .adfind{display:flex;gap:8px;align-items:flex-end;margin-bottom:6px}.adfind .f{flex:1}
 .admin .f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink2)}.admin .f input,.admin .f select{color:var(--ink);font-size:15px}
 .adform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
@@ -431,7 +431,7 @@ pre.adlog{max-height:380px;overflow:auto;font-size:12px;line-height:1.45;backgro
 .gdo{max-width:80ch;padding-left:20px}.gdo li{margin:10px 0;line-height:1.5}
 .guide details p{max-width:75ch;line-height:1.55;margin:6px 0 12px}
 .gloss dt{font-weight:600;margin-top:10px}.gloss dd{margin:2px 0 0;color:var(--ink2)}
-.gsrc li{margin:8px 0;line-height:1.45}.guide a{color:var(--offer)}
+.gsrc li{margin:8px 0;line-height:1.45}.guide a{color:var(--link)}
 @media(max-width:1000px){.gcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.gcards,.gcols{grid-template-columns:minmax(0,1fr)}.gflow{flex-direction:column}.garrow{transform:rotate(90deg)}}
 /* Europe page */
@@ -452,6 +452,10 @@ form.euks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:1
 /* LOOK (2026-12): light by default, sections as cards on a soft canvas, the finding on a deep green gradient.
    Dark is a choice (Menu, Appearance), or follows Windows with "Auto". Colours stay on the same variables. */
 :root[data-theme=dark]{color-scheme:dark}
+/* DESIGN SYSTEM (WP-003, docs/DESIGN_SYSTEM.md): text colours that meet WCAG AA (4.5:1) on cards, the canvas and mist in
+   both themes. Series colours (--offer, --bid, --trade…) stay for charts and marks; text uses these. */
+:root{--muted:var(--ink2);--link:light-dark(#1b65c2,#6fb0ff);--crit-ink:light-dark(#b42318,#ff8a80);--ok:light-dark(#1f7a45,#5fcf8f);--good:var(--ok);--bad:var(--crit-ink)}
+#viewH:empty{display:none}
 /* maps, after web maps: grey-blue sea, pale neighbours, white land, areas shaded on a stepped green scale with white edges */
 :root{--sea:light-dark(#d2dde7,#0b121a);--near:light-dark(#eef0ec,#1c232c);--landc:light-dark(#ffffff,#222a34);--coast:light-dark(#b3bfca,#3b4757);
 --placec:light-dark(#4a5563,#aeb8c4);--waterc:light-dark(#7e94a8,#5f7890);--edge:light-dark(#ffffff,#0f151c);
@@ -624,6 +628,7 @@ header.band .brand{display:none}@media(max-width:900px){header.band .brand{displ
 .sidetop .pulse{cursor:default}
 .slens span{white-space:nowrap}
 .bell{display:inline-grid;place-items:center;width:38px;height:38px;padding:0;margin-left:auto;order:9;border-radius:10px}.bell svg{width:18px;height:18px}
+@media(min-width:901px){header.band .bar{flex-wrap:nowrap;align-items:flex-start}header.band #form{flex:1 1 auto;min-width:0}header.band .bell{flex:none;margin-top:22px}}
 .footstrip{display:flex;flex-wrap:wrap;gap:2px}
 .side .footstrip a[data-pg],.side .footstrip button{width:auto;flex:1 1 0;flex-direction:column;gap:3px;padding:6px 2px;font-size:11px;min-height:0;justify-content:center;align-items:center;text-align:center}
 body.rail .footstrip{flex-direction:column}
@@ -650,6 +655,8 @@ body.rail .railbtn{margin:6px 0 0;transform:scaleX(-1)}
 body.rail .side nav a[data-pg],body.rail .side nav a.navlink,body.rail .side nav button{justify-content:center;padding:7px 0}
 body.rail .ndot{position:absolute;margin:0;transform:translate(14px,-10px)}
 body.rail .side nav a[data-pg]{position:relative}
+.side .sidehd.on{color:var(--ink)}
+.side .sidehd.on .nt::before{content:"";display:inline-block;width:3px;height:.9em;border-radius:2px;background:var(--green);margin-right:6px;vertical-align:-1px}
 body.rail .pulse{justify-content:center;padding:7px 0}
 body.rail .theme{flex-direction:column}
 @media(max-width:767px){body.rail{display:block}.railbtn{display:none}}
@@ -677,6 +684,14 @@ body.rail .theme{flex-direction:column}
 .ccbadge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--mist);color:var(--ink2);font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:none}
 #ccH{font-size:clamp(22px,2.4vw,30px);margin:4px 0 8px}
 .ccbrief{font-size:16px;line-height:1.6;max-width:80ch;margin:0 0 10px}
+.ccintro{margin:4px 0 8px;color:var(--ink2);max-width:80ch}
+.ccstat{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px;font-size:13px;color:var(--ink2)}.ccstat>span{white-space:normal}.ccstat .ok{color:var(--ok);font-weight:600}.ccstat .bad{color:var(--crit-ink);font-weight:600}
+#pgData[data-view=overview]>#ccToday{order:2}
+.ccfind{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.ccfind li{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.ccfind .fk{font-size:12px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}.ccfind .ff{font-size:22px;font-weight:700}.ccfind p{margin:0}.ccfind .fs{font-size:12px;color:var(--ink2)}.ccfind button{align-self:flex-start;margin-top:auto}
+.cctot{margin:0 0 12px}.ccdefs{margin:12px 0 0}.ccdefs summary{cursor:pointer;font-weight:600}.ccdefs dl{display:grid;grid-template-columns:minmax(160px,max-content) 1fr;gap:6px 16px;margin:10px 0 0;font-size:13px}.ccdefs dt{font-weight:600}.ccdefs dd{margin:0;color:var(--ink2)}
+@media(max-width:600px){.ccdefs dl{grid-template-columns:1fr}.ccdefs dd{margin-bottom:6px}}
 .ccpills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.ccpills button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;color:var(--ink)}.ccpills button:hover{background:var(--mist)}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.kpis.two{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 14px}
 @media(max-width:1000px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.kpis{grid-template-columns:1fr}}
@@ -705,40 +720,52 @@ body.rail .theme{flex-direction:column}
   <nav aria-label="Home" class="navhome">
     <a href="?p=home" data-pg="home" data-key="home" title="Home"><i class="ni" aria-hidden="true">⌂</i><span class="nt">Home</span><span class="ndot" hidden></span></a>
   </nav>
-  <div class="sidehd" id="nvCons"><span class="nt">Constraint intelligence</span></div>
-  <nav aria-labelledby="nvCons">
+  <div class="sidehd" id="nvOver"><span class="nt">Overview</span></div>
+  <nav aria-labelledby="nvOver">
     <a href="?p=overview" data-pg="data" data-view="overview" data-key="overview" title="Command Centre"><i class="ni" aria-hidden="true">CC</i><span class="nt">Command Centre</span><span class="ndot" hidden></span></a>
     <a href="?p=live" data-pg="data" data-view="live" data-key="live" title="Live grid"><i class="ni" aria-hidden="true">LG</i><span class="nt">Live grid</span><span class="ndot" hidden></span></a>
+  </nav>
+  <div class="sidehd" id="nvGrid"><span class="nt">Grid intelligence</span></div>
+  <nav aria-labelledby="nvGrid">
     <a href="?p=day" data-pg="data" data-view="day" data-key="day" title="Daily settlement" id="navDay"><i class="ni" aria-hidden="true">DS</i><span class="nt">Daily settlement</span><span class="ndot" hidden></span></a>
     <a href="?p=forecasts" data-pg="forecasts" data-key="forecasts" title="48h forecasts" id="navFc"><i class="ni" aria-hidden="true">FC</i><span class="nt">48h forecasts</span><span class="ndot" hidden></span></a>
-    <a href="?p=owners" data-pg="data" data-view="owners" data-key="owners" title="League tables"><i class="ni" aria-hidden="true">LT</i><span class="nt">League tables</span><span class="ndot" hidden></span></a>
-    <a href="?p=compare" data-pg="data" data-view="compare" data-key="compare" title="Compare days"><i class="ni" aria-hidden="true">CD</i><span class="nt">Compare days</span><span class="ndot" hidden></span></a>
     <a href="?p=evidence" data-pg="evidence" data-key="evidence" title="What needs fixing"><i class="ni" aria-hidden="true">WF</i><span class="nt">What needs fixing</span><span class="ndot" hidden></span></a>
   </nav>
-  <div class="sidehd" id="nvOpp"><span class="nt">Market opportunities</span></div>
-  <nav aria-labelledby="nvOpp">
+  <div class="sidehd" id="nvInv"><span class="nt">Investment intelligence</span></div>
+  <nav aria-labelledby="nvInv">
     <a href="?p=siting" data-pg="siting" data-key="siting" title="Where to build"><i class="ni" aria-hidden="true">WB</i><span class="nt">Where to build</span><span class="ndot" hidden></span></a>
     <a href="?p=batteries" data-pg="battrev" data-key="batteries" title="Battery revenue"><i class="ni" aria-hidden="true">BR</i><span class="nt">Battery revenue</span><span class="ndot" hidden></span></a>
-    <a href="?p=area" data-pg="area" data-key="area" title="Your area"><i class="ni" aria-hidden="true">YA</i><span class="nt">Your area</span><span class="ndot" hidden></span></a>
+    <a href="?p=owners" data-pg="data" data-view="owners" data-key="owners" title="League tables"><i class="ni" aria-hidden="true">LT</i><span class="nt">League tables</span><span class="ndot" hidden></span></a>
+  </nav>
+  <div class="sidehd" id="nvRes"><span class="nt">Research</span></div>
+  <nav aria-labelledby="nvRes">
     <a href="?p=europe" data-pg="europe" data-key="europe" title="Europe: one market day"><i class="ni" aria-hidden="true">EU</i><span class="nt">Europe: one market day</span><span class="ndot" hidden></span></a>
-  </nav>
-  <div class="sidehd" id="nvExp"><span class="nt">Grid explained</span></div>
-  <nav aria-labelledby="nvExp">
-    <a href="?p=guide" data-pg="guide" data-key="guide" title="Balancing and your bill"><i class="ni" aria-hidden="true">£</i><span class="nt">Balancing and your bill</span><span class="ndot" hidden></span></a>
     <a href="?p=insights" data-pg="insights" data-key="insights" title="Insights"><i class="ni" aria-hidden="true">IN</i><span class="nt">Insights</span><span class="ndot" hidden></span></a>
+    <a href="?p=compare" data-pg="data" data-view="compare" data-key="compare" title="Compare days"><i class="ni" aria-hidden="true">CD</i><span class="nt">Compare days</span><span class="ndot" hidden></span></a>
   </nav>
-  <div class="sidehd" id="nvTools"><span class="nt">Workspace and tools</span></div>
-  <nav aria-labelledby="nvTools">
+  <div class="sidehd" id="nvWork"><span class="nt">My workspace</span></div>
+  <nav aria-labelledby="nvWork">
+    <a href="?p=area" data-pg="area" data-key="area" title="Your area"><i class="ni" aria-hidden="true">YA</i><span class="nt">Your area</span><span class="ndot" hidden></span></a>
     <a href="?p=builder" data-pg="builder" data-key="builder" title="Dashboard builder"><i class="ni" aria-hidden="true">DB</i><span class="nt">Dashboard builder</span><span class="ndot" hidden></span></a>
+    <button type="button" id="navAlerts" aria-haspopup="dialog" title="Desktop app and morning alert"><i class="ni" aria-hidden="true">AL</i><span class="nt">Alerts</span></button>
+  </nav>
+  <div class="sidehd" id="nvDocs"><span class="nt">Data and documentation</span></div>
+  <nav aria-labelledby="nvDocs">
     <a href="?p=data" data-pg="products" data-key="data" title="Data products and specs"><i class="ni" aria-hidden="true">DP</i><span class="nt">Data products and specs</span><span class="ndot" hidden></span></a>
+    <a href="?p=guide" data-pg="guide" data-key="guide" title="Balancing and your bill"><i class="ni" aria-hidden="true">£</i><span class="nt">Balancing and your bill</span><span class="ndot" hidden></span></a>
+    <button type="button" id="specBtn" title="Download the specification: pages, sections, data products, sources and caveats"><i class="ni" aria-hidden="true">SP</i><span class="nt">Specification (download)</span></button>
+    <a href="?p=about" data-pg="about" data-key="about" title="About, sources and terms"><i class="ni" aria-hidden="true">AB</i><span class="nt">About, sources and terms</span><span class="ndot" hidden></span></a>
+  </nav>
+  <div id="admGrp">
+  <div class="sidehd" id="nvAdmin"><span class="nt">Administration</span></div>
+  <nav aria-labelledby="nvAdmin">
+    <a href="?p=admin" data-pg="admin" data-key="admin" id="admBtn" title="Admin"><i class="ni" aria-hidden="true">⚙</i><span class="nt">Admin</span><span class="ndot" hidden></span></a>
   </nav>
   </div>
+  </div>
   <div class="sidefoot">
-  <nav aria-label="About and settings" id="aboutNav" class="footstrip">
+  <nav aria-label="ConstraintIQ Pro" id="aboutNav" class="footstrip">
     <a href="?p=pro" data-pg="pro" data-key="pro" title="ConstraintIQ Pro (coming soon)"><i class="ni" aria-hidden="true">PR</i><span class="nt">Pro</span></a>
-    <a href="?p=about" data-pg="about" data-key="about" title="About, sources and terms"><i class="ni" aria-hidden="true">AB</i><span class="nt">About</span></a>
-    <button type="button" id="specBtn" title="Download the specification"><i class="ni" aria-hidden="true">SP</i><span class="nt">Spec</span></button>
-    <a href="?p=admin" data-pg="admin" data-key="admin" id="admBtn" title="Admin"><i class="ni" aria-hidden="true">⚙</i><span class="nt">Admin</span></a>
   </nav>
   <div class="sidehd" id="themeHd">Appearance</div>
   <div class="theme" role="group" aria-labelledby="themeHd" id="themeSw"><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button><button type="button" data-theme="auto">Auto</button></div>
@@ -777,8 +804,17 @@ body.rail .theme{flex-direction:column}
   <div class="ccacts"><button type="button" class="ghost" id="ccCopy">Copy brief</button><a class="btn ghost" id="ccDayPg" hidden>Page for this day</a><button type="button" class="ghost" id="ccShare">Share link 🔗</button><span class="small" id="ccMsg" role="status"></span></div>
   <div class="kick">Daily intelligence brief <span class="ccbadge">Indicative settlement</span></div>
   <h1 id="ccH">GB grid balancing intelligence</h1>
+  <p class="ccintro">Who NESO paid to balance Great Britain's grid on one settlement day, what it cost, where, and what lined up with it. Choose the day in the controls above; every figure links to the data behind it.</p>
+  <p class="ccstat" id="ccStatus" aria-live="polite"></p>
   <p class="ccbrief" id="ccBrief">Loading the day…</p>
   <div class="ccpills" id="ccPills"></div>
+</div></section>
+<section class="band cc" id="ccToday" aria-labelledby="ccTodayH"><div class="wrap">
+  <h2 id="ccTodayH">Today's Grid Intelligence</h2>
+  <p class="small muted" style="margin:4px 0 10px">Up to six findings worked out from the loaded day's published data. Each says where its figure comes from and how it is worked out, and links to the data behind it. They say what the data shows and what lined up, never why.</p>
+  <p class="cctot" id="ccTot"></p>
+  <ol class="ccfind" id="ccFind"></ol>
+  <details class="ccdefs" id="ccDefs"><summary>How these money figures are defined</summary><dl id="ccDefsList"></dl></details>
 </div></section>
 <section class="band cc" id="ccIntel" aria-label="Intelligence"><div class="wrap">
   <div class="kpis two" id="ccKpis" aria-busy="true"><div class="kpi skel" aria-hidden="true"><div class="kl"></div><div class="kn"></div><div class="ks"></div></div><div class="kpi skel" aria-hidden="true"><div class="kl"></div><div class="kn"></div><div class="ks"></div></div><div class="kpi skel" aria-hidden="true"><div class="kl"></div><div class="kn"></div><div class="ks"></div></div><div class="kpi skel" aria-hidden="true"><div class="kl"></div><div class="kn"></div><div class="ks"></div></div></div>
@@ -1394,6 +1430,11 @@ for(const e of document.querySelectorAll('[data-here]'))e.textContent=HERE;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms*(window.__bmwTest?.backoff??1)));
 // Errors go to the console and, in the desktop app, to error.log in the app's settings folder (tray: Open error log)
+// WP-003 error state: why something did not load, in words, without a trailing full stop (the sentence adds one);
+// a browser's network failure ("Failed to fetch" and the like) is named as one
+function failWords(e){let m=String(e?.message??e??'').trim().replace(/[.\s]+$/,'');
+  if(/^(TypeError: )?(Failed to fetch|NetworkError|Load failed|Network request failed)/i.test(m))m='the connection failed (offline, blocked, or the source did not answer)';
+  return m||'no reason given'}
 const logErr=(where,e)=>{const m=`${where}: ${(e&&(e.stack||e.message))||e}`;try{console.error(m)}catch(_){}try{window.bmw?.logError?.(m)}catch(_){}};
 window.addEventListener('error',e=>logErr('uncaught',e.error||e.message));
 window.addEventListener('unhandledrejection',e=>logErr('unhandled promise',e.reason));
@@ -2747,7 +2788,7 @@ function renderAll(){
   ]));
   mount('cols',el=>drawCols(el,M.rows));
   renderCosts();loadCosts();renderTariffs();loadTariffs();renderDemand();if(PAGE==='forecasts')renderForecasts();loadDemand();renderEvidence();renderInsights();renderSiting();renderArea();renderRank();renderMap();renderBatt();renderBids();renderRegions();renderTrades();renderHold();renderMix();renderContext();renderGuide();renderVs();renderProduct();
-  const CTX={cfO:'offer cashflows',cfB:'bid cashflows',dis:'NESO trades',mid:'market index',sp:'system prices',fuel:'generation by fuel',sol:'solar estimate',ci:'carbon intensity',wf:'wind forecast',dem:'demand',lolp:'margin and loss-of-load probability',warn:'system warnings'};
+  const CTX=CTX_NAMES;
   let f=M.failed.length?` Did not load: ${M.failed.map(k=>CTX[k]||k).join(', ')}.`:'';
   if(M.stackFail)f+=` ${M.stackFail} of ${M.stackN} half-hourly acceptance pulls failed, so volumes, £/MWh and × market are understated.`;
   if(M.pnFail)f+=` Physical notifications did not load for ${M.pnFail} unit${M.pnFail>1?'s':''}, so the "Running only on NESO's instruction" table is incomplete.`;
@@ -2814,6 +2855,8 @@ function renderRank(){
 /* ---------- batteries ---------- */
 // Battery stations are those in BATT (built from Elexon's unit list by scripts/build-batteries.mjs); gas is CCGT and OCGT.
 const isGas=u=>u.fuel===FUEL.CCGT||u.fuel===FUEL.OCGT;
+// the day load's context datasets, by the names the status line and the Command Centre use
+const CTX_NAMES={cfO:'offer cashflows',cfB:'bid cashflows',dis:'NESO trades',mid:'market index',sp:'system prices',fuel:'generation by fuel',sol:'solar estimate',ci:'carbon intensity',wf:'wind forecast',dem:'demand',lolp:'margin and loss-of-load probability',warn:'system warnings'};
 function battDay(M){
   const st={},bat={vol:0,cost:0},gas={vol:0,cost:0},sp={};
   for(const u of M.units){
@@ -2883,7 +2926,7 @@ async function loadCosts(){
       if(!by[t]||(rank[x.pub]||1)>(rank[by[t].pub]||1))by[t]=x}
     COSTS.d=days;COSTS.tar=Object.values(by).sort((a,b)=>a.from.localeCompare(b.from));
   }catch(e){COSTS.err=e.message||String(e);logErr('balancing costs from NESO',e)}
-  COSTS.busy=false;renderCosts();renderEvidence();renderInsights();renderSiting();renderArea();if(PAGE==='product')renderProduct();
+  COSTS.busy=false;renderCosts();renderCC();renderEvidence();renderInsights();renderSiting();renderArea();if(PAGE==='product')renderProduct();
 }
 const homeKwh=()=>{const v=typeof gKwh==='function'?gKwh():NaN;return isFinite(v)?v:2700};
 // the last n days of NESO data, and what they add up to
@@ -2909,7 +2952,7 @@ const fmtR=v=>isFinite(v)?'£'+v.toFixed(2):'–';
 const shortGBP=v=>{const a=Math.abs(v);return sign(v)+'£'+(a>=1e6?(a/1e6).toFixed(a>=1e7||a%1e6===0?0:1)+'m':a>=1e3?Math.round(a/1e3)+'k':Math.round(a))};
 function renderCosts(){
   const el=$('#costBody');if(!el)return;
-  if(!COSTS.d){el.innerHTML=`<p class="small muted">${COSTS.busy?'Loading 12 months of balancing costs from NESO…':COSTS.err?`Could not load NESO's balancing costs: ${esc(COSTS.err)}. <button type="button" class="linkbtn" data-act="costs-retry">Try again</button>`:'Balancing costs load from NESO after the first day.'}</p>`;return}
+  if(!COSTS.d){el.innerHTML=`<p class="small muted">${COSTS.busy?'Loading 12 months of balancing costs from NESO…':COSTS.err?`Could not load NESO's balancing costs: ${esc(failWords(COSTS.err))}. <button type="button" class="linkbtn" data-act="costs-retry">Try again</button>`:'Balancing costs load from NESO after the first day.'}</p>`;return}
   const S=costSpan(COSTS.rng);if(!S){el.innerHTML='<p class="empty">NESO has published no balancing costs yet.</p>';return}
   const kwh=homeKwh(),G=costGauge();
   const fig=(l,v,s)=>`<div class="mfig"><div class="fig-l">${l}</div><div class="mfn">${esc(v)}</div><div class="small muted">${s}</div></div>`;
@@ -3291,7 +3334,7 @@ function renderDemand(){
 }
 function renderDemandNow(){
   const el=$('#demBody');if(!el)return;
-  if(!DEM.act){el.innerHTML=DEM.busy?'<p class="small muted">Loading two years of demand from Elexon, weather from Open-Meteo and NESO\'s forecasts…</p>':DEM.err?`<p class="err">Demand did not load: ${esc(DEM.err)}. <button type="button" class="linkbtn" data-act="dem-retry">Try again</button></p>`:'<p class="small muted">Loads after the first day.</p>';return}
+  if(!DEM.act){el.innerHTML=DEM.busy?'<p class="small muted">Loading two years of demand from Elexon, weather from Open-Meteo and NESO\'s forecasts…</p>':DEM.err?`<p class="err">Demand did not load: ${esc(failWords(DEM.err))}. <button type="button" class="linkbtn" data-act="dem-retry">Try again</button></p>`:'<p class="small muted">Loads after the first day.</p>';return}
   const M=MODEL,D=M&&DEM.act[M.D]?M.D:DEM.to,X=demDay(D),S=demSeasons(),B=demBacktest(),E=demErrCost(),tom=shift(londonToday(),1),T=DEM.fwx?demPredict(tom,DEM.wx,tom):null,NT0=DEM.fc[tom],NT=NT0&&NT0.filter(v=>v>0).length>=46?NT0:null;
   const bn=meanOf(B.map(x=>x.neso)),bo=meanOf(B.map(x=>x.ours));
   const ec=E.filter(x=>isFinite(x.cost)&&isFinite(x.mae)),r=corr(ec.map(x=>x.mae),ec.map(x=>x.cost));
@@ -3607,7 +3650,7 @@ function renderForecasts(){lazyRender('forecasts',renderForecastsNow,()=>{const 
 function renderForecastsNow(){
   const el=$('#fcBody');if(!el||PAGE!=='forecasts')return;
   const head=`<div class="kick muted">Forecasts</div><h1>The demand model, opened up</h1><p class="lede">How our forecast of national demand is made, how it compares with NESO's day-ahead forecast, where it goes wrong, and a log for testing changes to it. The dashboard's demand section uses model v${DEM_V}.</p>`;
-  if(!DEM.act||DEM.busy){el.innerHTML=head+fcRisk()+`<p class="small muted">${DEM.busy?'Loading two years of demand, weather and NESO\'s forecasts…':DEM.err?`Demand did not load: ${esc(DEM.err)}.`:'Demand loads after the first day on the dashboard.'}</p>${DEM.busy?'':'<div class="btnrow"><button type="button" class="go" data-fc="load">Load demand data</button></div>'}`;return}
+  if(!DEM.act||DEM.busy){el.innerHTML=head+fcRisk()+`<p class="small muted">${DEM.busy?'Loading two years of demand, weather and NESO\'s forecasts…':DEM.err?`Demand did not load: ${esc(failWords(DEM.err))}.`:'Demand loads after the first day on the dashboard.'}</p>${DEM.busy?'':'<div class="btnrow"><button type="button" class="go" data-fc="load">Load demand data</button></div>'}`;return}
   const S=mkSpec(FS.g,FS.wx,{hl:FS.hl,res:FS.res,sk:FS.sk,ad:FS.ad}),need=S.wx==='fc';
   if(S.g.includes('emb')&&!DEM.emb){el.innerHTML=head+`<p class="small err">NESO's forecasts of rooftop solar and local wind did not load, so models that use them can't be tested. <button type="button" class="linkbtn" data-fc="noemb">Leave that input out</button></p>`;return}
   if(S.res&&!DEM.nh){el.innerHTML=head+`<p class="small err">NESO's record of its forecasts did not load, so the corrected forecast can't be tested. <button type="button" class="linkbtn" data-fc="nores">Test our model alone</button></p>`;return}
@@ -3658,7 +3701,7 @@ ${L.length?`<div class="scroll"><table class="instab"><thead><tr><th>Run</th><th
 <div class="scroll"><table class="instab"><thead><tr><th>Version</th><th>Date</th><th>Change</th><th>Weather</th><th class="num">Ours</th><th class="num">NESO</th></tr></thead><tbody>${DEM_LOG.slice().reverse().map(x=>`<tr><td>v${esc(x.v)}</td><td>${esc(dayLabel(x.date))}</td><td>${esc(x.change)}</td><td>${x.wx==='fc'?'Forecast':'Actual'}</td>${cell(x.ours,x.neso)}<td class="num">${esc(mw(x.neso))}</td></tr>`).join('')}</tbody></table></div>
 <h2>Track record: forecasts made before the day</h2>
 <p class="small">A scheduled job forecasts tomorrow each day soon after NESO publishes its noon forecast, records both, and scores them once Elexon publishes the day. Unlike the tests above, nothing here is fitted after the event.</p>
-${LAB.trackBusy?'<p class="small muted">Loading the track record…</p>':LAB.trackErr?`<p class="small err">The track record did not load: ${esc(LAB.trackErr)}.</p>`:!TR?'':!TR.length?'<p class="small muted">No forecasts recorded yet: the daily job has not run.</p>':(()=>{const done=TR.filter(x=>x.done&&isFinite(x.ours)),bn=done.filter(x=>isFinite(x.neso));
+${LAB.trackBusy?'<p class="small muted">Loading the track record…</p>':LAB.trackErr?`<p class="small err">The track record did not load: ${esc(failWords(LAB.trackErr))}.</p>`:!TR?'':!TR.length?'<p class="small muted">No forecasts recorded yet: the daily job has not run.</p>':(()=>{const done=TR.filter(x=>x.done&&isFinite(x.ours)),bn=done.filter(x=>isFinite(x.neso));
   return `<div class="keys">${[['Days scored',String(done.length),`since ${dayLabel(TR[0].D)}`],['Our average miss',mw(meanOf(done.map(x=>x.ours))),'a half-hour'],['NESO\'s',mw(meanOf(bn.map(x=>x.neso))),'same days'],...(done.some(x=>isFinite(x.corr))?[['NESO, corrected',mw(meanOf(done.filter(x=>isFinite(x.corr)).map(x=>x.corr))),'days it was made']]:[]),['Days we beat NESO',bn.length?`${bn.filter(x=>x.ours<x.neso).length} of ${bn.length}`:'–','']].map(([l,v,s])=>`<div class="mfig"><div class="fig-l">${esc(l)}</div><div class="mfn">${esc(v)}</div><div class="small muted">${esc(s)}</div></div>`).join('')}</div>
 <div class="scroll"><table class="instab"><thead><tr><th>Day</th><th>Model</th><th>Made</th><th class="num">Our peak</th><th class="num">Ours</th><th class="num">NESO</th><th class="num">Corrected</th></tr></thead><tbody>${TR.slice(-21).reverse().map(x=>`<tr><td>${esc(dayLabel(x.D))}</td><td>v${esc(x.model||'?')}</td><td>${esc((x.made||'').replace('T',' ').slice(0,16))}</td><td class="num">${esc(fmtGW(x.peak))}</td>${x.done?cell(x.ours,x.neso)+`<td class="num">${esc(mw(x.neso))}</td>`+cell(x.corr,x.neso):'<td class="num muted" colspan="3">waiting for the day</td>'}</tr>`).join('')}</tbody></table></div>`})()}
 <p class="small muted">Demand is Elexon's initial national demand outturn (INDO). NESO's forecast is its national demand forecast (NDF). Weather from Open-Meteo, seven points weighted by population; solar from Elexon (AGWS actual, DGWS day-ahead forecast); rooftop solar and local wind from NESO's forecasts as published by noon the day before (NESO data portal, "Embedded Wind and Solar Forecasts" archive). NESO, corrected learns from NESO's record of its day-ahead forecasts (NESO data portal, "Day Ahead Half Hourly Demand Forecast Performance").</p>`;
@@ -3784,7 +3827,7 @@ function pieceCons(){
 }
 function pieceCosts(){
   const base={id:'costs',title:'What balancing cost over the last 12 months'};
-  if(!COSTS.d)return {...base,ready:false,need:`<p>${COSTS.busy?'Loading 12 months of balancing costs from NESO…':COSTS.err?`NESO's balancing costs did not load: ${esc(COSTS.err)}.`:'This piece is written from NESO\'s daily balancing costs, which load after the first day.'}</p>`,act:COSTS.busy?null:{k:'costs',label:'Load NESO\'s balancing costs'}};
+  if(!COSTS.d)return {...base,ready:false,need:`<p>${COSTS.busy?'Loading 12 months of balancing costs from NESO…':COSTS.err?`NESO's balancing costs did not load: ${esc(failWords(COSTS.err))}.`:'This piece is written from NESO\'s daily balancing costs, which load after the first day.'}</p>`,act:COSTS.busy?null:{k:'costs',label:'Load NESO\'s balancing costs'}};
   const S=costSpan(365);if(!S)return {...base,ready:false,need:'<p>NESO has published no balancing costs yet.</p>'};
   const G=costGauge(),all=COSTS.d,prev=all.filter(x=>x.D>=shift(S.from,-365)&&x.D<shift(S.to,-364)),pc=prev.reduce((a,x)=>a+x.c[3],0),yoy=prev.length>=300&&pc>0?S.cons/pc-1:NaN;
   const mon={};for(const x of S.ds){const m=x.D.slice(0,7),r=mon[m]||(mon[m]={m,tot:0,cons:0,n:0});r.tot+=x.tot;r.cons+=x.c[3];r.n++}
@@ -3829,7 +3872,7 @@ function pieceDay(){
 }
 function pieceDemand(){
   const base={id:'demand',title:'How close NESO\'s demand forecasts get'};
-  if(!DEM.act)return {...base,ready:false,need:`<p>${DEM.busy?'Loading two years of demand, weather and NESO\'s forecasts…':DEM.err?`Demand did not load: ${esc(DEM.err)}.`:'This piece is written from the demand section, which loads after the first day.'}</p>`};
+  if(!DEM.act)return {...base,ready:false,need:`<p>${DEM.busy?'Loading two years of demand, weather and NESO\'s forecasts…':DEM.err?`Demand did not load: ${esc(failWords(DEM.err))}.`:'This piece is written from the demand section, which loads after the first day.'}</p>`};
   const B=demBacktest().filter(x=>isFinite(x.neso)),E=demErrCost().filter(x=>isFinite(x.mae));
   if(!E.length)return {...base,ready:false,need:'<p>No days with both NESO\'s forecast and the outturn yet.</p>'};
   const mae=meanOf(E.map(x=>x.mae)),bias=meanOf(E.map(x=>x.bias)),worst=E.reduce((a,x)=>x.mae>a.mae?x:a),bo=meanOf(B.map(x=>x.ours)),bn=meanOf(B.map(x=>x.neso));
@@ -4789,7 +4832,7 @@ function evHigh(M){
 // batteries already running. Neutral, like the rest of the page.
 const G2_SRC='https://www.neso.energy/industry-information/connections-reform/connections-reform-timeline';
 function g2Card(S){
-  const cons=S?`NESO's balancing costs put constraints at <b>${esc(fmtM(S.cons))}</b> in the 12 months to ${esc(dayLabel(S.to))}, <b>${esc(pct(S.consShare))}</b> of all balancing costs, which reach bills through BSUoS.`:COSTS.err?`NESO's balancing costs did not load: ${esc(COSTS.err)}`:'Loading NESO\'s balancing costs…';
+  const cons=S?`NESO's balancing costs put constraints at <b>${esc(fmtM(S.cons))}</b> in the 12 months to ${esc(dayLabel(S.to))}, <b>${esc(pct(S.consShare))}</b> of all balancing costs, which reach bills through BSUoS.`:COSTS.err?`NESO's balancing costs did not load: ${esc(failWords(COSTS.err))}.`:'Loading NESO\'s balancing costs…';
   return `<article class="evcard" id="evG2"><div class="kick muted">18 December 2026</div><h2>The pause on new grid connection offers (Gate 2 Phase 2)</h2>
 <h3>What is paused, and what isn't</h3><ul>
 <li>Ministers have asked NESO and the network companies to stop developing and issuing <b>Gate 2 Phase 2</b> connection offers, for projects connecting from about 2031 to 2035, while further reforms are made.</li>
@@ -4817,7 +4860,7 @@ function renderEvidence(){
       'Not enough network to carry power from where it is made (Scottish and North Sea wind) to where it is used. The remedies are building transmission faster (for example the Eastern Green Link cables), connecting new generation and storage where the network has room, and using flexible demand and storage on the far side of a constraint.',
       "Whether a particular line is worth its cost, or how quickly it can be built. Those are network-planning cost-benefit questions for NESO and Ofgem.",
       `<h3>Constraint cost by month</h3><div id="evMon"></div>`);
-  }else html+=`<article class="evcard"><h2>1. Constraints</h2>${wait(COSTS.busy?'Loading 12 months of balancing costs from NESO…':COSTS.err?'NESO\'s balancing costs did not load: '+esc(COSTS.err):'Loading NESO\'s balancing costs…')}</article>`;
+  }else html+=`<article class="evcard"><h2>1. Constraints</h2>${wait(COSTS.busy?'Loading 12 months of balancing costs from NESO…':COSTS.err?'NESO\'s balancing costs did not load: '+esc(failWords(COSTS.err))+'.':'Loading NESO\'s balancing costs…')}</article>`;
   // 2 north-south, loaded day
   if(M){const N=evNorthSouth(M);
     html+=card('2. Paying the north to turn down and the south to turn up',`On ${esc(dayLabel(M.D))}, NESO ${N.downN?`paid <b>${esc(fmtM(N.down))}</b> to ${N.downN} unit${N.downN>1?"s":""} in Scotland to turn down`:"paid no unit in Scotland to turn down"}, and <b>${esc(fmtM(N.up))}</b> to stations in England and Wales to turn up.`,
@@ -5338,6 +5381,9 @@ async function run(){
     logErr(`loading ${D}`,err);
     $('#statusText').innerHTML=`<span class="err">Could not load ${esc(dayLabel(D))}: ${esc(err.message||err)}. Check your connection, or try an earlier date.</span>`;
     $('#finding').textContent='Data not loaded';
+    // the Command Centre's data status says so too; a day loaded earlier stays on screen and the strip says which
+    const cs=$('#ccStatus');if(cs)cs.innerHTML=`<span class="bad">${esc(dayLabel(D))} did not load: ${esc(failWords(err))}</span>${MODEL?`<span>Still showing ${esc(dayLabel(MODEL.D))}</span>`:''}`;
+    if(!MODEL){$('#ccBrief').textContent='Choose Load day to try again, or an earlier date.';$('#ccFind').innerHTML='<li><p class="small muted">No findings: the day did not load.</p></li>'}
   }finally{$('#go').disabled=false}
 }
 $('#form').addEventListener('submit',e=>{e.preventDefault();run()});
@@ -5436,7 +5482,7 @@ let PAGE='data';
 // Admin is for whoever keeps the data: the desktop app, a copy on this computer (npm run web or the file itself)
 // and the tests. The public web copies (GitHub Pages, Cloudflare) leave it out.
 const ADMIN_ON=!!window.bmw?.desktop||location.protocol==='file:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||!!(TEST&&!TEST.publicWeb);
-if(!ADMIN_ON)$('#admBtn').remove();
+if(!ADMIN_ON)$('#admGrp').remove();
 // The dashboard (#pgData, PAGE 'data') has views (DVIEW): the Command Centre (overview, the default), the whole
 // day (day), the live map (live), Compare days (compare) and Owners over a period (owners). They show the same
 // sections in different ways (CSS on data-view), so nothing is ever in two places. URL keys (?p=) differ from the
@@ -5470,6 +5516,8 @@ function showPage(p){
   document.body.classList.toggle('pg-europe',PAGE==='europe');
   $('#pgData').dataset.view=DVIEW;$('#viewH').textContent=VIEWH[DVIEW]||'';
   const nk=navKey();document.querySelectorAll('#side [data-key]').forEach(b=>{if(b.dataset.key===nk)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  // the menu group holding the current page is marked too, so the section shows as well as the page
+  for(const n of document.querySelectorAll('#pgTabs nav[aria-labelledby]'))document.getElementById(n.getAttribute('aria-labelledby'))?.classList.toggle('on',!!n.querySelector('[aria-current=page]'));
   pageTitle();
   closeSide();
   if(PAGE==='admin')openAdmin();
@@ -5479,7 +5527,7 @@ function showPage(p){
   if(PAGE==='evidence'){renderEvidence();loadCosts()}
   if(PAGE==='insights'){renderInsights();renderSiting();renderArea();if(MODEL)loadCosts()}
   if(PAGE==='forecasts'){loadDemand();loadLab();loadTrack();renderForecasts()}
-  if(PAGE==='siting')renderSiting();renderArea();
+  if(PAGE==='siting'){renderSiting();renderArea()}
   if(PAGE==='area')renderArea();
   if(PAGE==='battrev')renderBr();
   if(PAGE==='pro')renderPro();
@@ -6978,8 +7026,59 @@ function ccFacts(M){
   const topB=B.list.filter(x=>isFinite(x.perMW)).sort((a,b)=>b.perMW-a.perMW)[0];
   return {bm,total,sys,en,share:sys+en>0&&sys>=0&&en>=0?sys/(sys+en):NaN,perMWh,home,base,NS,gasShare:pb+pg>0?pg/(pb+pg):NaN,pb,pg,xs,top:xs[0],nFlag:xs.filter(r=>r.x>=T).length,T,topB,B};
 }
+// WP-004: one set of money terms for the Command Centre (and its "How these money figures are defined" list).
+// Each says what it adds up and from which source. Cashflow and stack figures are different bases: never add one to the other.
+const FIN={
+  off:['Gross offer payments',"Elexon's indicative settlement cashflows for accepted offers (units turning up), summed over the day's 48 half-hours."],
+  bid:['Gross bid payments',"Elexon's indicative settlement cashflows for accepted bids (units turning down). Below zero means generators paid NESO, net, to turn down."],
+  net:['Net Balancing Mechanism cashflow','Gross offer payments plus gross bid payments.'],
+  trd:['NESO trades',"NESO's balancing trades outside the Balancing Mechanism (Elexon's DISBSAD), net."],
+  bmt:['Balancing Mechanism and trades','Net Balancing Mechanism cashflow plus NESO trades. Not the same as NESO\'s total balancing cost: that also covers reserve, response and other services.'],
+  tot:['Total balancing expenditure',"NESO's own published daily balancing cost, all six categories (energy imbalance, frequency control, positive and negative reserve, constraints, other). NESO publishes it after the day; until then the page says it is not published yet."],
+  sys:['System cost (flagged)',"The settlement stack's accepted volume × price for actions NESO flagged as system actions, against energy balancing. A different basis from cashflows: it splits the money, it is never added to it."],
+  est:['Estimated revenue',"A figure ConstraintIQ estimates, always marked as an estimate (for example batteries' wholesale trading on Battery revenue). None on this page."],
+  act:['Actual revenue','Not shown anywhere on the site: settlement cashflows are payments for balancing actions, not a company\'s revenue or profit.']
+};
+const finDefs=()=>Object.values(FIN).map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('');
+// NESO's published total for the day, or why there isn't one
+function ccNesoTot(D){const x=COSTS.d?.find(r=>r.D===D);
+  return x?{v:x.tot,t:'published'}:COSTS.d?{t:'not published yet'}:COSTS.busy?{t:'loading'}:COSTS.err?{t:'did not load'}:{t:'loads after the day'}}
+// data status: the day, which parts loaded, the comparison window and NESO's total
+function ccStatus(M){
+  const miss=M.failed.map(k=>CTX_NAMES[k]||k);
+  if(M.stackFail)miss.push(`${M.stackFail} of ${M.stackN} half-hours of acceptances`);
+  if(M.pnFail)miss.push(`physical notifications for ${M.pnFail} unit${M.pnFail>1?'s':''}`);
+  if(M.bnd===null)miss.push('boundary forecasts');
+  const C=VS&&VS.D===M.D?VS:null,N=ccNesoTot(M.D);
+  const P=[`<span><b>Settlement date:</b> ${esc(dayLabel(M.D))}</span>`,`<span>Indicative settlement: final runs will move it</span>`];
+  if(M.created)P.push(`<span>Data created ${esc(new Date(M.created).toLocaleString('en-GB',{timeZone:'Europe/London',dateStyle:'medium',timeStyle:'short'}))}</span>`);
+  P.push(miss.length?`<span class="bad">Incomplete: ${esc(miss.join(', '))} did not load</span>`:'<span class="ok">Every part loaded</span>');
+  P.push(`<span>${C?(C.done<C.n?`Comparing with the seven days before: ${C.done} of ${C.n} checked`:`Compared with ${C.days.length} of the seven days before`):'Not compared with earlier days'}</span>`);
+  P.push(`<span>NESO's total for the day: ${esc(N.t)}</span>`);
+  return P.join('')}
+// Today's Grid Intelligence: up to six findings, each {k, f, t, src, how, j, jl}. Existing calculations only.
+function ccFinds(M,F){
+  const R=[],bmt=x=>x.off+x.bid+(x.trdOk?x.trd:0),C=VS&&VS.D===M.D?VS:null,prev=C?.days.find(x=>x.D===shift(M.D,-1));
+  const chg=(c,b)=>{const d=c-b;return `${d>=0?'up':'down'} ${c>0&&b>0?pct(Math.abs(d)/b):fmtM(Math.abs(d))}`};
+  if(isFinite(F.base)||prev)R.push({k:'Change in spend',f:fmtM(F.total),t:`${FIN.bmt[0]} on ${dayLabel(M.D)}${prev?`, ${chg(F.total,bmt(prev))} on the day before (${fmtM(bmt(prev))})`:''}${isFinite(F.base)?`${prev?' and':','} ${chg(F.total,F.base)} on the average of the seven days before (${fmtM(F.base)}, ${C.days.length} days)`:''}.`,src:"Elexon indicative settlement cashflows and DISBSAD, for this day and the seven before.",how:'Gross offer plus gross bid payments plus NESO trades, against the same sum for each earlier day.',j:'cost:moneySec',jl:'Where the money went'});
+  else R.push({k:'Change in spend',f:fmtM(F.total),t:`${FIN.bmt[0]} on ${dayLabel(M.D)}. ${C?'The comparison with the seven days before is still loading.':'No earlier days are loaded to compare with.'}`,src:'Elexon indicative settlement cashflows and DISBSAD.',how:'Gross offer plus gross bid payments plus NESO trades.',j:'cost:moneySec',jl:'Where the money went'});
+  const hh=M.rows.filter(r=>r.off>0).sort((a,b)=>b.off-a.off)[0];
+  if(hh)R.push({k:'Highest-cost half-hour',f:hh.t,t:`${fmtM(hh.off)} of accepted offers in the half-hour from ${hh.t}${hh.sbp!=null&&isFinite(hh.sbp)?`; the system buy price was ${fmtP(hh.sbp)}/MWh`:''}${hh.mid!=null&&isFinite(hh.mid)?` against a market index of ${fmtP(hh.mid)}`:''}.`,src:"Elexon's settlement stack (accepted offers) and system prices.",how:'Accepted volume × price for offers in each half-hour (the stack basis, not cashflows); the largest.',j:'cost:moneySec',jl:'Cost by half-hour'});
+  const st=M.stations.filter(r=>r.off>0).sort((a,b)=>b.off-a.off)[0];
+  if(st){const x=isFinite(st.price)&&M.midAvg>0?st.price/M.midAvg:NaN;
+    R.push({k:'Generator activity',f:st.label,t:`paid ${fmtM(st.off)} to turn up, the most of any station${ownText(st)?` (${ownText(st)})`:''}${isFinite(x)?`, at an average ${fmtN(x,1)}× the market index`:''}. ${F.nFlag} station${F.nFlag===1?' was':'s were'} at ${F.T}× or more.`,src:"Elexon indicative settlement cashflows by unit, grouped by station; ConstraintIQ's owner map.",how:'Gross offer payments by station; average accepted offer price ÷ the day\'s average market index.',j:'units:rankSec',jl:'The station table'})}
+  const B=F.B,L=B.list,bo=L.reduce((a,x)=>a+x.off,0);
+  R.push(L.length?{k:'Battery participation',f:`${L.length} batteries`,t:`had accepted actions and were paid ${fmtM(bo)} to turn up (${pct(M.cfOff>0?bo/M.cfOff:NaN)} of gross offer payments). They turned up ${fmtN(B.bat.vol)} MWh against gas's ${fmtN(B.gas.vol)} MWh.`,src:"Elexon cashflows and settlement stack for the battery units in ConstraintIQ's battery list.",how:'Gross offer payments and accepted turn-up MWh for battery units, against gas (CCGT and OCGT). A day-on-day change needs battery history the site does not keep yet.',j:'batteries:battSec',jl:'Batteries and gas'}
+    :{k:'Battery participation',f:'None',t:`No battery had accepted actions on ${dayLabel(M.D)}.`,src:"Elexon settlement data for the battery units in ConstraintIQ's battery list.",how:'Battery units with any accepted offer or bid.',j:'batteries:battSec',jl:'Batteries and gas'});
+  const NS=F.NS;
+  R.push({k:'Regional pattern',f:fmtM(NS.down),t:NS.down>0?`paid to turn ${fmtN(NS.downN)} unit${NS.downN===1?'':'s'} down in Scotland, while ${fmtM(NS.up)} was paid to turn plant up in England and Wales.`:`No unit in Scotland was paid to turn down; ${fmtM(NS.up)} was paid to turn plant up in England and Wales.`,src:'Elexon indicative settlement cashflows by unit and grid region.',how:'Gross bid payments to units in the North and South Scotland regions, against gross offer payments in the other 12; interconnectors left out.',j:'bids:downSec',jl:'Turn-down by region'});
+  const mr=M.rows.filter(r=>r.margin!=null&&isFinite(r.margin)),lo=mr.length?mr.reduce((a,r)=>r.margin<a.margin?r:a):null;
+  const hot=/MARGIN|CAPACITY|EMERGENCY|DEMAND CONTROL|NRAPM|HIGH RISK/i,W=(M.warns||[]).filter(w=>hot.test(w.type+' '+w.text));
+  const wm=M.rows.filter(r=>r.wind!=null&&r.wf!=null).map(r=>({...r,d:r.wind-r.wf})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d))[0];
+  if(lo||wm||W.length)R.push({k:'Forecast risk',f:lo?fmtMW(lo.margin):W.length?`${W.length} warning${W.length>1?'s':''}`:`${wm.d<0?'−':'+'}${fmtN(Math.abs(wm.d))} MW`,t:`${lo?`The lowest de-rated margin was ${fmtMW(lo.margin)}, from ${lo.t}. `:''}${W.length?`${W.length} margin or capacity warning${W.length>1?'s were':' was'} published. `:'No margin or capacity warning was published. '}${wm?`The biggest wind forecast miss was ${wm.d<0?'−':'+'}${fmtN(Math.abs(wm.d))} MW, from ${wm.t}.`:''}`,src:"Elexon's de-rated margin, NESO's system warnings and Elexon's day-ahead wind forecast against outturn.",how:'The smallest de-rated margin of the day; warnings whose type or text names margin or capacity; outturn minus forecast, largest either way.',j:'system:sysSec',jl:'The system charts'});
+  return R.slice(0,6)}
 function ccText(M,F){
-  const s1=`Balancing cost ${fmtM(F.total)} on ${dayLabel(M.D)}: ${fmtM(M.cfOff)} to turn plant up, ${M.cfBid<0?`less ${fmtM(-M.cfBid)} that generators paid NESO, net, for turn-down`:`${fmtM(M.cfBid)} for turn-down`}${M.trdOk?(M.trdCost<0?` and ${fmtM(-M.trdCost)} that NESO received, net, on trades`:` and ${fmtM(M.trdCost)} of NESO trades`):''}${isFinite(F.base)&&F.base>0?`, ${F.total>=F.base?"up":"down"} ${pct(Math.abs(F.total-F.base)/F.base)} on the average of the seven days before`:''}${isFinite(F.home)?`; spread over the day's demand that is about ${money(F.home)} for a home using ${fmtN(homeKwh())} kWh a year`:''}.`;
+  const s1=`Balancing Mechanism and trades ${fmtM(F.total)} on ${dayLabel(M.D)}: ${fmtM(M.cfOff)} to turn plant up, ${M.cfBid<0?`less ${fmtM(-M.cfBid)} that generators paid NESO, net, for turn-down`:`${fmtM(M.cfBid)} for turn-down`}${M.trdOk?(M.trdCost<0?` and ${fmtM(-M.trdCost)} that NESO received, net, on trades`:` and ${fmtM(M.trdCost)} of NESO trades`):''}${isFinite(F.base)&&F.base>0?`, ${F.total>=F.base?"up":"down"} ${pct(Math.abs(F.total-F.base)/F.base)} on the average of the seven days before`:''}${isFinite(F.home)?`; spread over the day's demand that is about ${money(F.home)} for a home using ${fmtN(homeKwh())} kWh a year`:''}.`;
   const s2=`${isFinite(F.share)?`${pct(F.share)} of the Balancing Mechanism money (${fmtM(F.sys)}) was for actions NESO flagged as system actions, against ${fmtM(F.en)} for energy balancing`:`System-flagged actions came to ${fmtM(F.sys)} and energy balancing to ${fmtM(F.en)}`}; NESO paid ${fmtM(F.NS.down)} to turn plant down in Scotland and ${fmtM(F.NS.up)} to turn plant up in England and Wales.`;
   const s3=`${isFinite(F.gasShare)?`From 16:00 to 19:00, gas gave ${pct(F.gasShare)} of the turn-up taken from gas and batteries (${fmtN(F.pg)} MWh against ${fmtN(F.pb)} MWh)`:'No turn-up was taken from gas or batteries from 16:00 to 19:00'}${F.top?`; the highest average offer was ${F.top.label} at ${fmtN(F.top.x,1)}× the market index`:''}.`;
   return [s1,s2,s3];
@@ -7071,16 +7170,21 @@ document.addEventListener('click',e=>{
 });
 function renderCC(){
   const M=MODEL,el=$('#ccBrief');if(!el)return;
-  if(!M){el.textContent='Loading the day…';return}
+  $('#ccDefsList').innerHTML=finDefs();
+  if(!M){el.textContent='Loading the day…';$('#ccFind').innerHTML='<li><p class="small muted">The findings appear once the day has loaded.</p></li>';return}
   $('#ccH').textContent=`GB grid balancing intelligence: ${dayLabel(M.D)}`;
   const dp=$('#dayPg'),cp=$('#ccDayPg');if(dp&&cp){cp.hidden=dp.hidden;if(dp.href)cp.href=dp.href}
-  if(!(M.cfOff>0)&&!M.trdCost){el.textContent='No balancing data published for this date yet. Indicative data usually appears the morning after the settlement day.';$('#ccKpis').innerHTML='';$('#ccKpis').removeAttribute('aria-busy');$('#ccPills').innerHTML='';renderCCI();navDots();return}
+  $('#ccStatus').innerHTML=ccStatus(M);
+  if(!(M.cfOff>0)&&!M.trdCost){el.textContent='No balancing data published for this date yet. Indicative data usually appears the morning after the settlement day.';$('#ccKpis').innerHTML='';$('#ccKpis').removeAttribute('aria-busy');$('#ccPills').innerHTML='';$('#ccFind').innerHTML='';$('#ccTot').textContent='';renderCCI();navDots();return}
   const F=ccFacts(M),[s1,s2,s3]=ccText(M,F);M.ccText=`${s1} ${s2} ${s3}`;
+  const N=ccNesoTot(M.D);
+  $('#ccTot').innerHTML=`<b>${esc(FIN.tot[0])}</b> (NESO, all services): ${N.v!=null?`<b class="tnum">${esc(fmtM(N.v))}</b>, against ${esc(fmtM(F.total))} for the Balancing Mechanism and trades`:esc(N.t)}. <button type="button" class="linkbtn" data-ccj="cost:costSec">Balancing costs by category ›</button>`;
+  $('#ccFind').innerHTML=ccFinds(M,F).map(x=>`<li><span class="fk">${esc(x.k)}</span><span class="ff tnum">${esc(x.f)}</span><p>${esc(x.t)}</p><p class="fs"><b>Source:</b> ${esc(x.src)}</p><p class="fs"><b>How:</b> ${esc(x.how)}</p><button type="button" class="linkbtn" data-ccj="${x.j}">${esc(x.jl)} ›</button></li>`).join('');
   el.innerHTML=[s1,s2,s3].map(esc).join(' ');
   $('#ccPills').innerHTML=`<button type="button" data-ccj="cost:moneySec">Where the money went ›</button><button type="button" data-ccj="bids:downSec">Turn-down and the north–south pattern ›</button><button type="button" data-ccj="batteries:battSec">Batteries and gas by half-hour ›</button>`;
   const K=[
-    ['Total balancing spend',fmtM(F.total),`Offers ${fmtM(M.cfOff)} · bids ${fmtM(M.cfBid)} · NESO trades ${M.trdOk?fmtM(M.trdCost):'–'}${isFinite(F.perMWh)?` · £${fmtN(F.perMWh,2)} per MWh of demand`:''}`,'cost:moneySec'],
-    ['Share flagged as system actions',isFinite(F.share)?pct(F.share):'–',`${fmtM(F.sys)} system-flagged against ${fmtM(F.en)} energy balancing`,'cost:moneySec'],
+    [FIN.bmt[0],fmtM(F.total),`Gross offers ${fmtM(M.cfOff)} · gross bids ${fmtM(M.cfBid)} · NESO trades ${M.trdOk?fmtM(M.trdCost):'–'}${isFinite(F.perMWh)?` · £${fmtN(F.perMWh,2)} per MWh of demand`:''}`,'cost:moneySec'],
+    ['Share flagged as system actions',isFinite(F.share)?pct(F.share):'–',`${fmtM(F.sys)} system-flagged against ${fmtM(F.en)} energy balancing (stack basis)`,'cost:moneySec'],
     ['Gas share of evening turn-up',isFinite(F.gasShare)?pct(F.gasShare):'–',`16:00–19:00, turn-up MWh from gas and batteries${F.topB?` · top battery ${F.topB.label}, £${fmtN(F.topB.perMW)} per MW`:''}`,'batteries:battSec'],
     ['Highest offer against the market',F.top?fmtN(F.top.x,1)+'×':'–',`${F.top?`${F.top.label}, ${fmtP(F.top.price)}/MWh against ${fmtP(M.midAvg)} · `:''}${F.nFlag} station${F.nFlag===1?'':'s'} at ${F.T}× or more`,'units:rankSec']];
   $('#ccKpis').removeAttribute('aria-busy');$('#ccKpis').innerHTML=K.map(k=>`<div class="kpi"><div class="kl">${esc(k[0])}</div><div class="kn">${esc(k[1])}</div><div class="ks">${esc(k[2])}</div><button type="button" class="linkbtn" data-ccj="${k[3]}">See the detail ›</button></div>`).join('');
@@ -7114,6 +7218,7 @@ ${down.length?`<h3>Paid most to turn down</h3><div class="scroll"><table class="
   el.innerHTML=h;
 }
 $('#ccIntelTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ci]');if(!b)return;CCI=b.dataset.ci;store.set('bmw_cci',CCI);renderCCI()});
+$('#ccDefsList').innerHTML=finDefs();$('#ccFind').innerHTML='<li><p class="small muted">The findings appear once the day has loaded.</p></li>';
 $('#ccCopy').addEventListener('click',async()=>{const M=MODEL;if(!M?.ccText)return;$('#ccMsg').textContent=await copyText(`${$('#ccH').textContent}\n\n${M.ccText}\n\nIndicative settlement. ${location.href}\n${STAMP}`)?'Brief copied.':'Could not copy.'});
 $('#ccShare').addEventListener('click',async()=>{syncUrl();$('#ccMsg').textContent=await copyText(location.href)?'Link copied.':'Copy the address bar to share this view.'});
 // previous and next day in the header
@@ -7152,7 +7257,7 @@ $('#railBtn').addEventListener('click',()=>{const on=!document.body.classList.co
 // the desktop app and morning alert, as a dialog
 function alertsOpen(on){const b=$('#alertsBand');b.classList.toggle('open',on);document.querySelector('.alertsBack')?.remove();
   if(on){const k=document.createElement('div');k.className='alertsBack';k.addEventListener('click',()=>alertsOpen(false));document.body.append(k);b.focus()}else $('#alertsBtn').focus()}
-$('#alertsBtn').addEventListener('click',()=>{closeSide();alertsOpen(true)});$('#alertsX').addEventListener('click',()=>alertsOpen(false));
+$('#alertsBtn').addEventListener('click',()=>{closeSide();alertsOpen(true)});$('#navAlerts').addEventListener('click',()=>{closeSide();alertsOpen(true)});$('#alertsX').addEventListener('click',()=>alertsOpen(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#alertsBand').classList.contains('open'))alertsOpen(false)});
 /* ---------- watchlist ---------- */
 // Stations starred in the station table, shown for the loaded day (bmw_watch). Three free; as many as you like with Pro.
@@ -8651,7 +8756,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{GB,GSP,chartNums,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>

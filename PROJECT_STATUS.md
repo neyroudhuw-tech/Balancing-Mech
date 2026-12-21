@@ -1,0 +1,157 @@
+# ConstraintIQ: project status
+
+Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
+
+Last updated: 21 December 2026, after WP-004.
+
+## Current position
+
+| Work package | Status |
+|---|---|
+| WP-001 Repository and architecture discovery | Complete, approved 21 December 2026 |
+| WP-002 Navigation restructuring | Complete |
+| WP-003 Visual design system | Complete |
+| WP-004 Command Centre | Complete |
+
+## Completed tasks
+
+### WP-001 (21 December 2026, audited at commit `a61d868`)
+
+Deliverables in `docs/audit/`:
+
+- `ARCHITECTURE_AUDIT.md`: hosts, structure, frontend, backend, data fetching, storage, jobs, auth, desktop, tests,
+  deployment.
+- `EXISTING_FEATURE_INVENTORY.md`: every page's features with their implementation location and tests, and the
+  register of existing calculations.
+- `ROUTE_INVENTORY.md`: all 22 `?p=` keys and aliases, 13 query parameters, Worker routes, desktop IPC channels, and
+  the work package routes checked against them.
+- `API_INVENTORY.md`: every live, build-time and published data source, with loaders, keys and terms.
+- `DATA_FLOW_DIAGRAM.md`: Mermaid diagrams for the system, reference data, a day load, periods, daily jobs, Europe.
+- `DEVELOPMENT_RISKS.md`: architecture, data integrity, security, licensing and delivery risks, and defects seen.
+
+No application code, data or configuration was changed.
+
+### WP-002 (21 December 2026)
+
+- The menu is now Home, then **Overview** (Command Centre, Live grid), **Grid intelligence** (Daily settlement, 48h forecasts,
+  What needs fixing), **Investment intelligence** (Where to build, Battery revenue, League tables), **Research** (Europe,
+  Insights, Compare days), **My workspace** (Your area, Dashboard builder, Alerts), **Data and documentation** (Data products
+  and specs, Balancing and your bill, the specification download, About) and **Administration** (Admin, only where Admin is
+  available). Pro and Appearance stay in the footer.
+- The heading of the group holding the current page is marked, as well as the page itself.
+- "Alerts" in My workspace opens the existing desktop app and morning alert dialog (the header bell still does too).
+- Not added, because they don't exist yet: Saved assets, Saved searches, Reports, a Methodology page. They go in when built
+  (no placeholders). "Balancing and your bill", which the master plan didn't place, sits in Data and documentation.
+- Fixed audit defect 1: `showPage` no longer redraws Your area on every page change.
+- Every `?p=` key and alias still works; no page removed. Files: `app/index.html`, `test/headless.test.mjs`, `CLAUDE.md`.
+- Tests: full suite 137/137 pass; the menu test now checks every group and its order, that no page is missing or listed
+  twice, the group marker, the Alerts item, and old links (`battrev`, `products`, `thr`). Checked in Chromium at
+  1440 × 900 (menu, keyboard Tab order, Enter on a link), the 64 px rail, and the phone drawer at 390 × 844 (it closes
+  after choosing a page).
+
+### WP-003 (21 December 2026)
+
+- `docs/DESIGN_SYSTEM.md`: the tokens, the components already in use (page headings, KPI cards, tables, charts, filters,
+  date selection, tabs, modals, tooltips, status, loading, error, empty and export controls), layout breakpoints and an
+  accessibility checklist. It names what exists; nothing was redesigned and no chart was changed.
+- Text colour tokens that meet WCAG AA in light and dark: `--link`, `--crit-ink`, `--ok`, plus `--muted`, `--good`,
+  `--bad`, which the page used but never defined. Error text and link-style buttons used series colours that were below
+  4.5:1 on white (`--crit` 4.4, `--offer` 4.1); they now use the AA tokens.
+- The header: from 901 px the alert bell stays on the date controls' row instead of wrapping onto a row of its own.
+- Errors: a failed load reads "X did not load: reason." with one full stop, and a browser network failure ("Failed to
+  fetch") is named as a connection failure (`failWords`). The evidence page had run the error into the next sentence.
+- The empty, visually hidden view heading on the Command Centre is no longer announced to screen readers.
+- Tests: full suite 138/138 (new design-system test: every colour variable is defined, text tokens meet 4.5:1 on cards,
+  canvas and mist in both themes, error wording). Checked in Chromium at 390, 1024, 1280, 1440 and 1920 px, light and
+  dark. Files: `app/index.html`, `test/headless.test.mjs`, `docs/DESIGN_SYSTEM.md`, `CLAUDE.md`.
+
+### WP-004 (21 December 2026)
+
+- **Money terms in one place** (`FIN`): gross offer payments, gross bid payments, net Balancing Mechanism cashflow,
+  NESO trades, Balancing Mechanism and trades, total balancing expenditure (NESO's own published daily cost), system
+  cost (flagged, the stack basis), estimated revenue and actual revenue, each with its source. Listed on the Command
+  Centre under "How these money figures are defined". No calculation changed.
+- The first figure was "Total balancing spend", which was the Balancing Mechanism plus NESO trades, not NESO's total.
+  It is now "Balancing Mechanism and trades", and NESO's own total for the day is shown beside it once NESO has
+  published it ("not published yet" until then). The brief's first sentence starts "Balancing Mechanism and trades £…".
+  The stack-based "share flagged as system actions" says it is on the stack basis.
+- **Data status** (`#ccStatus`): the settlement date, indicative settlement, when Elexon created the data, whether
+  every part loaded or which did not (context datasets, acceptance half-hours, physical notifications, boundary
+  forecasts), the comparison window, and whether NESO's total is published. A failed load says so there, and that an
+  earlier day is still on screen.
+- **Today's Grid Intelligence** (`#ccToday`, `ccFinds`): up to six findings: change in spend against the day before
+  and the seven-day average, the highest-cost half-hour, generator activity, battery participation, the regional
+  pattern and forecast risk. Each has its figure, source, how it is worked out and a link to its section. Neutral
+  wording. Battery participation gives the day only: a day-on-day change needs battery history the site doesn't keep.
+- The work package's 13-part structure maps onto what is there: heading and explanation, date and status, the brief
+  (three findings), the four figures and total expenditure at the top; cost by half-hour, generators and owners,
+  batteries, regions, interconnectors, generation and demand, forecasts and warnings in the explorer tabs and the
+  intelligence tabs, each with links to deeper pages.
+- Tests: full suite 138/138 (the command centre test now checks the status strip, the findings with sources and links,
+  the nine definitions with no duplicates, the relabelled figure, and the half-hour and forecast-risk findings on a
+  modified day). Checked in Chromium at 1440 and 390 px: with no Elexon access here, only the failed-load state could
+  be seen; the loaded state is covered by the headless tests. Files: `app/index.html`, `test/headless.test.mjs`,
+  `CLAUDE.md`, `PROJECT_STATUS.md`.
+
+## Test results
+
+| Check | Result |
+|---|---|
+| `npm test` (137 tests: 126 headless, 6 pages, 5 visits) | 137 pass, 0 fail (3 min 23 s) |
+| All ten `sync-*` scripts | "no change": generated blocks match `data/` |
+| Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
+| Real API data | **Not checked**: this cloud session cannot reach `data.elexon.co.uk` (network allow-list) |
+
+## Outstanding tasks
+
+- Owner approval of the audit and of the recommended order below.
+- Owner decisions listed under "Decisions needed".
+
+## Known defects (from the audit, not fixed)
+
+1. ~~`showPage` runs `renderArea()` on every page change~~ fixed in WP-002.
+2. Insights writes an empty `ins=` to the address before a piece is chosen. Cosmetic.
+3. `?p=admin` links never open Admin directly (by design). Note for WP-030.
+
+## Architectural decisions (recorded, not changed)
+
+- Keep the single-file, no-build page; it is what makes the desktop `file:` mode, the GitHub Pages copy and the
+  lone-file copy work. Any split would be its own proposal.
+- No backend or accounts exist. Features that need them wait for an owner decision (see below).
+- CLAUDE.md's standing rules (neutral wording, no placeholders, "what the data can't show", `STAMP` on exports,
+  British English) apply to every work package.
+
+## Decisions needed from the owner
+
+1. **Backend and accounts.** Saved items across devices, email alerts, sharing, scheduled reports and an enforceable
+   paid tier all need a server store and sign-in. Browser-only versions are possible for saving and alerts without
+   email. Needed before WP-012's "receive updates", WP-017, WP-020's saved items, WP-021 and WP-029.
+2. **Network access for verification.** Allow at least `data.elexon.co.uk` and `api.neso.energy` in the project's
+   cloud environment, or accept verification on the Cloudflare preview copy of each branch.
+3. **Deploy gate.** Whether to require `npm test` to pass before anything reaches `main` (a repository setting).
+
+## Recommended implementation order
+
+The master order holds, with these adjustments found by the audit:
+
+| Step | Work package | Why here |
+|---|---|---|
+| 1 | **WP-023 (documentation part only)**: FINANCIAL_DATA_DICTIONARY.md and CALCULATION_REGISTER.md, no code change | WP-004 must standardise financial terms and avoid conflicting definitions; the two money bases (cashflows vs stack) need defining first |
+| 2 | WP-002 Navigation | Regroup existing destinations only; keep every `?p=` key and alias; add Saved Assets, Searches, Alerts, Reports or Methodology only when they exist (no placeholders); fix defect 1 |
+| 3 | WP-003 Visual design system | Builds on the existing CSS variables and `LOOK` block |
+| 4 | WP-004 Command Centre | Uses step 1's terms |
+| 5 | **WP-019 Universal asset profiles** (moved up) | WP-005 station detail, WP-011, WP-019 entry points and WP-020 all depend on it |
+| 6 | WP-005 to WP-008 | Core market intelligence |
+| 7 | WP-024 provenance labels (moved up, partial) | Labels ACTUAL / INDICATIVE / ESTIMATED are needed by WP-009 and WP-010 |
+| 8 | WP-009, WP-010, WP-011 (with WP-025 ownership dates), WP-012 | WP-011's "historical ownership not replaced" needs WP-025's schema |
+| 9 | WP-013 to WP-016 | Research and Europe |
+| 10 | WP-017, WP-018 | Browser-only parts first unless decision 1 adds a backend |
+| 11 | WP-020 to WP-022 | Search, alerts, exports |
+| 12 | WP-023 (tests), WP-026 | Calculation tests and pipeline reliability |
+| 13 | WP-027 to WP-029 | Security, legal, commercial (WP-029 depends on decision 1 and the Open-Meteo licence) |
+| 14 | WP-030, then WP-031 to WP-033 | Admin and final QA |
+
+## Next recommended task
+
+WP-005, after the owner's approval. The WP-023 data dictionary (FINANCIAL_DATA_DICTIONARY.md, CALCULATION_REGISTER.md)
+is still recommended early: WP-004's `FIN` terms are the starting point for it.

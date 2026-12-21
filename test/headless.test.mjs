@@ -503,18 +503,39 @@ test('home: a first visit opens on what the site does and the day as five questi
   assert.deepEqual(errors, []);
 });
 
-test('the menu is Home, then the three products and the tools, with real links for every page', async () => {
+test('the menu is Home, then Overview, the intelligence and research groups, the workspace, documentation and Admin, with real links for every page', async () => {
   const {w} = await openPage();
   const groups = [...w.document.querySelectorAll('#pgTabs nav[aria-labelledby]')].map(n => [w.document.getElementById(n.getAttribute('aria-labelledby')).textContent, n.querySelectorAll('a[data-key]').length]);
-  assert.deepEqual(groups, [['Constraint intelligence', 7], ['Market opportunities', 4], ['Grid explained', 2], ['Workspace and tools', 2]]);
+  assert.deepEqual(groups, [['Overview', 2], ['Grid intelligence', 3], ['Investment intelligence', 3], ['Research', 3], ['My workspace', 2], ['Data and documentation', 3], ['Administration', 1]]);
+  // every group in order, with its pages in order (WP-002); Alerts opens the morning alert and the specification downloads, as before
+  const keys = id => [...w.document.querySelectorAll(`nav[aria-labelledby=${id}] a[data-key]`)].map(a => a.dataset.key);
+  assert.deepEqual(keys('nvOver'), ['overview', 'live']);
+  assert.deepEqual(keys('nvGrid'), ['day', 'forecasts', 'evidence']);
+  assert.deepEqual(keys('nvInv'), ['siting', 'batteries', 'owners']);
+  assert.deepEqual(keys('nvRes'), ['europe', 'insights', 'compare']);
+  assert.deepEqual(keys('nvWork'), ['area', 'builder']);
+  assert.deepEqual(keys('nvDocs'), ['data', 'guide', 'about']);
+  assert.ok(w.document.querySelector('nav[aria-labelledby=nvWork] #navAlerts'));
+  assert.ok(w.document.querySelector('nav[aria-labelledby=nvDocs] #specBtn'));
+  w.document.querySelector('#navAlerts').click(); assert.ok(w.document.querySelector('#alertsBand').classList.contains('open'));
+  w.document.querySelector('#alertsX').click(); assert.ok(!w.document.querySelector('#alertsBand').classList.contains('open'));
+  // the group of the page on screen is marked, and only that one
+  w.document.querySelector('#side a[data-key=siting]').click();
+  assert.deepEqual([...w.document.querySelectorAll('#pgTabs .sidehd.on')].map(e => e.id), ['nvInv']);
+  w.document.querySelector('#side a[data-key=compare]').click();
+  assert.deepEqual([...w.document.querySelectorAll('#pgTabs .sidehd.on')].map(e => e.id), ['nvRes']);
+  w.document.querySelector('#side a[data-key=home]').click();
+  assert.deepEqual([...w.document.querySelectorAll('#pgTabs .sidehd.on')].map(e => e.id), []);
   assert.equal(w.document.querySelector('#pgTabs nav:first-child a[data-key]').dataset.key, 'home');
-  // one league tables item; the live pulse is a status, not a link; alerts are a bell in the header; Pro, About, the specification and Admin sit in the footer strip
+  // one league tables item; the live pulse is a status, not a link; alerts are also a bell in the header; Pro sits in the footer strip
   assert.equal([...w.document.querySelectorAll('#side a')].filter(a => /League tables/.test(a.textContent)).length, 1);
   assert.equal(w.document.querySelector('#pulse').tagName, 'DIV'); assert.equal(w.document.querySelector('#pulse').getAttribute('role'), 'status');
   assert.ok(w.document.querySelector('header #alertsBtn')); assert.equal(w.document.querySelector('#side #alertsBtn'), null);
-  assert.deepEqual([...w.document.querySelectorAll('#aboutNav [data-key], #aboutNav button')].map(e => e.dataset.key || e.id), ['pro', 'about', 'specBtn', 'admin']);
+  assert.deepEqual([...w.document.querySelectorAll('#aboutNav [data-key], #aboutNav button')].map(e => e.dataset.key || e.id), ['pro']);
   const hrefs = [...w.document.querySelectorAll('#side a[data-key]')].map(a => a.getAttribute('href'));
-  for (const k of ['overview', 'live', 'day', 'forecasts', 'evidence', 'siting', 'area', 'batteries', 'owners', 'europe', 'guide', 'compare', 'builder', 'data', 'about', 'admin']) assert.ok(hrefs.includes('?p=' + k), k);
+  for (const k of ['home', 'overview', 'live', 'day', 'forecasts', 'evidence', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'compare', 'builder', 'data', 'pro', 'about', 'admin']) assert.ok(hrefs.includes('?p=' + k), k);
+  // every page the app can show is in the menu once (no page orphaned)
+  assert.equal(new Set(hrefs).size, hrefs.length);
 });
 
 test('charts: a line of the day\'s figures above the main charts, and 16:00 to 19:00 shaded on the half-hourly forecasts', async () => {
@@ -576,14 +597,37 @@ test('command centre: the dashboard’s first view, with a brief, four figures, 
   const secs = [...w.document.querySelectorAll('#pgData > section.band')].map(e => e.id);
   assert.ok(secs.indexOf('moneySec') < secs.indexOf('sysSec') && secs.indexOf('sysSec') < secs.indexOf('tarSec'));
   const brief = $('#ccBrief').textContent;
-  assert.match(brief, /^Balancing cost £[\d.]+m on /); assert.match(brief, /flagged as system actions|System-flagged/); assert.match(brief, /16:00 to 19:00/);
+  assert.match(brief, /^Balancing Mechanism and trades £[\d.]+m on /); assert.match(brief, /flagged as system actions|System-flagged/); assert.match(brief, /16:00 to 19:00/);
   assert.doesNotMatch(brief, /skip/i);
   assert.equal(w.document.querySelectorAll('#ccKpis .kpi').length, 4);
   assert.equal(w.document.querySelectorAll('#ccPills [data-ccj]').length, 3);
+  // WP-004: data status, Today's Grid Intelligence with sources and drill-downs, one set of money terms
+  const stat = $('#ccStatus').textContent;
+  assert.match(stat, /Settlement date: /); assert.match(stat, /Indicative settlement/); assert.match(stat, /Every part loaded|Incomplete: /); assert.match(stat, /NESO's total for the day: /);
+  const finds = [...w.document.querySelectorAll('#ccFind li')];
+  // the half-hour and forecast-risk findings appear only when the stack and the forecasts have something to show (this fake day has neither)
+  const keys = finds.map(li => li.querySelector('.fk').textContent);
+  assert.ok(finds.length >= 4 && finds.length <= 6, keys.join());
+  assert.deepEqual(keys.filter(k => !['Highest-cost half-hour', 'Forecast risk'].includes(k)), ['Change in spend', 'Generator activity', 'Battery participation', 'Regional pattern']);
+  for (const li of finds) { assert.match(li.textContent, /Source: /); assert.match(li.textContent, /How: /); assert.ok(li.querySelector('[data-ccj]'), li.textContent); }
+  assert.doesNotMatch($('#ccFind').textContent, /skip|because|caused/i);
+  assert.match($('#ccTot').textContent, /Total balancing expenditure/);
+  const defs = [...w.document.querySelectorAll('#ccDefsList dt')].map(d => d.textContent);
+  assert.deepEqual(defs, ['Gross offer payments', 'Gross bid payments', 'Net Balancing Mechanism cashflow', 'NESO trades', 'Balancing Mechanism and trades', 'Total balancing expenditure', 'System cost (flagged)', 'Estimated revenue', 'Actual revenue']);
+  assert.equal(new Set(defs).size, defs.length);
+  assert.equal($('#ccKpis .kpi .kl').textContent, 'Balancing Mechanism and trades');
+  { // with a dear half-hour, a margin and a wind miss, the other two findings appear, and there are never more than six
+    const T = w.__bmwTest, M0 = T.MODEL(), M = {...M0, rows: M0.rows.map(r => ({...r, off: r.sp === 5 ? 2.5e6 : 0, sbp: r.sp === 5 ? 320 : r.sbp, margin: r.sp === 6 ? 1800 : 5000, wf: r.wind + (r.sp === 10 ? 900 : 0)}))};
+    const X = T.ccFinds(M, T.ccFacts(M)), hh = X.find(x => x.k === 'Highest-cost half-hour'), fr = X.find(x => x.k === 'Forecast risk');
+    assert.ok(X.length <= 6, X.map(x => x.k + ':' + x.f).join());
+    assert.equal(hh.f, '02:00'); assert.match(hh.t, /^£2\.50?m of accepted offers .*system buy price was £320/);
+    assert.match(fr.t, /lowest de-rated margin was 1,800 MW, from 02:30/); assert.match(fr.t, /wind forecast miss was −900 MW, from 04:30/);
+  }
+  assert.doesNotMatch(w.document.querySelector('#pgData').textContent, /Total balancing spend/);
   // every dashboard section is in exactly one tab, except the map (beside the intelligence tabs) and the tools with pages of their own
   const tabs = [...w.document.querySelectorAll('#ccTabs [data-cct]')].map(b => b.dataset.cct);
   assert.deepEqual(tabs, ['cost', 'units', 'batteries', 'bids', 'trades', 'system']);
-  const all = [...w.document.querySelectorAll('#pgData>section.band')].map(e => e.id).filter(id => !['hero', 'mapSec', 'cmpSec', 'ownSec', 'alertsBand', 'ccTop', 'ccIntel'].includes(id));
+  const all = [...w.document.querySelectorAll('#pgData>section.band')].map(e => e.id).filter(id => !['hero', 'mapSec', 'cmpSec', 'ownSec', 'alertsBand', 'ccTop', 'ccIntel', 'ccToday'].includes(id));
   for (const id of all) assert.ok(tabs.includes($('#' + id).dataset.tab), id);
   assert.deepEqual(on(), ['costSec', 'moneySec']);
   $('#ccTabs [data-cct=batteries]').click();
@@ -622,7 +666,12 @@ test('command centre: the dashboard’s first view, with a brief, four figures, 
   const c = await openPage({url: 'https://example.test/?p=live'}); assert.equal(c.$('#pgData').dataset.view, 'live');
   const d = await openPage({url: 'https://example.test/?tab=trades&flag=3'}); assert.equal(d.$('#pgData').dataset.view, 'overview');
   assert.deepEqual([...d.w.document.querySelectorAll('#pgData>[data-tab].tabon')].map(e => e.id), ['trdSec']); assert.equal(d.$('#thr').value, '3');
-  for (const x of [{w}, b, c, d]) x.w.close();
+  // old links still open the same pages after the menu moved (WP-002): battrev, products, thr, and every page key
+  const e = await openPage({url: 'https://example.test/?p=battrev'}); assert.equal(e.T.PAGE(), 'battrev');
+  const f = await openPage({url: 'https://example.test/?p=products'}); assert.equal(f.T.PAGE(), 'products');
+  const g = await openPage({url: 'https://example.test/?p=owners&thr=4'}); assert.equal(g.$('#pgData').dataset.view, 'owners'); assert.equal(g.$('#thr').value, '4');
+  assert.equal(g.$('#nvInv').classList.contains('on'), true, 'the group of a linked page is marked from the start');
+  for (const x of [{w}, b, c, d, e, f, g]) x.w.close();
 });
 
 test('owner map in the page matches data/owners.csv', () => {
@@ -3768,7 +3817,7 @@ test('go-live: on a domain of its own the page finds its proxy, and the About pa
     $('footer.band [data-goabout]').click();
     assert.equal($('#pgAbout').hidden, false);
     assert.equal(w.localStorage.getItem('bmw_page'), 'about');
-    assert.equal($('#aboutNav [data-pg=about]').getAttribute('aria-current'), 'page');
+    assert.equal($('#side a[data-key=about]').getAttribute('aria-current'), 'page');
     const body = text($('#pgAbout'));
     assert.match(body, /No cookies, no advertising and no tracking scripts/);
     assert.match(body, /The address itself is not kept/);
@@ -3780,6 +3829,7 @@ test('go-live: on a domain of its own the page finds its proxy, and the About pa
     assert.match(text($('#aboutContact')), /please tell us at corrections@constraintiq\.uk, with the station/);
     assert.equal($('#aboutContact a').getAttribute('href'), 'mailto:corrections@constraintiq.uk');
     assert.equal($('#admBtn'), null, 'no Admin on a public domain');
+    assert.equal($('#nvAdmin'), null, 'nor its heading');
     assert.deepEqual(errors, []);
   } finally { w.close(); }
 });
@@ -3799,4 +3849,35 @@ test('pro: coming soon, with nothing to buy, and a watchlist of three stations',
   assert.match(t, /Coming soon/); assert.doesNotMatch(t, /£\d|Stripe|Pay /);
   assert.equal(p.w.document.querySelectorAll('[data-pro], a[href*="stripe"], input#proKeyIn').length, 0);
   assert.doesNotMatch(html, /stripe\.com|\/pay\/|ciq-pay|LICENCE_PUB/i);
+});
+
+// WP-003 design system: every colour variable the page uses is defined, and the text colours meet WCAG AA (4.5:1) on
+// cards, the canvas and mist in both themes. Failures read as one sentence, and an empty heading is never announced.
+test('design system: colour variables are defined, text colours meet AA in light and dark, failures read as a sentence', async () => {
+  const css = [...html.slice(0, 250000).matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n');
+  const defined = new Set([...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map(m => m[1]));
+  const runtime = new Set(['--mh']); // set from script when the map fills the window
+  const missing = [...new Set([...html.matchAll(/var\((--[a-z0-9-]+)\)/g)].map(m => m[1]))].filter(v => !defined.has(v) && !runtime.has(v));
+  assert.deepEqual(missing, [], 'colour variables used without a definition (or a fallback)');
+  // the last light-dark() definition of each variable wins, as in the browser
+  const val = {};
+  for (const m of css.matchAll(/(--[a-z0-9-]+)\s*:\s*light-dark\((#[0-9a-f]{6})\s*,\s*(#[0-9a-f]{6})\)/gi)) val[m[1]] = [m[2], m[3]];
+  const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+  for (const fg of ['--ink', '--link', '--crit-ink', '--ok']) for (const bg of ['--card', '--canvas', '--mist']) for (const t of [0, 1]) {
+    assert.ok(val[fg] && val[bg], fg + ' ' + bg);
+    assert.ok(ratio(val[fg][t], val[bg][t]) >= 4.5, `${fg} on ${bg} (${t ? 'dark' : 'light'}): ${ratio(val[fg][t], val[bg][t]).toFixed(2)}`);
+  }
+  for (const bg of ['--card', '--canvas']) assert.ok(ratio(val['--ink2'][0], val[bg][0]) >= 4.5, '--ink2 on ' + bg + ' (light)');
+  // text never uses a series colour that fails AA
+  assert.doesNotMatch(css, /\.err\{color:var\(--crit\)\}|\.linkbtn\{[^}]*color:var\(--offer\)/);
+  const {T, $, w} = await openPage();
+  try {
+    assert.equal(T.failWords(new TypeError('Failed to fetch')), 'the connection failed (offline, blocked, or the source did not answer)');
+    assert.equal(T.failWords('HTTP 503.'), 'HTTP 503');
+    assert.equal(T.failWords(''), 'no reason given');
+    // the dashboard's hidden view heading is empty on the Command Centre, so it is not shown to screen readers
+    assert.equal($('#viewH').textContent, '');
+    assert.equal(w.getComputedStyle($('#viewH')).display, 'none');
+  } finally { w.close(); }
 });
