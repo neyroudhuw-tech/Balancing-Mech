@@ -475,6 +475,9 @@ test('home: a first visit opens on what the site does and the day as five questi
   assert.doesNotMatch(text($('#homeBody .hmq')), /–/);
   assert.doesNotMatch(text($('#homeBody')), /skip/i);
   assert.match(text($('#homeBody .hmday')), /to balance the grid/);
+  assert.match(text($('#homeBody .hmday')), /(Latest settled day|Settlement day): /);
+  assert.equal(w.document.querySelectorAll('#homeBody .hmq .hmhow').length, 5, 'every finding says how it is worked out');
+  assert.ok(w.document.querySelectorAll('#homeBody .hmq [data-ccj]').length >= 4, 'and links to its chart');
   assert.match(text($('#homeBody')), /Connection queue dated 2031 to 2035.*GW/);
   // nothing beyond the day's own requests
   // copy the brief
@@ -1577,6 +1580,36 @@ test('your area: a council\'s projects by technology and status, its grid region
   assert.ok(Math.abs(T.pdata().S.reduce((a, r) => a + r.mw, 0) - X.P.reduce((a, p) => a + p.mw, 0)) < 1e-6);
   assert.deepEqual(errors, []);
   w.close();
+});
+
+test('where to build: screen a region, with its ranks, the queue, what batteries earn and how far to trust it', async () => {
+  const {$, w, T, text, errors} = await openPage({seed: w => Object.defineProperty(w.navigator, 'clipboard', {configurable: true, value: {writeText: async t => { w.__copied = t; }}})});
+  $('#side [data-pg=siting]').click();
+  const sel = $('#scrSel');
+  assert.ok(sel, 'a region select');
+  const X = T.siting(T.sitSource()), top = [...X.rows].filter(r => T.GSP[r.g]).sort((a, b) => b.down - a.down)[0];
+  assert.equal((X.rows.find(r => r.g === sel.value) || {down: 0}).down, top.down, 'opens on the region paid most to turn down');
+  assert.equal(sel.options.length, 14, 'all 14 regions');
+  const out = () => text($('#scrOut'));
+  if (top.down > 0) assert.match(out(), /Paid to turn down.*1st of 14 regions/);
+  assert.match(out(), /Batteries in the connection queue, (North Scotland|South Scotland|England and Wales)/);
+  assert.match(out(), /dated 2031 to 2035/);
+  assert.match(out(), /Not added up yet/);
+  assert.match(out(), /One day is a weak basis/);
+  assert.match(out(), /A screen, not a forecast/);
+  assert.doesNotMatch(out(), /NaN|undefined|Infinity/);
+  // another region, remembered
+  assert.ok(sel.options.length >= 2, `regions to choose from: ${sel.options.length}`);
+  const other = [...sel.options].find(o => o.value !== sel.value);
+  sel.value = other.value; sel.dispatchEvent(new w.Event('change', {bubbles: true}));
+  assert.equal(w.localStorage.getItem('bmw_scr'), other.value);
+  assert.match(out(), /England and Wales|Scotland/);
+  assert.doesNotMatch(out(), /NaN|undefined|Infinity/);
+  $('#scrOut [data-scr=copy]').click();
+  await new Promise(r => setTimeout(r, 0));
+  assert.match(w.__copied, new RegExp('^' + T.GSP[other.value] + ': a screen from '));
+  assert.match(w.__copied, /Source: ConstraintIQ/);
+  assert.deepEqual(errors, []);
 });
 
 test('where to build: a battery run through the half-hours of wind turned down, by its size and rule', async () => {

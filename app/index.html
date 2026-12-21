@@ -501,6 +501,8 @@ h1,.h1{letter-spacing:-.025em}h2{letter-spacing:-.015em}
 .band.hero{position:relative;overflow:hidden;border:0;color:#fff;
   background:radial-gradient(120% 140% at 100% 0%,rgba(0,214,125,.45) 0%,rgba(0,214,125,0) 55%),linear-gradient(135deg,#06291e 0%,#0a4a35 55%,#00804b 100%)}
 .band.hero .muted,.band.hero .kick{color:rgba(255,255,255,.72)}
+.est{font-style:italic;color:var(--ink2)}
+.scrbox{border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:18px 0;background:var(--mist)}.scrbox h2{margin-top:0}.scrk{margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
 /* Home: the pitch, the day's brief, three ways in */
 .hmtop{display:flex;flex-wrap:wrap;gap:28px 40px;align-items:flex-end}.hmtop>div:first-child{flex:999 1 520px;min-width:0}
 .hmtop h1{font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-size:clamp(30px,3.6vw,48px);line-height:1.1;margin:6px 0 0;max-width:22em}
@@ -509,10 +511,12 @@ h1,.h1{letter-spacing:-.025em}h2{letter-spacing:-.015em}
 .hmcta .hmw{background:#fff;color:#06291e;border:0}.hmcta .hmo{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45)}
 .hmday{flex:1 1 300px;min-width:0;background:rgba(3,20,12,.35);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:18px 20px}
 .hmday .big{font-family:'Space Grotesk',Inter,sans-serif;font-size:44px;font-weight:700;line-height:1;margin:8px 0 4px}
+.hmday .hmlive{background:none;border:0;padding:0;min-height:0;color:#fff;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .hmday dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 0}.hmday dt{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.72)}.hmday dd{margin:2px 0 0;font-weight:700}
 .hmq{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:18px}
 .hmq article{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
 #homeBody{--hmlink:light-dark(#00703f,#5fdca0)}.hmq .q{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--hmlink)}
+.hmq .hmhow{font-size:12px;color:var(--ink2);margin-top:auto;padding-top:6px;border-top:1px dashed var(--line)}#homeBody .hmq .linkbtn{color:var(--hmlink);font-weight:600}
 .hmq .f{font-family:'Space Grotesk',Inter,sans-serif;font-size:24px;font-weight:700}.hmq p{margin:0;font-size:14px;line-height:1.5}
 .hmways{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-top:18px}
 .hmways article{border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px}
@@ -1063,7 +1067,7 @@ body.rail .theme{flex-direction:column}
 
 <section class="band"><div class="wrap">
   <h2>2. Offers and bids: paying to turn up and turn down</h2>
-  <p class="lede">Anyone in the Balancing Mechanism posts two prices for every half-hour. NESO picks the cheapest that do the job, and checks they fit what the cables can carry.</p>
+  <p class="lede">Anyone in the Balancing Mechanism posts two prices for every half-hour. NESO generally takes the cheapest offers and bids that meet what the system needs at the time: where on the grid the power is, how fast a unit can respond and how long it can run. It checks they fit what the cables can carry. The full rules are in NESO's Balancing Principles Statement and the Grid Code.</p>
   <div class="gflow" aria-label="How the money flows">
     <div class="gstep"><b>Power stations, wind farms, batteries, cables from abroad</b><span>post prices to turn up or down</span></div>
     <div class="garrow" aria-hidden="true">→</div>
@@ -2772,7 +2776,7 @@ const RSORT={
 };
 function renderStationRank(){
   const M=MODEL,T=thr(),q=RS.q.trim().toLowerCase();
-  const all=M.stations.filter(r=>r.off>0).map((r,i)=>({...r,rank:i+1,own:ownText(r)}));
+  const all=M.stations.filter(r=>r.off>0).map((r,i)=>({...r,rank:i+1,own:ownText(r),via:ownersOf(r.key,r.lead)[0].via}));
   const zk=RS.zero?new Set((M.hold||[]).filter(h=>h.bmOnly>0).map(h=>h.u.id)):null;
   const keep=r=>(!q||[r.label,r.code,r.sub,r.key,r.own].join(' ').toLowerCase().includes(q))&&(!zk||r.units.some(u=>zk.has(u.id)));
   let list=q||zk?all.filter(keep):all.slice(0,TOPN);
@@ -2783,7 +2787,7 @@ function renderStationRank(){
   const th=(k,label,cls='',j)=>`<th class="${cls}"${RS.sort===k?` aria-sort="${k==='owner'||k==='name'?'ascending':'descending'}"`:''}><button type="button" class="sorth" data-sort="${k}">${esc(label)}</button>${j?' '+`<span class="jt" tabindex="0" data-tip="${esc(JT[j])}" aria-label="What is ${esc(label)}?">?</span>`:''}</th>`;
   const medal=n=>n<=3?`<span class="medal m${n}" data-tip="${['','Paid the most','Paid the second most','Paid the third most'][n]} to turn up on ${esc(dayLabel(M.D))}">${n}</span>`:n;
   $('#rank').innerHTML=`<thead><tr><th class="num">#</th>${th('name','Station')}${th('owner','Owner','',  'owner')}<th class="hide-sm">Lead party · region</th>${th('paid','Paid','num','paid')}<th class="num">${jt('Share','share')}</th>${th('vol','MWh','num')}${th('price','Avg £/MWh','num','price')}${th('x','× market','num','x')}<th class="num hide-sm">${jt('System','system')}</th><th class="hide-sm"></th></tr></thead><tbody>${
-    list.map(r=>{const x=r.price/M.midAvg;return `<tr${r.rank<=3?' class="top"':''}><td class="num">${medal(r.rank)}</td><td>${starBtn(r)}<b>${esc(r.label)}</b>${r.code?`<span class="code">${esc(r.code)}</span>`:''}</td><td>${r.own?esc(r.own):'<span class="muted">Not mapped</span>'}</td><td class="hide-sm">${esc(r.sub)}</td><td class="num"><b>${esc(fmtM(r.off))}</b></td><td class="num">${esc(pct(r.off/M.cfOff))}</td><td class="num">${esc(fmtN(r.vol))}</td><td class="num">${esc(fmtP(r.price))}</td><td class="num">${isFinite(x)?(x>=T?`<span class="flag">${esc(x.toFixed(1))}×</span>`:esc(x.toFixed(1))+'×'):'–'}</td><td class="num hide-sm">${esc(pct(r.sysShare))}</td><td class="barcell hide-sm"><span class="hbar" style="width:${(r.off/max*100).toFixed(1)}%"></span></td></tr>`}).join('')
+    list.map(r=>{const x=r.price/M.midAvg;return `<tr${r.rank<=3?' class="top"':''}><td class="num">${medal(r.rank)}</td><td>${starBtn(r)}<b>${esc(r.label)}</b>${r.code?`<span class="code">${esc(r.code)}</span>`:''}</td><td>${r.own?esc(r.own)+(r.via==='lead'?' <span class="tag" title="Taken from the company that trades the station (the lead party); not separately checked">by lead party</span>':''):'<span class="muted">Not mapped</span>'}</td><td class="hide-sm">${esc(r.sub)}</td><td class="num"><b>${esc(fmtM(r.off))}</b></td><td class="num">${esc(pct(r.off/M.cfOff))}</td><td class="num">${esc(fmtN(r.vol))}</td><td class="num">${esc(fmtP(r.price))}</td><td class="num">${isFinite(x)?(x>=T?`<span class="flag">${esc(x.toFixed(1))}×</span>`:esc(x.toFixed(1))+'×'):'–'}</td><td class="num hide-sm">${esc(pct(r.sysShare))}</td><td class="barcell hide-sm"><span class="hbar" style="width:${(r.off/max*100).toFixed(1)}%"></span></td></tr>`}).join('')
   }</tbody>`;
   renderWatch();
   if(!all.length)$('#rank').innerHTML='<tr><td class="empty">No offer payments for this date.</td></tr>';
@@ -3932,6 +3936,68 @@ function siting(src){
     ew:{up:sum(ew,'up'),gas:sum(ew,'gasUp'),o:sum(ew,'o'),c:sum(ew,'c'),a:sum(ew,'a'),p:sum(ew,'p')},
     noLoc:src.st.filter(s=>!ki[s.key]?.ic&&(s.down>0||s.off>0)&&!LOC[s.key]).reduce((a,s)=>a+(s.down||0)+Math.max(0,s.off),0)};
 }
+// Screen a region (Where to build): everything the site holds on one grid region, with how it ranks against the
+// others. A screening aid for research, not a forecast of what a project there would earn. Fetches nothing.
+let SCR=store.get('bmw_scr')||'';
+const SCR_CANT=['A screen, not a forecast: it says where money and projects have been, not what a new project would earn.',
+  'Turn-down money is what NESO paid generators to stop, not what storage would earn there; many wind farms bid to pay NESO instead, and their bids often reflect the subsidy they give up.',
+  'Projects and stations take the region of the nearest located station with one, so those near a boundary may sit in the next region.',
+  'REPD gives planning status, not connection dates; the connection queue gives the transmission area (North Scotland, South Scotland, or England and Wales), not the region.',
+  'Not in the data here: the network reinforcements NESO and the network companies have planned, headroom at local substations, and local planning policy.'];
+const rankTxt=r=>r?`${ordinal(r.i)} of ${r.n} regions`:'';
+// all 14 regions, those with nothing in the data at zero
+const scrRows=X=>REG_ORDER.filter(g=>GSP[g]).map(g=>X.rows.find(r=>r.g===g)||{g,region:GSP[g],down:0,up:0,gasUp:0,windDown:0,o:0,c:0,a:0,p:0,no:0,nc:0,perMW:NaN});
+function regScreen(X,g){
+  const rows=scrRows(X),x=rows.find(r=>r.g===g);if(!x)return null;
+  for(const r of rows){r.built=r.o+r.c;r.pipe=r.a+r.p;r.wsh=r.down>0?r.windDown/r.down:NaN}
+  const rank=k=>{const v=rows.filter(r=>isFinite(r[k])&&r[k]>0).sort((a,b)=>b[k]-a[k]),i=v.findIndex(r=>r.g===g);return i<0?null:{i:i+1,n:rows.length}};
+  const A=G2_AREAS.find(a=>a[2](g)),q=w=>TECQ.rows.filter(r=>r[0]===A[0]&&r[1]==='batt'&&r[2]===w).reduce((t,r)=>t+r[4],0);
+  const st=X.located.filter(s=>s.g===g);
+  let rev=null;
+  if(BR.X){const L=BR.X.list.filter(b=>b.reg===g&&b.mw>0&&isFinite(b.permw)),med=a=>{const v=[...a].sort((p,q)=>p-q);return v.length?v[Math.floor(v.length/2)]:NaN};
+    if(L.length){const mw=L.reduce((a,b)=>a+b.mw,0),pm=k=>L.reduce((a,b)=>a+b[k],0)/mw*BR.X.yr;
+      rev={n:L.length,mw,bm:pm('bm'),anc:pm('anc'),wsv:pm('ws'),all:pm('total'),med:med(L.map(b=>b.permw)),ws:!!BR.X.ws,anyAnc:!!BR.X.anc,per:`${dayLabel(BR.X.a)} to ${dayLabel(BR.X.b)}`}}}
+  return {g,x,n:rows.length,rDown:rank('down'),rPer:rank('perMW'),rPipe:rank('pipe'),rBuilt:rank('built'),area:A[1],q:{built:q('built'),to2030:q('to2030'),mid:q('2031-2035'),later:q('later')},
+    down:st.filter(s=>s.down>0).sort((a,b)=>b.down-a.down).slice(0,3),up:st.filter(s=>s.up>0).sort((a,b)=>b.up-a.up).slice(0,3),rev}}
+function scrText(X,S){const x=S.x,mw=v=>fmtN(v)+' MW';
+  const L=[`${x.region}: a screen from ${X.src.what}`,
+    `Paid to turn down: ${fmtM(x.down)}${S.rDown?` (${rankTxt(S.rDown)})`:''}${isFinite(x.wsh)?`, ${pct(x.wsh)} of it to wind`:''}.`,
+    `Paid to turn up: ${fmtM(x.up)}${x.up>0?`, ${pct(x.gasUp/x.up)} of it to gas`:''}.`,
+    `Storage operating or under construction: ${mw(x.built)}${S.rBuilt?` (${rankTxt(S.rBuilt)})`:''}; consented or in planning: ${mw(x.pipe)}${S.rPipe?` (${rankTxt(S.rPipe)})`:''}.`,
+    `Turn-down per MW of storage built or building: ${isFinite(x.perMW)?fmtM(x.perMW):'no storage built or building'}${S.rPer?` (${rankTxt(S.rPer)})`:''}.`,
+    `Batteries in the connection queue, ${S.area}: ${mw(S.q.built)} connected, ${mw(S.q.to2030)} dated by 2030, ${mw(S.q.mid)} dated 2031 to 2035, ${mw(S.q.later)} later.`,
+    S.rev?`Battery revenue here, ${S.rev.per} (${S.rev.n} batteries, ${mw(S.rev.mw)}), per MW a year: Balancing Mechanism ${fmtM(S.rev.bm)} and response and reserve ${fmtM(S.rev.anc)} (measured)${S.rev.ws?`, wholesale ${fmtM(S.rev.wsv)} (estimate)`:''}; ${fmtM(S.rev.all)} in all (the middle battery ${fmtM(S.rev.med)}).`:'Battery revenue: not added up yet.',
+    '', ...SCR_CANT.map(c=>'- '+c), '', STAMP];
+  return L.join('\n')}
+function scrOut(X){
+  const S=regScreen(X,SCR);if(!S)return '<p class="small muted">No figures for this region.</p>';const x=S.x,mw=v=>fmtN(v)+' MW';
+  const key=(l,v,sub)=>`<div class="kpi"><div class="kl">${esc(l)}</div><div class="kn">${esc(v)}</div><div class="ks">${esc(sub||'')}</div></div>`;
+  const sts=(L,k)=>L.length?L.map(s=>`${esc(s.label)} (${fmtM(s[k])}, ${esc(s.fuel||'fuel unknown')})`).join('; '):'none located here';
+  return `<div class="kpis scrk">${key('Paid to turn down',fmtM(x.down),[rankTxt(S.rDown),isFinite(x.wsh)?pct(x.wsh)+' to wind':''].filter(Boolean).join(' · '))}
+${key('Paid to turn up',fmtM(x.up),x.up>0?pct(x.gasUp/x.up)+' to gas':'')}
+${key('Storage built or building',mw(x.built),[rankTxt(S.rBuilt),`${fmtN(x.no+x.nc)} project${x.no+x.nc===1?'':'s'}`].filter(Boolean).join(' · '))}
+${key('Consented or in planning',mw(x.pipe),rankTxt(S.rPipe))}
+${key('Turn-down per MW of storage',isFinite(x.perMW)?fmtM(x.perMW):'No storage built',S.rPer?rankTxt(S.rPer)+' · not a revenue':'')}</div>
+<h3>Batteries in the connection queue, ${esc(S.area)}</h3>
+<p class="small">NESO's TEC register gives the transmission area, not the region: ${esc(mw(S.q.built))} connected, <b>${esc(mw(S.q.to2030))}</b> dated by 2030, <b>${esc(mw(S.q.mid))}</b> dated 2031 to 2035, ${esc(mw(S.q.later))} later. <button type="button" class="linkbtn" data-hmgo="queue">The queue against the constraints</button></p>
+<h3>What batteries here earn</h3>
+${S.rev?`<p class="small">Over ${esc(S.rev.per)}, the ${S.rev.n} batter${S.rev.n===1?'y':'ies'} here (${esc(mw(S.rev.mw))}), per MW a year: <b>Balancing Mechanism ${esc(fmtM(S.rev.bm))}</b> and <b>response and reserve ${esc(S.rev.anyAnc?fmtM(S.rev.anc):'not loaded')}</b>, both measured from settlement and auction results${S.rev.ws?`; <i>wholesale ${esc(fmtM(S.rev.wsv))}, an estimate</i> from planned output and the market index`:'; wholesale not estimated'}. <b>${esc(fmtM(S.rev.all))} in all</b> (the middle battery ${esc(fmtM(S.rev.med))}). Batteries often pay NESO in the Balancing Mechanism for energy taken in after selling it ahead, so that stream can be below zero on its own.</p>`
+  :`<p class="small">Not added up yet: battery revenue takes about 15 seconds for 30 days. <button type="button" class="linkbtn" data-regbr="${esc(S.g)}">Add it up, by region</button></p>`}
+<h3>Stations here</h3>
+<p class="small"><b>Paid most to turn down:</b> ${sts(S.down,'down')}.<br><b>Paid most to turn up:</b> ${sts(S.up,'up')}.</p>
+<h3>How far to trust it</h3>
+<ul class="small muted">${X.src.kind==='day'?'<li><b>One day is a weak basis.</b> Add up a period (a winter is best) for a screen worth acting on.</li>':''}${SCR_CANT.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
+<div class="btnrow"><button type="button" class="ghost" data-regst="${esc(S.g)}">Stations in this region (data)</button><button type="button" class="ghost" data-scr="copy">Copy the screen as text</button><span class="small muted" id="scrMsg" role="status"></span></div>`}
+function scrHtml(X){
+  if(!X.rows.some(r=>GSP[r.g]))return '';const rows=scrRows(X);
+  if(!rows.some(r=>r.g===SCR))SCR=[...rows].sort((a,b)=>b.down-a.down)[0].g;
+  return `<section class="scrbox" aria-labelledby="sitScr"><h2 id="sitScr">Screen a region</h2>
+<p class="small">Everything the site holds on one grid region in one place: the constraint money, the storage already there and planned, the connection queue, what batteries earn and the stations paid most, with how the region ranks against the others. A screening aid for research, not a forecast of what a project would earn.</p>
+<label class="f">Region <select id="scrSel">${rows.map(r=>`<option value="${esc(r.g)}"${r.g===SCR?' selected':''}>${esc(r.region)}</option>`).join('')}</select></label>
+<div id="scrOut" aria-live="polite">${scrOut(X)}</div></section>`}
+document.addEventListener('change',e=>{if(e.target.id!=='scrSel'||!SITX)return;SCR=e.target.value;store.set('bmw_scr',SCR);$('#scrOut').innerHTML=scrOut(SITX)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-scr]');if(!b||!SITX)return;const S=regScreen(SITX,SCR);if(!S)return;
+  copyText(scrText(SITX,S)).then(ok=>{const m=$('#scrMsg');if(m)m.textContent=ok?'Copied.':'Could not copy here.'})});
 // the findings, generated from the numbers; neutral
 function sitPoints(X){
   const pts=[],gw=v=>fmtN(v/1000,1)+' GW',top=X.rows.filter(x=>x.down>0).sort((a,b)=>b.down-a.down);
@@ -4032,6 +4098,7 @@ function renderSiting(){
 <p class="small">${X.src.kind==='period'?`From the period added up under Owners over a period: <b>${esc(X.src.what)}</b> (${X.src.days} day${X.src.days===1?'':'s'}).`:`From the loaded day, <b>${esc(X.src.what)}</b>. One day says little: add up a period for a fairer picture.`} Storage from ${esc(PIPE.ed)}.${X.src.kind==='day'&&!busy?' <button type="button" class="linkbtn" data-sit="winter">Add up winter to date</button>':''}</p>
 <div class="keys">${[['Paid to turn down',fmtM(X.down),X.scot.down>0&&X.down>0?pct(X.scot.down/X.down)+' in Scotland':''],['Paid to turn up, England and Wales',fmtM(X.ew.up),X.ew.up>0?pct(X.ew.gas/X.ew.up)+' to gas':''],['Storage in Scotland, built or building',fmtMW(X.scot.o+X.scot.c),`${fmtMW(X.scot.a+X.scot.p)} more consented or planned`],['Storage in GB, built or building',fmtMW(tot('o')+tot('c')),`${fmtMW(tot('a')+tot('p'))} consented or planned`]].map(([l,v,s])=>`<div class="mfig"><div class="fig-l">${esc(l)}</div><div class="mfn">${esc(v)}</div><div class="small muted">${esc(s)}</div></div>`).join('')}</div>
 <h2>What the data shows</h2><ul class="sitpts">${pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+${scrHtml(X)}
 <h2>The map</h2>
 <div class="pchips" role="group" aria-label="Layers">${chip('rf','Shade regions by turn-down','<i class="dotk" style="background:var(--q4)"></i>')}${chip('down','Paid to turn down','<i class="dotk" style="background:var(--bid)"></i>')}${chip('up','Paid to turn up','<i class="dotk" style="background:var(--offer)"></i>')}${PIPE_ORDER.map(s=>chip(s,`${PIPE_ST[s]} storage (${fmtN(Math.round(tot(s)/100)/10,1)} GW)`,sqk(s))).join('')}</div>
 <div class="mapbox sitmap" id="sitMap"></div>
@@ -6928,21 +6995,24 @@ function homeCards(M){
   let br=[];try{br=dayBrief(M,BRIEF_HIST)}catch(e){logErr('home: the brief',e)}
   const bd=br.find(x=>x.k==='bound'&&x.fig!=='0'),wd=br.find(x=>x.k==='tight'&&/^Wind/.test(x.h)),mr=M.rows.filter(r=>isFinite(r.margin)),lo=mr.length?mr.reduce((a,r)=>r.margin<a.margin?r:a):null;
   const C=[];
-  C.push({q:'What happened',f:fmtM(M.cfOff),t:`paid to turn plant up; ${M.stations.length>=8?`eight stations took ${pct(M.top8Share)} of it`:'a few stations took most of it'}. ${M.cfBid<0?`Turn-down netted ${fmtM(-M.cfBid)} back to NESO.`:`Turn-down cost ${fmtM(M.cfBid)}.`}`});
-  if(bd)C.push({q:'What lined up',f:bd.fig,t:`${bd.h.replace(/^Flagged money while/,'of the money for flagged system actions fell while')}.${wd?` Wind ran ${wd.fig.replace(/^[−+]/,'')} ${wd.fig[0]==='−'?'under':'over'} its forecast on average.`:''}`});
-  else C.push({q:'What lined up',f:isFinite(F.share)?pct(F.share):fmtM(F.sys),t:`${isFinite(F.share)?'of the Balancing Mechanism money was':'went'} for actions NESO flagged as system actions.${wd?` Wind ran ${wd.fig.replace(/^[−+]/,'')} ${wd.fig[0]==='−'?'under':'over'} its forecast on average.`:''}`});
-  C.push(own[0]?{q:'Who was paid',f:own[0].label,t:`${fmtM(own[0].net)} net${own[1]?`, then ${own[1].label} (${fmtM(own[1].net)})${own[2]?` and ${own[2].label} (${fmtM(own[2].net)})`:''}`:''}. Joint ventures split by stake.`}
-    :{q:'Who was paid',f:st?st.label:'–',t:st?`${fmtM(st.off)} to turn up, the most of any station.`:'No station was paid to turn up.'});
-  C.push(NS.down>0?{q:'Where',f:fmtM(NS.down),t:`paid to turn ${fmtN(NS.downN)} unit${NS.downN===1?'':'s'} down in Scotland, against ${fmtM(NS.up)} to turn plant up in England and Wales.`}
-    :{q:'Where',f:fmtM(NS.up),t:'paid to turn plant up in England and Wales; NESO paid no unit in Scotland to turn down.'});
-  C.push({q:"What's next",f:'48 hours',t:`NESO's demand forecast for tomorrow, the tightest margin and any capacity warnings.${lo?` The day's lowest de-rated margin was ${fmtMW(lo.margin)}, at ${lo.t}.`:''}`,go:'forecasts',gol:'Open the forecasts'});
+  C.push({q:'What happened',how:"Elexon's indicative settlement cashflows for every unit; the eight stations' share of the money paid to turn up.",j:'cost:moneySec',jl:'See where the money went',f:fmtM(M.cfOff),t:`paid to turn plant up; ${M.stations.length>=8?`eight stations took ${pct(M.top8Share)} of it`:'a few stations took most of it'}. ${M.cfBid<0?`Turn-down netted ${fmtM(-M.cfBid)} back to NESO.`:`Turn-down cost ${fmtM(M.cfBid)}.`}`});
+  if(bd)C.push({q:'What lined up',how:`NESO's day-ahead boundary forecasts (flow at 95% of the limit or more) set against the money for actions NESO flagged as system actions, half-hour by half-hour${wd?"; wind outturn against Elexon's day-ahead wind forecast":''}.`,j:'cost:moneySec',jl:'See the half-hours',f:bd.fig,t:`${bd.h.replace(/^Flagged money while/,'of the money for flagged system actions fell while')}.${wd?` Wind ran ${wd.fig.replace(/^[−+]/,'')} ${wd.fig[0]==='−'?'under':'over'} its forecast on average.`:''}`});
+  else C.push({q:'What lined up',how:`The system flag on each accepted action in Elexon's settlement stack${wd?"; wind outturn against Elexon's day-ahead wind forecast":''}.`,j:'cost:moneySec',jl:'See the half-hours',f:isFinite(F.share)?pct(F.share):fmtM(F.sys),t:`${isFinite(F.share)?'of the Balancing Mechanism money was':'went'} for actions NESO flagged as system actions.${wd?` Wind ran ${wd.fig.replace(/^[−+]/,'')} ${wd.fig[0]==='−'?'under':'over'} its forecast on average.`:''}`});
+  C.push(own[0]?{q:'Who was paid',how:"Net cashflow by owner group; stations shared by stake from ConstraintIQ's owner map (checked against sources, or by lead party where marked).",j:'units:rankSec',jl:'See the station table',f:own[0].label,t:`${fmtM(own[0].net)} net${own[1]?`, then ${own[1].label} (${fmtM(own[1].net)})${own[2]?` and ${own[2].label} (${fmtM(own[2].net)})`:''}`:''}. Joint ventures split by stake.`}
+    :{q:'Who was paid',how:"Offer cashflows by station.",j:'units:rankSec',jl:'See the station table',f:st?st.label:'–',t:st?`${fmtM(st.off)} to turn up, the most of any station.`:'No station was paid to turn up.'});
+  const whereHow="Bid cashflows NESO paid to units in the North and South Scotland grid regions, against offer cashflows to the other 12 regions; interconnectors left out.";
+  C.push(NS.down>0?{q:'Where',how:whereHow,j:'bids:downSec',jl:'See turn-down by region',f:fmtM(NS.down),t:`paid to turn ${fmtN(NS.downN)} unit${NS.downN===1?'':'s'} down in Scotland, against ${fmtM(NS.up)} to turn plant up in England and Wales.`}
+    :{q:'Where',how:whereHow,j:'bids:downSec',jl:'See turn-down by region',f:fmtM(NS.up),t:'paid to turn plant up in England and Wales; NESO paid no unit in Scotland to turn down.'});
+  C.push({q:"What's next",how:"NESO's day-ahead demand forecast and Elexon's de-rated margin.",f:'48 hours',t:`NESO's demand forecast for tomorrow, the tightest margin and any capacity warnings.${lo?` The day's lowest de-rated margin was ${fmtMW(lo.margin)}, at ${lo.t}.`:''}`,go:'forecasts',gol:'Open the forecasts'});
   return {C,F,st,own}}
 function renderHome(){
   const el=$('#homeBody');if(!el||PAGE!=='home')return;const M=MODEL,ok=M&&(M.cfOff>0||M.trdCost);
   const H=ok?homeCards(M):null,F=H?.F,tight=ok?homeTight(M):null,ci=M?.mix?.ci,q=TECQ.rows.filter(r=>r[2]==='2031-2035').reduce((a,r)=>a+r[4],0);
   const b=(k,l,at)=>`<button type="button" data-hmgo="${k}"${at?` data-hmat="${at}"`:''}>${esc(l)}</button>`;
-  const day=ok?`<p class="small" style="margin:0;color:rgba(255,255,255,.8)">${esc(dayLabel(M.D))} · indicative settlement</p><p class="big tnum">${fmtM(F.total)}</p><p class="small" style="margin:0;color:rgba(255,255,255,.86)">to balance the grid${M.trdOk?': Balancing Mechanism and NESO trades':''}</p>
-<dl><div><dt>Tightest boundary</dt><dd>${tight?esc(tight.b.short):'None near its limit'}</dd></div><div><dt>Paid most</dt><dd>${H.st?`${esc(H.st.label)}, ${fmtM(H.st.off)}`:'–'}</dd></div><div><dt>Owner group</dt><dd>${H.own[0]?`${esc(H.own[0].label)}, ${fmtM(H.own[0].net)} net`:'–'}</dd></div><div><dt>Carbon</dt><dd class="tnum">${ci&&isFinite(ci.avg)?`${fmtN(ci.avg)} g/kWh`:'Not loaded'}</dd></div></dl>`
+  const latest=M&&M.D>=shift(londonToday(),-2);
+  const day=ok?`<p class="small" style="margin:0;color:rgba(255,255,255,.8)"><b>${latest?'Latest settled day':'Settlement day'}:</b> ${esc(dayLabel(M.D))} · indicative</p><p class="big tnum">${fmtM(F.total)}</p><p class="small" style="margin:0;color:rgba(255,255,255,.86)">to balance the grid${M.trdOk?': Balancing Mechanism and NESO trades':''}</p>
+<dl><div><dt>Tightest boundary</dt><dd>${tight?esc(tight.b.short):'None near its limit'}</dd></div><div><dt>Paid most</dt><dd>${H.st?`${esc(H.st.label)}, ${fmtM(H.st.off)}`:'–'}</dd></div><div><dt>Owner group</dt><dd>${H.own[0]?`${esc(H.own[0].label)}, ${fmtM(H.own[0].net)} net`:'–'}</dd></div><div><dt>Carbon</dt><dd class="tnum">${ci&&isFinite(ci.avg)?`${fmtN(ci.avg)} g/kWh`:'Not loaded'}</dd></div></dl>
+<p class="small" style="margin:14px 0 0;color:rgba(255,255,255,.8)">Settlement figures come the morning after. For the grid right now: <button type="button" class="hmlive" data-hmgo="live">Live grid</button></p>`
     :`<p style="margin:0">${M?'No balancing data published for this date yet. Indicative data usually appears the morning after the settlement day.':'Loading the latest day…'}</p>`;
   el.innerHTML=`<section class="band hero"><div class="wrap hmtop"><div>
 <div class="kick">GB electricity constraint intelligence</div>
@@ -6953,7 +7023,7 @@ function renderHome(){
 <section class="band" id="hmBrief" tabindex="-1"><div class="wrap">
 <div class="btnrow" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">The daily brief</h2>${ok?`<span class="btnrow"><button type="button" class="ghost" data-hmact="report">Download as a report (HTML)</button><button type="button" class="ghost" data-hmact="copy">Copy brief</button><span class="small muted" id="hmMsg" role="status"></span></span>`:''}</div>
 <p class="muted" style="margin:6px 0 0">Five questions, answered from the day's settlement data and NESO's forecasts: what lines up, not why.</p>
-${ok?`<div class="hmq">${H.C.map(c=>`<article><span class="q">${esc(c.q)}</span><span class="f tnum">${esc(c.f)}</span><p>${esc(c.t)}</p>${c.go?`<p>${b(c.go,c.gol)}</p>`:''}</article>`).join('')}</div>
+${ok?`<div class="hmq">${H.C.map(c=>`<article><span class="q">${esc(c.q)}</span><span class="f tnum">${esc(c.f)}</span><p>${esc(c.t)}</p><p class="hmhow"><b>How:</b> ${esc(c.how)}</p><p>${c.j?`<button type="button" class="linkbtn" data-ccj="${c.j}">${esc(c.jl)}</button>`:''}${c.go?b(c.go,c.gol):''}</p></article>`).join('')}</div>
 <p class="small muted" style="margin:14px 0 0">Indicative settlement; later runs will move it. Cashflow is not profit. Contains BMRS data © Elexon Limited; supported by National Energy SO Open Data. ${b('day','The whole day in detail')} · ${b('about','How the figures are worked out')}</p>`:`<p>${M?'The brief appears once the day is published.':'Loading…'}</p>`}
 </div></section>
 <section class="band"><div class="wrap">
@@ -7287,7 +7357,7 @@ function renderBr(){
   brProgress();
   const X=BR.X;
   if(!X){el.innerHTML=BR.busy?'':`<p class="small muted">Choose a period and add it up. The Balancing Mechanism days are cached, so a period you have added up before loads quickly; the wholesale estimate downloads each battery's planned output (about 1.5 MB a day).</p>`;return}
-  const T=X.T,k=v=>`£${fmtN(v/1e3,1)}k`,pos=T.total>0&&T.bm>=0&&T.anc>=0&&T.ws>=0,sh=v=>pos?pct(v/T.total)+' of the total':v<0?'Paid out, net':'';
+  const T=X.T,k=v=>`${v<0?'−':''}£${fmtN(Math.abs(v)/1e3,1)}k`,pos=T.total>0&&T.bm>=0&&T.anc>=0&&T.ws>=0,sh=v=>pos?pct(v/T.total)+' of the total':v<0?'Paid out, net':'';
   const keys=[['Fleet, per MW a year',k(T.permw),`${X.list.length} batteries, ${fmtMW(T.mw)}`],['Earned in the period',fmtM(T.total),`${X.days} day${X.days===1?'':'s'}`],
     ['Balancing Mechanism',fmtM(T.bm),sh(T.bm)],['Response and reserve',X.anc?fmtM(T.anc):'Not loaded',X.anc?sh(T.anc):''],
     ['Wholesale (estimate)',X.ws?fmtM(T.ws):'Not estimated',X.ws?sh(T.ws):'']];
@@ -7303,8 +7373,8 @@ function renderBr(){
 <p class="prodlink"><button type="button" class="linkbtn" data-prod="battrevgrp">Data product: Battery revenue by owner, route to market or region ›</button></p>
 <h2>Batteries</h2>
 <div class="ctrl">${sel('sort',[['permw','Per MW a year'],['total','Total earned']],BR.sort,'Rank by')}${cardImgBtn('#brTbl','What batteries earned, per MW',`${dayLabel(X.a)} to ${dayLabel(X.b)}`)}</div>
-<div class="scroll" id="brTbl"><table class="instab"><thead><tr><th class="num">#</th><th>Battery</th><th>Owner group</th><th class="hide-sm">Route to market</th><th class="hide-sm">Region</th><th class="num">MW</th><th class="num">Balancing Mechanism</th><th class="num">Response and reserve</th><th class="num">Wholesale (est.)</th><th class="num">Total</th><th class="num">Per MW a year</th></tr></thead><tbody>
-${L.slice(0,N).map((x,i)=>`<tr><td class="num">${i+1}</td><td><b>${esc(x.name)}</b><span class="code">${esc(x.key)}</span></td><td>${esc(x.owner)}</td><td class="hide-sm">${esc(x.lead)}</td><td class="hide-sm">${esc(regLabel(x.reg||''))}</td><td class="num">${esc(fmtN(x.mw))}</td><td class="num">${esc(fmtM(x.bm))}</td><td class="num">${esc(X.anc?fmtM(x.anc):'–')}</td><td class="num">${esc(X.ws?fmtM(x.ws):'–')}</td><td class="num"><b>${esc(fmtM(x.total))}</b></td><td class="num"><b>${esc(isFinite(x.permw)?k(x.permw):'–')}</b></td></tr>`).join('')}
+<div class="scroll" id="brTbl"><table class="instab"><thead><tr><th class="num">#</th><th>Battery</th><th>Owner group</th><th class="hide-sm">Route to market</th><th class="hide-sm">Region</th><th class="num">MW</th><th class="num">Balancing Mechanism</th><th class="num">Response and reserve</th><th class="num"><i>Wholesale (estimate)</i></th><th class="num">Total</th><th class="num">Per MW a year</th></tr></thead><tbody>
+${L.slice(0,N).map((x,i)=>`<tr><td class="num">${i+1}</td><td><b>${esc(x.name)}</b><span class="code">${esc(x.key)}</span></td><td>${esc(x.owner)}</td><td class="hide-sm">${esc(x.lead)}</td><td class="hide-sm">${esc(regLabel(x.reg||''))}</td><td class="num">${esc(fmtN(x.mw))}</td><td class="num">${esc(fmtM(x.bm))}</td><td class="num">${esc(X.anc?fmtM(x.anc):'–')}</td><td class="num est">${esc(X.ws?fmtM(x.ws):'–')}</td><td class="num"><b>${esc(fmtM(x.total))}</b></td><td class="num"><b>${esc(isFinite(x.permw)?k(x.permw):'–')}</b></td></tr>`).join('')}
 </tbody></table></div>
 ${L.length>N?`<p class="small muted">The top ${N} of ${L.length}; every battery is in the data product.</p>`:''}
 <p class="prodlink"><button type="button" class="linkbtn" data-prod="battrev">Data product: Battery revenue by battery ›</button></p>
