@@ -1,5 +1,5 @@
 // BM Winners: desktop shell (window, tray, single instance, start with Windows)
-const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell, Notification, safeStorage } = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell, Notification, safeStorage, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const europe = require('./europe');
@@ -220,6 +220,25 @@ if (!app.requestSingleInstanceLock()) {
   ipcMain.handle('bmw:aiAsk', async (_e, body) => {
     try { return await askClaude(body); }
     catch (e) { return { error: e.message, code: e.code || '' }; }
+  });
+
+  // Reports as PDF: the page sends a report's HTML (inline styles, no scripts); it is laid out in a hidden
+  // window with JavaScript off, printed to A4 and saved where the user chooses.
+  ipcMain.handle('bmw:pdf', async (_e, html, name) => {
+    const tmp = path.join(app.getPath('temp'), `constraintiq-report-${process.pid}-${Date.now()}.html`);
+    let w = null;
+    try {
+      const file = String(name || 'constraintiq-report.pdf').replace(/[\\/:*?"<>|]+/g, '-').replace(/\.html?$/i, '').replace(/(\.pdf)?$/i, '.pdf');
+      fs.writeFileSync(tmp, String(html || ''), 'utf8');
+      w = new BrowserWindow({ show: false, webPreferences: { javascript: false, sandbox: true, contextIsolation: true } });
+      await w.loadFile(tmp);
+      const pdf = await w.webContents.printToPDF({ pageSize: 'A4', printBackground: true });
+      const r = await dialog.showSaveDialog(win && !win.isDestroyed() ? win : undefined, { defaultPath: path.join(app.getPath('downloads'), file), filters: [{ name: 'PDF', extensions: ['pdf'] }] });
+      if (r.canceled || !r.filePath) return { canceled: true };
+      fs.writeFileSync(r.filePath, pdf);
+      return { path: r.filePath };
+    } catch (e) { logError('pdf', e); return { error: e.message }; }
+    finally { if (w && !w.isDestroyed()) w.destroy(); try { fs.unlinkSync(tmp); } catch (_) {} }
   });
 
   app.on('second-instance', showWin);

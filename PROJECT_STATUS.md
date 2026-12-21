@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-021.
+Last updated: 21 December 2026, after WP-022.
 
 ## Current position
 
@@ -28,7 +28,8 @@ Last updated: 21 December 2026, after WP-021.
 | WP-018 Data Products and Specs | Complete, merged to main (PR 45) |
 | WP-019 Universal Asset Profiles | Complete, merged to main (PR 46) |
 | WP-020 Universal Search | Complete, merged to main (PR 47) |
-| WP-021 Central Alerts | Complete (email as a draft only: no server) |
+| WP-021 Central Alerts | Complete, merged to main (PR 48) |
+| WP-022 Consistent Exports and Reporting | Complete (PDF through the print window in a browser; A4 file in the desktop app) |
 
 ## Completed tasks
 
@@ -475,6 +476,32 @@ No application code, data or configuration was changed.
 - Not done: email or push sent by the site (needs a server), alerts on Europe data.
 - Tests: new WP-021 test; the menu test now expects Alerts as a page.
 
+### WP-022 (21 December 2026)
+
+- **One report shell** (`repStd`): every report (Insights, the home brief, Where to build's brief, the site screening
+  report, Your area's committee brief, saved areas compared, the period report, dashboard reports) now opens with the
+  ConstraintIQ header and a facts box: report, dates, what is shown (filters), when it was generated (London time and
+  ISO) and a link back to the view; and ends with data sources (from the catalogue's `DATASETS`, with licences),
+  methodology and data limitations where the report did not already carry them. `REP_PARTS` lists the ten parts the
+  work package asks for; `repAudit` checks a report for them. Added where missing: key findings and a bar chart for
+  saved areas compared, key figures for dashboard reports (each tile's largest value and any AI commentary), a
+  "Key findings" heading on the period report, and the map on the site screening report.
+- **PDF**: every report button has a "Save as PDF" twin (`data-fmt="pdf"`, `repOut`, `reportPdf`). In the desktop app
+  the main process lays the report out in a hidden window with JavaScript off, prints it to A4 (`printToPDF`) and asks
+  where to save it (`bmw:pdf`, `window.bmw.pdf`). In a browser the report is printed from a hidden frame and the print
+  window's "Save as PDF" makes the file (no PDF library: the page has no build step). Reports carry A4 print rules
+  (`@page`, no breaks inside tables, charts or figures, colours kept).
+- **CSV**: every CSV ends with `#` lines before `STAMP`: export, dates, filters, generated, and the link to the view
+  (`csvMeta`). The station table's CSV now follows its search and "paid with no plan to run" filter and order;
+  market checks follow the type shown; the data dictionary follows its search. Other formats (JSON, notebooks, PNG)
+  are unchanged.
+- Live check (21 December 2026, day 20 December): the day insight, Where to build brief, North Scotland screening
+  report, a committee brief and saved areas compared all carried every part with no blanks; printed to A4 in
+  Chromium as 3 to 7 pages.
+- Not done: PDF made inside a browser without the print window (would need a PDF library), and the specification
+  download (documentation rather than a report) keeps its own layout.
+- Tests: new WP-022 test; the period, saved areas and dashboard report tests check every standard part.
+
 ## Live data check (21 December 2026)
 
 Network access to Elexon, NESO, Carbon Intensity, Octopus and Open-Meteo was allowed on 21 December 2026, so the page
@@ -505,7 +532,7 @@ Where to build (use built-in data), the Live grid map (BOALF and PN loaded as pa
 
 | Check | Result |
 |---|---|
-| `npm test` (159 tests after WP-021) | 159 pass, 0 fail (about 5 min) |
+| `npm test` (160 tests after WP-022) | 160 pass, 0 fail (about 5 min) |
 | All ten `sync-*` scripts | "no change": generated blocks match `data/` |
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
 | Real API data | Checked 21 December 2026 (see Live data check) |

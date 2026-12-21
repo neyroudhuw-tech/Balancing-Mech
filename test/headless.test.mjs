@@ -1514,6 +1514,7 @@ test('period against a year earlier: week by week, regions, map layers and the r
   // the standalone report: no scripts, the tables, the week chart and the map
   $('#ownRepBtn').click();
   const html = await p.blobText();
+  assert.deepEqual(Object.entries(T.repAudit(html)).filter(([, v]) => !v).map(([k]) => k), [], 'every standard part (WP-022)');
   assert.match(html, /^<!DOCTYPE html>/);
   assert.doesNotMatch(html, /<script/i);
   assert.match(html, /Who got paid to balance Britain's grid/);
@@ -1725,9 +1726,15 @@ test('data catalogue (WP-018): datasets with provenance, dictionary, calculation
   $('#ddQ').value = 'offers_gbp'; $('#ddQ').dispatchEvent(new w.Event('input', {bubbles: true}));
   const hits = [...w.document.querySelectorAll('#ddOut tbody tr')];
   assert.ok(hits.length > 0 && hits.every(r => /offers_gbp/.test(text(r))));
+  // the CSV holds what the search shows (WP-022), then every column once the search is cleared
   w.document.querySelector('#catBody [data-dsact=dictcsv]').click();
   csv = await blobText();
   assert.equal(csv.split('\r\n')[0], 'product,product_name,table,column,name,type,description');
+  assert.equal(csv.split('\r\n').filter(l => l && !l.startsWith('#')).length - 1, +text($('#ddOut')).match(/^([\d,]+) of/)[1].replace(/,/g, ''));
+  assert.match(csv, /\r\n# Filters: Search: offers_gbp\r\n/);
+  $('#ddQ').value = ''; $('#ddQ').dispatchEvent(new w.Event('input', {bubbles: true}));
+  w.document.querySelector('#catBody [data-dsact=dictcsv]').click();
+  csv = await blobText();
   assert.equal(csv.split('\r\n').filter(l => l && !l.startsWith('#')).length - 1, all);
   // API documentation: ConstraintIQ's addresses, the requests the page makes for the loaded day, an example CSV
   w.document.querySelector('#catBody [data-cattab=api]').click();
@@ -2022,6 +2029,8 @@ test('data product filters change the chart, the preview and both downloads', as
   // every CSV ends with the source stamp, as a comment line
   assert.match(csv.pop(), /^# Source: ConstraintIQ \(constraintiq\.uk\), from public data/);
   assert.equal(csv[0], 'group,key,owner_groups,offers_gbp,bids_gbp,net_gbp,share_of_offers,offer_mwh,avg_offer_price,x_market,system_share,stations,units');
+  assert.ok(csv.some(l => /^# Filters: .*RWE/.test(l)), 'the filters are stated (WP-022)');
+  csv = csv.filter(l => !l.startsWith('#'));
   assert.equal(csv.length, 3);
   assert.match(csv[1], /^Didcot B,DIDCB,RWE,500000,-10000,490000,0\.7143,/);
   $('#prodBody [data-pact=dl-detail]').click();
@@ -2331,6 +2340,7 @@ test('your area: the local profile, constraint history from saved days, and save
   w.__lastBlob = null; $('#arSaved [data-ar-act=cmprep]').click();
   const rep = await blobText();
   assert.match(rep, /^<!DOCTYPE html>/); assert.match(rep, /Saved areas compared/); assert.doesNotMatch(rep, /<script/i);
+  assert.deepEqual(Object.entries(T.repAudit(rep)).filter(([, v]) => !v).map(([k]) => k), [], 'every standard part (WP-022)');
   // the brief carries the local profile
   w.__lastBlob = null; $('#areaBody [data-ar-act=report]').click();
   const brief = await blobText();
@@ -4691,6 +4701,9 @@ test('dashboard builder (WP-017): role templates on real data, duplicate, share 
   assert.match(text($('.bdue')), /weekly report for this dashboard is due/);
   assert.equal($('#side [data-key=builder] .ndot').hidden, false, 'the menu marks a report due');
   const html = T.bldReport(T.getBld().cur);
+  // every standard part; jsdom draws no tile charts, so only the charts can be missing here (WP-022)
+  assert.deepEqual(Object.entries(T.repAudit(html)).filter(([, v]) => !v).map(([k]) => k).filter(k => k !== 'charts'), []);
+  assert.match(html, /<h2>Key figures<\/h2><ul><li>/);
   assert.match(html, /<h2>System buy price against the market index<\/h2>/);
   assert.match(html, /Source: ConstraintIQ/);
   assert.ok(!/<script/i.test(html), 'no scripts in the report');
@@ -5084,4 +5097,82 @@ test('design system: colour variables are defined, text colours meet AA in light
     assert.equal($('#viewH').textContent, '');
     assert.equal(w.getComputedStyle($('#viewH')).display, 'none');
   } finally { w.close(); }
+});
+
+/* ---------- consistent exports (WP-022) ---------- */
+
+test('consistent exports (WP-022): every report carries the standard parts, saves as HTML or PDF, and CSVs say what they show', async () => {
+  const pdfs = [], p = await openPage({url: 'https://constraintiq.uk/?p=siting', bmw: () => ({pdf: async (html, name) => { pdfs.push({html, name}); return {path: 'C:\\Users\\x\\Downloads\\' + name}; }})});
+  const {$, w, T, text, blobText, until, errors} = p;
+  const missing = html => Object.entries(T.repAudit(html)).filter(([, v]) => !v).map(([k]) => k);
+  // the report shell: brand, title, dates, what is shown, when it was made, a link back, then sources, method and limitations
+  const S = T.repStd('<!DOCTYPE html><html><head><title>t</title></head><body><h1>T</h1><p>x</p></body></html>', {kind: 'Test', title: 'A test', dates: 'Mon, 1 Dec 2026', filters: ['Region: North Scotland', ''], ds: ['elx-cf', 'nope'], method: ['How.'], limits: ['Not this.']});
+  const d = new w.DOMParser().parseFromString(S, 'text/html');
+  assert.equal(d.querySelector('[data-rep=brand]').textContent.replace(/\s+/g, ' ').trim(), 'ConstraintIQ GB electricity-market intelligence · constraintiq.uk Test');
+  assert.equal(d.querySelector('[data-rep=dates]').textContent, 'Mon, 1 Dec 2026');
+  assert.equal(d.querySelector('[data-rep=filters]').textContent, 'Region: North Scotland');
+  assert.match(d.querySelector('[data-rep=made] time').getAttribute('datetime'), /^\d{4}-\d\d-\d\dT/);
+  assert.match(d.querySelector('.cq-meta').textContent, /Open this view.*https:\/\/constraintiq\.uk\/\?p=siting/);
+  assert.equal(d.querySelectorAll('.cq-std h2[data-rep=src] + ul li').length, 1, 'unknown datasets are left out');
+  assert.match(d.querySelector('.cq-std').textContent, /Indicative settlement cashflows and volumes \(Elexon.*Licence: .*Methodology.*How\..*Data limitations.*Not this\..*Source: ConstraintIQ/s);
+  assert.match(S, /@page\{size:A4/);
+  assert.deepEqual(missing(S), ['find', 'charts', 'tables']);
+  assert.equal(T.REP_PARTS.length, 10);
+  // every report the site makes from the loaded day has all ten parts (the day's insight has charts only when its bars have data)
+  const X = T.siting(T.sitSource()), g = Object.keys(T.GSP).find(g => T.siteAssess(X, g, null)), A = T.siteAssess(X, g, null);
+  const c = T.areaTotals().slice().sort((a, b) => b.n - a.n)[0].c;
+  const R = {sit: T.sitReport(X, []), scr: T.scrReport(A), area: T.arReport(T.area(c))};
+  for (const [k, h] of Object.entries(R)) {
+    assert.deepEqual(missing(h), [], k);
+    assert.doesNotMatch(h, /<script|undefined|NaN/, k);
+    assert.equal((h.match(/data-rep="brand"/g) || []).length, 1, k + ': one header');
+  }
+  assert.match(R.sit, /data-rep="dates">[^<]*\(the loaded day\)/);
+  assert.match(R.scr, /data-rep="filters">Region: [^<]+; Place: the region as a whole; Distance for nearby stations: 20 km/);
+  assert.match(R.area, new RegExp(`data-rep="filters">Council: ${c}`));
+  assert.match(R.area, /<h2 data-rep="limits">Data limitations<\/h2><ul><li>All Balancing Mechanism figures are indicative settlement/);
+  assert.deepEqual(missing(T.insReport(T.insFull(T.INS_PIECES.find(x => x.id === 'day')))).filter(k => k !== 'charts'), []);
+  // Save as PDF: in the desktop app the main process prints it to A4 and saves it; the page says where
+  const twin = $('#scrOut [data-scr=report][data-fmt=pdf]');
+  assert.equal(twin.textContent, 'Save as PDF');
+  twin.click();
+  await until(() => pdfs.length === 1);
+  assert.match(pdfs[0].name, /^constraintiq-site-screen-[a-z-]+\.pdf$/);
+  assert.match(pdfs[0].html, /^<!DOCTYPE html>.*class="cq-brand"/s);
+  await until(() => /Saved C:/.test($('#xpMsg').textContent));
+  assert.equal($('#xpMsg').hidden, false);
+  assert.equal(T.getREPFMT(), 'html', 'the choice is used once');
+  // the HTML button beside it still downloads HTML
+  w.__lastBlob = null; $('#scrOut [data-scr=report]:not([data-fmt])').click();
+  assert.match(await blobText(), /^<!DOCTYPE html>.*data-rep="made"/s);
+  assert.equal(pdfs.length, 1);
+  // in a browser the report is printed from a hidden frame, titled with the file name
+  w.bmw.pdf = undefined;
+  $('#scrOut [data-scr=report][data-fmt=pdf]').click();
+  const f = $('iframe.xpframe');
+  assert.ok(f, 'a hidden frame');
+  assert.equal(f.getAttribute('aria-hidden'), 'true');
+  assert.match(f.srcdoc, /<title>constraintiq-site-screen-[a-z-]+<\/title>/);
+  await until(() => errors.includes('Not implemented: window.print'));  // jsdom has no print window: the frame's print was called
+  // every report button has a PDF twin
+  for (const s of ['#sitBody [data-sit=report]', '#scrOut [data-scr=report]']) assert.equal(w.document.querySelectorAll(s + '[data-fmt=pdf]').length, 1, s);
+  assert.ok($('#ownRepPdf').disabled, 'the period report waits for a period');
+  // CSVs: the facts as # lines before STAMP, and the station table's search carried into its CSV
+  const M = T.MODEL(), st = M.stations.filter(s => s.off > 0), q = st[0].label;
+  T.RS.q = q;
+  w.__lastBlob = null; $('[data-csv=stations]').click();
+  const L = (await blobText()).split('\r\n'), body = L.filter(l => l && !l.startsWith('#')).slice(1), want = st.filter(s => [s.label, s.code, s.sub, s.key].join(' ').toLowerCase().includes(q.toLowerCase()));
+  assert.ok(body.length >= 1 && body.length <= want.length + 1, 'only matching stations');
+  const tail = L.filter(l => l.startsWith('#'));
+  assert.equal(tail[0], '# Export: Stations on the day');
+  assert.match(tail[1], /^# Dates: \w{3}, \d+ \w{3} 20\d\d \(indicative settlement\)$/);
+  assert.match(tail[2], new RegExp(`^# Filters: Search: ${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}; Sorted as the table`));
+  assert.match(tail[3], /^# Generated: .* \(20\d\d-\d\d-\d\dT[\d:.]+Z\)$/);
+  assert.match(tail[4], /^# View: https:\/\/constraintiq\.uk\//);
+  assert.match(tail.at(-1), /^# Source: ConstraintIQ/);
+  T.RS.q = '';
+  w.__lastBlob = null; $('[data-csv=stations]').click();
+  assert.equal((await blobText()).split('\r\n').filter(l => l && !l.startsWith('#')).length - 1, M.stations.filter(s => s.off || s.bid).length, 'no search: every station paid either way');
+  assert.equal(T.csvMeta({}).split('\r\n').length, 2, 'generated and the view, always');
+  assert.deepEqual(errors.filter(e => !/^Not implemented: window\.(focus|print)$/.test(e)), []);
 });
