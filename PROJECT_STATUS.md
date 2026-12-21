@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-011.
+Last updated: 21 December 2026, after WP-012.
 
 ## Current position
 
@@ -18,7 +18,8 @@ Last updated: 21 December 2026, after WP-011.
 | WP-008 What Needs Fixing | Complete, merged to main (PR 35) |
 | WP-009 Where to Build | Complete, merged to main (PR 36) |
 | WP-010 Battery Revenue | Complete, merged to main (PR 37) |
-| WP-011 League Tables | Complete |
+| WP-011 League Tables | Complete, merged to main (PR 38) |
+| WP-012 Your Area | Complete |
 
 ## Completed tasks
 
@@ -237,11 +238,36 @@ No application code, data or configuration was changed.
   for dated stakes. Files: `app/index.html`, `data/owners.csv`, `scripts/sync-owners.mjs`, `scripts/admin-write.mjs`,
   `test/headless.test.mjs`, `CLAUDE.md`, `PROJECT_STATUS.md`.
 
+### WP-012 (21 December 2026)
+
+- **Local profile** on `?p=area` for a council: the local authority and its grid region(s) with each one's share of the
+  council's MW (from NESO's licence-area shapes, so it works before a day loads); how it compares with the other
+  councils whose projects sit mostly in the same region and with every council in REPD (rank and median for capacity
+  built, pipeline, batteries built and planned, project count); generation nearby (BM units with a known site in the
+  council or within 10 km of its projects, with fuel and registered MW); battery storage (REPD operating or being built
+  plus BM-registered batteries nearby); planning (everything consented or in planning, decided by whom); constraint
+  history by month from the days saved in this browser (stations within reach and the region(s); nothing fetched).
+- **Saved areas** (up to 10, kept in this browser as `bmw_arsave`): save a council, reopen it, see what changed in REPD
+  since it was last seen (new projects, status moves, projects gone), mark as seen, compare saved areas side by side
+  with a CSV and an HTML report. The menu's dot on Your area marks a saved area that changed. With no accounts,
+  "updates" are shown on return; nothing is emailed.
+- **Privacy**: Your area keeps only the council, never a postcode (tested). The site assessment (WP-009) used to keep a
+  typed postcode; it now keeps and shows only the postcode sector, with the point rounded to two decimals (about 1 km),
+  in `bmw_scrp`, the saved comparisons and the report. The extra geographic processing (point in council and region
+  shapes, 10 km distances) runs in the page and is listed on the About page.
+- Coverage limits on the page: BM units only for generation nearby, the history only covers days saved here, REPD has
+  no application references or dates.
+- Retained: the council map, search, postcode lookup, technology table, projects table, committee brief (now with the
+  profile), product `area`, `?area=` links.
+- Tests: new your-area test (profile, comparison, history from seeded days, save, changes, compare, reports); the
+  postcode tests check nothing is kept. Files: `app/index.html`, `test/headless.test.mjs`, `CLAUDE.md`,
+  `PROJECT_STATUS.md`.
+
 ## Test results
 
 | Check | Result |
 |---|---|
-| `npm test` (146 tests after WP-011) | 146 pass, 0 fail (about 4 min) |
+| `npm test` (147 tests after WP-012) | 147 pass, 0 fail (about 5 min) |
 | All ten `sync-*` scripts | "no change": generated blocks match `data/` |
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
 | Real API data | **Not checked**: this cloud session cannot reach `data.elexon.co.uk` (network allow-list) |
