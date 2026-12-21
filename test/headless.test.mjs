@@ -3867,6 +3867,93 @@ test('insights: written pieces from the data, a report to send on and text to co
   p.w.close();
 });
 
+test('insights expansion: seven categories, the standard format, weekly, monthly, batteries, owners, regions and forecasts', async () => {
+  const p = await openPage({costs: true, battrev: true}), {$, w, text, until, T, blobText, errors} = p;
+  $('#side [data-pg=insights]').click();
+  const piece = () => text($('#insBody .inspiece'));
+  // every category has at least one piece, and every piece a category, why it matters, sources and related pages
+  const cats = [...w.document.querySelectorAll('#insBody .inscatl')].map(e => e.textContent);
+  assert.deepEqual(cats, ['Daily market findings', 'Weekly constraint reports', 'Monthly market analysis', 'Battery performance', 'Owner activity', 'Regional opportunities', 'Forecast performance']);
+  for (const P of T.INS_PIECES) {
+    assert.ok(T.INS_CATS.some(c => c[0] === P.cat), P.id);
+    const m = T.INS_META[P.id];
+    assert.ok(m && m.why.length && m.src.length && m.rel.length, P.id + ' has why, sources and related pages');
+    for (const k of m.src) assert.ok(T.INS_SRC[k], P.id + ' source ' + k);
+  }
+  // the standard format, in order, on the day's piece
+  $('#insBody [data-ins=day]').click();
+  const order = ['Summary', 'Why it matters', 'Supporting evidence', 'Relevant charts', 'Data sources', 'Methodology', "What the data can't show", 'Related pages', 'Reproduce it'];
+  const heads = () => [...w.document.querySelectorAll('#insBody .inspiece h3')].map(e => e.textContent);
+  assert.deepEqual(heads(), order.slice(1));
+  assert.match(piece(), /Summary\. /);
+  assert.match(piece(), /Settlement day.*Settlement run.*indicative/);
+  assert.match($('#insBody .inspiece').innerHTML, /\?p=insights&amp;ins=day&amp;date=2026-/);
+  // a related page opens from the piece
+  $('#insBody [data-insgo=compare]').dispatchEvent(new w.MouseEvent('click', {bubbles: true, cancelable: true}));
+  assert.equal(T.DVIEW(), 'compare');
+  $('#side [data-pg=insights]').click();
+  // the numbers behind it, long format, ending with the source line
+  $('#insBody [data-ins-act=csv]').click();
+  const csvT = await blobText();
+  assert.match(csvT, /^section,item,column,value\r\nInputs,Settlement day,,/);
+  assert.match(csvT, /\r\nKey figures,Balancing Mechanism\, net,value,|\r\nKey figures,"Balancing Mechanism, net",value,/);
+  assert.match(csvT, /\r\n# Source: ConstraintIQ/);
+  // weekly: adds up the last 7 days and the 7 before
+  $('#insBody [data-ins=week]').click();
+  assert.match(piece(), /Weekly constraint report.*Add up the last 7 days/);
+  $('#insBody [data-ins-act=week]').click();
+  await until(() => T.getIWK().X && !T.getIWK().busy, 20000);
+  const W = T.getIWK().X;
+  assert.equal(W.days, 7); assert.ok(W.prev && W.prev.days === 7, 'and the week before');
+  assert.match(piece(), /Weekly report · .*Constraints this week: /);
+  assert.match(piece(), /DayOffersBidsNESO tradesPaid to turn downMon, 14 Dec 2026£14.8m/);
+  assert.match(piece(), /no station in Scotland was paid to turn down/);
+  assert.doesNotMatch(piece(), /NaN|undefined/);
+  // monthly: the latest calendar month NESO has published in full
+  $('#insBody [data-ins=month]').click();
+  await until(() => /Balancing in October 2026/.test(piece()));
+  assert.match(piece(), /Against the month before/);
+  assert.match(piece(), /thermal \(the network's capacity to carry power\)/);
+  assert.match(piece(), /do not cover the same month a year earlier/);
+  assert.doesNotMatch(piece(), /NaN|undefined/);
+  const by = T.insMonths();
+  assert.equal(by['2026-11'].full, false, 'November is not complete, so it is not used');
+  // regions: from the loaded day
+  $('#insBody [data-ins=regions]').click();
+  assert.match(piece(), /Where the grid could use storage, /);
+  assert.match(piece(), /Turn-down per MW of storage/);
+  assert.match(piece(), /REPD edition/);
+  // owners: needs a period, then ranks owner groups with how sure the ownership is
+  $('#insBody [data-ins=owners]').click();
+  assert.match(piece(), /Add up winter to date/);
+  await runOwners(p, '2026-11-01', '2026-11-03');
+  T.renderInsights();
+  assert.match(piece(), /Who was paid in balancing, .* by owner group/);
+  assert.match(piece(), /How sure the ownership is/);
+  assert.match(piece(), /Highest offer receipts: /);
+  // batteries: from Battery revenue
+  $('#insBody [data-ins=battery]').click();
+  assert.match(piece(), /Add up the last 30 days/);
+  await T.loadBr('2026-12-01', '2026-12-02');
+  T.renderInsights();
+  assert.match(piece(), /What batteries earned, /);
+  assert.match(piece(), /By stream \(wholesale is an estimate\)/);
+  // forecasts: asks for demand
+  $('#insBody [data-ins=demand]').click();
+  assert.match(piece(), /Load demand and forecasts/);
+  // the report and the text carry the whole format
+  $('#insBody [data-ins=week]').click();
+  $('#insBody [data-ins-act=report]').click();
+  const rep = await blobText();
+  assert.doesNotMatch(rep, /<script/i);
+  for (const s of order.slice(1)) assert.ok(rep.includes(`<h2>${s.replace("'", '&#39;')}</h2>`) || rep.includes(`<h2>${s}</h2>`), s);
+  const X = T.getInsX();
+  const txt = T.insText(X);
+  for (const s of ['WHY IT MATTERS', 'SUPPORTING EVIDENCE', 'DATA SOURCES', 'METHODOLOGY', "WHAT THE DATA CAN'T SHOW", 'RELATED PAGES', 'REPRODUCE IT']) assert.ok(txt.includes('\n' + s + '\n'), s);
+  assert.deepEqual(errors, []);
+  p.w.close();
+});
+
 /* ---------- interactive charts and the dashboard builder ---------- */
 // jsdom has no layout: give a chart a size, and its plot a position for pointer events
 const sized = (el, W = 900, H = 300) => { Object.defineProperty(el, 'clientWidth', {configurable: true, value: W}); Object.defineProperty(el, 'clientHeight', {configurable: true, value: H}); };
