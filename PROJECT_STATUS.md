@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-017.
+Last updated: 21 December 2026, after WP-018.
 
 ## Current position
 
@@ -24,7 +24,8 @@ Last updated: 21 December 2026, after WP-017.
 | WP-014 Insights expansion | Complete, merged to main (PR 41) |
 | WP-015 Compare Days enhancements | Complete, merged to main (PR 42) |
 | WP-016 Balancing and Your Bill | Complete, merged to main (PR 43) |
-| WP-017 Dashboard Builder | Complete |
+| WP-017 Dashboard Builder | Complete, merged to main (PR 44) |
+| WP-018 Data Products and Specs | Complete |
 
 ## Completed tasks
 
@@ -361,6 +362,36 @@ No application code, data or configuration was changed.
   a restart (tested by reopening the page with the same storage).
 - Tests: new WP-017 test; the starter test now covers all eight templates.
 
+### WP-018 (21 December 2026)
+
+- **Data catalogue** on the Data products page (`?p=data`), as tabs beside the products (`cat=` in links): Datasets,
+  Data dictionary, Calculations, API and examples, Version history, Data freshness. The products tab is unchanged.
+- **Datasets** (37): every source with name, provider, source address, update frequency, historical coverage (what the
+  site uses), format, licence (with its link), transformation in the page, known limitations, last successful update
+  and the products and calculations that use it; the register downloads as CSV. Grouped as live GB sources, reference
+  data built into the page, ConstraintIQ's own daily records, and Europe.
+- **Provenance**: every data product names its datasets (with when each last loaded) and calculations on its page and
+  in its schema JSON (`provenance`); every link opens the dataset or calculation in the catalogue.
+- **Data dictionary**: every column of every product (642), searchable, as CSV.
+- **Calculations** (30): the `FIN` money terms plus × market, station key, stake split, region, paid with no plan to run,
+  paid to turn down, a home's share, BSUoS on a bill, VAT, battery payments per MW and their streams, turn-down per MW
+  of storage, the co-location score, boundary at its limit, forecast error, demand model v5, two periods, HHI and owner
+  payments per MW; each with its inputs, where it shows and its products.
+- **API and examples**: the site's own addresses (`/data/index.json` with every field, day, station, league, RSS,
+  sitemap, preview cards, link parameters), the requests the page makes for the loaded day (Elexon, NESO SQL), Python
+  examples, and an example CSV from any product (real rows once it has data, else the header only).
+- **Version history**: dated changes to the data and methods, the demand model's versions, and the editions built in.
+- **Freshness monitoring**: each request the page makes records when its dataset last loaded or failed (`dsMark`,
+  kept in `bmw_dsok`, so it is per browser); each dataset shows loaded, failed, behind (older than ConstraintIQ's own
+  threshold, not a source promise) or not loaded yet. "Check now" asks Elexon for today's system prices, loads NESO's
+  costs, and reads the saved days and the forecast record (it reports days missing NESO's figure).
+- Live check (21 December 2026): 23 datasets loaded from a day load plus Check now, no failures; Elexon's system prices
+  ran to period 33 of 21 December; NESO's costs latest 15 December; the rest are loaded by pages not opened
+  (Europe, Battery revenue, Forecasts) or by the Worker (saved days, constraintiq.uk only).
+- Not done: a server-side monitor (there is no backend; freshness is what a browser has seen) and an API of the site's
+  own beyond the static addresses.
+- Tests: new WP-018 test and a link test.
+
 ## Live data check (21 December 2026)
 
 Network access to Elexon, NESO, Carbon Intensity, Octopus and Open-Meteo was allowed on 21 December 2026, so the page
@@ -391,7 +422,7 @@ Where to build (use built-in data), the Live grid map (BOALF and PN loaded as pa
 
 | Check | Result |
 |---|---|
-| `npm test` (153 tests after WP-017) | 153 pass, 0 fail (about 5 min) |
+| `npm test` (155 tests after WP-018) | 155 pass, 0 fail (about 5 min) |
 | All ten `sync-*` scripts | "no change": generated blocks match `data/` |
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
 | Real API data | Checked 21 December 2026 (see Live data check) |
