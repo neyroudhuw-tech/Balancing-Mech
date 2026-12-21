@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-008.
+Last updated: 21 December 2026, after WP-009.
 
 ## Current position
 
@@ -15,7 +15,8 @@ Last updated: 21 December 2026, after WP-008.
 | WP-005 Live Grid | Complete, merged to main (PR 32) |
 | WP-006 Daily Settlement | Complete, merged to main (PR 33) |
 | WP-007 48-hour forecasts | Complete, merged to main (PR 34) |
-| WP-008 What Needs Fixing | Complete |
+| WP-008 What Needs Fixing | Complete, merged to main (PR 35) |
+| WP-009 Where to Build | Complete |
 
 ## Completed tasks
 
@@ -172,11 +173,32 @@ No application code, data or configuration was changed.
 - Tests: new market-checks test (every check, fields, thresholds, repeatability, confidence, filter, CSV); the evidence test
   counts the new card. Files: `app/index.html`, `test/headless.test.mjs`, `CLAUDE.md`, `PROJECT_STATUS.md`.
 
+### WP-009 (21 December 2026)
+
+- **Site assessment** on `?p=siting`, built into "Screen a region" (the region screen is kept as it was): choose a region,
+  or type a place (a full postcode, looked up on postcodes.io; a station code; a REPD id; or latitude, longitude), and the
+  page assesses it in ten numbered parts: constraint money (the region, and within 20 km of a place), the nearest main
+  boundaries with the loaded day's forecast tightness, battery capacity (REPD and BM-registered), generation (REPD
+  operating and BM stations by fuel), the connection queue by technology and date for the transmission area, planning
+  applications (REPD consented and in planning), network developments (not in the data: said so, with references),
+  battery revenue (when added up), data completeness and data confidence (per part, with the reason).
+- **No combined score**: "How it compares, factor by factor" ranks each factor on its own against the 14 regions and says
+  why no weighting is applied. Nothing is presented as a forecast of returns.
+- **Compare**: "Save to compare" keeps an assessment's figures and basis in the browser (up to 6); a side-by-side table
+  warns when the bases differ, and downloads as CSV.
+- **Investment screening report** (HTML, inline styles, no scripts): location, geographic coverage, existing assets,
+  constraint history, regional market information, development pipeline, factors, known data gaps, supporting
+  references, calculation methodology and data editions.
+- The same data gives the same assessment (a test checks it). Not done: network reinforcement data and local substation
+  headroom (not in any source the app loads); a map pin for the place.
+- Tests: new site-assessment test (ten parts, each place type, postcode privacy, compare, CSV, report sections).
+  Files: `app/index.html`, `test/headless.test.mjs`, `CLAUDE.md`, `PROJECT_STATUS.md`.
+
 ## Test results
 
 | Check | Result |
 |---|---|
-| `npm test` (142 tests after WP-008) | 142 pass, 0 fail (about 4 min) |
+| `npm test` (143 tests after WP-009) | 143 pass, 0 fail (about 4 min) |
 | All ten `sync-*` scripts | "no change": generated blocks match `data/` |
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
 | Real API data | **Not checked**: this cloud session cannot reach `data.elexon.co.uk` (network allow-list) |

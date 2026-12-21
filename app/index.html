@@ -512,7 +512,7 @@ h1,.h1{letter-spacing:-.025em}h2{letter-spacing:-.015em}
   background:radial-gradient(120% 140% at 100% 0%,rgba(0,214,125,.45) 0%,rgba(0,214,125,0) 55%),linear-gradient(135deg,#06291e 0%,#0a4a35 55%,#00804b 100%)}
 .band.hero .muted,.band.hero .kick{color:rgba(255,255,255,.72)}
 .est{font-style:italic;color:var(--ink2)}
-.scrbox{border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:18px 0;background:var(--mist)}.scrbox h2{margin-top:0}.scrk{margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
+.scrpick{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.scrform{display:flex;gap:8px;align-items:flex-end}.scrform input{min-width:260px}.asm{margin-top:18px}.asmh{margin:18px 0 6px;font-size:15px}.asmsrc{margin-top:2px}table.asmt td{vertical-align:top}.scrbox{border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:18px 0;background:var(--mist)}.scrbox h2{margin-top:0}.scrk{margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
 /* Home: the pitch, the day's brief, three ways in */
 .hmtop{display:flex;flex-wrap:wrap;gap:28px 40px;align-items:flex-end}.hmtop>div:first-child{flex:999 1 520px;min-width:0}
 .hmtop h1{font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-size:clamp(30px,3.6vw,48px);line-height:1.1;margin:6px 0 0;max-width:22em}
@@ -4292,17 +4292,213 @@ ${S.rev?`<p class="small">Over ${esc(S.rev.per)}, the ${S.rev.n} batter${S.rev.n
 <p class="small"><b>Paid most to turn down:</b> ${sts(S.down,'down')}.<br><b>Paid most to turn up:</b> ${sts(S.up,'up')}.</p>
 <h3>How far to trust it</h3>
 <ul class="small muted">${X.src.kind==='day'?'<li><b>One day is a weak basis.</b> Add up a period (a winter is best) for a screen worth acting on.</li>':''}${SCR_CANT.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
-<div class="btnrow"><button type="button" class="ghost" data-regst="${esc(S.g)}">Stations in this region (data)</button><button type="button" class="ghost" data-scr="copy">Copy the screen as text</button><span class="small muted" id="scrMsg" role="status"></span></div>`}
+${(A=>A?asmHtml(A):'')(siteAssess(X,SCR,SCRP&&SCRP.g===SCR?SCRP:null))}
+<div class="btnrow"><button type="button" class="go" data-scr="report">Download the screening report (HTML)</button><button type="button" class="ghost" data-scr="save">Save to compare</button><button type="button" class="ghost" data-regst="${esc(S.g)}">Stations in this region (data)</button><button type="button" class="ghost" data-scr="copy">Copy the screen as text</button><span class="small muted" id="scrMsg" role="status"></span></div>`}
 function scrHtml(X){
   if(!X.rows.some(r=>GSP[r.g]))return '';const rows=scrRows(X);
   if(!rows.some(r=>r.g===SCR))SCR=[...rows].sort((a,b)=>b.down-a.down)[0].g;
   return `<section class="scrbox" aria-labelledby="sitScr"><h2 id="sitScr">Screen a region</h2>
 <p class="small">Everything the site holds on one grid region in one place: the constraint money, the storage already there and planned, the connection queue, what batteries earn and the stations paid most, with how the region ranks against the others. A screening aid for research, not a forecast of what a project would earn.</p>
-<label class="f">Region <select id="scrSel">${rows.map(r=>`<option value="${esc(r.g)}"${r.g===SCR?' selected':''}>${esc(r.region)}</option>`).join('')}</select></label>
-<div id="scrOut" aria-live="polite">${scrOut(X)}</div></section>`}
-document.addEventListener('change',e=>{if(e.target.id!=='scrSel'||!SITX)return;SCR=e.target.value;store.set('bmw_scr',SCR);$('#scrOut').innerHTML=scrOut(SITX)});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-scr]');if(!b||!SITX)return;const S=regScreen(SITX,SCR);if(!S)return;
+<div class="scrpick"><label class="f">Region <select id="scrSel">${rows.map(r=>`<option value="${esc(r.g)}"${r.g===SCR?' selected':''}>${esc(r.region)}</option>`).join('')}</select></label>
+<form id="scrForm" class="scrform" role="search"><label class="f">Or a place <input id="scrIn" type="search" autocomplete="off" placeholder="Postcode, station code, REPD id or lat, lon" value="${esc(SCRP&&SCRP.g===SCR?SCRP.q||'':'')}"></label><button type="submit" class="ghost">Assess</button></form></div>
+<p class="small muted" id="scrPMsg" role="status"></p>
+<p class="small" id="scrPlaceNow">${SCRP&&SCRP.g===SCR?`Assessing <b>${esc(SCRP.label)}</b> in ${esc(GSP[SCR])}. <button type="button" class="linkbtn" data-scr="clearp">The whole region instead</button>`:''}</p>
+<div id="scrOut" aria-live="polite">${scrOut(X)}</div>
+<h3>Compare regions and places</h3><div id="scrCmp">${cmpHtml()}</div></section>`}
+document.addEventListener('change',e=>{if(e.target.id!=='scrSel'||!SITX)return;SCR=e.target.value;store.set('bmw_scr',SCR);if(SCRP&&SCRP.g!==SCR){SCRP=null;store.set('bmw_scrp','');const i=$('#scrIn');if(i)i.value='';const c=$('#scrPlaceNow');if(c)c.innerHTML=''}$('#scrOut').innerHTML=scrOut(SITX)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-scr=copy]');if(!b||!SITX)return;const S=regScreen(SITX,SCR);if(!S)return;
   copyText(scrText(SITX,S)).then(ok=>{const m=$('#scrMsg');if(m)m.textContent=ok?'Copied.':'Could not copy here.'})});
+/* ---------- site assessment (WP-009) ---------- */
+// A region, or a place in it (a postcode, a station code, a REPD id, or latitude and longitude), assessed in ten parts,
+// each with its source, how complete it is and how far to trust it. Assessments can be saved and set side by side, and
+// downloaded as a screening report. There is no combined score: each factor is shown, and ranked, on its own, because
+// any weighting would be a choice the data can't make. Fetches nothing but a postcode lookup on postcodes.io.
+let SCRP=(()=>{try{const p=JSON.parse(store.get('bmw_scrp')||'null');return p&&isFinite(p.lat)&&isFinite(p.lon)?p:null}catch(_){return null}})();
+const SCR_CMP_MAX=6;
+let SCRC=(()=>{try{const a=JSON.parse(store.get('bmw_scrcmp')||'[]');return Array.isArray(a)?a.filter(x=>x&&x.id&&x.f).slice(0,SCR_CMP_MAX):[]}catch(_){return []}})();
+const scrSaveCmp=()=>store.set('bmw_scrcmp',JSON.stringify(SCRC));
+// the region's label point (from the region shapes), as latitude and longitude
+const regCentre=g=>{const r=SHAPES.R[g];return r?[GB.lat1-r[2]/GB.ky,r[1]/GB.kx+GB.lon0]:null};
+// a typed place → {lat, lon, label, how}; null when nothing matches; throws when the postcode lookup fails
+async function scrPlace(v){
+  v=String(v||'').trim();if(!v)return null;
+  const ll=v.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+  if(ll){const lat=+ll[1],lon=+ll[2];return inGB(lat,lon)?{lat,lon,label:`${lat.toFixed(3)}, ${lon.toFixed(3)}`,how:'latitude and longitude as typed'}:{out:true}}
+  if(PC_RE.test(v)){const r=await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(v.replace(/\s+/g,''))}`);
+    if(r.status===404)return null;if(!r.ok)throw new Error('postcodes.io '+r.status);
+    const x=(await r.json()).result||{};if(!isFinite(x.latitude)||!isFinite(x.longitude))return null;
+    return {lat:x.latitude,lon:x.longitude,label:(x.postcode||v).toUpperCase(),how:'postcode centre, from postcodes.io (ONS postcode directory)'}}
+  if(/^\d+$/.test(v)){const p=PIPE.rows.find(r=>String(r[0])===v),a=p?null:AREA.rows.find(r=>String(r[0])===v);
+    if(p)return {lat:p[5],lon:p[6],label:`${p[1]} (REPD ${v})`,how:'project site in REPD'};
+    if(a)return {lat:a[6],lon:a[7],label:`${a[1]||'Project'} (REPD ${v})`,how:'project site in REPD'};return null}
+  const u=v.toUpperCase(),k=[u,stationKey(u.replace(/^[A-Z0-9]_+/,''))].find(x=>LOC[x]);
+  if(k)return {lat:LOC[k][0],lon:LOC[k][1],label:`${stName(k)} (${k})`,how:LOC_APPROX.has(k)?'station site, placed by hand near the town or substation in its name (approximate)':'station site'};
+  return null;
+}
+// distance in km from a point to a line segment, on a flat local projection (fine at these distances)
+function segKm(P,A,B){const k=Math.cos(P[0]*Math.PI/180)*111.2,xy=L=>[(L[1]-P[1])*k,(L[0]-P[0])*111.2],a=xy(A),b=xy(B),dx=b[0]-a[0],dy=b[1]-a[1],d2=dx*dx+dy*dy;
+  const t=d2?Math.max(0,Math.min(1,-(a[0]*dx+a[1]*dy)/d2)):0;return Math.hypot(a[0]+t*dx,a[1]+t*dy)}
+// the boundaries by distance from a point, with the loaded day's forecast half-hours at BRIEF_TIGHT of the limit or more
+function bndNear(P,M){return BOUNDS.map(b=>{let km=Infinity;for(let i=1;i<b.pts.length;i++)km=Math.min(km,segKm(P,b.pts[i-1],b.pts[i]));
+  const d=M?.bnd?.[b.g],v=d?Object.values(d):[];return {g:b.g,short:b.short,l:b.l,km,n:v.length,tight:v.filter(([f,l])=>Math.abs(f)/l>=BRIEF_TIGHT).length,max:v.length?Math.max(...v.map(([f,l])=>Math.abs(f)/l)):NaN}}).sort((a,b)=>a.km-b.km)}
+// REPD projects of 1 MW or more (and every battery) with their grid region, once
+let AREAG=null,AREAG_K=null;
+function areaG(){const k=REF?'ref':'none';if(AREAG&&AREAG_K===k)return AREAG;AREAG_K=k;return AREAG=areaProjects().map(p=>({...p,g:regionAt(p.lat,p.lon)}))}
+const ASM_PARTS=['Historical constraint expenditure','Relevant network boundaries','Existing battery capacity','Generation in the region and nearby','Connection queue','Planning applications','Network developments','Regional revenue benchmarks','Data completeness','Data confidence'];
+const ASM_REFS=[
+  ['Elexon Insights API (BMRS): indicative settlement cashflows, bid volumes and the BM unit list','https://bmrs.elexon.co.uk/'],
+  ['NESO Data Portal: day-ahead constraint flows and limits, balancing costs, response and reserve auction results','https://www.neso.energy/data-portal'],
+  ['NESO Transmission Entry Capacity (TEC) register','https://www.neso.energy/data-portal/transmission-entry-capacity-tec-register'],
+  ['DESNZ Renewable Energy Planning Database (REPD)','https://www.gov.uk/government/publications/renewable-energy-planning-database-monthly-extract'],
+  ['NESO Electricity Ten Year Statement (ETYS): boundaries and their capability','https://www.neso.energy/publications/electricity-ten-year-statement-etys'],
+  ['NESO network planning publications (Beyond 2030, Clean Power 2030): reinforcements planned','https://www.neso.energy/publications'],
+  ['ONS Local Authority Districts and NESO GB DNO licence areas (boundaries used to place projects)','https://geoportal.statistics.gov.uk/']];
+const ASM_METHOD=[
+  'Constraint money is indicative settlement (Elexon) for the period added up under Owners over a period, otherwise the loaded day: turn-down is positive bid cashflows, day by day; turn-up is positive offer cashflows. Stations take the region of their units (GSP group), or for transmission units the most common region among embedded units with the same loss factor.',
+  'Ranks compare the 14 grid regions on one factor each. A region with nothing for a factor is left out of that rank.',
+  `"Nearby" is within ${SIT_KM} km of the place, measured on a flat local projection from each station's or project's site.`,
+  'Boundary distances are from the place (or the region\'s label point) to NESO\'s main boundaries as traced by hand from its network diagrams. A distance is not an electrical relationship: which side of a boundary a connection sits on depends on the substation, not the map.',
+  'The tightness of a boundary is NESO\'s day-ahead forecast of flow against limit for the loaded day, before NESO\'s actions; half-hours at 95% of the limit or more are counted.',
+  'Battery revenue is from Battery revenue when it has been added up: Balancing Mechanism and response and reserve measured, wholesale an estimate from planned output and the market index, per MW of export power a year.',
+  'Completeness says whether each part has data for this assessment; confidence says how far the part can be relied on, from the source and how it was placed (High, Medium or Low, with the reason). Neither is combined into a score.'];
+function siteAssess(X,g,pt){
+  const S=regScreen(X,g);if(!S)return null;const ki=keyInfo(),M=MODEL,P=pt?[pt.lat,pt.lon]:regCentre(g),K=SIT_KM,isNear=L=>pt&&L&&kmBetween(L,P)<=K;
+  const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0),A=areaG(),period=X.src.kind==='period',long=period&&X.src.days>=28;
+  // 1 constraint money
+  const stR=X.located.filter(s=>s.g===g),stN=pt?X.located.filter(s=>isNear(s.L)):[];
+  const c1={down:S.x.down,up:S.x.up,wsh:S.x.wsh,gsh:S.x.up>0?S.x.gasUp/S.x.up:NaN,rDown:S.rDown,nDown:sum(stN,s=>s.down),nUp:sum(stN,s=>s.up),nSt:stN.filter(s=>s.down>0||s.up>0).length,
+    topN:[...stN].sort((a,b)=>(b.down+b.up)-(a.down+a.up)).slice(0,5)};
+  // 2 boundaries
+  const nb=bndNear(P,M).slice(0,3);
+  // 3 batteries
+  const bm=Object.entries(BATT).filter(([k,b])=>(ki[k]?.reg||b.g)===g),near=pt?storageNear(P,X.P):null;
+  const c3={o:S.x.o,c:S.x.c,no:S.x.no,nc:S.x.nc,rBuilt:S.rBuilt,bmN:bm.length,bmMW:sum(bm,([,b])=>b.mw||0),near};
+  // 4 generation
+  const grp=L=>{const o={};for(const p of L){o[p.gr]=(o[p.gr]||0)+p.mw}return AR_GO.filter(k=>o[k]).map(k=>[AR_G[k][0],o[k]])};
+  const opR=A.filter(p=>p.g===g&&p.s==='o'),opN=pt?A.filter(p=>p.s==='o'&&isNear([p.lat,p.lon])):[];
+  const fuels={};for(const k of Object.keys(LOC)){if(ki[k]?.reg!==g||ki[k]?.ic)continue;const f=stFuel(k)||'Fuel unknown';fuels[f]=(fuels[f]||0)+1}
+  const c4={opR:grp(opR),opRMW:sum(opR,p=>p.mw),opRn:opR.length,opN:grp(opN),opNMW:sum(opN,p=>p.mw),opNn:opN.length,fuels:Object.entries(fuels).sort((a,b)=>b[1]-a[1]),paid:stR.filter(s=>s.down>0||s.up>0).length};
+  // 5 connection queue, by technology and window for the transmission area
+  const Ar=G2_AREAS.find(a=>a[2](g)),qt={};for(const r of TECQ.rows){if(r[0]!==Ar[0])continue;const t=qt[r[1]]||(qt[r[1]]={built:0,to2030:0,'2031-2035':0,later:0});t[r[2]]=(t[r[2]]||0)+r[4]}
+  const c5={area:Ar[1],by:qt,batt:S.q};
+  // 6 planning: consented and in planning
+  const plR=A.filter(p=>p.g===g&&(p.s==='a'||p.s==='p')),plN=pt?A.filter(p=>(p.s==='a'||p.s==='p')&&isNear([p.lat,p.lon])):[];
+  const plTot={};for(const p of A){if(!p.g||!(p.s==='a'||p.s==='p'))continue;plTot[p.g]=(plTot[p.g]||0)+p.mw}
+  const plRank=(()=>{const v=Object.entries(plTot).filter(([gg])=>GSP[gg]).sort((a,b)=>b[1]-a[1]),i=v.findIndex(([gg])=>gg===g);return i<0?null:{i:i+1,n:S.n}})();
+  const c6={a:sum(plR.filter(p=>p.s==='a'),p=>p.mw),p:sum(plR.filter(p=>p.s==='p'),p=>p.mw),n:plR.length,nat:plR.filter(p=>p.nat).length,by:grp(plR),rank:plRank,
+    near:[...plN].sort((a,b)=>b.mw-a.mw).slice(0,10),nearMW:sum(plN,p=>p.mw),nearN:plN.length};
+  const c8=S.rev;
+  // completeness and confidence, part by part
+  const st=(status,lvl,why)=>({status,lvl,why});
+  const Q=[
+    st(long?'full':'partial',long?'High':period?'Medium':'Low',long?`${X.src.days} days of indicative settlement; later settlement runs will move the figures a little.`:period?`Only ${X.src.days} days: add up 28 or more (a winter is best).`:'One day of indicative settlement: add up a period before relying on it.'),
+    st(M?.bnd?'full':'partial','Low',`Lines traced by hand from NESO's diagrams, so distances are approximate and not electrical; ${M?.bnd?'tightness is NESO\'s day-ahead forecast for the loaded day only':'NESO\'s forecasts for the loaded day did not load or no day is loaded, so tightness is missing'}.`),
+    st('full','Medium',`REPD planning statuses (${PIPE.ed}) and Elexon's registered battery MW; projects take the region of the nearest located station, so those near an edge may sit in the next region.`),
+    st('partial','Medium','REPD covers renewables and storage only (no gas, nuclear or interconnectors); BM stations are counted, not measured in MW, because Elexon gives no capacity.'),
+    st('partial','Medium',`NESO's TEC register (${TECQ.ed}) gives the transmission area (${Ar[1]}), not the region, and is reissued about twice a week.`),
+    st(plR.length?'full':'partial','Medium',`REPD (${AREA.ed}) is quarterly and lags planning decisions; projects under 1 MW are left out (batteries apart).`),
+    st('none','–','Not in the data here: the reinforcements NESO and the network companies have planned, and local substation headroom. See the references.'),
+    c8?st(c8.anyAnc?'full':'partial',long&&c8.anyAnc?'Medium':'Low',`From Battery revenue, ${c8.per}; ${c8.n} batter${c8.n===1?'y':'ies'}; ${c8.ws?'wholesale is an estimate':'wholesale not estimated'}${c8.anyAnc?'':'; response and reserve did not load'}.`)
+      :st('none','–','Battery revenue has not been added up for a period yet.')];
+  const have=Q.filter(q=>q.status!=='none').length;
+  return {g,region:GSP[g],pt,P,S,X,src:X.src,c1,nb,c3,c4,c5,c6,c8,Q,have,made:new Date().toISOString(),
+    basis:`${X.src.what} (${X.src.kind==='period'?X.src.days+' day'+(X.src.days===1?'':'s'):'one day'})`};
+}
+const g2tn=t=>({...Object.fromEntries(G2_T),demand:'Demand'})[t]||t;
+const ASM_ST={full:'Has data',partial:'Partial',none:'Not available'};
+const asmKm=v=>isFinite(v)?(v<10?v.toFixed(1):fmtN(Math.round(v)))+' km':'–';
+const asmGrp=L=>L.length?L.map(([l,v])=>`${l} ${fmtMW(v)}`).join(', '):'none';
+// the factors, each on its own (for the side-by-side comparison and the report)
+function asmFactors(A){const x=A.S.x;return [
+  ['Paid to turn down',fmtM(x.down),rankTxt(A.c1.rDown)],
+  ['Turn-down to wind',isFinite(A.c1.wsh)?pct(A.c1.wsh):'–',''],
+  ['Paid to turn up',fmtM(x.up),isFinite(A.c1.gsh)?pct(A.c1.gsh)+' to gas':''],
+  ['Storage built or building',fmtMW(x.built),rankTxt(A.S.rBuilt)],
+  ['Storage consented or planned',fmtMW(x.pipe),rankTxt(A.S.rPipe)],
+  ['Turn-down per MW of storage (not a revenue)',isFinite(x.perMW)?fmtM(x.perMW):'No storage built',rankTxt(A.S.rPer)],
+  ['Renewables and storage consented or in planning (REPD)',fmtMW(A.c6.a+A.c6.p),rankTxt(A.c6.rank)],
+  ['Batteries queued in its transmission area, dated by 2030',fmtMW(A.c5.batt.to2030),A.c5.area+' (the register has no regions)'],
+  ['Nearest main boundary',A.nb[0]?`${A.nb[0].short} (${asmKm(A.nb[0].km)})`:'–',A.pt?'from the place':'from the region\'s centre'],
+  ['Battery revenue per MW a year',A.c8?fmtM(A.c8.all):'Not added up',A.c8?A.c8.per:''],
+  ['Parts with data',`${A.have} of 8`,'parts 1 to 8']]}
+function asmHtml(A){
+  const h=(n,t)=>`<h4 class="asmh">${n}. ${esc(t)}</h4>`,src=t=>`<p class="small muted asmsrc">Source: ${esc(t)}</p>`,x=A.S.x,mw=fmtMW,pl=A.pt;
+  const bnd=A.nb.map(b=>`<tr><td>${esc(b.l)}</td><td class="num">${esc(asmKm(b.km))}</td><td class="num">${b.n?`${b.tight} of ${b.n}`:'–'}</td><td class="num">${isFinite(b.max)?pct(b.max):'–'}</td></tr>`).join('');
+  const qrows=Object.entries(A.c5.by).sort((a,b)=>(b[1].to2030+b[1]['2031-2035'])-(a[1].to2030+a[1]['2031-2035'])).map(([t,v])=>`<tr><td>${esc(g2tn(t))}</td><td class="num">${mw(v.built)}</td><td class="num">${mw(v.to2030)}</td><td class="num">${mw(v['2031-2035'])}</td><td class="num">${mw(v.later)}</td></tr>`).join('');
+  const cq=A.Q.map((q,i)=>`<tr><td>${i+1}. ${esc(ASM_PARTS[i])}</td><td>${esc(ASM_ST[q.status])}</td><td>${esc(q.lvl)}</td><td>${esc(q.why)}</td></tr>`).join('');
+  return `<section class="asm" aria-labelledby="asmH"><h3 id="asmH">The assessment, part by part${pl?`: ${esc(pl.label)}`:''}</h3>
+<p class="small">${pl?`A place in ${esc(A.region)} (${esc(pl.how)}). Regional figures are for the whole region; "nearby" is within ${SIT_KM} km of the place.`:`The whole of ${esc(A.region)}. Type a postcode, station code or REPD id above to add what is within ${SIT_KM} km of a place.`} Basis: ${esc(A.basis)}.</p>
+${h(1,ASM_PARTS[0])}<p class="small">In ${esc(A.region)}: <b>${esc(fmtM(x.down))}</b> paid to turn down${A.c1.rDown?` (${esc(rankTxt(A.c1.rDown))})`:''}${isFinite(A.c1.wsh)?`, ${pct(A.c1.wsh)} of it to wind`:''}; <b>${esc(fmtM(x.up))}</b> paid to turn up${isFinite(A.c1.gsh)?`, ${pct(A.c1.gsh)} of it to gas`:''}.${pl?` Within ${SIT_KM} km: ${esc(fmtM(A.c1.nDown))} to turn down and ${esc(fmtM(A.c1.nUp))} to turn up, across ${A.c1.nSt} station${A.c1.nSt===1?'':'s'}${A.c1.topN.length?` (${A.c1.topN.map(s=>`${esc(s.label)}: ${esc(fmtM(s.down))} down, ${esc(fmtM(s.up))} up`).join('; ')})`:''}.`:''}</p>${src('Elexon indicative settlement cashflows')}
+${h(2,ASM_PARTS[1])}<div class="scroll"><table class="instab asmt"><thead><tr><th>Boundary</th><th class="num">Distance</th><th class="num">Half-hours at 95%+ of limit</th><th class="num">Fullest</th></tr></thead><tbody>${bnd}</tbody></table></div><p class="small muted">Distance from ${pl?'the place':'the region\'s centre'} to the boundary line as drawn; the half-hours are NESO's day-ahead forecast for ${MODEL?esc(dayLabel(MODEL.D)):'the loaded day'}, before its actions.</p>${src('NESO day-ahead constraint flows and limits; boundary lines traced from NESO\'s network diagrams')}
+${h(3,ASM_PARTS[2])}<p class="small">${esc(A.region)}: <b>${mw(A.c3.o)}</b> of storage operating (${A.c3.no} project${A.c3.no===1?'':'s'}) and <b>${mw(A.c3.c)}</b> under construction (${A.c3.nc}) in REPD${A.c3.rBuilt?`, ${esc(rankTxt(A.c3.rBuilt))}`:''}; ${A.c3.bmN} batter${A.c3.bmN===1?'y':'ies'} registered in the Balancing Mechanism, ${mw(A.c3.bmMW)} of export power.${A.c3.near?` Within ${SIT_KM} km: ${mw(A.c3.near.o)} operating, ${mw(A.c3.near.c)} under construction, ${mw(A.c3.near.a)} consented and ${mw(A.c3.near.p)} in planning (${A.c3.near.n} project${A.c3.near.n===1?'':'s'}).`:''}</p>${src(`REPD (${PIPE.ed}); Elexon BM unit list`)}
+${h(4,ASM_PARTS[3])}<p class="small">Renewables and storage operating in ${esc(A.region)} (REPD, 1 MW or more): <b>${mw(A.c4.opRMW)}</b> across ${fmtN(A.c4.opRn)} projects: ${esc(asmGrp(A.c4.opR))}.${pl?` Within ${SIT_KM} km: ${mw(A.c4.opNMW)} across ${fmtN(A.c4.opNn)}: ${esc(asmGrp(A.c4.opN))}.`:''} Stations in the Balancing Mechanism with a site in the region, by fuel: ${A.c4.fuels.length?esc(A.c4.fuels.slice(0,8).map(([f,n])=>`${f} ${n}`).join(', ')):'none located'}; ${A.c4.paid} paid in this ${A.src.kind}.</p>${src(`REPD (${AREA.ed}); Elexon BM unit list and station sites`)}
+${h(5,ASM_PARTS[4])}<div class="scroll"><table class="instab asmt"><thead><tr><th>${esc(A.c5.area)}</th><th class="num">Connected</th><th class="num">Dated by 2030</th><th class="num">2031 to 2035</th><th class="num">Later</th></tr></thead><tbody>${qrows||'<tr><td colspan="5">Nothing in the register for this area.</td></tr>'}</tbody></table></div>${src(`NESO TEC register (${TECQ.ed}), by transmission area`)}
+${h(6,ASM_PARTS[5])}<p class="small">In ${esc(A.region)}: <b>${mw(A.c6.a)}</b> consented and <b>${mw(A.c6.p)}</b> in planning across ${fmtN(A.c6.n)} projects${A.c6.rank?` (${esc(rankTxt(A.c6.rank))})`:''}${A.c6.nat?`, ${A.c6.nat} decided by a national body`:''}: ${esc(asmGrp(A.c6.by))}.${pl?` Within ${SIT_KM} km: ${mw(A.c6.nearMW)} across ${A.c6.nearN} project${A.c6.nearN===1?'':'s'}${A.c6.near.length?`, the largest ${A.c6.near.slice(0,5).map(p=>`${esc(p.site)} (${esc(p.tech)}, ${mw(p.mw)}, ${p.s==='a'?'consented':'in planning'})`).join('; ')}`:''}.`:''}</p>${src(`REPD (${AREA.ed})`)}
+${h(7,ASM_PARTS[6])}<p class="small">Not in the data here. The reinforcements planned for these boundaries, and when they are due, are in NESO's Electricity Ten Year Statement and its network plans (Beyond 2030, Clean Power 2030); local substation headroom is in each distribution network operator's heat maps. See the references in the report.</p>
+${h(8,ASM_PARTS[7])}${A.c8?`<p class="small">Over ${esc(A.c8.per)}, the ${A.c8.n} batter${A.c8.n===1?'y':'ies'} here earned, per MW a year: Balancing Mechanism ${esc(fmtM(A.c8.bm))}, response and reserve ${esc(A.c8.anyAnc?fmtM(A.c8.anc):'not loaded')}${A.c8.ws?`, wholesale ${esc(fmtM(A.c8.wsv))} (estimate)`:''}; <b>${esc(fmtM(A.c8.all))}</b> in all, the middle battery ${esc(fmtM(A.c8.med))}. What batteries earned, not what a new one would.</p>${src('Elexon cashflows; NESO response and reserve auction results; Elexon PN and market index (wholesale estimate)')}`
+  :`<p class="small">Not added up yet. <button type="button" class="linkbtn" data-regbr="${esc(A.g)}">Add up battery revenue, by region</button></p>`}
+${h(9,ASM_PARTS[8])}<p class="small"><b>${A.have} of the 8 data parts</b> have data for this assessment.</p>
+${h(10,ASM_PARTS[9])}<div class="scroll"><table class="instab asmt asmq"><thead><tr><th>Part</th><th>Completeness</th><th>Confidence</th><th>Why</th></tr></thead><tbody>${cq}</tbody></table></div>
+<h4 class="asmh">How it compares, factor by factor</h4>
+<p class="small">There is no combined score. Each factor is ranked on its own against the 14 regions, so you can weigh them for your own project; any weighting chosen here would be arbitrary, and none of these is a forecast of returns.</p>
+<div class="scroll"><table class="instab asmt"><thead><tr><th>Factor</th><th class="num">Value</th><th>Against the others</th></tr></thead><tbody>${asmFactors(A).map(([l,v,r])=>`<tr><td>${esc(l)}</td><td class="num">${esc(v)}</td><td>${esc(r)}</td></tr>`).join('')}</tbody></table></div>
+</section>`}
+// a saved assessment keeps its figures, so the comparison is of what was seen, with its basis
+function asmSnap(A){return {id:(A.pt?A.pt.label:A.g)+'|'+A.basis,label:A.pt?`${A.pt.label}, ${A.region}`:A.region,g:A.g,pt:A.pt||null,basis:A.basis,made:A.made,f:asmFactors(A)}}
+function cmpHtml(){
+  if(!SCRC.length)return `<p class="small muted">Nothing saved yet. "Save to compare" keeps this assessment's figures ${HERE}, so you can set up to ${SCR_CMP_MAX} regions or places side by side.</p>`;
+  const bases=new Set(SCRC.map(c=>c.basis)),labels=SCRC[0].f.map(r=>r[0]);
+  return `${bases.size>1?'<p class="small"><b>These were saved on different bases</b> (see each column\'s basis), so they are not like for like.</p>':''}
+<div class="scroll"><table class="instab asmt" id="scrCmpT"><thead><tr><th>Factor</th>${SCRC.map((c,i)=>`<th>${esc(c.label)}<br><span class="small muted">${esc(c.basis)}</span><br><button type="button" class="linkbtn" data-scrdel="${i}" aria-label="Remove ${esc(c.label)}">Remove</button></th>`).join('')}</tr></thead>
+<tbody>${labels.map((l,j)=>`<tr><td>${esc(l)}</td>${SCRC.map(c=>{const r=c.f[j]||['','–',''];return `<td>${esc(r[1])}${r[2]?`<br><span class="small muted">${esc(r[2])}</span>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+<div class="btnrow"><button type="button" class="ghost" data-scr="cmpcsv">Download the comparison (CSV)</button><button type="button" class="ghost" data-scr="cmpclear">Clear all</button></div>`}
+function cmpRows(){const labels=SCRC[0]?.f.map(r=>r[0])||[];
+  return [['factor',...SCRC.map(c=>c.label)],['basis',...SCRC.map(c=>c.basis)],['saved',...SCRC.map(c=>c.made)],...labels.map((l,j)=>[l,...SCRC.map(c=>(c.f[j]||[])[1]??'')]),...labels.map((l,j)=>[l+' (against the others)',...SCRC.map(c=>(c.f[j]||[])[2]??'')])]}
+// the investment screening report: a standalone page, inline styles, no scripts
+function scrReport(A){
+  const x=A.S.x,mw=fmtMW,css='body{font:15px/1.5 system-ui,sans-serif;color:#1d2a24;max-width:900px;margin:24px auto;padding:0 18px}h1{font-size:26px}h2{font-size:19px;margin-top:28px;border-bottom:1px solid #d6dfd9;padding-bottom:4px}table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border-bottom:1px solid #e3e9e5;padding:5px 7px;text-align:left;vertical-align:top}td.num,th.num{text-align:right}.m{color:#55645c;font-size:13.5px}';
+  const t=(H,R)=>`<table><thead><tr>${H.map((h,i)=>`<th${i?' class="num"':''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr>${r.map((c,i)=>`<td${i?' class="num"':''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const q=Object.entries(A.c5.by).map(([k,v])=>[g2tn(k),mw(v.built),mw(v.to2030),mw(v['2031-2035']),mw(v.later)]);
+  return `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>Site screen: ${esc(A.pt?A.pt.label:A.region)} | ConstraintIQ</title><style>${css}</style></head><body>
+<p class="m">ConstraintIQ · Investment screening report · made ${esc(new Date(A.made).toLocaleString('en-GB',{timeZone:'Europe/London'}))}</p>
+<h1>Site screen: ${esc(A.pt?A.pt.label:A.region)}</h1>
+<p><b>A screening aid for research, not a forecast of returns or investment advice.</b> It says where constraint money, assets and projects have been, from public data, with how complete and how reliable each part is.</p>
+<h2>Location</h2><p>${A.pt?`${esc(A.pt.label)}, at ${A.pt.lat.toFixed(4)}, ${A.pt.lon.toFixed(4)} (${esc(A.pt.how)}), in the grid region ${esc(A.region)}.`:`The grid region ${esc(A.region)} (one of the 14 GB DNO licence areas).`} Transmission area: ${esc(A.c5.area)}.</p>
+<h2>Geographic coverage</h2><p>Regional figures cover the whole of ${esc(A.region)}.${A.pt?` Nearby figures cover ${SIT_KM} km around the place.`:''} Constraint money: ${esc(A.basis)}. Projects and stations are placed in a region by the shape their site falls in, else the nearest located station's region.</p>
+<h2>Existing assets</h2>${t(['Asset','Region',A.pt?`Within ${SIT_KM} km`:''].filter(Boolean),[
+  ['Storage operating (REPD)',mw(A.c3.o),...(A.pt?[mw(A.c3.near.o)]:[])],['Storage under construction (REPD)',mw(A.c3.c),...(A.pt?[mw(A.c3.near.c)]:[])],
+  ['Batteries in the Balancing Mechanism (export MW)',`${mw(A.c3.bmMW)} (${A.c3.bmN})`,...(A.pt?['–']:[])],
+  ['Renewables and storage operating (REPD)',mw(A.c4.opRMW),...(A.pt?[mw(A.c4.opNMW)]:[])]])}
+<p class="m">Operating by technology: ${esc(asmGrp(A.c4.opR))}. BM stations by fuel: ${esc(A.c4.fuels.slice(0,8).map(([f,n])=>`${f} ${n}`).join(', ')||'none located')}.</p>
+<h2>Constraint history</h2><p>${esc(fmtM(x.down))} paid to turn down in ${esc(A.region)}${A.c1.rDown?` (${esc(rankTxt(A.c1.rDown))})`:''}${isFinite(A.c1.wsh)?`, ${pct(A.c1.wsh)} to wind`:''}; ${esc(fmtM(x.up))} paid to turn up${isFinite(A.c1.gsh)?`, ${pct(A.c1.gsh)} to gas`:''}; turn-down per MW of storage built or building ${isFinite(x.perMW)?esc(fmtM(x.perMW)):'– (none built)'} (not a revenue).${A.pt?` Within ${SIT_KM} km: ${esc(fmtM(A.c1.nDown))} down, ${esc(fmtM(A.c1.nUp))} up.`:''}</p>
+${t(['Boundary','Distance','Half-hours at 95%+','Fullest'],A.nb.map(b=>[b.l,asmKm(b.km),b.n?`${b.tight} of ${b.n}`:'–',isFinite(b.max)?pct(b.max):'–']))}
+<h2>Regional market information</h2><p>${A.c8?`Batteries here over ${esc(A.c8.per)} (${A.c8.n}, ${mw(A.c8.mw)}), per MW a year: Balancing Mechanism ${esc(fmtM(A.c8.bm))}, response and reserve ${esc(A.c8.anyAnc?fmtM(A.c8.anc):'not loaded')}${A.c8.ws?`, wholesale ${esc(fmtM(A.c8.wsv))} (estimate)`:''}; ${esc(fmtM(A.c8.all))} in all (middle battery ${esc(fmtM(A.c8.med))}).`:'Battery revenue was not added up for this report.'}</p>
+<h2>Relevant development pipeline</h2><p>Consented ${mw(A.c6.a)} and in planning ${mw(A.c6.p)} in ${esc(A.region)} (${fmtN(A.c6.n)} projects${A.c6.rank?`, ${esc(rankTxt(A.c6.rank))}`:''}): ${esc(asmGrp(A.c6.by))}. Storage consented or planned: ${mw(x.pipe)}.${A.pt?` Within ${SIT_KM} km: ${mw(A.c6.nearMW)} across ${A.c6.nearN} projects.`:''}</p>
+${A.pt&&A.c6.near.length?t(['Project','Technology','MW','Status'],A.c6.near.map(p=>[p.site,p.tech,fmtN(p.mw),p.s==='a'?'Consented':'In planning'])):''}
+<p>Connection queue, ${esc(A.c5.area)} (transmission area, not the region):</p>${t(['Technology','Connected','Dated by 2030','2031 to 2035','Later'],q)}
+<h2>Factors, each on its own</h2><p class="m">No combined score: any weighting would be arbitrary, and none of these is a forecast of returns.</p>${t(['Factor','Value','Against the others'],asmFactors(A))}
+<h2>Known data gaps</h2>${t(['Part','Completeness','Confidence','Why'],A.Q.map((q2,i)=>[`${i+1}. ${ASM_PARTS[i]}`,ASM_ST[q2.status],q2.lvl,q2.why]))}
+<ul>${SCR_CANT.map(c=>`<li>${esc(c)}</li>`).join('')}${A.src.kind==='day'?'<li>One day is a weak basis: add up a period (a winter is best).</li>':''}</ul>
+<h2>Supporting references</h2><ul>${ASM_REFS.map(([l,u])=>`<li>${esc(l)}: ${esc(u)}</li>`).join('')}</ul>
+<h2>Calculation methodology</h2><ul>${ASM_METHOD.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>
+<p class="m">Data editions: REPD ${esc(PIPE.ed)}; ${esc(AREA.ed)}; TEC register ${esc(TECQ.ed)}. Contains BMRS data © Elexon Limited copyright and database right ${new Date(A.made).getFullYear()}. Supported by National Energy SO Open Data. REPD: Department for Energy Security and Net Zero, Open Government Licence v3.0. ${esc(STAMP)} Not affiliated with or endorsed by any data source.</p></body></html>`}
+const scrA=()=>SITX?siteAssess(SITX,SCR,SCRP&&SCRP.g===SCR?SCRP:null):null;
+document.addEventListener('submit',async e=>{if(e.target.id!=='scrForm')return;e.preventDefault();const inp=$('#scrIn'),msg=$('#scrPMsg'),v=inp.value.trim();
+  if(!v){SCRP=null;store.set('bmw_scrp','');renderSiting();return}
+  let p;try{p=await scrPlace(v)}catch(err){logErr('site place lookup',err);if(msg)msg.textContent='The postcode lookup did not answer: try a station code, a REPD id or latitude, longitude.';return}
+  if(!p||p.out){if(msg)msg.textContent=p?.out?'That point is outside Great Britain.':'Nothing matches: try a full postcode, a station code (such as SEAB), a REPD id or latitude, longitude.';return}
+  const g=regionAt(p.lat,p.lon);if(!g||!GSP[g]){if(msg)msg.textContent='That place is not in one of the 14 grid regions.';return}
+  SCRP={...p,g,q:v};SCR=g;store.set('bmw_scrp',JSON.stringify(SCRP));store.set('bmw_scr',g);renderSiting();$('#sitScr')?.scrollIntoView?.({block:'start'})});
+document.addEventListener('click',e=>{
+  const d=e.target.closest('[data-scrdel]');if(d){SCRC.splice(+d.dataset.scrdel,1);scrSaveCmp();const c=$('#scrCmp');if(c)c.innerHTML=cmpHtml();return}
+  const b=e.target.closest('[data-scr]');if(!b||!SITX)return;const k=b.dataset.scr;
+  if(k==='clearp'){SCRP=null;store.set('bmw_scrp','');renderSiting();return}
+  if(k==='save'){const A=scrA();if(!A)return;const s=asmSnap(A);SCRC=SCRC.filter(c=>c.id!==s.id);SCRC.push(s);if(SCRC.length>SCR_CMP_MAX)SCRC.shift();scrSaveCmp();
+    const c=$('#scrCmp');if(c)c.innerHTML=cmpHtml();const m=$('#scrMsg');if(m)m.textContent=`Saved: ${SCRC.length} to compare.`;return}
+  if(k==='cmpclear'){SCRC=[];scrSaveCmp();const c=$('#scrCmp');if(c)c.innerHTML=cmpHtml();return}
+  if(k==='cmpcsv'){if(SCRC.length)csv('constraintiq-site-comparison.csv',cmpRows());return}
+  if(k==='report'){const A=scrA();if(!A)return;savePage(`constraintiq-site-screen-${(A.pt?A.pt.label:A.region).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}.html`,scrReport(A));return}
+});
 // the findings, generated from the numbers; neutral
 function sitPoints(X){
   const pts=[],gw=v=>fmtN(v/1000,1)+' GW',top=X.rows.filter(x=>x.down>0).sort((a,b)=>b.down-a.down);
@@ -9173,7 +9369,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>

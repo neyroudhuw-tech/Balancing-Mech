@@ -1737,6 +1737,73 @@ test('where to build: screen a region, with its ranks, the queue, what batteries
   assert.deepEqual(errors, []);
 });
 
+test('where to build: a site assessment in ten parts for a region or a place, saved side by side, and a screening report', async () => {
+  const asked = [], {$, w, T, text, blobText, until, errors} = await openPage({open: u => {
+    if (!u.startsWith('https://api.postcodes.io/postcodes/')) return null; asked.push(u);
+    return u.endsWith('/ZZ99ZZ') ? null : {status: 200, result: {postcode: 'G1 1AA', latitude: 55.861, longitude: -4.25, admin_district: 'Glasgow City', codes: {admin_district: 'S12000049'}}};
+  }});
+  $('#side [data-pg=siting]').click();
+  const out = () => text($('#scrOut'));
+  // all ten parts, each with completeness and confidence, and no combined score
+  for (const [i, h] of T.siteAssess(T.SITX || T.siting(T.sitSource()), $('#scrSel').value, null) ? ['Historical constraint expenditure', 'Relevant network boundaries', 'Existing battery capacity', 'Generation in the region and nearby', 'Connection queue', 'Planning applications', 'Network developments', 'Regional revenue benchmarks', 'Data completeness', 'Data confidence'].entries() : [])
+    assert.ok(out().includes(`${i + 1}. ${h}`), `part ${i + 1}: ${h}`);
+  assert.equal($('#scrOut table.asmq tbody').children.length, 8);
+  assert.match(out(), /There is no combined score/);
+  assert.match(out(), /Network developments.*Not in the data here/s);
+  assert.match(out(), /One day of indicative settlement/);
+  assert.doesNotMatch(out(), /NaN|undefined|Infinity/);
+  // the same data gives the same assessment
+  const X = T.siting(T.sitSource()), g = $('#scrSel').value;
+  assert.equal(JSON.stringify(T.asmFactors(T.siteAssess(X, g, null))), JSON.stringify(T.asmFactors(T.siteAssess(X, g, null))));
+  // a region's centre sits in the region; boundaries are measured from it
+  for (const r of ['_P', '_N', '_C']) assert.equal(T.regionShapeAt(...T.regCentre(r)), r);
+  const nb = T.bndNear(T.regCentre('_N'));
+  assert.equal(nb.length, T.BOUNDS.length); assert.ok(nb[0].km <= nb[1].km);
+  // places: coordinates, a station code, a REPD id, a postcode; outside GB and unknown are refused
+  assert.equal((await T.scrPlace('55.86, -4.25')).lat, 55.86);
+  assert.equal((await T.scrPlace('48.0, -4.25')).out, true);
+  const k = Object.keys(T.LOC)[0];
+  assert.equal((await T.scrPlace(k.toLowerCase())).lat, T.LOC[k][0]);
+  const repd = T.PIPE.rows[0];
+  assert.equal((await T.scrPlace(String(repd[0]))).lon, repd[6]);
+  assert.equal(await T.scrPlace('nothing like this'), null);
+  $('#scrIn').value = 'G1 1AA'; $('#scrForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
+  await until(() => T.getSCRP()?.label === 'G1 1AA', 2000);
+  assert.deepEqual(asked, ['https://api.postcodes.io/postcodes/G11AA'], 'only the postcode is sent');
+  assert.equal($('#scrSel').value, T.regionShapeAt(55.861, -4.25));
+  assert.match(out(), /The assessment, part by part: G1 1AA/);
+  assert.match(out(), /Within 20 km/);
+  assert.match(text($('#scrPlaceNow')), /Assessing G1 1AA/);
+  assert.doesNotMatch(out(), /NaN|undefined|Infinity/);
+  // save it, then the whole of another region, and compare
+  $('#scrOut [data-scr=save]').click();
+  const sel = $('#scrSel'), other = [...sel.options].find(o => o.value !== sel.value);
+  sel.value = other.value; sel.dispatchEvent(new w.Event('change', {bubbles: true}));
+  assert.equal(T.getSCRP(), null, 'a place in another region is let go');
+  $('#scrOut [data-scr=save]').click();
+  assert.equal(T.getSCRC().length, 2);
+  assert.equal($('#scrCmpT thead tr').children.length, 3);
+  assert.match(text($('#scrCmpT')), /G1 1AA/);
+  assert.equal(JSON.parse(w.localStorage.getItem('bmw_scrcmp')).length, 2);
+  // the same one saved again replaces itself
+  $('#scrOut [data-scr=save]').click();
+  assert.equal(T.getSCRC().length, 2);
+  w.__lastBlob = null; $('#scrCmp [data-scr=cmpcsv]').click();
+  assert.match(await blobText(), /^factor,"G1 1AA, /);
+  w.document.querySelector('#scrCmp [data-scrdel="0"]').click();
+  assert.equal(T.getSCRC().length, 1);
+  // the screening report: every section, no scripts
+  w.__lastBlob = null; $('#scrOut [data-scr=report]').click();
+  const html = await blobText();
+  assert.match(html, /^<!DOCTYPE html>/);
+  for (const h of ['Location', 'Geographic coverage', 'Existing assets', 'Constraint history', 'Regional market information', 'Relevant development pipeline', 'Known data gaps', 'Supporting references', 'Calculation methodology'])
+    assert.ok(html.includes(`<h2>${h}</h2>`), h);
+  assert.match(html, /not a forecast of returns/);
+  assert.doesNotMatch(html, /<script/i);
+  assert.doesNotMatch(html, /NaN|undefined|Infinity/);
+  assert.deepEqual(errors, []);
+});
+
 test('where to build: a battery run through the half-hours of wind turned down, by its size and rule', async () => {
   const {$, w, T, text, until, errors} = await openPage();
   $('#side [data-pg=siting]').click();
