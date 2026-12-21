@@ -423,7 +423,8 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - Boundaries: "Check against NESO" lists the groups in NESO's latest published day, so renamed groups show as "not found".
 - Health: data checks (`adChecks`, including a BSUoS rate more than six months old), coverage, cached days, reference data, version and (desktop) the error log.
 - Write to repo appears only when `repoStatus().source` is true (from source, with `data/` present). It asks to confirm, writes through `admin-write.mjs`, folds the changes into `BASE` and clears the local changes. Run `npm test` and commit afterwards.
-- Export and Import move `ADMIN` as JSON; import merges.
+- Export and Import move `ADMIN` as JSON; import merges, after `adValidate` (any error refuses the whole file).
+- **WP-030**: tabs Review changes and Audit log. `saveAdmin` calls `adRecord`, which logs what changed since the last save (`adDiff(ADPREV, ADMIN)`, values in words by `adVal`) into `ADLOG` (localStorage `bmw_adlog`, `AD_LOG_MAX` 500, CSV `AD_LOG_HEAD`) and drops the review of any changed item. `adValidate(A)` gives `{id: 'area|key', lvl: error|warn, t}` for every staged change. Reviews are `ADMIN.rev` (`{id: time}`, `adSetRev`; not sent to `repoWrite`); `adReview()` says whether every change is reviewed with no errors, which Write to repo needs, plus a reason (`#adWhy`, now always required; each written item is logged). Owner and location editors show `adHistFor` (this log plus `ownHistory`). Health adds `adMonitor` (`dsStatus` for every dataset, the loaded day's missing parts, `jobHtml`, `errLogHtml`). One person reviews and approves; the repo's pull request is the second check.
 
 ## Batteries
 

@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-029.
+Last updated: 21 December 2026, after WP-030.
 
 ## Current position
 
@@ -36,7 +36,8 @@ Last updated: 21 December 2026, after WP-029.
 | WP-026 Data Pipeline Reliability | Complete, merged to main (PR 53) |
 | WP-027 Security Review | Complete, merged to main (PR 54) |
 | WP-028 Legal and Licensing Review | Complete, merged to main (PR 55); legal review by a solicitor still needed |
-| WP-029 Commercial Subscription Architecture | Proposal written (docs/SUBSCRIPTION_ARCHITECTURE.md); awaiting owner decisions D1 to D6; nothing switched on |
+| WP-029 Commercial Subscription Architecture | Proposal merged to main (PR 56); awaiting owner decisions D1 to D6; nothing switched on |
+| WP-030 Admin Improvements | Complete on the branch; awaiting merge |
 
 ## Completed tasks
 
@@ -645,6 +646,34 @@ API, seats, portfolios and server-run alerts; a read-only API over the saved day
 it; twelve proposed restrictions and six owner decisions. No payment, entitlement or page change was made, so no test
 changed. The work package's Professional list includes features that are free today (saved dashboards, alerts, owner
 analysis, battery benchmarking); the proposal recommends keeping them free and decision D1 asks the owner.
+
+### WP-030 (21 December 2026)
+
+The Admin page (`?p=admin`, still shown only in the desktop app, `file:` and localhost copies) gains:
+- **Audit log** (new tab): every change made on the page (staged, changed, undone, reviewed, imported, exported, written
+  to the repo) with the value before and after, kept in the browser or app (`bmw_adlog`, the latest 500), with a CSV.
+  `saveAdmin` works out what each save changed (`adDiff`), so every way of changing data is logged without each editor
+  having to remember.
+- **Change history** in the owner and location editors: this page's log for the station plus, for owners, the repo's
+  `data/owners-changes.csv` entries.
+- **Checks** on every staged change (`adValidate`): errors (shares not adding up to 1, a location outside GB, two BSUoS
+  rates on one day, a boundary with fewer than two points…) and warnings for the reviewer (checked with no source, a code
+  not in Elexon's reference data). Imports are checked first and refused whole if any change fails.
+- **Review before writing** (new tab): each staged change beside the built-in value, its checks, and a Reviewed tick.
+  Write to repo needs every change reviewed, no errors and a reason (now required for every write, not only owners); a
+  change edited after review has to be reviewed again. Writes are logged with the reason.
+- **Health** adds source monitoring (every dataset's status from the Data freshness register, with failed and behind
+  sources named and their error), missing parts of the loaded day, the daily jobs and this visit's problems.
+
+What it is not: there are no accounts, so one person makes and approves a change in the page; the second check is the
+commit and pull request in the repo (a second approver in the page needs WP-029's Stage 2). The audit log is kept per
+browser or computer, not centrally. Changes already applied immediately to the local copy and still do (that is the
+preview); "staged" means they reach no one else until written, committed and published.
+- Protection: a test now also checks that `?p=admin` on a public copy does not open the page; Admin has no server
+  route, and the desktop app's IPC stays limited to the main window (WP-027).
+- Tests: new WP-030 test (log, history, review gating, required reason, import checks, validation, Health). Full suite
+  166 of 167: the WP-021 alerts test failed once in the full run (a second check found one more alert) and passed on
+  its own three times, with and without this change; it looks timing-dependent and is left for WP-031.
 
 ## Live data check (21 December 2026)
 
