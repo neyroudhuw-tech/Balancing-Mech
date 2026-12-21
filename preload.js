@@ -9,6 +9,8 @@ contextBridge.exposeInMainWorld('bmw', {
   version: () => ipcRenderer.invoke('bmw:version'),
   logError: (msg) => ipcRenderer.send('bmw:log', String(msg)),
   onCheck: (cb) => ipcRenderer.on('bmw:check', () => cb()),
+  // a report (HTML) printed to an A4 PDF by the main process and saved where the user chooses
+  pdf: (html, name) => ipcRenderer.invoke('bmw:pdf', String(html || ''), String(name || '')),
   // Europe page: ENTSO-E queries go through the main process, which holds the token
   europe: {
     status: () => ipcRenderer.invoke('bmw:euStatus'),
