@@ -366,7 +366,7 @@ table.ptab.schema th{cursor:auto}table.ptab.schema td:last-child{min-width:28ch}
 #fcBody .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}#fcBody .mfn{font-size:19px;font-weight:700}.fcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:4px 20px}#fcBody td.up{color:var(--ok);font-weight:600}#fcBody td.down{color:var(--bad)}
 .instabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 18px}.instabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 13px;font:inherit;font-size:14px;cursor:pointer}.instabs button[aria-selected=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .inspiece{border:1px solid var(--line);border-radius:12px;padding:18px 22px;background:var(--card);max-width:110ch}.inspiece h2{font-size:24px;line-height:1.25;margin:0 0 8px}.inspiece h3{font-size:17px;margin:22px 0 6px}.inspiece .stand{font-size:18px;line-height:1.5;color:var(--ink2)}.inspiece .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}.inspiece .mfn{font-size:19px;font-weight:700}.inspiece .btnrow{margin-top:18px;align-items:center}
-#areaBody .arhd{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}#areaBody .arhd h2{margin-bottom:4px}.arsaved{list-style:none;padding:0;margin:8px 0}.arsaved li{padding:8px 0;border-bottom:1px solid var(--line)}.arsaved details{display:inline-block;margin-left:6px}.btnrow.inl{display:inline-flex;gap:10px;margin:0 0 0 8px}#areaBody .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}#areaBody .mfn{font-size:19px;font-weight:700}.arlay{display:grid;grid-template-columns:minmax(0,calc(min(78vh,760px) * .839)) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;margin-top:10px}.arlay h3{margin:0 0 6px}.arproj{max-height:560px;overflow:auto}#areaBody .legend .dotk{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}@media(max-width:860px){.arlay{grid-template-columns:minmax(0,1fr)}}
+.eusteps{list-style:none;padding:0;margin:4px 0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}.eusteps li{display:flex;flex-direction:column;gap:2px;padding:8px 10px 8px 34px;border:1px solid var(--line);border-radius:10px;position:relative}.eusteps .eustep-i{position:absolute;left:10px;top:9px;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ink2);font-size:11px;line-height:14px;text-align:center}.eusteps li.done .eustep-i{background:var(--ok);border-color:var(--ok);color:#fff}#euCov .cov-ok{color:var(--ok)}#euCov .cov-fail{color:var(--crit-ink)}#euCov .cov-nopub,#euCov .cov-empty{color:var(--ink2)}.eucmpz{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:6px 0 12px}.eucmpz .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:999px}.eucmpz .chip i{width:10px;height:10px;border-radius:50%;display:inline-block}#areaBody .arhd{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}#areaBody .arhd h2{margin-bottom:4px}.arsaved{list-style:none;padding:0;margin:8px 0}.arsaved li{padding:8px 0;border-bottom:1px solid var(--line)}.arsaved details{display:inline-block;margin-left:6px}.btnrow.inl{display:inline-flex;gap:10px;margin:0 0 0 8px}#areaBody .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}#areaBody .mfn{font-size:19px;font-weight:700}.arlay{display:grid;grid-template-columns:minmax(0,calc(min(78vh,760px) * .839)) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;margin-top:10px}.arlay h3{margin:0 0 6px}.arproj{max-height:560px;overflow:auto}#areaBody .legend .dotk{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}@media(max-width:860px){.arlay{grid-template-columns:minmax(0,1fr)}}
 #sitBody .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0}#sitBody .mfn{font-size:19px;font-weight:700}.sitpts{max-width:100ch}.sitpts li{margin:6px 0}.sitmap rect:hover,.sitmap circle:hover,.sitmap polygon:hover{stroke-width:2.5;stroke-opacity:1}.sitmap .mapsvg{cursor:default}.sitmap.zoomed .mapsvg{cursor:grab}
 .sbxcall{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:14px 0;max-width:100ch}.sbxcall h3{margin:0 0 4px}
 body.sbxopen{overflow:hidden}.sbx{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:12px 18px 30px}.sbx[hidden]{display:none}
@@ -1313,7 +1313,7 @@ body.rail .theme{flex-direction:column}
     <li><b>The data sources.</b> Your browser fetches figures straight from the public sources listed below, so, as with any website, they see your IP address.</li>
     <li><b>Postcodes.</b> A postcode typed on Your area or Where to build is sent to postcodes.io to find its council or point, and only then. Nothing else goes with it. Your area keeps only the council; Where to build keeps only the postcode sector, at about 1 km. Placing projects and stations in councils and grid regions, and the distances between them, is worked out in this page from published boundaries; no location leaves it.</li>
     <li><b>The Europe page.</b> Sources that a browser can't reach directly are fetched through this site's proxy on Cloudflare, which passes the request, and your ENTSO-E token or key if you give one, only to that source. It stores nothing. Each address may make a limited number of proxy calls a minute.</li>
-    <li><b>Your own keys.</b> An ENTSO-E token, a national source's key or a Claude API key you enter is kept in this browser, not encrypted: anyone who can use this browser profile, and browser extensions with access to this site, could read it. Remove it with the page's Forget button or by clearing the site's data. The desktop app keeps keys encrypted.</li>
+    <li><b>Your own keys.</b> An ENTSO-E token, a national source's key or a Claude API key you enter is kept in this browser, not encrypted: anyone who can use this browser profile, and browser extensions with access to this site, could read it. Remove it with the page's Forget button or by clearing the site's data. An ENTSO-E token can instead be kept for the browser session only ("Forget it when I close the browser"). The desktop app keeps keys encrypted where Windows allows. The Europe page also keeps a summary of each market day you load (averages and totals per zone, up to 14 days) in this browser, to compare days; it is not sent anywhere.</li>
     <li><b>The AI help</b> in the dashboard builder is optional and uses your own Claude API key. It sends the tile's settings and the summed-up figures it draws to Anthropic (api.anthropic.com), never the full detail; Anthropic's terms apply to what you send.</li>
   </ul>
   <h2>What the figures are, and aren't</h2>
@@ -1407,6 +1407,16 @@ body.rail .theme{flex-direction:column}
   <h2>Every zone</h2>
   <p class="lede">The market day's prices, generation and demand. Click a row for the zone's detail below.</p>
   <div class="scroll"><table id="euTable"></table></div>
+</div></section>
+<section class="band" id="euCovSec"><div class="wrap">
+  <h2>What was published</h2>
+  <p class="lede">Which zones published prices, generation and demand for the day, which are known gaps at the source, and which failed to load. A missing figure is never shown as zero.</p>
+  <div id="euCov"></div>
+</div></section>
+<section class="band" id="euCmpSec"><div class="wrap">
+  <h2>Compare countries</h2>
+  <p class="lede">Up to five zones side by side: prices, generation, demand, wind and solar share, implied and measured imports, price spreads, and an earlier day.</p>
+  <div id="euCmp"></div>
 </div></section>
 <section class="band" id="euZone"><div class="wrap">
   <div class="head"><div><h2 id="euZoneH">One zone</h2><p class="lede" id="euZoneLede"></p></div><label class="f">Zone<select id="euZoneSel"></select></label></div>
@@ -6816,25 +6826,151 @@ function euSplits(){
     if(both)out.push({a,b,both,split,spread:s/both,high:split?(hiA*2>=split?a:b):''})}
   return out.sort((x,y)=>y.split-x.split||y.spread-x.spread);
 }
-function euFail(z,what,e){
-  if(e?.code==='NOKEY'||e?.code==='BADKEY'){EU.stop=true;EU.err=e.message;return}
-  EU.fail.push(`${z.name} ${what}`);logErr(`Europe: ${what} for ${z.name}`,e);
+// ---------- WP-013: what was published, countries side by side, price spreads, wind and solar share, imports and
+// exports, and earlier market days ----------
+// Known gaps in ENTSO-E's publication (checked 2026-12-07), so "not published" can be told apart from "did not load"
+const EU_NOPUB={BA:{price:'Bosnia and Herzegovina has no day-ahead market.'},DK1:{gen:'ENTSO-E has no generation by fuel for Denmark; the Energinet panel in the zone detail has it live.'},
+  DK2:{gen:'ENTSO-E has no generation by fuel for Denmark; the Energinet panel in the zone detail has it live.'},'IE-SEM':{load:'Only Ireland publishes demand to ENTSO-E, not the single market as a whole.'}};
+const EU_PARTS=[['price','Day-ahead prices'],['gen','Generation by fuel'],['load','Demand']];
+const EU_COVW={ok:['Published','✓'],fail:['Did not load','✕'],nopub:['Not published','–'],empty:['None for this day','○'],none:['Not loaded','']};
+function euCov(id,part){
+  if(!EU.Z)return 'none';if(EU.Z[id]?.[part])return 'ok';
+  if(EU.failZ?.[id]?.has(part))return 'fail';if(EU_NOPUB[id]?.[part])return 'nopub';return 'empty';
+}
+// plain words for what went wrong, from the error's code or message
+function euErrWords(e){
+  const m=String(e?.message||e||''),c=e?.code||'';
+  if(c==='NOKEY')return 'No ENTSO-E token is saved yet: see the steps above.';
+  if(c==='BADKEY')return 'ENTSO-E did not accept the token. Check it was pasted whole, and that ENTSO-E has turned on API access for your account (they answer the email you sent them).';
+  if(c==='RATE'||/HTTP 429/.test(m))return 'Too many requests in a minute (ENTSO-E allows 400, the proxy 120). Wait a minute and load again.';
+  if(/HTTP 5\d\d/.test(m))return 'ENTSO-E\'s service had a problem at its end.';
+  if(/proxy/i.test(m))return m;
+  if(/time|abort/i.test(m))return 'ENTSO-E did not answer in time. Try again; a quieter time of day helps.';
+  return m||'Unknown error';
+}
+function renderEuCov(){
+  const el=$('#euCov');if(!el)return;
+  if(!EU.Z){el.innerHTML=`<p class="empty">${EU.busy?'Loading…':'Load a day to see which zones published what.'}</p>`;return}
+  const cnt=p=>EU_ZONES.filter(([id])=>euCov(id,p)==='ok').length,fails=EU_ZONES.filter(([id])=>EU_PARTS.some(([p])=>euCov(id,p)==='fail')).length;
+  const cell=(id,p)=>{const k=euCov(id,p),[w,s]=EU_COVW[k];return `<td class="cov cov-${k}" title="${esc(k==='nopub'?EU_NOPUB[id][p]:w)}"><span aria-hidden="true">${s}</span> <span class="small">${esc(w)}</span></td>`};
+  const flows=id=>{const d=EU.det[id];if(!d)return '<span class="small muted">Open the zone</span>';if(d.busy)return '<span class="small muted">Loading…</span>';const n=euNb(id).length,k=Object.values(d.flows).filter(Boolean).length;return `<span class="small">${k} of ${n} neighbour${n===1?'':'s'}</span>`};
+  el.innerHTML=`<p class="sumline">For ${esc(dayLabel(EU.D))}: day-ahead prices for <b>${cnt('price')}</b> of ${EU_ZONES.length} zones, generation by fuel for <b>${cnt('gen')}</b>, demand for <b>${cnt('load')}</b>.${fails?` <span class="err">${fails} zone${fails>1?'s':''} had a part that did not load${EU.failWhy?`: ${esc(EU.failWhy)}`:''}. Load the day again to retry.</span>`:''}</p>
+<p class="small muted"><b>Published</b>: ENTSO-E had it. <b>Not published</b>: a known gap at the source (hover for why). <b>None for this day</b>: the zone usually or sometimes publishes it, but nothing came for this day. <b>Did not load</b>: the request failed; it is never shown as zero. Cross-border flows, units, imbalance and outages load when you open a zone.</p>
+<details><summary>Every zone, part by part</summary><div class="scroll"><table class="eucov"><thead><tr><th>Zone</th>${EU_PARTS.map(([,l])=>`<th>${esc(l)}</th>`).join('')}<th>Cross-border flows</th></tr></thead><tbody>${EU_ZONES.map(([id,n])=>`<tr><td><button type="button" class="linkbtn" data-euz="${id}">${esc(n)}</button></td>${EU_PARTS.map(([p])=>cell(id,p)).join('')}<td>${flows(id)}</td></tr>`).join('')}</tbody></table></div></details>`;
+}
+// countries side by side: up to EU_CMP_MAX zones, remembered; by default the chosen zone and its neighbours with prices
+const EU_CMP_MAX=5,EU_CMP_C=[['s-offer','var(--offer)'],['s-bid','var(--bid)'],['s-trade','var(--trade)'],['s-gas','var(--f-gas)'],['s-ink','var(--ink2)']];
+EU.cmp=(()=>{try{const a=JSON.parse(store.get('bmw_eucmp')||'null');return Array.isArray(a)?a.filter(k=>EUZ[k]).slice(0,EU_CMP_MAX):null}catch(_){return null}})();
+const euCmpSave=()=>store.set('bmw_eucmp',JSON.stringify(EU.cmp||[]));
+function euCmpZones(){if(EU.cmp?.length)return EU.cmp;return [EU.sel,...euNb(EU.sel).filter(k=>EU.Z?.[k]?.price)].slice(0,4)}
+// wind and solar as a share of generation, hour by hour
+function euVreH(x){if(!x?.gen)return null;const F=Object.entries(x.gen.fuel).filter(([c])=>VRE.has(c)).map(([,v])=>v.h);return x.gen.h.map((t,i)=>{const v=F.reduce((a,h)=>a+(isFinite(h[i])?h[i]:0),0);return isFinite(t)&&t>0?v/t:NaN})}
+// measured physical flows, once the zone's detail has loaded
+function euFlowNet(id){const d=EU.det[id];if(!d||!d.done)return null;const F=Object.values(d.flows).filter(Boolean);if(!F.length)return null;const imp=F.reduce((a,f)=>a+f.imp,0),exp=F.reduce((a,f)=>a+f.exp,0);return {imp,exp,net:imp-exp,n:F.length,of:euNb(id).length}}
+const EU_CMP_M=[
+  ['Average day-ahead price','price',(x,s)=>s.avg,v=>fmtE(v)+'/MWh'],
+  ['Lowest hour','price',(x,s)=>s.min,(v,s)=>`${fmtE(v)} at ${cetHM(s.minAt)}`],
+  ['Highest hour','price',(x,s)=>s.max,(v,s)=>`${fmtE(v)} at ${cetHM(s.maxAt)}`],
+  ['Range in the day','price',(x,s)=>s.max-s.min,v=>fmtE(v)],
+  ['Hours below zero','price',(x,s)=>s.neg,v=>fmtN(v)],
+  ['Generation','gen',(x,s)=>s.gen,fmtGWh],
+  ['Wind and solar share','gen',(x,s)=>s.vre,pct],
+  ['Fossil share','gen',(x,s)=>s.fossil,pct],
+  ['Largest source','gen',(x,s)=>s.top,v=>psrName(v)],
+  ['Demand','load',(x,s)=>s.load,fmtGWh],
+  ['Peak demand','load',(x)=>x.load.max,(v,s,x)=>`${fmtN(v)} MW at ${cetHM(x.load.maxAt)}`],
+  ['Demand − generation (implied imports)','net',(x,s)=>s.net,(v,s)=>`${fmtGWh(v)} (${v>0?'needed imports or storage':'available to export'}, ${pct(Math.abs(v)/s.load)} of demand)`],
+  ['Measured net imports (physical flows)','flow',null,null]];
+function euCmpCell(id,m){
+  const [,part,f,fmt]=m,x=EU.Z?.[id],s=euSum(id);
+  if(part==='flow'){const F=euFlowNet(id);if(F)return `${esc(fmtGWh(F.net))}<br><span class="small muted">in ${esc(fmtGWh(F.imp))}, out ${esc(fmtGWh(F.exp))}; ${F.n} of ${F.of} borders</span>`;
+    const d=EU.det[id];return `<span class="small muted">${d?.busy?'Loading…':d?.done?'None published':`<button type="button" class="linkbtn" data-euz="${id}">Open the zone to load</button>`}</span>`}
+  const parts=part==='net'?['gen','load']:[part],bad=parts.find(p=>euCov(id,p)!=='ok');
+  if(bad){const k=euCov(id,bad);return `<span class="small muted" title="${esc(k==='nopub'?EU_NOPUB[id][bad]:'')}">${esc(EU_COVW[k][0])}</span>`}
+  const v=f(x,s);return (typeof v==='string'||isFinite(v))?esc(fmt(v,s,x)):'–';
+}
+// price spreads between the zones compared (and whether they share a link), and across every zone hour by hour
+function euPairs(ids){
+  const out=[];for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){const a=ids[i],b=ids[j],pa=EU.Z?.[a]?.price?.h,pb=EU.Z?.[b]?.price?.h;if(!pa||!pb)continue;
+    let n=0,s=0,apart=0,aLow=0,mx=-1,mxi=-1;pa.forEach((v,k)=>{const w=pb[k];if(!isFinite(v)||!isFinite(w))return;n++;const d=Math.abs(v-w);s+=d;if(d>=0.5){apart++;if(v<w)aLow++}if(d>mx){mx=d;mxi=k}});
+    if(n)out.push({a,b,n,avg:s/n,apart,max:mx,maxi:mxi,low:apart?(aLow*2>=apart?a:b):'',nb:EU_BORDERS.some(([p,q])=>(p===a&&q===b)||(p===b&&q===a))})}
+  return out;
+}
+function euSpreadHours(){
+  if(!EU.Z||!EU.D)return null;const W=euDay(EU.D),Z=Object.values(EU.Z).filter(z=>z.price),H=[];
+  for(let i=0;i<W.n;i++){let lo=null,hi=null;for(const z of Z){const v=z.price.h[i];if(!isFinite(v))continue;if(!lo||v<lo.v)lo={id:z.id,v};if(!hi||v>hi.v)hi={id:z.id,v}}if(lo)H.push({i,lo,hi,gap:hi.v-lo.v})}
+  if(!H.length)return null;const top=H.reduce((a,h)=>h.gap>a.gap?h:a,H[0]);return {H,avg:H.reduce((a,h)=>a+h.gap,0)/H.length,top,n:Z.length,W};
+}
+// earlier market days: a summary per zone of each day loaded here (no hourly data), so days can be compared
+const EU_HIST_MAX=14,EU_HK=['avg','min','max','neg','gen','load','vre','fossil'];
+EU.hist=(()=>{try{const o=JSON.parse(store.get('bmw_euhist')||'{}');return o&&typeof o==='object'?o:{}}catch(_){return {}}})();
+EU.cmpD=null;EU.hb={busy:false,err:''};
+function euHistPut(D,Z){
+  const e=EU.hist[D]||{};for(const z of Object.values(Z)){if(!z.price&&!z.gen&&!z.load)continue;const s=euSumOf(z);e[z.id]=EU_HK.map(k=>isFinite(s[k])?Math.round(s[k]*1000)/1000:null)}
+  EU.hist[D]=e;const ks=Object.keys(EU.hist).sort();while(ks.length>EU_HIST_MAX)delete EU.hist[ks.shift()];
+  try{store.set('bmw_euhist',JSON.stringify(EU.hist))}catch(err){logErr('Europe: saving the day summary',err)}
+}
+// euSum for any zone object (euSum reads EU.Z)
+function euSumOf(x){const p=x.price||{},g=x.gen,l=x.load;return {avg:p.avg??NaN,min:p.min??NaN,max:p.max??NaN,neg:x.price?p.neg:NaN,gen:g?g.mwh:NaN,load:l?l.mwh:NaN,vre:g?g.vre:NaN,fossil:g?g.fossil:NaN}}
+const euHistOf=(D,id)=>{const a=EU.hist[D]?.[id];if(!a)return null;const o={};EU_HK.forEach((k,i)=>o[k]=a[i]==null?NaN:a[i]);o.net=o.load-o.gen;return o};
+async function loadEuCmpDay(D2){
+  if(!window.bmw?.europe||!EU.key?.set||EU.hb.busy||!D2)return;
+  const ids=euCmpZones(),W=euDay(D2),P={periodStart:entStamp(W.start),periodEnd:entStamp(W.end)},Z={},fail=[];
+  EU.hb={busy:true,err:''};renderEuCmp();
+  await pool(ids.map(id=>async()=>{const z=EUZ[id];Z[id]={id,price:null,gen:null,load:null};
+    for(const [what,q,parse] of [['price',{documentType:'A44',in_Domain:z.eic,out_Domain:z.eic,'contract_MarketAgreement.type':'A01'},euPrice],['gen',{documentType:'A75',processType:'A16',in_Domain:z.eic},euGen],['load',{documentType:'A65',processType:'A16',outBiddingZone_Domain:z.eic},euLoad]])
+      try{Z[id][what]=parse(await euQ({...q,...P}),W)}catch(e){fail.push(`${z.name} ${what}`);logErr(`Europe: earlier day ${what} for ${z.name}`,e);if(!EU.hb.err)EU.hb.err=euErrWords(e)}}),3);
+  euHistPut(D2,Z);EU.cmpD=D2;EU.hb={busy:false,err:fail.length?`Did not load: ${fail.join(', ')}. ${EU.hb.err}`:''};renderEuCmp();
+}
+function euHistHtml(ids){
+  const days=Object.keys(EU.hist).filter(d=>d!==EU.D).sort().reverse(),D2=EU.cmpD&&EU.hist[EU.cmpD]?EU.cmpD:days[0]||null;
+  const form=`<form class="ctrl" id="euHistForm"><label class="f">Compare with<select id="euHistSel">${days.length?days.map(d=>`<option value="${d}"${d===D2?' selected':''}>${esc(dayLabel(d))}</option>`).join(''):'<option value="">No earlier day saved yet</option>'}</select></label><label class="f">or load another day for these zones<input type="date" id="euHistDate" max="${esc(shift(londonToday(),1))}"></label><button type="submit"${EU.key?.set?'':' disabled'}>${EU.hb.busy?'Loading…':'Load it'}</button></form>`;
+  const note=`<p class="small muted">A summary of each day you load (averages and totals per zone, no hours) is kept ${HERE}, up to ${EU_HIST_MAX} days, so days can be set side by side. Nothing is republished. Loading another day fetches only the zones compared here (three requests each).</p>${EU.hb.err?`<p class="small err">${esc(EU.hb.err)}</p>`:''}`;
+  if(!D2)return form+note;
+  const ch=(a,b,f)=>isFinite(a)&&isFinite(b)?`${esc(f(b))} → <b>${esc(f(a))}</b>`:isFinite(a)?`<b>${esc(f(a))}</b> <span class="small muted">(not then)</span>`:'<span class="small muted">–</span>';
+  const rows=ids.map(id=>{const n=euSum(id),o=euHistOf(D2,id);return `<tr><td>${esc(EUZ[id].name)}</td><td class="num">${o?ch(n.avg,o.avg,v=>fmtE(v)):'<span class="small muted">Not loaded that day</span>'}</td><td class="num">${o&&isFinite(n.avg)&&isFinite(o.avg)?esc(fmtE(n.avg-o.avg)):'–'}</td><td class="num">${o?ch(n.vre,o.vre,pct):'–'}</td><td class="num">${o?ch(n.net,o.net,fmtGWh):'–'}</td></tr>`}).join('');
+  return form+`<div class="scroll"><table><thead><tr><th>Zone</th><th class="num">Average price, ${esc(dayLabel(D2))} → ${esc(dayLabel(EU.D))}</th><th class="num">Change</th><th class="num">Wind and solar share</th><th class="num">Demand − generation</th></tr></thead><tbody>${rows}</tbody></table></div>`+note;
+}
+function renderEuCmp(){
+  const el=$('#euCmp');if(!el)return;
+  if(!EU.Z){el.innerHTML=`<p class="empty">${EU.busy?'Loading…':'Load a day to compare countries.'}</p>`;OBS.euCmpP?.disconnect();OBS.euCmpV?.disconnect();return}
+  const ids=euCmpZones(),col=i=>EU_CMP_C[i%EU_CMP_C.length],W=euDay(EU.D),hs=euHours(W);
+  const chips=`<div class="eucmpz">${ids.map((id,i)=>`<span class="chip"><i style="background:${col(i)[1]}"></i>${esc(EUZ[id].name)}${ids.length>1?` <button type="button" class="linkbtn" data-eucdel="${id}" aria-label="Remove ${esc(EUZ[id].name)}">×</button>`:''}</span>`).join('')}${ids.length<EU_CMP_MAX?`<label class="f">Add a zone<select id="euCmpAdd"><option value="">Choose…</option>${EU_ZONES.filter(([k])=>!ids.includes(k)).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')}</select></label>`:''}${EU.cmp?.length?'<button type="button" class="linkbtn" data-eucreset>Back to the zone and its neighbours</button>':''}</div>`;
+  const table=`<div class="scroll"><table class="eucmpt" id="euCmpT"><thead><tr><th>Measure</th>${ids.map(id=>`<th class="num">${esc(EUZ[id].name)}</th>`).join('')}</tr></thead><tbody>${EU_CMP_M.map(m=>`<tr><td>${esc(m[0])}</td>${ids.map(id=>`<td class="num">${euCmpCell(id,m)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const P=euPairs(ids),SH=euSpreadHours();
+  const pairs=P.length?`<div class="scroll"><table><thead><tr><th>Pair</th><th class="num">Average gap</th><th class="num">Largest gap</th><th class="num">Hours €0.50 or more apart</th><th>Cheaper in most of them</th></tr></thead><tbody>${P.map(p=>`<tr><td>${esc(EUZ[p.a].name)} – ${esc(EUZ[p.b].name)}${p.nb?'':' <span class="small muted">(no direct link)</span>'}</td><td class="num">${esc(fmtE(p.avg))}</td><td class="num">${esc(fmtE(p.max))} at ${esc(cetHM(hs[p.maxi]))}</td><td class="num">${p.apart} of ${p.n}</td><td>${p.low?esc(EUZ[p.low].name):'–'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="small muted">Spreads need day-ahead prices for at least two of the zones compared.</p>';
+  const wide=SH?`<p>Across the ${SH.n} zones with prices, the gap between the dearest and cheapest zone averaged <b>${esc(fmtE(SH.avg))}/MWh</b> an hour. It was widest at ${esc(cetHM(hs[SH.top.i]))}: <b>${esc(fmtE(SH.top.gap))}</b>, from ${esc(EUZ[SH.top.lo.id].name)} (${esc(fmtE(SH.top.lo.v))}) to ${esc(EUZ[SH.top.hi.id].name)} (${esc(fmtE(SH.top.hi.v))}).</p>`:'';
+  el.innerHTML=`${chips}${table}
+<p class="small muted">"Demand − generation" is worked out from ENTSO-E's own totals: a rough guide to imports and exports, since storage, losses and unreported plant are not counted. Measured flows are the physical flows ENTSO-E publishes for each border, loaded when the zone is opened. A cell says why a figure is missing rather than showing zero.</p>
+<div class="two"><div><h3>Prices by hour</h3><div class="legend">${ids.map((id,i)=>`<span><i class="ln" style="background:${col(i)[1]}"></i>${esc(EUZ[id].name)}</span>`).join('')}</div><div class="fig-box sm" id="euCmpP"></div></div>
+<div><h3>Wind and solar share by hour</h3><div class="legend">${ids.map((id,i)=>`<span><i class="ln" style="background:${col(i)[1]}"></i>${esc(EUZ[id].name)}</span>`).join('')}</div><div class="fig-box sm" id="euCmpV"></div></div></div>
+<h3>Price spreads</h3>${wide}${pairs}<p class="why">In coupled markets a gap between neighbours means the link between them was full in that hour. Between zones with no direct link a gap can open across several borders, so it does not point to one link.</p>
+<h3>Against an earlier day</h3>${euHistHtml(ids)}`;
+  const rows=hs.map((t,i)=>{const r={t:cetHM(t),sp:2*i+1};ids.forEach((id,j)=>{r['p'+j]=EU.Z[id]?.price?.h[i];const V=euVreH(EU.Z[id]);r['v'+j]=V?V[i]:NaN});return r});
+  const ser=k=>ids.map((id,j)=>({name:EUZ[id].name,cls:col(j)[0],f:r=>r[k+j],tipFmt:k==='p'?fmtE:pct})).filter((s,j)=>k==='p'?EU.Z[ids[j]]?.price:EU.Z[ids[j]]?.gen);
+  const sp=ser('p'),sv=ser('v');
+  if(sp.length)mount('euCmpP',e=>drawLines(e,rows,sp,v=>'€'+fmtN(v),true));else $('#euCmpP').innerHTML='<p class="empty">No day-ahead prices published for these zones.</p>';
+  if(sv.length)mount('euCmpV',e=>drawLines(e,rows,sv,v=>pct(v),true));else $('#euCmpV').innerHTML='<p class="empty">No generation by fuel published for these zones.</p>';
+}
+function euFail(z,what,e,part){
+  if(e?.code==='NOKEY'||e?.code==='BADKEY'){EU.stop=true;EU.err=euErrWords(e);return}
+  EU.fail.push(`${z.name} ${what}`);if(part)(EU.failZ[z.id]||(EU.failZ[z.id]=new Set())).add(part);if(!EU.failWhy)EU.failWhy=euErrWords(e);logErr(`Europe: ${what} for ${z.name}`,e);
 }
 async function loadEurope(D){
   if(!window.bmw?.europe){renderEurope();return}
   if(EU.busy||!D)return;
-  EU.busy=true;EU.stop=false;EU.err='';EU.fail=[];EU.prog=0;EU.D=D;EU.Z=null;EU.det={};renderEurope();loadUmm(EU.sel);loadRd(EU.sel);
+  EU.busy=true;EU.stop=false;EU.err='';EU.fail=[];EU.failZ={};EU.failWhy='';EU.prog=0;EU.D=D;EU.Z=null;EU.det={};renderEurope();loadUmm(EU.sel);loadRd(EU.sel);
   const W=euDay(D),P={periodStart:entStamp(W.start),periodEnd:entStamp(W.end)},Z={},tasks=[];
   for(const [id] of EU_ZONES){
     const z=EUZ[id];Z[id]={id,price:null,gen:null,load:null};
-    const job=(what,q,parse)=>tasks.push(async()=>{if(EU.stop)return;try{Z[id][what]=parse(await euQ({...q,...P}),W)}catch(e){euFail(z,{price:'prices',gen:'generation',load:'demand'}[what],e)}});
+    const job=(what,q,parse)=>tasks.push(async()=>{if(EU.stop)return;try{Z[id][what]=parse(await euQ({...q,...P}),W)}catch(e){euFail(z,{price:'prices',gen:'generation',load:'demand'}[what],e,what)}});
     job('price',{documentType:'A44',in_Domain:z.eic,out_Domain:z.eic,'contract_MarketAgreement.type':'A01'},euPrice);
     job('gen',{documentType:'A75',processType:'A16',in_Domain:z.eic},euGen);
     job('load',{documentType:'A65',processType:'A16',outBiddingZone_Domain:z.eic},euLoad);
   }
   let done=0;
   await pool(tasks,6,()=>{EU.prog=++done/tasks.length;euStatus()});
-  EU.Z=EU.stop?null:Z;EU.busy=false;renderEurope();
+  EU.Z=EU.stop?null:Z;EU.busy=false;if(EU.Z)euHistPut(D,Z);renderEurope();
   if(EU.Z)loadZone(EU.sel);
   if(PAGE==='product')renderProduct();
 }
@@ -6843,7 +6979,7 @@ async function loadZone(id){
   const old=EU.det[id];if(old&&(old.busy||(old.D===EU.D&&!old.fail.length)))return;
   const D=EU.D,W=euDay(D),P={periodStart:entStamp(W.start),periodEnd:entStamp(W.end)};
   const d=EU.det[id]={D,busy:true,done:false,fail:[],units:null,imbP:null,imbV:null,out:null,flows:{}};renderZone();
-  const job=async(what,f)=>{try{await f()}catch(e){if(e?.code==='NOKEY'||e?.code==='BADKEY'){EU.err=e.message}else{d.fail.push(what);logErr(`Europe: ${what} for ${z.name}`,e)}}};
+  const job=async(what,f)=>{try{await f()}catch(e){if(e?.code==='NOKEY'||e?.code==='BADKEY'){EU.err=euErrWords(e)}else{d.fail.push(what);logErr(`Europe: ${what} for ${z.name}`,e)}}};
   const tasks=[
     ()=>job('units',async()=>{d.units=euUnits((await Promise.all(areasOf(id).map(a=>euQ({documentType:'A73',processType:'A16',in_Domain:a,...P})))).flat(),W)}),
     ()=>job('imbalance prices',async()=>{d.imbP=euImbPrice(await euQ({documentType:'A85',controlArea_Domain:z.eic,...P}),W)}),
@@ -6852,9 +6988,9 @@ async function loadZone(id){
     ...euNb(id).map(nb=>()=>job(`flows with ${EUZ[nb].name}`,async()=>{const [i,e]=await Promise.all([euQ({documentType:'A11',in_Domain:z.eic,out_Domain:EUZ[nb].eic,...P}),euQ({documentType:'A11',in_Domain:EUZ[nb].eic,out_Domain:z.eic,...P})]);d.flows[nb]=euFlows(i,e,W)}))];
   await pool(tasks,4);
   d.busy=false;d.done=true;
-  if(EU.det[id]===d){renderZone();if(PAGE==='product')renderProduct()}
+  if(EU.det[id]===d){renderZone();renderEuCov();renderEuCmp();if(PAGE==='product')renderProduct()}
 }
-function euSelect(id){if(!EUZ[id])return;EU.sel=id;store.set('bmw_euzone',id);renderEuMap();renderEuTable();renderZone();loadZone(id);loadExtras(id);if(PAGE==='product')renderProduct()}
+function euSelect(id){if(!EUZ[id])return;EU.sel=id;store.set('bmw_euzone',id);renderEuMap();renderEuTable();renderEuCov();renderEuCmp();renderZone();loadZone(id);loadExtras(id);if(PAGE==='product')renderProduct()}
 
 /* rendering */
 const euXY=(lat,lon)=>[(lon-EUMAP.lon0)*EUMAP.kx,(EUMAP.lat1-lat)*EUMAP.ky];
@@ -6878,12 +7014,15 @@ async function proxyPost(route,body){
   finally{clearTimeout(timer)}
 }
 function webBridge(){
-  const tok=()=>store.get('bmw_entsoe')||'',keys=()=>{try{return JSON.parse(store.get('bmw_eukeys')||'{}')||{}}catch(e){return {}}};
-  const st=()=>({set:!!tok(),encrypted:false,browser:true});
+  // a token can be kept for this browser session only (sessionStorage), or until removed (localStorage)
+  const ss=()=>{try{return window.sessionStorage}catch(_){return null}},sget=()=>{try{return ss()?.getItem('bmw_entsoe')||''}catch(_){return ''}};
+  const tok=()=>sget()||store.get('bmw_entsoe')||'',keys=()=>{try{return JSON.parse(store.get('bmw_eukeys')||'{}')||{}}catch(e){return {}}};
+  const st=()=>({set:!!tok(),encrypted:false,browser:true,session:!!sget()});
   const kst=()=>{const K=keys(),o={encrypted:false,browser:true};for(const s of Object.keys(KEYSRC))o[s]=!!K[s];return o};
   return {web:true,status:async()=>st(),
-    setKey:async t=>{t=String(t||'').trim();if(!t){lsDel('bmw_entsoe');return st()}
-      if(!TOKRE.test(t))throw new Error('That does not look like an ENTSO-E security token (letters, numbers and dashes).');store.set('bmw_entsoe',t);return st()},
+    setKey:async(t,o={})=>{t=String(t||'').trim();if(!t){lsDel('bmw_entsoe');try{ss()?.removeItem('bmw_entsoe')}catch(_){}return st()}
+      if(!TOKRE.test(t))throw new Error('That does not look like an ENTSO-E security token (letters, numbers and dashes).');
+      if(o.session&&ss()){ss().setItem('bmw_entsoe',t);lsDel('bmw_entsoe')}else{store.set('bmw_entsoe',t);try{ss()?.removeItem('bmw_entsoe')}catch(_){}}return st()},
     query:p=>proxyPost('entsoe',{params:p,token:tok()}),
     fetchJson:(src,path,q)=>proxyPost('open',{src,path,q}),
     keys:async()=>kst(),
@@ -6929,18 +7068,27 @@ function euStatus(){
   if(!EU.Z){t.textContent=EU.key?.set?'Choose a market day and load it.':'Prices, generation and flows need an ENTSO-E token (below). Meanwhile, choose a zone further down for live data and outage messages, which need no token.';return}
   const n=Object.values(EU.Z).filter(z=>z.price||z.gen||z.load).length,miss=EU_ZONES.filter(([id])=>!EU.Z[id].price).map(([id])=>id);
   t.innerHTML=`Loaded ${esc(dayLabel(EU.D))} (market day, Central European Time) for ${n} of ${EU_ZONES.length} zones.`+
-    (EU.fail.length?` <span class="err">Did not load: ${esc(EU.fail.slice(0,8).join(', '))}${EU.fail.length>8?` and ${EU.fail.length-8} more`:''}. Load again to retry.</span>`:'')+
+    (EU.fail.length?` <span class="err">Did not load: ${esc(EU.fail.slice(0,8).join(', '))}${EU.fail.length>8?` and ${EU.fail.length-8} more`:''}.${EU.failWhy?` ${esc(EU.failWhy)}`:''} Load again to retry.</span>`:'')+
     (miss.length?` No day-ahead prices published for ${esc(miss.join(', '))}.`:'');
 }
-function renderEuKey(){
+// where the user is in getting ENTSO-E data: a way to reach it, a token, and a check that the token works
+function euSteps(){
+  const way=window.bmw?.europe?(window.bmw.europe.web?`the ConstraintIQ proxy at ${WEB.url}`:'the desktop app'):'',tok=!!EU.key?.set,bad=/did not accept/.test(EU.err||''),ok=!!EU.Z&&!bad;
+  const st=[[!!way,'A way to reach ENTSO-E',way?`Using ${way}.`:'The desktop app or the ConstraintIQ proxy: ENTSO-E does not let web pages call it directly.'],
+    [tok,'Your own ENTSO-E token',tok?`Saved ${EU.key.session?'for this browser session only':EU.key.browser?'in this browser':'on this computer'}${EU.key.encrypted?', encrypted by Windows':''}.`:'Free from ENTSO-E; the steps are below.'],
+    [ok,'Checked against ENTSO-E',bad?'ENTSO-E refused the token: see the message above.':ok?`Worked for ${dayLabel(EU.D)}.`:'Load a day to check it.']];
+  return `<ol class="eusteps" aria-label="Getting ENTSO-E data">${st.map(([d,h,t])=>`<li class="${d?'done':''}"><span class="eustep-i" aria-hidden="true">${d?'✓':''}</span><b>${esc(h)}</b><span class="small">${esc(t)}${d?'':' <span class="vh">(not done)</span>'}</span></li>`).join('')}</ol>`;
+}
+function renderEuKey(){renderEuKey0();const el=$('#euKey');if(el)el.insertAdjacentHTML('afterbegin',euSteps())}
+function renderEuKey0(){
   const el=$('#euKey');if(!el)return;
   if(!window.bmw?.europe){el.innerHTML=`<div class="note">Most of the Europe page needs the desktop app or the ConstraintIQ proxy. ENTSO-E asks each user for a personal security token and doesn't let web pages call it directly, so something outside the page has to make the requests. Either open ConstraintIQ from the Start menu, run <code>npm run web</code> and use <a href="http://localhost:8787">localhost:8787</a>, or deploy the proxy in the project's <code>worker</code> folder to Cloudflare (free) and give its address here.</div>
     <form class="ctrl" id="euProxyForm"><label class="f">Proxy address<input type="url" id="euProxyIn" autocomplete="off" spellcheck="false" placeholder="https://balancing-mech.neyroudhuw.workers.dev" style="width:min(24em,100%)" value="${esc(store.get('bmw_proxy')||'')}"></label><button type="submit" class="go">Use proxy</button></form>${WEB.err?`<p class="admsg bad">${esc(WEB.err)}</p>`:''}`;return}
   const m=EU.keyMsg?`<p class="admsg ${EU.keyMsg.ok?'good':'bad'}">${esc(EU.keyMsg.t)}</p>`:'';
   if(window.bmw.europe.web){
     const px=`<p class="small muted">Using the ConstraintIQ proxy at ${esc(WEB.url)}.${WEB.saved?' <button type="button" class="linkbtn" id="euProxyDel">Stop using it</button>':''}</p>`;
-    const form=`<form class="ctrl" id="euKeyForm"><label class="f">ENTSO-E security token<input type="password" id="euKeyIn" autocomplete="off" spellcheck="false" placeholder="Paste it here" style="width:min(24em,100%)"></label><button type="submit" class="go">Save token</button>${EU.key?.set?'<button type="button" class="ghost" id="euKeyDel">Remove token</button>':''}</form>`;
-    if(EU.key?.set){el.innerHTML=`<details><summary>ENTSO-E token saved in this browser. Change it</summary>${form}</details>${px}${m}`;return}
+    const form=`<form class="ctrl" id="euKeyForm"><label class="f">ENTSO-E security token<input type="password" id="euKeyIn" autocomplete="off" spellcheck="false" placeholder="Paste it here" style="width:min(24em,100%)"></label><label class="chk"><input type="checkbox" id="euKeySess"> Forget it when I close the browser</label><button type="submit" class="go">Save token</button>${EU.key?.set?'<button type="button" class="ghost" id="euKeyDel">Remove token</button>':''}</form>`;
+    if(EU.key?.set){el.innerHTML=`<details><summary>ENTSO-E token saved ${EU.key.session?'for this browser session only':'in this browser'}. Change it</summary>${form}</details>${px}${m}`;return}
     el.innerHTML=`<div class="note"><b>You need a free ENTSO-E security token.</b><ol class="small"><li>Register at <a href="https://transparency.entsoe.eu/" target="_blank" rel="noopener">transparency.entsoe.eu</a>.</li><li>Email <b>transparency@entsoe.eu</b> with the subject “Restful API access”, giving the email address you registered with.</li><li>Once they have turned it on (usually within a few working days), sign in, open My Account Settings and generate a security token.</li><li>Paste it here. It is kept in this browser (not encrypted), and sent with each request to the proxy, which passes it to ENTSO-E alone and stores nothing.</li></ol></div>${form}${px}${m}`;return;
   }
   const form=`<form class="ctrl" id="euKeyForm"><label class="f">ENTSO-E security token<input type="password" id="euKeyIn" autocomplete="off" spellcheck="false" placeholder="Paste it here" style="width:min(24em,100%)"></label><button type="submit" class="go">Save token</button>${EU.key?.set?'<button type="button" class="ghost" id="euKeyDel">Remove token</button>':''}</form>`;
@@ -7048,7 +7196,7 @@ const euWhen=ms=>isFinite(ms)?new Date(ms).toLocaleString('en-GB',{day:'numeric'
 function renderEurope(){
   if(!$('#pgEurope'))return;
   euStatus();renderEuKey();renderEuKeys();$('#euGo').disabled=EU.busy;$('#euGo').textContent=EU.key?.set?'Load Europe':'Load outage messages';
-  renderEuMap();renderEuSplits();renderEuTable();renderZone();
+  renderEuMap();renderEuSplits();renderEuTable();renderEuCov();renderEuCmp();renderZone();
 }
 async function openEurope(){
   renderEurope();
@@ -7062,9 +7210,16 @@ $('#euMapTabs').addEventListener('click',e=>{const b=e.target.closest('[data-eum
 $('#pgEurope').addEventListener('click',e=>{const pr=e.target.closest('[data-eupair]');if(pr){const [a,b]=pr.dataset.eupair.split('|');euSelect(EU.sel===a?b:a);$('#euZone').scrollIntoView?.({block:'start'});return}const z=e.target.closest('[data-euz]');if(z){euSelect(z.dataset.euz);if(z.tagName==='g')$('#euZone').scrollIntoView?.({block:'start'})}});
 $('#pgEurope').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-euz]')){e.preventDefault();euSelect(e.target.dataset.euz)}});
 $('#euZoneSel').addEventListener('change',e=>euSelect(e.target.value));
+$('#euCmpSec').addEventListener('click',e=>{
+  const d=e.target.closest('[data-eucdel]');if(d){EU.cmp=euCmpZones().filter(k=>k!==d.dataset.eucdel);euCmpSave();renderEuCmp();return}
+  if(e.target.closest('[data-eucreset]')){EU.cmp=null;euCmpSave();renderEuCmp()}});
+$('#euCmpSec').addEventListener('change',e=>{
+  if(e.target.id==='euCmpAdd'&&EUZ[e.target.value]){const a=euCmpZones();if(a.length<EU_CMP_MAX){EU.cmp=[...a,e.target.value];euCmpSave();renderEuCmp()}return}
+  if(e.target.id==='euHistSel'&&e.target.value){EU.cmpD=e.target.value;renderEuCmp()}});
+$('#euCmpSec').addEventListener('submit',e=>{if(e.target.id!=='euHistForm')return;e.preventDefault();const d=$('#euHistDate').value;if(d&&d!==EU.D)loadEuCmpDay(d);else if($('#euHistSel').value){EU.cmpD=$('#euHistSel').value;renderEuCmp()}});
 $('#euKey').addEventListener('submit',async e=>{
   if(e.target.id!=='euKeyForm')return;e.preventDefault();
-  try{EU.key=await window.bmw.europe.setKey($('#euKeyIn').value);EU.err='';EU.keyMsg={ok:true,t:'Token saved. Loading the day to check it works…'};renderEurope();loadEurope($('#euDate').value)}
+  try{EU.key=await window.bmw.europe.setKey($('#euKeyIn').value,{session:!!$('#euKeySess')?.checked});EU.err='';EU.keyMsg={ok:true,t:'Token saved. Loading the day to check it works…'};renderEurope();loadEurope($('#euDate').value)}
   catch(err){EU.keyMsg={ok:false,t:String(err.message||err).replace(/^Error invoking remote method '[^']+': (Error: )?/,'')};renderEuKey()}
 });
 $('#euKey').addEventListener('submit',async e=>{
@@ -9661,7 +9816,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
