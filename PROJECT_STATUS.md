@@ -785,6 +785,20 @@ Where to build (use built-in data), the Live grid map (BOALF and PN loaded as pa
 - Tests: 175 across the suites pass, `regress-actions` 23 of 23 and `regress-journeys` 34 of 35 live (League tables step A6 fails on `main` too: the
   script does not escape an owner name with brackets). The headless `your area: the map explorer` test covers filters, regions, profiles and links.
 
+## The Command Centre and Live grid maps (22 December 2026)
+
+- Both maps (and the Daily settlement and period maps, which share the code) now move as Your area's does: smooth zoom and
+  drag, flying to a chosen station or boundary, the keyboard, an extended view and true full screen.
+- An icon and colour for each type of plant, which also filter the map; a ring and an arrow say turned up or down. The type
+  comes from Elexon's fuel or the battery list, and reads "Type not published" where neither says.
+- Live: every other placed station as a small dot by type, regions tinted by net change from plan, interconnectors named
+  with their flow, and a pulse on units instructed in the last 10 minutes. The live bar is shorter: every boundary and the
+  warnings are one click away.
+- No new data source and no change to any published figure. Small markers are drawn big enough to read, so their area is not
+  to scale; the key says so. Interconnector far ends are approximate, as before.
+- Tests: 176 across the suites pass; live, `regress-actions` 23 of 23 and `regress-journeys` 34 of 35 (A6, as above). axe
+  found nothing on the map section in dark, light and phone views. Not checked: the Windows desktop app and a real phone.
+
 ## Outstanding tasks
 
 - Owner approval of the audit and of the recommended order below.
