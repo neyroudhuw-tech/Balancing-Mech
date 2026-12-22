@@ -698,7 +698,7 @@ body.rail .theme{flex-direction:column}
 #pgData[data-view=overview]>[data-tab]:not(.tabon){display:none}
 #pgData:not([data-view=overview])>.cc{display:none}
 #pgData[data-view=day]>#cmpSec,#pgData[data-view=day]>#ownSec{display:none}
-#pgData[data-view=live]>:not(#mapSec),#pgData[data-view=compare]>:not(#cmpSec),#pgData[data-view=owners]>:not(#ownSec){display:none}
+#pgData[data-view=live]>:not(#mapSec,#viewH),#pgData[data-view=compare]>:not(#cmpSec,#viewH),#pgData[data-view=owners]>:not(#ownSec,#viewH){display:none}
 #pgData>#alertsBand{display:none}
 #pgData>#alertsBand.open{display:block;position:fixed;inset:6vh 50% auto auto;transform:translateX(50%);width:min(760px,94vw);max-height:88vh;overflow:auto;z-index:60;box-shadow:0 10px 50px rgba(0,0,0,.35)}
 #alertsBand .wrap{position:relative}

@@ -36,6 +36,8 @@ const REF = [
   generationCapacity: {'T_SEAB-1': 1234, 'T_PEHE-1': 1180, 'T_DIDCB5': 735, 'T_GYAR-1': 420, 'E_TESLB-1': 5, 'T_MOWEO-1': 950}[u[0]] ?? null,
   transmissionLossFactor: 0.98, gspGroupId: u[5] ? null : '_N', interconnectorId: u[5] || null, bmUnitType: u[5] ? 'I' : 'T'}));
 const dayN = D => +D.slice(8, 10);
+// the fake day's money as the page writes it: one decimal from £10m, two below
+const fakeM = v => '£' + v.toFixed(v >= 10 ? 1 : 2).replace('.', '\\.') + 'm';
 const OFFER = D => ({'T_SEAB-1': 1e6 * dayN(D), 'T_PEHE-1': 1e5, 'T_DIDCB5': 5e5, 'T_GYAR-1': 2e5, 'E_TESLB-1': 3e4});
 const BID = () => ({'T_PEHE-1': -4e5, 'T_DIDCB5': -1e4, 'E_TESLB-1': -2e4, 'T_MOWEO-1': -6e5});
 
@@ -43,6 +45,8 @@ const BID = () => ({'T_PEHE-1': -4e5, 'T_DIDCB5': -1e4, 'E_TESLB-1': -2e4, 'T_MO
 // Moray East 200 MW below; France is importing 1,000 MW and NSL exporting 700 MW.
 const NESO_ROWS = [{'Constraint Group': 'SCOTEX', Limit_MW: 5000, Flow_MW: '6000', d: '2026-11-28T23:30:00'}, {'Constraint Group': 'FLOWSTH', Limit_MW: 10000, Flow_MW: '5000'}];
 const liveIso = min => new Date(Date.now() + min * 60e3).toISOString().slice(0, 19) + 'Z';
+// a published warning keeps its publish time: fixed once for the run, so asking again gives the same warning
+const WARN_AT = liveIso(-90);
 function fakeLive(path, counts) {
   if (path.startsWith('/datasets/FUELINST')) {
     counts.fuelinst = (counts.fuelinst || 0) + 1;
@@ -59,7 +63,7 @@ function fakeLive(path, counts) {
   }
   if (path.startsWith('/system/frequency')) return [{measurementTime: liveIso(-1), frequency: 50.012}];
   if (path.startsWith('/datasets/SYSWARN?publishDateTimeFrom=' + new Date().getUTCFullYear()) && /T\d\d:\d\dZ&/.test(path) && !/T00:00Z&publishDateTimeTo=\d{4}-\d\d-\d\dT23:59Z$/.test(path))
-    return [{publishTime: liveIso(-90), warningType: 'ELECTRICITY MARGIN NOTICE', warningText: 'A margin notice for the evening peak.'}];
+    return [{publishTime: WARN_AT, warningType: 'ELECTRICITY MARGIN NOTICE', warningText: 'A margin notice for the evening peak.'}];
   return null;
 }
 // Demand and weather for the demand section: temperature follows the season and the hour; demand rises as it gets colder,
@@ -1891,7 +1895,7 @@ test('asset profiles (WP-019): one panel per station from every page, over the p
   const P = T.assetProfile('SEAB');
   assert.ok(P.known && P.units.length && P.L && P.reg, 'units, a site and a region');
   assert.ok(P.day && P.day.off > 0, 'paid on the loaded day');
-  assert.match(text(panel), /Gross offer payments£20\.0m/); assert.match(text(panel), /this station 0% of the turn-down and 96% of the turn-up/);
+  assert.match(text(panel), new RegExp('Gross offer payments' + fakeM(dayN(T.MODEL().D)))); assert.match(text(panel), /this station 0% of the turn-down and 96% of the turn-up/);
   panel.querySelector('[data-apclose]').click();
   assert.equal(panel.hidden, true);
   // from Where to build
@@ -3144,7 +3148,7 @@ test('daily settlement: one half-hour in detail, compared, searched, with its da
   $('#spiCmp').value = '20'; $('#spiCmp').dispatchEvent(new w.Event('change', {bubbles: true}));
   const sum = text($('#spiSum'));
   assert.match(sum, /Period 5 · 02:00 ?Period 20 · 09:30 ?Change/);
-  assert.match(sum, /Gross offer payments \(cashflow\)£0 ?£20\.8m ?\+£20\.8m/);
+  { const v = fakeM(dayN(T.MODEL().D) + 0.8); assert.match(sum, new RegExp(`Gross offer payments \\(cashflow\\)£0 ?${v} ?\\+${v}`)); }
   assert.equal(new URL(w.location.href).searchParams.get('vs'), '20');
   const rows = () => [...w.document.querySelectorAll('#spiBody tbody tr')];
   assert.ok(rows().some(tr => /Seabank/.test(text(tr))), 'Seabank paid in period 20');
@@ -3918,6 +3922,38 @@ test('GitHub Pages workflow tests the app and publishes app/', () => {
   assert.match(y, /actions\/deploy-pages/);
 });
 
+test('regression (WP-031): every menu page opens from the menu with its address, title, heading and no errors, and Back returns', async () => {
+  const p = await openPage({url: 'https://example.test/?date=2026-11-20'}), {$, w, text, errors, logs, T} = p;
+  const keys = [...w.document.querySelectorAll('#side a[data-key]')].map(a => a.dataset.key);
+  assert.ok(keys.length >= 20, `${keys.length} menu links`);
+  const seen = [];
+  for (const k of keys) {
+    w.document.querySelector(`#side a[data-key="${k}"]`).click();
+    await new Promise(r => setTimeout(r, 30));
+    const a = w.document.querySelector(`#side a[data-key="${k}"]`);
+    assert.equal(a.getAttribute('aria-current'), 'page', `${k}: marked as the current page`);
+    const q = new URL(w.location.href).searchParams.get('p');
+    assert.equal(q || 'overview', k, `${k}: the address says which page`);
+    assert.equal(new URL(w.location.href).searchParams.get('date'), '2026-11-20', `${k}: the date stays in the address`);
+    // one page shown; the dashboard's views share #pgData
+    const shown = [...w.document.querySelectorAll('main[id^=pg], #pgData')].filter(m => !m.hidden).map(m => m.id);
+    assert.equal(shown.length, 1, `${k}: one page shown (${shown})`);
+    // an h1 with words (jsdom does not apply the views' CSS, so whether it is displayed is checked in a real browser:
+    // scripts/regress-pages.mjs)
+    const h1 = [...w.document.querySelectorAll(`#${shown[0]} h1`)].filter(h => h.textContent.trim() && !h.closest('[hidden]'));
+    assert.ok(h1.length >= 1, `${k}: has a visible h1`);
+    assert.match(w.document.title, /ConstraintIQ/, `${k}: the tab's title`);
+    seen.push([k, w.document.title]);
+  }
+  assert.equal(new Set(seen.map(x => x[1])).size >= keys.length - 2, true, 'each page has its own tab title');
+  // Back steps through pages, not clicks
+  w.history.back(); await new Promise(r => setTimeout(r, 60));
+  assert.equal(new URL(w.location.href).searchParams.get('p'), keys.at(-2) === 'overview' ? null : keys.at(-2));
+  assert.deepEqual(errors, []);
+  assert.deepEqual(logs.filter(l => !/did not load|HTTP|not loaded/i.test(l)), [], 'nothing unexpected logged');
+  w.close();
+});
+
 test('public web copies leave out Admin; the desktop app and this computer keep it', async () => {
   const pub = await openPage({url: 'https://balancing-mech.example.workers.dev/', seed: w => { w.__bmwTest.publicWeb = true; w.localStorage.setItem('bmw_page', 'admin'); }});
   assert.equal(pub.$('#side [data-pg=admin]'), null);
@@ -4477,7 +4513,7 @@ test('insights expansion: seven categories, the standard format, weekly, monthly
   const W = T.getIWK().X;
   assert.equal(W.days, 7); assert.ok(W.prev && W.prev.days === 7, 'and the week before');
   assert.match(piece(), /Weekly report · .*Constraints this week: /);
-  assert.match(piece(), /DayOffersBidsNESO tradesPaid to turn downMon, 14 Dec 2026£14.8m/);
+  { const first = T.shift(T.londonToday(), -7); assert.match(piece(), new RegExp(`DayOffersBidsNESO tradesPaid to turn down\\w{3}, ${dayN(first)} \\w{3} \\d{4}${fakeM(dayN(first) + 0.8)}`), 'the week starts 7 days before today'); }
   assert.match(piece(), /no station in Scotland was paid to turn down/);
   assert.doesNotMatch(piece(), /NaN|undefined/);
   // monthly: the latest calendar month NESO has published in full
