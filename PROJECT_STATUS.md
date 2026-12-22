@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 22 December 2026, after WP-031.
+Last updated: 22 December 2026, after WP-032.
 
 ## Current position
 
@@ -36,9 +36,10 @@ Last updated: 22 December 2026, after WP-031.
 | WP-026 Data Pipeline Reliability | Complete, merged to main (PR 53) |
 | WP-027 Security Review | Complete, merged to main (PR 54) |
 | WP-028 Legal and Licensing Review | Complete, merged to main (PR 55); legal review by a solicitor still needed |
-| WP-029 Commercial Subscription Architecture | Proposal merged to main (PR 56); awaiting owner decisions D1 to D6; nothing switched on |
+| WP-029 Commercial Subscription Architecture | Proposal merged to main (PR 56); D1 decided 22 Dec (keep today's free features free); D2 to D6 open; nothing switched on |
 | WP-030 Admin Improvements | Complete, merged to main (PR 57) |
-| WP-031 Page-by-page Regression Testing | Complete on the branch; awaiting merge (docs/REGRESSION_TESTING.md) |
+| WP-031 Page-by-page Regression Testing | Complete, merged to main (PR 58) |
+| WP-032 End-to-end User Journeys | Complete on the branch; awaiting merge (docs/USER_JOURNEYS.md) |
 
 ## Completed tasks
 
@@ -693,6 +694,23 @@ Every menu page tested in three layers, written up in `docs/REGRESSION_TESTING.m
   through; a first visit counts as several hundred calls against the free tier's 10,000 a day); SMARD and Nord Pool are
   not reachable from this environment. Not tested: the Windows app itself, Safari and Firefox, screen readers.
 - Tests: full suite 168 of 168.
+
+### WP-032 (22 December 2026)
+
+The five journeys (generator research, battery investment research, market monitoring, research reporting, local
+intelligence) walked page by page, written up in `docs/USER_JOURNEYS.md`:
+- Gaps closed: the asset profile leads to League tables with its owner marked and ranked, and downloads as a report or
+  PDF; Battery revenue filters to one region and compares the top batteries there (batteries with no region on their
+  units are placed by their site, as Where to build does; totals unchanged, DATA_LOG); 48h forecasts lead to the Live
+  grid on each boundary; an alert can be started from the profile, League tables, a region, a council, the forecasts'
+  warnings and the market checks, always filled in for the user to save (nothing is watched until they do); Compare
+  days makes a dashboard of its days.
+- Tests: one headless test per journey; `scripts/regress-journeys.mjs` runs them in Chromium against the live APIs,
+  reads back each download and prints the dashboard report to A4. 35 of 35 steps passed for 20 December 2026 (the
+  first run was 33 of 35: the script's report check was stricter than the site's; fixed in the script).
+- Not tested: a postcode on live data (postcodes.io is not reachable from this environment), the desktop app's PDF on
+  Windows, the journeys at phone size, Europe.
+- Tests: full suite 173 of 173.
 
 ## Live data check (21 December 2026)
 
