@@ -190,7 +190,10 @@ label.chk input{min-height:0;width:20px;height:20px;padding:0;accent-color:var(-
 input[type=time]{width:8em}
 .btnrow button{min-height:40px;font-size:14px;font-weight:500}
 /* station map */
-.maplay{display:grid;grid-template-columns:minmax(0,calc(min(78vh,760px) * .839)) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.maplay{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:clamp(14px,1.6vw,24px);align-items:start;--mapht:clamp(480px,80vh,900px)}
+.maplay>.mside{display:flex;flex-direction:column}.maplay>.mside>*{flex:none}.mside>.mpanel{order:-1}
+.maplay .mlegend{top:auto;right:auto;left:12px;bottom:12px;background:color-mix(in srgb,var(--card) 92%,transparent)}
+.maplay>.mapbox{max-width:none;width:100%;height:var(--mapht);aspect-ratio:auto;margin:0}.maplay>.mside{max-height:var(--mapht);overflow:auto;padding-right:6px}
 .mapbox{position:relative;width:100%;max-width:calc(min(78vh,760px) * .839);aspect-ratio:935/1115}
 .mapsvg{position:absolute;inset:0;cursor:pointer;user-select:none;-webkit-user-select:none}
 .mapbox.zoomed .mapsvg{cursor:grab}.mapbox.zoomed .mapsvg:active{cursor:grabbing}
@@ -200,6 +203,17 @@ svg .near{fill:var(--line)}
 svg .dot{fill-opacity:.5;stroke-width:1.2;vector-effect:non-scaling-stroke;cursor:pointer}
 svg .dot.reg{fill-opacity:0;stroke-dasharray:3 2.5}
 svg .dot:hover{fill-opacity:.8}
+/* markers with a type: solid in the plant's colour, a ring for up or down, its icon and an arrow badge */
+svg .dot.ty{fill-opacity:.94;stroke-width:3}svg .dot.ty.sm{stroke-width:1.6}svg .dot.ty.sel{stroke:var(--ink);stroke-width:4}
+svg .min{fill:none;stroke:#fff;stroke-opacity:.75;stroke-width:1.2;vector-effect:non-scaling-stroke;pointer-events:none}
+svg .mico,svg .mbt,svg .mbad,svg .mpulse{pointer-events:none}svg .mbad{fill:var(--card);stroke-width:1.3;vector-effect:non-scaling-stroke}
+svg .mk{transform-box:fill-box;transform-origin:center;transition:transform .16s ease-out}svg .mk:hover,svg .mk.hov{transform:scale(1.14)}
+svg .mpulse{fill:none;stroke-width:2.5;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:mpl 2.2s ease-out infinite}
+@keyframes mpl{0%{transform:scale(1);opacity:.85}80%,100%{transform:scale(2);opacity:0}}
+svg .fleet{fill-opacity:.62;stroke:var(--landc);stroke-width:1;vector-effect:non-scaling-stroke;cursor:pointer}svg .fleet:hover{fill-opacity:1;stroke:var(--ink)}svg .fleet+.mico{opacity:.9}
+.pico{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;flex:none;vertical-align:-5px;margin-right:6px}.pico svg{width:14px;height:14px;display:block}.ptc .pico{margin:0 0 0 -6px}
+.ptypes{margin-top:2px}.ptypes .pchip{min-height:32px;padding:3px 11px}
+.legend i.ringk{background:transparent!important;border:3px solid var(--offer);border-radius:50%;width:12px;height:12px}.legend i.ringk.dn{border-color:var(--bid)}
 svg .dot.sel{fill-opacity:.85;stroke:var(--ink);stroke-width:2.5}
 svg .mlab{font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-linejoin:round;pointer-events:none}
 .mapctl{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:4px;z-index:2}
@@ -235,6 +249,7 @@ ol.mini li.pick[aria-current] b{text-decoration:underline;text-underline-offset:
 .lvtop button{min-height:34px;font-size:13px;font-weight:500;padding:0 10px;background:transparent}
 .lvpulse{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 var(--green);animation:lvp 2s infinite}
 @keyframes lvp{0%{box-shadow:0 0 0 0 rgba(0,168,98,.6)}70%{box-shadow:0 0 0 8px rgba(0,168,98,0)}100%{box-shadow:0 0 0 0 rgba(0,168,98,0)}}
+.lvmore{margin-top:8px}.lvmore summary{cursor:pointer;font-size:13px;font-weight:600}
 .lvrow{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}.lvrow span b{font-variant-numeric:tabular-nums}
 .livebar.play{border-color:#b8860b;background:light-dark(#fff8e6,#2a2414)}.plbadge{display:inline-block;padding:2px 8px;border-radius:999px;background:light-dark(#7a4a00,#f2c46d);color:light-dark(#fff,#1d1d1d);font-weight:700;font-size:12px;margin:0}
 .plctl{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:8px}.plctl input[type=range]{flex:1 1 220px;min-width:160px}.plctl button,.plgo button{min-height:34px;font-size:13px;padding:0 10px}.plgo{display:inline-flex;gap:6px;align-items:center;margin-left:auto}
@@ -244,9 +259,10 @@ table.spit td.d,table.spit th.d{border-left:1px solid var(--line)}.spist{margin:
 .lvb{margin:8px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 16px}
 .lvb li{display:flex;gap:8px;align-items:baseline}.lvb .bar{flex:0 0 46px;height:8px;border-radius:4px;background:var(--line);position:relative;overflow:hidden;align-self:center}
 .lvb .bar i{position:absolute;inset:0 auto 0 0;border-radius:4px}
-.bok{background:var(--ink2)}.bnear{background:var(--serious)}.bover{background:var(--crit)}
+.bok{background:var(--ink2)}.bnear{background:var(--nearl)}.bover{background:var(--crit)}
 svg .bnd{fill:none;stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:7 5}
-svg .bnd.ok{stroke:var(--ink2);opacity:.55}svg .bnd.near{stroke:var(--serious)}svg .bnd.over{stroke:var(--crit)}
+svg .bcase{fill:none;stroke:var(--landc);stroke-width:7;stroke-opacity:.75;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}svg .bcase.over{stroke:var(--crit);stroke-opacity:.28;stroke-width:12;animation:bgl 2s ease-in-out infinite alternate}@keyframes bgl{to{stroke-opacity:.08}}
+svg .bnd.ok{stroke:var(--imp)}svg .bnd.near{stroke:var(--nearl)}svg .bnd.over{stroke:var(--crit)}
 svg .bhit{fill:none;stroke:transparent;stroke-width:16;vector-effect:non-scaling-stroke}
 svg .sdot{fill:var(--offer);opacity:.7}svg .sdot:hover{opacity:1}
 svg .bnd.st{stroke:var(--crit);opacity:.75;stroke-width:2.2}svg .bsite{fill:var(--ink);opacity:.45}svg .bsite:hover{opacity:.8}
@@ -254,25 +270,28 @@ svg .bnd.st{stroke:var(--crit);opacity:.75;stroke-width:2.2}svg .bsite{fill:var(
 .yoy td.up{color:var(--crit-ink)}.yoy td.down{color:var(--ink2)}
 .helps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:8px 0}.helps>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.helps h4{margin:0 0 4px}.helps p{margin:0;font-size:14px}
 svg .blab{font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-linejoin:round;pointer-events:none}
-svg .blab.ok{fill:var(--ink2)}svg .blab.near{fill:var(--serious)}svg .blab.over{fill:var(--crit)}
+svg .blab.ok{fill:var(--ink)}svg .blab.li{fill:light-dark(#0a6b62,#5be0cf)}svg .blab.le{fill:light-dark(#6d2fc4,#cdb0ff)}svg .blab.near{fill:light-dark(#8a5a00,#ffd25e)}svg .blab.over{fill:var(--crit-ink)}
 svg .flow{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-dasharray:10 8;animation:flowd 1.2s linear infinite}
-svg .flow.imp{stroke:var(--trade)}svg .flow.exp{stroke:var(--ink2)}
-svg .fhead.imp{fill:var(--trade)}svg .fhead.exp{fill:var(--ink2)}
+svg .fcase{fill:none;stroke-opacity:.22;vector-effect:non-scaling-stroke;stroke-linecap:round;pointer-events:none}svg .flow.imp,svg .fcase.imp{stroke:var(--imp)}svg .flow.exp,svg .fcase.exp{stroke:var(--exp)}
+svg .fhead{stroke:var(--sea);stroke-width:1.2;vector-effect:non-scaling-stroke}svg .fhead.imp{fill:var(--imp)}svg .fhead.exp{fill:var(--exp)}
 @keyframes flowd{to{stroke-dashoffset:-18}}
-@media(prefers-reduced-motion:reduce){svg .flow{animation:none}.lvpulse{animation:none}}
+@media(prefers-reduced-motion:reduce){svg .flow,svg .mpulse,svg .bcase.over{animation:none}svg .mpulse{display:none}svg .mk{transition:none}.lvpulse{animation:none}}
 /* full-window map */
 body.mapmax{overflow:hidden}
 .mapwrap.max{position:fixed;inset:0;z-index:30;background:var(--bg);padding:12px max(2vw,16px);display:flex;flex-direction:column;overflow:hidden}
 .mapwrap.max .head{margin:0 0 8px}.mapwrap.max .lede{display:none}
-.mapwrap.max .maplay{flex:1;min-height:0;grid-template-columns:calc(var(--mh) * .839) minmax(0,1fr)}
-.mapwrap.max .mapbox{max-width:none;width:calc(var(--mh) * .839);height:var(--mh);aspect-ratio:auto}
-.mapwrap.max .mside{max-height:var(--mh);overflow:auto;padding-right:6px}
-@media(max-width:760px){.mapwrap.max{overflow:auto}.mapwrap.max .maplay{grid-template-columns:minmax(0,1fr)}.mapwrap.max .mapbox{width:min(100%,calc(var(--mh) * .839));height:auto;aspect-ratio:935/1115;margin:0 auto}.mapwrap.max .mside{max-height:none;overflow:visible}}
+/* extended: the map across the page, its key and list below, the details floating over it */
+.mapwrap.wide .maplay{grid-template-columns:minmax(0,1fr);--mapht:clamp(520px,86vh,1100px)}.mapwrap.wide .maplay>.mside{max-height:none;overflow:visible}
+.mapwrap.max .maplay{flex:1;min-height:0;--mapht:var(--mh)}.mapwrap.max.wide .maplay>.mside{max-height:0;overflow:visible;padding:0}.mapwrap.max.wide .mside>:not(.mpanel){display:none}.mapwrap.max .lvmore,.mapwrap.max .lvtop .plgo{display:none}.mapwrap.max .livebar{padding:8px 12px;margin-bottom:10px;max-height:30vh;overflow:auto;flex:none}
+@media(min-width:901px){.mapwrap.wide .mpanel,#pgData[data-view=overview] .mapwrap:not(.max) .mpanel{position:absolute;z-index:3;left:12px;top:12px;width:min(360px,46%);max-height:calc(var(--mapht) - 24px);overflow:auto;margin:0;box-shadow:0 8px 30px rgba(15,23,42,.28)}
+#pgData[data-view=overview] .mapwrap:not(.max) .mpanel .mfigs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.maplay .mlegend{top:10px;bottom:auto;left:10px;max-width:124px;font-size:10.5px;padding:7px 9px}.maplay .mlegend b{font-size:11px;margin-bottom:4px}.maplay .mlegend p{display:none}}
+@media(max-width:900px){.maplay{grid-template-columns:minmax(0,1fr);--mapht:max(420px,66vh)}.maplay>.mside{max-height:none;overflow:visible}.mapwrap.max{overflow:auto}.mapwrap.max .maplay{flex:none;--mapht:max(360px,calc(var(--mh) - 60px))}}
 @media(max-width:640px){.mfigs{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.maphint{transition:none}}
 .legend i.ring{background:transparent!important;border:1.5px dashed var(--ink2);border-radius:50%}
 .legend i.dotk{border-radius:50%}
-@media(max-width:760px){.maplay{grid-template-columns:minmax(0,1fr)}.mapbox{margin:0 auto}}
+@media(max-width:760px){.mapbox{margin:0 auto}}
 /* region rows */
 .rg{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) minmax(0,1fr);gap:4px 10px;align-items:center;font-size:15px}
 .rg .l{text-align:right;color:var(--ink);line-height:1.2}
@@ -483,8 +502,10 @@ form.euks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:1
 :root{--muted:var(--ink2);--link:light-dark(#1b65c2,#6fb0ff);--crit-ink:light-dark(#b42318,#ff8a80);--ok:light-dark(#1f7a45,#5fcf8f);--good:var(--ok);--bad:var(--crit-ink)}
 #viewH:empty{display:none}
 /* maps, after web maps: grey-blue sea, pale neighbours, white land, areas shaded on a stepped green scale with white edges */
-:root{--sea:light-dark(#d2dde7,#0b121a);--near:light-dark(#eef0ec,#1c232c);--landc:light-dark(#ffffff,#222a34);--coast:light-dark(#b3bfca,#3b4757);
---placec:light-dark(#4a5563,#aeb8c4);--waterc:light-dark(#7e94a8,#5f7890);--edge:light-dark(#ffffff,#0f151c);
+:root{--sea:light-dark(#bcdcf0,#0a2740);--near:light-dark(#e9eadd,#1b2b33);--landc:light-dark(#f9fbf3,#22392f);--coast:light-dark(#7fb0cf,#4f8a8f);
+--nearl:light-dark(#d18b00,#ffc53d);--imp:light-dark(#078576,#22cdb8);--exp:light-dark(#7c3fe0,#b58cff);
+--p-wind:#1486c9;--p-batt:#0a8f63;--p-gas:#7a55e8;--p-nuclear:#d1398c;--p-hydro:#2350b4;--p-ps:#0f7f8c;--p-biomass:#58851c;--p-coal:#4f5661;--p-oil:#8f5a24;--p-ic:#0c6f8f;--p-agg:#a0522d;--p-other:#667085;
+--placec:light-dark(#4a5563,#b9c7c4);--waterc:light-dark(#3f7ba3,#6fa3c8);--edge:light-dark(#ffffff,#0f151c);
 --q0:light-dark(#eceff3,#2a323d);--q1:light-dark(#dcf1e7,#1c3d35);--q2:light-dark(#aedcc8,#1f5a4e);--q3:light-dark(#6fc0a3,#2a7f6c);--q4:light-dark(#2f9b82,#4fae93);--q5:light-dark(#156a5a,#93dcc2)}
 .mapframe{position:relative;width:100%;max-width:calc(min(78vh,760px) * .839)}
 .mapframe .mapbox{max-width:none}
@@ -719,8 +740,9 @@ body.rail .theme{flex-direction:column}
 #pgData[data-view=overview]>#newsG2{order:0}#pgData[data-view=overview]>#ccTop{order:2}
 #pgData[data-view=overview]>#mapSec{grid-column:1;order:3}#pgData[data-view=overview]>#ccIntel{grid-column:2;order:3;align-self:start}
 #pgData[data-view=overview]>#ccTabs{order:6}
-#pgData[data-view=overview] #mapSec .mapwrap:not(.max) .maplay{grid-template-columns:minmax(0,1fr)}#pgData[data-view=overview] #mapSec .mapwrap:not(.max) .mapbox{width:min(100%,calc(min(72vh,700px) * .839));margin:0 auto}
-#pgData[data-view=overview] #mapSec .mapwrap:not(.max) .mside{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;align-items:start}
+#pgData[data-view=overview] #mapSec .mapwrap:not(.max) .maplay{grid-template-columns:minmax(0,1fr)}#pgData[data-view=overview] #mapSec .mapwrap:not(.max):not(.wide) .maplay{--mapht:clamp(460px,76vh,820px)}
+#pgData[data-view=overview]>#mapSec.mapwide{grid-column:1/-1}#pgData[data-view=overview]>#mapSec.mapwide~#ccIntel{grid-column:1/-1}
+#pgData[data-view=overview] #mapSec .mapwrap:not(.max) .mside{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;align-items:start;max-height:none;overflow:visible}
 #pgData[data-view=overview]>#hero,#pgData[data-view=overview]>#cmpSec,#pgData[data-view=overview]>#ownSec{display:none}
 #pgData[data-view=overview]>[data-tab]:not(.tabon){display:none}
 #pgData:not([data-view=overview])>.cc{display:none}
@@ -775,6 +797,20 @@ body.rail .theme{flex-direction:column}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="pi-wind" viewBox="0 0 24 24"><path d="M11.2 12.6h1.6l.7 9.4h-3z" fill="#fff"/><path d="M12 9.8c-.9-2.6-.9-5.6 0-8.3.9 2.7.9 5.7 0 8.3zM12.9 11.3c2.7.5 5.300 2 7.200 4.100-2.800-.6-5.400-2.100-7.200-4.100zM11.100 11.300c-1.800 2-4.400 3.500-7.200 4.100 1.900-2.100 4.500-3.600 7.200-4.100z" fill="#fff" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/><circle cx="12" cy="10.900" r="1.500" fill="#fff"/></symbol>
+<symbol id="pi-batt" viewBox="0 0 24 24"><rect x="2.500" y="7" width="17" height="10.500" rx="2.200" fill="none" stroke="#fff" stroke-width="2"/><rect x="20.300" y="10" width="2" height="4.500" rx=".8" fill="#fff"/><path d="M12.200 8.400 7.600 12.900h2.900l-.9 3.300 4.700-4.600h-3z" fill="#fff"/></symbol>
+<symbol id="pi-gas" viewBox="0 0 24 24"><path d="M12.600 2c.6 3.400 5.900 5.700 5.900 11.600 0 4.200-2.900 7.400-6.500 7.400s-6.500-3-6.500-7c0-2.700 1.500-4.400 2.500-6.200.4 1.300 1 2.100 1.900 2.700C9.700 7.300 10.700 4.500 12.600 2zM12 19c1.800 0 3-1.400 3-3.100 0-2-1.600-2.900-2.400-4.500-1.400 1.400-3.600 2.600-3.600 4.700C9 17.700 10.300 19 12 19z" fill="#fff" fill-rule="evenodd"/></symbol>
+<symbol id="pi-nuclear" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="1.600"><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></g><circle cx="12" cy="12" r="2.100" fill="#fff"/></symbol>
+<symbol id="pi-hydro" viewBox="0 0 24 24"><path d="M12 2.500c3.200 4.200 6 7.400 6 11a6 6 0 0 1-12 0c0-3.600 2.800-6.800 6-11z" fill="#fff"/><path d="M8.700 14c.3 1.900 1.500 3.100 3.200 3.400" fill="none" stroke="var(--p-hydro)" stroke-width="1.500" stroke-linecap="round"/></symbol>
+<symbol id="pi-ps" viewBox="0 0 24 24"><path d="M8 13.500V6M8 3.200 4.700 7.300h6.600zM16 3.500V11M16 13.800l3.300-4.100h-6.600z" fill="#fff" stroke="#fff" stroke-width="1.800"/><path d="M3 18.500c1.500-1.500 3-1.500 4.500 0s3 1.500 4.500 0 3-1.500 4.500 0 3 1.500 4.500 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="pi-biomass" viewBox="0 0 24 24"><path d="M20.500 3.500C11 3.300 4.500 7 4.500 13.200c0 1.700.6 3.200 1.500 4.300 2.300-4.500 5.500-7.300 9.500-9-3.500 2.700-6.200 6-8 11.800l1.900.5.8-2.500c6.300 1 11.200-4.100 10.300-14.800z" fill="#fff"/></symbol>
+<symbol id="pi-coal" viewBox="0 0 24 24"><path d="M3 21V11l5 3v-3l5 3V4h3l.8 10H21v7z" fill="#fff"/></symbol>
+<symbol id="pi-oil" viewBox="0 0 24 24"><rect x="5.500" y="3" width="13" height="18" rx="2" fill="#fff"/><path d="M5 8.500h14M5 15.500h14" stroke="var(--p-oil)" stroke-width="1.500"/></symbol>
+<symbol id="pi-ic" viewBox="0 0 24 24"><path d="M3 8.500h13M21 15.500H8" stroke="#fff" stroke-width="2.300" stroke-linecap="round"/><path d="M14.500 4 20.500 8.500 14.500 13zM9.500 11 3.500 15.500 9.500 20z" fill="#fff"/></symbol>
+<symbol id="pi-agg" viewBox="0 0 24 24"><path d="M12 7 6 17M12 7l6 10M6 17h12" stroke="#fff" stroke-width="1.700"/><circle cx="12" cy="6" r="3.200" fill="#fff"/><circle cx="6" cy="17" r="3.200" fill="#fff"/><circle cx="18" cy="17" r="3.200" fill="#fff"/></symbol>
+<symbol id="pi-other" viewBox="0 0 24 24"><path d="M13.800 2 5 13.500h5.600L9.600 22 19 9.800h-6z" fill="#fff"/></symbol>
+</defs></svg>
 <a class="skip" href="#pgData" id="skipLink">Skip to content</a>
 <div id="sbx" class="sbx" role="dialog" aria-modal="true" aria-labelledby="sbxH" hidden></div>
 <div id="tip" hidden></div>
@@ -965,7 +1001,7 @@ body.rail .theme{flex-direction:column}
 
 <section class="band" id="mapSec"><div class="wrap"><div class="mapwrap">
   <div class="head">
-    <div><h2>Where the money went on the map</h2><p class="lede" id="mapLede"></p></div>
+    <div><h2 id="mapH">Where the money went on the map</h2><p class="lede" id="mapLede"></p></div>
     <div class="tabs" role="tablist" aria-label="Map shows" id="mapTabs">
       <button type="button" role="tab" data-m="pro">Profile</button>
       <button type="button" role="tab" data-m="live">Live</button>
@@ -1119,7 +1155,7 @@ body.rail .theme{flex-direction:column}
   <div id="ownRep" hidden></div><div id="ownRepLinks"></div>
   <div id="ownMapWrap" class="mapwrap" hidden>
     <div class="head ownhead">
-      <div><h3>On the map</h3><p class="lede" style="margin-bottom:0">The same period by station. Profile colours each station by whether its turn up (offers) or turn down (bids) was larger. Dashed circles add up stations without a mapped site in each region. Click a circle or a name for details; zoom with + and −, a double-click or Ctrl + scroll; the corner button fills the window.</p></div>
+      <div><h3>On the map</h3><p class="lede" style="margin-bottom:0">The same period by station. The colour and icon say what type of plant it is; in Profile the ring says whether its turn up (offers, blue) or turn down (bids, orange) was larger. Dashed circles add up stations without a mapped site in each region. Click a circle or a name for details; zoom with + and −, a double-click or Ctrl + scroll, drag to move, and open it full screen from the corner.</p></div>
       <div class="tabs" role="tablist" aria-label="Map shows" id="ownMapTabs">
         <button type="button" role="tab" data-m="pro">Profile</button>
         <button type="button" role="tab" data-m="off">Offers</button>
@@ -1965,32 +2001,62 @@ function clampMap(st){
   const H=mapHome(st),w=H.w/st.z,h=H.h/st.z;
   st.cx=Math.min(H.x+H.w-w/2,Math.max(H.x+w/2,st.cx));st.cy=Math.min(H.y+H.h-h/2,Math.max(H.y+h/2,st.cy));
 }
-// zoom by f, keeping the point at fractions (fx,fy) of the map box where it is on screen
-function zoomMap(st,f,fx=.5,fy=.5){
-  const b=mapBox(st),px=b.x+fx*b.w,py=b.y+fy*b.h;
-  st.z=Math.min(ZMAX,Math.max(1,st.z*f));
-  const w=FR.w/st.z,h=FR.h/st.z;st.cx=px-fx*w+w/2;st.cy=py-fy*h+h/2;clampMap(st);paintMapSoon(st);
+// Plant types (the station maps): what a marker's icon and colour stand for. From Elexon's fuel for the station's units, or
+// ConstraintIQ's battery list; nothing is guessed from a name, so a station Elexon gives no fuel for says so.
+const PT={wind:['Wind farm','Wind'],batt:['Battery','Batteries'],gas:['Gas power station','Gas'],nuclear:['Nuclear power station','Nuclear'],hydro:['Hydro','Hydro'],ps:['Pumped storage','Pumped storage'],biomass:['Biomass power station','Biomass'],coal:['Coal power station','Coal'],oil:['Oil power station','Oil'],ic:['Interconnector','Interconnectors'],agg:['Aggregated units','Aggregated'],other:['Type not published','Type not published']};
+const PTC=t=>`var(--p-${t})`;
+let PTCACHE=null,PTREF=null;
+function ptOf(key,fuel){
+  if(PTREF!==REF){PTREF=REF;PTCACHE={}}
+  if(PTCACHE?.[key])return PTCACHE[key];
+  const f=stFuel(key)||fuel||'',g=BMG[f];
+  const t=g==='imports'||keyInfo()[key]?.ic?'ic':g&&PT[g]?g:BATT[key]?'batt':/aggregator/i.test(f)?'agg':'other';
+  if(PTCACHE&&REF)PTCACHE[key]=t;return t;
 }
-function paintMapSoon(st){if(st.raf)return;st.raf=(window.requestAnimationFrame||(f=>setTimeout(f,16)))(()=>{st.raf=0;paintMap(st)})}
-function paintMap(st){
-  const {P,m}=st,v=mapVal(st),z=st.z,b=mapBox(st),F=mapFmt(st);
+// a marker's type; a region's circle holds several stations, so it has one only where they all agree
+const ptMark=p=>{if(p.kind==='link')return 'ic';if(p.kind==='site')return ptOf(p.st.key,p.st.fuel);const T=new Set(p.items.map(s=>ptOf(s.key,s.fuel)));return T.size===1?[...T][0]:''};
+const pico=t=>`<i class="pico" style="background:${PTC(t)}" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#pi-${t}"/></svg></i>`;
+// stations in Elexon's unit list with a mapped site, for the quiet layer behind the live markers
+let FLEET=null,FLREF=null;
+function fleet(){if(FLREF!==REF||!FLEET){FLREF=REF;const ki=keyInfo();FLEET=REF?Object.keys(LOC).filter(k=>ki[k]||BATT[k]).map(k=>{const [x,y]=mapXY(...LOC[k]);return {k,x,y,t:ptOf(k,'')}}):[]}return FLEET}
+function paintMap(st){st.paint?.()}
+// the drawing for view box b; z is the zoom as it looks on screen (wireZoom), so marks and names keep their size in any box
+function drawMap(st,b,z){
+  if(!st.P)return '';
+  const {P,m}=st,v=mapVal(st),F=mapFmt(st),live=m==='live',px=1/(.68*z); // px: one screen pixel in map units
   const pts=P.pts.filter(p=>v(p)>=mapMinV(st)&&(st.flt==='all'||prof(p)===st.flt)).sort((a,b)=>v(b)-v(a));
   const max=Math.max(1,...pts.map(v)),R=34;
-  const r=p=>Math.max(2.2,Math.sqrt(v(p)/max)*R)/Math.pow(z,.75); // grows a little on screen as you zoom
-  const inB=(x,y,pad)=>x>b.x-pad&&x<b.x+b.w+pad&&y>b.y-pad&&y<b.y+b.h+pad;
-  const dots=[...pts].reverse().map(p=>{
+  // area by value, but in Live, and in the £ views once zoomed in, never too small for the icon to be read (the key says so)
+  const least=live?9.5*px:z>=3?8.6*px:0,r=p=>Math.max(least,Math.max(2.2,Math.sqrt(v(p)/max)*R)/Math.pow(z,.75));
+  const inB=(x,y,pad)=>x>b.x-pad&&x<b.x+b.w+pad&&y>b.y-pad&&y<b.y+b.h+pad,f=n=>n.toFixed(2);
+  const now=live&&!LD()?.play?LD()?.now:0;
+  // biggest first, so a small marker is never hidden under a big one; the chosen one last
+  const dots=[...pts].sort((a,b)=>(a.id===st.sel)-(b.id===st.sel)||v(b)-v(a)).map(p=>{
     const [x,y]=mapXY(p.lat,p.lon),rr=r(p);if(!inB(x,y,rr))return '';
-    const c=mapCls(p,m);
+    const c=mapCls(p,m),t=ptMark(p),ty=st.cby!=='dir'&&t&&p.kind!=='reg',rp=rr/px;
     const head=p.kind==='reg'?`${p.label}: ${p.n} station${p.n>1?'s':''} without a mapped site`:p.kind==='link'?`${p.label} (${p.n} trader${p.n>1?'s':''})`:p.label;
-    const tip=`${head}\n${p.kind==='site'?p.sub+'\n':''}${battMW(p)?`Battery power ${fmtMW(battMW(p))}\n`:''}${m==='live'?`Turned up ${F(p.off)} · turned down ${F(p.bid)} from plan`:`Offers ${F(p.off)} · Bids ${F(p.bid)} · Net ${F(p.off+p.bid)}`}\n${m==='live'?(prof(p)==='up'?'Turned up more':'Turned down more'):PROF[prof(p)]}${p.approx?'\nLocation approximate (town)':''}\nClick for details`;
-    return `<circle class="dot c-${c} s-${c}${p.kind==='reg'?' reg':''}${p.id===st.sel?' sel':''}" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${rr.toFixed(2)}" data-id="${esc(p.id)}" data-tip="${esc(tip)}"/>`;
+    const tip=`${head}\n${p.kind==='site'?[PT[t][0],p.sub].filter(Boolean).join(' · ')+'\n':''}${battMW(p)?`Battery power ${fmtMW(battMW(p))}\n`:''}${live?`Turned up ${F(p.off)} · turned down ${F(p.bid)} from plan`:`Offers ${F(p.off)} · Bids ${F(p.bid)} · Net ${F(p.off+p.bid)}`}\n${live?(prof(p)==='up'?'Turned up more':'Turned down more'):PROF[prof(p)]}${p.approx?'\nLocation approximate (town)':''}\nClick for details`;
+    const at=live?(p.kind==='site'?p.st.units:p.items.flatMap(s=>s.units)).reduce((a,u)=>Math.max(a,Date.parse(u.at)||0),0):0;
+    let o=now&&now-at<=PULSE_MS&&now>=at?`<circle class="mpulse s-${c}" cx="${f(x)}" cy="${f(y)}" r="${f(rr)}"/>`:'';
+    o+=`<circle class="dot c-${c} s-${c}${p.kind==='reg'?' reg':''}${ty?rp<6?' ty sm':' ty':''}${p.id===st.sel?' sel':''}" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${rr.toFixed(2)}"${ty?` style="fill:${PTC(t)}"`:''} data-id="${esc(p.id)}" data-tip="${esc(tip)}"/>`;
+    if(p.kind!=='reg'&&t&&rp>=8.5){const w=Math.min(rr*1.24,40*px);
+      if(rp>=11)o+=`<circle class="min" cx="${f(x)}" cy="${f(y)}" r="${f(rr-2.6*px)}"/>`;
+      o+=`<use class="mico" href="#pi-${t}" x="${f(x-w/2)}" y="${f(y-w/2)}" width="${f(w)}" height="${f(w)}"/>`}
+    // which way, as a shape as well as a colour
+    if(rp>=8.5){const up=c==='offer',bx=x+rr*.74,by=y-rr*.74,q=5.6*px,h=2.9*px,s=up?-1:1;
+      o+=`<circle class="mbad s-${c}" cx="${f(bx)}" cy="${f(by)}" r="${f(q)}"/><path class="c-${c} mbt" d="M${f(bx-h)},${f(by-s*h*.75)}L${f(bx+h)},${f(by-s*h*.75)}L${f(bx)},${f(by+s*h)}Z"/>`}
+    return `<g class="mk${p.id===st.hov?' hov':''}" data-mk="${esc(p.id)}">${o}</g>`;
   }).join('');
+  // Live: every other station we can place, small and quiet, by type; icons once zoomed in
+  let quiet='';
+  if(live&&st.fleet!==false&&st.flt==='all'){const has=new Set(P.pts.filter(p=>p.kind==='site').map(p=>p.st.key)),big=z>=3.4,q=(big?7.5:3.1)*px,T=st.typ||[];
+    quiet=fleet().filter(s=>!has.has(s.k)&&(!T.length||T.includes(s.t))&&(!st.bat||BATT[s.k])&&inB(s.x,s.y,q)).map(s=>`<circle class="fleet" cx="${f(s.x)}" cy="${f(s.y)}" r="${f(q)}" style="fill:${PTC(s.t)}" data-fl="${esc(s.k)}" data-tip="${esc(`${stName(s.k)}\n${PT[s.t][0]}${BATT[s.k]?.mw?` · ${fmtMW(BATT[s.k].mw)}`:''}\nNot moved from its plan ${LD()?.play?'in this half-hour':'in the last 30 minutes'}\nClick for its profile`)}"/>${big?`<use class="mico" href="#pi-${s.t}" x="${f(s.x-q*.66)}" y="${f(s.y-q*.66)}" width="${f(q*1.32)}" height="${f(q*1.32)}"/>`:''}`).join('')}
   // Name the biggest in view, on whichever side is free; skip a name rather than overlap another.
   // More names as you zoom in.
-  const FS=21/z,boxes=[],labs=[],cap=Math.round(7+4*Math.log2(z));
-  // live boundary names go first, so station names keep clear of them
-  const pre=m==='live'?liveLabels(st,b):[];for(const l of pre)boxes.push(l.bb);
+  const FS=20/z,boxes=[],labs=[],cap=Math.round((live?9:7)+4*Math.max(0,Math.log2(z)));
+  // live boundary and link names go first, so station names keep clear of them
   const hits=(a,c)=>a.x<c.x+c.w&&c.x<a.x+a.w&&a.y<c.y+c.h&&c.y<a.y+a.h;
+  const pre=[];if(live)for(const l of liveLabels(st,b,z)){if(l.soft&&boxes.some(o=>hits(o,l.bb)))continue;boxes.push(l.bb);pre.push(l)}
   // names also keep clear of the bigger circles in view (other than their own)
   const discs=pts.slice(0,60).map(p=>{const [x,y]=mapXY(p.lat,p.lon),rr=r(p)*.85;return {id:p.id,x:x-rr,y:y-rr,w:2*rr,h:2*rr}});
   for(const p of pts){
@@ -1999,70 +2065,60 @@ function paintMap(st){
     const [x,y]=mapXY(p.lat,p.lon);if(!inB(x,y,0))continue;
     const rr=r(p),name=p.label.replace(/ \([^)]*\)$/,''),w=name.length*FS*.56+4/z;
     for(const a of x>b.x+b.w*.6?['end','start']:['start','end']){
-      const bx=a==='start'?x+rr+3/z:x-rr-3/z-w,bb={x:bx,y:y-FS*.72,w,h:FS*.95};
+      const bx=a==='start'?x+rr+4/z:x-rr-4/z-w,bb={x:bx,y:y-FS*.72,w,h:FS*.95};
       if(bx<b.x+2/z||bx+w>b.x+b.w-2/z||boxes.some(o=>hits(o,bb))||discs.some(o=>o.id!==p.id&&hits(o,bb)))continue;
-      boxes.push(bb);labs.push(`<text class="mlab" x="${(a==='start'?x+rr+3/z:x-rr-3/z).toFixed(2)}" y="${(y+FS*.33).toFixed(2)}" text-anchor="${a}">${esc(name)}</text>`);break;
+      boxes.push(bb);labs.push(`<text class="mlab" x="${(a==='start'?x+rr+4/z:x-rr-4/z).toFixed(2)}" y="${(y+FS*.33).toFixed(2)}" text-anchor="${a}">${esc(name)}</text>`);break;
     }
   }
-  const C=MAPC_PAGE,[under,coast]=mapBase(b,C,'clip'+st.cid),RF=regFill(st,C);
-  st.svgEl.innerHTML=`<svg viewBox="${b.x.toFixed(2)} ${b.y.toFixed(2)} ${b.w.toFixed(2)} ${b.h.toFixed(2)}" role="img" aria-label="${esc(st.aria)}">${under}${RF.svg}${coast}${mapNames(b,z,C)}${m==='live'?liveLayers(st):(st.bnd?staticBounds(st):'')+(st.bsite?battSites(st):'')}${dots}<g class="mlabs" style="font-size:${FS.toFixed(2)}px;stroke-width:${(5/z).toFixed(2)}px">${labs.join('')}${pre.map(l=>l.svg).join('')}</g></svg>${RF.legend}`;
-  st.el.style.touchAction=z>1?'none':'pan-y';
-  st.el.classList.toggle('zoomed',z>1);
-  st.el.querySelector('[data-z=out]').disabled=z<=1;st.el.querySelector('[data-z=reset]').disabled=z<=1;
-  st.el.querySelector('[data-z=in]').disabled=z>=ZMAX;
+  const C=MAPC_PAGE,[under,coast]=mapBase(b,C,'clip'+st.cid,false,true),RF=regFill(st,C);
   st.pts=pts;st.max=max;
+  return `<svg viewBox="${b.x.toFixed(2)} ${b.y.toFixed(2)} ${b.w.toFixed(2)} ${b.h.toFixed(2)}" role="img" aria-label="${esc(st.aria)}">${under}${RF.svg}${coast}${mapNames(b,z,C)}${quiet}${live?liveLayers(st,b,z):(st.bnd?staticBounds(st,z):'')+(st.bsite?battSites(st,z):'')}${dots}<g class="mlabs" style="font-size:${FS.toFixed(2)}px;stroke-width:${(5/z).toFixed(2)}px">${labs.join('')}${pre.map(l=>l.svg).join('')}</g></svg>${RF.legend}`;
 }
+// a unit instructed this recently gets a pulse
+const PULSE_MS=10*60e3;
 // the grid regions shaded by what the view adds up (turn up, turn down, net either way, or battery MW), from the markers
 // in the current filter; not in Live, and switched off with the Shade regions chip
 const REGT=st=>byMW(st)?'Battery power':{pro:'Turn up plus turn down',off:'Offers (turn up)',bid:'Bids (turn down)',net:'Net, either way'}[st.m];
 function regFill(st,C){
-  if(st.m==='live'||st.rf===false)return {svg:'',legend:''};
+  if(st.rf===false)return {svg:'',legend:''};
+  if(st.m==='live')return liveFill(st,C);
   const v=mapVal(st),S={},N={},F=byMW(st)?fmtMW:fmtM;
   for(const p of st.P.pts){if(st.flt!=='all'&&prof(p)!==st.flt)continue;const g=p.kind==='site'?p.g:p.kind==='reg'?p.id.slice(4):null;if(!g||!SHAPES.R[g])continue;S[g]=(S[g]||0)+v(p);N[g]=(N[g]||0)+(p.n||1)}
   const sc=qScale(Object.values(S)),t=REGT(st);
   return {svg:regionLayer(S,sc,C,g=>`${GSP[g]}\n${t}: ${F(S[g]||0)}\n${fmtN(N[g]||0)} station${N[g]===1?'':'s'}${st.flt!=='all'?' ('+PROF[st.flt].toLowerCase()+')':''}`,'clip'+st.cid,true),
     legend:mLegend(`${t}, by grid region`,sc,F,C,'<p>Circles: stations, sized as in the key below the map</p>')};
 }
+// Live: each region tinted by its net change from plan, blue where NESO turned more up, orange where more down
+function liveFill(st,C){
+  const S={};for(const p of st.P.pts){const g=p.kind==='site'?p.g:p.kind==='reg'?p.id.slice(4):null;if(g&&SHAPES.R[g])S[g]=(S[g]||0)+p.off+p.bid}
+  const mx=Math.max(0,...Object.values(S).map(Math.abs));if(!(mx>=1))return {svg:'',legend:''};
+  const tint=a=>.08+.32*Math.sqrt(a/mx),k=(n,c)=>`<li><i style="background:color-mix(in srgb,var(--${c}) 50%,var(--landc))"></i>${n}</li>`;
+  return {svg:`<g clip-path="url(#clip${st.cid})">${areaPaths(Object.entries(SHAPES.R).map(([g,[d]])=>{const n=S[g]||0,on=Math.abs(n)>=1;return {d,fill:on?`var(--${n>0?'offer':'bid'})`:C.land,op:on?tint(Math.abs(n)).toFixed(2):null,tip:`${GSP[g]}\nNet change from plan: ${n>0?'+':''}${fmtMW(n)}`}}),C,true,1.2)}</g>`,
+    legend:`<div class="mlegend"><b>Region: net change from plan</b><ul>${k('More turned up','offer')}${k('More turned down','bid')}</ul><p>Deeper is more, up to ${esc(fmtMW(mx))}</p></div>`};
+}
 function mapHint(st,text){const h=st.el.querySelector('.maphint');h.textContent=text;h.classList.add('on');clearTimeout(st.hintT);st.hintT=setTimeout(()=>h.classList.remove('on'),1400)}
 function wireMap(st){
   const el=st.el;
-  el.innerHTML=`<div class="mapsvg"></div><div class="mapctl"><button type="button" data-z="max" aria-label="Fill the window with the map" aria-pressed="false" data-tip="Full-window map">${ICON.max}</button><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="reset" aria-label="Show all of GB" data-tip="Show all of GB">${ICON.home}</button></div><div class="maphint" aria-hidden="true"></div>`;
-  st.svgEl=el.querySelector('.mapsvg');
-  el.querySelector('.mapctl').addEventListener('click',e=>{const z=e.target.closest('button')?.dataset.z;if(!z)return;
-    if(z==='max')setMax(st,MAXST!==st);
-    else if(z==='reset'){st.z=1;st.cx=FR.cx;st.cy=FR.cy;paintMap(st)}else zoomMap(st,z==='in'?2:.5)});
+  wireZoom(el,st,(b,z)=>drawMap(st,b,z),e=>{const c=e.target.closest('circle[data-id]');if(c)return selectMap(st,c.dataset.id,false);
+    const q=e.target.closest('circle[data-fl]');if(q)openAsset(q.dataset.fl,el)},
+    {fit:true,label:'Station map: arrow keys move it once zoomed in, plus and minus zoom, 0 shows all of GB',
+     ctl:`<button type="button" data-z="max" aria-label="Full screen" aria-pressed="false" data-tip="Full screen">${ICON.max}</button><button type="button" data-z="wide" aria-label="Extend the map" aria-pressed="false" data-tip="Extend the map across the page">${ICON.wide}</button>`,
+     onCtl:z=>{if(z==='max')setMax(st,MAXST!==st);else if(z==='wide')setWide(st,!st.wide)}});
   // profile chips filter the map and the list
   $(st.ids.key).addEventListener('click',e=>{
     if(e.target.closest('button[data-bnd]')){st.bnd=!st.bnd;renderMapAll(st);$(st.ids.key).querySelector('[data-bnd]')?.focus();return}
     if(e.target.closest('button[data-rf]')){st.rf=!st.rf;renderMapAll(st);$(st.ids.key).querySelector('[data-rf]')?.focus();return}
     if(e.target.closest('button[data-bsite]')){st.bsite=!st.bsite;renderMapAll(st);$(st.ids.key).querySelector('[data-bsite]')?.focus();return}
     if(e.target.closest('button[data-bmw]')){st.bmw=!st.bmw;renderMapAll(st);$(st.ids.key).querySelector('[data-bmw]')?.focus();return}
-    if(e.target.closest('button[data-bat]')){st.bat=!st.bat;st.P=placeStations(battOnly(st));if(st.sel&&!st.P.pts.some(p=>p.id===st.sel))st.sel=null;renderMapAll(st);$(st.ids.key).querySelector('[data-bat]')?.focus();return}
+    const pt=e.target.closest('button[data-pt]');if(pt){const t=pt.dataset.pt;st.typ=t==='all'?[]:st.typ.includes(t)?st.typ.filter(x=>x!==t):[...st.typ,t];refilter(st);$(st.ids.key).querySelector(`[data-pt="${t}"]`)?.focus();return}
+    if(e.target.closest('button[data-fleet]')){st.fleet=st.fleet===false;renderMapAll(st);$(st.ids.key).querySelector('[data-fleet]')?.focus();return}
+    if(e.target.closest('button[data-cby]')){st.cby=st.cby==='dir'?'type':'dir';store.set('bmw_mapcby',st.cby);renderMapAll(st);$(st.ids.key).querySelector('[data-cby]')?.focus();return}
+    if(e.target.closest('button[data-bat]')){st.bat=!st.bat;refilter(st);$(st.ids.key).querySelector('[data-bat]')?.focus();return}
     const b=e.target.closest('button[data-f]');if(!b)return;
     st.flt=b.dataset.f;const sel=st.sel&&st.P.pts.find(q=>q.id===st.sel);if(sel&&st.flt!=='all'&&prof(sel)!==st.flt)st.sel=null;renderMapAll(st)});
-  const frac=(cx,cy)=>{const rc=st.svgEl.getBoundingClientRect();return rc.width?[(cx-rc.left)/rc.width,(cy-rc.top)/rc.height,rc]:[.5,.5,null]};
-  // Ctrl (or ⌘) + scroll zooms; a plain scroll keeps scrolling the page. Touchpad pinches arrive as Ctrl + scroll.
-  el.addEventListener('wheel',e=>{
-    if(!e.ctrlKey&&!e.metaKey){mapHint(st,'Use Ctrl + scroll to zoom the map');return}
-    e.preventDefault();const [fx,fy]=frac(e.clientX,e.clientY);zoomMap(st,Math.pow(2,-e.deltaY/300),fx,fy);
-  },{passive:false});
-  st.svgEl.addEventListener('dblclick',e=>{e.preventDefault();const [fx,fy]=frac(e.clientX,e.clientY);zoomMap(st,2,fx,fy)});
-  // Drag to pan, two fingers to pinch. A click that did not move selects a marker.
-  const ptrs=new Map();let pinch=null,moved=false;
-  st.svgEl.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=false;
-    if(ptrs.size===2){const [a,c]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-c[0],a[1]-c[1]),z:st.z}}});
-  st.svgEl.addEventListener('pointermove',e=>{
-    const last=ptrs.get(e.pointerId);if(!last)return;
-    if(ptrs.size===2&&pinch){ptrs.set(e.pointerId,[e.clientX,e.clientY]);const [a,c]=[...ptrs.values()];
-      const [fx,fy]=frac((a[0]+c[0])/2,(a[1]+c[1])/2);zoomMap(st,pinch.z*Math.hypot(a[0]-c[0],a[1]-c[1])/pinch.d/st.z,fx,fy);moved=true;return}
-    const dx=e.clientX-last[0],dy=e.clientY-last[1];if(!moved&&Math.hypot(dx,dy)<4)return;
-    if(!moved){moved=true;try{st.svgEl.setPointerCapture(e.pointerId)}catch(_){}}
-    ptrs.set(e.pointerId,[e.clientX,e.clientY]);
-    if(st.z>1){const [,,rc]=frac(0,0);if(rc){const b=mapBox(st);st.cx-=dx/rc.width*b.w;st.cy-=dy/rc.height*b.h;clampMap(st);paintMapSoon(st)}}
-  });
-  const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null};
-  st.svgEl.addEventListener('pointerup',up);st.svgEl.addEventListener('pointercancel',up);
-  st.svgEl.addEventListener('click',e=>{if(moved)return;const c=e.target.closest('circle[data-id]');if(c)selectMap(st,c.dataset.id,false)});
+  // pointing at a name in the list marks it on the map
+  const hov=id=>{st.hov=id;for(const g of st.svgEl.querySelectorAll('g[data-mk]'))g.classList.toggle('hov',g.dataset.mk===id)};
+  $(st.ids.list).addEventListener('pointerover',e=>hov(e.target.closest('li[data-id]')?.dataset.id||null));$(st.ids.list).addEventListener('pointerleave',()=>hov(null));
   const pick=e=>{const li=e.target.closest('li[data-id]');if(!li)return;if(e.type==='keydown'){if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault()}selectMap(st,li.dataset.id,true)};
   $(st.ids.list).addEventListener('click',pick);$(st.ids.list).addEventListener('keydown',pick);
   $(st.ids.panel).addEventListener('click',e=>{if(e.target.closest('[data-close]'))selectMap(st,null)});
@@ -2075,8 +2131,13 @@ function selectMap(st,id,centre){
   st.sel=id;const p=id&&st.P.pts.find(q=>q.id===id);
   if(id&&!p)st.sel=null;
   URLHOOK?.();
-  if(p&&centre){const [x,y]=mapXY(p.lat,p.lon);if(st.z<3)st.z=3;st.cx=x;st.cy=y;clampMap(st)}
   paintMap(st);renderMapPanel(st);
+  if(p){const [x,y]=mapXY(p.lat,p.lon),pn=$(st.ids.panel),b=mapBox(st),mw=st.el.clientWidth;
+    pn.parentElement.scrollTop=0;
+    // where the details float over the map, the station is kept in the clear part beside them
+    const ov=mw&&getComputedStyle(pn).position==='absolute'?(pn.offsetWidth+16)/mw:0;
+    if(centre){const z=Math.max(3,st.z);st.fly(z,x-ov/2*mapHome(st).w/z,y)}
+    else if(ov&&(x-b.x)/b.w<ov+.04){const z=Math.max(1.8,st.z);st.fly(z,x-ov/2*mapHome(st).w/z,y)}}
   for(const li of document.querySelectorAll(st.ids.list+' li[data-id]')){li.toggleAttribute('aria-current',li.dataset.id===st.sel);li.setAttribute('aria-selected',String(li.dataset.id===st.sel))}
   if(p&&centre!==undefined){const pn=$(st.ids.panel);if(innerWidth<760)pn.scrollIntoView?.({block:'nearest',behavior:'smooth'});pn.querySelector('[data-close]')?.focus({preventScroll:true})}
 }
@@ -2138,19 +2199,20 @@ function renderMapPanel(st){
     const it=[...p.items].sort((a,b)=>Math.abs(b.off+b.bid)-Math.abs(a.off+a.bid)),show=it.slice(0,25);
     body+=`<div class="scroll"><table class="sub"><thead><tr><th>${p.kind==='reg'?'Station':'Unit'}</th><th class="num">Offers</th><th class="num">Bids</th><th class="num">Net</th><th class="hide-sm">Lead party</th></tr></thead><tbody>${show.map(s=>`<tr><td>${esc(s.label)}</td><td class="num">${esc(fmtM(s.off))}</td><td class="num">${esc(fmtM(s.bid))}</td><td class="num"><b>${esc(fmtM(s.off+s.bid))}</b></td><td class="hide-sm">${esc(s.lead||'')}</td></tr>`).join('')}${it.length>show.length?`<tr><td colspan="5" class="muted">…and ${it.length-show.length} more</td></tr>`:''}</tbody></table></div>`;
   }
-  pn.innerHTML=`<div class="mphead"><div><h3>${esc(head)}</h3><div class="small muted">${sub}</div></div><button type="button" class="ghost mclose" data-close aria-label="Close details">×</button></div><div class="small muted">${esc(st.what)}</div>${body}`;
+  pn.innerHTML=`<div class="mphead"><div><h3>${ptMark(p)?pico(ptMark(p)):''}${esc(head)}</h3><div class="small muted">${sub}</div></div><button type="button" class="ghost mclose" data-close aria-label="Close details">×</button></div><div class="small muted">${esc(st.what)}</div>${body}`;
   pn.hidden=false;
   // the half-hour chart is drawn at the panel's own width so its text stays at normal size
   const sp=pn.querySelector('[data-sp]');
   if(sp)sp.innerHTML=spChart(p.st.units,Math.max(260,Math.floor(sp.clientWidth||320)));
 }
 // Shared by the day view and the period view: map, profile filter and key, top-ten list, detail panel and coverage
-const battOnly=st=>st.bat?st.raw.filter(s=>BATT[s.key]):st.raw;
+const battOnly=st=>st.raw.filter(s=>(!st.bat||BATT[s.key])&&(!st.typ.length||st.typ.includes(ptOf(s.key,s.fuel))));
+function refilter(st){st.P=placeStations(battOnly(st));if(st.sel&&!st.P.pts.some(p=>p.id===st.sel))st.sel=null;renderMapAll(st)}
 function renderMapInto(ids,stations,m,what,ctx,days){
   const id=ids.map;let st=MAPS[id];
-  if(!st){st=MAPS[id]={el:$(id),ids,z:1,cx:FR.cx,cy:FR.cy,sel:null,flt:'all',bat:false,rf:true,cid:Object.keys(MAPS).length,bnd:ctx==='period',bsite:ctx==='period'};if(id==='#map'&&URLSEL){st.sel=URLSEL;URLSEL=''}wireMap(st)}
+  if(!st){st=MAPS[id]={el:$(id),ids,z:1,cx:FR.cx,cy:FR.cy,sel:null,flt:'all',bat:false,typ:[],hov:null,wide:false,cby:store.get('bmw_mapcby')==='dir'?'dir':'type',rf:true,cid:Object.keys(MAPS).length,bnd:ctx==='period',bsite:ctx==='period'};if(id==='#map'&&URLSEL){st.sel=URLSEL;URLSEL=''}wireMap(st);if(store.get('bmw_mapwide')==='1')setWide(st,true)}
   st.raw=stations;st.P=placeStations(battOnly(st));st.m=m;st.what=what;st.ctx=ctx;st.days=days||1;
-  st.aria=`Map of ${what}: circles sized by ${m==='pro'?'offers plus bids and coloured by which was larger':m==='off'?'offer cash':m==='bid'?'bid cash':'net cash'}. Use the list beside the map to open each station's details.`;
+  st.aria=`Map of ${what}: markers sized by ${m==='live'?'megawatts moved from plan, with an icon for the type of plant':m==='pro'?'offers plus bids and coloured by which was larger':m==='off'?'offer cash':m==='bid'?'bid cash':'net cash'}. Use the list beside the map to open each station's details.`;
   if(st.sel&&!st.P.pts.some(p=>p.id===st.sel))st.sel=null;
   renderMapAll(st);
 }
@@ -2163,16 +2225,21 @@ function renderMapAll(st){
   for(const p of st.P.pts){const v=MAPV.pro(p);if(v<mapMin(st))continue;const k=c[prof(p)];k.n++;k.v+=v}
   const chip=(f,label,sw,info)=>`<button type="button" class="pchip" data-f="${f}" aria-pressed="${st.flt===f}">${sw?`<i class="dotk" style="background:var(--${sw})"></i>`:''}${label}${info?` <span class="muted">${info}</span>`:''}</button>`;
   const size=mw?'Circle area: battery power (MW out, from Elexon)':live?'Circle area: megawatts moved from plan in the last 30 minutes, up plus down':m==='pro'?'Circle area: offers plus bids':m==='net'?'Circle area: net; blue paid, orange paid back':`Circle area: ${m==='off'?'offers':'bids'}`;
-  $(ids.key).innerHTML=`<div class="pchips" role="group" aria-label="Show stations by profile">${chip('all','All','')}${chip('up',live?'Turned up':PROF.up,'offer',`${c.up.n} · ${esc(F(c.up.v))}`)}${chip('down',live?'Turned down':PROF.down,'bid',`${c.down.n} · ${esc(F(c.down.v))}`)}<button type="button" class="pchip" data-bat aria-pressed="${!!st.bat}">Batteries only</button>${st.bat?`<button type="button" class="pchip" data-bmw aria-pressed="${!!st.bmw}">Size by MW</button>`:''}${live?'':`<button type="button" class="pchip" data-rf aria-pressed="${st.rf!==false}">Shade regions</button><button type="button" class="pchip" data-bnd aria-pressed="${!!st.bnd}">Grid boundaries</button><button type="button" class="pchip" data-bsite aria-pressed="${!!st.bsite}">Battery sites</button>`}</div><div class="legend"><span>${size}${m==='pro'||live?'; colour shows the larger':''}</span><span><i class="ring"></i>Region, no mapped site</span><span>Largest: ${esc(FV(max))}</span>${!live&&st.bnd?'<span><i class="bndk"></i>Grid boundary (approximate)</span>':''}${!live&&st.bsite?'<span><i class="bsq"></i>Battery site, size by MW</span>':''}${live?'<span><i class="dotk" style="background:var(--trade)"></i>Interconnector importing</span><span><i class="dotk" style="background:var(--ink2)"></i>exporting</span><span>Dashed lines: grid boundaries, red where the forecast flow is over the limit</span>':''}</div>`;
+  // plant types: a count of the stations with something to show, whatever the filter; choosing one or more keeps only those
+  const tn={};for(const s of st.raw){if((!s.off&&!s.bid)||(st.bat&&!BATT[s.key])||Math.max(0,s.off)+Math.abs(s.bid)<mapMin(st))continue;const t=ptOf(s.key,s.fuel);tn[t]=(tn[t]||0)+1}
+  const ptc=(t,l,n)=>`<button type="button" class="pchip ptc" data-pt="${t}" aria-pressed="${t==='all'?!st.typ.length:st.typ.includes(t)}">${t==='all'?'':pico(t)}${l}${n!=null?` <span class="muted">${n}</span>`:''}</button>`;
+  const types=`<div class="pchips ptypes" role="group" aria-label="Show stations by type of plant">${ptc('all','Every type')}${Object.keys(PT).filter(t=>tn[t]||st.typ.includes(t)).map(t=>ptc(t,PT[t][1],tn[t]||0)).join('')}</div>`;
+  const cby=`<button type="button" class="pchip" data-cby aria-pressed="${st.cby!=='dir'}">Colour by type</button>`;
+  $(ids.key).innerHTML=`<div class="pchips" role="group" aria-label="Show stations by profile">${chip('all','All','')}${chip('up',live?'Turned up':PROF.up,'offer',`${c.up.n} · ${esc(F(c.up.v))}`)}${chip('down',live?'Turned down':PROF.down,'bid',`${c.down.n} · ${esc(F(c.down.v))}`)}<button type="button" class="pchip" data-bat aria-pressed="${!!st.bat}">Batteries only</button>${st.bat?`<button type="button" class="pchip" data-bmw aria-pressed="${!!st.bmw}">Size by MW</button>`:''}${cby}<button type="button" class="pchip" data-rf aria-pressed="${st.rf!==false}">Shade regions</button>${live?`<button type="button" class="pchip" data-fleet aria-pressed="${st.fleet!==false}">Other stations</button>`:`<button type="button" class="pchip" data-bnd aria-pressed="${!!st.bnd}">Grid boundaries</button><button type="button" class="pchip" data-bsite aria-pressed="${!!st.bsite}">Battery sites</button>`}</div>${types}<div class="legend"><span>${size}${live?' (small ones are drawn big enough to read the icon)':' (once zoomed in, small ones are drawn big enough to read the icon)'}</span>${m==='bid'?'':`<span><i class="ringk up"></i>Blue ▲: ${live?'turned up more':m==='pro'?'turn up larger':m==='off'?'offers':'net paid'}</span>`}${m==='off'?'':`<span><i class="ringk dn"></i>Orange ▼: ${live?'turned down more':m==='pro'?'turn down larger':m==='bid'?'bids':'net paid back'}</span>`}<span><i class="ring"></i>Region, no mapped site</span><span>Largest: ${esc(FV(max))}</span>${!live&&st.bnd?'<span><i class="bndk"></i>Grid boundary (approximate)</span>':''}${!live&&st.bsite?'<span><i class="bsq"></i>Battery site, size by MW</span>':''}${live?`<span><i class="dotk" style="background:var(--imp)"></i>Interconnector importing</span><span><i class="dotk" style="background:var(--exp)"></i>exporting (far ends approximate)</span><span>Dashed lines: grid boundaries, green, amber near the limit, red over it</span>${LD()?.play?'':'<span>A pulse: instructed in the last 10 minutes</span>'}${st.fleet!==false?'<span>Small dots: other stations, by type, not moved from plan</span>':''}`:''}</div>`;
   const val=p=>mw?battMW(p):m==='pro'||live?MAPV.pro(p):m==='net'?p.off+p.bid:m==='bid'?p.bid:p.off;
   const note=p=>(p.kind==='reg'?`${p.n} station${p.n>1?'s':''} without a mapped site`:p.kind==='link'?'Interconnector':p.sub)+(!mw&&battMW(p)?` · ${fmtMW(battMW(p))}`:'');
-  $(ids.list).innerHTML=pts.slice(0,10).map(p=>`<li class="pick" tabindex="0" role="option" aria-selected="${p.id===st.sel}" data-id="${esc(p.id)}"${p.id===st.sel?' aria-current="true"':''}><span><b>${esc(p.kind==='reg'?p.label+' (region)':p.label)}</b></span><span class="num">${esc(FV(val(p)))}</span><small><span class="pdot ${prof(p)}"></span>${esc(live?(prof(p)==='up'?'Turned up more':'Turned down more'):PROF[prof(p)])}${m==='pro'||live?`: up ${esc(F(turnUp(p)))}, down ${esc(F(p.bid))}`:''} · ${esc(note(p))}${p.approx?' · location approximate':''}</small></li>`).join('')||`<li class="empty">${st.flt!=='all'?'No stations with this profile.':st.bat?'No batteries with actions here.':live?'No units instructed in the last 30 minutes.':'Nothing to map.'}</li>`;
+  $(ids.list).innerHTML=pts.slice(0,10).map(p=>`<li class="pick" tabindex="0" role="option" aria-selected="${p.id===st.sel}" data-id="${esc(p.id)}"${p.id===st.sel?' aria-current="true"':''}><span>${ptMark(p)?pico(ptMark(p)):''}<b>${esc(p.kind==='reg'?p.label+' (region)':p.label)}</b></span><span class="num">${esc(FV(val(p)))}</span><small><span class="pdot ${prof(p)}"></span>${esc(live?(prof(p)==='up'?'Turned up more':'Turned down more'):PROF[prof(p)])}${m==='pro'||live?`: up ${esc(F(turnUp(p)))}, down ${esc(F(p.bid))}`:''} · ${esc(note(p))}${p.approx?' · location approximate':''}</small></li>`).join('')||`<li class="empty">${st.flt!=='all'?'No stations with this profile.':st.bat?'No batteries with actions here.':st.typ.length?'No stations of this type here.':live?'No units instructed in the last 30 minutes.':'Nothing to map.'}</li>`;
   const S=st.P.sum,f=k=>k[live?'pro':m],tot=f(S.site)+f(S.link)+f(S.reg)+f(S.none);
-  $(ids.cov).textContent=tot>0?`${st.bat?'Batteries only. ':''}Of the ${word} for ${what}, ${pct(f(S.site)/tot)} is placed at a station's site${f(S.link)?`, ${pct(f(S.link)/tot)} at an interconnector's landing point`:''}, ${pct(f(S.reg)/tot)} at its region only${st.P.none.n?`, and ${F(f(S.none))} across ${st.P.none.n} unit${st.P.none.n>1?'s':''} has no location`:''}.`:'';
+  $(ids.cov).textContent=tot>0?`${st.bat?'Batteries only. ':''}${st.typ.length?`Showing ${andList(st.typ.map(t=>PT[t][1].toLowerCase()))} only. `:''}Of the ${word} for ${what}, ${pct(f(S.site)/tot)} is placed at a station's site${f(S.link)?`, ${pct(f(S.link)/tot)} at an interconnector's landing point`:''}, ${pct(f(S.reg)/tot)} at its region only${st.P.none.n?`, and ${F(f(S.none))} across ${st.P.none.n} unit${st.P.none.n>1?'s':''} has no location`:''}.`:'';
 }
 // The main grid boundaries (NESO groups, traced by hand, approximate) as plain lines, for the views in £
-function staticBounds(st){
-  const z=st.z,FS=16/z;let s='';
+function staticBounds(st,z=st.z){
+  const FS=16/z;let s='';
   for(const b of BOUNDS){
     const xy=b.pts.map(([la,lo])=>mapXY(la,lo)),d='M'+xy.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L'),[lx,ly]=xy[b.lab??xy.length-1];
     s+=`<path class="bnd st" d="${d}"/><path class="bhit" d="${d}" data-tip="${esc(b.l+'\nTraced by hand from NESO\'s network diagrams; approximate.')}"/><text class="blab ok" x="${(lx+5/z).toFixed(1)}" y="${(ly-5/z).toFixed(1)}" style="font-size:${FS.toFixed(2)}px">${esc(b.short)}</text>`;
@@ -2180,8 +2247,8 @@ function staticBounds(st){
   return s;
 }
 // every battery station with a known site, as a square sized by its export MW (whether or not it was paid)
-function battSites(st){
-  const z=st.z,ki=keyInfo();let s='';
+function battSites(st,z=st.z){
+  const ki=keyInfo();let s='';
   for(const [k,b] of Object.entries(BATT)){const L=LOC[k];if(!L||!b.mw)continue;
     const [x,y]=mapXY(L[0],L[1]),w=Math.max(3,Math.sqrt(b.mw)*.9)/Math.pow(z,.75),g=ki[k]?.reg;
     s+=`<rect class="bsite" x="${(x-w/2).toFixed(2)}" y="${(y-w/2).toFixed(2)}" width="${w.toFixed(2)}" height="${w.toFixed(2)}" data-tip="${esc(`${stName(k)}: battery, ${fmtMW(b.mw)}${g?' ('+GSP[g]+')':''}`)}"/>`}
@@ -2359,9 +2426,11 @@ function liveFocus(g){go('live');let n=0;const t=()=>{if(MAPS['#map']){liveZoomT
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-f48b]');if(b){e.preventDefault();liveFocus(b.dataset.f48b)}});
 function liveZoomTo(g){
   const b=BOUNDS.find(x=>x.g===g),st=MAPS['#map'];if(!b||!st)return;
-  const xy=b.pts.map(([la,lo])=>mapXY(la,lo));st.cx=xy.reduce((a,p)=>a+p[0],0)/xy.length;st.cy=xy.reduce((a,p)=>a+p[1],0)/xy.length;
-  if(st.z<3)st.z=3;clampMap(st);paintMap(st);
+  const xy=b.pts.map(([la,lo])=>mapXY(la,lo)),av=i=>xy.reduce((a,p)=>a+p[i],0)/xy.length;
+  st.fly(Math.max(3,st.z),av(0),av(1));
 }
+const LV_HOT=/MARGIN|CAPACITY|EMERGENCY|DEMAND CONTROL|NRAPM|HIGH RISK/i;
+document.addEventListener('toggle',e=>{if(e.target.classList?.contains('lvmore')){LIVE.more=e.target.open;sizeMax()}},true);
 function renderLiveBar(busy){renderPulse();
   const el=$('#liveBar'),D=LD(),pl=PLAY.on;if(MAPM!=='live'){el.hidden=true;return}
   el.hidden=false;el.classList.toggle('play',pl);
@@ -2373,58 +2442,67 @@ function renderLiveBar(busy){renderPulse();
     :`<div class="lvtop"><span class="lvpulse" aria-hidden="true"></span><b>Live</b><span class="muted">${busy?'Updating…':D?`Updated ${esc(hhmm(D.now))}${D.at?` · generation and interconnectors to ${esc(hhmm(D.at))}`:''}${D.boa?` · latest acceptance ${esc(hhmm(D.boa))}`:''} · refreshes every 5 minutes while this tab is open`:'Loading…'}</span><span class="small" id="lvCount" role="timer">${busy?'':LIVE.paused?'Paused':D?`Next refresh in ${liveLeft()}`:''}</span><button type="button" class="ghost" id="livePause" aria-pressed="${LIVE.paused}">${LIVE.paused?'Resume':'Pause'}</button><button type="button" id="liveNow"${busy?' disabled':''}>Refresh now</button><span class="plgo"><label class="small">Play back <input type="date" id="playDate" value="${esc(PLAY.D||shift(londonToday(),-1))}" max="${esc(londonToday())}" min="2016-01-01"></label><button type="button" class="ghost" id="playOpen">Play back this day</button></span></div>`;
   if(D&&D.bounds.length){const top=[...D.bounds].sort((a,b)=>b.ratio-a.ratio).slice(0,3);
     h+=`<div class="lvpills" role="group" aria-label="Fullest boundaries"><span class="small muted">${pl?'Fullest boundaries in this half-hour':'Fullest boundaries now'}:</span>${top.map(b=>`<button type="button" class="lvpill b${bcls(b.ratio)}" data-bzoom="${esc(b.g)}" title="Zoom the map to ${esc(b.l)}">${esc(b.short||b.g)}: ${esc(pct(b.ratio))} of limit</button>`).join('')}</div>`}
-  h+=`<p class="lvlegend small muted"><span class="lgdot up"></span>Turned up from plan · <span class="lgdot dn"></span>Turned down from plan · green arrows importing, grey exporting · dashed lines: boundaries, coloured by how full · a dashed circle is a region's units with no mapped site</p>`;
+  let more=`<p class="lvlegend small muted"><span class="lgdot up"></span>Turned up from plan · <span class="lgdot dn"></span>Turned down from plan · teal arrows importing, purple exporting · dashed lines: boundaries, coloured by how full · a dashed circle is a region's units with no mapped site</p>`;
   if(D&&!(pl&&PLAY.busy)){
     if(D.gen){const imp=D.ics.reduce((a,x)=>a+Math.max(0,x.mw),0),exp=D.ics.reduce((a,x)=>a+Math.max(0,-x.mw),0);
       h+=`<div class="lvrow">${GEN_FUEL.map(([k,l])=>{const v=k.split('+').reduce((a,x)=>a+(D.gen[x]||0),0);return Math.abs(v)>=50?`<span>${l} <b>${esc(gw(v))}</b></span>`:''}).join('')}<span>Imports <b>${esc(gw(imp))}</b></span><span>Exports <b>${esc(gw(exp))}</b></span>${D.freq?`<span>Frequency <b>${esc(D.freq.frequency.toFixed(2))} Hz</b>${D.freq.measurementTime?` <span class="muted">at ${esc(hhmm(D.freq.measurementTime))}</span>`:''}</span>`:''}</div>`}
     else h+=`<div class="lvrow small muted"><span>No generation or interconnector figures${pl?' for this half-hour':' yet'}.</span></div>`;
-    h+=`<div class="lvrow small muted"><span>${D.nAcc} unit${D.nAcc===1?'':'s'} instructed ${pl?'in this half-hour':'in the last 30 minutes'}; ${D.units.length} moved away from plan${pl?' at its midpoint':''}.${D.boa?` Latest acceptance ${esc(hhmm(D.boa))}.`:''}</span>${pl?'<span>Frequency is not played back.</span>':''}</div>`;
+    more+=`<div class="lvrow small muted"><span>${D.nAcc} unit${D.nAcc===1?'':'s'} instructed ${pl?'in this half-hour':'in the last 30 minutes'}; ${D.units.length} moved away from plan${pl?' at its midpoint':''}.${D.boa?` Latest acceptance ${esc(hhmm(D.boa))}.`:''}</span>${pl?'<span>Frequency is not played back.</span>':''}</div>`;
     const berr=pl?D.err.includes('boundary forecasts'):LIVE.err.includes('boundary flows');
     if(!D.bounds.length&&!berr)h+=`<p class="small muted" style="margin:8px 0 0">NESO ${pl?'published no':'has not published its'} boundary forecast for ${esc(D.slot.slice(11,16))}${pl?'':' yet'}, so no boundary is shown. No limit is assumed where NESO gives none.</p>`;
-    if(D.bounds.length)h+=`<div class="small" style="margin-top:8px"><b>Grid boundaries</b> <span class="muted">NESO's day-ahead forecast for ${esc(D.slot.slice(11,16))}, before balancing actions: flow, NESO's limit, how full, the headroom left and the direction (from the sign of NESO's figure: positive is taken as southward, or into the South East for LE1). Over 100% means NESO has to turn generation down on the near side and up beyond it.</span></div><ul class="lvb small">${D.bounds.map(b=>`<li><span class="bar"><i class="b${bcls(b.ratio)}" style="width:${Math.min(100,Math.max(0,b.ratio*100)).toFixed(0)}%"></i></span><span><b>${esc(pct(b.ratio))}</b> ${esc(b.l.replace(/ \(.*\)$/,''))}: ${esc(gw(b.flow))} ${esc(b.dir)} against ${esc(gw(b.limit))}; ${b.head>=0?`headroom ${esc(gw(b.head))}`:`<b>over by ${esc(gw(-b.head))}</b>`}</span></li>`).join('')}</ul>`;
-    if(D.warns){const hot=/MARGIN|CAPACITY|EMERGENCY|DEMAND CONTROL|NRAPM|HIGH RISK/i,W=D.warns.slice(0,3);
-      h+=`<div class="small" style="margin-top:8px"><b>System warnings</b> <span class="muted">published by NESO in the 24 hours to ${esc(hhmm(D.now))}: ${D.warns.length||'none'}</span></div>${W.length?`<ul class="lvw small">${W.map(w=>`<li class="${hot.test(w.type+' '+w.text)?'hot':''}"><b>${esc(w.type)}</b> <span class="muted">${esc(new Date(w.t).toLocaleString('en-GB',{timeZone:'Europe/London',weekday:'short',hour:'2-digit',minute:'2-digit'}))}</span> ${esc(w.text.slice(0,200))}${w.text.length>200?'…':''}</li>`).join('')}</ul>`:''}`}
+    if(D.bounds.length)more+=`<div class="small" style="margin-top:8px"><b>Grid boundaries</b> <span class="muted">NESO's day-ahead forecast for ${esc(D.slot.slice(11,16))}, before balancing actions: flow, NESO's limit, how full, the headroom left and the direction (from the sign of NESO's figure: positive is taken as southward, or into the South East for LE1). Over 100% means NESO has to turn generation down on the near side and up beyond it.</span></div><ul class="lvb small">${D.bounds.map(b=>`<li><span class="bar"><i class="b${bcls(b.ratio)}" style="width:${Math.min(100,Math.max(0,b.ratio*100)).toFixed(0)}%"></i></span><span><b>${esc(pct(b.ratio))}</b> ${esc(b.l.replace(/ \(.*\)$/,''))}: ${esc(gw(b.flow))} ${esc(b.dir)} against ${esc(gw(b.limit))}; ${b.head>=0?`headroom ${esc(gw(b.head))}`:`<b>over by ${esc(gw(-b.head))}</b>`}</span></li>`).join('')}</ul>`;
+    if(D.warns){const hot=LV_HOT,W=D.warns.slice(0,3);
+      more+=`<div class="small" style="margin-top:8px"><b>System warnings</b> <span class="muted">published by NESO in the 24 hours to ${esc(hhmm(D.now))}: ${D.warns.length||'none'}</span></div>${W.length?`<ul class="lvw small">${W.map(w=>`<li class="${hot.test(w.type+' '+w.text)?'hot':''}"><b>${esc(w.type)}</b> <span class="muted">${esc(new Date(w.t).toLocaleString('en-GB',{timeZone:'Europe/London',weekday:'short',hour:'2-digit',minute:'2-digit'}))}</span> ${esc(w.text.slice(0,200))}${w.text.length>200?'…':''}</li>`).join('')}</ul>`:''}`}
   }
+  const hotW=D?.warns?D.warns.filter(w=>LV_HOT.test(w.type+' '+w.text)).length:0;
+  h+=`<details class="lvmore"${LIVE.more?' open':''}><summary>Every boundary, system warnings${D?.warns?` (${D.warns.length||'none'}${hotW?`, ${hotW} on margin or capacity`:''})`:''} and the key in words</summary>${more}</details>`;
   const er=pl?PLAY.err:LIVE.err;
   if(er.length)h+=`<p class="small err" style="margin:8px 0 0">Did not load: ${esc(er.join(', '))}. ${pl?'Step to the half-hour again to retry.':'It will try again at the next refresh.'}</p>`;
-  el.innerHTML=h;
+  el.innerHTML=h;if(MAXST)sizeMax();
   if(foc)document.getElementById(foc)?.focus?.();
 }
 function renderLive(){
   renderLiveBar(LIVE.busy);
   if(PLAY.on){
-    $('#mapLede').textContent=`Playback, not live: ${dayLabel(PLAY.D)}, one settlement half-hour at a time. Which units NESO had turned up (blue) or down (orange) from their plans at the middle of the half-hour, sized by megawatts; interconnector flows at the half-hour's last five-minute reading; and NESO's day-ahead forecast of how full the main boundaries would be.`;
+    $('#mapLede').textContent=`Playback, not live: ${dayLabel(PLAY.D)}, one settlement half-hour at a time. Which units NESO had turned up (▲, blue ring) or down (▼, orange ring) from their plans at the middle of the half-hour, sized by megawatts; interconnector flows at the half-hour's last five-minute reading; and NESO's day-ahead forecast of how full the main boundaries would be.`;
     const D=PLAY.cur;if(!D)return;
     renderMapInto({map:'#map',key:'#mapKey',list:'#mapList',cov:'#mapCov',panel:'#mapPanel'},D.stations,'live',`${dayLabel(D.D)}, the half-hour from ${hhmm(D.t0)} (playback, not live)`,'live',1);return}
-  $('#mapLede').textContent='Live: which units NESO has turned up (blue) or down (orange) from their plans in the last 30 minutes, sized by megawatts; the flow on each interconnector (green arrows importing, grey exporting); and how close the main grid boundaries are forecast to be to their limits. Refreshes every 5 minutes while this tab is open. Megawatts, not pounds: payments are published the next morning.';
+  $('#mapLede').textContent='Live: which units NESO has turned up (▲, blue ring) or down (▼, orange ring) from their plans in the last 30 minutes, sized by megawatts, with an icon and colour for the type of plant; the flow on each interconnector (teal arrows importing, purple exporting); and how close the main grid boundaries are forecast to be to their limits. Refreshes every 5 minutes while this tab is open. Megawatts, not pounds: payments are published the next morning.';
   if(!LIVE.data){if(!LIVE.busy)loadLive();return}
   renderMapInto({map:'#map',key:'#mapKey',list:'#mapList',cov:'#mapCov',panel:'#mapPanel'},LIVE.data.stations,'live',`the 30 minutes to ${hhmm(LIVE.data.now)}`,'live',1);
 }
 // each boundary's name and how full it is, at its east end (or point lab); flipped left if it would run off the map
-function liveLabels(st,b){
+function liveLabels(st,b,z=st.z){
   const D=LD();if(!D)return [];
-  const z=st.z,FS=17/z;
-  return D.bounds.map(B=>{const [x,y]=mapXY(...B.pts[B.lab??B.pts.length-1]),t=B.short+' '+pct(B.ratio),w=t.length*FS*.56,c=bcls(B.ratio);
+  const FS=17/z,L=D.bounds.map(B=>{const [x,y]=mapXY(...B.pts[B.lab??B.pts.length-1]),t=B.short+' '+pct(B.ratio),w=t.length*FS*.56,c=bcls(B.ratio);
     const end=x+6/z+w>b.x+b.w-2/z,tx=end?x-6/z:x+6/z,ty=y-6/z;
     return {bb:{x:end?tx-w:tx,y:ty-FS*.8,w,h:FS},svg:`<text class="blab ${c}" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${end?'end':'start'}" style="font-size:${FS.toFixed(2)}px">${esc(t)}</text>`}});
+  // the links, biggest flow first; one that would sit on another name waits until there is room (its tip has the figures)
+  for(const k of links(D)){const t=`${k.name} ${fmtN(Math.abs(k.mw))} MW ${k.mw>0?'in':'out'}`,w=t.length*FS*.54,x=k.M[0]+(k.east?10/z:-10/z),y=k.M[1]-9/z,x0=k.east?x:x-w;
+    if(x0<b.x+2/z||x0+w>b.x+b.w-2/z||y<b.y+FS||y>b.y+b.h)continue;
+    L.push({soft:true,bb:{x:x0,y:y-FS*.8,w,h:FS},svg:`<text class="blab ${k.mw>0?'li':'le'}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${k.east?'start':'end'}" style="font-size:${FS.toFixed(2)}px">${esc(t)}</text>`})}
+  return L;
 }
-// interconnector arrows and boundary lines, drawn under the markers
-function liveLayers(st){
+// each interconnector's flow as a gentle arc from its GB landing point to (roughly) its far end; M is the middle, where the arrow sits
+function links(D){
+  return D.ics.filter(x=>Math.abs(x.mw)>=1&&LANDING[x.ic]&&FAR[x.ic]).sort((a,b)=>Math.abs(b.mw)-Math.abs(a.mw)).map(x=>{
+    const A=mapXY(...LANDING[x.ic]),B=mapXY(...FAR[x.ic]),dx=B[0]-A[0],dy=B[1]-A[1],k=x.ic==='ELECLINK'?-.32:.14,Q=[(A[0]+B[0])/2+dy*k,(A[1]+B[1])/2-dx*k];
+    const [S,E]=x.mw>0?[B,A]:[A,B],l=Math.hypot(dx,dy)||1,sg=x.mw>0?-1:1;
+    return {...x,name:LINKS[x.ic]||x.ic,S,E,Q,M:[(A[0]+B[0])/4+Q[0]/2,(A[1]+B[1])/4+Q[1]/2],n:[dx/l*sg,dy/l*sg],len:l,east:dx>0}});
+}
+// interconnector flows and boundary lines, drawn under the markers
+function liveLayers(st,b,z=st.z){
   const D=LD();if(!D)return '';
-  const z=st.z,FS=19/z;let s='';
+  const f=n=>n.toFixed(1);let s='';
   for(const b of D.bounds){
     const xy=b.pts.map(([la,lo])=>mapXY(la,lo)),d='M'+xy.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L'),c=bcls(b.ratio);
-    const tip=`${b.l}\nNESO day-ahead forecast for ${D.slot.slice(11,16)}${D.play?` on ${dayLabel(D.D)} (playback)`:''}: ${fmtN(Math.abs(b.flow))} MW ${b.dir} against a limit of ${fmtN(b.limit)} MW (${pct(b.ratio)}); ${b.head>=0?`headroom ${fmtN(b.head)} MW`:`over by ${fmtN(-b.head)} MW`}\nForecast before balancing actions; over 100% means NESO must turn generation down before the boundary and up beyond it.`;
-    s+=`<path class="bnd ${c}" d="${d}"/><path class="bhit" d="${d}" data-tip="${esc(tip)}"/>`;
+    const tip=`${b.l}\n${pct(b.ratio)} of NESO's limit: ${fmtN(Math.abs(b.flow))} of ${fmtN(b.limit)} MW ${b.dir}\n${b.head>=0?`Headroom ${fmtN(b.head)} MW`:`Over by ${fmtN(-b.head)} MW`}\nNESO's day-ahead forecast for ${D.slot.slice(11,16)}${D.play?` on ${dayLabel(D.D)} (playback)`:''}, before balancing actions`;
+    s+=`<path class="bcase ${c}" d="${d}"/><path class="bnd ${c}" d="${d}"/><path class="bhit" d="${d}" data-tip="${esc(tip)}"/>`;
   }
-  for(const x of D.ics){
-    if(Math.abs(x.mw)<1||!LANDING[x.ic]||!FAR[x.ic])continue;
-    const A=mapXY(...LANDING[x.ic]),B=mapXY(...FAR[x.ic]),dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy),k=Math.min(len,95)/len,E=[A[0]+dx*k,A[1]+dy*k];
-    const imp=x.mw>0,[S0,S1]=imp?[E,A]:[A,E],ux=(S1[0]-S0[0]),uy=(S1[1]-S0[1]),ul=Math.hypot(ux,uy),nx=ux/ul,ny=uy/ul,h=12/Math.pow(z,.75);
-    const w=(2+Math.sqrt(Math.abs(x.mw)/1400)*7).toFixed(1),cls=imp?'imp':'exp';
-    const tip=`${LINKS[x.ic]||x.ic}\n${imp?'Importing':'Exporting'} ${fmtN(Math.abs(x.mw))} MW (${hhmm(D.at)})`;
-    const tipx=S1[0]-nx*h,tipy=S1[1]-ny*h;
-    s+=`<path class="flow ${cls}" d="M${S0[0].toFixed(1)},${S0[1].toFixed(1)}L${tipx.toFixed(1)},${tipy.toFixed(1)}" style="stroke-width:${w}px" data-tip="${esc(tip)}"/><polygon class="fhead ${cls}" points="${S1[0].toFixed(1)},${S1[1].toFixed(1)} ${(tipx-ny*h*.6).toFixed(1)},${(tipy+nx*h*.6).toFixed(1)} ${(tipx+ny*h*.6).toFixed(1)},${(tipy-nx*h*.6).toFixed(1)}" data-tip="${esc(tip)}"/>`;
+  for(const x of links(D)){
+    const imp=x.mw>0,cls=imp?'imp':'exp',w=(2+Math.sqrt(Math.abs(x.mw)/1400)*5).toFixed(1),h=Math.min((9+Math.sqrt(Math.abs(x.mw)/1400)*5)/(.68*z),x.len*.3);
+    const tip=`${x.name}\n${imp?'Importing':'Exporting'} ${fmtN(Math.abs(x.mw))} MW (${hhmm(D.at)})`,d=`M${f(x.S[0])},${f(x.S[1])}Q${f(x.Q[0])},${f(x.Q[1])} ${f(x.E[0])},${f(x.E[1])}`,[nx,ny]=x.n,[mx,my]=x.M;
+    s+=`<path class="fcase ${cls}" d="${d}" style="stroke-width:${(+w+5).toFixed(1)}px"/><path class="flow ${cls}" d="${d}" style="stroke-width:${w}px" data-tip="${esc(tip)}"/><polygon class="fhead ${cls}" points="${f(mx+nx*h)},${f(my+ny*h)} ${f(mx-nx*h*.6-ny*h*.75)},${f(my-ny*h*.6+nx*h*.75)} ${f(mx-nx*h*.6+ny*h*.75)},${f(my-ny*h*.6-nx*h*.75)}" data-tip="${esc(tip)}"/>`;
   }
   return s;
 }
@@ -2446,7 +2524,7 @@ function renderLivePanel(st,p,pn){
     body+=`<p class="small">${DAYPAGES?`<a href="/station/${encodeURIComponent(s.key)}">This station's activity this winter</a> · `:''}<button type="button" class="linkbtn" data-livehist="${esc(s.key)}">${esc(p.label)} on the loaded settlement day</button> · ${apBtn(s.key,p.label,'Asset profile')}</p>`}
   body+=`<h4>Units</h4><div class="scroll"><table class="sub"><thead><tr><th>Unit</th><th class="num">Plan</th><th class="num">Instructed</th><th class="num">Change</th><th class="num">Accepted</th></tr></thead><tbody>${us.map(u=>`<tr><td>${esc(u.ngu)}${u.sys?' <span class="tag">system</span>':''}</td><td class="num">${esc(F(u.pn))}</td><td class="num">${esc(F(u.acc))}</td><td class="num"><b>${esc((u.d>0?'+':'')+F(u.d))}</b></td><td class="num">${esc(hhmm(u.at))}</td></tr>`).join('')}</tbody></table></div>`;
   body+=`<p class="small muted">Plan is the unit's final physical notification; instructed is the level in NESO's latest acceptance, at ${esc(hhmm(Math.max(...us.map(u=>u.t))))}${pl?'':' or now if it is still running'}. "System" marks acceptances NESO flagged as system actions, such as managing a constraint. What it was paid appears on the other tabs once Elexon publishes the day.</p>`;
-  pn.innerHTML=`<div class="mphead"><div><h3>${esc(head)}</h3><div class="small muted">${sub}</div></div><button type="button" class="ghost mclose" data-close aria-label="Close details">×</button></div><div class="small muted">${esc(st.what)}</div>${body}`;
+  pn.innerHTML=`<div class="mphead"><div><h3>${ptMark(p)?pico(ptMark(p)):''}${esc(head)}</h3><div class="small muted">${sub}</div></div><button type="button" class="ghost mclose" data-close aria-label="Close details">×</button></div><div class="small muted">${esc(st.what)}</div>${body}`;
   pn.hidden=false;
 }
 document.addEventListener('click',e=>{if(e.target.closest('#liveNow'))loadLive();
@@ -2464,20 +2542,28 @@ document.addEventListener('change',e=>{
 // Full-window map: the section's heading, tabs, map, filter, list and panel fill the window until closed (button or Escape)
 let MAXST=null;
 function sizeMax(){
-  if(!MAXST)return;const wrap=MAXST.el.closest('.mapwrap'),head=wrap.querySelector('.head');
-  wrap.style.setProperty('--mh',Math.max(300,innerHeight-(head?head.offsetHeight:0)-44)+'px');
+  if(!MAXST)return;const wrap=MAXST.el.closest('.mapwrap'),head=wrap.querySelector('.head'),bar=wrap.querySelector('.livebar');
+  wrap.style.setProperty('--mh',Math.max(300,innerHeight-(head?head.offsetHeight:0)-(bar&&!bar.hidden?bar.offsetHeight+14:0)-44)+'px');
 }
 function setMax(st,on){
   const wrap=st.el.closest('.mapwrap');if(!wrap)return;
   if(on&&MAXST&&MAXST!==st)setMax(MAXST,false);
-  wrap.classList.toggle('max',on);document.body.classList.toggle('mapmax',on);MAXST=on?st:null;
+  wrap.classList.toggle('max',on);document.body.classList.toggle('mapmax',on);MAXST=on?st:null;st.free=on;
   const b=st.el.querySelector('[data-z=max]');
-  b.innerHTML=on?ICON.min:ICON.max;b.setAttribute('aria-label',on?'Exit full-window map':'Fill the window with the map');b.setAttribute('aria-pressed',String(on));
-  sizeMax();renderMapPanel(st);b.focus({preventScroll:true});
+  b.innerHTML=on?ICON.min:ICON.max;b.setAttribute('aria-label',on?'Leave full screen':'Full screen');b.dataset.tip=on?'Leave full screen (Escape)':'Full screen';b.setAttribute('aria-pressed',String(on));
+  // the whole screen where the browser allows it, otherwise the whole window
+  const d=document;if(on)d.documentElement.requestFullscreen?.()?.catch?.(()=>{});else if(d.fullscreenElement)d.exitFullscreen?.()?.catch?.(()=>{});
+  sizeMax();paintMap(st);renderMapPanel(st);b.focus({preventScroll:true});
   if(!on)wrap.scrollIntoView?.({block:'start'});
 }
+// the map across the whole page, with its key and list below; remembered
+function setWide(st,on){
+  st.wide=on;store.set('bmw_mapwide',on?'1':'');const wrap=st.el.closest('.mapwrap');wrap?.classList.toggle('wide',on);st.el.closest('section')?.classList.toggle('mapwide',on);
+  const b=st.el.querySelector('[data-z=wide]');b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Show the key beside the map':'Extend the map');b.dataset.tip=on?'Show the key and list beside the map':'Extend the map across the page';paintMap(st);
+}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&MAXST)setMax(MAXST,false)});
 addEventListener('resize',sizeMax);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MAXST&&!e.defaultPrevented)setMax(MAXST,false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MAXST&&!AP.k&&!e.defaultPrevented)setMax(MAXST,false)});
 const ICON={
   max:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
   min:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
@@ -3142,10 +3228,10 @@ function renderAll(){
 function renderMap(){
   const M=MODEL;
   document.querySelectorAll('#mapTabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.m===MAPM)));
-  liveTimer();
+  liveTimer();$('#mapH').textContent=MAPM==='live'?'The grid on the map':'Where the money went on the map';
   if(MAPM==='live')return renderLive();
   $('#liveBar').hidden=true;if(!M)return;
-  $('#mapLede').textContent='Each station at its site. Profile sizes circles by offers plus bids and colours them by which was larger: blue where turn up (offers) was larger, orange where turn down (bids) was. Use the chips to show one profile at a time. Stations without a mapped site are added up at their region (dashed). Click a circle or a name for details; zoom with + and −, a double-click or Ctrl + scroll; the corner button fills the window.';
+  $('#mapLede').textContent='Each station at its site. The colour and icon say what type of plant it is. Profile sizes markers by offers plus bids, with a blue ring where turn up (offers) was larger and an orange one where turn down (bids) was. Use the chips to show one profile or one type of plant. Stations without a mapped site are added up at their region (dashed). Click a circle or a name for details; zoom with + and −, a double-click or Ctrl + scroll, drag to move, and open it full screen from the corner.';
   renderMapInto({map:'#map',key:'#mapKey',list:'#mapList',cov:'#mapCov',panel:'#mapPanel'},M.stations,MAPM,dayLabel(M.D),'day',1);
 }
 const RS={q:'',sort:store.get('bmw_rsort')||'paid',zero:false};
@@ -5064,7 +5150,7 @@ function wireZoom(el,st,paint,onTap,opt={}){
     el.querySelector('[data-z=out]').disabled=st.z<=1;el.querySelector('[data-z=reset]').disabled=st.z<=1;el.querySelector('[data-z=in]').disabled=st.z>=zx()};
   st.paint=()=>{st.raf=0;clearTimeout(st.settle);sv.innerHTML=paint(mapBox(st),seen());btns()};
   const slide=()=>{const g=sv.firstElementChild;if(!g)return st.paint();const b=mapBox(st);g.setAttribute('viewBox',[b.x,b.y,b.w,b.h].map(v=>v.toFixed(2)).join(' '));btns();clearTimeout(st.settle);st.settle=setTimeout(()=>st.paint(),110)};
-  const soon=()=>{btns();if(!st.raf)st.raf=(window.requestAnimationFrame||(f=>setTimeout(f,16)))(()=>{st.raf=0;if(opt.fit)slide();else st.paint()})};
+  const soon=()=>{btns();if(!st.raf)st.raf=(window.requestAnimationFrame||(f=>setTimeout(f,16)))(()=>{st.raf=0;if(opt.fit&&sv.clientWidth)slide();else st.paint()})};
   const zoom=st.zoom=(f,fx=.5,fy=.5)=>{st.flight=0;const b=mapBox(st),px=b.x+fx*b.w,py=b.y+fy*b.h;st.z=Math.min(zx(),Math.max(1,st.z*f));const H=mapHome(st),w=H.w/st.z,h=H.h/st.z;st.cx=px-fx*w+w/2;st.cy=py-fy*h+h/2;clampMap(st);soon()};
   // move to a view, over a third of a second unless the visitor prefers less motion
   st.fly=(z,cx,cy)=>{const to={z,cx,cy,zmax:st.zmax,asp:st.asp};clampMap(to);const b0=mapBox(st),b1=mapBox(to),id=st.flight=(st.flight||0)+1+Math.random();
@@ -7211,7 +7297,7 @@ function showPage(p){
   if(p==='admin'&&!ADMIN_ON)p='data';
   PAGE=['home','guide','admin','product','products','builder','pro','alerts','evidence','europe','insights','forecasts','siting','area','battrev','about'].includes(p)?p:'data';store.set('bmw_page',PAGE);
   for(const [id,k] of [['#pgHome','home'],['#pgData','data'],['#pgGuide','guide'],['#pgAdmin','admin'],['#pgProduct','product'],['#pgProducts','products'],['#pgEvidence','evidence'],['#pgPro','pro'],['#pgAlerts','alerts'],['#pgEurope','europe'],['#pgInsights','insights'],['#pgForecasts','forecasts'],['#pgSiting','siting'],['#pgArea','area'],['#pgBuild','builder'],['#pgBattRev','battrev'],['#pgAbout','about']])$(id).hidden=PAGE!==k;
-  document.body.classList.toggle('pg-europe',PAGE==='europe');if(PAGE!=='area'&&AR.max)arMax(false);
+  document.body.classList.toggle('pg-europe',PAGE==='europe');if(PAGE!=='area'&&AR.max)arMax(false);if(PAGE!=='data'&&MAXST)setMax(MAXST,false);
   $('#pgData').dataset.view=DVIEW;$('#viewH').textContent=VIEWH[DVIEW]||'';
   const nk=navKey();document.querySelectorAll('#side [data-key]').forEach(b=>{if(b.dataset.key===nk)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   // the menu group holding the current page is marked too, so the section shows as well as the page
@@ -11174,7 +11260,7 @@ const SPEC={
     ['Forecasts','The demand model opened up: choose its inputs (temperature, sunshine, wind, calendar, recent demand, the week before, solar generation) and the weather (as it happened, or as forecast a day ahead for a fair test), and see how it compares with NESO\'s day-ahead forecast over 14, 28 or 56 days, where it goes wrong (by half-hour, day type, temperature and sunshine), each input\'s part in a forecast, a log of experiments, the model\'s versions, and a daily track record of forecasts made before the day.'],
     ['Insights','Written pieces in seven categories (daily market findings, weekly constraint reports, monthly market analysis, battery performance, owner activity, regional opportunities, forecast performance), each in one format: headline, summary, why it matters, supporting evidence, relevant charts, data sources, methodology, what the data can\'t show, related pages and how to reproduce it. Pieces: the loaded day; the last 7 days against the 7 before; the last full month of NESO\'s costs against the month before and a year earlier; 12 months of costs; what batteries earned; owner group rankings; constraints by owner group; where storage could help by region; NESO\'s demand and Elexon\'s wind forecasts. Each can be saved as a standalone report (HTML), copied as text or downloaded as the numbers behind it (CSV).'],
     ['Your area','For council planners: every wind, solar, battery, hydro and bioenergy project of 1 MW or more (and every battery) in a council, by status from operating to in planning (REPD; each in the council whose ONS boundary its site is in), led by a map that shades every council, or NESO\'s 14 grid regions, by the projects that match its filters (technology, stage, size; capacity, number of projects or largest technology), with zoom, reset, a wider view, full screen and a profile of whichever area is chosen, its rank among councils, the grid region it sits in, what NESO paid stations within 10 km to turn down and up, a map and a committee brief.'],
-    ['Maps','Every map has sea, neighbouring land and place names, a legend card and hover cards. The station maps and Where to build shade the 14 grid regions (the DNO licence areas NESO publishes) on a stepped scale; Your area shades every council (ONS boundaries).'],
+    ['Maps','Every map has sea, neighbouring land and place names, a legend card and hover cards. The station maps and Where to build shade the 14 grid regions (the DNO licence areas NESO publishes) on a stepped scale; Your area shades every council (ONS boundaries). The station maps mark each station with an icon and colour for its type of plant (from Elexon\'s fuel or the battery list; "Type not published" where neither says), with a ring and arrow for turned up or down, and can be filtered by type, extended and opened full screen.'],
     ['Where to build','For investors and planners: where NESO paid to turn plant down (where the grid could not carry the power) and up, by region and station, beside battery storage operating, under construction, consented and in planning (REPD), on a map with the main grid boundaries. Turn-down money per MW of storage built or building by region, the stations paid most to turn down with the storage within 20 km, the gas plant paid most to turn up, a battery replayed through the period\'s wind turn-down in a chosen region (wind saved, NESO\'s payments for it, other sizes), a sandbox where you place batteries, flexible demand or flexible generation on the map and play back the loaded day half-hour by half-hour (wind taken from turn-down, turn-up replaced), findings, what the data can\'t show, and a brief to download. From the period added up, otherwise the loaded day.'],
     ['Where trapped power sits','On Where to build: the 25 transmission-connected wind farms with the most turn-down money in the period, with Elexon\'s accepted bid volumes for their units day by day (energy turned down, what NESO paid, £ per MWh, share of half-hours with any turned down) and a co-location score (0 to 100: half energy, three tenths how often, a fifth how little NESO paid per MWh), which ranks them against each other only.'],
     ['The pause on new connections (Gate 2 Phase 2)','A news banner on the dashboard (until the end of March 2027, or until hidden) and a briefing card first on the evidence page: what is paused and what isn\'t (from NESO\'s connections reform timeline, 18 December 2026), the 12 months\' constraint cost from NESO\'s data, and links to the wind farms turned down most and to battery revenue.'],
@@ -12179,7 +12265,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{arFiltered,arfWords,arProjects,arRegTotals,arOpen,arMax,arBox,mapBox,mapHome,importAdmin,adDiff,adValidate,adVal,adReview,adMonitor,getADLOG:()=>ADLOG,dsCredits,ELX_CREDIT,DSI,redact,logErr,aiWebKey,fetchRT,jobHealth,jobHtml,ERRLOG,dayStale,getBRIEF:()=>BRIEF_HIST,setBRIEF:(a,st)=>{BRIEF_HIST=a;BRIEF_ST=st},ownTrace,ownHistory,OWNER_LOG,OWNER_ED,OWNER_REF,OWN_LOCAL,unmappedRows,ownMapCsvRows,ownCorrMail,ownEdTxt,DQ,DQ_KEYS,dqTag,dqRec,dqHtml,dqWords,DS_ST,PROD_DQ,prodDq,dsSt,ownDq,dayRec,costRec,dqLegend,evNorthSouth,loadLight,finDay,upOf,downOf,downUnits,recvOf,accPrice,perMWyr,alRecv,repStd,repAudit,REP_PARTS,REP_BM_LIMITS,csvMeta,madeAt,rsShown,rsWords,RS,arCmpReport,getREPFMT:()=>REPFMT,ALS,AL_TYPES,alCheck,alEval,alClean,alPlan,alDay,getAL:()=>AL,renderAlerts,qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{PT,ptOf,selectMap,arFiltered,arfWords,arProjects,arRegTotals,arOpen,arMax,arBox,mapBox,mapHome,importAdmin,adDiff,adValidate,adVal,adReview,adMonitor,getADLOG:()=>ADLOG,dsCredits,ELX_CREDIT,DSI,redact,logErr,aiWebKey,fetchRT,jobHealth,jobHtml,ERRLOG,dayStale,getBRIEF:()=>BRIEF_HIST,setBRIEF:(a,st)=>{BRIEF_HIST=a;BRIEF_ST=st},ownTrace,ownHistory,OWNER_LOG,OWNER_ED,OWNER_REF,OWN_LOCAL,unmappedRows,ownMapCsvRows,ownCorrMail,ownEdTxt,DQ,DQ_KEYS,dqTag,dqRec,dqHtml,dqWords,DS_ST,PROD_DQ,prodDq,dsSt,ownDq,dayRec,costRec,dqLegend,evNorthSouth,loadLight,finDay,upOf,downOf,downUnits,recvOf,accPrice,perMWyr,alRecv,repStd,repAudit,REP_PARTS,REP_BM_LIMITS,csvMeta,madeAt,rsShown,rsWords,RS,arCmpReport,getREPFMT:()=>REPFMT,ALS,AL_TYPES,alCheck,alEval,alClean,alPlan,alDay,getAL:()=>AL,renderAlerts,qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>

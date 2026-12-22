@@ -943,7 +943,7 @@ test('day map: stations at their sites, unmapped units at their region, coverage
   assert.equal(w.document.querySelectorAll('#map svg path[data-tip]').length, 0);
   assert.equal(w.document.querySelector('#map .mlegend'), null);
   w.document.querySelector('#mapKey [data-rf]').click();
-  assert.ok(tips.some(t => /^Seabank\nSeabank Power Limited\nOffers £/.test(t)));
+  assert.ok(tips.some(t => /^Seabank\nGas power station · Seabank Power Limited\nOffers £/.test(t)));
   const reg = w.document.querySelector('#map circle.reg');
   assert.match(reg.getAttribute('data-tip'), /^South Scotland: 1 station without a mapped site\nOffers £30k · Bids −£20k · Net £10k/);
   assert.match(text($('#mapList li')), /^Seabank/);
@@ -988,6 +988,46 @@ test('profile view colours stations by whether turn up or turn down was larger, 
   assert.ok(!w.document.querySelector('#map circle[data-id="st:PEHE"]'));
   $('#mapKey .pchip[data-f=all]').click();
   assert.equal(w.document.querySelectorAll('#map circle.dot').length, 6);
+});
+
+test('station maps: an icon and colour for each type of plant, types as a filter, colour by direction, extend', async () => {
+  const {$, w, text, T} = await openPage();
+  const st = T.MAPS['#map'], dot = id => w.document.querySelector(`#map circle.dot[data-id="${id}"]`), icon = id => w.document.querySelector(`#map g[data-mk="${id}"] use`)?.getAttribute('href');
+  // the type comes from Elexon's fuel (or the battery list); a station with none says so and nothing is guessed
+  assert.equal(T.ptOf('SEAB', ''), 'gas'); assert.equal(T.ptOf('MOWEO', ''), 'wind'); assert.equal(T.ptOf('NOSUCH', ''), 'other');
+  assert.equal(T.PT.other[0], 'Type not published');
+  for (const t of Object.keys(T.PT)) {
+    assert.ok(w.document.getElementById('pi-' + t), `an icon for ${t}`);
+    assert.ok(w.document.documentElement.outerHTML.includes(`--p-${t}:#`), `a colour for ${t}`);
+  }
+  assert.equal(icon('st:SEAB'), '#pi-gas');
+  // a small marker gets its icon once the map is zoomed in
+  assert.equal(icon('st:MOWEO'), undefined); T.selectMap(st, 'st:MOWEO', true); assert.ok(st.z >= 3);
+  assert.equal(icon('st:MOWEO'), '#pi-wind'); T.selectMap(st, null); $('#map [data-z=reset]').click();
+  assert.match(dot('st:SEAB').getAttribute('style'), /--p-gas/);
+  assert.match(dot('st:MOWEO').getAttribute('data-tip'), /^Moray East\nWind farm · /);
+  // chips count each type and keep only the ones chosen, on the map, in the list and in the coverage line
+  const wind = () => $('#mapKey [data-pt=wind]');
+  assert.match(text(wind()), /^Wind 1$/);
+  wind().click();
+  assert.equal(wind().getAttribute('aria-pressed'), 'true');
+  assert.deepEqual([...w.document.querySelectorAll('#map circle.dot')].map(c => c.dataset.id), ['st:MOWEO']);
+  assert.equal(w.document.querySelectorAll('#mapList li[data-id]').length, 1);
+  assert.match(text($('#mapCov')), /^Showing wind only\. Of the /);
+  $('#mapKey [data-pt=all]').click();
+  assert.equal(st.typ.length, 0); assert.ok(dot('st:SEAB'));
+  // colour by direction instead: the icon stays, the plant's colour goes; remembered
+  $('#mapKey [data-cby]').click();
+  assert.equal(dot('st:SEAB').getAttribute('style'), null); assert.equal(icon('st:SEAB'), '#pi-gas');
+  assert.equal(w.localStorage.getItem('bmw_mapcby'), 'dir');
+  $('#mapKey [data-cby]').click();
+  // extend and back
+  const wide = $('#map [data-z=wide]'); wide.click();
+  assert.ok($('#map').closest('.mapwrap').classList.contains('wide')); assert.equal(wide.getAttribute('aria-pressed'), 'true');
+  wide.click(); assert.equal($('#map').closest('.mapwrap').classList.contains('wide'), false);
+  // the keyboard moves and zooms the map
+  const key = k => $('#map').dispatchEvent(new w.KeyboardEvent('keydown', {key: k, bubbles: true, cancelable: true}));
+  key('+'); assert.ok(st.z > 1); key('0'); assert.equal(st.z, 1);
 });
 
 test('the map can fill the window and Escape puts it back', async () => {
@@ -1142,6 +1182,14 @@ test('live view: units moved from plan, interconnector flows and boundaries, ref
   assert.equal(w.document.querySelectorAll('#map path.bnd.ok').length, 1);
   assert.match(text($('#map svg .mlabs')), /B6 Scotland 120%/);
   assert.match(text($('#mapCov')), /^Of the megawatts moved away from plan for the 30 minutes to/);
+  // the plant's icon on each marker, the links named with their flow, and every other placed station as a quiet dot
+  assert.equal(w.document.querySelector('#map g[data-mk="st:MOWEO"] use').getAttribute('href'), '#pi-wind');
+  assert.match(text($('#map svg .mlabs')), /IFA \(FR\) [\d,]+ MW in/);
+  const quiet = w.document.querySelector('#map circle.fleet[data-fl="PEHE"]');
+  assert.match(quiet.getAttribute('data-tip'), /^Peterhead\nGas power station[^\n]*\nNot moved from its plan in the last 30 minutes/);
+  assert.equal(w.document.querySelector('#map circle.fleet[data-fl="MOWEO"]'), null, 'a moved station is not drawn twice');
+  $('#mapKey [data-fleet]').click(); assert.equal(w.document.querySelectorAll('#map circle.fleet').length, 0);
+  $('#mapKey [data-fleet]').click();
   // the panel compares plan with instruction
   w.document.querySelector('#map circle[data-id="st:MOWEO"]').dispatchEvent(new w.MouseEvent('click', {bubbles: true}));
   assert.match(text($('#mapPanel')), /MOWEO-1 ?system ?200 MW ?0 MW ?−200 MW/);
