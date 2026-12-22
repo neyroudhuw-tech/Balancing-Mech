@@ -67,6 +67,8 @@ npm run report -- <from> <to> [folder]   # the period report (HTML) and owners C
 npm run dist         # Windows installer via electron-builder (run on Windows)
 npm run web          # browser copy with the proxy at http://localhost:8787
 npm run visits [-- 7]   # visits to the Cloudflare copy (needs CF_ACCOUNT_ID and CF_API_TOKEN)
+node scripts/regress-pages.mjs <folder> [date]     # every menu page in Chromium, desktop and phone, against the live APIs (needs Playwright on the machine)
+node scripts/regress-actions.mjs <folder> [date]   # the controls in Chromium: dates, search, charts, filters, exports, errors, phone menu, public permissions
 node scripts/forecast-daily.mjs <forecasts.csv>   # forecast tomorrow and score earlier days (the daily job does this)
 npm run snapshot -- <folder> [date…]   # save days for the daily pages, against the real APIs (the daily job does this)
 ```
@@ -235,6 +237,7 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - One `h1` on the dashboard: the Command Centre's `#ccH`; the other views get a visually hidden one (`#viewH`, from `VIEWH`).
 - The tab's title follows the page (`pageTitle`, from the menu's words or the data product's name; "ConstraintIQ: GB grid balancing intelligence" on the Command Centre).
 - Under 900 px the header is one row (Menu, the name, the bell) above the day's controls; under 640 px the flag's explanation (`#thrHint`) shows only while its box is in use. The Daily settlement finding is `h2.h1` (`#finding`, styled as a headline). The header's control bar has no title of its own; its brand (`ConstraintIQ`) shows only under 900 px, where the menu is a drawer.
+- Regression (WP-031, `docs/REGRESSION_TESTING.md`): the headless `regression (WP-031)` test walks every menu page; jsdom does not apply the views' CSS, so whether things are displayed is checked by the two Chromium scripts. A view that shows one section must keep `#viewH` displayed (the rule at `#pgData[data-view=live]>:not(...)`).
 - Tests: the headless `command centre:` and menu tests. The test harness's stub of `HTMLAnchorElement.click` lets the menu's links through.
 
 ## Lenses

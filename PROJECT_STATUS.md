@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 21 December 2026, after WP-030.
+Last updated: 22 December 2026, after WP-031.
 
 ## Current position
 
@@ -37,7 +37,8 @@ Last updated: 21 December 2026, after WP-030.
 | WP-027 Security Review | Complete, merged to main (PR 54) |
 | WP-028 Legal and Licensing Review | Complete, merged to main (PR 55); legal review by a solicitor still needed |
 | WP-029 Commercial Subscription Architecture | Proposal merged to main (PR 56); awaiting owner decisions D1 to D6; nothing switched on |
-| WP-030 Admin Improvements | Complete on the branch; awaiting merge |
+| WP-030 Admin Improvements | Complete, merged to main (PR 57) |
+| WP-031 Page-by-page Regression Testing | Complete on the branch; awaiting merge (docs/REGRESSION_TESTING.md) |
 
 ## Completed tasks
 
@@ -671,9 +672,27 @@ browser or computer, not centrally. Changes already applied immediately to the l
 preview); "staged" means they reach no one else until written, committed and published.
 - Protection: a test now also checks that `?p=admin` on a public copy does not open the page; Admin has no server
   route, and the desktop app's IPC stays limited to the main window (WP-027).
-- Tests: new WP-030 test (log, history, review gating, required reason, import checks, validation, Health). Full suite
+- Tests: new WP-030 test (log, history, review gating, required reason, import checks, validation, Health). Full suite at the time
   166 of 167: the WP-021 alerts test failed once in the full run (a second check found one more alert) and passed on
-  its own three times, with and without this change; it looks timing-dependent and is left for WP-031.
+  its own three times, with and without this change. WP-031 found the cause in the test's fake data and fixed it.
+
+### WP-031 (22 December 2026)
+
+Every menu page tested in three layers, written up in `docs/REGRESSION_TESTING.md` with a page-by-check coverage table:
+- `npm test`, plus a new test that walks every menu page from the menu (address, date kept, one page shown, an `h1`,
+  its own tab title, Back, no errors).
+- `scripts/regress-pages.mjs`: every page in a real Chromium on desktop and phone against the live APIs. 40 of 40 pass.
+- `scripts/regress-actions.mjs`: the controls in Chromium against the live APIs. 23 of 23 pass, including the
+  Command Centre's offer figure against Elexon's own cashflows (£7.51m both, 20 December 2026), Elexon refusing every
+  request, the phone menu, and the public copy's Admin and locked downloads.
+- Fixed: Live grid, League tables and Compare days hid their screen-reader heading (CSS). Fixed: the alerts test's
+  fake warning changed its publish time on each request, so it failed now and then in the full run. Fixed: three
+  tests expected the figures of the day they were written on and began failing on 22 December, which failed the
+  GitHub Pages job for the WP-030 merge (Cloudflare was unaffected).
+- Seen and not changed: Open-Meteo's daily limit on this environment's shared address (the page retried and got
+  through; a first visit counts as several hundred calls against the free tier's 10,000 a day); SMARD and Nord Pool are
+  not reachable from this environment. Not tested: the Windows app itself, Safari and Firefox, screen readers.
+- Tests: full suite 168 of 168.
 
 ## Live data check (21 December 2026)
 
