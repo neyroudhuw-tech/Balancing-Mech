@@ -2965,7 +2965,7 @@ test('batteries on the dashboard: totals, batteries vs gas by half-hour, and pay
   assert.ok(D.length > 0 && D.every((r, i) => !i || r.sp > D[i - 1].sp), 'one row per half-hour');
   // volumes by half-hour from the units (the fake stack has no volumes, so build a day by hand)
   const M = {rows: [{sp: 1, t: '00:00'}, {sp: 2, t: '00:30'}], units: [
-    {station: 'TESLB', fuel: 'Other (incl. batteries)', lead: 'x', offCF: 100, bidCF: -50, offVol: 10, bidVol: -5, offCost: 900, spOffV: {1: 4, 2: 6}},
+    {id: 'E_TESLB-1', station: 'TESLB', fuel: 'Other (incl. batteries)', lead: 'x', offCF: 100, bidCF: -50, offVol: 10, bidVol: -5, offCost: 900, spOffV: {1: 4, 2: 6}},
     {station: 'SEAB', fuel: 'Gas (CCGT)', offVol: 30, offCost: 3600, spOffV: {2: 30}},
     {station: 'MOWEO', fuel: 'Wind', offVol: 99, offCost: 1, spOffV: {1: 99}}]};
   const B = JSON.parse(JSON.stringify(T.battDay(M)));
@@ -2974,6 +2974,61 @@ test('batteries on the dashboard: totals, batteries vs gas by half-hour, and pay
   assert.equal(B.list[0].perMW, 1);
   assert.equal(B.list[0].use, 0.3);
   assert.ok(D.every(r => r.battery_share >= 0 && r.battery_share <= 1 || Number.isNaN(r.battery_share)));
+});
+
+test('batteries sharing a station key with other plant: only the battery\'s own units count, everywhere batteries are added up', async () => {
+  // a gas unit on the battery's site, as at West Burton B: £1m of offers and £30k paid back
+  BR_CF = {offer: {'T_TESLB-9': 1e6}, bid: {'T_TESLB-9': -3e4}};
+  REF.push({elexonBmUnit: 'T_TESLB-9', nationalGridBmUnit: 'TESLB-9', bmUnitName: 'Some gas', fuelType: 'CCGT', leadPartyName: 'Gas Co', generationCapacity: 470, transmissionLossFactor: 0.98, gspGroupId: '_N', interconnectorId: null, bmUnitType: 'T'});
+  try {
+    const {$, w, T, text, errors} = await openPage();
+    const J = x => JSON.parse(JSON.stringify(x));
+    T.BATT.TESLB = SOME_BESS;
+    assert.deepEqual(Object.keys(T.brMixed()), ['TESLB']);
+    const M = T.MODEL(), s = M.stations.find(x => x.key === 'TESLB');
+    assert.equal(s.off, 1030000, 'the station itself keeps every unit');
+    // the day: the gas unit's volume is gas, its money is not the battery's
+    const V = {...M, units: M.units.map(u => u.id === 'T_TESLB-9' ? {...u, offVol: 500, offCost: 1e5, spOffV: {2: 500}} : u.id === 'E_TESLB-1' ? {...u, offVol: 10, offCost: 1500, spOffV: {2: 10}} : u)};
+    const B = J(T.battDay(V)), G = J(T.battDay(M));
+    assert.deepEqual(B.bat, {vol: 10, cost: 1500});
+    assert.equal(B.gas.vol - G.gas.vol, 500); assert.equal(B.gas.cost - G.gas.cost, 1e5);
+    assert.deepEqual([B.rows[1].b, B.rows[1].g], [10, 500]);
+    assert.deepEqual(B.list.map(x => [x.label, x.off, x.bid]), [['Some BESS', 30000, -20000]]);
+    // the saved day says which basis it is on
+    const S = T.daySnap(V); assert.equal(S.batMWh, 10); assert.equal(S.batGbp, 1500); assert.equal(S.batBasis, 'units');
+    // the battery stations product
+    T.openProduct('batteries');
+    const row = T.pdata().D.find(r => r.station_key === 'TESLB');
+    assert.deepEqual([row.offers_gbp, row.bids_gbp], [30000, -20000]);
+    T.showPage('data');
+    // the map: Batteries only cuts the station down to the battery's units; the whole station comes back without it
+    const st = T.MAPS['#map'], find = () => st.P.pts.flatMap(p => p.kind === 'site' ? [p.st] : p.items).find(x => x.key === 'TESLB');
+    assert.equal(find().off, 1030000);
+    $('#mapKey [data-bat]').click();
+    assert.deepEqual([find().off, find().bid, find().pt, find().units.length], [30000, -20000, 'batt', 1]);
+    // a period has whole-station totals only: left out, and said so
+    const units = st.raw; st.raw = units.map(({units: _, ...x}) => x); st.ctx = 'period';
+    $('#mapKey [data-bat]').click(); $('#mapKey [data-bat]').click();
+    assert.equal(find(), undefined); assert.match($('#mapCov').textContent + st.mixOut, /Some BESS/);
+    st.raw = units; st.ctx = 'day'; $('#mapKey [data-bat]').click();
+    // a light day keeps the battery's part beside the station; one saved before the fix has it fetched
+    const c = await T.loadLight(M.D); assert.deepEqual(J(c.bu), {TESLB: [30000, -20000]}); assert.equal(c.st.TESLB[0], 1030000);
+    const old = {...c}; delete old.bu;
+    assert.deepEqual(J(T.battKeysOf([old], T.brMixed()).out), ['Some BESS'], 'left out, never the whole station');
+    await T.battLight(old); assert.deepEqual(J(old.bu), {TESLB: [30000, -20000]});
+    // market checks: the gas unit coming and going is not battery activity
+    const days = Array.from({length: 7}, (_, i) => ({D: T.shift(M.D, -7 + i), st: {TESLB: [50000, 0, 0]}, bu: {TESLB: [50000, 0]}}));
+    assert.equal(T.marketChecks(M, days, T.MCHK_DEF, 5).filter(a => a.type === 'batt').length, 0, '£50k of battery activity on every day');
+    // battery alerts: one battery and the whole list
+    const ev = (target, L) => T.alEval({id: 'x', type: 'battery', target, per: 'day', th: {pct: 50, min: 1}}, {D: M.D, L});
+    const L = {[M.D]: c, [T.shift(M.D, -1)]: {...c, D: T.shift(M.D, -1), st: {}, leads: [], bu: {TESLB: [10000, -20000]}}};
+    for (const t of ['TESLB', '']) { const e = ev(t, L); assert.equal(e.fire, true); assert.match(e.sum, /averaged £10k a day against −£10k/); }
+    const L2 = {...L, [M.D]: {...c, bu: undefined}};
+    assert.match(ev('TESLB', L2).err, /own units did not load/);
+    assert.match(ev('', L2).note, /Left out, because .*Some BESS/);
+    assert.deepEqual(errors, []);
+    w.close();
+  } finally { BR_CF = null; REF.pop(); }
 });
 
 test('map: batteries only, in the money views and the live view', async () => {

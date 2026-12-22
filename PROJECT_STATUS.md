@@ -860,3 +860,10 @@ and making the 48h forecast test independent of the clock.
 - Each of the 12 pages linked under Constraint intelligence, Market opportunities and Grid explained has its own line icon, as does each card's heading, in the card's colour (green, blue, amber). The words stay, so the icons are hidden from screen readers.
 - Fixed on the same card: the system-action figure read "–" on days when flagged money nets below zero (21 December 2026: £1.93m net paid to NESO). It now shows both sums. The connection queue's label no longer has doubled brackets.
 - All 176 tests pass (165 headless, 11 pages and visits). Checked in Chromium in dark, light and phone layouts with live data; not on a real phone or in the Windows app.
+
+## Battery figures at shared stations (22 December 2026)
+
+- Defect: batteries were found by station key, so every unit at a station a battery shares was counted as a battery. Two of the battery list's stations are shared: West Burton B (three gas units, 1,410 MW, beside a 62 MW battery) and Brigg Battery (four other Centrica units).
+- Affected: the Batteries section, the gas and battery figures on the Command Centre, Home, the lenses, What needs fixing and the Insights day piece, the `battgas` and `batteries` products, the Batteries only map, the battery market check, battery alerts, and `batMWh`, `batGbp`, `gasMWh`, `gasGbp` in the saved days (the daily pages and `gas` in `index.json`). Not affected: Battery revenue, and station, owner group, region and day totals.
+- Fixed: batteries count their own BM units (`battOwn`, `battLight`, `battRaw`). Saved days carry `batBasis: 'units'`.
+- Outstanding: days saved before the fix keep the old split until the Daily pages workflow is run by hand with `all` (the owner's decision; the scheduled run redoes only the last three days). Units missing from the battery list since it was built (Benthead, Stella, Drum Farm and Whitelaw Brae on 22 December 2026) count as neither until `npm run batteries` is run.
