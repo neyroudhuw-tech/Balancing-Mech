@@ -5608,3 +5608,163 @@ test('security review (WP-027): secrets removed from logs, the desktop bridge on
   assert.ok(T.DATA_LOG.some(r => /Security review/.test(r[1])));
   assert.deepEqual(errors, []);
 });
+
+/* ---------- user journeys (WP-032) ---------- */
+// Each journey is driven through the page the way a user would go, page to page, with the controls they would use.
+const jMissing = (T, html) => Object.entries(T.repAudit(html)).filter(([, v]) => !v).map(([k]) => k);
+
+test('journey A (WP-032): generator research, from the Command Centre to the owner against its competitors and a report', async () => {
+  const {$, w, T, text, until, blobText, errors} = await openPage({url: 'https://example.test/?p=overview'});
+  // 1-2. the Command Centre's top cost drivers name a high-cost generator
+  const b = $('#ccIntelBody [data-asset]');
+  assert.ok(b, 'a generator among the cost drivers'); const k = b.dataset.asset;
+  const own = T.ownersOf(k, '')[0].o;
+  const other = Object.keys(T.OWNERS).find(x => T.OWNERS[x].length === 1 && T.OWNERS[x][0][0] !== own && x !== k);
+  // days saved earlier, for the history and for League tables
+  const a = $('#oFrom').value, D = i => new Date(Date.parse(a + 'T12:00Z') + i * 864e5).toISOString().slice(0, 10);
+  for (let i = 0; i < 10; i++) await T.dayCache.put(D(i), {D: D(i), off: 3e5, bid: -4e4, trd: 0, trdOk: true, st: {[k]: [2e5, -2e4, 0], [other]: [1e5, -2e4, 1]}, leads: ['', '']});
+  // 3-4. its asset profile, with the days saved
+  b.click();
+  await until(() => !T.getAP().busy && /days saved in this browser/.test(text($('#asset'))), 3000);
+  assert.match(text($('#asset')), /10 days saved in this browser.*paid to turn up on 10/);
+  // 5. the owner, with a way to compare it
+  const cmp = $(`#asset [data-apown="${own}"]`);
+  assert.ok(cmp, 'the profile offers to compare its owner');
+  // the profile as a report, with every standard part
+  $('#asset [data-apact=report]:not([data-fmt])').click();
+  const rep = await blobText();
+  assert.deepEqual(jMissing(T, rep), [], 'the profile report has every standard part');
+  assert.match(rep, new RegExp(`Asset profile: .*\\(${k}\\)`)); assert.doesNotMatch(rep, /<script|undefined|NaN/);
+  // 6-7. League tables, ranked by owner group with this owner marked
+  cmp.click();
+  assert.equal($('#asset').hidden, true);
+  assert.equal(T.PAGE(), 'data'); assert.equal(T.DVIEW(), 'owners');
+  await until(() => $('#ownHlRow'), 5000);
+  assert.match(text($('#ownHl')), new RegExp(`${own} is ranked \\d+ of \\d+ owner groups`));
+  assert.match(text($('#ownHlRow')), new RegExp(own));
+  assert.equal(T.ORK.lvl, 'owner');
+  // 8. the period report
+  $('#ownRepBtn').click();
+  const per = await blobText();
+  assert.deepEqual(jMissing(T, per), [], 'the period report has every standard part');
+  // and an alert on the owner, filled in but not saved until the user saves it
+  $('#ownHl [data-alnew]').click();
+  assert.equal(T.PAGE(), 'alerts');
+  assert.equal($('#alForm [data-alf=type]').value, 'owner'); assert.equal($('#alForm [data-alf=target]').value, own);
+  assert.equal(T.ALS.rules.length, 0, 'nothing is watched until saved');
+  $('#alForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
+  assert.equal(T.ALS.rules.length, 1); assert.equal(T.ALS.rules[0].target, own);
+  assert.deepEqual(errors, []);
+});
+
+test('journey B (WP-032): battery investment research, from a region on Where to build to a screening report', async () => {
+  const {$, w, T, text, until, blobText, errors} = await openPage({battrev: true});
+  // 1-2. Where to build, a region (South Scotland, where the battery in the fake unit list is)
+  $('#side [data-pg=siting]').click();
+  const sel = $('#scrSel'); sel.value = '_N'; sel.dispatchEvent(new w.Event('change', {bubbles: true}));
+  // 3-4. its constraints and the batteries there
+  const out = () => text($('#scrOut'));
+  assert.match(out(), /South Scotland/); assert.match(out(), /Paid to turn down/); assert.match(out(), /[Bb]atteries/);
+  // 5. Battery revenue for the region
+  $('#scrOut [data-regbr]').click();
+  assert.equal(T.PAGE(), 'battrev'); assert.equal(T.BR.reg, '_N'); assert.equal(T.BR.by, 'region');
+  await T.loadBr('2026-12-02', '2026-12-01');
+  assert.equal($('#brRes [data-brsel=reg]').value, '_N');
+  const rows = [...w.document.querySelectorAll('#brTbl tbody tr')].map(text);
+  assert.ok(rows.length >= 1 && rows.every(r => /South Scotland/.test(r)), 'only batteries in the region');
+  // 6. compare them
+  // one battery in the fake region, so it is ticked (with more, "Compare the top 5 here" ticks them)
+  assert.equal($('#brRes [data-brcmptop]'), null, 'no compare-the-top button for a single battery');
+  $('#brRes [data-brcmp=COALB]').click();
+  assert.ok(T.getBRC().includes('COALB'));
+  assert.match(text($('#brCmp')), /Same period/);
+  // 7. save the region's screen, 8. the screening report
+  $('#side [data-pg=siting]').click();
+  assert.equal($('#scrSel').value, '_N', 'the region is remembered');
+  assert.match(out(), /per MW a year/, 'what batteries there earned, now it is added up');
+  $('#scrOut [data-scr=save]').click();
+  assert.equal(T.getSCRC().length, 1);
+  $('#scrOut [data-scr=report]:not([data-fmt])').click();
+  const rep = await blobText();
+  assert.deepEqual(jMissing(T, rep), []);
+  assert.match(rep, /Site screen: South Scotland/);
+  // an alert on the region
+  $('#scrOut [data-alnew="region|_N"]').click();
+  assert.equal(T.PAGE(), 'alerts'); assert.equal($('#alForm [data-alf=target]').value, '_N');
+  assert.deepEqual(errors, []);
+});
+
+test('journey C (WP-032): market monitoring, from the next 48 hours to the Live grid, the evidence and a saved alert', async () => {
+  const {$, w, T, text, until, errors} = await openPage({f48: true, chk: true});
+  // 1-2. 48h forecasts: a boundary forecast over its limit, and NESO's warnings
+  $('#side [data-pg=forecasts]').click();
+  await until(() => T.F48.X && $('[data-f48b]'), 10000);
+  assert.equal(T.F48.X.bounds[0].g, 'SCOTEX'); assert.ok(T.F48.X.bounds[0].ratio > 1);
+  // 3-4. the Live grid, centred on that boundary
+  $('[data-f48b=SCOTEX]').click();
+  assert.equal(T.PAGE(), 'data'); assert.equal(T.DVIEW(), 'live');
+  await until(() => T.MAPS['#map'] && T.MAPS['#map'].z >= 3, 5000);
+  // 5-6. What needs fixing: the market checks on the day's balancing actions
+  $('#side [data-pg=evidence]').click();
+  await until(() => $('#evChk [data-alnew="price|"]'), 5000);
+  assert.match(text($('#evChk')), /Why it can happen/);
+  // 7. an alert, saved
+  $('#evChk [data-alnew="price|"]').click();
+  assert.equal(T.PAGE(), 'alerts'); assert.equal($('#alForm [data-alf=type]').value, 'price');
+  $('#alForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
+  assert.equal(T.ALS.rules.length, 1); assert.equal(T.ALS.rules[0].type, 'price');
+  // NESO's warnings can be watched from the forecasts too
+  $('#side [data-pg=forecasts]').click();
+  $('#fcBody [data-alnew="forecast|hot"]').click();
+  assert.equal($('#alForm [data-alf=type]').value, 'forecast');
+  assert.deepEqual(errors, []);
+});
+
+test('journey D (WP-032): research reporting, from two dates on Compare days to a dashboard saved as a PDF', async () => {
+  const pdfs = [], {$, w, T, text, until, errors} = await openPage({bmw: () => ({pdf: async (html, name) => { pdfs.push({html, name}); return {path: 'C:\\x\\' + name}; }})});
+  // 1-2. two dates, Compare days
+  w.document.querySelector('#side [data-view=compare]').click();
+  $('#cFrom').value = '2026-11-01'; $('#cTo').value = '2026-11-03';
+  $('#cmpForm').dispatchEvent(new w.Event('submit', {cancelable: true}));
+  await until(() => !$('#cmpGo').disabled && w.document.querySelectorAll('#cmp tbody tr').length === 3);
+  // 3-4. expenditure compared, the first date against the second, and where the change came from
+  $('#cp2Form [data-cp2mode=custom]').click();
+  const set = (id, v) => { const el = $('#' + id); el.value = v; el.dispatchEvent(new w.Event('input', {bubbles: true})); };
+  set('cp2a', '2026-11-03'); set('cp2b', '2026-11-03'); set('cp2c', '2026-11-01'); set('cp2d', '2026-11-01');
+  $('#cp2F').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
+  await until(() => T.CP2.X && !T.CP2.busy, 10000);
+  assert.match(text($('#cp2Out')), /Where the change came from/);
+  // 5. a dashboard of the days
+  $('#cmpActs [data-cmpdash]').click();
+  assert.equal(T.PAGE(), 'builder');
+  const B = T.getBld(), name = B.cur;
+  assert.match(name, /^Compare days Sun, 1 Nov 2026 to Tue, 3 Nov 2026$/);
+  assert.equal(B.boards[name].tiles.length, 4);
+  assert.doesNotMatch(text($('#pgBuild')), /Compare some days first|not ready/i);
+  // 6. the dashboard as a PDF
+  $('#pgBuild [data-bact=report][data-fmt=pdf]').click();
+  await until(() => pdfs.length === 1);
+  assert.match(pdfs[0].name, /\.pdf$/);
+  assert.deepEqual(jMissing(T, pdfs[0].html).filter(k => k !== 'charts'), []);
+  assert.deepEqual(errors, []);
+});
+
+test('journey E (WP-032): local intelligence, from a postcode to the area against its region, saved', async () => {
+  const {$, w, T, text, until, errors} = await openPage({open: u => u.startsWith('https://api.postcodes.io/postcodes/') ? {status: 200, result: {admin_district: 'Highland', codes: {admin_district: 'S12000017'}}} : null});
+  // 1-2. Your area, a postcode
+  $('#side [data-pg=area]').click();
+  $('#arIn').value = 'IV1 1AA'; $('#arForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
+  await until(() => T.AR.c === 'Highland', 2000);
+  // 3-5. generation nearby, planning, and how it compares with its region
+  const body = text($('#areaBody'));
+  for (const h of ['Generation nearby', 'Planning: consented and in planning', 'How it compares']) assert.ok(body.includes(h), h);
+  assert.match(text($('#arCmp')), /North Scotland/);
+  // 6. saved, never the postcode
+  $('#areaBody [data-ar-act=save]').click();
+  assert.equal(T.getARS().length, 1); assert.equal(T.getARS()[0].c, 'Highland');
+  assert.ok(Object.values(w.localStorage).every(v => !/IV1/.test(v)), 'the postcode is not kept');
+  // and an alert on new planning there
+  $('#areaBody [data-alnew="planning|Highland"]').click();
+  assert.equal(T.PAGE(), 'alerts'); assert.equal($('#alForm [data-alf=target]').value, 'Highland');
+  assert.deepEqual(errors, []);
+});

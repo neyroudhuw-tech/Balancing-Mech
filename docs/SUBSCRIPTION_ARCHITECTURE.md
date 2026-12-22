@@ -196,7 +196,7 @@ From WP-028:
 
 | # | Decision | Recommendation |
 |---|---|---|
-| D1 | Keep every free feature free, or move some (dashboards, alerts, owner analysis, battery benchmarking) to Professional | Keep them free; Professional adds depth |
+| D1 | Keep every free feature free, or move some (dashboards, alerts, owner analysis, battery benchmarking) to Professional | **Decided by the owner, 22 December 2026: keep them free.** Professional adds depth only |
 | D2 | Professional limits and prices | Set after the legal and licence conditions are met |
 | D3 | Stage 1 only (keys, no accounts) first, or go straight to accounts | Stage 1 first; accounts when the first Enterprise customer needs them |
 | D4 | Seller: individual or a company | For legal and tax advice |

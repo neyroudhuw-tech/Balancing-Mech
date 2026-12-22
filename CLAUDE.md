@@ -69,6 +69,7 @@ npm run web          # browser copy with the proxy at http://localhost:8787
 npm run visits [-- 7]   # visits to the Cloudflare copy (needs CF_ACCOUNT_ID and CF_API_TOKEN)
 node scripts/regress-pages.mjs <folder> [date]     # every menu page in Chromium, desktop and phone, against the live APIs (needs Playwright on the machine)
 node scripts/regress-actions.mjs <folder> [date]   # the controls in Chromium: dates, search, charts, filters, exports, errors, phone menu, public permissions
+node scripts/regress-journeys.mjs <folder> [date]  # the five user journeys (WP-032) in Chromium, page to page, downloads read back
 node scripts/forecast-daily.mjs <forecasts.csv>   # forecast tomorrow and score earlier days (the daily job does this)
 npm run snapshot -- <folder> [date…]   # save days for the daily pages, against the real APIs (the daily job does this)
 ```
@@ -237,6 +238,7 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - One `h1` on the dashboard: the Command Centre's `#ccH`; the other views get a visually hidden one (`#viewH`, from `VIEWH`).
 - The tab's title follows the page (`pageTitle`, from the menu's words or the data product's name; "ConstraintIQ: GB grid balancing intelligence" on the Command Centre).
 - Under 900 px the header is one row (Menu, the name, the bell) above the day's controls; under 640 px the flag's explanation (`#thrHint`) shows only while its box is in use. The Daily settlement finding is `h2.h1` (`#finding`, styled as a headline). The header's control bar has no title of its own; its brand (`ConstraintIQ`) shows only under 900 px, where the menu is a drawer.
+- **User journeys** (WP-032, `docs/USER_JOURNEYS.md`; headless `journey A`…`E` tests, `scripts/regress-journeys.mjs`): the pages lead into each other. `alStart(type, target)` / `data-alnew="type|target"` fills in a new alert on the Alerts page for the user to save (never saved by itself); `ownCompare(o)` / `data-apown` opens League tables by owner group with `ORK.hl` marked (`#ownHl`, `#ownHlRow`); `assetReport` (`data-apact="report"`) is the profile as a report; `liveFocus(g)` / `data-f48b` opens the Live grid on a boundary; Battery revenue's `BR.reg` (`bmw_brreg`, set by `data-regbr`) filters the batteries table, `data-brcmptop` compares the top 5; `bldFromCmp` (`data-cmpdash`, `BLD_CMP`) makes a dashboard of Compare days. A new page that is a step in a journey should link onward rather than leave the user to the menu.
 - Regression (WP-031, `docs/REGRESSION_TESTING.md`): the headless `regression (WP-031)` test walks every menu page; jsdom does not apply the views' CSS, so whether things are displayed is checked by the two Chromium scripts. A view that shows one section must keep `#viewH` displayed (the rule at `#pgData[data-view=live]>:not(...)`).
 - Tests: the headless `command centre:` and menu tests. The test harness's stub of `HTMLAnchorElement.click` lets the menu's links through.
 
@@ -485,7 +487,7 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - **Watchlist** (`#watchSec`, `WATCH`, `bmw_watch`, `starBtn`, `renderWatch`): stars in the station table; the starred stations for the loaded day above it.
 - A Stripe Checkout with Ed25519-signed keys was built and then taken out (commit 92fa16a on the `pro` branch has it) when Pro was set to "coming soon". The terms of sale went with it; add them back before anything is sold. See `docs/gate2-plan.md`.
 - Test: the headless `pro:` test.
-- **Subscription architecture** (WP-029, `docs/SUBSCRIPTION_ARCHITECTURE.md`; a proposal, nothing switched on): Free, Professional and Enterprise mapped feature by feature against today; the recommendation is that nothing free today moves behind payment; one `TIERS` table with today's numbers as `free`; Stage 1 signed keys (the `92fa16a` design), Stage 2 accounts on D1 for the API, seats, server-run alerts and sync; a read-only `/api/v1` over the saved days; restrictions R1 to R12 and owner decisions D1 to D6. Payments need the owner's flag (`PAY_ON`), secrets and the WP-028 conditions first.
+- **Subscription architecture** (WP-029, `docs/SUBSCRIPTION_ARCHITECTURE.md`; a proposal, nothing switched on): Free, Professional and Enterprise mapped feature by feature against today; the recommendation is that nothing free today moves behind payment; one `TIERS` table with today's numbers as `free`; Stage 1 signed keys (the `92fa16a` design), Stage 2 accounts on D1 for the API, seats, server-run alerts and sync; a read-only `/api/v1` over the saved days; restrictions R1 to R12 and owner decisions D1 to D6. D1 decided 22 December 2026: everything free today stays free; Professional adds depth. Payments need the owner's flag (`PAY_ON`), secrets and the WP-028 conditions first.
 
 ## Your area
 
