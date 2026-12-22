@@ -35,6 +35,7 @@ day". It runs on the fake Elexon day and checks the following.
 | 5a, 6 | "insights: written pieces" and "insights expansion" | Stakes add up to the whole Scottish turn-down |
 | 6 | "league tables: rankings with defined metrics" | Payments per MW, the `ORK_MINMW` floor, the confidence mix |
 | 6 | "central alerts (WP-021)" | Owner alerts against the period before |
+| 7, 10 | "batteries sharing a station key with other plant" | A £1m gas unit on a battery's site: gas volume goes to gas, and only the battery's £30k and −£20k count on the dashboard, saved day, product, map, market checks and alerts |
 | 7–9 | "battery revenue" (`openPage({battrev: true})`) | Each stream, coverage, per MW a year, wholesale estimate (Coalburn 1: 400 MWh in at £40, out at £140) |
 | 10–11 | "daily settlement: one half-hour in detail" | Stack volume and price per unit, never added to cashflow |
 | Catalogue | "data catalogue (WP-018)" | Every `CALCS` entry names real datasets and products; every `FIN` term is a calculation |

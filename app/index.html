@@ -2035,7 +2035,7 @@ function ptOf(key,fuel){
   if(PTCACHE&&REF)PTCACHE[key]=t;return t;
 }
 // a marker's type; a region's circle holds several stations, so it has one only where they all agree
-const ptMark=p=>{if(p.kind==='link')return 'ic';if(p.kind==='site')return ptOf(p.st.key,p.st.fuel);const T=new Set(p.items.map(s=>ptOf(s.key,s.fuel)));return T.size===1?[...T][0]:''};
+const ptMark=p=>{if(p.kind==='link')return 'ic';if(p.kind==='site')return p.st.pt||ptOf(p.st.key,p.st.fuel);const T=new Set(p.items.map(s=>s.pt||ptOf(s.key,s.fuel)));return T.size===1?[...T][0]:''};
 const pico=t=>`<i class="pico" style="background:${PTC(t)}" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#pi-${t}"/></svg></i>`;
 // stations in Elexon's unit list with a mapped site, for the quiet layer behind the live markers
 let FLEET=null,FLREF=null;
@@ -2227,12 +2227,28 @@ function renderMapPanel(st){
   if(sp)sp.innerHTML=spChart(p.st.units,Math.max(260,Math.floor(sp.clientWidth||320)));
 }
 // Shared by the day view and the period view: map, profile filter and key, top-ten list, detail panel and coverage
-const battOnly=st=>st.raw.filter(s=>(!st.bat||BATT[s.key])&&(!st.typ.length||st.typ.includes(ptOf(s.key,s.fuel))));
+// The battery stations of a view. One that shares its key with other plant is cut down to the battery's own units; a
+// period keeps whole-station totals only, so there it is left out and the coverage line says so (st.mixOut).
+function battRaw(st){
+  const mix=brMixed(),out=[];st.mixOut=[];
+  for(const s of st.raw){
+    if(!BATT[s.key])continue;
+    if(!mix[s.key]){out.push(s);continue}
+    if(!s.units){if(s.off||s.bid)st.mixOut.push(BATT[s.key].n||s.label);continue}
+    const us=s.units.filter(u=>battOwn(s.key,u.id));if(!us.length)continue;
+    const sum=f=>us.reduce((a,u)=>a+(f(u)||0),0),o={...s,units:us,pt:'batt',label:BATT[s.key].n||s.label};
+    if(st.ctx==='live'){o.off=sum(u=>Math.max(0,u.d));o.bid=sum(u=>Math.min(0,u.d))}
+    else{o.off=sum(u=>u.offCF);o.bid=sum(u=>u.bidCF);o.vol=sum(u=>u.offVol);o.cost=sum(u=>u.offCost);o.sys=sum(u=>u.offSys);o.price=accPrice(o.cost,o.vol);o.sysShare=o.cost>0?o.sys/o.cost:NaN}
+    out.push(o);
+  }
+  return out;
+}
+const battOnly=st=>(st.bat?battRaw(st):st.raw).filter(s=>!st.typ.length||st.typ.includes(s.pt||ptOf(s.key,s.fuel)));
 function refilter(st){st.P=placeStations(battOnly(st));if(st.sel&&!st.P.pts.some(p=>p.id===st.sel))st.sel=null;renderMapAll(st)}
 function renderMapInto(ids,stations,m,what,ctx,days){
   const id=ids.map;let st=MAPS[id];
   if(!st){st=MAPS[id]={el:$(id),ids,z:1,cx:FR.cx,cy:FR.cy,sel:null,flt:'all',bat:false,typ:[],hov:null,wide:false,cby:store.get('bmw_mapcby')==='dir'?'dir':'type',rf:true,cid:Object.keys(MAPS).length,bnd:ctx==='period',bsite:ctx==='period'};if(id==='#map'&&URLSEL){st.sel=URLSEL;URLSEL=''}wireMap(st);if(store.get('bmw_mapwide')==='1')setWide(st,true)}
-  st.raw=stations;st.P=placeStations(battOnly(st));st.m=m;st.what=what;st.ctx=ctx;st.days=days||1;
+  st.raw=stations;st.ctx=ctx;st.P=placeStations(battOnly(st));st.m=m;st.what=what;st.days=days||1;
   st.aria=`Map of ${what}: markers sized by ${m==='live'?'megawatts moved from plan, with an icon for the type of plant':m==='pro'?'offers plus bids and coloured by which was larger':m==='off'?'offer cash':m==='bid'?'bid cash':'net cash'}. Use the list beside the map to open each station's details.`;
   if(st.sel&&!st.P.pts.some(p=>p.id===st.sel))st.sel=null;
   renderMapAll(st);
@@ -2247,7 +2263,7 @@ function renderMapAll(st){
   const chip=(f,label,sw,info)=>`<button type="button" class="pchip" data-f="${f}" aria-pressed="${st.flt===f}">${sw?`<i class="dotk" style="background:var(--${sw})"></i>`:''}${label}${info?` <span class="muted">${info}</span>`:''}</button>`;
   const size=mw?'Circle area: battery power (MW out, from Elexon)':live?'Circle area: megawatts moved from plan in the last 30 minutes, up plus down':m==='pro'?'Circle area: offers plus bids':m==='net'?'Circle area: net; blue paid, orange paid back':`Circle area: ${m==='off'?'offers':'bids'}`;
   // plant types: a count of the stations with something to show, whatever the filter; choosing one or more keeps only those
-  const tn={};for(const s of st.raw){if((!s.off&&!s.bid)||(st.bat&&!BATT[s.key])||Math.max(0,s.off)+Math.abs(s.bid)<mapMin(st))continue;const t=ptOf(s.key,s.fuel);tn[t]=(tn[t]||0)+1}
+  const tn={};for(const s of st.bat?battRaw(st):st.raw){if((!s.off&&!s.bid)||Math.max(0,s.off)+Math.abs(s.bid)<mapMin(st))continue;const t=s.pt||ptOf(s.key,s.fuel);tn[t]=(tn[t]||0)+1}
   const ptc=(t,l,n)=>`<button type="button" class="pchip ptc" data-pt="${t}" aria-pressed="${t==='all'?!st.typ.length:st.typ.includes(t)}">${t==='all'?'':pico(t)}${l}${n!=null?` <span class="muted">${n}</span>`:''}</button>`;
   const types=`<div class="pchips ptypes" role="group" aria-label="Show stations by type of plant">${ptc('all','Every type')}${Object.keys(PT).filter(t=>tn[t]||st.typ.includes(t)).map(t=>ptc(t,PT[t][1],tn[t]||0)).join('')}</div>`;
   const cby=`<button type="button" class="pchip" data-cby aria-pressed="${st.cby!=='dir'}">Colour by type</button>`;
@@ -2256,7 +2272,7 @@ function renderMapAll(st){
   const note=p=>(p.kind==='reg'?`${p.n} station${p.n>1?'s':''} without a mapped site`:p.kind==='link'?'Interconnector':p.sub)+(!mw&&battMW(p)?` · ${fmtMW(battMW(p))}`:'');
   $(ids.list).innerHTML=pts.slice(0,10).map(p=>`<li class="pick" tabindex="0" role="option" aria-selected="${p.id===st.sel}" data-id="${esc(p.id)}"${p.id===st.sel?' aria-current="true"':''}><span>${ptMark(p)?pico(ptMark(p)):''}<b>${esc(p.kind==='reg'?p.label+' (region)':p.label)}</b></span><span class="num">${esc(FV(val(p)))}</span><small><span class="pdot ${prof(p)}"></span>${esc(live?(prof(p)==='up'?'Turned up more':'Turned down more'):PROF[prof(p)])}${m==='pro'||live?`: up ${esc(F(turnUp(p)))}, down ${esc(F(p.bid))}`:''} · ${esc(note(p))}${p.approx?' · location approximate':''}</small></li>`).join('')||`<li class="empty">${st.flt!=='all'?'No stations with this profile.':st.bat?'No batteries with actions here.':st.typ.length?'No stations of this type here.':live?'No units instructed in the last 30 minutes.':'Nothing to map.'}</li>`;
   const S=st.P.sum,f=k=>k[live?'pro':m],tot=f(S.site)+f(S.link)+f(S.reg)+f(S.none);
-  $(ids.cov).textContent=tot>0?`${st.bat?'Batteries only. ':''}${st.typ.length?`Showing ${andList(st.typ.map(t=>PT[t][1].toLowerCase()))} only. `:''}Of the ${word} for ${what}, ${pct(f(S.site)/tot)} is placed at a station's site${f(S.link)?`, ${pct(f(S.link)/tot)} at an interconnector's landing point`:''}, ${pct(f(S.reg)/tot)} at its region only${st.P.none.n?`, and ${F(f(S.none))} across ${st.P.none.n} unit${st.P.none.n>1?'s':''} has no location`:''}.`:'';
+  $(ids.cov).textContent=tot>0?`${st.bat?'Batteries only. ':''}${st.typ.length?`Showing ${andList(st.typ.map(t=>PT[t][1].toLowerCase()))} only. `:''}Of the ${word} for ${what}, ${pct(f(S.site)/tot)} is placed at a station's site${f(S.link)?`, ${pct(f(S.link)/tot)} at an interconnector's landing point`:''}, ${pct(f(S.reg)/tot)} at its region only${st.P.none.n?`, and ${F(f(S.none))} across ${st.P.none.n} unit${st.P.none.n>1?'s':''} has no location`:''}.${st.bat&&st.mixOut?.length?` ${andList(st.mixOut)} ${st.mixOut.length>1?'share stations':'shares a station'} with other plant and ${st.mixOut.length>1?'are':'is'} left out: a period keeps whole-station totals only.`:''}`:'';
 }
 // The main grid boundaries (NESO groups, traced by hand, approximate) as plain lines, for the views in £
 function staticBounds(st,z=st.z){
@@ -3311,13 +3327,16 @@ function renderRank(){
 const isGas=u=>u.fuel===FUEL.CCGT||u.fuel===FUEL.OCGT;
 // the day load's context datasets, by the names the status line and the Command Centre use
 const CTX_NAMES={cfO:'offer cashflows',cfB:'bid cashflows',dis:'NESO trades',mid:'market index',sp:'system prices',fuel:'generation by fuel',sol:'solar estimate',ci:'carbon intensity',wf:'wind forecast',dem:'demand',lolp:'margin and loss-of-load probability',warn:'system warnings'};
+// A battery can share its station key with other plant (West Burton B's battery and its gas station): battery money and
+// MWh always come from the battery's own BM units (BATT's u), and the other units count as what they are.
+const battOwn=(key,id)=>!!BATT[key]?.u.includes(id);
 function battDay(M){
-  const st={},bat={vol:0,cost:0},gas={vol:0,cost:0},sp={};
+  const mix=brMixed(),st={},bat={vol:0,cost:0},gas={vol:0,cost:0},sp={};
   for(const u of M.units){
-    const isB=!!BATT[u.station];if(!isB&&!isGas(u))continue;
+    const isB=battOwn(u.station,u.id);if(!isB&&!isGas(u))continue;
     const T=isB?bat:gas;T.vol+=u.offVol||0;T.cost+=u.offCost||0;
     for(const [s,v] of Object.entries(u.spOffV||{})){const r=sp[s]||(sp[s]={b:0,g:0});r[isB?'b':'g']+=v}
-    if(isB&&(u.offCF||u.bidCF||u.offVol||u.bidVol)){const x=st[u.station]||(st[u.station]={key:u.station,label:isCode(stName(u.station).replace(/-\d+$/,''))?u.station:stName(u.station),b:BATT[u.station],lead:u.lead,off:0,bid:0,mwh:0});x.off+=u.offCF||0;x.bid+=u.bidCF||0;x.mwh+=Math.abs(u.offVol||0)+Math.abs(u.bidVol||0)}
+    if(isB&&(u.offCF||u.bidCF||u.offVol||u.bidVol)){const x=st[u.station]||(st[u.station]={key:u.station,label:mix[u.station]&&BATT[u.station].n?BATT[u.station].n:isCode(stName(u.station).replace(/-\d+$/,''))?u.station:stName(u.station),b:BATT[u.station],lead:u.lead,off:0,bid:0,mwh:0});x.off+=u.offCF||0;x.bid+=u.bidCF||0;x.mwh+=Math.abs(u.offVol||0)+Math.abs(u.bidVol||0)}
   }
   const list=Object.values(st).map(x=>{const mw=x.b.mw||0,net=x.off+x.bid;return {...x,net,mw,perMW:mw>0?net/mw:NaN,use:mw>0?x.mwh/mw:NaN}});
   return {list,bat,gas,sp,rows:M.rows.map(r=>({sp:r.sp,t:r.t,b:sp[r.sp]?.b||0,g:sp[r.sp]?.g||0}))};
@@ -6301,7 +6320,8 @@ function marketChecks(M,H,TH,T5){
     for(const c of ch.slice(0,10)){const r=M.stations.find(s=>s.key===c.k);add({type:'change',sp:'Whole day',asset:r?.label||stName(c.k),key:c.k,owner:ownerTxt(c.k,r?.lead),obs:`${fmtM(c.a)} of offers and bids (sizes added)`,ref:`Median of the ${hn} days before: ${fmtM(c.m)}`,thr:`${TH.chg}× up or down, where the larger is ${fmtM(TH.chgMin)} or more`,v:Math.abs(c.a-c.m),
       why:c.up?'The station was used far more than on recent days. Outages elsewhere, wind and the network\'s state change from day to day.':'The station was used far less than on recent days, which can follow from an outage, the weather or the network.',conf:hconf,src:'Elexon indicative cashflows, this day and the saved days before',link:{ccj:'units:rankSec',l:'Station table'}})}
     // 5 battery activity across the fleet
-    const bk=new Set(Object.keys(BATT||{})),bsum=o=>[...bk].reduce((s,k)=>s+(o[k]||0),0),ba=bsum(now),bm=median(past.map(bsum));
+    const mix=brMixed(),bk=new Set(battKeysOf(Hd,mix).ok),ba=M.units.reduce((s,u)=>bk.has(u.station)&&battOwn(u.station,u.id)?s+Math.abs(u.offCF||0)+Math.abs(u.bidCF||0):s,0),
+      bm=median(Hd.map(h=>[...bk].reduce((s,k)=>{const [a,b]=lightBatt(h,k,mix);return s+Math.abs(a)+Math.abs(b)},0)));
     if(Math.max(ba,bm)>=TH.battMin&&(ba>=Math.max(bm,1)*TH.batt||bm>=Math.max(ba,1)*TH.batt))add({type:'batt',sp:'Whole day',asset:`Battery stations (${bk.size} in the list)`,owner:'Several',obs:`${fmtM(ba)} of battery offers and bids (sizes added)`,ref:`Median of the ${hn} days before: ${fmtM(bm)}`,thr:`${TH.batt}× up or down, where the larger is ${fmtM(TH.battMin)} or more`,v:Math.abs(ba-bm),
       why:'Batteries took part in balancing much more or much less than on recent days. Prices elsewhere (wholesale, response and reserve) change how much batteries offer into the Balancing Mechanism.',conf:hconf,src:'Elexon indicative cashflows; ConstraintIQ battery list (BATT)',link:{ccj:'batteries:battSec',l:'Batteries'}});
     // 7 and 8 repeated turn-down: Scotland as a whole, and stations, over this day and the days before
@@ -6325,7 +6345,7 @@ function marketChecks(M,H,TH,T5){
 async function loadChk(M){
   if(MCK.busy||MCK.D===M.D||(TEST&&!TEST.chk))return;
   MCK.busy=true;MCK.D=M.D;MCK.H=null;MCK.fail=[];renderEvidence();
-  const H=[];for(let i=1;i<=7;i++){const d=shift(M.D,-i);try{const c=await loadLight(d);if(c?.off>0)H.push(c);else MCK.fail.push(d)}catch(e){logErr(`market checks: ${d}`,e);MCK.fail.push(d)}if(MCK.D!==M.D)return}
+  const H=[];for(let i=1;i<=7;i++){const d=shift(M.D,-i);try{const c=await loadLight(d);if(c?.off>0){H.push(c);try{await battLight(c)}catch(e){logErr(`market checks: battery units at shared stations, ${d}`,e)}}else MCK.fail.push(d)}catch(e){logErr(`market checks: ${d}`,e);MCK.fail.push(d)}if(MCK.D!==M.D)return}
   MCK.H=H;MCK.busy=false;renderEvidence();
 }
 function mchkHtml(M){
@@ -6713,16 +6733,32 @@ async function loadLight(D){
   const [o,b,dis]=await Promise.all([get(`/balancing/settlement/indicative/cashflows/all/offer/${D}`),get(`/balancing/settlement/indicative/cashflows/all/bid/${D}`),getDis(D).then(x=>x,()=>null)]);
   const st={},leads=[],li={};let off=0,bid=0,trd=0;
   const S=(x)=>{const r=ref.by[x.bmUnit]||{};const k=stationKey(r.ngu||x.bmUnit.replace(/^[A-Z0-9]_+/,''));const l=r.lead||x.leadPartyName||'Unknown';if(li[l]==null){li[l]=leads.length;leads.push(l)}return st[k]||(st[k]=[0,0,li[l]])};
-  for(const x of o){if(!x.totalCashflow)continue;off+=x.totalCashflow;if(x.bmUnit)S(x)[0]+=x.totalCashflow}
-  for(const x of b){if(!x.totalCashflow)continue;bid+=x.totalCashflow;if(x.bmUnit)S(x)[1]+=x.totalCashflow}
+  // bu: the battery's own part at stations where one shares its key with other plant (days saved before this lack it: battLight)
+  const mix=brMixed(),bu=Object.fromEntries(Object.keys(mix).map(k=>[k,[0,0]])),own={};for(const [k,us] of Object.entries(mix))for(const u of us)own[u]=k;
+  const add=(x,i)=>{S(x)[i]+=x.totalCashflow;const k=own[x.bmUnit];if(k)bu[k][i]+=x.totalCashflow};
+  for(const x of o){if(!x.totalCashflow)continue;off+=x.totalCashflow;if(x.bmUnit)add(x,0)}
+  for(const x of b){if(!x.totalCashflow)continue;bid+=x.totalCashflow;if(x.bmUnit)add(x,1)}
   for(const k in st){st[k][0]=Math.round(st[k][0]);st[k][1]=Math.round(st[k][1])}
   for(const x of dis||[])if(x.settlementDate===D)trd+=x.cost;
   // Elexon answering with no cashflow rows at all means the day is not published (yet), never a day of £0 (WP-026)
-  const res={D,off,bid,trd,trdOk:!!dis,st,leads,none:!o.length&&!b.length};
+  for(const k in bu)bu[k]=bu[k].map(Math.round);
+  const res={D,off,bid,trd,trdOk:!!dis,st,bu,leads,none:!o.length&&!b.length};
   if(stable&&off>0&&dis)await dayCache.put(D,res);
   else if(off>0&&dis)LMEM.set(D,{t:Date.now(),v:res});
   return res;
 }
+// Battery money in a light day: the battery's own units where it shares a station key (undefined when a day saved
+// earlier doesn't have them), otherwise the station. battLight fetches the missing part, for those units alone.
+const lightBatt=(c,k,mix)=>mix[k]?c.bu?.[k]:c.st?.[k]||[0,0];
+async function battLight(c){
+  await loadRef();const need=Object.entries(brMixed()).filter(([k])=>!c.bu?.[k]);if(!need.length)return c;
+  const got=await brBmUnits(c.D,need.flatMap(([,u])=>u));
+  c.bu={...c.bu,...Object.fromEntries(need.map(([k])=>[k,(got[k]||[0,0]).map(Math.round)]))};
+  if(c.D<=shift(londonToday(),-3))await dayCache.put(c.D,c);
+  return c;
+}
+// the batteries that can be added up on every one of these days, and the names of any left out
+function battKeysOf(days,mix){const all=Object.keys(BATT),ok=all.filter(k=>!mix[k]||days.every(c=>c.bu?.[k]));return {ok,out:all.filter(k=>!ok.includes(k)).map(k=>BATT[k].n||k)}}
 function lightSummary(c){
   let ts=null;const lp={};
   for(const [k,[o,,l]] of Object.entries(c.st)){if(!ts||o>ts.v)ts={name:stName(k),v:o};const n=c.leads[l];lp[n]=(lp[n]||0)+o}
@@ -7726,7 +7762,7 @@ const PRODUCTS=[
 {id:'battgas',name:'Batteries vs gas by half-hour',group:'day',anchor:'#cBatt',filters:['date','time'],chart:'svg',
   about:'How much turning up (accepted offer volume) batteries and gas stations each did in every half-hour, and at what average price.',
   source:'Elexon settlement stack (accepted offers); battery stations from data/batteries.csv; gas is CCGT and OCGT in Elexon reference data.',
-  notes:['Batteries are the stations in the app\'s battery list, built from Elexon\'s units; a battery added to the Balancing Mechanism since the list was built counts as neither.'],
+  notes:['Batteries are the stations in the app\'s battery list, built from Elexon\'s units; a battery added to the Balancing Mechanism since the list was built counts as neither.',"A battery that shares a station code with other plant (West Burton B's, beside the gas station) counts its own BM units only; the gas units count as gas."],
   summary:{grain:'One row per measure: average, lowest and highest over the half-hours shown.',fields:STATF,rows:(p,M)=>seriesStats(battDay(M).rows.filter(r=>inT(p,r.sp)),[['Batteries turn up','MWh',r=>r.b],['Gas turn up','MWh',r=>r.g],['Battery share of the two','fraction',r=>r.b+r.g>0?r.b/(r.b+r.g):null]])},
   detail:{grain:'One row per half-hour.',fields:[...SPF,fld('battery_mwh','Batteries turn up','mwh','Accepted offer volume from battery stations.'),fld('gas_mwh','Gas turn up','mwh','Accepted offer volume from CCGT and OCGT stations.'),fld('battery_share','Battery share','share','Batteries ÷ (batteries plus gas).')],
     rows:(p,M)=>battDay(M).rows.filter(r=>inT(p,r.sp)).map(r=>({sp:r.sp,start:r.t,battery_mwh:r.b,gas_mwh:r.g,battery_share:r.b+r.g>0?r.b/(r.b+r.g):NaN}))},
@@ -7736,7 +7772,7 @@ const PRODUCTS=[
   by:[['region','Region'],['owner','Owner group'],['lead','Lead party'],['status','Planning status'],['storage','Storage type']],
   about:"Every battery Elexon lists in the Balancing Mechanism with its power rating, linked where possible to its site, operator and planning status in the Renewable Energy Planning Database and to its grid connection in NESO's TEC register. With a day loaded, it adds what each battery was paid that day.",
   source:`Elexon BM unit reference data; ${BATT_META.repd} (DESNZ, Open Government Licence v3.0); ${BATT_META.tec} (NESO open data). Linked on ${dayLabel(BATT_META.built)} by scripts/build-batteries.mjs.`,
-  notes:[`The registers share no ID with Elexon, so each link is matched by name, size and region. Reviewed links were checked against the registers' own details, confident ones were not checked, and ${BATT_META.probable} weaker matches are left out.`,'How long a battery can run (MWh) is not in these sources.'],
+  notes:[`The registers share no ID with Elexon, so each link is matched by name, size and region. Reviewed links were checked against the registers' own details, confident ones were not checked, and ${BATT_META.probable} weaker matches are left out.`,'How long a battery can run (MWh) is not in these sources.',"Money is for each battery's own BM units, also where it shares a station code with other plant."],
   summary:{grain:'One row per group chosen in "Add up by" (owner groups split by stake).',fields:[fld('group','Group','text','The region, owner group, lead party, planning status or storage type.'),fld('stations','Stations','int','Battery stations in the group.'),fld('export_mw','Export power','mw','Maximum output, from Elexon (split by stake for owner groups).'),fld('import_mw','Import power','mw','Maximum charging rate, from Elexon.'),fld('linked_planning','Linked to the planning database','int','Stations with a site, operator and status.'),fld('linked_tec','Linked to the TEC register','int','Stations with a grid connection.'),fld('offers_gbp','Offers','gbp','Paid to turn up on the loaded day (empty with no day loaded).'),fld('bids_gbp','Bids','gbp','Bid cashflows on the loaded day; a battery is usually paid to charge.'),fld('net_gbp','Net','gbp','Offers plus bids.'),fld('net_per_mw','Net per MW','gbp','Net ÷ export power: what each MW of battery took on the day.')],
     rows:(p,M)=>{const by=PF.by[p.id]||'region',m={};
       for(const x of pBatt(p,M)){const ws=by==='owner'?ownersOf(x.key,x.b.lp).filter(o=>!on(p,'owner')||o.o===PF.owner).map(o=>[o.o,o.s]):[[by==='lead'?x.b.lp||'Unknown':by==='status'?x.b.r?.st||'Not linked':by==='storage'?x.b.r?.ty||'Not linked':GSP[x.rk]||'No region',1]];
@@ -8886,7 +8922,7 @@ function pTrades(p,M){
 }
 function pBatt(p,M){
   const ki=keyInfo(),mon={};
-  if(M)for(const u of M.units){if(!BATT[u.station])continue;const m=mon[u.station]||(mon[u.station]={off:0,bid:0,mwh:0});m.off+=u.offCF||0;m.bid+=u.bidCF||0;m.mwh+=Math.abs(u.offVol||0)+Math.abs(u.bidVol||0)}
+  if(M)for(const u of M.units){if(!battOwn(u.station,u.id))continue;const m=mon[u.station]||(mon[u.station]={off:0,bid:0,mwh:0});m.off+=u.offCF||0;m.bid+=u.bidCF||0;m.mwh+=Math.abs(u.offVol||0)+Math.abs(u.bidVol||0)}
   return Object.entries(BATT).map(([key,b])=>({key,b,rk:ki[key]?.reg||b.g||'UN',off:M?mon[key]?.off||0:NaN,bid:M?mon[key]?.bid||0:NaN,mwh:M?mon[key]?.mwh||0:NaN}))
     .filter(x=>(!on(p,'region')||x.rk===PF.region)&&(!on(p,'lead')||x.b.lp===PF.lead)&&(!on(p,'owner')||ownersOf(x.key,x.b.lp).some(o=>o.o===PF.owner)))
     .sort((a,b)=>(b.b.mw||0)-(a.b.mw||0));
@@ -9654,6 +9690,7 @@ const CALCS=[
   {id:'acc-vol',n:'Accepted volume',how:'MWh from Elexon\'s settlement stack for accepted offers (turn up, above zero) and bids (turn down, below zero), BSAD lines and rows with no id left out. Where Elexon\'s indicative volumes (DISPTAV) are used instead (Try a battery, wind farms turned down), the most negative of the four data types per half-hour.',ds:['elx-stack','elx-cf'],prods:['rank','halfhours'],at:'Station table, one half-hour in detail, Where to build'},
   {id:'acc-price',n:'Accepted price',how:'Stack value ÷ stack volume (£/MWh, accPrice): for a unit, station or group, the volume-weighted average of its accepted offers. Not cashflow ÷ volume: the two come from different Elexon datasets.',ds:['elx-stack'],prods:['rank'],at:'Station table, × market, market checks'},
   {id:'xmkt',n:'× market',how:'A unit\'s average accepted offer price (stack volume × price ÷ volume) ÷ the day\'s volume-weighted market index price (APX). Stations at or above the flag threshold (5× unless changed) are flagged as pointers, not findings.',ds:['elx-stack','elx-prices'],prods:['rank'],at:'Daily settlement, station table; Market checks'},
+  {id:'batt-gas',n:'Batteries against gas',how:'Accepted offer MWh and value from the settlement stack for the BM units in the battery list, against the units Elexon lists as CCGT or OCGT. Where a battery shares a station key with other plant, only its own units count as a battery.',ds:['elx-stack','elx-ref'],prods:['battgas','batteries'],at:'Batteries section, Command Centre, What needs fixing, daily pages'},
   {id:'stkey',n:'Station key',how:'The BM unit code with its trailing unit number removed (SEAB-1 → SEAB, DIDCB5 → DIDCB). Owner mapping and station tables use it.',ds:['elx-ref'],prods:['rank','map','owners'],at:'Everywhere stations are added up'},
   {id:'stake',n:'Owner group split by stake',how:'Each station\'s money × each owner\'s equity share (shares add to 1); a group\'s total is the sum of its shares. Undated stakes apply to every date.',ds:['owners','elx-cf'],prods:['owners','rank','battrevgrp'],at:'League tables, Owners over a period'},
   {id:'region',n:'Region of a unit',how:'The unit\'s GSP group; transmission units (no GSP group) take the group most common among embedded units with the same loss factor. On maps, the region whose shape a point is in.',ds:['elx-ref','shapes'],prods:['regions','oregions','siting'],at:'Regions, maps, Where to build'},
@@ -9678,6 +9715,7 @@ const CALCS=[
 const calcsFor=p=>CALCS.filter(c=>c.prods.includes(p.id));
 // changes to the data and how it is worked out, newest first: [date, area, what changed]
 const DATA_LOG=[
+  ['2026-12-22','Battery figures at shared stations','Batteries on the dashboard, the Command Centre, What needs fixing, the Insights day piece, the battery data products, the Batteries only map, market checks, battery alerts and the daily pages counted every unit at a station whose code a battery shares. West Burton B\'s gas units were therefore counted as a battery, as were four other Centrica units beside Brigg Battery. Batteries now count their own BM units only and West Burton B\'s gas units count as gas. Station, owner group, region and day totals do not change, and Battery revenue already did this. Daily pages saved before the fix keep the old battery split until they are saved again.'],
   ['2026-12-22','User journeys','Battery revenue by region: a battery whose BM units carry no grid region (transmission-connected, with no embedded unit sharing its loss factor) is now placed in the region its site is in, as Where to build places stations, instead of "No region". Totals do not change; only the region a battery is counted under. Battery revenue can now be filtered to one region.'],
   ['2026-12-21','Legal and licensing review','No figure changed. Every data product CSV now carries a Credits line, and the schema a credit per dataset, with the attribution statements the sources\' licences ask for (Elexon\'s BMRS statement, NESO\'s, the Open Government Licence, Open-Meteo and the CC BY sources); the year in Elexon\'s credit now follows the calendar. The review itself is LEGAL_AND_LICENSING_REVIEW.md.'],
   ['2026-12-21','Security review','No data or figure changed. Secrets (the ENTSO-E token in a query string, Claude keys, bearer tokens, key values) are removed from the console, the desktop error log, the proxy\'s errors and the freshness tab; the desktop app answers only its own page on its bridge, refuses permissions beyond notifications and the clipboard, and its PDF window loads nothing from the network; the page\'s CSP adds object-src and base-uri none; in a browser the Claude key can be kept for the tab only. See SECURITY_REVIEW.md.'],
@@ -10241,7 +10279,9 @@ function alEval(r,X){
   if(r.type==='owner'||r.type==='battery'){
     const prev=alSpan(D,per,1).map(d=>X.L[d]).filter(Boolean);
     if(!prev.length)return {err:`The period before ${lab} did not load, so there is nothing to compare with.`};
-    const sum=(days)=>{if(r.type==='battery'){const ks=r.target?[r.target]:Object.keys(BATT);return days.reduce((a,c)=>a+ks.reduce((s,k)=>s+(c.st?.[k]?.[0]||0)+(c.st?.[k]?.[1]||0),0),0)/days.length}
+    const mix=brMixed(),BK=battKeysOf([...L,...prev],mix),ks=r.target?[r.target]:BK.ok;
+    if(r.type==='battery'&&r.target&&!BK.ok.includes(r.target))return {err:'This battery shares its station with other plant, and its own units did not load for every day.'};
+    const sum=(days)=>{if(r.type==='battery')return days.reduce((a,c)=>a+ks.reduce((s,k)=>{const [o,b]=lightBatt(c,k,mix);return s+o+b},0),0)/days.length;
       let t=0;for(const c of days)for(const [k,[o,b]] of Object.entries(c.st||{})){const sh=ownersOf(k,alLead(c,k),c.D).find(x=>x.o===r.target);if(sh)t+=(Math.max(0,o)+Math.max(0,b))*sh.s}return t/days.length};
     const a=sum(L),b=sum(prev),d=a-b,p=b?d/Math.abs(b):NaN;
     const fire=Math.abs(d)>=k1(r.th.min)&&(isFinite(p)?Math.abs(p)*100>=r.th.pct:true);
@@ -10249,7 +10289,7 @@ function alEval(r,X){
     return {fire,title:`${alTargetName(r)}: ${r.type==='battery'?what:what.toLowerCase()} ${d>=0?'up':'down'} ${isFinite(p)?Math.round(Math.abs(p)*100)+'%':fmtM(Math.abs(d))}, ${lab}`,
       sum:`${what} averaged ${fmtM(a)} a day against ${fmtM(b)} a day in the ${per==='week'?'7 days':'day'} before (${d>=0?'+':'−'}${fmtM(Math.abs(d))}${isFinite(p)?`, ${d>=0?'+':'−'}${Math.round(Math.abs(p)*100)}%`:''}).`,
       ev:[['This period (a day)',fmtM(a)],['The period before (a day)',fmtM(b)],['Days with data',`${L.length} and ${prev.length}`]],
-      note:[missTxt,r.type==='battery'?'Balancing Mechanism only: response, reserve and wholesale are on Battery revenue.':'Split by stake; cashflow, not profit.'].filter(Boolean).join(' '),
+      note:[missTxt,r.type==='battery'&&!r.target&&BK.out.length?`Left out, because their own units did not load for every day: ${andList(BK.out)}.`:'',r.type==='battery'?'Balancing Mechanism only: response, reserve and wholesale are on Battery revenue.':'Split by stake; cashflow, not profit.'].filter(Boolean).join(' '),
       sig:`${r.id}|${span.at(-1)}|${per}`,go:r.type==='battery'?(r.target?{asset:r.target}:{page:'battrev'}):{owner:r.target}};
   }
   if(r.type==='region'){
@@ -10292,6 +10332,7 @@ async function alCheck(why){
     AL.stat=`Checking ${dayLabel(D)}…`;renderAlerts();
     const need=new Set();for(const r of rules){const T=AL_TYPES[r.type];if(T.data==='light'){for(const d of alSpan(D,r.per))need.add(d);if(T.prev)for(const d of alSpan(D,r.per,1))need.add(d)}}
     for(const d of [...need].sort()){try{const c=await loadLight(d);if(c&&(c.off||c.bid))X.L[d]=c}catch(e){logErr(`alerts: ${d}`,e);fails.push(dayLabel(d))}}
+    if(rules.some(r=>r.type==='battery'))for(const c of Object.values(X.L))try{await battLight(c)}catch(e){logErr(`alerts: battery units at shared stations, ${c.D}`,e)}
     if(rules.some(r=>AL_TYPES[r.type].data==='day')){try{X.M=MODEL?.D===D&&!MODEL.stackFail?MODEL:await loadDay(D,()=>{});if(!(X.M.cfOff>0))X.M=null}catch(e){logErr('alerts: the day',e);fails.push(dayLabel(D)+' in full')}}
     if(rules.some(r=>AL_TYPES[r.type].data==='warn')){const now=Date.now();try{X.W=warnRows(await get(`/datasets/SYSWARN?publishDateTimeFrom=${isoMin(now-24*36e5)}&publishDateTimeTo=${isoMin(now)}`))}catch(e){logErr('alerts: system warnings',e);fails.push('system warnings')}}
     const out=[],at=new Date().toISOString(),seen=new Set(ALS.hist.map(h=>h.sig));
@@ -11608,7 +11649,7 @@ function daySnap(M,hist){
     mid:isFinite(M.midAvg)?r1(M.midAvg):null,sbp:peak?{v:r1(peak.sbp),t:peak.t}:null,
     demGWh:demOk?r1(dem/1000):null,perMWh:demOk?Math.round(cost/dem*100)/100:null,
     down:r0(N.down),downN:N.downN,up:r0(N.up),
-    gasMWh:r1(B.gas.vol),batMWh:r1(B.bat.vol),gasGbp:r0(B.gas.cost),batGbp:r0(B.bat.cost),
+    gasMWh:r1(B.gas.vol),batMWh:r1(B.bat.vol),gasGbp:r0(B.gas.cost),batGbp:r0(B.bat.cost),batBasis:'units',
     ci:ci?{avg:Math.round(ci.avg),lo:{v:Math.round(ci.lo.ci),t:ci.lo.t},hi:{v:Math.round(ci.hi.ci),t:ci.hi.t}}:null,
     owners:M.owners.filter(o=>o.mapped&&(o.off||o.net)).sort((a,b)=>b.off-a.off).slice(0,12).map(o=>({n:o.label,off:r0(o.off),net:r0(o.net)})),
     brief:dayBrief(M,hist),windMW:isFinite(dayWD(M).wind)?r0(dayWD(M).wind):null,demMW:isFinite(dayWD(M).dem)?r0(dayWD(M).dem):null,
@@ -12289,7 +12330,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{PT,ptOf,selectMap,arFiltered,arfWords,arProjects,arRegTotals,arOpen,arMax,arBox,mapBox,mapHome,importAdmin,adDiff,adValidate,adVal,adReview,adMonitor,getADLOG:()=>ADLOG,dsCredits,ELX_CREDIT,DSI,redact,logErr,aiWebKey,fetchRT,jobHealth,jobHtml,ERRLOG,dayStale,getBRIEF:()=>BRIEF_HIST,setBRIEF:(a,st)=>{BRIEF_HIST=a;BRIEF_ST=st},ownTrace,ownHistory,OWNER_LOG,OWNER_ED,OWNER_REF,OWN_LOCAL,unmappedRows,ownMapCsvRows,ownCorrMail,ownEdTxt,DQ,DQ_KEYS,dqTag,dqRec,dqHtml,dqWords,DS_ST,PROD_DQ,prodDq,dsSt,ownDq,dayRec,costRec,dqLegend,evNorthSouth,loadLight,finDay,upOf,downOf,downUnits,recvOf,accPrice,perMWyr,alRecv,repStd,repAudit,REP_PARTS,REP_BM_LIMITS,csvMeta,madeAt,rsShown,rsWords,RS,arCmpReport,getREPFMT:()=>REPFMT,ALS,AL_TYPES,alCheck,alEval,alClean,alPlan,alDay,getAL:()=>AL,renderAlerts,qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{battLight,battKeysOf,PT,ptOf,selectMap,arFiltered,arfWords,arProjects,arRegTotals,arOpen,arMax,arBox,mapBox,mapHome,importAdmin,adDiff,adValidate,adVal,adReview,adMonitor,getADLOG:()=>ADLOG,dsCredits,ELX_CREDIT,DSI,redact,logErr,aiWebKey,fetchRT,jobHealth,jobHtml,ERRLOG,dayStale,getBRIEF:()=>BRIEF_HIST,setBRIEF:(a,st)=>{BRIEF_HIST=a;BRIEF_ST=st},ownTrace,ownHistory,OWNER_LOG,OWNER_ED,OWNER_REF,OWN_LOCAL,unmappedRows,ownMapCsvRows,ownCorrMail,ownEdTxt,DQ,DQ_KEYS,dqTag,dqRec,dqHtml,dqWords,DS_ST,PROD_DQ,prodDq,dsSt,ownDq,dayRec,costRec,dqLegend,evNorthSouth,loadLight,finDay,upOf,downOf,downUnits,recvOf,accPrice,perMWyr,alRecv,repStd,repAudit,REP_PARTS,REP_BM_LIMITS,csvMeta,madeAt,rsShown,rsWords,RS,arCmpReport,getREPFMT:()=>REPFMT,ALS,AL_TYPES,alCheck,alEval,alClean,alPlan,alDay,getAL:()=>AL,renderAlerts,qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>

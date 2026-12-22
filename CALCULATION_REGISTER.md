@@ -81,7 +81,7 @@ is not recalculated.
 | Wholesale estimate | `brWsDay` | PN MWh × APX market index for the half-hour |
 | Response and reserve | `brAnc`, `brAncQ` | MW × clearing price × hours (`BR_SVC`); the below-zero part is kept as `neg` |
 | Asset profile, Insight "What batteries earned", screening | `assetProfile`, `pieceBattery`, `siteAssess` | Read `BR.X` and never recalculate |
-| Dashboard batteries (one day) | `battDay` | BM net ÷ export MW for the day, not annualised. Labelled "net per MW" and never called revenue. The lens multiplies it by 365 and says "at this rate" |
+| Dashboard batteries (one day), batteries against gas | `battDay` | The battery's own BM units only (`battOwn`), also where it shares a station key with other plant; other units there count by their own fuel. BM net ÷ export MW for the day, not annualised. Labelled "net per MW" and never called revenue. The lens multiplies it by 365 and says "at this rate" |
 | League tables | `ownRanking` | Payments per MW (`recvOf` ÷ registered capacity × 365 ÷ days). Called payments, not revenue |
 | Where to build | `siting` (`perMW`) | Turn-down ÷ storage MW, "not a revenue" |
 
