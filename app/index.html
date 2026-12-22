@@ -597,7 +597,13 @@ h1,.h1{letter-spacing:-.025em}h2{letter-spacing:-.015em}
 .hmways{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-top:18px}
 .hmways article{border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px}
 .hmways h3{margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:21px}.hmways .fig{background:var(--mist);border-radius:12px;padding:12px 14px}
-.hmways ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}.hmways li button{background:none;border:0;padding:6px 0;color:var(--green);font-weight:600;text-align:left;cursor:pointer;font:inherit;text-decoration:underline;text-underline-offset:3px}
+.hmways ul{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+/* the pages' icons (#ni-…): line drawings in the card's colour; decoration, the words carry the meaning */
+.hmc{--hmi:light-dark(#00703f,#5fdca0);--hmib:light-dark(#e0f4ea,#123a2a)}.hmm{--hmi:light-dark(#1a5fb4,#8fc0ff);--hmib:light-dark(#e3eefb,#16304f)}.hme{--hmi:light-dark(#8a4b00,#ffc46b);--hmib:light-dark(#fdf0da,#46320f)}
+.hmi{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--hmib);color:var(--hmi)}.hmi svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.hmhd{display:flex;gap:14px;align-items:center}.hmhd>div{min-width:0}.hmhd .hmi{width:52px;height:52px;border-radius:14px}.hmhd .hmi svg{width:31px;height:31px}
+#homeBody .hmways li button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:5px 8px 5px 5px;border-radius:12px;text-decoration:none}.hmways li button span{text-decoration:underline;text-underline-offset:3px}
+#homeBody .hmways li button:hover{background:var(--mist)}.hmways li button:hover .hmi{background:var(--hmi);color:var(--hmib)}.hmways li button{background:none;border:0;padding:6px 0;color:var(--green);font-weight:600;text-align:left;cursor:pointer;font:inherit;text-decoration:underline;text-underline-offset:3px}
 .hmsteps{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 #homeBody .tnum{font-variant-numeric:tabular-nums}
 #homeBody p button[data-hmgo],#homeBody li button[data-hmgo]{background:none;border:0;box-shadow:none;min-height:0;padding:4px 0;color:var(--hmlink);font:inherit;font-weight:600;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
@@ -798,6 +804,21 @@ body.rail .theme{flex-direction:column}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="ni-constraint" viewBox="0 0 24 24"><path d="M3 5c5 0 5 4.5 9 4.5S16 5 21 5M3 19c5 0 5-4.5 9-4.5s4 4.5 9 4.5M4 12h14M15.5 9.5 18 12l-2.5 2.5"/></symbol>
+<symbol id="ni-market" viewBox="0 0 24 24"><path d="M3 17.5l6-6 4 4 8-9M15.5 6.5H21V12"/></symbol>
+<symbol id="ni-explained" viewBox="0 0 24 24"><path d="M9 18h6M10.2 21h3.6M9 18c0-1.6 0-2.2-.6-2.7a6.5 6.5 0 1 1 7.2 0c-.6.5-.6 1.1-.6 2.7"/></symbol>
+<symbol id="ni-overview" viewBox="0 0 24 24"><path d="M4.5 18.5a9 9 0 1 1 15 0M12 13.5l4-5M4.5 18.5h2M17.5 18.5h2M12 4.5v2"/><circle cx="12" cy="13.5" r="1.5"/></symbol>
+<symbol id="ni-live" viewBox="0 0 24 24"><path d="M10.5 3h3L17 21M10.5 3 7 21M4 8h16M4 8v2.5M20 8v2.5M9.5 8l5.9 6L7.6 18M14.5 8l-5.9 6"/></symbol>
+<symbol id="ni-owners" viewBox="0 0 24 24"><path d="M3 21v-6h6M9 21V10h6v11M15 13.5h6V21M2 21h20"/><circle cx="12" cy="5" r="2"/></symbol>
+<symbol id="ni-compare" viewBox="0 0 24 24"><rect x="2.5" y="5" width="8.5" height="14.5" rx="1.5"/><rect x="13" y="5" width="8.5" height="14.5" rx="1.5"/><path d="M2.5 10H11M13 10h8.5M6.75 3v3.5M17.25 3v3.5"/></symbol>
+<symbol id="ni-evidence" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="M15.7 15.7 21 21M10.5 6.8v4.4M10.5 14v.1"/></symbol>
+<symbol id="ni-siting" viewBox="0 0 24 24"><path d="M12 21.5S5 15.3 5 9.8a7 7 0 0 1 14 0c0 5.5-7 11.7-7 11.7zM12 7v5.6M9.2 9.8h5.6"/></symbol>
+<symbol id="ni-batteries" viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="16.5" height="11" rx="2"/><path d="M21.5 10.5v3M11.5 8.8 8.5 12.5h4.5l-3 3.7"/></symbol>
+<symbol id="ni-queue" viewBox="0 0 24 24"><circle cx="4.5" cy="12" r="2.7"/><circle cx="11.6" cy="12" r="2.7"/><path d="M17 12h1.5M21.5 4v16"/></symbol>
+<symbol id="ni-area" viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5zM5.5 9.5V18M10 9.5V18M14 9.5V18M18.5 9.5V18M4 18h16M3 21h18"/></symbol>
+<symbol id="ni-europe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3.5 9h17M3.5 15h17"/></symbol>
+<symbol id="ni-guide" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20.5h13V9.5M14.3 12.3a1.9 1.9 0 0 0-3.7.6c0 1.7.4 2.7-.9 4.3h4.9M9.7 14.8h3.6"/></symbol>
+<symbol id="ni-insights" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 17.5v-2M12.5 17.5V12M16 17.5v-3.5M9 8h2.5"/></symbol>
 <symbol id="pi-wind" viewBox="0 0 24 24"><path d="M11.2 12.6h1.6l.7 9.4h-3z" fill="#fff"/><path d="M12 9.8c-.9-2.6-.9-5.6 0-8.3.9 2.7.9 5.7 0 8.3zM12.9 11.3c2.7.5 5.300 2 7.200 4.100-2.800-.6-5.400-2.100-7.200-4.100zM11.100 11.300c-1.800 2-4.400 3.500-7.200 4.100 1.900-2.100 4.500-3.600 7.200-4.100z" fill="#fff" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/><circle cx="12" cy="10.900" r="1.500" fill="#fff"/></symbol>
 <symbol id="pi-batt" viewBox="0 0 24 24"><rect x="2.500" y="7" width="17" height="10.500" rx="2.200" fill="none" stroke="#fff" stroke-width="2"/><rect x="20.300" y="10" width="2" height="4.500" rx=".8" fill="#fff"/><path d="M12.200 8.400 7.600 12.900h2.900l-.9 3.300 4.700-4.600h-3z" fill="#fff"/></symbol>
 <symbol id="pi-gas" viewBox="0 0 24 24"><path d="M12.600 2c.6 3.400 5.900 5.700 5.900 11.600 0 4.200-2.900 7.400-6.500 7.400s-6.500-3-6.500-7c0-2.700 1.500-4.400 2.500-6.200.4 1.300 1 2.100 1.900 2.700C9.700 7.300 10.700 4.500 12.600 2zM12 19c1.800 0 3-1.400 3-3.100 0-2-1.600-2.900-2.400-4.500-1.400 1.400-3.600 2.600-3.600 4.700C9 17.700 10.300 19 12 19z" fill="#fff" fill-rule="evenodd"/></symbol>
@@ -9199,6 +9220,9 @@ function renderHome(){
   const el=$('#homeBody');if(!el||PAGE!=='home')return;const M=MODEL,ok=M&&(M.cfOff>0||M.trdCost);
   const H=ok?homeCards(M):null,F=H?.F,tight=ok?homeTight(M):null,ci=M?.mix?.ci,q=TECQ.rows.filter(r=>r[2]==='2031-2035').reduce((a,r)=>a+r[4],0);
   const b=(k,l,at)=>`<button type="button" data-hmgo="${k}"${at?` data-hmat="${at}"`:''}>${esc(l)}</button>`;
+  // a card's links and heading carry their page's icon; the system share can't be a percentage when either side nets below zero, so say both sums
+  const ico=k=>`<i class="hmi" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-${k}"/></svg></i>`,li=(k,l)=>`<li><button type="button" data-hmgo="${k}">${ico(k)}<span>${esc(l)}</span></button></li>`;
+  const hd=(k,kick,h)=>`<div class="hmhd">${ico(k)}<div><span class="kick" style="color:var(--hmlink)">${kick}</span><h3>${h}</h3></div></div>`;
   const latest=M&&M.D>=shift(londonToday(),-2);
   const day=ok?`<p class="small" style="margin:0;color:rgba(255,255,255,.8)"><b>${latest?'Latest settled day':'Settlement day'}:</b> ${esc(dayLabel(M.D))} · indicative</p><p class="big tnum">${fmtM(F.total)}</p><p class="small" style="margin:0;color:rgba(255,255,255,.86)">to balance the grid${M.trdOk?': Balancing Mechanism and NESO trades':''}</p>
 <dl><div><dt>Tightest boundary</dt><dd>${tight?esc(tight.b.short):'None near its limit'}</dd></div><div><dt>Paid most</dt><dd>${H.st?`${esc(H.st.label)}, ${fmtM(H.st.off)}`:'–'}</dd></div><div><dt>Owner group</dt><dd>${H.own[0]?`${esc(H.own[0].label)}, ${fmtM(H.own[0].net)} net`:'–'}</dd></div><div><dt>Carbon</dt><dd class="tnum">${ci&&isFinite(ci.avg)?`${fmtN(ci.avg)} g/kWh`:'Not loaded'}</dd></div></dl>
@@ -9220,15 +9244,15 @@ ${ok?`<div class="hmq">${H.C.map(c=>`<article><span class="q">${esc(c.q)}</span>
 <h2 style="margin:0">Three ways in</h2>
 <p class="muted" style="margin:6px 0 0">The same data, organised for the decision in front of you. Every page on the site sits under one of these.</p>
 <div class="hmways">
-<article><span class="kick" style="color:var(--hmlink)">The flagship</span><h3>Constraint intelligence</h3><p style="margin:0">Where the constraints are, what NESO pays to resolve them, who receives it and how the pattern is moving.</p>
-<div class="fig small"><span class="muted">${ok?esc(dayLabel(M.D))+': flagged as system actions':'Share flagged as system actions'}</span><br><b class="tnum">${ok&&isFinite(F.share)?`${pct(F.share)} of the Balancing Mechanism money (${fmtM(F.sys)})`:'–'}</b></div>
-<ul><li>${b('overview','Command Centre')}</li><li>${b('live','Live grid and boundaries')}</li><li>${b('owners','League tables: owner groups and stations')}</li><li>${b('compare','Compare days')}</li><li>${b('evidence','What needs fixing: the evidence')}</li></ul></article>
-<article><span class="kick" style="color:var(--hmlink)">For developers and investors</span><h3>Market opportunities</h3><p style="margin:0">From a constraint to a site: what batteries earn, where storage already sits, what the queue holds and how regions compare.</p>
-<div class="fig small"><span class="muted">Connection queue dated 2031 to 2035 (${esc(TECQ.ed.replace(/^TEC Register/,'NESO TEC register'))})</span><br><b class="tnum">${fmtN(q/1000,1)} GW</b></div>
-<ul><li>${b('siting','Where to build, with the sandbox')}</li><li>${b('batteries','Battery revenue, per MW')}</li><li>${b('queue','The connection queue against the constraints')}</li><li>${b('area','Your area: councils and their projects')}</li><li>${b('europe','Europe: one market day')}</li></ul></article>
-<article><span class="kick" style="color:var(--hmlink)">For everyone</span><h3>Grid explained</h3><p style="margin:0">Why balancing costs money, why wind farms are paid to turn down, what batteries do and how it reaches a household bill.</p>
+<article class="hmc">${hd('constraint','The flagship','Constraint intelligence')}<p style="margin:0">Where the constraints are, what NESO pays to resolve them, who receives it and how the pattern is moving.</p>
+<div class="fig small"><span class="muted">${ok?esc(dayLabel(M.D))+': flagged as system actions':'Share flagged as system actions'}</span><br><b class="tnum">${ok&&isFinite(F.share)?`${pct(F.share)} of the Balancing Mechanism money (${fmtM(F.sys)})`:ok?`${fmtM(F.sys)} net${F.sys<0?' (paid to NESO)':''}, against ${fmtM(F.en)} for energy balancing`:'–'}</b></div>
+<ul>${li('overview','Command Centre')}${li('live','Live grid and boundaries')}${li('owners','League tables: owner groups and stations')}${li('compare','Compare days')}${li('evidence','What needs fixing: the evidence')}</ul></article>
+<article class="hmm">${hd('market','For developers and investors','Market opportunities')}<p style="margin:0">From a constraint to a site: what batteries earn, where storage already sits, what the queue holds and how regions compare.</p>
+<div class="fig small"><span class="muted">Connection queue dated 2031 to 2035 (${esc(TECQ.ed.replace(/^TEC Register \((.*)\)$/,'NESO TEC register, $1'))})</span><br><b class="tnum">${fmtN(q/1000,1)} GW</b></div>
+<ul>${li('siting','Where to build, with the sandbox')}${li('batteries','Battery revenue, per MW')}${li('queue','The connection queue against the constraints')}${li('area','Your area: councils and their projects')}${li('europe','Europe: one market day')}</ul></article>
+<article class="hme">${hd('explained','For everyone','Grid explained')}<p style="margin:0">Why balancing costs money, why wind farms are paid to turn down, what batteries do and how it reaches a household bill.</p>
 <div class="fig small"><span class="muted">${ok?esc(dayLabel(M.D))+": a home's share of the day":"A home's share of one day"}</span><br><b class="tnum">${ok&&isFinite(F.home)?`${money(F.home)} for ${fmtN(homeKwh())} kWh a year`:'In the calculator'}</b></div>
-<ul><li>${b('guide','Balancing and your bill')}</li><li>${b('insights','Insights: short written pieces')}</li></ul></article>
+<ul>${li('guide','Balancing and your bill')}${li('insights','Insights: short written pieces')}</ul></article>
 </div></div></section>
 <section class="band"><div class="wrap">
 <h2 style="margin:0">From a constraint to a decision</h2>

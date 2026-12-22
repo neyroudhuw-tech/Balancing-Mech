@@ -854,3 +854,9 @@ All 33 work packages are done. Next, in the owner's order: the open decisions (D
 `docs/SUBSCRIPTION_ARCHITECTURE.md`, Nord Pool's messages on the public site, a solicitor's review of
 `LEGAL_AND_LICENSING_REVIEW.md`); a screen-reader pass (NVDA or VoiceOver) and a check of the desktop app on Windows;
 and making the 48h forecast test independent of the clock.
+
+## Icons on Home's three ways in (22 December 2026)
+
+- Each of the 12 pages linked under Constraint intelligence, Market opportunities and Grid explained has its own line icon, as does each card's heading, in the card's colour (green, blue, amber). The words stay, so the icons are hidden from screen readers.
+- Fixed on the same card: the system-action figure read "–" on days when flagged money nets below zero (21 December 2026: £1.93m net paid to NESO). It now shows both sums. The connection queue's label no longer has doubled brackets.
+- All 176 tests pass (165 headless, 11 pages and visits). Checked in Chromium in dark, light and phone layouts with live data; not on a real phone or in the Windows app.
