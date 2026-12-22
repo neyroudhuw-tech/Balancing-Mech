@@ -2352,6 +2352,74 @@ test('your area: a council\'s projects by technology and status, its grid region
   w.close();
 });
 
+test('your area: the map explorer: filters, councils and grid regions, profiles, full screen and links', async () => {
+  const {$, w, T, text, errors} = await openPage();
+  $('#side [data-pg=area]').click();
+  const all = s => [...w.document.querySelectorAll(s)], P = T.arProjects(), sum = L => L.reduce((a, p) => a + p.mw, 0), near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} ${b}`);
+  const map = $('#arMap');
+  // the first view is the pipeline, as before; every project has a grid region, so the regions add up to GB
+  assert.equal($('#areaBody [data-arm=pipe]').getAttribute('aria-pressed'), 'true');
+  assert.ok(P.every(p => T.AREA && /^_[A-P]$/.test(p.r)));
+  near(T.arRegTotals().reduce((a, t) => a + t.o + t.c_ + t.a + t.p, 0), sum(P));
+  // technology, stage and size narrow the same set the areas, the count and the profile are drawn from
+  $('#arX [data-arg=solar]').click(); $('#arX [data-arg=wind]').click(); $('#arX [data-ars=a]').click();
+  $('#arX [data-arsel=mw]').value = '20'; $('#arX [data-arsel=mw]').dispatchEvent(new w.Event('change', {bubbles: true}));
+  const want = P.filter(p => ['solar', 'wind'].includes(p.gr) && p.s === 'p' && p.mw >= 20), F = T.arFiltered();
+  assert.equal(F.P.length, want.length); near(F.all.mw, sum(want)); near(Object.values(F.V).reduce((a, v) => a + v, 0), sum(want));
+  assert.ok(text($('#arCount')).startsWith(want.length.toLocaleString('en-GB') + ' of '));
+  assert.equal(T.arfWords(), 'Solar and onshore wind in planning, 20 MW or more');
+  assert.match(text($('#arX .mlegend')), /^Solar and onshore wind in planning, 20 MW or more, by council/);
+  assert.equal($('#areaBody [data-arm=pipe]').getAttribute('aria-pressed'), 'false');
+  // number of projects, and the largest technology
+  const by = v => { $('#arX [data-arsel=by]').value = v; $('#arX [data-arsel=by]').dispatchEvent(new w.Event('change', {bubbles: true})); };
+  by('n'); assert.equal(Object.values(T.arFiltered().V).reduce((a, v) => a + v, 0), want.length);
+  by('tech'); assert.match(text($('#arX .mlegend')), /largest technology by MW\s*Solar\s*Onshore wind\s*None/);
+  by('mw');
+  // grid regions: 14 areas, each with its own profile that follows the filters
+  $('#arX [data-arlv=r]').click();
+  assert.equal(all('#arMap path[data-ar]').length, 14);
+  $('#arMap path[data-ar=_P]').dispatchEvent(new w.MouseEvent('click', {bubbles: true}));
+  assert.equal(T.AR.r, '_P'); assert.equal(T.AR.c, '');
+  assert.equal($('#arMap'), map, 'choosing an area keeps the map');
+  assert.match(text($('#arSide')), /^Grid region\s*North Scotland/);
+  assert.ok(text($('#arSide')).includes(`${want.filter(p => p.r === '_P').length} of ${P.filter(p => p.r === '_P').length} projects`));
+  assert.match(text($('#arSide')), /of 14 grid regions/); assert.match(text($('#arSide')), /What NESO paid here/);
+  assert.equal(w.localStorage.getItem('bmw_area'), '_P');
+  // a council in it opens the council's profile and the full one below
+  $('#arSide [data-ar]').click();
+  assert.ok(T.AREA.A.includes(T.AR.c)); assert.equal(T.AR.f.lv, 'c');
+  assert.ok(text($('#arSide')).replace(/^Council\s*/, '').startsWith(T.AR.c)); assert.ok(text($('#arBelow')).includes(T.AR.c + ' has '));
+  // a project in the list is marked on the map
+  $('#arSide [data-arp]').click(); assert.ok(T.AR.hi); assert.equal($('#arSide [data-arp][aria-pressed=true]').dataset.arp, String(T.AR.hi));
+  // clear, close, zoom and reset
+  $('#arX [data-arx=clear]').click(); assert.equal(T.arFiltered().P.length, P.length);
+  $('#arSide [data-arx=close]').click(); assert.equal(T.AR.c + T.AR.r, ''); assert.equal(T.AR.map.z, 1);
+  map.dispatchEvent(new w.KeyboardEvent('keydown', {key: '+', bubbles: true})); assert.ok(T.AR.map.z > 1);
+  $('#arMap [data-z=reset]').click(); assert.equal(T.AR.map.z, 1);
+  // full screen keeps the filters and the map, and leaving the page leaves it
+  $('#arMap [data-z=max]').click(); assert.ok($('#arX').classList.contains('max')); assert.ok(w.document.body.classList.contains('mapmax'));
+  w.document.dispatchEvent(new w.KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true})); assert.ok(!$('#arX').classList.contains('max'));
+  $('#arMap [data-z=max]').click(); $('#side [data-pg=home]').click(); assert.ok(!w.document.body.classList.contains('mapmax'));
+  $('#side [data-pg=area]').click();
+  $('#arMap [data-z=wide]').click(); assert.ok($('#arX').classList.contains('wide')); assert.equal(w.localStorage.getItem('bmw_arwide'), '1');
+  // the search knows the regions
+  $('#arIn').value = 'south wales'; $('#arForm').dispatchEvent(new w.Event('submit', {bubbles: true, cancelable: true}));
+  assert.equal(T.GSP[T.AR.r], 'South Wales');
+  // filters that match nothing say so
+  T.AR.f.g = ['other']; T.AR.f.s = ['c']; T.AR.f.mw = 100; T.arOpen('');
+  assert.match(text($('#arSide')), /No projects match these filters/);
+  assert.doesNotMatch(text($('#areaBody')), /NaN|undefined|Infinity/);
+  assert.deepEqual(errors, []);
+  w.close();
+  // a link carries the area and the filters
+  const b = await openPage({url: 'https://example.test/?p=area&area=_N&stage=oc&gen=batt.wind&min=50&by=n'});
+  assert.equal(b.T.AR.r, '_N'); assert.equal(b.T.AR.f.lv, 'r');
+  assert.equal(b.T.arfWords(), 'Onshore wind and batteries operating and under construction, 50 MW or more');
+  const u = Object.fromEntries(new b.w.URLSearchParams(b.w.location.search));
+  assert.equal(u.area, '_N'); assert.equal(u.stage, 'oc'); assert.equal(u.gen, 'wind.batt'); assert.equal(u.min, '50'); assert.equal(u.by, 'n');
+  b.w.close();
+});
+
 test('your area: the local profile, constraint history from saved days, and saved areas with what changed', async () => {
   const {$, w, T, text, blobText, until, errors} = await openPage();
   $('#side [data-pg=area]').click();

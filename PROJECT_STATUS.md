@@ -771,6 +771,20 @@ Where to build (use built-in data), the Live grid map (BOALF and PN loaded as pa
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
 | Real API data | Checked 21 December 2026 (see Live data check) |
 
+## After the work packages: Your area's map as the flagship (22 December 2026)
+
+- The map now leads Your area: filters (technology, stage, size), shading by MW, number of projects or largest technology,
+  councils or the 14 grid regions, a profile for whichever area is chosen, zoom, reset, an extended view and full screen.
+- Kept: the quick views (Pipeline, Built, Batteries), search and postcodes, every table, the committee brief, saved areas,
+  the data product, and old links (`?p=area&area=…`).
+- Decisions: one filtered set feeds the shading, the count and the profile; a council's or region's rank follows the filters;
+  no new data source and no change to any published figure. Neighbouring land was redrawn in a wider frame from the same
+  Natural Earth file (13 KB more).
+- Not checked: the desktop app on Windows (full screen there fills the window, as its permission rules refuse the browser's
+  own full screen) and a real iPhone or iPad.
+- Tests: 175 across the suites pass, `regress-actions` 23 of 23 and `regress-journeys` 34 of 35 live (League tables step A6 fails on `main` too: the
+  script does not escape an owner name with brackets). The headless `your area: the map explorer` test covers filters, regions, profiles and links.
+
 ## Outstanding tasks
 
 - Owner approval of the audit and of the recommended order below.
