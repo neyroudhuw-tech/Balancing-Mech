@@ -5768,3 +5768,56 @@ test('journey E (WP-032): local intelligence, from a postcode to the area agains
   assert.equal(T.PAGE(), 'alerts'); assert.equal($('#alForm [data-alf=target]').value, 'Highland');
   assert.deepEqual(errors, []);
 });
+
+// the axe rules jsdom can judge without layout, and quickly (the whole set on every page took over ten minutes)
+const AXE_RULES = ['aria-allowed-attr', 'aria-allowed-role', 'aria-prohibited-attr', 'aria-required-attr', 'aria-required-children', 'aria-required-parent', 'aria-roles', 'aria-valid-attr', 'aria-valid-attr-value', 'aria-hidden-focus', 'aria-command-name', 'aria-input-field-name', 'aria-toggle-field-name', 'button-name', 'link-name', 'image-alt', 'svg-img-alt', 'role-img-alt', 'input-button-name', 'label', 'select-name', 'list', 'listitem', 'definition-list', 'dlitem', 'duplicate-id-aria', 'empty-table-header', 'th-has-data-cells', 'td-headers-attr', 'nested-interactive', 'tabindex', 'frame-title', 'landmark-unique', 'landmark-no-duplicate-main', 'landmark-contentinfo-is-top-level', 'landmark-banner-is-top-level', 'heading-order', 'empty-heading', 'page-has-heading-one'];
+
+test('accessibility (WP-033): skip link, landmarks, named charts and lists, table headers, and axe on every page', async () => {
+  const p = await openPage({url: 'https://example.test/?date=2026-11-20'}), {$, w, errors} = p;
+  const doc = w.document;
+  // the skip link is the first thing to Tab to, and goes to the page that is showing
+  const first = [...doc.body.querySelectorAll('a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])')][0];
+  assert.equal(first.id, 'skipLink');
+  // every page is a main landmark, exactly one showing
+  const mains = [...doc.querySelectorAll('main,[role=main]')];
+  assert.ok(mains.some(m => m.id === 'pgData'), 'the dashboard is a main landmark');
+  for (const id of [...doc.querySelectorAll('#side a[data-pg]')].map(a => 'pg' + a.dataset.pg[0].toUpperCase() + a.dataset.pg.slice(1)))
+    if (doc.getElementById(id)) assert.ok(mains.includes(doc.getElementById(id)) || id === 'pgData', `${id} is a main landmark`);
+  first.dispatchEvent(new w.MouseEvent('click', {bubbles: true, cancelable: true}));
+  const shown = mains.find(m => !m.hidden);
+  assert.equal(doc.activeElement, shown, 'the skip link focuses the page that is showing');
+  // white text on green uses the darker green (4.5:1 or more)
+  const css = [...doc.querySelectorAll('style')].map(s => s.textContent).join('\n');
+  assert.match(css, /button\.go\{background:var\(--greenD\)/);
+  const hex = css.match(/--greenD:(#[0-9a-f]{6})/)[1];
+  const L = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+  assert.ok(1.05 / (L(hex) + .05) >= 4.5, `white on ${hex}`);
+  // axe-core, the rules jsdom can judge (no layout, so no colour contrast or scrolling), on every menu page
+  w.eval(readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8'));
+  const keys = [...doc.querySelectorAll('#side a[data-key]')].map(a => a.dataset.key);
+  // every page is drawn through the menu, then all of them are shown at once for one axe run (one run per page
+  // took about 4 minutes); the per-page landmark rules are run on each page as it is shown
+  const bad = [];
+  for (const k of keys) {
+    doc.querySelector(`#side a[data-key="${k}"]`).click();
+    await new Promise(r => setTimeout(r, 40));
+    const pg = [...doc.querySelectorAll('main,[role=main]')].find(m => !m.hidden);
+    const r = await w.axe.run({include: [pg]}, {runOnly: {type: 'rule', values: ['landmark-unique', 'page-has-heading-one']}, resultTypes: ['violations']});
+    for (const v of r.violations) bad.push(`${k}: ${v.id} ${v.nodes.slice(0, 2).map(n => n.target.join(' ')).join(', ')}`);
+  }
+  const hid = mains.filter(m => m.hidden);
+  hid.forEach(m => { m.hidden = false; });
+  const t0 = Date.now();
+  const r = await w.axe.run(doc, {runOnly: {type: 'rule', values: AXE_RULES.filter(x => !/^landmark-(unique|no-duplicate-main)$|^page-has/.test(x))}, resultTypes: ['violations']});
+  for (const v of r.violations) if (v.impact === 'serious' || v.impact === 'critical' || v.id === 'heading-order' || /^landmark/.test(v.id)) bad.push(`${v.id} ${v.nodes.slice(0, 3).map(n => n.target.join(' ')).join(', ')}`);
+  hid.forEach(m => { m.hidden = true; });
+  console.log('axe, every page at once', Date.now() - t0, 'ms');
+  assert.deepEqual(bad, []);
+  // every table header has words, every chart picture a name, no list item pretends to be a button
+  assert.deepEqual([...doc.querySelectorAll('thead th')].filter(th => !th.textContent.trim() && !th.closest('[hidden]')).map(th => th.closest('table').id || th.closest('[id]').id), []);
+  assert.deepEqual([...doc.querySelectorAll('svg[role=img]')].filter(s => !s.getAttribute('aria-label') && !s.querySelector('title')).map(s => s.parentElement.id), []);
+  assert.equal(doc.querySelectorAll('li[role=button]').length, 0);
+  for (const el of doc.querySelectorAll('.fig-box[aria-label]')) assert.ok(el.getAttribute('role'), `${el.id} has a role for its label`);
+  assert.deepEqual(errors, []);
+  w.close();
+});

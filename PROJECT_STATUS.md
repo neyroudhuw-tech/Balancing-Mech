@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 22 December 2026, after WP-032.
+Last updated: 22 December 2026, after WP-033.
 
 ## Current position
 
@@ -39,7 +39,8 @@ Last updated: 22 December 2026, after WP-032.
 | WP-029 Commercial Subscription Architecture | Proposal merged to main (PR 56); D1 decided 22 Dec (keep today's free features free); D2 to D6 open; nothing switched on |
 | WP-030 Admin Improvements | Complete, merged to main (PR 57) |
 | WP-031 Page-by-page Regression Testing | Complete, merged to main (PR 58) |
-| WP-032 End-to-end User Journeys | Complete on the branch; awaiting merge (docs/USER_JOURNEYS.md) |
+| WP-032 End-to-end User Journeys | Complete, merged to main (PR 59) |
+| WP-033 Performance and Accessibility | Complete on the branch; awaiting merge (docs/PERFORMANCE_AND_ACCESSIBILITY.md) |
 
 ## Completed tasks
 
@@ -712,6 +713,27 @@ intelligence) walked page by page, written up in `docs/USER_JOURNEYS.md`:
   Windows, the journeys at phone size, Europe.
 - Tests: full suite 173 of 173.
 
+### WP-033 (22 December 2026)
+
+Performance and accessibility checked in Chromium against the live APIs for 20 December 2026
+(`scripts/regress-a11y.mjs`), written up in `docs/PERFORMANCE_AND_ACCESSIBILITY.md`:
+- Fixed: a skip link and a main landmark for the dashboard; a darker green (`--greenD`, 5.4:1) behind white text;
+  boundary pills' text contrast; interactive charts given a role, and every chart picture a name; the map and Admin
+  lists made listboxes; words for empty table headers; keyboard stops for scrolling tables; unique landmark names;
+  heading order on Pro and Admin, and Forecasts' heading while the model fits; focus returns to the station's button
+  when an asset profile closes; a focus ring for links and other focusable elements.
+- Results after the fixes: axe-core found no violations on any of 56 page checks (desktop, dark theme, tablet, phone);
+  no page wider than a tablet; the day loaded in 4.9 s with no task over 125 ms; memory and DOM size steady over five
+  rounds of the menu; 30 days on Compare days in 31.7 s; slow and failed APIs named in the status line with no £0
+  figures and no page errors; reload and a new session restored the page and lens; every Tab stop checked had a focus
+  ring; chart text 10 px or more and at least 5.9:1.
+- Not checked: a real screen reader, Safari and Firefox, the desktop app on Windows, the longest periods on Owners
+  over a period and Battery revenue, Europe with a token.
+- Tests: a headless accessibility test (axe-core's no-layout rules on every page). Full suite: 174 tests, 173 passed;
+  the one failure was the 48h forecast test at a half-hour boundary (08:30 UTC), known since WP-025, which passed when
+  run again. The run before it had 2 failures from this package's chart-name change (charts drawn for reports have no
+  attributes); fixed, and both passed when run again.
+
 ## Live data check (21 December 2026)
 
 Network access to Elexon, NESO, Carbon Intensity, Octopus and Open-Meteo was allowed on 21 December 2026, so the page
@@ -743,6 +765,8 @@ Where to build (use built-in data), the Live grid map (BOALF and PN loaded as pa
 | Check | Result |
 |---|---|
 | `npm test` (166 tests after WP-028) | 166 pass, 0 fail (about 7 min) |
+| `npm test` (174 tests after WP-033) | 173 pass, 1 fail: the 48h forecast test at a half-hour boundary; passed when run again |
+| `scripts/regress-a11y.mjs`, live, 20 Dec 2026 | axe-core: no violations on 56 page checks; speed, memory, failures, reload, keyboard and charts as in docs/PERFORMANCE_AND_ACCESSIBILITY.md |
 | All ten `sync-*` scripts | "no change": generated blocks match `data/` |
 | Every `?p=` route in headless Chromium against `npm run web` | Each opens the expected page, marks the menu item and sets the title; no script errors |
 | Real API data | Checked 21 December 2026 (see Live data check) |
@@ -798,5 +822,7 @@ The master order holds, with these adjustments found by the audit:
 
 ## Next recommended task
 
-WP-009 (Where to Build development), after the owner's approval. The WP-023 data dictionary (FINANCIAL_DATA_DICTIONARY.md, CALCULATION_REGISTER.md)
-is still recommended early: WP-004's `FIN` terms are the starting point for it.
+All 33 work packages are done. Next, in the owner's order: the open decisions (D2 to D6 in
+`docs/SUBSCRIPTION_ARCHITECTURE.md`, Nord Pool's messages on the public site, a solicitor's review of
+`LEGAL_AND_LICENSING_REVIEW.md`); a screen-reader pass (NVDA or VoiceOver) and a check of the desktop app on Windows;
+and making the 48h forecast test independent of the clock.
