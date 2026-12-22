@@ -38,7 +38,7 @@ LAYOUT: control bar, green finding band, two charts, ranked tables, then context
 :root{color-scheme:light;
 --bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e9f1ec);--ink2:light-dark(#5a5f68,#9db0a5);
 --line:light-dark(#e7e7e7,#1d3127);--axis:light-dark(#c2c2c2,#3a4f44);--mist:light-dark(#eafaf2,#0c2117);
---card:light-dark(#ffffff,#0a1a12);--green:#00a862;--onGreen:#03140b;
+--card:light-dark(#ffffff,#0a1a12);--green:#00a862;--greenD:#007a47;--onGreen:#03140b;
 --offer:light-dark(#257de0,#338ced);--bid:light-dark(#f47230,#e76624);--trade:light-dark(#00b894,#00a888);
 --total:light-dark(#0b0b10,#e9f1ec);
 --f-gas:light-dark(#8b6cf0,#9d84ff);--f-nuc:light-dark(#d0549c,#e26aae);--f-wind:light-dark(#2aa3d8,#3db4e6);--f-solar:light-dark(#f2b705,#f5c437);--f-bio:light-dark(#6f9a2e,#86b43d);
@@ -66,6 +66,7 @@ button{cursor:pointer;font-weight:600}
 button.go{background:var(--ink);color:var(--bg);border-color:var(--ink);padding:0 20px}
 button.ghost{background:transparent}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+:where(a,[tabindex],summary):focus-visible{outline:3px solid var(--link);outline-offset:2px}:where([tabindex="-1"]):focus{outline:none}
 button:disabled{opacity:.5;cursor:progress}
 p,li,dd{overflow-wrap:break-word}ul.notes li,ol.notes li{overflow-wrap:anywhere}
 .status{margin-top:14px;display:flex;gap:12px;align-items:center;min-height:22px;font-size:14px;color:var(--ink2)}
@@ -87,6 +88,7 @@ p,li,dd{overflow-wrap:break-word}ul.notes li,ol.notes li{overflow-wrap:anywhere}
 .jt{border-bottom:1px dotted currentColor;cursor:help}
 .jt:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:2px}
 #pgData[data-view=overview] #viewH{display:none}
+.skip{position:absolute;left:8px;top:-60px;z-index:200;background:var(--card);color:var(--link);padding:10px 16px;border-radius:8px;border:2px solid var(--link);font-weight:600}.skip:focus{top:8px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hint{flex-basis:100%;margin:0;font-size:12.5px;line-height:1.4;color:var(--ink2);max-width:62ch}
 .sumline{font-size:17px;font-weight:500;color:var(--ink);margin:0 0 14px;max-width:62ch}
@@ -349,7 +351,7 @@ body{display:grid;grid-template-columns:248px minmax(0,1fr);align-items:start}
 .pdl button.locked{background:var(--canvas);color:var(--ink2);border:1px dashed var(--line)}
 .plock{margin:-8px 0 22px;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--green);border-radius:12px;background:var(--card)}
 .plock h3{margin:0 0 6px;font-size:16px}.plock p{margin:6px 0}.plock .btnrow{margin-top:10px}
-.plock a.btn{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;border-radius:10px;padding:0 16px;background:var(--green);color:#fff;font-weight:600}
+.plock a.btn{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;border-radius:10px;padding:0 16px;background:var(--greenD);color:#fff;font-weight:600}
 .pview{margin:10px 0 0}
 table.ptab{border-collapse:collapse;font-size:13.5px;width:100%}
 table.ptab th{text-align:left;font-size:12.5px;color:var(--ink2);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:help}
@@ -513,7 +515,7 @@ svg .arc{cursor:pointer}svg .arc:hover{fill-opacity:1;stroke:var(--ink);stroke-w
 --bg:light-dark(#ffffff,#161c24);--card:light-dark(#ffffff,#161c24);
 --ink:light-dark(#0f172a,#e6ebf2);--ink2:light-dark(#5b6576,#9aa5b5);
 --line:light-dark(#e7eaf0,#252d38);--axis:light-dark(#cdd3dd,#3b4553);--mist:light-dark(#eef7f2,#1a232d);
---green:#00a862;--deep:#063a2a;--total:light-dark(#0f172a,#e6ebf2);
+--green:#00a862;--greenD:#007a47;--deep:#063a2a;--total:light-dark(#0f172a,#e6ebf2);
 --shadow:light-dark(0 1px 2px rgba(15,23,42,.04),0 1px 2px rgba(0,0,0,.3)),light-dark(0 8px 24px -12px rgba(15,23,42,.12),0 8px 24px -12px rgba(0,0,0,.5));
 --r:20px}
 body{background:var(--canvas)}
@@ -589,7 +591,7 @@ h1,.h1{letter-spacing:-.025em}h2{letter-spacing:-.015em}
 /* controls */
 input,select,button{border-radius:10px;border-color:var(--line);background:var(--card)}
 input:hover,select:hover{border-color:var(--axis)}
-button.go{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 6px 16px -8px rgba(0,168,98,.7)}
+button.go{background:var(--greenD);border-color:var(--greenD);color:#fff;box-shadow:0 6px 16px -8px rgba(0,168,98,.7)}
 button.go:hover{background:#009657}
 button:not(.go):not(.linkbtn):not(.icchip):hover{border-color:var(--axis)}
 .tabs button{border-color:var(--line)}
@@ -635,7 +637,7 @@ td.regln{white-space:nowrap}tr.hlrow td{background:color-mix(in srgb,var(--offer
 
 .lvpills{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0}
 .lvpill{min-height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;cursor:pointer}
-.lvpill.bover{border-color:var(--bid);color:var(--bid)}.lvpill.bnear{border-color:#c98a00}
+.lvpill.bover{border-color:var(--bid);color:var(--crit-ink)}.lvpill.bnear{border-color:#c98a00}
 .lvlegend{margin:8px 0 0}.lgdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 4px 0 2px;vertical-align:baseline}.lgdot.up{background:var(--offer)}.lgdot.dn{background:var(--bid)}
 #lvCount{margin-left:auto;font-variant-numeric:tabular-nums}
 .rstools{position:sticky;top:0;z-index:3;background:var(--card);padding:6px 0}
@@ -663,7 +665,7 @@ body.rail .footstrip{flex-direction:column}
 .side nav a[aria-current=page]{background:color-mix(in srgb,var(--green) 12%,var(--card));color:var(--ink);font-weight:600}
 .side nav a.dim{opacity:.5}.side nav a.dim:hover{opacity:1}
 .side .ni{flex:none;width:26px;height:22px;border-radius:6px;display:grid;place-items:center;font:600 10.5px/1 Inter,system-ui,sans-serif;font-style:normal;letter-spacing:.02em;background:var(--mist);color:var(--ink2)}
-.side nav a[aria-current=page] .ni{background:var(--green);color:#fff}
+.side nav a[aria-current=page] .ni{background:var(--greenD);color:#fff}
 .side nav button[aria-current=page]::before{display:none}
 .ndot{width:8px;height:8px;border-radius:50%;margin-left:auto;flex:none;background:#e2a400}.ndot.red{background:#d64545}
 .pulse{display:flex;align-items:center;gap:8px;margin:0 4px 10px;padding:7px 10px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;color:var(--ink);text-decoration:none;font-variant-numeric:tabular-nums}
@@ -748,6 +750,7 @@ body.rail .theme{flex-direction:column}
 </style>
 </head>
 <body>
+<a class="skip" href="#pgData" id="skipLink">Skip to content</a>
 <div id="sbx" class="sbx" role="dialog" aria-modal="true" aria-labelledby="sbxH" hidden></div>
 <div id="tip" hidden></div>
 <aside class="side" id="side" aria-label="Menu">
@@ -820,7 +823,7 @@ body.rail .theme{flex-direction:column}
     <button type="button" class="ghost menubtn" id="menuBtn" aria-controls="side" aria-expanded="false">Menu</button>
     <button type="button" class="ghost bell" id="alertsBtn" aria-label="Desktop app and morning alert" title="Desktop app and morning alert"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a4 4 0 0 0-4 4v2.5L2.8 11h10.4L12 8.5V6a4 4 0 0 0-4-4zM6.5 12.5a1.5 1.5 0 0 0 3 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
     <div class="brand"><b>ConstraintIQ</b></div>
-    <form id="qBox" class="qbox" role="search" autocomplete="off"><label class="vh" for="qIn">Search ConstraintIQ</label><input id="qIn" type="search" placeholder="Search stations, owners, regions, pages (/)" role="combobox" aria-autocomplete="list" aria-controls="qList" aria-expanded="false" aria-describedby="qStat" spellcheck="false" enterkeyhint="go"><ul id="qList" role="listbox" aria-label="Search results" hidden></ul><span id="qStat" class="vh" role="status" aria-live="polite"></span></form>
+    <form id="qBox" class="qbox" role="search" aria-label="Site search" autocomplete="off"><label class="vh" for="qIn">Search ConstraintIQ</label><input id="qIn" type="search" placeholder="Search stations, owners, regions, pages (/)" role="combobox" aria-autocomplete="list" aria-controls="qList" aria-expanded="false" aria-describedby="qStat" spellcheck="false" enterkeyhint="go"><ul id="qList" role="listbox" aria-label="Search results" hidden></ul><span id="qStat" class="vh" role="status" aria-live="polite"></span></form>
     <form class="ctrl" id="form">
       <span class="daystep"><button type="button" class="ghost" id="prevDay" aria-label="Previous day" title="Previous day">‹</button><label class="f">Settlement date<input type="date" id="date" required></label><button type="button" class="ghost" id="nextDay" aria-label="Next day" title="Next day">›</button></span>
       <label class="f"><span>Flag at <span class="jt" tabindex="0" data-jt="x">× market</span></span><input type="number" id="thr" min="1" max="50" step="0.5" value="5" aria-describedby="thrHint"></label>
@@ -831,7 +834,7 @@ body.rail .theme{flex-direction:column}
   <div class="status" id="status"><div class="prog"><i id="progbar"></i></div><span id="statusText">Ready.</span></div>
 </div></header>
 
-<div id="pgData" data-view="overview">
+<div id="pgData" data-view="overview" role="main">
 <h1 class="vh" id="viewH"></h1>
 <aside class="news" id="newsG2" hidden aria-labelledby="newsG2h"><div class="newsin">
   <div class="kick">News · 18 December 2026</div>
@@ -949,7 +952,7 @@ body.rail .theme{flex-direction:column}
   <div class="livebar" id="liveBar" aria-live="polite" hidden></div>
   <div class="maplay">
     <div class="mapbox" id="map"></div>
-    <div class="mside"><div class="mkey" id="mapKey"></div><div class="mpanel" id="mapPanel" role="region" aria-label="Station details" aria-live="polite" hidden></div><ol class="mini" id="mapList"></ol><p class="small muted" id="mapCov"></p></div>
+    <div class="mside"><div class="mkey" id="mapKey"></div><div class="mpanel" id="mapPanel" role="region" aria-label="Station details" aria-live="polite" hidden></div><ol class="mini" id="mapList" role="listbox" aria-label="Biggest on the map: choose one for its details"></ol><p class="small muted" id="mapCov"></p></div>
   </div>
 </div></div></section>
 
@@ -1101,12 +1104,12 @@ body.rail .theme{flex-direction:column}
     </div>
     <div class="maplay">
       <div class="mapbox" id="ownMap"></div>
-      <div class="mside"><div class="mkey" id="ownMapKey"></div><div class="mpanel" id="ownMapPanel" role="region" aria-label="Station details" aria-live="polite" hidden></div><ol class="mini" id="ownMapList"></ol><p class="small muted" id="ownMapCov"></p></div>
+      <div class="mside"><div class="mkey" id="ownMapKey"></div><div class="mpanel" id="ownMapPanel" role="region" aria-label="Station details" aria-live="polite" hidden></div><ol class="mini" id="ownMapList" role="listbox" aria-label="Biggest on the map: choose one for its details"></ol><p class="small muted" id="ownMapCov"></p></div>
     </div>
   </div>
 </div></section>
 
-<footer class="band"><div class="wrap notes">
+<footer class="band" role="group" aria-label="Notes on these figures"><div class="wrap notes">
   <h3 style="color:var(--ink)">How the numbers are built</h3>
   <ul>
     <li><b>Paid (offers) and bid totals</b>: Elexon indicative cashflows by BM unit. Indicative, not final settlement.</li>
@@ -2047,7 +2050,7 @@ function selectMap(st,id,centre){
   URLHOOK?.();
   if(p&&centre){const [x,y]=mapXY(p.lat,p.lon);if(st.z<3)st.z=3;st.cx=x;st.cy=y;clampMap(st)}
   paintMap(st);renderMapPanel(st);
-  for(const li of document.querySelectorAll(st.ids.list+' li[data-id]'))li.toggleAttribute('aria-current',li.dataset.id===st.sel);
+  for(const li of document.querySelectorAll(st.ids.list+' li[data-id]')){li.toggleAttribute('aria-current',li.dataset.id===st.sel);li.setAttribute('aria-selected',String(li.dataset.id===st.sel))}
   if(p&&centre!==undefined){const pn=$(st.ids.panel);if(innerWidth<760)pn.scrollIntoView?.({block:'nearest',behavior:'smooth'});pn.querySelector('[data-close]')?.focus({preventScroll:true})}
 }
 // Small half-hour chart for one station: accepted offers above the line, bids below, one £ axis
@@ -2136,7 +2139,7 @@ function renderMapAll(st){
   $(ids.key).innerHTML=`<div class="pchips" role="group" aria-label="Show stations by profile">${chip('all','All','')}${chip('up',live?'Turned up':PROF.up,'offer',`${c.up.n} · ${esc(F(c.up.v))}`)}${chip('down',live?'Turned down':PROF.down,'bid',`${c.down.n} · ${esc(F(c.down.v))}`)}<button type="button" class="pchip" data-bat aria-pressed="${!!st.bat}">Batteries only</button>${st.bat?`<button type="button" class="pchip" data-bmw aria-pressed="${!!st.bmw}">Size by MW</button>`:''}${live?'':`<button type="button" class="pchip" data-rf aria-pressed="${st.rf!==false}">Shade regions</button><button type="button" class="pchip" data-bnd aria-pressed="${!!st.bnd}">Grid boundaries</button><button type="button" class="pchip" data-bsite aria-pressed="${!!st.bsite}">Battery sites</button>`}</div><div class="legend"><span>${size}${m==='pro'||live?'; colour shows the larger':''}</span><span><i class="ring"></i>Region, no mapped site</span><span>Largest: ${esc(FV(max))}</span>${!live&&st.bnd?'<span><i class="bndk"></i>Grid boundary (approximate)</span>':''}${!live&&st.bsite?'<span><i class="bsq"></i>Battery site, size by MW</span>':''}${live?'<span><i class="dotk" style="background:var(--trade)"></i>Interconnector importing</span><span><i class="dotk" style="background:var(--ink2)"></i>exporting</span><span>Dashed lines: grid boundaries, red where the forecast flow is over the limit</span>':''}</div>`;
   const val=p=>mw?battMW(p):m==='pro'||live?MAPV.pro(p):m==='net'?p.off+p.bid:m==='bid'?p.bid:p.off;
   const note=p=>(p.kind==='reg'?`${p.n} station${p.n>1?'s':''} without a mapped site`:p.kind==='link'?'Interconnector':p.sub)+(!mw&&battMW(p)?` · ${fmtMW(battMW(p))}`:'');
-  $(ids.list).innerHTML=pts.slice(0,10).map(p=>`<li class="pick" tabindex="0" role="button" data-id="${esc(p.id)}"${p.id===st.sel?' aria-current="true"':''}><span><b>${esc(p.kind==='reg'?p.label+' (region)':p.label)}</b></span><span class="num">${esc(FV(val(p)))}</span><small><span class="pdot ${prof(p)}"></span>${esc(live?(prof(p)==='up'?'Turned up more':'Turned down more'):PROF[prof(p)])}${m==='pro'||live?`: up ${esc(F(turnUp(p)))}, down ${esc(F(p.bid))}`:''} · ${esc(note(p))}${p.approx?' · location approximate':''}</small></li>`).join('')||`<li class="empty">${st.flt!=='all'?'No stations with this profile.':st.bat?'No batteries with actions here.':live?'No units instructed in the last 30 minutes.':'Nothing to map.'}</li>`;
+  $(ids.list).innerHTML=pts.slice(0,10).map(p=>`<li class="pick" tabindex="0" role="option" aria-selected="${p.id===st.sel}" data-id="${esc(p.id)}"${p.id===st.sel?' aria-current="true"':''}><span><b>${esc(p.kind==='reg'?p.label+' (region)':p.label)}</b></span><span class="num">${esc(FV(val(p)))}</span><small><span class="pdot ${prof(p)}"></span>${esc(live?(prof(p)==='up'?'Turned up more':'Turned down more'):PROF[prof(p)])}${m==='pro'||live?`: up ${esc(F(turnUp(p)))}, down ${esc(F(p.bid))}`:''} · ${esc(note(p))}${p.approx?' · location approximate':''}</small></li>`).join('')||`<li class="empty">${st.flt!=='all'?'No stations with this profile.':st.bat?'No batteries with actions here.':live?'No units instructed in the last 30 minutes.':'Nothing to map.'}</li>`;
   const S=st.P.sum,f=k=>k[live?'pro':m],tot=f(S.site)+f(S.link)+f(S.reg)+f(S.none);
   $(ids.cov).textContent=tot>0?`${st.bat?'Batteries only. ':''}Of the ${word} for ${what}, ${pct(f(S.site)/tot)} is placed at a station's site${f(S.link)?`, ${pct(f(S.link)/tot)} at an interconnector's landing point`:''}, ${pct(f(S.reg)/tot)} at its region only${st.P.none.n?`, and ${F(f(S.none))} across ${st.P.none.n} unit${st.P.none.n>1?'s':''} has no location`:''}.`:'';
 }
@@ -2714,8 +2717,8 @@ function icWire(el,C){
   if(!bar?.classList.contains('icbar')){bar=document.createElement('div');bar.className='icbar';el.before(bar);const lg=bar.previousElementSibling;if(lg?.classList.contains('legend'))lg.hidden=true}
   const ovl=C.ovl&&MODEL?`<label class="icovl">Overlay <select data-icovl title="Lay another measure of the day over this chart, scaled to fit its axis">${[['','None'],...OVL.map(o=>[o[0],o[1]])].map(([v,l])=>`<option value="${v}"${st.ovl===v?' selected':''}>${esc(l)}</option>`).join('')}</select></label>`:'';
   bar.innerHTML=`${C.legend.length>1||C.legend.some(l=>st.hide[l.k])?`<span class="icleg" role="group" aria-label="Series: choose to show or hide">${C.legend.map(l=>`<button type="button" class="icchip" data-ick="${esc(l.k)}" aria-pressed="${!st.hide[l.k]}"><i class="${l.ln?'ln':'sw'}${l.dash?' dash':''}" style="background:var(${l.col});color:var(${l.col})"></i>${esc(l.name)}</button>`).join('')}</span>`:''}${ovl}${C.ovlNote?`<span class="small muted">${esc(C.ovlNote)}</span>`:''}${st.z?`<button type="button" class="icrst" data-icz>Reset zoom</button>`:''}${C.n>2?`<span class="ichint">${st.z&&C.from?`${esc(C.from)} to ${esc(C.to)}. `:''}Drag across to zoom${C.detail?'; click for the rows behind a point':''}.</span>`:''}<span class="icshare"><button type="button" class="icrst" data-icimg>Copy image</button><button type="button" class="icrst" data-iccite>Copy citation</button><span class="icmsg small" aria-live="polite"></span></span>`;
-  if(!C.n){el.removeAttribute('tabindex');return}
-  el.tabIndex=0;el.classList.add('ic');
+  if(!C.n){el.removeAttribute('tabindex');el.removeAttribute('role');el.removeAttribute('aria-roledescription');return}
+  el.tabIndex=0;el.classList.add('ic');el.setAttribute('role','group');el.setAttribute('aria-roledescription','chart');
   el.setAttribute('aria-label',`${el.getAttribute('data-iclabel')||'Chart'}: interactive. Left and right arrows move along it, plus and minus zoom, 0 resets the zoom${C.detail?', Enter shows the rows behind the point':''}.`);
   if(st.det>=0){const i=st.det-C.a;if(i>=0&&i<C.n)icDetail(el,i);else icClose(el)}
   if(el._icw)return;el._icw=1;
@@ -2925,7 +2928,7 @@ function drawLines(el,rows,series,fmt,zero,o={}){
     if(icLab(r,i,n,W,zoomed,12,o.every))s+=`<text class="tick" x="${x(i)}" y="${H-6}" text-anchor="middle">${esc(r.t)}</text>`;
   });
   if(ic)s+=icMarks(m.t,m.t+ih);
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img">${s}</svg>${ic?'<div class="icread" hidden></div>':''}`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label||el.getAttribute?.('data-iclabel')||'Chart')}">${s}</svg>${ic?'<div class="icread" hidden></div>':''}`;
   if(ic)icWire(el,{n,a,N:rows.length,x,at:px=>n>1?Math.round((px-m.l)/(iw/(n-1))):0,plot:{l:m.l,r:W-m.r,t:m.t,b:m.t+ih},
     tip:i=>tip(R[i])+(OV?'\n'+OV.tip(i):''),legend:leg,ovl:day,ovlNote:OV?.range?`${OV.name}: ${OV.range}`:'',from:R[0].t,to:R.at(-1).t,
     detail:i=>icDetailFor(el,R[i],vis,day,o)});
@@ -2956,7 +2959,7 @@ function drawBars(el,cats,series,fmt,o={}){
   const tip=r=>String(r.t)+'\n'+vis.map(sr=>`${sr.name}: ${sr.tipFmt(sr.f(r))}`).join('\n');
   if(!ic)R.forEach((r,i)=>s+=`<rect class="hit" x="${m.l+i*bw}" y="${m.t}" width="${bw}" height="${ih}" data-tip="${esc(tip(r))}"/>`);
   else s+=icMarks(m.t,m.t+ih);
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img"${o.label?` aria-label="${esc(o.label)}"`:''}>${s}</svg>${ic?'<div class="icread" hidden></div>':''}`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label||el.getAttribute?.('data-iclabel')||'Chart')}">${s}</svg>${ic?'<div class="icread" hidden></div>':''}`;
   if(ic)icWire(el,{n:R.length,a,N:cats.length,x:i=>m.l+i*bw+bw/2,at:px=>Math.floor((px-m.l)/bw),plot:{l:m.l,r:W-m.r,t:m.t,b:m.t+ih},tip:i=>tip(R[i]),legend:leg,from:String(R[0].t),to:String(R.at(-1).t),
     detail:o.detail?i=>o.detail(R[i]):null});
 }
@@ -3143,7 +3146,7 @@ function renderStationRank(){
   $('#rankSort').value=RS.sort;
   const th=(k,label,cls='',j)=>`<th class="${cls}"${RS.sort===k?` aria-sort="${k==='owner'||k==='name'?'ascending':'descending'}"`:''}><button type="button" class="sorth" data-sort="${k}">${esc(label)}</button>${j?' '+`<span class="jt" tabindex="0" data-tip="${esc(JT[j])}" aria-label="What is ${esc(label)}?">?</span>`:''}</th>`;
   const medal=n=>n<=3?`<span class="medal m${n}" data-tip="${['','Paid the most','Paid the second most','Paid the third most'][n]} to turn up on ${esc(dayLabel(M.D))}">${n}</span>`:n;
-  $('#rank').innerHTML=`<thead><tr><th class="num">#</th>${th('name','Station')}${th('owner','Owner','',  'owner')}<th class="hide-sm">Lead party · region</th>${th('paid','Paid','num','paid')}<th class="num">${jt('Share','share')}</th>${th('vol','MWh','num')}${th('price','Avg £/MWh','num','price')}${th('x','× market','num','x')}<th class="num hide-sm">${jt('System','system')}</th><th class="hide-sm"></th></tr></thead><tbody>${
+  $('#rank').innerHTML=`<thead><tr><th class="num">#</th>${th('name','Station')}${th('owner','Owner','',  'owner')}<th class="hide-sm">Lead party · region</th>${th('paid','Paid','num','paid')}<th class="num">${jt('Share','share')}</th>${th('vol','MWh','num')}${th('price','Avg £/MWh','num','price')}${th('x','× market','num','x')}<th class="num hide-sm">${jt('System','system')}</th><th class="hide-sm"><span class="vh">Bar</span></th></tr></thead><tbody>${
     list.map(r=>{const x=r.price/M.midAvg;return `<tr${r.rank<=3?' class="top"':''}><td class="num">${medal(r.rank)}</td><td>${starBtn(r)}<b>${esc(r.label)}</b>${r.code?`<span class="code">${esc(r.code)}</span>`:''} ${apBtn(r.key,r.label)}</td><td>${r.own?esc(r.own)+(r.via==='lead'?' <span class="tag" title="Taken from the company that trades the station (the lead party); not separately checked">by lead party</span>'+ownDqTag({conf:r.oc}):''):'<span class="muted">Not mapped</span>'}</td><td class="hide-sm">${esc(r.sub)}</td><td class="num"><b>${esc(fmtM(r.off))}</b></td><td class="num">${esc(pct(r.off/M.cfOff))}</td><td class="num">${esc(fmtN(r.vol))}</td><td class="num">${esc(fmtP(r.price))}</td><td class="num">${isFinite(x)?(x>=T?`<span class="flag">${esc(x.toFixed(1))}×</span>`:esc(x.toFixed(1))+'×'):'–'}</td><td class="num hide-sm">${esc(pct(r.sysShare))}</td><td class="barcell hide-sm"><span class="hbar" style="width:${(r.off/max*100).toFixed(1)}%"></span></td></tr>`}).join('')
   }</tbody>`;
   renderWatch();
@@ -3984,7 +3987,7 @@ function fcRisk(){
     card(`Biggest gap, ours against NESO ${dqTag('forecast')}`,gap?esc((gap.d<0?'−':'+')+fmtN(Math.abs(gap.d)))+' MW':'–',gap?`Tomorrow from ${hh(gap.sp)}; model v${DEM_V} on forecast weather`:'Needs tomorrow\'s forecast weather and NESO\'s forecast'),
     card('Margin or capacity warnings',W?String(W.length):'–',W?`Published for ${esc(dayLabel(M.D))}`:'Load a day to see them')].join('')}</div>`;
 }
-function renderForecasts(){lazyRender('forecasts',renderForecastsNow,()=>{const el=$('#fcBody');if(el&&PAGE==='forecasts'){const at=el.querySelector('.lede');if(!$('#fcWait'))(at||el).insertAdjacentHTML(at?'afterend':'afterbegin','<p class="small muted" id="fcWait">Fitting the model for each test day…</p>')}})}
+function renderForecasts(){lazyRender('forecasts',renderForecastsNow,()=>{const el=$('#fcBody');if(el&&PAGE==='forecasts'){if(!el.querySelector('h1'))el.innerHTML='<div class="kick muted">Forecasts</div><h1>The next 48 hours, and how good the forecasts are</h1>';const at=el.querySelector('.lede');if(!$('#fcWait'))(at||el).insertAdjacentHTML(at?'afterend':'afterbegin','<p class="small muted" id="fcWait">Fitting the model for each test day…</p>')}})}
 function renderForecastsNow(){fcLabNow();f48Draw();accDraw()}
 function fcLabNow(){
   const el=$('#fcBody');if(!el||PAGE!=='forecasts')return;
@@ -6097,7 +6100,7 @@ function renderTrades(){
   const pk=M.rows.reduce((a,r)=>r.trd>a.trd?r:a,{trd:0});
   $('#trdLede').textContent=M.trdCost?`${fmtM(M.trdCost)} for ${fmtN(M.trdVol)} MWh (avg ${fmtP(M.trdCost/M.trdVol)}/MWh). Costliest half-hour ${pk.t||'–'} at ${fmtM(pk.trd)}.${M.maxRec?` Highest single price ${fmtP(M.maxRec.pr)}/MWh: ${M.maxRec.party} on ${M.maxRec.link}.`:''}`:'No NESO trades recorded for this date.';
   const lmax=M.links[0]?.cost||1;
-  $('#links').innerHTML=`<thead><tr><th>Link</th><th class="num">Cost</th><th class="num">MWh</th><th class="num">£/MWh</th><th></th></tr></thead><tbody>${M.links.map(l=>`<tr><td>${esc(l.label)}</td><td class="num"><b>${esc(fmtM(l.cost))}</b></td><td class="num">${esc(fmtN(l.vol))}</td><td class="num">${esc(fmtP(l.vol?l.cost/l.vol:NaN))}</td><td class="barcell"><span class="hbar trade" style="width:${Math.max(0,l.cost/lmax*100).toFixed(1)}%"></span></td></tr>`).join('')}</tbody>`;
+  $('#links').innerHTML=`<thead><tr><th>Link</th><th class="num">Cost</th><th class="num">MWh</th><th class="num">£/MWh</th><th><span class="vh">Bar</span></th></tr></thead><tbody>${M.links.map(l=>`<tr><td>${esc(l.label)}</td><td class="num"><b>${esc(fmtM(l.cost))}</b></td><td class="num">${esc(fmtN(l.vol))}</td><td class="num">${esc(fmtP(l.vol?l.cost/l.vol:NaN))}</td><td class="barcell"><span class="hbar trade" style="width:${Math.max(0,l.cost/lmax*100).toFixed(1)}%"></span></td></tr>`).join('')}</tbody>`;
   $('#parties').innerHTML=`<thead><tr><th>Counterparty</th><th class="num">Cost</th><th class="num">£/MWh</th><th class="num">Max £/MWh</th></tr></thead><tbody>${M.parties.slice(0,12).map(p=>`<tr><td><b>${esc(p.label)}</b><span class="code">${esc([...p.links].join(', '))}</span></td><td class="num"><b>${esc(fmtM(p.cost))}</b></td><td class="num">${esc(fmtP(p.vol?p.cost/p.vol:NaN))}</td><td class="num">${esc(fmtP(p.max))}</td></tr>`).join('')}</tbody>`;
 }
 
@@ -6229,7 +6232,7 @@ function renderOwnerRank(){
   const cov=M.cfOff>0?mapped.reduce((a,o)=>a+o.off,0)/M.cfOff:NaN;
   $('#rankLede').textContent=`Net Balancing Mechanism cash by owner group (offers plus bids), joint ventures split by equity stake. ${pct(cov)} of offer payments are mapped to an owner. Click a row for its stations.`;
   const row=(o,i)=>{const x=o.price/M.midAvg;return `<tr class="click${o.mapped?'':' nm'}" tabindex="0" aria-expanded="false"><td class="num">${o.mapped?i+1:''}</td><td><span class="chev">›</span><b>${esc(o.label)}</b><span class="code">${esc(o.sub)}</span></td><td class="num"><b>${esc(fmtM(o.net))}</b></td><td class="num">${esc(fmtM(o.off))}</td><td class="num">${esc(fmtM(o.bid))}</td><td class="num">${esc(pct(o.off/M.cfOff))}</td><td class="num hide-sm">${esc(fmtP(o.price))}</td><td class="num">${isFinite(x)?(x>=T?`<span class="flag">${esc(x.toFixed(1))}×</span>`:esc(x.toFixed(1))+'×'):'–'}</td><td class="barcell hide-sm"><span class="hbar${o.net<0?' bid':''}" style="width:${(Math.abs(o.net)/max*100).toFixed(1)}%"></span></td></tr><tr class="det" hidden><td colspan="9">${ownerDetail(o,!o.mapped)}</td></tr>`};
-  $('#rank').innerHTML=`<thead><tr><th class="num">#</th><th>Owner group</th><th class="num">${jt('Net','net')}</th><th class="num">${jt('Offers','offers')}</th><th class="num">${jt('Bids','bids')}</th><th class="num">${jt('Share of offers','share')}</th><th class="num hide-sm">${jt('Avg £/MWh','price')}</th><th class="num">${jt('× market','x')}</th><th class="hide-sm"></th></tr></thead><tbody>${list.map(row).join('')}${nm&&(nm.off||nm.bid)?row(nm,0):''}</tbody>`;
+  $('#rank').innerHTML=`<thead><tr><th class="num">#</th><th>Owner group</th><th class="num">${jt('Net','net')}</th><th class="num">${jt('Offers','offers')}</th><th class="num">${jt('Bids','bids')}</th><th class="num">${jt('Share of offers','share')}</th><th class="num hide-sm">${jt('Avg £/MWh','price')}</th><th class="num">${jt('× market','x')}</th><th class="hide-sm"><span class="vh">Bar</span></th></tr></thead><tbody>${list.map(row).join('')}${nm&&(nm.off||nm.bid)?row(nm,0):''}</tbody>`;
   if(!list.length)$('#rank').innerHTML='<tr><td class="empty">No payments for this date.</td></tr>';
   wireExpand('#rank');
 }
@@ -6424,7 +6427,7 @@ function renderCmp(res){
   CMPRES=res;if(PAGE==='product')renderProduct();
   const ok=res.filter(r=>!r.err),max=Math.max(1,...ok.map(r=>r.total));
   const acts=$('#cmpActs');if(acts)acts.innerHTML=ok.length?`<button type="button" class="ghost" data-cmpdash>Make a dashboard from these days</button><span class="small muted">Day-by-day charts and the totals in the Dashboard builder, where they can be changed, explained and saved as a report or PDF.</span>`:'';
-  $('#cmp').innerHTML=`<thead><tr><th>Day</th><th class="num">Offers</th><th class="num">Bids</th><th class="num">BM net</th><th class="num">Trades</th><th class="num">BM + trades</th><th class="hide-sm"></th><th>Top station</th><th class="hide-sm">Top lead party</th></tr></thead><tbody>${res.map(r=>r.err?`<tr><td>${esc(dayLabel(r.D))}</td><td colspan="8" class="err">${r.none?'No data: Elexon has not published this day\'s cashflows (not counted as £0)':'Did not load'+(r.why?': '+esc(r.why):'')}</td></tr>`:`<tr><td><b>${esc(dayLabel(r.D))}</b></td><td class="num">${esc(fmtM(r.off))}</td><td class="num">${esc(fmtM(r.bid))}</td><td class="num">${esc(fmtM(r.net))}</td><td class="num"${r.trdOk?'':' data-tip="NESO trades did not load for this day"'}>${r.trdOk?esc(fmtM(r.trd)):'–'}</td><td class="num"><b>${r.trdOk?esc(fmtM(r.total)):'–'}</b></td><td class="barcell hide-sm"><span class="hbar" style="width:${r.trdOk?Math.max(0,r.total/max*100).toFixed(1):0}%"></span></td><td>${r.ts?`${esc(r.ts.name)} <span class="muted">${esc(fmtM(r.ts.v))}</span>`:'–'}</td><td class="hide-sm">${r.tl?`${esc(r.tl[0])} <span class="muted">${esc(fmtM(r.tl[1]))}</span>`:'–'}</td></tr>`).join('')}</tbody>`;
+  $('#cmp').innerHTML=`<thead><tr><th>Day</th><th class="num">Offers</th><th class="num">Bids</th><th class="num">BM net</th><th class="num">Trades</th><th class="num">BM + trades</th><th class="hide-sm"><span class="vh">Bar</span></th><th>Top station</th><th class="hide-sm">Top lead party</th></tr></thead><tbody>${res.map(r=>r.err?`<tr><td>${esc(dayLabel(r.D))}</td><td colspan="8" class="err">${r.none?'No data: Elexon has not published this day\'s cashflows (not counted as £0)':'Did not load'+(r.why?': '+esc(r.why):'')}</td></tr>`:`<tr><td><b>${esc(dayLabel(r.D))}</b></td><td class="num">${esc(fmtM(r.off))}</td><td class="num">${esc(fmtM(r.bid))}</td><td class="num">${esc(fmtM(r.net))}</td><td class="num"${r.trdOk?'':' data-tip="NESO trades did not load for this day"'}>${r.trdOk?esc(fmtM(r.trd)):'–'}</td><td class="num"><b>${r.trdOk?esc(fmtM(r.total)):'–'}</b></td><td class="barcell hide-sm"><span class="hbar" style="width:${r.trdOk?Math.max(0,r.total/max*100).toFixed(1):0}%"></span></td><td>${r.ts?`${esc(r.ts.name)} <span class="muted">${esc(fmtM(r.ts.v))}</span>`:'–'}</td><td class="hide-sm">${r.tl?`${esc(r.tl[0])} <span class="muted">${esc(fmtM(r.tl[1]))}</span>`:'–'}</td></tr>`).join('')}</tbody>`;
 }
 
 /* ---------- two periods side by side (WP-015) ---------- */
@@ -6626,7 +6629,7 @@ function renderOwn(){
   const yc=o=>PV?`<td class="num">${esc(fmtM(PV[o.label]||0))}</td><td class="num">${esc(times(o.net,PV[o.label]))}</td>`:'';
   const row=(o,i)=>`<tr class="click${o.mapped?'':' nm'}" tabindex="0" aria-expanded="false"><td class="num">${o.mapped?i+1:''}</td><td><span class="chev">›</span><b>${esc(o.label)}</b><span class="code">${esc(o.sub)}</span></td><td class="num"><b>${esc(fmtM(o.net))}</b></td><td class="num">${esc(fmtM(o.off))}</td><td class="num">${esc(fmtM(o.bid))}</td>${yc(o)}<td class="num hide-sm">${esc(pct(O.off?o.off/O.off:NaN))}</td><td class="barcell hide-sm"><span class="hbar${o.net<0?' bid':''}" style="width:${(Math.abs(o.net)/max*100).toFixed(1)}%"></span></td></tr><tr class="det" hidden><td colspan="${nc}">${ownerDetail(o,!o.mapped)}</td></tr>`;
   const gap=Math.abs(tot.off-O.off)+Math.abs(tot.bid-O.bid);
-  $('#own').innerHTML=`<thead><tr><th class="num">#</th><th>Owner group</th><th class="num">Net</th><th class="num">Offers</th><th class="num">Bids</th>${PV?`<th class="num" data-tip="Net over ${esc(dayLabel(O.prev.a))} to ${esc(dayLabel(O.prev.b))}">Net, a year earlier</th><th class="num">Change</th>`:''}<th class="num hide-sm">Share of offers</th><th class="hide-sm"></th></tr></thead><tbody>${mapped.map(row).join('')}${nm?row(nm,0):''}<tr class="tot"><td></td><td>Total, ${O.days} day${O.days===1?'':'s'}${gap>1e4?` <span class="muted small">(Elexon day totals ${esc(fmtM(O.off))} offers, ${esc(fmtM(O.bid))} bids)</span>`:''}</td><td class="num">${esc(fmtM(tot.off+tot.bid))}</td><td class="num">${esc(fmtM(tot.off))}</td><td class="num">${esc(fmtM(tot.bid))}</td>${PV?`<td class="num">${esc(fmtM(O.prev.off+O.prev.bid))}</td><td class="num">${esc(times(O.off+O.bid,O.prev.off+O.prev.bid))}</td>`:''}<td class="num hide-sm">${esc(pct(O.off?mapped.reduce((a,o)=>a+o.off,0)/O.off:NaN))} mapped</td><td class="hide-sm"></td></tr></tbody>`;
+  $('#own').innerHTML=`<thead><tr><th class="num">#</th><th>Owner group</th><th class="num">Net</th><th class="num">Offers</th><th class="num">Bids</th>${PV?`<th class="num" data-tip="Net over ${esc(dayLabel(O.prev.a))} to ${esc(dayLabel(O.prev.b))}">Net, a year earlier</th><th class="num">Change</th>`:''}<th class="num hide-sm">Share of offers</th><th class="hide-sm"><span class="vh">Bar</span></th></tr></thead><tbody>${mapped.map(row).join('')}${nm?row(nm,0):''}<tr class="tot"><td></td><td>Total, ${O.days} day${O.days===1?'':'s'}${gap>1e4?` <span class="muted small">(Elexon day totals ${esc(fmtM(O.off))} offers, ${esc(fmtM(O.bid))} bids)</span>`:''}</td><td class="num">${esc(fmtM(tot.off+tot.bid))}</td><td class="num">${esc(fmtM(tot.off))}</td><td class="num">${esc(fmtM(tot.bid))}</td>${PV?`<td class="num">${esc(fmtM(O.prev.off+O.prev.bid))}</td><td class="num">${esc(times(O.off+O.bid,O.prev.off+O.prev.bid))}</td>`:''}<td class="num hide-sm">${esc(pct(O.off?mapped.reduce((a,o)=>a+o.off,0)/O.off:NaN))} mapped</td><td class="hide-sm"></td></tr></tbody>`;
   wireExpand('#own');
   renderOwnRank();
   renderOwnRep();renderInsights();renderSiting();renderArea();
@@ -6679,7 +6682,7 @@ function ownGovHtml(O){
   const inf=O.stations.filter(st=>(st.off||st.bid)&&ownersOf(st.key,st.lead,O.b)[0].conf==='inferred').length;
   return `<section class="owngov" id="ownGov" aria-labelledby="ownGovH"><h3 id="ownGovH">Unmapped stations and the owner map</h3>
 <p class="small">${esc(ownEdTxt())}. ${U.length?`<b>${fmtN(U.length)} station${U.length>1?'s':''}</b> paid in this period ${U.length>1?'are':'is'} not mapped to an owner group: ${esc(fmtM(um))}, ${esc(pct(all>0?um/all:NaN))} of the money either way. They are counted under ${esc(NOT_MAPPED)}, never shared out.`:'Every station paid in this period is mapped to an owner group.'}${inf?` ${fmtN(inf)} more take their owner from the lead party's name (INFERRED).`:''}</p>
-${U.length?`<div class="scroll"><table class="instab" id="ownUnm"><thead><tr><th>Station</th><th>Lead party</th><th class="num">Offers</th><th class="num">Bids</th><th></th></tr></thead><tbody>${U.slice(0,15).map(x=>`<tr><td><b>${esc(x.label)}</b><span class="code">${esc(x.key)}</span> ${apBtn(x.key,x.label)}</td><td>${esc(x.lead)}</td><td class="num">${esc(fmtM(x.off))}</td><td class="num">${esc(fmtM(x.bid))}</td><td><a class="linkbtn" href="${esc(ownCorrMail(x.key,x.label,x.lead))}">Suggest an owner</a></td></tr>`).join('')}</tbody></table></div>${U.length>15?`<p class="small muted">The 15 with the most money; all ${fmtN(U.length)} are in the CSV.</p>`:''}`:''}
+${U.length?`<div class="scroll"><table class="instab" id="ownUnm"><thead><tr><th>Station</th><th>Lead party</th><th class="num">Offers</th><th class="num">Bids</th><th><span class="vh">Actions</span></th></tr></thead><tbody>${U.slice(0,15).map(x=>`<tr><td><b>${esc(x.label)}</b><span class="code">${esc(x.key)}</span> ${apBtn(x.key,x.label)}</td><td>${esc(x.lead)}</td><td class="num">${esc(fmtM(x.off))}</td><td class="num">${esc(fmtM(x.bid))}</td><td><a class="linkbtn" href="${esc(ownCorrMail(x.key,x.label,x.lead))}">Suggest an owner</a></td></tr>`).join('')}</tbody></table></div>${U.length>15?`<p class="small muted">The 15 with the most money; all ${fmtN(U.length)} are in the CSV.</p>`:''}`:''}
 <div class="btnrow">${U.length?'<button type="button" class="ghost" data-ork="unm">Download unmapped stations (CSV)</button>':''}<button type="button" class="ghost" data-ork="map">Download the owner map with sources (CSV)</button><button type="button" class="ghost" data-ork="log">Download the change history (CSV)</button></div>
 <p class="small muted"><b>Corrections.</b> Every stake in the owner map names its source, or the rule that inferred it, and every change is kept in its history with the date, who made it and why. To correct one, use "Suggest an owner" here or "Suggest a correction" in a station's profile, or email ${esc(CONTACT)} with a link to a published source. A correction is checked against the source, the owner map and its history are updated together, and the dates record when the ownership changed, so earlier periods keep the ownership in force then. Any earlier edition of the map can be rebuilt from its history.</p></section>`;
 }
@@ -6776,7 +6779,7 @@ function renderOwnRep(){
   el.hidden=false;
   el.innerHTML=`<h3 style="margin-top:22px">The period at a glance</h3>
 <p>The Balancing Mechanism cost <b>${esc(fmtM(net))}</b> net over ${esc(perLabel(O))}${P&&P.days?`, ${esc(times(net,P.off+P.bid))} the same days a year earlier (${esc(fmtM(P.off+P.bid))})`:''}. NESO paid <b>${esc(fmtM(R.down))}</b> to turn plant down${R.down>0?`, ${esc(pct(R.scotDown/R.down))} of it to stations in Scotland`:''}.</p>
-<div class="scroll"><table class="yoy"><thead><tr><th></th><th class="num">This period</th>${P?'<th class="num">A year earlier</th><th class="num">Change</th>':''}</tr></thead><tbody>
+<div class="scroll"><table class="yoy"><thead><tr><th><span class="vh">Measure</span></th><th class="num">This period</th>${P?'<th class="num">A year earlier</th><th class="num">Change</th>':''}</tr></thead><tbody>
 ${line('Offers (turn up)',O.off,P?.off)}${line('Bids (turn down)',O.bid,P?.bid)}${line('Balancing Mechanism, net',net,P&&P.off+P.bid)}${line('NESO trades',O.trd,P?.trd)}</tbody></table></div>
 ${P?`<p class="small muted">A year earlier: ${esc(dayLabel(P.a))} to ${esc(dayLabel(P.b))}, ${P.days} day${P.days===1?'':'s'}${P.missing.length?`, ${P.missing.length} with no data`:''}.${O.trdMiss||P.trdMiss?' NESO trades did not load for some days, so those totals are short.':''}</p>`:`<p class="small muted">Tick "Against the same days a year earlier" and add up again to compare.</p>`}
 ${W.length>1?`<h3>Week by week</h3><div class="legend"><span><i class="ln" style="background:var(--offer)"></i>This period, net</span>${P?'<span><i class="ln dash" style="color:var(--ink2)"></i>Same week a year earlier</span>':''}</div><div class="fig-box sm" id="ownWk"></div><p class="small muted">Weeks run from the first day of the period${W.at(-1).days<7?`; the last has ${W.at(-1).days} day${W.at(-1).days===1?'':'s'}`:''}.</p>`:''}
@@ -7089,13 +7092,13 @@ function renderGuideBill(kwh,P,today,typ){
   if(!S)el.innerHTML='<p class="empty">No price cap for this period and payment method.</p>';
   else{const {e,t}=S,max=Math.max(...S.rows.map(r=>Math.abs(r.v)||0)),yb=isFinite(kwh)?(e.unit*kwh+e.sc*365)/100:NaN,yBal=t&&isFinite(kwh)?kwh/1000*t.r*(1+S.vat.r):NaN,w=S.rows.find(r=>r.k==='wholesale'),nw=S.rows.find(r=>r.k==='network'),bl=S.rows.find(r=>r.k==='bal');
     el.innerHTML=`<p class="sumline">From ${esc(dLab(e.from))} to ${esc(dLab(e.to))}, paying ${esc(PAYW[pay])}, the cap's electricity bill at Ofgem's typical ${esc(fmtN(e.kwh))} kWh is <b>${gbp(e.bill)} a year</b>: wholesale energy ${esc(pct(w.share))}${bl?`, balancing about ${esc(pct(bl.share))}`:''} and ${bl?'the rest of the ':''}networks ${esc(pct(nw.share))}.</p>
-    <div class="scroll"><table class="gsplit"><thead><tr><th>What it pays for</th><th class="num">£ a year</th><th class="num">Share</th><th></th></tr></thead><tbody>${S.rows.map(r=>`<tr><td>${esc(r.l)}</td><td class="num">${isFinite(r.v)?gbp(r.v):'–'}</td><td class="num">${isFinite(r.share)?esc(pct(r.share)):'–'}</td><td class="b"><span class="bar${r.k==='bal'?' bal':''}" style="width:${max>0&&r.v>0?(r.v/max*100).toFixed(1):0}%"></span></td></tr>`).join('')}
+    <div class="scroll"><table class="gsplit"><thead><tr><th>What it pays for</th><th class="num">£ a year</th><th class="num">Share</th><th><span class="vh">Bar</span></th></tr></thead><tbody>${S.rows.map(r=>`<tr><td>${esc(r.l)}</td><td class="num">${isFinite(r.v)?gbp(r.v):'–'}</td><td class="num">${isFinite(r.share)?esc(pct(r.share)):'–'}</td><td class="b"><span class="bar${r.k==='bal'?' bal':''}" style="width:${max>0&&r.v>0?(r.v/max*100).toFixed(1):0}%"></span></td></tr>`).join('')}
     <tr><td><b>Electricity bill</b></td><td class="num"><b>${gbp(e.bill)}</b></td><td class="num">100%</td><td></td></tr></tbody></table></div>
     <p class="small muted">${t?`Balancing is estimated as ${esc(fmtN(e.kwh))} kWh × NESO's ${t.st} BSUoS rate of £${t.r.toFixed(2)}/MWh for ${esc(dLab(t.from))} onwards${S.vat.r?` plus ${vatPct(S.vat)} VAT`:''}, and taken out of Ofgem's network allowance, which includes it. Ofgem's own BSUoS allowance includes losses, so the split between balancing and the rest of the networks is approximate.`:'The app holds BSUoS rates from April 2026, so for this period balancing stays inside networks.'} Unit rate ${esc(fmtPk(e.unit))}/kWh, standing charge ${esc(fmtPk(e.sc))} a day, VAT included.</p>
     ${isFinite(yb)?`<p>For <b>${esc(fmtN(kwh))} kWh</b> a year at this cap: about <b>${gbp(yb)} a year</b> (${gbp(yb/12)} a month on average)${isFinite(yBal)?`, of which balancing about ${gbp(yBal)}`:''}.</p>`:''}`}
   // month by month
   const Ms=guideMonths(you,pay,today),mx=Math.max(...Ms.map(m=>m.bal).filter(isFinite),0),bt=Ms.reduce((a,m)=>a+(isFinite(m.bal)?m.bal:0),0),nb=Ms.filter(m=>isFinite(m.bill)).length,bills=Ms.reduce((a,m)=>a+(isFinite(m.bill)?m.bill:0),0);
-  $('#gMonths').innerHTML=`<div class="scroll"><table class="gsplit"><thead><tr><th>Month</th><th class="num">BSUoS £/MWh</th><th>VAT</th><th class="num">Use (kWh)</th><th class="num">Balancing charge</th><th></th><th class="num">Electricity at the cap</th><th>Cap period</th></tr></thead><tbody>${Ms.map(m=>`<tr><td>${esc(m.t)}</td><td class="num">${isFinite(m.rate)?m.rate.toFixed(2)+(m.draft?' (draft)':''):'not published'}</td><td>${esc(vatPct(m.vat))}</td><td class="num">${fmtN(m.use)}</td><td class="num">${isFinite(m.bal)?gbp(m.bal):'–'}</td><td class="b"><span class="bar bal" style="width:${mx>0&&m.bal>0?(m.bal/mx*100).toFixed(1):0}%"></span></td><td class="num">${isFinite(m.bill)?gbp(m.bill):'not published'}</td><td>${esc(m.cap)}</td></tr>`).join('')}
+  $('#gMonths').innerHTML=`<div class="scroll"><table class="gsplit"><thead><tr><th>Month</th><th class="num">BSUoS £/MWh</th><th>VAT</th><th class="num">Use (kWh)</th><th class="num">Balancing charge</th><th><span class="vh">VAT note</span></th><th class="num">Electricity at the cap</th><th>Cap period</th></tr></thead><tbody>${Ms.map(m=>`<tr><td>${esc(m.t)}</td><td class="num">${isFinite(m.rate)?m.rate.toFixed(2)+(m.draft?' (draft)':''):'not published'}</td><td>${esc(vatPct(m.vat))}</td><td class="num">${fmtN(m.use)}</td><td class="num">${isFinite(m.bal)?gbp(m.bal):'–'}</td><td class="b"><span class="bar bal" style="width:${mx>0&&m.bal>0?(m.bal/mx*100).toFixed(1):0}%"></span></td><td class="num">${isFinite(m.bill)?gbp(m.bill):'not published'}</td><td>${esc(m.cap)}</td></tr>`).join('')}
     <tr><td><b>12 months</b></td><td></td><td></td><td class="num">${fmtN(you)}</td><td class="num"><b>${gbp(bt)}</b></td><td></td><td class="num">${nb===12?`<b>${gbp(bills)}</b>`:`${gbp(bills)} for ${nb} of 12 months`}</td><td></td></tr></tbody></table></div>
     <p class="small muted">${esc(fmtN(you))} kWh a year spread evenly by day, paying ${esc(PAYW[pay])}. Each month takes the BSUoS rate, VAT and price cap in force on its 15th. Ofgem publishes each cap about five weeks before it starts, so later months show as not published rather than guessed.</p>`;
   // a year at each recent cap
@@ -8670,9 +8673,9 @@ function renderPro(){
     ['Data product downloads (CSV, schema, Python notebook)','The chart, schema and 100 rows','Every Great Britain download'],['Watchlist','3 stations','As many as you like']];
   el.innerHTML=`<div class="kick muted">ConstraintIQ Pro</div><h1>Coming soon</h1>
 <p class="lede">Everything on the daily dashboard, the day pages, the insights and the guide stays free, with no adverts and no tracking. Pro, for people who use the data at work, is not on sale yet. This is what it is planned to add:</p>
-<div class="scroll"><table class="instab"><thead><tr><th></th><th>Free</th><th>Pro (planned)</th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><b>${esc(r[2])}</b></td></tr>`).join('')}</tbody></table></div>
+<div class="scroll"><table class="instab"><thead><tr><th>Feature</th><th>Free</th><th>Pro (planned)</th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><b>${esc(r[2])}</b></td></tr>`).join('')}</tbody></table></div>
 <p>Plans and prices may change before it opens. Nothing is sold, and no details are taken, on this site.</p>
-<h3>For a team or an organisation</h3><p>For data downloads, several people or an arrangement of your own in the meantime, email <a href="mailto:${esc(CONTACT)}">${esc(CONTACT)}</a>.</p>`;
+<h2>For a team or an organisation</h2><p>For data downloads, several people or an arrangement of your own in the meantime, email <a href="mailto:${esc(CONTACT)}">${esc(CONTACT)}</a>.</p>`;
 }
 
 /* ---------- Command Centre (the dashboard's overview view) ---------- */
@@ -9026,6 +9029,17 @@ function sideLens(){
 }
 $('#sideLens').addEventListener('change',e=>{if(!LENSES[e.target.value])return;LENS=e.target.value;store.set('bmw_lens',LENS);applyLens()});
 // collapse to an icon rail
+// Skip link: to the page that is showing (every page is a main landmark).
+$('#skipLink').addEventListener('click',e=>{const m=[...document.querySelectorAll('main,[role=main]')].find(x=>!x.hidden);if(!m)return;e.preventDefault();if(!m.hasAttribute('tabindex'))m.tabIndex=-1;m.focus();m.scrollIntoView?.({block:'start'})});
+// A box that scrolls with nothing focusable inside it gets a Tab stop, so it can be scrolled from the keyboard.
+const scrollStops=()=>{for(const el of document.querySelectorAll('.scroll:not([tabindex])')){if(!(el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1))continue;if(el.querySelector('a[href],button,input,select,textarea,[tabindex]'))continue;el.tabIndex=0;el.setAttribute('role','region');el.setAttribute('aria-label',scrollName(el))}};
+function scrollName(el){
+  let h=el.querySelector('caption')?.textContent;
+  for(let n=el;!h&&n&&n!==document.body;n=n.parentElement)for(let p=n.previousElementSibling;p&&!h;p=p.previousElementSibling)h=(p.matches('h1,h2,h3,h4')?p:p.querySelector('h2,h3,h4'))?.textContent;
+  const base=((h||'Table').trim().slice(0,70))+': table, scrolls';let t=base,i=2;
+  while([...document.querySelectorAll('[role=region][aria-label]')].some(x=>x!==el&&x.getAttribute('aria-label')===t))t=`${base} (${i++})`;
+  return t}
+{let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(scrollStops,400)}).observe(document.body,{childList:true,subtree:true});addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(scrollStops,400)})}
 const railSet=on=>{document.body.classList.toggle('rail',on);$('#railBtn').setAttribute('aria-pressed',String(on));$('#railBtn').title=on?'Expand the menu':'Collapse the menu';$('#railBtn').setAttribute('aria-label',on?'Expand the menu':'Collapse the menu to icons')};
 railSet(store.get('bmw_rail')==='1');
 $('#railBtn').addEventListener('click',()=>{const on=!document.body.classList.contains('rail');store.set('bmw_rail',on?'1':'');railSet(on)});
@@ -9631,7 +9645,10 @@ async function openAsset(k,from){
   if(!REF){try{await loadRef();renderAsset()}catch(e){logErr('asset profile: unit list',e)}}
   AP.busy=k;try{await assetHist(k)}catch(e){logErr('asset profile: saved days',e)}AP.busy='';if(AP.k===k)renderAsset();
 }
-function closeAsset(){if(!AP.k)return;AP.k=null;renderAsset();syncUrl();const f=AP.from;AP.from=null;if(f&&document.contains(f))f.focus?.()}
+function closeAsset(){if(!AP.k)return;const k=AP.k;AP.k=null;renderAsset();syncUrl();let f=AP.from;AP.from=null;
+  // the opener may have been redrawn while the profile was open: its replacement, for the same station, takes focus
+  if(f&&!document.contains(f))f=[...document.querySelectorAll('[data-asset]')].find(b=>b.dataset.asset===k&&b.offsetParent!==null)||[...document.querySelectorAll('[data-asset]')].find(b=>b.dataset.asset===k);
+  if(f&&document.contains(f))f.focus?.()}
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-asset]');if(a){e.preventDefault();e.stopPropagation();openAsset(a.dataset.asset,a);return}
   if(!e.target.closest('#asset'))return;
@@ -11512,7 +11529,7 @@ function adReviewTab(){
   return `<div class="adcard"><h3>Review changes</h3>
     <p class="small">Changes made here are <b>staged</b>: they apply to this copy straight away, so you can see their effect, but reach no one else until they are written to the repo, committed and published. Each change is checked, and every one has to be marked as reviewed (with no errors) before Write to repo.</p>
     <p class="small"><b>${R.done} of ${R.ids.length}</b> reviewed${R.err.length?`; <span class="err">${R.err.length} error${R.err.length>1?'s':''} to fix first</span>`:''}${R.ready?'; <span class="ok">ready to write</span>':''}.</p>
-    <div class="scroll"><table class="adtab"><thead><tr><th>Change</th><th>Built-in</th><th>Staged</th><th>Checks</th><th></th></tr></thead><tbody>${R.ids.map(row).join('')}</tbody></table></div>
+    <div class="scroll"><table class="adtab"><thead><tr><th>Change</th><th>Built-in</th><th>Staged</th><th>Checks</th><th><span class="vh">Actions</span></th></tr></thead><tbody>${R.ids.map(row).join('')}</tbody></table></div>
     <div class="btnrow"><button type="button" data-act="rev-all">Mark all that pass as reviewed</button>${R.done?'<button type="button" class="ghost" data-act="rev-none">Clear the reviews</button>':''}</div>
     <p class="small muted">There are no accounts, so the same person makes and approves a change here. The second check is the commit and pull request in the repo, where every change to <code>data/</code> can be seen line by line; a second person's approval inside the page would need accounts (see <code>docs/SUBSCRIPTION_ARCHITECTURE.md</code>, Stage 2).</p></div>`;
 }
@@ -11585,8 +11602,8 @@ function adStations(){
   return src.map(x=>({key:x.key,label:x.label,lead:x.lead,v:Math.abs(x.off)+Math.abs(x.bid)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
 }
 const adFrom=()=>OWN?.stations?.length?(OWN.a===OWN.b?dayLabel(OWN.a):`${dayLabel(OWN.a)} to ${dayLabel(OWN.b)}`):MODEL?dayLabel(MODEL.D):'';
-const adLi=(x,t)=>`<li class="pick" tabindex="0" role="button" data-act="edit" data-t="${t}" data-k="${esc(x.key)}"><span><b>${esc(x.label||stName(x.key))}</b></span><span class="num">${esc(fmtM(x.v))}</span><small>${esc(x.key)}${x.lead?' · '+esc(x.lead):''}</small></li>`;
-const adChanged=t=>{const ks=Object.keys(ADMIN[t]);return ks.length?`<h3>Changed here</h3><ol class="mini">${ks.map(k=>adLi({key:k,v:NaN,label:stName(k)},t)).join('')}</ol>`:''};
+const adLi=(x,t)=>`<li class="pick" tabindex="0" role="option" aria-selected="false" data-act="edit" data-t="${t}" data-k="${esc(x.key)}"><span><b>${esc(x.label||stName(x.key))}</b></span><span class="num">${esc(fmtM(x.v))}</span><small>${esc(x.key)}${x.lead?' · '+esc(x.lead):''}</small></li>`;
+const adChanged=t=>{const ks=Object.keys(ADMIN[t]);return ks.length?`<h3>Changed here</h3><ol class="mini" role="listbox" aria-label="Changed here: choose one to edit">${ks.map(k=>adLi({key:k,v:NaN,label:stName(k)},t)).join('')}</ol>`:''};
 const adInfo=k=>{const i=ADKEYS?.[k]||{};return [i.fuel,i.region?GSP[i.region]:'',i.lead?'lead party '+i.lead:'',i.units?.length?i.units.slice(0,6).join(', ')+(i.units.length>6?'…':''):''].filter(Boolean).map(esc).join(' · ')||"Not in Elexon's reference data"};
 const adFind=(t,ph)=>`<form class="adfind" data-t="${t}"><label class="f">Station<input name="k" list="adKeys" placeholder="${ph}" autocomplete="off"></label><button type="submit">Edit</button></form>`;
 
@@ -11600,14 +11617,14 @@ const sumTxt=()=>{const t=ADS.odraft.reduce((a,r)=>a+(Number(r.share)||0),0);ret
 function adOwners(){
   const need=adStations().filter(x=>ownersOf(x.key,x.lead)[0].via==='none').slice(0,15);
   return `<div class="adgrid"><div>${adFind('owners','Name or code, e.g. SEAB')}
-    <h3>Needs an owner</h3>${need.length?`<p class="small muted">Biggest stations with no owner group in ${esc(adFrom())}.</p><ol class="mini">${need.map(x=>adLi(x,'owners')).join('')}</ol>`:`<p class="small muted">${MODEL||OWN?`Every station with money in ${esc(adFrom())} has an owner group.`:'Load a day or a period on the data tab to list stations without an owner.'}</p>`}
+    <h3>Needs an owner</h3>${need.length?`<p class="small muted">Biggest stations with no owner group in ${esc(adFrom())}.</p><ol class="mini" role="listbox" aria-label="Needs an owner: choose one to edit">${need.map(x=>adLi(x,'owners')).join('')}</ol>`:`<p class="small muted">${MODEL||OWN?`Every station with money in ${esc(adFrom())} has an owner group.`:'Load a day or a period on the data tab to list stations without an owner.'}</p>`}
     ${adBattSug()}${adChanged('owners')}</div><div>${ADS.okey?ownerEditor():'<div class="adcard"><p class="muted">Pick a station to see and change its owner groups.</p></div>'}</div></div>`;
 }
 // batteries with no row in the owner list whose planning-database entry names an operator or developer
 function adBattSug(){
   const L=Object.entries(BATT).filter(([k,b])=>b.r?.op&&!OWNERS[k]).sort((a,b)=>(b[1].mw||0)-(a[1].mw||0));
   if(!L.length)return '';
-  return `<h3>Batteries with a suggested owner</h3><p class="small muted">${L.length} batteries have no owner row, and the planning database names an operator or developer. Open one to check the suggestion before saving.</p><ol class="mini">${L.slice(0,20).map(([k,b])=>`<li class="pick" tabindex="0" role="button" data-act="edit" data-t="owners" data-k="${esc(k)}"><span><b>${esc(stName(k))}</b></span><span class="num">${esc(fmtN(b.mw||0))} MW</span><small>${esc(k)} · suggested ${esc(suggestOwner(b.r.op))} · lead party ${esc(b.lp||'')}</small></li>`).join('')}</ol>${L.length>20?`<p class="small muted">…and ${L.length-20} more; search by name to open them.</p>`:''}`;
+  return `<h3>Batteries with a suggested owner</h3><p class="small muted">${L.length} batteries have no owner row, and the planning database names an operator or developer. Open one to check the suggestion before saving.</p><ol class="mini" role="listbox" aria-label="Batteries with a suggested owner: choose one to edit">${L.slice(0,20).map(([k,b])=>`<li class="pick" tabindex="0" role="option" aria-selected="false" data-act="edit" data-t="owners" data-k="${esc(k)}"><span><b>${esc(stName(k))}</b></span><span class="num">${esc(fmtN(b.mw||0))} MW</span><small>${esc(k)} · suggested ${esc(suggestOwner(b.r.op))} · lead party ${esc(b.lp||'')}</small></li>`).join('')}</ol>${L.length>20?`<p class="small muted">…and ${L.length-20} more; search by name to open them.</p>`:''}`;
 }
 function ownerEditor(){
   const k=ADS.okey,info=ADKEYS?.[k]||{},cur=ownersOf(k,info.lead),ov=ADMIN.owners[k];
@@ -11615,7 +11632,7 @@ function ownerEditor(){
   const sel=(i,v)=>`<select data-i="${i}" data-f="basis" aria-label="Basis"><option value="checked"${/^lead/.test(v)?'':' selected'}>checked</option><option value="lead party"${/^lead/.test(v)?' selected':''}>lead party</option></select>`;
   const rows=ADS.odraft.map((r,i)=>`<tr><td><input data-i="${i}" data-f="owner" value="${esc(r.owner)}" list="adGroups" aria-label="Owner group"></td><td style="width:92px"><input data-i="${i}" data-f="share" type="number" min="0" max="1" step="0.001" value="${esc(r.share)}" aria-label="Share"></td><td style="width:128px">${sel(i,r.basis||'')}</td><td><input data-i="${i}" data-f="source" value="${esc(r.source)}" placeholder="https://…" aria-label="Source"></td><td><input data-i="${i}" data-f="note" value="${esc(r.note)}" aria-label="Note"></td><td style="width:44px"><button type="button" class="ghost" data-act="row-del" data-i="${i}" aria-label="Remove this owner">×</button></td></tr>`).join('');
   return `<div class="adcard"><div class="mphead"><div><h3>${esc(stName(k))} <span class="muted">${esc(k)}</span></h3><div class="small muted">${adInfo(k)}</div></div><span class="tag">${esc(status)}</span></div>
-    <div class="scroll"><table class="adtab"><thead><tr><th>Owner group</th><th>Share</th><th>Basis</th><th>Source</th><th>Note</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="scroll"><table class="adtab"><thead><tr><th>Owner group</th><th>Share</th><th>Basis</th><th>Source</th><th>Note</th><th><span class="vh">Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div>
     ${BATT[k]?.r?.op&&!BASE.owners[k]?`<div class="note small"><b>Planning database:</b> ${esc(BATT[k].r.op)} is the operator or developer of ${esc(BATT[k].r.s)} (${esc(BATT[k].r.st)}, Ref ID ${esc(BATT[k].r.id)}). This is often the developer that got consent, not today's owner, so check it first. <button type="button" data-act="own-suggest">Use ${esc(suggestOwner(BATT[k].r.op))} as the owner</button></div>`:''}
     <p><button type="button" data-act="row-add">Add an owner</button> <span id="adSum" class="small">${sumTxt()}</span></p>
     <p class="small muted">Shares are fractions of the station (0.5 for half) and must add up to 1. "Checked" means you verified the owner against the source; "lead party" means the station's lead party belongs to the group.</p>
@@ -11640,7 +11657,7 @@ function startLoc(k){
 function adLocations(){
   const ki=keyInfo(),need=adStations().filter(x=>!LOC[x.key]&&!ki[x.key]?.ic).slice(0,15);
   return `<div class="adgrid"><div>${adFind('locations','Name or code, e.g. TESLB')}
-    <h3>Needs a location</h3>${need.length?`<p class="small muted">Biggest stations in ${esc(adFrom())} drawn only at their region.</p><ol class="mini">${need.map(x=>adLi(x,'locations')).join('')}</ol>`:`<p class="small muted">${MODEL||OWN?`Every station with money in ${esc(adFrom())} has a location.`:'Load a day or a period on the data tab to list stations without a location.'}</p>`}
+    <h3>Needs a location</h3>${need.length?`<p class="small muted">Biggest stations in ${esc(adFrom())} drawn only at their region.</p><ol class="mini" role="listbox" aria-label="Needs a location: choose one to edit">${need.map(x=>adLi(x,'locations')).join('')}</ol>`:`<p class="small muted">${MODEL||OWN?`Every station with money in ${esc(adFrom())} has a location.`:'Load a day or a period on the data tab to list stations without a location.'}</p>`}
     ${adChanged('locations')}</div><div>${ADS.lkey?locEditor():'<div class="adcard"><p class="muted">Pick a station to set where it sits on the map.</p></div>'}</div></div>`;
 }
 function adMapSvg(){
@@ -11675,7 +11692,7 @@ function adNames(){
   const ks=[...new Set([...Object.keys(CFG.names),...Object.keys(ADMIN.names)])].sort();
   return `<div class="adgrid"><div><form class="adfind" data-t="names" style="flex-wrap:wrap"><label class="f">Station<input name="k" list="adKeys" placeholder="Code, e.g. HUMR" autocomplete="off"></label><label class="f">Display name<input name="n" placeholder="e.g. VPI Immingham"></label><button type="submit">Save name</button></form>
     <p class="small muted">The name shown for a station everywhere in the app. Use it where Elexon's name is only a code or is unclear.</p></div>
-    <div class="adcard"><h3>Names set here or in data/config.json</h3>${ks.length?`<div class="scroll"><table class="adtab"><thead><tr><th>Station</th><th>Name shown</th><th>From</th><th></th></tr></thead><tbody>${ks.map(k=>{const o=ADMIN.names[k];return `<tr><td>${esc(k)}</td><td>${esc(o??CFG.names[k])}${o===''?' <span class="muted">(name removed)</span>':''}</td><td>${o!=null?'changed here':'data/config.json'}</td><td>${o!=null?`<button type="button" class="ghost" data-act="undo" data-t="names" data-k="${esc(k)}">Undo</button>`:`<button type="button" class="ghost" data-act="name-drop" data-k="${esc(k)}">Remove</button>`}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="muted">No extra names yet. Built-in names for the big stations are in the page itself.</p>'}</div></div>`;
+    <div class="adcard"><h3>Names set here or in data/config.json</h3>${ks.length?`<div class="scroll"><table class="adtab"><thead><tr><th>Station</th><th>Name shown</th><th>From</th><th><span class="vh">Actions</span></th></tr></thead><tbody>${ks.map(k=>{const o=ADMIN.names[k];return `<tr><td>${esc(k)}</td><td>${esc(o??CFG.names[k])}${o===''?' <span class="muted">(name removed)</span>':''}</td><td>${o!=null?'changed here':'data/config.json'}</td><td>${o!=null?`<button type="button" class="ghost" data-act="undo" data-t="names" data-k="${esc(k)}">Undo</button>`:`<button type="button" class="ghost" data-act="name-drop" data-k="${esc(k)}">Remove</button>`}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="muted">No extra names yet. Built-in names for the big stations are in the page itself.</p>'}</div></div>`;
 }
 
 /* BSUoS rates */
@@ -11683,7 +11700,7 @@ function adBsuos(){
   if(!ADS.rdraft)ADS.rdraft=clone(BSUOS);
   return `<div class="adcard"><h3>BSUoS rates for the guide</h3>
     <p class="small muted">NESO fixes the balancing charge for six months at a time, from 1 April and 1 October, and publishes drafts in advance. Put "(draft)" in the label of a draft rate and the guide says so. The guide uses the latest rate that has started.</p>
-    <div class="scroll"><table class="adtab"><thead><tr><th>From</th><th>£ per MWh</th><th>Label</th><th></th></tr></thead><tbody>${ADS.rdraft.map((t,i)=>`<tr><td style="width:170px"><input type="date" data-i="${i}" data-rf="from" value="${esc(t.from)}" aria-label="From"></td><td style="width:120px"><input type="number" step="0.01" min="0" data-i="${i}" data-rf="r" value="${esc(t.r)}" aria-label="Rate"></td><td><input data-i="${i}" data-rf="l" value="${esc(t.l)}" aria-label="Label"></td><td style="width:44px"><button type="button" class="ghost" data-act="rate-del" data-i="${i}" aria-label="Remove this rate">×</button></td></tr>`).join('')}</tbody></table></div>
+    <div class="scroll"><table class="adtab"><thead><tr><th>From</th><th>£ per MWh</th><th>Label</th><th><span class="vh">Actions</span></th></tr></thead><tbody>${ADS.rdraft.map((t,i)=>`<tr><td style="width:170px"><input type="date" data-i="${i}" data-rf="from" value="${esc(t.from)}" aria-label="From"></td><td style="width:120px"><input type="number" step="0.01" min="0" data-i="${i}" data-rf="r" value="${esc(t.r)}" aria-label="Rate"></td><td><input data-i="${i}" data-rf="l" value="${esc(t.l)}" aria-label="Label"></td><td style="width:44px"><button type="button" class="ghost" data-act="rate-del" data-i="${i}" aria-label="Remove this rate">×</button></td></tr>`).join('')}</tbody></table></div>
     <div class="btnrow"><button type="button" data-act="rate-add">Add a rate</button><button type="button" class="go" data-act="rate-save">Save</button>${ADMIN.bsuos?'<button type="button" data-act="undo" data-t="bsuos">Undo my change</button>':''}</div></div>`;
 }
 function saveRates(){
@@ -11702,7 +11719,7 @@ function adBounds(){
   const N=ADS.neso,found=N?.groups?new Set(N.groups.map(x=>x.g)):null;
   return `<div class="adcard"><h3>Grid boundaries on the live map</h3>
     <p class="small muted">Each line is a NESO constraint group from its day-ahead flows and limits data. Points run west to east, one "latitude, longitude" per line, traced from NESO's network diagrams. The label sits at the last point unless you give a point number (counting from 0). NESO renames groups when outages change, so check them against NESO now and then.</p>
-    <div class="scroll"><table class="adtab"><thead><tr><th>NESO group</th><th>Short label</th><th>Description</th><th>Points</th><th>Label at</th><th>${found?`NESO ${esc(N.day)}`:''}</th><th></th></tr></thead><tbody>${ADS.gdraft.map((b,i)=>{const ok=found&&found.has(b.g);return `<tr><td style="width:130px"><input data-i="${i}" data-gf="g" value="${esc(b.g)}" aria-label="NESO group"></td><td style="width:120px"><input data-i="${i}" data-gf="short" value="${esc(b.short)}" aria-label="Short label"></td><td><input data-i="${i}" data-gf="l" value="${esc(b.l)}" aria-label="Description"></td><td style="width:170px"><textarea data-i="${i}" data-gf="pts" aria-label="Points">${esc(b.pts)}</textarea></td><td style="width:70px"><input type="number" min="0" data-i="${i}" data-gf="lab" value="${esc(b.lab)}" aria-label="Label at point"></td><td class="${found?(ok?'ok':'bad'):''}" style="width:90px">${found?(ok?'found':'not found'):''}</td><td style="width:44px"><button type="button" class="ghost" data-act="bnd-del" data-i="${i}" aria-label="Remove this boundary">×</button></td></tr>`}).join('')}</tbody></table></div>
+    <div class="scroll"><table class="adtab"><thead><tr><th>NESO group</th><th>Short label</th><th>Description</th><th>Points</th><th>Label at</th><th>${found?`NESO ${esc(N.day)}`:''}</th><th><span class="vh">Actions</span></th></tr></thead><tbody>${ADS.gdraft.map((b,i)=>{const ok=found&&found.has(b.g);return `<tr><td style="width:130px"><input data-i="${i}" data-gf="g" value="${esc(b.g)}" aria-label="NESO group"></td><td style="width:120px"><input data-i="${i}" data-gf="short" value="${esc(b.short)}" aria-label="Short label"></td><td><input data-i="${i}" data-gf="l" value="${esc(b.l)}" aria-label="Description"></td><td style="width:170px"><textarea data-i="${i}" data-gf="pts" aria-label="Points">${esc(b.pts)}</textarea></td><td style="width:70px"><input type="number" min="0" data-i="${i}" data-gf="lab" value="${esc(b.lab)}" aria-label="Label at point"></td><td class="${found?(ok?'ok':'bad'):''}" style="width:90px">${found?(ok?'found':'not found'):''}</td><td style="width:44px"><button type="button" class="ghost" data-act="bnd-del" data-i="${i}" aria-label="Remove this boundary">×</button></td></tr>`}).join('')}</tbody></table></div>
     <div class="btnrow"><button type="button" data-act="bnd-add">Add a boundary</button><button type="button" class="go" data-act="bnd-save">Save</button>${ADMIN.bounds?'<button type="button" data-act="undo" data-t="bounds">Undo my change</button>':''}<button type="button" data-act="neso-check">Check against NESO</button></div>
     ${N?.err?`<p class="small err">${esc(N.err)}</p>`:N?.busy?'<p class="small muted">Asking NESO…</p>':found?`<p class="small">NESO publishes ${N.groups.length} groups for ${esc(N.day)}. Not on the map: ${N.groups.filter(x=>!ADS.gdraft.some(b=>b.g===x.g)).map(x=>`${esc(x.g)} (limit ${esc(fmtN(x.lim))} MW)`).join(', ')||'none'}.</p>`:''}</div>`;
 }
@@ -11820,7 +11837,7 @@ function renderAdmin(){
   if(PAGE!=='admin')return;
   renderAdBar();
   document.querySelectorAll('#adTabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.ad===ADS.tab)));
-  $('#adBody').innerHTML=({owners:adOwners,locations:adLocations,names:adNames,bsuos:adBsuos,bounds:adBounds,health:adHealth,review:adReviewTab,history:adHistory}[ADS.tab]||adOwners)();
+  $('#adBody').innerHTML=`<h2 class="vh">${esc($(`#adTabs [data-ad="${ADS.tab}"]`)?.textContent||'Owners')}</h2>`+({owners:adOwners,locations:adLocations,names:adNames,bsuos:adBsuos,bounds:adBounds,health:adHealth,review:adReviewTab,history:adHistory}[ADS.tab]||adOwners)();
   if(ADS.tab==='health')adHealthAsync();
 }
 async function openAdmin(){

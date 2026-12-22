@@ -22,6 +22,7 @@ block (which wins where both set something), then the design-system tokens at th
 | `--line`, `--axis` | Borders and chart gridlines, axis lines | |
 | `--mist` | Selected or hover backgrounds | |
 | `--green`, `--deep` | Brand and the hero gradient | Not for small text on white (3.1:1) |
+| `--greenD` | Behind white text: primary buttons (`button.go`), the current page's menu icon (WP-033) | 5.4:1 with white |
 | `--link` | Link-style buttons (`.linkbtn`), links in the guide | AA in both themes |
 | `--crit-ink` (`--bad`) | Error text (`.err`), "worse" figures in tables | AA in both themes |
 | `--ok` (`--good`) | "Available", "better" markers where the page already judged so | AA in both themes; do not use to imply a market outcome is good |
