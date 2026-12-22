@@ -1387,6 +1387,86 @@ test('admin: health checks, coverage and caches', async () => {
   assert.equal($('#adLog'), null, 'the error log is a desktop feature');
 });
 
+test('admin improvements (WP-030): audit log, history, checks, review before writing, and source monitoring', async () => {
+  const writes = [];
+  const bmw = () => ({onCheck() {}, getLogin: async () => false, version: async () => '9.9.9', admin: {
+    load: async () => null, save: async () => {}, repoStatus: async () => ({source: true, settings: 'C:\\settings'}), repoRead: async () => ({owners: [], locations: []}),
+    repoWrite: async ch => { writes.push(ch); return {changed: ['data/owners.csv'], problems: []}; },
+    readLog: async () => '', clearLog: async () => {}, openLog() {}, openSettings() {}}});
+  const p = await openAdmin({bmw}), {$, w, text, T} = p;
+  await p.until(() => /Write to repo/.test(text($('#adBar'))));
+  // stage an owner with no source: it is logged and has to be reviewed before Write to repo
+  find(p, 'owners', 'TESLB');
+  field(p, '[data-f=owner][data-i="0"]', 'Battery Co');
+  field(p, '[data-f=share][data-i="0"]', '1');
+  $('[data-act=own-save]').click();
+  await p.until(() => /1 local change/.test(text($('#adBar'))));
+  const L = T.getADLOG();
+  assert.equal(L[0].area, 'owners'); assert.equal(L[0].k, 'TESLB'); assert.equal(L[0].kind, 'staged');
+  assert.equal(L[0].from, 'None'); assert.match(L[0].to, /Battery Co 100% \(checked\)/);
+  assert.equal(JSON.parse(w.localStorage.getItem('bmw_adlog'))[0].k, 'TESLB', 'kept between visits');
+  assert.match(text($('#adBody .adcard')), /Change history \(1\)/);
+  assert.equal($('#adBar [data-act=repo-write]').disabled, true);
+  assert.match(text($('#adBar')), /Review 1 change first/);
+  $('#adBar [data-act=ad-review]').click();
+  assert.match(text($('#adBody')), /Check: Marked checked with no source/);
+  assert.match(text($('#adBody')), /0 of 1 reviewed/);
+  $('#adBody input[data-act=rev]').click();
+  await p.until(() => $('#adBar [data-act=repo-write]').disabled === false);
+  assert.ok(T.admin().rev['owners|TESLB']);
+  assert.match(T.getADLOG()[0].act, /Marked as reviewed/);
+  // changing it again needs a new review
+  $('#adTabs button[data-ad=owners]').click();
+  find(p, 'owners', 'TESLB');
+  field(p, '[data-f=source][data-i="0"]', 'https://example.org/teslb');
+  $('[data-act=own-save]').click();
+  await p.until(() => !T.admin().rev && T.getADLOG()[0].kind === 'changed' && $('#adBar [data-act=repo-write]').disabled);
+  $('#adTabs button[data-ad=review]').click();
+  assert.match(text($('#adBody')), /Passes the checks/);
+  $('[data-act=rev-all]').click();
+  await p.until(() => $('#adBar [data-act=repo-write]').disabled === false);
+  // a reason is required, and the write is logged
+  $('#adBar [data-act=repo-write]').click();
+  $('#adBar [data-act=repo-yes]').click();
+  assert.match(text($('#adBar')), /Say why/);
+  assert.equal(writes.length, 0);
+  $('#adWhy').value = 'Checked the operator';
+  $('#adBar [data-act=repo-yes]').click();
+  await p.until(() => writes.length && /No local changes/.test(text($('#adBar'))));
+  assert.equal(writes[0].owners.TESLB.rows[0].owner, 'Battery Co');
+  assert.equal(writes[0].reason, 'Checked the operator');
+  assert.equal(writes[0].rev, undefined, 'reviews stay in the page');
+  assert.match(T.getADLOG()[0].act, /Written to the repo: Checked the operator/);
+  // the audit log tab and its CSV
+  $('#adTabs button[data-ad=history]').click();
+  assert.match(text($('#adBody')), /Audit log.*Written to the repo/);
+  $('[data-act=adlog-csv]').click();
+  const c = await p.blobText();
+  assert.match(c, /^# Export: Admin audit log/m); assert.match(c, /^time,action,area,station_key,station,change,before,after$/m); assert.match(c, /Checked the operator/);
+  // imports are checked before anything is staged
+  T.importAdmin(JSON.stringify({v: 1, owners: {SEAB: {rows: [{owner: 'X', share: 0.5, basis: 'checked'}]}}}));
+  assert.match(text($('#adBar')), /Nothing was imported: 1 change does not pass the checks \(Owners SEAB: Shares add up to 0\.5/);
+  assert.equal(Object.keys(T.admin().owners).length, 0);
+  // the checks
+  const V = T.adValidate({owners: {}, locations: {A: {lat: 40, lon: 0, basis: 'site'}}, names: {}, bsuos: [{from: '2027-04-01', r: 5, l: 'a'}, {from: '2027-04-01', r: 6, l: 'b'}], bounds: [{g: 'B6', pts: [[55, -3]]}]});
+  assert.ok(V.some(x => x.id === 'locations|A' && x.lvl === 'error' && /outside GB/.test(x.t)));
+  assert.ok(V.some(x => x.id === 'locations|A' && x.lvl === 'warn' && /no source/.test(x.t)));
+  assert.ok(V.some(x => x.id === 'bsuos|' && /same day/.test(x.t)));
+  assert.ok(V.some(x => x.id === 'bounds|' && /two or more points/.test(x.t)));
+  assert.equal([...T.adDiff({owners: {}, locations: {}, names: {SEAB: 'X'}}, {owners: {}, locations: {}, names: {}})].map(x => [x.id, x.kind, x.from, x.to].join('~')).join('|'), ['names|SEAB', 'undone', 'X', T.adVal('names', 'SEAB', {})].join('~'));
+  // Health: sources, missing data, the daily jobs and this visit's problems
+  T.logErr('test: a source', new Error('HTTP 503'));
+  $('#adTabs button[data-ad=health]').click();
+  const h = text($('#adBody'));
+  assert.match(h, /Data sources.*sources:.*failed.*behind/);
+  assert.match(h, /Every part of the day loaded/);
+  assert.match(h, /Daily jobs/);
+  assert.match(h, /Problems during this visit.*HTTP 503/);
+  await p.until(() => /No errors logged/.test(text($('#adLog'))) && /9\.9\.9/.test(text($('#adVer'))) && /cached/.test(text($('#adCache'))));
+  await new Promise(r => setTimeout(r, 50));
+  p.w.close();
+});
+
 test('map zooms in and out with the buttons and keeps markers the same size on screen', async () => {
   const {$, w} = await openPage();
   const vb = () => $('#map svg').getAttribute('viewBox').split(' ').map(Number);
@@ -3844,6 +3924,9 @@ test('public web copies leave out Admin; the desktop app and this computer keep 
   assert.equal(pub.$('#pgAdmin').hidden, true);
   pub.T.showPage('admin');
   assert.equal(pub.$('#pgAdmin').hidden, true, 'cannot be reached another way');
+  const pubUrl = await openPage({url: 'https://constraintiq.example/?p=admin', seed: w => { w.__bmwTest.publicWeb = true; }});
+  assert.equal(pubUrl.$('#pgAdmin').hidden, true, 'not by link either');
+  assert.equal(pubUrl.T.admin().v, 1); pubUrl.w.close();
   assert.equal(pub.$('#pgData').hidden, false);
   const local = await openPage({url: 'http://localhost:8787/', seed: w => { w.__bmwTest.publicWeb = true; }});
   assert.ok(local.$('#side [data-pg=admin]'));

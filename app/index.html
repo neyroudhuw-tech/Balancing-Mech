@@ -1324,6 +1324,8 @@ body.rail .theme{flex-direction:column}
     <button type="button" role="tab" data-ad="bsuos">BSUoS rates</button>
     <button type="button" role="tab" data-ad="bounds">Boundaries</button>
     <button type="button" role="tab" data-ad="health">Health</button>
+    <button type="button" role="tab" data-ad="review">Review changes</button>
+    <button type="button" role="tab" data-ad="history">Audit log</button>
   </nav>
   <div id="adBody"></div>
   <input type="file" id="adImport" accept=".json,application/json" hidden>
@@ -11328,10 +11330,12 @@ async function loadAdmin(){
   let o=null;
   try{o=ADM?await ADM.load():JSON.parse(store.get('bmw_admin')||'null')}catch(e){logErr('admin: reading local changes',e)}
   if(o&&o.v===1)ADMIN={...blankAdmin(),...o};
+  ADPREV=clone(ADMIN);
   if(adminCount()){applyAdmin();fillTar();renderGuide()}
   renderAdmin();
 }
 async function saveAdmin(note){
+  adRecord(note);
   const n=adminCount();ADMIN.updated=new Date().toISOString();
   try{
     if(ADM)await ADM.save(n?ADMIN:null);
@@ -11339,6 +11343,153 @@ async function saveAdmin(note){
     ADS.msg=note?{t:note,ok:1}:null;
   }catch(e){logErr('admin: saving local changes',e);ADS.msg={t:`Could not save on this computer: ${e.message||e}. The change applies until the app closes.`}}
   applyAdmin();refreshViews();renderAdmin();
+}
+
+/* WP-030: audit log, validation, and review before writing to the repo */
+const AD_LOG_MAX=500,AD_AREAS={owners:'Owners',locations:'Location',names:'Name',bsuos:'BSUoS rates',bounds:'Boundaries'};
+let ADLOG=(()=>{try{const a=JSON.parse(store.get('bmw_adlog')||'[]');return Array.isArray(a)?a:[]}catch(_){return []}})();
+let ADPREV=null;   // the local changes as last saved, so each save can say what it changed
+const adEntry=(A,area,k)=>area==='bsuos'||area==='bounds'?A[area]:A[area]?.[k];
+// every staged change, as area|key
+const adIds=A=>[...['owners','locations','names'].flatMap(t=>Object.keys(A[t]||{}).map(k=>t+'|'+k)),...(A.bsuos?['bsuos|']:[]),...(A.bounds?['bounds|']:[])];
+const adSplit=id=>{const i=id.indexOf('|');return [id.slice(0,i),id.slice(i+1)]};
+// what the app shows for one item with the changes A laid over the built-in data, in words
+function adVal(area,k,A){
+  const shr=v=>fmtN(Number(v)*100,Number(v)*100%1?1:0)+'%';
+  if(area==='owners'){const v=A.owners?.[k];if(v)return v.del?'No owner row (falls back to its lead party)':v.rows.map(r=>`${r.owner} ${shr(r.share)} (${r.basis||'checked'})`).join('; ');
+    const b=BASE.owners[k];return b?b.map(([o,x])=>`${o} ${shr(x)}`).join('; ')+(BASE.via.includes(k)?' (lead party)':''):'None'}
+  if(area==='locations'){const v=A.locations?.[k];if(v)return v.del?'None (drawn at its region)':`${v.lat}, ${v.lon} (${v.basis})`;
+    const b=BASE.loc[k];return b?`${b[0]}, ${b[1]} (${BASE.approx.includes(k)?'approximate':'site'})`:'None'}
+  if(area==='names'){if(A.names&&k in A.names)return A.names[k]||'Name removed';return BASE.names[k]||'None'}
+  if(area==='bsuos'){const r=A.bsuos||BASE.bsuos,l=r[r.length-1];return `${r.length} rate${r.length>1?'s':''}${l?`, the latest ${l.l} from ${l.from} at £${l.r}/MWh`:''}`}
+  if(area==='bounds'){const r=A.bounds||BASE.bounds;return `${r.length} boundar${r.length>1?'ies':'y'}: ${r.map(b=>b.g).join(', ')}`}
+  return '';
+}
+// what changed between two sets of local changes
+function adDiff(prev,next){
+  const out=[];
+  for(const id of [...new Set([...adIds(prev),...adIds(next)])]){
+    const [area,k]=adSplit(id),a=adEntry(prev,area,k),b=adEntry(next,area,k);
+    if(JSON.stringify(a??null)===JSON.stringify(b??null))continue;
+    out.push({id,area,k,from:adVal(area,k,prev),to:adVal(area,k,next),kind:b==null?'undone':a==null?'staged':'changed'});
+  }
+  return out;
+}
+function adLogPut(e){
+  ADLOG.unshift({t:new Date().toISOString(),...e});if(ADLOG.length>AD_LOG_MAX)ADLOG.length=AD_LOG_MAX;
+  try{localStorage.setItem('bmw_adlog',JSON.stringify(ADLOG))}catch(err){logErr('admin: keeping the audit log',err)}
+}
+// called by saveAdmin: log each change, and a changed item has to be reviewed again
+function adRecord(note){
+  const ch=adDiff(ADPREV||blankAdmin(),ADMIN);
+  for(const c of ch.reverse())adLogPut({act:note||'Saved',area:c.area,k:c.k,name:c.k?stName(c.k):'',kind:c.kind,from:c.from,to:c.to});
+  const rev=ADMIN.rev||{},ids=new Set(adIds(ADMIN));
+  for(const c of ch)delete rev[c.id];
+  for(const id of Object.keys(rev))if(!ids.has(id))delete rev[id];
+  if(Object.keys(rev).length)ADMIN.rev=rev;else delete ADMIN.rev;
+  ADPREV=clone(ADMIN);
+}
+// checks on every staged change: errors stop Write to repo, warnings are for the reviewer
+function adValidate(A){
+  const out=[],add=(id,lvl,t)=>out.push({id,lvl,t}),day=/^\d{4}-\d\d-\d\d$/;
+  for(const [k,v] of Object.entries(A.owners||{})){const id='owners|'+k;
+    if(!v||typeof v!=='object'){add(id,'error','Not an owner change.');continue}
+    if(v.del){if(!BASE.owners[k])add(id,'warn','Removes a mapping the built-in data does not have.');continue}
+    const rows=Array.isArray(v.rows)?v.rows:[];
+    if(!rows.length){add(id,'error','No owner groups.');continue}
+    if(rows.some(r=>!String(r.owner||'').trim()))add(id,'error','An owner group has no name.');
+    if(rows.some(r=>!(Number(r.share)>0&&Number(r.share)<=1)))add(id,'error','Each share should be above 0 and at most 1.');
+    const t=rows.reduce((a,r)=>a+(Number(r.share)||0),0);if(Math.abs(t-1)>.001)add(id,'error',`Shares add up to ${fmtN(t,3)}, not 1.`);
+    if(new Set(rows.map(r=>String(r.owner||'').trim().toLowerCase())).size<rows.length)add(id,'error','An owner group appears twice.');
+    if(rows.some(r=>r.basis&&!/^(checked|lead party)$/.test(r.basis)))add(id,'error','Basis should be "checked" or "lead party".');
+    if(rows.some(r=>(r.basis||'checked')==='checked'&&!String(r.source||'').trim()))add(id,'warn','Marked checked with no source: the owner map\'s checked rows name where the owner was verified.');
+    if(ADKEYS&&REF&&!ADKEYS[k]?.units?.length)add(id,'warn','Not in Elexon\'s reference data: check the code.');
+  }
+  for(const [k,v] of Object.entries(A.locations||{})){const id='locations|'+k;
+    if(!v||typeof v!=='object'){add(id,'error','Not a location change.');continue}
+    if(v.del){if(!BASE.loc[k])add(id,'warn','Removes a location the built-in data does not have.');continue}
+    const la=Number(v.lat),lo=Number(v.lon);
+    if(!isFinite(la)||!isFinite(lo))add(id,'error','No latitude and longitude.');else if(!inGB(la,lo))add(id,'error',`${la}, ${lo} is outside GB.`);
+    if(v.basis!=='site'&&v.basis!=='approximate')add(id,'error','Basis should be "site" or "approximate".');
+    if(v.basis==='site'&&!String(v.source||'').trim())add(id,'warn','Marked as a site with no source.');
+    if(ADKEYS&&REF&&!ADKEYS[k]?.units?.length)add(id,'warn','Not in Elexon\'s reference data: check the code.');
+  }
+  for(const [k,v] of Object.entries(A.names||{})){const id='names|'+k;
+    if(typeof v!=='string')add(id,'error','A name should be text.');else if(v.length>80)add(id,'warn','Longer than 80 characters.');
+  }
+  if(A.bsuos){const r=A.bsuos;
+    if(!Array.isArray(r)||!r.length)add('bsuos|','error','No rates.');
+    else{for(const t of r){if(!day.test(String(t?.from||'')))add('bsuos|','error','A rate has no start date.');else if(!(Number(t.r)>0))add('bsuos|','error',`The rate from ${t.from} is not above 0.`);if(!String(t?.l||'').trim())add('bsuos|','error','A rate has no label.')}
+      if(new Set(r.map(t=>t?.from)).size<r.length)add('bsuos|','error','Two rates start on the same day.');
+      if(r.some((t,i)=>i&&t.from<=r[i-1].from))add('bsuos|','error','Rates are out of date order.')}
+  }
+  if(A.bounds){const r=A.bounds;
+    if(!Array.isArray(r)||!r.length)add('bounds|','error','No boundaries.');
+    else{for(const b of r){const g=String(b?.g||'').trim();if(!g){add('bounds|','error','A boundary has no NESO group.');continue}
+        const p=Array.isArray(b.pts)?b.pts:[];if(p.length<2||p.some(x=>!Array.isArray(x)||x.length!==2||!x.every(Number.isFinite)))add('bounds|','error',`${g}: needs two or more points.`);
+        else if(p.some(([a,c])=>!(a>=49&&a<=61.5&&c>=-11&&c<=10)))add('bounds|','error',`${g}: a point is off the map.`)}
+      if(new Set(r.map(b=>b?.g)).size<r.length)add('bounds|','error','A NESO group appears twice.')}
+  }
+  return out;
+}
+const adIssuesFor=(V,id)=>V.filter(x=>x.id===id);
+function adReview(){
+  const ids=adIds(ADMIN),V=adValidate(ADMIN),rev=ADMIN.rev||{};
+  const err=V.filter(x=>x.lvl==='error'),done=ids.filter(id=>rev[id]).length;
+  return {ids,V,rev,err,done,ready:ids.length>0&&!err.length&&done===ids.length};
+}
+function adReviewTab(){
+  const R=adReview();
+  if(!R.ids.length)return `<div class="adcard"><h3>Review changes</h3><p class="muted">No staged changes. Changes made on the other tabs are listed here to be checked before they are written to the repo.</p></div>`;
+  const row=id=>{const [area,k]=adSplit(id),iss=adIssuesFor(R.V,id),bad=iss.some(x=>x.lvl==='error');
+    return `<tr><td><b>${esc(AD_AREAS[area])}</b>${k?`<br><span class="small">${esc(stName(k))} <span class="muted">${esc(k)}</span></span>`:''}</td><td class="small">${esc(adVal(area,k,{}))}</td><td class="small">${esc(adVal(area,k,ADMIN))}</td>
+      <td class="small">${iss.length?iss.map(x=>`<div class="${x.lvl==='error'?'err':'adwarn'}">${x.lvl==='error'?'Error':'Check'}: ${esc(x.t)}</div>`).join(''):'<span class="ok">Passes the checks</span>'}</td>
+      <td><label class="small"><input type="checkbox" data-act="rev" data-id="${esc(id)}"${R.rev[id]?' checked':''}${bad?' disabled':''}> Reviewed</label>${R.rev[id]?`<div class="small muted">${esc(dsWhen(R.rev[id]))}</div>`:''}</td></tr>`};
+  return `<div class="adcard"><h3>Review changes</h3>
+    <p class="small">Changes made here are <b>staged</b>: they apply to this copy straight away, so you can see their effect, but reach no one else until they are written to the repo, committed and published. Each change is checked, and every one has to be marked as reviewed (with no errors) before Write to repo.</p>
+    <p class="small"><b>${R.done} of ${R.ids.length}</b> reviewed${R.err.length?`; <span class="err">${R.err.length} error${R.err.length>1?'s':''} to fix first</span>`:''}${R.ready?'; <span class="ok">ready to write</span>':''}.</p>
+    <div class="scroll"><table class="adtab"><thead><tr><th>Change</th><th>Built-in</th><th>Staged</th><th>Checks</th><th></th></tr></thead><tbody>${R.ids.map(row).join('')}</tbody></table></div>
+    <div class="btnrow"><button type="button" data-act="rev-all">Mark all that pass as reviewed</button>${R.done?'<button type="button" class="ghost" data-act="rev-none">Clear the reviews</button>':''}</div>
+    <p class="small muted">There are no accounts, so the same person makes and approves a change here. The second check is the commit and pull request in the repo, where every change to <code>data/</code> can be seen line by line; a second person's approval inside the page would need accounts (see <code>docs/SUBSCRIPTION_ARCHITECTURE.md</code>, Stage 2).</p></div>`;
+}
+function adSetRev(ids,on){
+  const rev=ADMIN.rev||{},t=new Date().toISOString();
+  for(const id of ids){if(on)rev[id]=t;else delete rev[id]}
+  if(Object.keys(rev).length)ADMIN.rev=rev;else delete ADMIN.rev;
+  adLogPut({act:on?'Marked as reviewed':'Review cleared',area:'review',k:'',name:'',kind:'review',from:'',to:ids.map(id=>{const [a,k]=adSplit(id);return AD_AREAS[a]+(k?' '+k:'')}).join(', ')});
+  ADPREV=clone(ADMIN);
+  saveAdmin();
+}
+// the audit log and each item's history
+const AD_LOG_HEAD=['time','action','area','station_key','station','change','before','after'];
+const adLogRows=()=>ADLOG.map(e=>[e.t,e.act,AD_AREAS[e.area]||e.area,e.k||'',e.name||'',e.kind||'',e.from||'',e.to||'']);
+function adHistory(){
+  const N=200;
+  return `<div class="adcard"><h3>Audit log</h3>
+    <p class="small muted">Every change made on this page ${esc(HERE)}: what was staged, changed, undone, reviewed, imported, exported and written to the repo, with the value before and after. The latest ${AD_LOG_MAX} are kept; nothing is sent anywhere. Changes written to the owner map are also in <code>data/owners-changes.csv</code>, the repo's own history.</p>
+    ${ADLOG.length?`<div class="scroll"><table class="adtab"><thead><tr><th>When</th><th>Action</th><th>What</th><th>Before</th><th>After</th></tr></thead><tbody>${ADLOG.slice(0,N).map(e=>`<tr><td class="small">${esc(dsWhen(e.t))}</td><td class="small">${esc(e.act)}${e.kind&&!/review|repo|export/.test(e.kind)?` <span class="muted">(${esc(e.kind)})</span>`:''}</td><td class="small">${esc(AD_AREAS[e.area]||'')}${e.k?` ${esc(e.name||e.k)} <span class="muted">${esc(e.k)}</span>`:''}</td><td class="small">${esc(e.from||'')}</td><td class="small">${esc(e.to||'')}</td></tr>`).join('')}</tbody></table></div>${ADLOG.length>N?`<p class="small muted">The latest ${N} of ${ADLOG.length}; the CSV has them all.</p>`:''}
+    <div class="btnrow"><button type="button" data-act="adlog-csv">Download the audit log (CSV)</button></div>`:'<p class="small muted">Nothing changed here yet.</p>'}</div>`;
+}
+function adHistFor(area,k){
+  const L=ADLOG.filter(e=>e.area===area&&e.k===k),O=area==='owners'?ownHistory(k):[];
+  if(!L.length&&!O.length)return `<p class="small muted">No change history for this station${area==='owners'?' here or in the owner map\'s log':' here'}.</p>`;
+  return `<details class="aphist"><summary class="small">Change history (${L.length+O.length})</summary><ul class="small">
+    ${L.map(e=>`<li>${esc(dsWhen(e.t))}: ${esc(e.act)} <span class="muted">(here)</span>. ${esc(e.from)} → ${esc(e.to)}</li>`).join('')}
+    ${O.map(e=>`<li>${esc(dayLabel(e.d))}: ${esc(e.c)} ${esc(e.o)} ${esc(fmtN(e.s*100))}% (${esc(e.basis)}). ${esc(e.why)} <span class="muted">(owner map log, ${esc(e.by)})</span></li>`).join('')}</ul></details>`;
+}
+// Health: the sources, missing parts of the loaded day, the daily jobs and this visit's problems
+function adMonitor(){
+  const S=DATASETS.map(d=>({d,st:dsStatus(d),s:DSOK[d.id]||{}})),n=k=>S.filter(x=>x.st.k===k).length;
+  const bad=S.filter(x=>x.st.k==='bad'),behind=S.filter(x=>x.st.k==='behind'),M=MODEL,miss=[];
+  if(M){for(const k of M.failed||[])miss.push(CTX_NAMES[k]||k);if(M.stackFail)miss.push(`${M.stackFail} of ${M.stackN} half-hours of acceptances`);if(M.pnFail)miss.push(`physical notifications for ${M.pnFail} unit${M.pnFail>1?'s':''}`);if(M.bnd===null)miss.push('boundary forecasts')}
+  return `<h3>Data sources</h3>
+    <p class="small">${S.length} sources: <span class="dsst ok">${n('ok')} loaded or built in</span> <span class="dsst bad">${n('bad')} failed</span> <span class="dsst behind">${n('behind')} behind</span> <span class="dsst none">${n('none')} not loaded ${esc(HERE)} yet</span></p>
+    ${bad.length?`<ul class="adchecks">${bad.map(x=>`<li class="adwarn"><b>${esc(x.d.n)}</b> (${esc(x.d.prov)}): the last attempt failed ${esc(dsWhen(x.s.fail))}${x.s.err?`: ${esc(x.s.err)}`:''}.</li>`).join('')}</ul>`:''}
+    ${behind.length?`<ul class="adchecks">${behind.map(x=>`<li class="adwarn"><b>${esc(x.d.n)}</b>: ${esc(x.st.t)}.</li>`).join('')}</ul>`:''}
+    ${!bad.length&&!behind.length?'<p class="small muted">No source has failed or fallen behind on this visit.</p>':''}
+    <div class="btnrow"><button type="button" data-act="ad-fresh">Open Data freshness</button></div>
+    <h3>Missing data${M?' for '+esc(dayLabel(M.D)):''}</h3>${!M?'<p class="small muted">Load a day to check that every part of it loaded.</p>':miss.length?`<p class="small adwarn">Incomplete: ${esc(miss.join(', '))} did not load. The day is not cached, so loading it again retries.</p>`:`<p class="small">Every part of the day loaded.${dayStale(M)?' <span class="dsst behind">Fetched over an hour ago and still being revised.</span>':''}</p>`}
+    ${jobHtml()}${errLogHtml()}`;
 }
 
 // Every station key the app knows, with what Elexon says about it
@@ -11404,7 +11555,7 @@ function ownerEditor(){
     ${BATT[k]?.r?.op&&!BASE.owners[k]?`<div class="note small"><b>Planning database:</b> ${esc(BATT[k].r.op)} is the operator or developer of ${esc(BATT[k].r.s)} (${esc(BATT[k].r.st)}, Ref ID ${esc(BATT[k].r.id)}). This is often the developer that got consent, not today's owner, so check it first. <button type="button" data-act="own-suggest">Use ${esc(suggestOwner(BATT[k].r.op))} as the owner</button></div>`:''}
     <p><button type="button" data-act="row-add">Add an owner</button> <span id="adSum" class="small">${sumTxt()}</span></p>
     <p class="small muted">Shares are fractions of the station (0.5 for half) and must add up to 1. "Checked" means you verified the owner against the source; "lead party" means the station's lead party belongs to the group.</p>
-    <div class="btnrow"><button type="button" class="go" data-act="own-save">Save</button>${ov?`<button type="button" data-act="undo" data-t="owners" data-k="${esc(k)}">Undo my change</button>`:''}${BASE.owners[k]&&!ov?.del?'<button type="button" data-act="own-del">Remove mapping</button>':''}<button type="button" class="ghost" data-act="close">Close</button></div></div>`;
+    <div class="btnrow"><button type="button" class="go" data-act="own-save">Save</button>${ov?`<button type="button" data-act="undo" data-t="owners" data-k="${esc(k)}">Undo my change</button>`:''}${BASE.owners[k]&&!ov?.del?'<button type="button" data-act="own-del">Remove mapping</button>':''}<button type="button" class="ghost" data-act="close">Close</button></div>${adHistFor('owners',k)}</div>`;
 }
 function saveOwner(){
   const k=ADS.okey,rows=ADS.odraft.map(r=>({owner:String(r.owner||'').trim(),share:Number(r.share),basis:r.basis||'checked',source:String(r.source||'').trim(),note:String(r.note||'').trim()})).filter(r=>r.owner);
@@ -11445,7 +11596,7 @@ function locEditor(){
     ${inp('source','Source (link or note)')}
     <p class="small muted">Click the map to place it, or type exact coordinates from a site plan. Grey dots are stations already placed.</p>
     <div class="admap"><div id="adMap">${adMapSvg()}</div><div class="mapctl"><button type="button" data-act="lz" data-z="2" aria-label="Zoom in">+</button><button type="button" data-act="lz" data-z="0.5" aria-label="Zoom out">−</button></div></div>
-    <div class="btnrow"><button type="button" class="go" data-act="loc-save">Save</button>${ov?`<button type="button" data-act="undo" data-t="locations" data-k="${esc(k)}">Undo my change</button>`:''}${BASE.loc[k]&&!ov?.del?'<button type="button" data-act="loc-del">Remove location</button>':''}<button type="button" class="ghost" data-act="close">Close</button></div></div>`;
+    <div class="btnrow"><button type="button" class="go" data-act="loc-save">Save</button>${ov?`<button type="button" data-act="undo" data-t="locations" data-k="${esc(k)}">Undo my change</button>`:''}${BASE.loc[k]&&!ov?.del?'<button type="button" data-act="loc-del">Remove location</button>':''}<button type="button" class="ghost" data-act="close">Close</button></div>${adHistFor('locations',k)}</div>`;
 }
 function saveLoc(){
   const k=ADS.lkey,d=ADS.ldraft,la=parseFloat(d.lat),lo=parseFloat(d.lon);
@@ -11542,6 +11693,7 @@ function adHealth(){
   }
   return `<div class="adgrid"><div>
     <h3>Data checks</h3>${checks.length?`<ul class="adchecks">${checks.map(c=>`<li class="adwarn">${esc(c)}</li>`).join('')}</ul>`:'<p class="small">Everything checks out: owner shares add up, locations are in GB and the BSUoS rate is current.</p>'}
+    ${adMonitor()}
     <h3>Coverage${M?' for '+esc(dayLabel(M.D)):''}</h3>${cov||'<p class="small muted">Load a day on the data tab to see how much is mapped.</p>'}
     <h3>Caches</h3><p class="small" id="adCache">Counting…</p>
     <div class="btnrow"><button type="button" data-act="cache-days">Clear cached days</button><button type="button" data-act="cache-ref">Refresh reference data</button></div>
@@ -11588,9 +11740,11 @@ function renderAdBar(){
     ...Object.keys(ADMIN.names).map(k=>['names',k,`Name of ${k}: ${ADMIN.names[k]||'removed'}`]),
     ...(ADMIN.bsuos?[['bsuos','','BSUoS rates']]:[]),...(ADMIN.bounds?[['bounds','','Grid boundaries']]:[])];
   let h=`<div class="grow"><b>${n?`${n} local change${n>1?'s':''}`:'No local changes'}</b> <span class="muted small">${n?`kept on this computer${ADM?' in the settings folder':' in this browser'}`:'Everything shown is the built-in data.'}</span></div>`;
-  if(ADS.confirm)h+=`<span class="small">Write ${n} change${n>1?'s':''} into data/ and app/index.html?</span>${Object.keys(ADMIN.owners||{}).length?`<label class="f">Why (kept in the owner change history)<input id="adWhy" maxlength="200" placeholder="Source checked, or what was corrected"></label>`:''}<button type="button" class="go" data-act="repo-yes">Yes, write them</button><button type="button" data-act="repo-no">Cancel</button>`;
+  if(ADS.confirm)h+=`<span class="small">Write ${n} change${n>1?'s':''} into data/ and app/index.html?</span><label class="f">Why (required: kept in the audit log${Object.keys(ADMIN.owners||{}).length?' and the owner change history':''})<input id="adWhy" maxlength="200" placeholder="Source checked, or what was corrected"></label><button type="button" class="go" data-act="repo-yes">Yes, write them</button><button type="button" data-act="repo-no">Cancel</button>`;
   else{
-    if(src)h+=`<button type="button" class="go" data-act="repo-write"${n?'':' disabled'}>Write to repo</button>`;
+    if(src){const R=adReview();h+=`<button type="button" class="go" data-act="repo-write"${R.ready?'':' disabled'}>Write to repo</button>`;
+      if(n&&!R.ready)h+=`<button type="button" class="ghost" data-act="ad-review">${R.err.length?`${R.err.length} error${R.err.length>1?'s':''} to fix`:`Review ${R.ids.length-R.done} change${R.ids.length-R.done>1?'s':''} first`}</button>`}
+    else if(n){const R=adReview();h+=`<button type="button" class="ghost" data-act="ad-review">${R.err.length?`Review changes: ${R.err.length} error${R.err.length>1?'s':''}`:`Review changes (${R.done} of ${R.ids.length})`}</button>`}
     h+=`<button type="button" data-act="export"${n?'':' disabled'}>Export changes</button><button type="button" data-act="import">Import changes</button>${ADS.undoAll?'<button type="button" data-act="restore">Restore discarded changes</button>':`<button type="button" data-act="discard"${n?'':' disabled'}>Discard all</button>`}`;
   }
   if(n)h+=`<details class="adlist"><summary>What has changed</summary><ul>${list.map(([t,k,l])=>`<li>${esc(l)}<button type="button" class="ghost" data-act="undo" data-t="${t}" data-k="${esc(k)}">Undo</button></li>`).join('')}</ul></details>`;
@@ -11602,7 +11756,7 @@ function renderAdmin(){
   if(PAGE!=='admin')return;
   renderAdBar();
   document.querySelectorAll('#adTabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.ad===ADS.tab)));
-  $('#adBody').innerHTML=({owners:adOwners,locations:adLocations,names:adNames,bsuos:adBsuos,bounds:adBounds,health:adHealth}[ADS.tab]||adOwners)();
+  $('#adBody').innerHTML=({owners:adOwners,locations:adLocations,names:adNames,bsuos:adBsuos,bounds:adBounds,health:adHealth,review:adReviewTab,history:adHistory}[ADS.tab]||adOwners)();
   if(ADS.tab==='health')adHealthAsync();
 }
 async function openAdmin(){
@@ -11612,26 +11766,38 @@ async function openAdmin(){
   await adKeys();adGroups();renderAdmin();
 }
 async function repoWrite(){
+  const why=($('#adWhy')?.value||'').trim(),R=adReview();
+  if(!why)return adErr('Say why these changes are being written: it is kept in the audit log.');
+  if(!R.ready){ADS.confirm=false;return adErr(R.err.length?'Fix the errors under Review changes first.':'Mark every change as reviewed under Review changes first.')}
   ADS.confirm=false;ADS.msg={t:'Writing…',ok:1};renderAdBar();
   try{
-    const why=($('#adWhy')?.value||'').trim(),r=await ADM.repoWrite({...clone(ADMIN),reason:why}),keep=clone(ADMIN);
+    const items=R.ids.map(id=>{const [a,k]=adSplit(id);return {a,k,from:adVal(a,k,{}),to:adVal(a,k,ADMIN)}});
+    const body=clone(ADMIN);delete body.rev;
+    const r=await ADM.repoWrite({...body,reason:why}),keep=clone(ADMIN);
+    for(const x of items)adLogPut({act:'Written to the repo: '+why,area:x.a,k:x.k,name:x.k?stName(x.k):'',kind:'repo',from:x.from,to:x.to});
     // the repo now holds these changes: make them the built-in data until the next reload, and clear them here
     applyAdmin();Object.assign(BASE,snapshot());for(const [k,v] of Object.entries(keep.names))if(v)CFG.names[k]=v;else delete CFG.names[k];
-    ADMIN=blankAdmin();await ADM.save(null);
+    ADMIN=blankAdmin();ADPREV=clone(ADMIN);await ADM.save(null);
     ADS.repoData=await ADM.repoRead();ADS.undoAll=null;
     ADS.msg={ok:1,t:`Written into ${r.changed.join(', ')||'no files (nothing differed)'}.${r.problems.length?' Sync warnings: '+r.problems.join('; ')+'.':''} Run npm test, then commit. Local changes cleared.`};
   }catch(e){logErr('admin: writing to the repo',e);ADS.msg={t:'Could not write to the repo: '+(e.message||e)+'. Nothing was cleared.'}}
   renderAdmin();
 }
 function exportAdmin(){
+  adLogPut({act:'Exported the changes',area:'export',k:'',name:'',kind:'export',from:'',to:`${adminCount()} change${adminCount()===1?'':'s'}`});
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(ADMIN,null,1)],{type:'application/json'}));
   a.download=`constraintiq-changes-${londonToday()}.json`;document.body.appendChild(a);a.click();a.remove();
 }
 function importAdmin(text){
   let o;try{o=JSON.parse(text)}catch(e){return adErr('That file is not valid JSON.')}
   if(!o||o.v!==1)return adErr('That file is not a ConstraintIQ changes export.');
-  for(const t of ['owners','locations','names'])Object.assign(ADMIN[t],o[t]||{});
-  if(o.bsuos)ADMIN.bsuos=o.bsuos;if(o.bounds)ADMIN.bounds=o.bounds;
+  // check what comes in before any of it is staged
+  const inc={...blankAdmin(),owners:{...(o.owners||{})},locations:{...(o.locations||{})},names:{...(o.names||{})},bsuos:o.bsuos||null,bounds:o.bounds||null};
+  for(const t of ['owners','locations','names'])if(typeof inc[t]!=='object'||Array.isArray(inc[t]))return adErr(`That file's ${t} are not in the right shape.`);
+  const bad=adValidate(inc).filter(x=>x.lvl==='error');
+  if(bad.length)return adErr(`Nothing was imported: ${bad.length} change${bad.length>1?'s do':' does'} not pass the checks (${bad.slice(0,3).map(x=>{const [a,k]=adSplit(x.id);return `${AD_AREAS[a]}${k?' '+k:''}: ${x.t}`}).join('; ')}${bad.length>3?'; …':''}).`);
+  for(const t of ['owners','locations','names'])Object.assign(ADMIN[t],inc[t]);
+  if(inc.bsuos)ADMIN.bsuos=inc.bsuos;if(inc.bounds)ADMIN.bounds=inc.bounds;
   ADS.odraft&&startOwner(ADS.okey);ADS.ldraft&&startLoc(ADS.lkey);ADS.rdraft=null;ADS.gdraft=null;
   saveAdmin('Imported the changes.');
 }
@@ -11688,6 +11854,12 @@ $('#pgAdmin').addEventListener('click',e=>{
     'repo-write':()=>{ADS.confirm=true;renderAdBar()},
     'repo-no':()=>{ADS.confirm=false;renderAdBar()},
     'repo-yes':repoWrite,
+    rev:()=>adSetRev([b.dataset.id],b.checked),
+    'rev-all':()=>{const R=adReview(),bad=new Set(R.err.map(x=>x.id));adSetRev(R.ids.filter(id=>!bad.has(id)&&!R.rev[id]),true)},
+    'rev-none':()=>adSetRev(Object.keys(ADMIN.rev||{}),false),
+    'ad-review':()=>{ADS.tab='review';ADS.msg=null;renderAdmin()},
+    'adlog-csv':()=>csv(`constraintiq-admin-audit-log-${londonToday()}.csv`,[AD_LOG_HEAD,...adLogRows()],{title:'Admin audit log'}),
+    'ad-fresh':()=>{CATT='fresh';store.set('bmw_cattab',CATT);DSSEL='';showPage('products')},
     export:exportAdmin,
     import:()=>$('#adImport').click(),
     discard:()=>{ADS.undoAll=clone(ADMIN);ADMIN=blankAdmin();ADS.rdraft=ADS.gdraft=null;if(ADS.okey)startOwner(ADS.okey);if(ADS.lkey)startLoc(ADS.lkey);saveAdmin('Discarded all local changes.')},
@@ -11698,7 +11870,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{dsCredits,ELX_CREDIT,DSI,redact,logErr,aiWebKey,fetchRT,jobHealth,jobHtml,ERRLOG,dayStale,getBRIEF:()=>BRIEF_HIST,setBRIEF:(a,st)=>{BRIEF_HIST=a;BRIEF_ST=st},ownTrace,ownHistory,OWNER_LOG,OWNER_ED,OWNER_REF,OWN_LOCAL,unmappedRows,ownMapCsvRows,ownCorrMail,ownEdTxt,DQ,DQ_KEYS,dqTag,dqRec,dqHtml,dqWords,DS_ST,PROD_DQ,prodDq,dsSt,ownDq,dayRec,costRec,dqLegend,evNorthSouth,loadLight,finDay,upOf,downOf,downUnits,recvOf,accPrice,perMWyr,alRecv,repStd,repAudit,REP_PARTS,REP_BM_LIMITS,csvMeta,madeAt,rsShown,rsWords,RS,arCmpReport,getREPFMT:()=>REPFMT,ALS,AL_TYPES,alCheck,alEval,alClean,alPlan,alDay,getAL:()=>AL,renderAlerts,qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{importAdmin,adDiff,adValidate,adVal,adReview,adMonitor,getADLOG:()=>ADLOG,dsCredits,ELX_CREDIT,DSI,redact,logErr,aiWebKey,fetchRT,jobHealth,jobHtml,ERRLOG,dayStale,getBRIEF:()=>BRIEF_HIST,setBRIEF:(a,st)=>{BRIEF_HIST=a;BRIEF_ST=st},ownTrace,ownHistory,OWNER_LOG,OWNER_ED,OWNER_REF,OWN_LOCAL,unmappedRows,ownMapCsvRows,ownCorrMail,ownEdTxt,DQ,DQ_KEYS,dqTag,dqRec,dqHtml,dqWords,DS_ST,PROD_DQ,prodDq,dsSt,ownDq,dayRec,costRec,dqLegend,evNorthSouth,loadLight,finDay,upOf,downOf,downUnits,recvOf,accPrice,perMWyr,alRecv,repStd,repAudit,REP_PARTS,REP_BM_LIMITS,csvMeta,madeAt,rsShown,rsWords,RS,arCmpReport,getREPFMT:()=>REPFMT,ALS,AL_TYPES,alCheck,alEval,alClean,alPlan,alDay,getAL:()=>AL,renderAlerts,qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
