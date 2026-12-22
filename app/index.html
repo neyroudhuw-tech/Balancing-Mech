@@ -2569,7 +2569,7 @@ function sizeMax(){
 function setMax(st,on){
   const wrap=st.el.closest('.mapwrap');if(!wrap)return;
   if(on&&MAXST&&MAXST!==st)setMax(MAXST,false);
-  wrap.classList.toggle('max',on);document.body.classList.toggle('mapmax',on);MAXST=on?st:null;st.free=on;
+  wrap.classList.toggle('max',on);document.body.classList.toggle('mapmax',on);MAXST=on?st:null;st.free=on;URLHOOK?.();
   const b=st.el.querySelector('[data-z=max]');
   b.innerHTML=on?ICON.min:ICON.max;b.setAttribute('aria-label',on?'Leave full screen':'Full screen');b.dataset.tip=on?'Leave full screen (Escape)':'Full screen';b.setAttribute('aria-pressed',String(on));
   // the whole screen where the browser allows it, otherwise the whole window
@@ -4790,7 +4790,7 @@ function renderInsightsNow(){
   :`<p class="kick muted">${esc(INS_CATS.find(c=>c[0]===P.cat)[1])}</p><h2>${esc(X.title)}</h2>${X.need}${X.act?`<div class="btnrow"><button type="button" class="go" data-ins-act="${X.act.k}">${esc(X.act.label)}</button></div>`:''}`}</article>`;
 }
 document.addEventListener('click',e=>{
-  const g=e.target.closest('[data-insgo]');if(g&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.button){e.preventDefault();const at=g.dataset.insat;NAVPUSH=true;go(g.dataset.insgo);NAVPUSH=false;syncUrl();
+  const g=e.target.closest('[data-insgo]');if(g&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.button){e.preventDefault();const at=g.dataset.insat;go(g.dataset.insgo);
     if(at)requestAnimationFrame(()=>$('#'+at)?.scrollIntoView?.({block:'start'}));else document.documentElement.scrollTop=0;return}
   const t=e.target.closest('[data-ins]');if(t){INS=t.dataset.ins;store.set('bmw_ins',INS);renderInsights();renderSiting();renderArea();return}
   const b=e.target.closest('[data-ins-act]');if(!b)return;const a=b.dataset.insAct,X=INSX;
@@ -5838,7 +5838,7 @@ function arLevel(lv){
   if(g)return arOpen(g);AR.f.lv=lv;arOpen('');AR.f.lv=lv;arfSave();
 }
 function arMax(on){
-  const el=$('#arX');AR.max=on;document.body.classList.toggle('mapmax',on);if(!el)return;el.classList.toggle('max',on);AR.map.free=on;
+  const el=$('#arX');AR.max=on;document.body.classList.toggle('mapmax',on);if(!el)return;el.classList.toggle('max',on);AR.map.free=on;URLHOOK?.();
   for(const x of document.querySelectorAll('#side,header.band,#arHead,#arBelow,footer.band'))x.inert=on;
   const b=el.querySelector('[data-z=max]');b.innerHTML=on?ICON.min:ICON.max;b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Leave full screen':'Full screen');b.dataset.tip=on?'Leave full screen (Escape)':'Full screen';
   // the whole screen where the browser allows it, otherwise the whole window; the page stays the full-screen element so tips still show
@@ -6099,8 +6099,8 @@ function sbxCompute(){
   for(const a of SBX.assets)a.g=regionAt(a.lat,a.lon);
   SBX.res=sbxRun(SBX.data,SBX.assets);
 }
-function openSbx(){const o=$('#sbx');tip.hidden=true;SBX.back=document.activeElement;o.hidden=false;document.body.classList.add('sbxopen');renderSbx();o.querySelector('[data-sbx=close]')?.focus()}
-function closeSbx(){sbxStop();SBX.adding='';$('#sbx').hidden=true;document.body.classList.remove('sbxopen');tip.hidden=true;SBX.back?.focus?.({preventScroll:true})}
+function openSbx(){const o=$('#sbx');tip.hidden=true;SBX.back=document.activeElement;o.hidden=false;URLHOOK?.();document.body.classList.add('sbxopen');renderSbx();o.querySelector('[data-sbx=close]')?.focus()}
+function closeSbx(){sbxStop();SBX.adding='';$('#sbx').hidden=true;URLHOOK?.();document.body.classList.remove('sbxopen');tip.hidden=true;SBX.back?.focus?.({preventScroll:true})}
 function sbxStop(){if(SBX.timer){clearInterval(SBX.timer);SBX.timer=0}const b=$('#sbx [data-sbx=play]');if(b)b.textContent='Play the day'}
 function sbxPlay(){
   if(SBX.timer){sbxStop();return}
@@ -7171,25 +7171,28 @@ $('#ownStCsv').addEventListener('click',()=>{if(!OWN)return;csv(`bm-owner-statio
 
 /* ---------- wiring ---------- */
 const setProg=f=>{$('#progbar').style.width=Math.min(100,f*100).toFixed(0)+'%'};
+let RUNN=0,DWANT='';   // the latest day load, and the day it was asked for (what the address says while it loads)
 async function run(){
   const D=$('#date').value;if(!D)return;
+  const n=++RUNN;DWANT=D;
   store.set('bmw_date',D);store.set('bmw_thr',$('#thr').value);
   $('#go').disabled=true;$('#statusText').textContent=`Fetching ${dayLabel(D)} from Elexon…`;setProg(0);
   $('#finding').textContent='Loading the day…';{const k=$('#ccKpis');k.innerHTML=Array(4).fill('<div class="kpi skel" aria-hidden="true"><div class="kl"></div><div class="kn"></div><div class="ks"></div></div>').join('');k.setAttribute('aria-busy','true')}$('#kick').textContent=dayLabel(D);$('#subline').textContent='';
   const t0=performance.now();
   try{
-    MODEL=await loadDay(D,setProg);
+    const L=await loadDay(D,f=>{if(n===RUNN)setProg(f)});if(n!==RUNN)return;   // another day was asked for meanwhile
+    MODEL=L;
     VS=null;renderAll();loadVs(MODEL);URLHOOK?.();
     $('#statusText').insertAdjacentText('afterbegin',`${((performance.now()-t0)/1000).toFixed(1)}s. `);
     const to=$('#cTo');if(!to.dataset.touched){to.value=D;$('#cFrom').value=shift(D,-6)}
   }catch(err){
-    logErr(`loading ${D}`,err);
+    logErr(`loading ${D}`,err);if(n!==RUNN)return;
     $('#statusText').innerHTML=`<span class="err">Could not load ${esc(dayLabel(D))}: ${esc(err.message||err)}. Check your connection, or try an earlier date.</span>`;
     $('#finding').textContent='Data not loaded';
     // the Command Centre's data status says so too; a day loaded earlier stays on screen and the strip says which
     const cs=$('#ccStatus');if(cs)cs.innerHTML=`<span class="bad">${esc(dayLabel(D))} did not load: ${esc(failWords(err))}</span>${MODEL?`<span>Still showing ${esc(dayLabel(MODEL.D))}</span>`:''}`;
     if(!MODEL){$('#ccBrief').textContent='Choose Load day to try again, or an earlier date.';$('#ccFind').innerHTML='<li><p class="small muted">No findings: the day did not load.</p></li>'}
-  }finally{$('#go').disabled=false}
+  }finally{if(n===RUNN)$('#go').disabled=false}
 }
 $('#form').addEventListener('submit',e=>{e.preventDefault();run()});
 $('#thr').addEventListener('input',()=>{store.set('bmw_thr',$('#thr').value);if(MODEL){renderRank();renderCC()}});
@@ -7342,12 +7345,8 @@ function showPage(p){
   if(PAGE==='data'){if(DVIEW==='overview')ccTab(CCT);if(DVIEW==='owners')ownAuto().catch(e=>logErr('league tables from saved days',e));if(DVIEW==='compare')cmpAuto().catch(e=>logErr('compare days from saved days',e));for(const st of Object.values(MAPS))if(st.P)paintMap(st)}
   liveTimer();
 }
-// the menu's links are real links (?p=…): a click moves the page here and adds a step to the browser's history
-let NAVPUSH=false;
-$('#side').addEventListener('click',e=>{const a=e.target.closest('a[data-key]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();NAVPUSH=true;go(a.dataset.key);NAVPUSH=false;document.documentElement.scrollTop=0});
-addEventListener('popstate',()=>{let q;try{q=new URLSearchParams(location.search)}catch(e){return}
-  const k=q.get('p')||'overview';if(q.get('tab')&&CC_TABS.includes(q.get('tab')))CCT=q.get('tab');
-  if(DVIEWS.includes(k)||k==='overview'){setView(k);showPage('data')}else go(k)});
+// the menu's links are real links (?p=…): a click moves the page here (syncUrl adds the step to the browser's history)
+$('#side').addEventListener('click',e=>{const a=e.target.closest('a[data-key]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();go(a.dataset.key);document.documentElement.scrollTop=0});
 // where to send corrections: set before going live (an email address or a web page); empty says it is to come
 const CONTACT='corrections@constraintiq.uk';
 for(const e of document.querySelectorAll('[data-contact]'))e.innerHTML=CONTACT?(/^https?:/.test(CONTACT)?` at <a href="${esc(CONTACT)}" target="_blank" rel="noopener">${esc(CONTACT)}</a>`:` at <a href="mailto:${esc(CONTACT)}">${esc(CONTACT)}</a>`):' (a contact address is to be added)';
@@ -9273,9 +9272,7 @@ document.addEventListener('click',e=>{
   const g=e.target.closest('[data-hmgo]');
   if(g){const k=g.dataset.hmgo,at=g.dataset.hmat;
     if(k==='brief'){const s=$('#hmBrief');s?.scrollIntoView?.({block:'start'});s?.focus?.({preventScroll:true});return}
-    NAVPUSH=true;
     if(k==='queue'){G2.on=true;G2.go=true;G2.goId='sitG2';showPage('siting')}else go(k);
-    NAVPUSH=false;syncUrl();
     if(at)requestAnimationFrame(()=>$('#'+at)?.scrollIntoView?.({block:'start'}));else if(k!=='queue')document.documentElement.scrollTop=0;
     return}
   const a=e.target.closest('[data-hmact]');if(!a||!MODEL)return;const M=MODEL,m=$('#hmMsg');
@@ -10971,7 +10968,7 @@ function bldReport(name){
 <footer class="m"><p>${esc(STAMP)}</p></footer></body></html>`,{kind:'Dashboard report',title:name,dates:b.date?dayLabel(b.date):MODEL?`${dayLabel(MODEL.D)} (the loaded day)`:'No day loaded',filters:b.tiles.map(t=>`${t.title}: ${bldFiltTxt(t)||'no filters'}`),ds:[...new Set(b.tiles.flatMap(t=>(PROD_DS[t.product]||[])))],method:[...b.tiles.map(t=>{const p=PRODUCTS.find(x=>x.id===t.product);return `${t.title}: ${p?p.name:t.product}, ${t.table} table, ${t.y?.length?t.y.join(', '):'rows'} ${t.agg==='count'?'counted':`(${t.agg})`} by ${t.x||'row'}${t.series?`, split by ${t.series}`:''}${t.index?', each series as a percentage of its own largest value':''}.`}),'Each tile takes its data product\'s rows as the product\'s page shows them with no filters, then applies the tile\'s own filters, groups and adds up. The calculations behind each product are listed on ConstraintIQ\'s Data products page, Calculations tab.'],limits:REP_BM_LIMITS});
 }
 let BDLOAD='';
-function bldLoadDate(D){if(!D||MODEL?.D===D||$('#go')?.disabled)return false;$('#date').value=D;$('#form').dispatchEvent(new Event('submit',{cancelable:true}));return true}
+function bldLoadDate(D){if(!D||MODEL?.D===D||$('#go')?.disabled)return false;NAVAUTO=D;$('#date').value=D;$('#form').dispatchEvent(new Event('submit',{cancelable:true}));return true}
 function renderBuilder(){
   const el=$('#bldBody');if(!el||PAGE!=='builder')return;
   if(BSHARE_Q){BSHARE=bldShareRead(BSHARE_Q)||{bad:true};BSHARE_Q=null}
@@ -11627,12 +11624,12 @@ function renderLens(){
 // The address carries what is on screen, so a link opens the same view: p (page), date, thr (× market flag),
 // map (the day map's tab), st (its chosen station), prod and owner (a data product and its owner filter), area
 // (council), ins (insight piece), zone (Europe). At start-up a link wins over what this browser remembers (and
-// becomes what it remembers); after that the address follows the page with history.replaceState, so Back leaves
-// the site rather than stepping through every click. Only on http(s): the desktop app's file: page keeps its address.
+// becomes what it remembers); after that the address follows the page (syncUrl), with a history step for each new
+// place (see Back and Forward below). Only on http(s): the desktop app's file: page keeps its address.
 let URLSEL='';
 const URLOK=/^https?:$/.test(location.protocol);
 function urlState(){
-  const q=new URLSearchParams(),D=MODEL?.D||$('#date').value;
+  const q=new URLSearchParams(),D=DWANT||MODEL?.D||$('#date').value;
   const nk=navKey();if(nk!=='overview')q.set('p',nk==='data'&&PAGE==='product'?'product':nk);
   if(D)q.set('date',D);
   if(PAGE==='data'){
@@ -11652,10 +11649,81 @@ function urlState(){
   if(PAGE==='europe')q.set('zone',EU.sel);
   return q;
 }
+/* Back and Forward. A step is added when the place changes: the page, the settlement day, the Command Centre's tab, a
+   data product, an area, an Insight, a catalogue tab, a Europe zone or an asset profile, and when a map goes full screen or
+   the sandbox opens (a layer). Anything else (filters, sorting, the map's view) only updates the address. Everything that
+   changes in one click is one step. Each step keeps {n: its number, k: its place, prev: the place before it}. */
+const NAV_KEYS=['p','date','tab','prod','area','ins','cat','zone','asset'],NAVY={};   // NAVY: how far down each step was scrolled
+let NAVTURN=false,NAVHOLD=false,NAVSKIP=false,NAVT=0,NAVTOP=0,NAVAUTO='',NAVN=0;
+const navLayer=()=>!$('#sbx').hidden?'sbx':AR.max||MAXST?'max':'';
+const navBase=k=>k.slice(0,k.lastIndexOf('|'));
+function navPlace(){const q=urlState();return NAV_KEYS.map(k=>encodeURIComponent(q.get(k)||'')).join('|')+'|'+navLayer()}
+function navTurn(){NAVTURN=true;setTimeout(()=>{NAVTURN=false},0)}
 function syncUrl(){
-  if(!URLOK)return;
-  const s=urlState().toString(),u=location.pathname+(s?'?'+s:'')+location.hash;
-  if(u!==location.pathname+location.search+location.hash)try{history[NAVPUSH?'pushState':'replaceState'](history.state,'',u);NAVPUSH=false}catch(e){logErr('link: updating the address',e)}
+  if(!URLOK||NAVHOLD||NAVSKIP)return;
+  try{
+    const s=urlState().toString(),u=location.pathname+(s?'?'+s:'')+location.hash,k=navPlace(),st=history.state?.k?history.state:null;
+    const set=(how,x)=>{NAVN=x.n;NAVTOP=how==='pushState'?x.n:Math.max(NAVTOP,x.n);history[how](x,'',u)};
+    if(!st){set('replaceState',{n:0,k,prev:''});navTurn();return}
+    if(k===st.k){if(u!==location.pathname+location.search+location.hash)set('replaceState',st);return}
+    if(NAVTURN){set('replaceState',{...st,k});return}
+    // closing a profile, a full-screen map or the sandbox goes back to the step it was opened from. It waits for the
+    // click to finish, because a link inside a profile closes it and then opens another page.
+    const a=st.k.split('|'),b=k.split('|'),shut=a.at(-1)&&!b.at(-1),apx=NAV_KEYS.indexOf('asset');
+    if(k===st.prev&&(shut||a[apx]&&!b[apx])){clearTimeout(NAVT);NAVT=setTimeout(()=>{const h=history.state;if(h?.k===st.k&&h.prev===navPlace()){NAVSKIP=true;history.back()}},0);return}
+    // leaving a layer after moving about inside it, or a day the page loaded by itself, is not a new place
+    const D=NAV_KEYS.indexOf('date'),only=a.every((x,i)=>i===D||x===b[i]);
+    if(shut&&navBase(k)===navBase(st.k)||only&&NAVAUTO&&b[D]===NAVAUTO){NAVAUTO='';set('replaceState',{...st,k});return}
+    if(history.scrollRestoration)history.scrollRestoration='manual';
+    set('pushState',{n:st.n+1,k,prev:st.k});navTurn();
+  }catch(e){logErr('link: updating the address',e)}
+}
+// a second click can arrive before the timer above when the page is busy: it is a new step all the same
+addEventListener('click',()=>{NAVTURN=false},true);
+addEventListener('scroll',()=>{if(!NAVHOLD)NAVY[NAVN]=scrollY},{passive:true});
+addEventListener('pagehide',()=>{if(history.scrollRestoration)history.scrollRestoration='auto'});
+addEventListener('popstate',e=>{
+  if(!URLOK)return;const st=e.state?.k?e.state:null,from=NAVN;clearTimeout(NAVT);
+  if(NAVSKIP){NAVSKIP=false;if(st)NAVN=st.n;syncUrl();return}   // a profile or layer was closed: the page is already right
+  if(!st){syncUrl();return}                                     // a #link inside the page
+  const lay=st.k.slice(st.k.lastIndexOf('|')+1),y=NAVY[st.n]||0;
+  NAVHOLD=true;
+  try{
+    if(lay!==navLayer()){if(!$('#sbx').hidden)closeSbx();if(AR.max)arMax(false);if(MAXST)setMax(MAXST,false)}
+    // a full-screen map or the sandbox is not opened again: pass over its step when it shows nothing new
+    if(lay&&!navLayer()&&navBase(st.prev)===navBase(st.k)){NAVN=st.n;history[st.n>from&&st.n<NAVTOP?'forward':'back']();return}
+    navApply();
+  }catch(err){logErr('link: going back',err)}finally{NAVHOLD=false}
+  NAVN=st.n;
+  try{const s=urlState().toString();history.replaceState({...st,k:navPlace()},'',location.pathname+(s?'?'+s:'')+location.hash)}catch(err){logErr('link: going back',err)}
+  navScroll(y);
+});
+// put the page back where it was scrolled to, waiting a moment for charts and tables to be drawn, unless the reader moves first
+function navScroll(y){
+  let n=0,stop=false;const end=()=>{stop=true},ev=['wheel','touchstart','keydown','pointerdown'],at=NAVN;for(const x of ev)addEventListener(x,end,{passive:true,once:true});
+  const go=()=>{if(stop||at!==NAVN)return;document.documentElement.scrollTop=y;if(Math.abs(scrollY-y)>2&&n++<12)setTimeout(go,100);else for(const x of ev)removeEventListener(x,end)};
+  requestAnimationFrame(go);
+}
+// show the place the address names. Choices that aren't places (filters, the lens, the flag) stay as they are now.
+function navApply(){
+  const q=new URLSearchParams(location.search),g=k=>q.get(k)||'',was=urlState(),p=g('p')||'overview',dash=DVIEWS.includes(p);
+  const d=g('date');
+  if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&d!==(DWANT||MODEL?.D)){
+    $('#date').value=d;
+    if(MODEL?.D===d){RUNN++;DWANT=d;store.set('bmw_date',d);$('#go').disabled=false;setProg(1);renderAll()}else run();
+  }
+  if(['p','tab','map','prod','owner','area','ins','cat','zone'].some(k=>g(k)!==(was.get(k)||''))){
+    if(p==='overview'){CCT=CC_TABS.includes(g('tab'))?g('tab'):'cost';store.set('bmw_cct',CCT)}
+    if(p==='product'&&PRODUCTS.some(x=>x.id===g('prod'))){PROD=g('prod');store.set('bmw_prod',PROD);PF.owner=g('owner')}
+    if(p==='area'){const a=g('area');AR.r=SHAPES.R[a]?a:'';AR.c=!AR.r&&AREA.A.includes(a)?a:'';AR.hi=0;store.set('bmw_area',arSel())}
+    if(p==='insights'){INS=INS_PIECES.some(x=>x.id===g('ins'))?g('ins'):'';store.set('bmw_ins',INS)}
+    if(p==='data'){CATT=CAT_TABS.some(t=>t[0]===g('cat'))?g('cat'):'products';store.set('bmw_cattab',CATT);DSSEL=''}
+    const m=dash&&(MAPV[g('map')]?g('map'):p==='live'?'live':'pro');
+    if(m&&m!==MAPM){MAPM=m;store.set('bmw_mapm',m);if(MODEL)renderMap()}
+    go(p);
+    if(p==='europe'&&EUZ[g('zone')]&&g('zone')!==EU.sel)euSelect(g('zone'));
+  }
+  const a=g('asset');if(a!==(AP.k||'')){if(AP_RE.test(a))openAsset(a);else closeAsset()}
 }
 // read the link once, before the first page and day
 {let q;try{q=new URLSearchParams(location.search)}catch(e){q=new URLSearchParams()}
@@ -11696,7 +11764,7 @@ newsShow();
 // the admin page is never reopened at start-up (and its code is not set up yet here)
 applyLens();
 showPage(store.get('bmw_page')==='admin'?'data':store.get('bmw_page'));renderGuide();
-URLHOOK=syncUrl;syncUrl();if(AP.url)openAsset(AP.url);try{arNavDot()}catch(e){logErr('your area: saved areas',e)}
+URLHOOK=syncUrl;navTurn();syncUrl();if(AP.url)openAsset(AP.url);try{arNavDot()}catch(e){logErr('your area: saved areas',e)}
 try{renderCmp2()}catch(e){logErr('compare periods',e)}
 try{bldNavDot()}catch(e){logErr('dashboard builder',e)}
 /* ---------- admin ---------- */

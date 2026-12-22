@@ -4078,6 +4078,46 @@ test('regression (WP-031): every menu page opens from the menu with its address,
   w.close();
 });
 
+test('Back and Forward retrace pages, areas, products, profiles, tabs and days, one step a click', async () => {
+  const {w, $, T, errors} = await openPage({url: 'https://constraintiq.uk/?date=2026-11-20'});
+  const h = w.history, q = k => new URL(w.location.href).searchParams.get(k), tick = (ms = 60) => new Promise(r => setTimeout(r, ms));
+  const step = async (f, name) => { await tick(5); const n = h.state.n; f(); assert.equal(h.state.n, n + 1, `${name}: one step`); await tick(5); };
+  const back = async () => { h.back(); await tick(); }, fwd = async () => { h.forward(); await tick(); };
+  const click = s => () => $(s).click();
+  // buttons inside pages add a step, as the menu's links do
+  await step(click('#side a[data-key=area]'), 'menu');
+  await step(() => T.arOpen('Highland'), 'a council');
+  await step(click('[data-pg-go=battrev]'), 'a button to another page');
+  await step(click('#side a[data-key=overview]'), 'menu');
+  await step(click('#ccTabs [data-cct=units]'), 'a tab');
+  await step(click('#rankSec [data-asset]'), 'a profile');
+  const k = q('asset'); assert.ok(k);
+  // a link inside the profile closes it and opens a page: one step
+  await step(() => { $('#asset [data-apclose]').click(); $('#side a[data-key=guide]').click(); }, 'out of a profile');
+  assert.equal(q('asset'), null);
+  await back(); assert.equal($('#asset').hidden, false, 'the profile again'); assert.equal(q('asset'), k);
+  await back(); assert.equal($('#asset').hidden, true); assert.equal($('#ccTabs [aria-selected=true]').dataset.cct, 'units');
+  await back(); assert.equal($('#ccTabs [aria-selected=true]').dataset.cct, 'cost');
+  await back(); assert.equal(T.PAGE(), 'battrev');
+  await back(); assert.equal(T.PAGE(), 'area'); assert.equal($('#arIn').value, 'Highland');
+  await back(); assert.equal(T.PAGE(), 'area'); assert.equal(q('area'), null); assert.equal($('#arIn').value, '');
+  await fwd(); assert.equal($('#arIn').value, 'Highland', 'Forward too');
+  await fwd(); await fwd(); await fwd(); await fwd();
+  assert.equal(q('asset'), k);
+  // closing a profile goes back to the page under it and leaves no step behind
+  const n = h.length; $('#asset [data-apclose]').click(); await tick();
+  assert.equal($('#asset').hidden, true); assert.equal(q('asset'), null); assert.equal(h.length, n);
+  await back(); assert.equal($('#ccTabs [aria-selected=true]').dataset.cct, 'cost', 'one Back, not two');
+  // the settlement day, which goes in the address as soon as it is asked for
+  await step(click('#prevDay'), 'the day before'); assert.equal(q('date'), '2026-11-19');
+  await back(); assert.equal(q('date'), '2026-11-20'); assert.equal($('#date').value, '2026-11-20');
+  await tick(1500); assert.equal(T.MODEL().D, '2026-11-20', 'the day left behind does not land later'); assert.equal(q('date'), '2026-11-20');
+  // a filter is not a place
+  const f = h.length; $('#mapTabs button:nth-child(2)').click(); assert.equal(h.length, f);
+  assert.deepEqual(errors, []);
+  w.close();
+});
+
 test('public web copies leave out Admin; the desktop app and this computer keep it', async () => {
   const pub = await openPage({url: 'https://balancing-mech.example.workers.dev/', seed: w => { w.__bmwTest.publicWeb = true; w.localStorage.setItem('bmw_page', 'admin'); }});
   assert.equal(pub.$('#side [data-pg=admin]'), null);
