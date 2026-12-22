@@ -522,6 +522,14 @@ test('home: a first visit opens on what the site does and the day as five questi
   await new Promise(r => setTimeout(r, 0));
   assert.match(w.__copied, /^ConstraintIQ: the daily brief.*\nWhat happened: /s);
   assert.match(w.__copied, /Source: ConstraintIQ/);
+  // every page under the three ways in, and each card's heading, has its own icon from the page's sprite, hidden from screen readers
+  const li = [...w.document.querySelectorAll('#homeBody .hmways li button')], ic = [...w.document.querySelectorAll('#homeBody .hmways .hmi')];
+  assert.equal(li.length, 12); assert.equal(ic.length, 15);
+  assert.ok(li.every(b => b.querySelector('.hmi') && text(b)), 'an icon beside the words, never instead of them');
+  const ids = ic.map(i => i.querySelector('use').getAttribute('href'));
+  assert.equal(new Set(ids).size, 15, 'no icon used twice'); assert.ok(ids.every(h => $(h)), 'and each is drawn');
+  assert.ok(ic.every(i => i.getAttribute('aria-hidden') === 'true'));
+  assert.doesNotMatch(text($('#homeBody .hmways')), /–|\)\)/, 'no empty figure or doubled brackets');
   // the three ways in go to their pages, and back to Home from the menu
   $('#homeBody [data-hmgo=batteries]').click();
   assert.equal(T.PAGE(), 'battrev');
