@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-c6D1rRudG7fdx6PBE9VChOwWJ8zpTO56F+uZiXyzaLk=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-YjV94QRXIntC/07bYnDNH91Fy5fuL/KIa0zGoOEQzEA='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-c6D1rRudG7fdx6PBE9VChOwWJ8zpTO56F+uZiXyzaLk=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-9Cz7EiKr7kC8vU2gYlVAD58Hdpo2f07Ry5KV4vTovY4='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
 <title>ConstraintIQ</title>
 <meta name="description" content="Who got paid to balance Britain&#8217;s grid: Balancing Mechanism payments by station and owner, constraints, batteries, prices and demand forecasts, from Elexon and NESO data.">
 <meta name="theme-color" content="#0a4a35">
@@ -3728,20 +3728,22 @@ async function loadDemand(){
     // weather: the archive lags a few days, so the last ten days and the next three come from the forecast service.
     // Model v5 is fitted on the weather as it was forecast a day ahead (Open-Meteo's previous runs); for tomorrow it uses
     // the latest forecast. And this morning's demand, for the level correction.
-    const [wa,wf,pw]=await Promise.all([omSpan(OM_ARCHIVE,from,shift(to,-5)).catch(e=>fail('weather history (Open-Meteo)',e)),omGet(OM_FC,'past_days=10&forecast_days=3').catch(e=>fail('weather forecast (Open-Meteo)',e)),
+    // The sources don't need each other, so they load together: NESO's rooftop solar archive alone can take 4 to 22 s
+    const weather=Promise.all([omSpan(OM_ARCHIVE,from,shift(to,-5)).catch(e=>fail('weather history (Open-Meteo)',e)),omGet(OM_FC,'past_days=10&forecast_days=3').catch(e=>fail('weather forecast (Open-Meteo)',e)),
       omSpan(OM_PREV,from,tom0,'_previous_day1').catch(e=>fail('weather as forecast a day ahead (Open-Meteo)',e)),
       get(`/demand/outturn?settlementDateFrom=${today}&settlementDateTo=${today}`).then(rows=>{const a=[];for(const r of rows)if(r.settlementDate===today&&r.initialDemandOutturn>0)a[r.settlementPeriod]=r.initialDemandOutturn;DEM.part={[today]:a}}).catch(e=>logErr('demand: this morning',e))]);
-    DEM.wx={...(wa||{}),...(wf||{})};DEM.fwx=wf;
-    if(pw&&Object.keys(pw).length){const now=new Date().toISOString().slice(0,13),fut={};for(const [k,v] of Object.entries(wf||{}))if(k>=now)fut[k]=v;LAB.pwx={...pw,...fut}}
-    XC.clear();for(const k in LMOD)delete LMOD[k];FITGEN++;
     // NESO's day-ahead forecast for each of the last 60 days, as published by noon UTC the day before, and the latest for tomorrow
     const days=[];for(let d=shift(to,-(DEM_FC-1));d<=to;d=shift(d,1))days.push(d);
     let i=0,nf=0;const tom=tom0;
     const one=(D,pt)=>demFcHist(pt).then(rows=>{const a=[];for(const r of rows)if(r.settlementDate===D&&r.nationalDemand>0)a[r.settlementPeriod]=r.nationalDemand;if(a.length)DEM.fc[D]=a});
-    await Promise.all(Array.from({length:6},async()=>{while(i<days.length){const D=days[i++];await one(D,shift(D,-1)+'T12:00:00Z').catch(e=>{nf++;logErr(`demand forecast ${D}`,e)})}}));
+    const ndf=Promise.all(Array.from({length:6},async()=>{while(i<days.length){const D=days[i++];await one(D,shift(D,-1)+'T12:00:00Z').catch(e=>{nf++;logErr(`demand forecast ${D}`,e)})}}));
+    const [[wa,wf,pw]]=await Promise.all([weather,ndf,one(tom,new Date().toISOString().slice(0,19)+'Z').catch(e=>fail("NESO's forecast for tomorrow",e)),
+      loadSolar(from,to,tom).catch(e=>fail('solar (Elexon)',e)),loadNesoHist(from).catch(e=>fail("NESO's forecast history",e)),loadEmb(from,tom).catch(e=>fail("NESO's rooftop solar and local wind forecasts",e))]);
     if(nf)DEM.fail.push(`NESO forecasts for ${nf} day${nf>1?'s':''}`);
-    await one(tom,new Date().toISOString().slice(0,19)+'Z').catch(e=>fail("NESO's forecast for tomorrow",e));
-    await Promise.all([loadSolar(from,to,tom).catch(e=>fail('solar (Elexon)',e)),loadNesoHist(from).catch(e=>fail("NESO's forecast history",e)),loadEmb(from,tom).catch(e=>fail("NESO's rooftop solar and local wind forecasts",e))]);
+    DEM.wx={...(wa||{}),...(wf||{})};DEM.fwx=wf;
+    if(pw&&Object.keys(pw).length){const now=new Date().toISOString().slice(0,13),fut={};for(const [k,v] of Object.entries(wf||{}))if(k>=now)fut[k]=v;LAB.pwx={...pw,...fut}}
+    XC.clear();for(const k in LMOD)delete LMOD[k];FITGEN++;
+    LAB.solk=solFit();   // needs the weather and the solar
   }catch(e){DEM.err=e.message||String(e);logErr('demand',e)}
   DEM.busy=false;renderDemand();renderEvidence();renderInsights();renderSiting();renderArea();renderForecasts();renderCCI();if(PAGE==='forecasts')loadLab();if(PAGE==='product')renderProduct();if(PAGE==='products')renderCatalog();if(PAGE==='builder'&&bldWantsDem()){if(BED)bedRead();renderBuilder()}
 }
@@ -3755,7 +3757,7 @@ async function loadSolar(from,to,tom){
   const ta={},tf={};
   const [sol,solf]=await Promise.all([elexonWeeks('/generation/actual/per-type/wind-and-solar?',from,to,techKeep(ta)),elexonWeeks('/forecast/generation/wind-and-solar/day-ahead?processType=day%20ahead&',from,tom,techKeep(tf))]);
   LAB.ta=ta;LAB.tf={...tf,...(LAB.tf||{})};
-  LAB.sol=sol;LAB.solf={...solf,...(LAB.solf||{})};LAB.solk=solFit();
+  LAB.sol=sol;LAB.solf={...solf,...(LAB.solf||{})};
 }
 // NESO's own record of its day-ahead forecast (published about 09:30 the day before), every half-hour since 2021, in one
 // query: the history the corrected forecast learns from. Tomorrow's correction is applied to NESO's latest (noon) forecast.

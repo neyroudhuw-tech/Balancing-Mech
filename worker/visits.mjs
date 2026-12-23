@@ -23,9 +23,9 @@ export async function visitPoint(req, salt, now = new Date()) {
   return {blobs: [new URL(req.url).pathname, req.cf?.country || '', visitor, isBot(ua) ? 'bot' : 'person'], doubles: [1], indexes: [visitor || 'anon']};
 }
 
-// a page load: GET of the page itself that the browser shows as a document
+// a page load: GET of the page itself that the browser shows as a document (304: it showed the copy it already had)
 const isPage = p => PAGES.has(p) || /^\/(day|station|league)(\/|$)/.test(p);
-export const isPageLoad = (req, res) => req.method === 'GET' && isPage(new URL(req.url).pathname) && res.status === 200 &&
+export const isPageLoad = (req, res) => req.method === 'GET' && isPage(new URL(req.url).pathname) && (res.status === 200 || res.status === 304) &&
   (req.headers.get('sec-fetch-dest') === 'document' || /text\/html/.test(req.headers.get('accept') || ''));
 
 // Security headers for everything the Worker serves (the page's own CSP is in a meta tag, which can't forbid framing).
@@ -55,6 +55,31 @@ export function toHttps(req) {
   return u.href;
 }
 
+// The dashboard, sent again only when it has changed: a browser that already has this version is told so (304) and
+// keeps its copy. The version is the file's tag, and also the time of the deploy (CF_VERSION in wrangler.toml), because
+// Cloudflare removes the tag from a page it adds its bot script to. The time is matched exactly, not as "or later", so
+// going back to an earlier deploy is a change too. Robots always get the whole page: the link preview in it is set to
+// the day (withPreview), which this version leaves out.
+const weak = t => (t || '').trim().replace(/^W\//, '');
+async function dashboard(req, env) {
+  const ask = new Request(req);
+  ask.headers.delete('if-none-match'); ask.headers.delete('if-modified-since');
+  const res = await env.ASSETS.fetch(ask);
+  if (res.status !== 200 || !/text\/html/.test(res.headers.get('content-type') || '')) return res;
+  const h = new Headers(res.headers), tag = weak(h.get('etag')), at = Date.parse(env.CF_VERSION?.timestamp);
+  h.delete('content-length');
+  if (tag) h.set('etag', 'W/' + tag);
+  if (at > 0) h.set('last-modified', new Date(at).toUTCString());
+  const tags = req.headers.get('if-none-match'), since = req.headers.get('if-modified-since');
+  const same = tags ? !!tag && tags.split(',').some(t => weak(t) === tag) : !!since && since === h.get('last-modified');
+  if (same && !isBot(req.headers.get('user-agent'))) {
+    await res.body?.cancel();
+    return new Response(null, {status: 304, headers: h});
+  }
+  const x = await previewDay(req, env);
+  return new Response(x ? withPreview(await res.text(), x) : res.body, {status: 200, headers: h});
+}
+
 // The Worker's fetch: the page and its files come from app/ (env.ASSETS), everything else goes to the proxy.
 // wrangler.toml runs the Worker first only for the page itself and the films, so fonts and the like never reach this code.
 export async function route(req, env, ctx, proxyHandle) {
@@ -68,11 +93,8 @@ export async function route(req, env, ctx, proxyHandle) {
   if (env.ASSETS && !path.startsWith('/proxy/')) {
     // the daily pages (worker/pages.mjs), else the page and its files from app/, with the dashboard's link preview
     // set to the day it opens on
-    let res = await pages(req, env).catch(e => { console.error('pages:', e); return null; }) || await env.ASSETS.fetch(req);
-    if (PAGES.has(path) && req.method === 'GET' && res.status === 200 && /text\/html/.test(res.headers.get('content-type') || '')) {
-      const x = await previewDay(req, env);
-      if (x) { const h = new Headers(res.headers); h.delete('content-length'); h.delete('etag'); res = new Response(withPreview(await res.text(), x), {status: 200, headers: h}); }
-    }
+    const res = await pages(req, env).catch(e => { console.error('pages:', e); return null; }) ||
+      await (PAGES.has(path) && req.method === 'GET' ? dashboard(req, env) : env.ASSETS.fetch(req));
     if (env.VISITS && isPageLoad(req, res)) {
       const p = visitPoint(req, env.VISIT_SALT).then(d => env.VISITS.writeDataPoint(d)).catch(e => console.error('visits:', e));
       ctx?.waitUntil ? ctx.waitUntil(p) : await p;
