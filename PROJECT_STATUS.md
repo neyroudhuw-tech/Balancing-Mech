@@ -887,5 +887,6 @@ and making the 48h forecast test independent of the clock.
 
 Six steps, approved 23 December 2026, one pull request each: https only; tests on every pull request; script
 fingerprints in the content policy; safer key storage; a fairer proxy; a permanent hostile-text test and the supply
-chain. Done so far: step 1 (`toHttps` in `worker/visits.mjs`, tested). Decided by the owner: browser keys are forgotten
-by default (step 4), the GitHub Pages copy is retired, Admin stays as it is. Next: step 2.
+chain. Done so far: step 1 (`toHttps` in `worker/visits.mjs`; PR 67, live) and step 2 (`tests.yml`, and the 48h forecast
+test at a half-hour boundary). Decided by the owner: browser keys are forgotten
+by default (step 4), the GitHub Pages copy is retired, Admin stays as it is. Next: step 3.
