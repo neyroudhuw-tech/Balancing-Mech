@@ -1291,6 +1291,23 @@ test('settings in the page match data/config.json', () => {
   assert.deepEqual(r.problems, []);
 });
 
+test('Hornsea 1, 2 and 3: named, owned, placed, and Hornsea 3 counted as wind while Elexon lists no fuel for it', async () => {
+  const {T, $, text, errors} = await openPage();
+  const unit = (n, name, fuel, lead) => ['T_' + n, n, name, fuel, lead, '0.0115024', null, null, 'T', '330.000'];
+  const ref = T.buildRef([unit('HOWCO-5', 'Hornsea_3_PPM5', null, 'Orsted Hornsea Project Three L'), unit('HOWAO-1', 'HORNSEA_1A', 'WIND', 'Hornsea 1 Limited'), unit('ABCDW-1', 'Other', null, 'X')]).by;
+  assert.equal(ref['T_HOWCO-5'].fuel, 'WIND'); assert.equal(ref['T_HOWCO-5'].fuelBy, 'config', 'marked as ours, not Elexon\'s');
+  assert.equal(ref['T_HOWAO-1'].fuelBy, ''); assert.ok(!ref['T_ABCDW-1'].fuel, 'no other fuel is made up');
+  assert.equal(T.buildRef([unit('HOWCO-5', '', 'OTHER', '')]).by['T_HOWCO-5'].fuel, 'OTHER', 'Elexon\'s fuel wins once it has one');
+  for (const [k, n] of [['HOWAO', 'Hornsea 1'], ['HOWBO', 'Hornsea 2'], ['HOWCO', 'Hornsea 3']]) {
+    assert.equal(T.stName(k), n); assert.ok(T.LOC[k], n + ' has a site');
+    const o = T.ownersOf(k, ''); assert.ok(o.every(x => x.conf === 'verified')); assert.ok(o.some(x => x.o === 'Ørsted'));
+    assert.ok(Math.abs(o.reduce((a, x) => a + x.s, 0) - 1) < 1e-9);
+  }
+  assert.ok(T.qSearch('orsted').some(e => e.c === 'owner' && e.t === 'Ørsted'), 'found without the Danish letter');
+  assert.equal(T.qSearch('hornsea 3')[0].id, 'HOWCO');
+  assert.deepEqual(errors, []);
+});
+
 test('admin changes merge into the data files in place', () => {
   const ownersCsv = 'station_key,station,owner_group,share,basis,source,note\r\nSEAB,Seabank,SSE,0.5,checked,https://a,\r\nSEAB,Seabank,CKI,0.5,checked,https://b,"JV, 50/50"\r\nROCK,Rocksavage,InterGen,1,checked,https://c,\r\n';
   const locationsCsv = 'station_key,name,lat,lon,basis,source\nSEAB,Seabank,51.5390,-2.6690,site,psd\n';
