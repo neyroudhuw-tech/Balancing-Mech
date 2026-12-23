@@ -11,16 +11,23 @@ const HTML = join(root, 'app/index.html');
 const BEGIN = /\/\* CONFIG:BEGIN[^*]*\*\/\r?\n/;
 const END = '/* CONFIG:END */';
 const BOX = {lat: [49, 61.5], lon: [-11, 10]}; // boundaries may run out to sea
+const FUELS = ['CCGT', 'OCGT', 'WIND', 'NPSHYD', 'PS', 'BIOMASS', 'NUCLEAR', 'COAL', 'OTHER']; // Elexon's fuel types
 const DATE = /^\d{4}-\d\d-\d\d$/;
 
 // Checks the settings and returns the page block plus any problems found
 export function buildBlock(cfg, eol = '\n') {
   const problems = [];
-  const names = {}, bsuos = [], bounds = [];
+  const names = {}, fuels = {}, bsuos = [], bounds = [];
   for (const [k, v] of Object.entries(cfg.names || {})) {
     if (!/^[A-Z0-9_-]+$/i.test(k)) problems.push(`names: "${k}" is not a station key`);
     else if (typeof v !== 'string') problems.push(`names: ${k} should be text`);
     else names[k] = v.trim();
+  }
+  // a station's fuel, used only for units whose fuel Elexon's unit list leaves empty
+  for (const [k, v] of Object.entries(cfg.fuels || {})) {
+    if (!/^[A-Z0-9_-]+$/i.test(k)) problems.push(`fuels: "${k}" is not a station key`);
+    else if (!FUELS.includes(v)) problems.push(`fuels: ${k} should be one of ${FUELS.join(', ')}`);
+    else fuels[k] = v;
   }
   let last = '';
   for (const t of cfg.bsuos || []) {
@@ -40,9 +47,9 @@ export function buildBlock(cfg, eol = '\n') {
     if (b.lab != null && !(b.lab >= 0 && b.lab < pts.length)) problems.push(`bounds ${b.g}: label point ${b.lab} does not exist`);
     bounds.push({g: b.g, short: b.short || b.g, l: b.l || b.g, pts, ...(b.lab != null ? {lab: Number(b.lab)} : {})});
   }
-  const js = 'const CFG=' + JSON.stringify({names, bsuos, bounds}) + ';' + eol
+  const js = 'const CFG=' + JSON.stringify({names, fuels, bsuos, bounds}) + ';' + eol
     + 'for(const [k,v] of Object.entries(CFG.names))NAMES[k]=v;' + eol;
-  return {js, problems, counts: {names: Object.keys(names).length, bsuos: bsuos.length, bounds: bounds.length}};
+  return {js, problems, counts: {names: Object.keys(names).length, fuels: Object.keys(fuels).length, bsuos: bsuos.length, bounds: bounds.length}};
 }
 
 export function sync() {
@@ -59,7 +66,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const check = process.argv.includes('--check');
   const r = sync();
   for (const p of r.problems) console.warn('warning:', p);
-  const what = `${r.counts.names} names, ${r.counts.bsuos} BSUoS rates, ${r.counts.bounds} boundaries`;
+  const what = `${r.counts.names} names, ${r.counts.fuels} fuels, ${r.counts.bsuos} BSUoS rates, ${r.counts.bounds} boundaries`;
   if (check) {
     if (r.changed) { console.error('app/index.html is out of date with data/config.json: run npm run config'); process.exit(1); }
     console.log(`settings up to date (${what})`);

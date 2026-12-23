@@ -44,6 +44,13 @@ Last updated: 22 December 2026, after WP-033.
 
 ## Completed tasks
 
+### Hornsea 1, 2 and 3 (23 December 2026)
+
+- Names, owner groups split by stake (sources in `data/owners.csv`) and sites for all three wind farms. Hornsea 3's
+  units have no fuel in Elexon's list, so `fuels` in `data/config.json` counts them as wind until Elexon gives one.
+- Outstanding: the buyer of 1.95% of Hornsea 1 (sold by Greencoat UK Wind in 2025) is not named in the sources checked;
+  Hornsea 3's position is approximate; saved daily pages keep their old owner and name until they are redone.
+
 ### WP-001 (21 December 2026, audited at commit `a61d868`)
 
 Deliverables in `docs/audit/`:

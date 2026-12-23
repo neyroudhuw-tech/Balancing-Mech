@@ -1,6 +1,13 @@
 {
   "about": "Settings the app reads at start-up. Edit here (or in the app's Admin page from the source copy), then run npm run config.",
-  "names": {},
+  "names": {
+    "HOWAO": "Hornsea 1",
+    "HOWBO": "Hornsea 2",
+    "HOWCO": "Hornsea 3"
+  },
+  "fuels": {
+    "HOWCO": "WIND"
+  },
   "bsuos": [
     {
       "from": "2026-04-01",
