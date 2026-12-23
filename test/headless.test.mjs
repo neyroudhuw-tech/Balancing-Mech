@@ -280,6 +280,7 @@ async function openPage(opts = {}) {
       const status = opts.status?.(path) || 200;
       return Promise.resolve({ok: status < 300, status, json: async () => ({data: status < 300 ? fakeApi(path, counts) : []})});
     };
+    if (opts.wrapFetch) w.fetch = opts.wrapFetch(w.fetch);
     w.addEventListener('error', e => errors.push(e.message));
     opts.seed?.(w);
   }});
@@ -3059,6 +3060,7 @@ test('batteries sharing a station key with other plant: only the battery\'s own 
 
 test('map: batteries only, in the money views and the live view', async () => {
   const {$, w, T} = await openPage();
+  T.showPage('data');   // focus works only on the page that is showing
   T.BATT.TESLB = SOME_BESS;
   const st = T.MAPS['#map'];
   const all = st.P.pts.length;
@@ -3224,6 +3226,7 @@ test('main figures compare with the day before and the 7-day average', async () 
 
 test('jargon has plain-English notes on hover and keyboard focus', async () => {
   const {$, w, text} = await openPage();
+  $('#side a[data-key=day]').click();   // focus works only on the page that is showing
   const tips = [...w.document.querySelectorAll('#rank thead [data-tip]')].map(x => x.getAttribute('data-tip'));
   assert.ok(tips.some(t => /^× market: how many times/.test(t)));
   assert.ok(tips.some(t => /^System: the share/.test(t)));
@@ -4229,6 +4232,16 @@ test('the Tests workflow runs the whole suite on every pull request to main, wit
   assert.ok(!/pull_request_target|continue-on-error|secrets\./.test(y));
 });
 
+test('the workflows run exact versions of the actions they use, and Dependabot offers the updates', () => {
+  const dir = new URL('../.github/workflows/', import.meta.url), uses = [];
+  for (const f of readdirSync(dir)) for (const m of readFileSync(new URL(f, dir), 'utf8').matchAll(/uses:\s*(.+)/g)) uses.push(`${f}: ${m[1]}`);
+  assert.ok(uses.length >= 10);
+  // a tag such as v4 can be moved to other code; a commit can't
+  assert.deepEqual(uses.filter(u => !/@[0-9a-f]{40} # v\d/.test(u)), []);
+  const y = readFileSync(new URL('../.github/dependabot.yml', import.meta.url), 'utf8');
+  for (const e of ['github-actions', 'npm']) assert.match(y, new RegExp(`package-ecosystem: ${e}\\n`));
+});
+
 test('the old GitHub Pages address only sends visitors on to the site, with the same view', () => {
   const y = readFileSync(new URL('../.github/workflows/pages.yml', import.meta.url), 'utf8');
   assert.match(y, /path: pages\n/); assert.doesNotMatch(y, /path: app/);
@@ -4267,6 +4280,96 @@ test('regression (WP-031): every menu page opens from the menu with its address,
   assert.equal(new URL(w.location.href).searchParams.get('p'), keys.at(-2) === 'overview' ? null : keys.at(-2));
   assert.deepEqual(errors, []);
   assert.deepEqual(logs.filter(l => !/did not load|HTTP|not loaded/i.test(l)), [], 'nothing unexpected logged');
+  w.close();
+});
+
+test('data products: one that has nothing loaded yet opens, says what it needs and links to where to load it', async () => {
+  const {$, w, T, text, errors} = await openPage();
+  const page = {battrev: 'battrev', battrevgrp: 'battrev', area: 'area'};
+  for (const p of T.PRODUCTS) {
+    T.openProduct(p.id);
+    assert.ok(text($('#prodBody')).includes(p.name), `${p.id} opens`);
+    if (page[p.id]) assert.equal($('#prodBody button.go[data-pg-go]')?.dataset.pgGo, page[p.id], `${p.id} says where to go`);
+  }
+  T.openProduct('battrev'); $('#prodBody button.go[data-pg-go]').click();
+  assert.equal($('#pgBattRev').hidden, false);
+  assert.deepEqual(errors, []);
+  w.close();
+});
+
+// Hostile text: every name, reason, message and commentary a source sends carries markup that would become an element
+// (and leave an attribute's quotes) if the page ever wrote it unescaped. jsdom does not apply the content policy, so a
+// slip shows here even though a browser would refuse to run it. A new source or page is covered as soon as it is in the menu.
+const HOSTILE = '"\'><img data-xss src=x onerror="window.__xss=1"><b data-xss>Z</b>';
+const HOSTILE_KEY = /name|text|reason|remark|title|desc|constraint|category|message|company|party|note|commentary|caveat|answer|why|^label$|^who$|^p$|^pr$|^bg$|Constraint Group/i;
+function hostile(seen) {
+  const walk = (o, k = '') => typeof o === 'string'
+    // codes, numbers, dates and links are looked up rather than read, so they keep their value
+    ? (HOSTILE_KEY.test(k) && !/^(\d|-)|^https?:|^[A-Z0-9_-]{1,24}$/.test(o) ? (seen.n++, seen.keys.add(k), o + HOSTILE) : o)
+    : Array.isArray(o) ? o.map(x => walk(x, k)) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([a, b]) => [a, walk(b, a)])) : o;
+  return walk;
+}
+const hostileXml = seen => s => s.replace(/<(name|text)>([^<]*)<\/\1>/g, (m, a, b) => { seen.n++; seen.keys.add('xml ' + a); return `<${a}>${b}${HOSTILE.replace(/</g, '&lt;')}</${a}>`; });
+// the markup, wherever it became an element: on the page now, or in a report about to be saved
+const injected = root => [...root.querySelectorAll('[data-xss]')].map(e => { let p = e; while (p && !p.id) p = p.parentElement; return `${p?.id || '?'}: ${e.parentElement.outerHTML.slice(0, 200)}`; }).slice(0, 3);
+
+test('hostile text: names and messages from any source stay text on every page, in the search, the reports and shared links', async () => {
+  const seen = {n: 0, keys: new Set()}, walk = hostile(seen), calls = [];
+  const dash = Buffer.from(JSON.stringify({n: 'Shared' + HOSTILE, d: '', t: [{title: 'Tile' + HOSTILE, product: 'halfhours', table: 'summary', chart: 'line', x: 'start', y: ['offers_gbp'], filters: [{f: 'start', op: 'has', v: HOSTILE}]}]})).toString('base64url');
+  const p = await openPage({url: `https://example.test/?date=2026-11-20&p=builder&dash=${dash}&owner=${encodeURIComponent(HOSTILE)}&zone=${encodeURIComponent(HOSTILE)}&st=${encodeURIComponent('st:' + HOSTILE)}`,
+    costs: true, compare: true, chk: true, f48: true, claude: fakeClaude(calls),
+    wrapFetch: f => async (u, i) => { const r = await f(u, i); if (/anthropic/.test(u)) { const j = await r.json(); j.content = j.content.map(c => ({...c, text: JSON.stringify(walk(JSON.parse(c.text)))})); return {...r, json: async () => j}; } const json = r.json; return {...r, ok: r.ok, status: r.status, json: async () => walk(await json.call(r))}; },
+    seed: w => { w.sessionStorage.setItem('bmw_aikey', 'sk-ant-test-0123456789abcdef'); }});
+  const {w, $, T, until, text, blobText, errors} = p, doc = w.document, wait = ms => new Promise(r => setTimeout(r, ms));
+  const check = where => assert.deepEqual(injected(doc), [], `${where}: text from a source became markup`);
+  check('the first page');
+  assert.ok(text($('#pgBuild')).includes('data-xss'), 'the shared dashboard\'s name is shown, as text');
+  // the AI's words in a tile, and the tiles it proposes
+  T.showPage('builder'); await until(() => T.BAI.key);
+  $('#baiQ').value = 'offers'; $('[data-bact=ask]').click(); await until(() => !T.BAI.busy && calls.length === 1); check('the AI\'s proposals');
+  assert.ok(text($('.bai')).includes('data-xss'), 'the AI\'s answer is shown, as text');
+  await runOwners(p, '2026-10-01', '2026-10-03');
+  for (const k of [...doc.querySelectorAll('#side a[data-key]')].map(a => a.dataset.key)) {
+    doc.querySelector(`#side a[data-key="${k}"]`).click(); await wait(60); check(k);
+  }
+  // every data product's page, a station's profile, and the search
+  for (const pr of T.PRODUCTS) { T.openProduct(pr.id); check(`data product ${pr.id}`); }
+  T.showPage('data'); T.openAsset('TESLB'); check('a station\'s profile');
+  assert.ok(text($('#asset')).includes('data-xss'), 'the profile shows the source\'s words');
+  $('[data-apact=report]').click(); await wait(20);
+  const inReport = async where => { const h = await blobText(); assert.ok(h.includes('data-xss'), `${where} carries the source's words`); assert.deepEqual(injected(new JSDOM(h).window.document), [], `${where}: text from a source became markup`); };
+  await inReport('the profile\'s report');
+  $('#qIn').focus(); for (const q of ['bess', 'motors', HOSTILE]) { $('#qIn').value = q; $('#qIn').dispatchEvent(new w.Event('input', {bubbles: true})); await wait(150); check(`search for ${q}`); }
+  // a guard on the test itself: the hostile text did go in, through the fields that carry words
+  assert.ok(seen.n > 100, `${seen.n} strings changed`);
+  for (const k of ['bmUnitName', 'leadPartyName']) assert.ok(seen.keys.has(k), k);
+  assert.equal(w.__xss, undefined);
+  assert.deepEqual(errors, []);
+  w.close();
+});
+
+test('hostile text: ENTSO-E, Nord Pool, national operators and keyed sources stay text on the Europe page', async () => {
+  const seen = {n: 0, keys: new Set()}, walk = hostile(seen), xml = hostileXml(seen);
+  const {w, $, T, until, text, errors} = await openPage({europe: true, wrapFetch: f => async (u, i) => { const r = await f(u, i), json = r.json; return {...r, ok: r.ok, status: r.status, json: async () => walk(await json.call(r))}; }, open: fakeOpenDirect, bmw: () => ({europe: {
+    status: async () => ({set: true, encrypted: true}), setKey: async () => ({set: true}), query: async q => ({texts: fakeEntsoe(q, []).texts.map(xml)}),
+    fetchJson: async (src, path, q) => walk(fakeOpenProxy(src, path, q, [])),
+    keys: async () => ({fingrid: true, tennet: true, ntp: true, encrypted: true}), setKeys: async () => ({}),
+    // German redispatch is a CSV: the plant names carry it
+    fetchKeyed: async (src, path, q) => { const r = fakeKeyed(src, path, q, [], {fingrid: 1, tennet: 1, ntp: 1}); return src === 'ntp' ? {text: r.text.replace(/Kraftwerk Jänschwalde|Gersteinwerk|Some Plant/g, m => { seen.n++; seen.keys.add('csv'); return m + '<img data-xss src=x>'; })} : r; }}}),
+    seed: w => { w.localStorage.setItem('bmw_euzone', 'DE-LU'); }});
+  const check = where => assert.deepEqual(injected(w.document), [], `${where}: text from a source became markup`);
+  $('#euDate').value = EU_D; $('#side [data-pg=europe]').click();
+  await until(() => /^Loaded/.test(text($('#euStatus'))) && T.EX['DE-LU']?.umm?.rows && T.EX['DE-LU']?.nat?.data && T.EX['DE-LU']?.rd?.rows);
+  await until(() => /Big Lignite/.test(text($('#pgEurope'))));
+  check('Germany');
+  for (const id of ['euUmm', 'euRd']) assert.ok(text($('#' + id)).includes('data-xss'), `${id} shows the source's words`);
+  for (const z of ['FI', 'NL', 'DK1', 'BE', 'FR', 'ES']) { T.euSelect(z); await until(() => T.EX[z]?.nat?.data); check(z); }
+  T.euSelect('DE-LU');
+  for (const pr of T.PRODUCTS.filter(x => x.id.startsWith('eu'))) { T.openProduct(pr.id); check(`data product ${pr.id}`); }
+  for (const k of ['xml name', 'xml text', 'csv']) assert.ok(seen.keys.has(k), k);
+  assert.ok([...seen.keys].some(k => /company|publisher|name/i.test(k) && !/^xml/.test(k)), 'Nord Pool\'s names');
+  assert.equal(w.__xss, undefined);
+  assert.deepEqual(errors, []);
   w.close();
 });
 
@@ -5639,7 +5742,7 @@ test('consistent exports (WP-022): every report carries the standard parts, save
   assert.ok(f, 'a hidden frame');
   assert.equal(f.getAttribute('aria-hidden'), 'true');
   assert.match(f.srcdoc, /<title>constraintiq-site-screen-[a-z-]+<\/title>/);
-  await until(() => errors.includes('Not implemented: window.print'));  // jsdom has no print window: the frame's print was called
+  await until(() => errors.some(e => /^Not implemented: .*print/.test(e)));  // jsdom has no print window: the frame's print was called
   // every report button has a PDF twin
   for (const s of ['#sitBody [data-sit=report]', '#scrOut [data-scr=report]']) assert.equal(w.document.querySelectorAll(s + '[data-fmt=pdf]').length, 1, s);
   assert.ok($('#ownRepPdf').disabled, 'the period report waits for a period');
@@ -5660,7 +5763,7 @@ test('consistent exports (WP-022): every report carries the standard parts, save
   w.__lastBlob = null; $('[data-csv=stations]').click();
   assert.equal((await blobText()).split('\r\n').filter(l => l && !l.startsWith('#')).length - 1, M.stations.filter(s => s.off || s.bid).length, 'no search: every station paid either way');
   assert.equal(T.csvMeta({}).split('\r\n').length, 2, 'generated and the view, always');
-  assert.deepEqual(errors.filter(e => !/^Not implemented: window\.(focus|print)$/.test(e)), []);
+  assert.deepEqual(errors.filter(e => !/^Not implemented: .*(focus|print)/.test(e)), []);
 });
 
 /* ---------- canonical calculations (WP-023) ---------- */
