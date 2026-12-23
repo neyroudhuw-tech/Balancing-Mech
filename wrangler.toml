@@ -15,6 +15,10 @@ binding = "ASSETS"
 # the films need answers in parts, which static files don't give (worker/films.mjs)
 run_worker_first = ["/", "/index.html", "/films/*"]
 
+# When this version was deployed, so a returning browser can be told the page has not changed (worker/visits.mjs)
+[version_metadata]
+binding = "CF_VERSION"
+
 # Page loads for `npm run visits`. Set the secret VISIT_SALT once (npx wrangler secret put VISIT_SALT, any long
 # random text) so unique visitors can be counted without storing addresses.
 [[analytics_engine_datasets]]

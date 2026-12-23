@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 23 December 2026, after three speed fixes.
+Last updated: 23 December 2026, after the returning visitors fix.
 
 ## Current position
 
@@ -915,3 +915,9 @@ the owner: the GitHub and Cloudflare switches, and electron-builder's next major
 - A day's acceptances are asked for 16 half-hours at a time instead of 8.
 - The demand and forecast data (about 360 requests, 4.6 MB) is fetched only by a view that shows it, not on every visit. Those views show "loading" for some seconds the first time they are opened in a visit.
 - Not done: keeping the demand data between visits, so it is fetched again on each visit that needs it.
+
+## Returning visitors and the demand section (23 December 2026)
+
+- A returning browser is told when the page has not changed, instead of being sent it again (0.84 MB). Visits are still counted. To check once live: whether Cloudflare passes on `Last-Modified` on a page it adds its bot script to; it is documented to remove the `ETag`.
+- The demand section's sources load together, not one after another.
+- Not done: keeping past days of demand, weather and NESO's archive in the browser, so a second visit needs only the new days.

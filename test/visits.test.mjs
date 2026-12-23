@@ -55,6 +55,32 @@ test('visits: the Worker counts page loads only, and the proxy still answers', a
   assert.match(errs[0], /visits: Error: quota/);
 });
 
+test('visits: a returning browser is sent the page again only when it has changed, and still counts', async () => {
+  const written = [];
+  let file = '"aaa"', stamp = '2026-12-23T18:38:10.123Z';
+  const env = () => ({CF_VERSION: {timestamp: stamp}, VISITS: {writeDataPoint: d => written.push(d)},
+    // as Cloudflare's static files: a 304 of their own when asked with their tag, which must not get past the Worker's choice
+    ASSETS: {fetch: async r => r.headers.get('if-none-match') ? new Response(null, {status: 304}) : new Response('<!DOCTYPE html>', {headers: {'content-type': 'text/html', etag: file}})}});
+  const go = (h, ua) => route(page(undefined, ua, '/', h), env(), undefined, async () => new Response('{}'));
+  const first = await go({}), tag = first.headers.get('etag'), at = first.headers.get('last-modified');
+  assert.equal(first.status, 200); assert.equal(tag, 'W/"aaa"'); assert.equal(at, 'Wed, 23 Dec 2026 18:38:10 GMT');
+  for (const h of [{'if-none-match': tag}, {'if-none-match': '"other", "aaa"'}, {'if-modified-since': at}, {'if-none-match': tag, 'if-modified-since': 'Tue, 01 Dec 2026 00:00:00 GMT'}]) {
+    const r = await go(h);
+    assert.equal(r.status, 304, JSON.stringify(h)); assert.equal(await r.text(), '');
+    assert.equal(r.headers.get('etag'), tag); assert.equal(r.headers.get('x-frame-options'), 'DENY');
+  }
+  assert.equal(written.length, 5, 'each is a visit');
+  // robots get the whole page, whose link preview changes with the day
+  assert.equal((await go({'if-none-match': tag}, 'Twitterbot/1.0')).status, 200);
+  // a new page, or going back to an earlier deploy: sent again
+  file = '"bbb"'; assert.equal((await go({'if-none-match': tag, 'if-modified-since': at})).status, 200);
+  stamp = '2026-12-20T09:00:00Z'; assert.equal((await go({'if-modified-since': at})).status, 200);
+  // no deploy time (a local copy): the tag still works
+  stamp = undefined; const r = await go({'if-none-match': 'W/"bbb"'});
+  assert.equal(r.status, 304); assert.equal(r.headers.get('last-modified'), null);
+  assert.equal((await go({'if-modified-since': at})).status, 200);
+});
+
 test('https: plain http is sent to https before anything is served', async () => {
   const seen = [], env = {ASSETS: {fetch: async r => { seen.push(r.url); return new Response('<!DOCTYPE html>', {headers: {'content-type': 'text/html'}}); }}};
   const go = (url, h = {'cf-ray': 'a1-LHR'}, init = {}) => route(new Request(url, {headers: h, ...init}), env, undefined, async r => { seen.push(r.url); return new Response('{}'); });
