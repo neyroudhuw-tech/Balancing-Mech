@@ -882,3 +882,10 @@ and making the 48h forecast test independent of the clock.
 - Found while building: Workers' static files ignore Range requests (checked with `wrangler dev`), which Safari needs to play video. The Worker now answers them for `/films/*`.
 - The £50 a year for 2027/28 in two films uses NESO's draft BSUoS rates. When the final rates go into `data/config.json`, the page says what they give instead; the films themselves would still show £50 until remade.
 - Not checked: a real iPhone or Safari, and the desktop app (which plays the films from constraintiq.uk, so only once this is live).
+
+## Security phase (from 23 December 2026)
+
+Six steps, approved 23 December 2026, one pull request each: https only; tests on every pull request; script
+fingerprints in the content policy; safer key storage; a fairer proxy; a permanent hostile-text test and the supply
+chain. Done so far: step 1 (`toHttps` in `worker/visits.mjs`, tested). Decided by the owner: browser keys are forgotten
+by default (step 4), the GitHub Pages copy is retired, Admin stays as it is. Next: step 2.

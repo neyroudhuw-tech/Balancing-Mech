@@ -43,3 +43,12 @@ Key handling for Europe was reviewed separately in `docs/europe-keys.md` (WP-013
   build; the page has no build step by design.
 - **Code signing and auto-update** for the desktop app (already listed in `CLAUDE.md` under not yet done).
 - The Electron changes were checked by syntax and by tests of the source; they have not been run on a Windows machine yet.
+
+## Security phase (from 23 December 2026)
+
+A second review checked a list of outside recommendations against the code and the live site. The work is six steps, one
+pull request each. Each row is added when its step is done.
+
+| Step | Done |
+|---|---|
+| 1. https only | The Worker sends plain http to https (308) before serving anything. Cloudflare's Always Use HTTPS setting should be on as well, for files the Worker doesn't serve. |

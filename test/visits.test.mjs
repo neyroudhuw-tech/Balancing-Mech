@@ -55,6 +55,22 @@ test('visits: the Worker counts page loads only, and the proxy still answers', a
   assert.match(errs[0], /visits: Error: quota/);
 });
 
+test('https: plain http is sent to https before anything is served', async () => {
+  const seen = [], env = {ASSETS: {fetch: async r => { seen.push(r.url); return new Response('<!DOCTYPE html>', {headers: {'content-type': 'text/html'}}); }}};
+  const go = (url, h = {'cf-ray': 'a1-LHR'}, init = {}) => route(new Request(url, {headers: h, ...init}), env, undefined, async r => { seen.push(r.url); return new Response('{}'); });
+  for (const p of ['/', '/?p=siting&date=2026-12-01', '/day/2026-12-01', '/league', '/films/fix.mp4', '/proxy/ping']) {
+    const r = await go('http://constraintiq.uk' + p);
+    assert.equal(r.status, 308, p);
+    assert.equal(r.headers.get('location'), 'https://constraintiq.uk' + p);
+  }
+  // a proxy call over http is not answered either
+  assert.equal((await go('http://constraintiq.uk/proxy/entsoe', {'cf-ray': 'a1-LHR'}, {method: 'POST', body: '{}'})).status, 308);
+  assert.deepEqual(seen, [], 'nothing was served or passed on');
+  // https is served as before, and so is a local copy (wrangler dev shows http://constraintiq.uk without cf-ray)
+  assert.equal((await go('https://constraintiq.uk/')).status, 200);
+  assert.equal((await go('http://constraintiq.uk/', {})).status, 200);
+});
+
 test('visits: the script adds up people per day and asks Cloudflare with the token', async () => {
   const rows = [{day: '2026-12-07 00:00:00', visitor: 'a', kind: 'person', n: 3}, {day: '2026-12-07 00:00:00', visitor: 'b', kind: 'person', n: 1},
     {day: '2026-12-07 00:00:00', visitor: 'c', kind: 'bot', n: 9}, {day: '2026-12-06 00:00:00', visitor: '', kind: 'person', n: 2}];

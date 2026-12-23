@@ -45,10 +45,23 @@ function secured(res) {
   return r;
 }
 
+// The https address for a request that came over plain http, else null. Only for requests that came through Cloudflare
+// (cf-ray): `wrangler dev` also shows the Worker http://constraintiq.uk, and would otherwise send you to the live site.
+export function toHttps(req) {
+  const u = new URL(req.url);
+  if (u.protocol !== 'http:' || !req.headers.get('cf-ray')) return null;
+  u.protocol = 'https:';
+  return u.href;
+}
+
 // The Worker's fetch: the page and its files come from app/ (env.ASSETS), everything else goes to the proxy.
 // wrangler.toml runs the Worker first only for the page itself and the films, so fonts and the like never reach this code.
 export async function route(req, env, ctx, proxyHandle) {
   const path = new URL(req.url).pathname;
+  // nothing is served over plain http, where someone on the same network could change the page on its way (a key can
+  // be typed into it). 308 keeps the method, the path and the query, so links into a view still open it.
+  const https = toHttps(req);
+  if (https) return secured(new Response(null, {status: 308, headers: {location: https, 'cache-control': 'max-age=3600'}}));
   // the films, in the parts a browser asks for (worker/films.mjs)
   if (env.ASSETS && path.startsWith('/films/')) return secured(await ranged(req, await env.ASSETS.fetch(req)));
   if (env.ASSETS && !path.startsWith('/proxy/')) {
