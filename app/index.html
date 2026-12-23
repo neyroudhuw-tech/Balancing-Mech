@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-c6D1rRudG7fdx6PBE9VChOwWJ8zpTO56F+uZiXyzaLk=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-lonyJ6ZJUOc/qbVRGdCvWS7TicOAnHIf6O1abqVt4S8='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-c6D1rRudG7fdx6PBE9VChOwWJ8zpTO56F+uZiXyzaLk=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-ql8daGTewqKAPukZrRa6FuIJ+1+egTaUdfm1CmUaZoI='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
 <title>ConstraintIQ</title>
 <meta name="description" content="Who got paid to balance Britain&#8217;s grid: Balancing Mechanism payments by station and owner, constraints, batteries, prices and demand forecasts, from Elexon and NESO data.">
 <meta name="theme-color" content="#0a4a35">
@@ -7441,7 +7441,7 @@ $('#oFrom').max=today;$('#oTo').max=today;$('#oTo').value=dEl.value;
 // Pages: the one showing is kept as bmw_page, which also updates the address; a visit with no link opens on Home
 let PAGE='data';
 // Admin is for whoever keeps the data: the desktop app, a copy on this computer (npm run web or the file itself)
-// and the tests. The public web copies (GitHub Pages, Cloudflare) leave it out.
+// and the tests. The public site leaves it out.
 const ADMIN_ON=!!window.bmw?.desktop||location.protocol==='file:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||!!(TEST&&!TEST.publicWeb);
 if(!ADMIN_ON)$('#admGrp').remove();
 // The dashboard (#pgData, PAGE 'data') has views (DVIEW): the Command Centre (overview, the default), the whole
@@ -8250,8 +8250,8 @@ function euSum(id){
   return {id,name:EUZ[id].name,avg:p.avg??NaN,min:p.min??NaN,max:p.max??NaN,minAt:p.minAt,maxAt:p.maxAt,neg:x.price?p.neg:NaN,gen:g?g.mwh:NaN,load:l?l.mwh:NaN,net:g&&l?l.mwh-g.mwh:NaN,vre:g?g.vre:NaN,fossil:g?g.fossil:NaN,top:g?.top||''};
 }
 /* ---------- Browser copy: the ConstraintIQ proxy ---------- */
-// A browser has no window.bmw. With the proxy (npm run web on this computer, or the Cloudflare Worker in worker/
-// for the GitHub Pages copy), window.bmw.europe is filled in here and talks to it, so the Europe page works as in
+// A browser has no window.bmw. With the proxy (npm run web on this computer, or the Cloudflare Worker that
+// serves the site), window.bmw.europe is filled in here and talks to it, so the Europe page works as in
 // the app. The token and keys are then kept for this tab, or in this browser if asked (WKEY), and sent with each
 // request to the proxy, which stores nothing and passes each only to its own source (proxy.js).
 const WEB={url:'',base:'',err:'',saved:false};
@@ -8324,7 +8324,7 @@ async function webProxy(url,save){
 function webForget(){lsDel('bmw_proxy');WEB.saved=false;WEB.url=WEB.base='';if(window.bmw?.europe?.web)window.bmw=undefined;EU.key=null;EU.Z=null;EU.det={};for(const k in EX)delete EX[k];renderEurope()}
 if(!window.bmw&&!TEST?.noProxy){
   // npm run web (localhost), the Cloudflare Worker (*.workers.dev) and a domain of its own serve the page and the proxy
-  // together, so the page tries its own address; elsewhere (GitHub Pages) that quietly finds nothing
+  // together, so the page tries its own address; elsewhere that quietly finds nothing
   const saved=store.get('bmw_proxy'),local=/^https?:$/.test(location.protocol);
   WEB.saved=!!saved;
   if(saved||local)setTimeout(()=>webProxy(saved||location.origin,false).catch(e=>{WEB.err=saved?e.message:'';renderEurope()}),0);
