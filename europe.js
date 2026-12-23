@@ -25,21 +25,42 @@ function checkParams(p) {
   return out;
 }
 
-// Reads the files in a ZIP archive (stored or deflated), from its central directory.
-function unzip(buf) {
+// A lookup that only finds what a table lists itself, never what every object inherits ("constructor").
+const own = (table, k) => typeof k === 'string' && Object.hasOwn(table, k) ? table[k] : undefined;
+
+// fetch for a request that carries a key or runs in the proxy: a redirect is followed only within the same https
+// address, so neither a key nor the proxy can be sent on to another host. ('error' is not offered by Workers.)
+async function stay(fetch, url, init) {
+  for (let hop = 0; hop < 4; hop++) {
+    const r = await fetch(url, {...init, redirect: 'manual'});
+    if (![301, 302, 303, 307, 308].includes(r.status) && r.type !== 'opaqueredirect') return r;
+    const to = r.headers?.get('location');
+    if (!to || new URL(to, url).origin !== new URL(url).origin) break;
+    url = new URL(to, url).href;
+  }
+  throw Object.assign(new Error(`${new URL(url).host} sent the request on to another address, so it was stopped`), {final: true, code: 'REDIRECT'});
+}
+
+// Reads the files in a ZIP archive (stored or deflated), from its central directory. max: bytes unpacked in all.
+function unzip(buf, max = 80e6) {
   let e = -1;
   for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) if (buf.readUInt32LE(i) === 0x06054b50) { e = i; break; }
   if (e < 0) throw new Error('Not a ZIP file');
   const count = buf.readUInt16LE(e + 10);
   let p = buf.readUInt32LE(e + 16);
-  const files = [];
+  const files = []; let left = max;
+  const inflate = raw => { try { return zlib.inflateRawSync(raw, {maxOutputLength: Math.max(1, left)}); } catch (e) { throw e.code === 'ERR_BUFFER_TOO_LARGE' ? new Error('ZIP file too large') : e; } };
   for (let n = 0; n < count; n++) {
     if (buf.readUInt32LE(p) !== 0x02014b50) throw new Error('Damaged ZIP file');
     const method = buf.readUInt16LE(p + 10), size = buf.readUInt32LE(p + 20), nameLen = buf.readUInt16LE(p + 28),
       extra = buf.readUInt16LE(p + 30), comment = buf.readUInt16LE(p + 32), local = buf.readUInt32LE(p + 42);
     const name = buf.toString('utf8', p + 46, p + 46 + nameLen);
     const start = local + 30 + buf.readUInt16LE(local + 26) + buf.readUInt16LE(local + 28), raw = buf.subarray(start, start + size);
-    if (!name.endsWith('/')) files.push({name, data: method === 8 ? zlib.inflateRawSync(raw) : method === 0 ? raw : (() => { throw new Error(`ZIP method ${method} not supported`); })()});
+    if (!name.endsWith('/')) {
+      const data = method === 8 ? inflate(raw) : method === 0 ? raw : (() => { throw new Error(`ZIP method ${method} not supported`); })();
+      if ((left -= data.length) < 0) throw new Error('ZIP file too large');
+      files.push({name, data});
+    }
     p += 46 + nameLen + extra + comment;
   }
   return files;
@@ -71,7 +92,7 @@ async function query(params, token, {fetch = globalThis.fetch, timeout = 60000, 
     for (let a = 0; a < 3; a++) {
       const ac = new AbortController(), timer = setTimeout(() => ac.abort(), timeout);
       try {
-        const r = await fetch(`${BASE}?securityToken=${encodeURIComponent(token)}&${qs}`, {signal: ac.signal});
+        const r = await stay(fetch, `${BASE}?securityToken=${encodeURIComponent(token)}&${qs}`, {signal: ac.signal});
         const buf = Buffer.from(await r.arrayBuffer());
         const isZip = buf.length > 4 && buf.readUInt32LE(0) === 0x04034b50;
         const texts = isZip ? unzip(buf).map(f => f.data.toString('utf8')) : [buf.toString('utf8')];
@@ -121,7 +142,7 @@ const OPEN = {
   umm: {base: 'https://ummapi.nordpoolgroup.com/', paths: ['messages'], keys: ['MessageTypes', 'Areas', 'EventStartDate', 'EventStopDate', 'Status', 'Limit', 'Skip', 'IncludeOutdated']}
 };
 function openUrl(src, path, q = {}) {
-  const o = OPEN[src];
+  const o = own(OPEN, src);
   if (!o) throw new Error(`Source ${src} is not allowed`);
   if (!o.paths.includes(path)) throw new Error(`Path ${path} is not allowed for ${src}`);
   const qs = new URLSearchParams();
@@ -141,7 +162,7 @@ async function openJson(src, path, q, {fetch = globalThis.fetch, timeout = 60000
     for (let a = 0; a < 3; a++) {
       const ac = new AbortController(), timer = setTimeout(() => ac.abort(), timeout);
       try {
-        const r = await fetch(url, {signal: ac.signal, headers: {accept: 'application/json'}});
+        const r = await stay(fetch, url, {signal: ac.signal, headers: {accept: 'application/json'}});
         if (r.status === 429 || r.status >= 500) { last = new Error(`HTTP ${r.status} from ${src}`); await new Promise(f => setTimeout(f, 1000 * (a + 1))); continue; }
         if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status} from ${src}`), {final: true});
         return {json: await r.json()};
@@ -197,7 +218,7 @@ function keyStore(fs, file, safe, srcs = KEYED) {
 }
 
 function keyedUrl(src, path, q = {}) {
-  const o = KEYED[src];
+  const o = own(KEYED, src);
   if (!o) throw new Error(`Source ${src} is not allowed`);
   if (!o.paths.includes(path)) throw new Error(`Path ${path} is not allowed for ${src}`);
   for (const k of Object.keys(q || {})) if (!o.keys.includes(k)) throw new Error(`Parameter ${k} is not allowed for ${src}`);
@@ -216,7 +237,7 @@ function keyedFetcher(keys, {fetch = globalThis.fetch, timeout = 60000, limit} =
   const err = (m, code) => Object.assign(new Error(m), {code, final: true});
   const ntpToken = async k => {
     if (ntpTok && ntpTok.k === k.id && Date.now() < ntpTok.until) return ntpTok.t;
-    const r = await fetch(KEYED.ntp.token, {method: 'POST', headers: {'content-type': 'application/x-www-form-urlencoded'},
+    const r = await stay(fetch, KEYED.ntp.token, {method: 'POST', headers: {'content-type': 'application/x-www-form-urlencoded'},
       body: new URLSearchParams({grant_type: 'client_credentials', client_id: k.id, client_secret: k.secret}).toString()});
     if (r.status === 400 || r.status === 401) throw err('Netztransparenz did not accept the client ID and secret.', 'BADKEY');
     if (!r.ok) throw new Error(`HTTP ${r.status} from Netztransparenz sign-in`);
@@ -236,7 +257,7 @@ function keyedFetcher(keys, {fetch = globalThis.fetch, timeout = 60000, limit} =
           if (src === 'fingrid') headers['x-api-key'] = k.key;
           if (src === 'tennet') headers.apikey = k.key;
           if (src === 'ntp') headers.authorization = 'Bearer ' + await ntpToken(k);
-          const r = await fetch(url, {signal: ac.signal, headers});
+          const r = await stay(fetch, url, {signal: ac.signal, headers});
           if (r.status === 401 || r.status === 403) { if (src === 'ntp') ntpTok = null; throw err(`${src} did not accept the key (HTTP ${r.status}).`, 'BADKEY'); }
           if (r.status === 404 || r.status === 204) return o.as === 'json' ? {json: {data: []}} : {text: ''};
           if (r.status === 429 || r.status >= 500) { last = new Error(`HTTP ${r.status} from ${src}`); await new Promise(f => setTimeout(f, 2000 * (a + 1))); continue; }
@@ -263,4 +284,4 @@ function redact(s) {
     .replace(/((?:x-api-key|apikey|api_key|client_secret|access_token|token|key)["']?\s*[:=]\s*["']?)[A-Za-z0-9._~+\/=-]{8,}/gi, '$1[removed]');
 }
 
-module.exports = {redact, query, unzip, limiter, checkParams, tokenStore, BASE, openUrl, openJson, OPEN, KEYED, keyStore, keyedUrl, keyedFetcher};
+module.exports = {own, stay, redact, query, unzip, limiter, checkParams, tokenStore, BASE, openUrl, openJson, OPEN, KEYED, keyStore, keyedUrl, keyedFetcher};

@@ -1,10 +1,12 @@
-name: Browser copy on GitHub Pages
+name: Old GitHub Pages address
 
-# Runs the tests, then publishes app/ (the page and its fonts) to GitHub Pages, so BM Winners opens in any browser.
-# Turn it on once: repository Settings > Pages > Build and deployment > Source: GitHub Actions.
+# The site used to have a copy on GitHub Pages. It has been retired: this publishes pages/ instead, one small page that
+# sends visitors on to constraintiq.uk with the same view. Once nobody needs the old address, switch Pages off in
+# Settings > Pages and delete this file and pages/.
 on:
   push:
     branches: [main]
+    paths: ['pages/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -21,18 +23,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-        env:
-          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
-      - run: npm test
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: app
+          path: pages
   deploy:
     needs: build
     runs-on: ubuntu-latest

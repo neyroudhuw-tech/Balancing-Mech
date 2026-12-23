@@ -32,9 +32,12 @@ simple = { limit = 120, period = 60 }
 # The site's own domain, on Cloudflare's DNS (see CLAUDE.md, Going live).
 routes = [{ pattern = "constraintiq.uk", custom_domain = true }]
 
+# No request logs: a proxy call carries the visitor's own key. Set here so a dashboard switch can't turn them on.
+[observability]
+enabled = false
+
 [vars]
-# Extra pages allowed to use the proxy, comma-separated. The GitHub Pages copy, localhost and the Worker's own
-# address are always allowed.
+# Extra pages allowed to use the proxy, comma-separated. The Worker's own address is always allowed.
 ALLOWED_ORIGINS = ""
 
 # Preview copies of other branches (Workers Builds runs `wrangler preview` for them, which needs this block). Their

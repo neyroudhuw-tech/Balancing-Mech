@@ -11,6 +11,7 @@
 
 import {pages, previewDay, withPreview} from './pages.mjs';
 import {ranged} from './films.mjs';
+import proxy from '../proxy.js';
 
 const PAGES = new Set(['/', '/index.html']);
 export const isBot = ua => !ua || /bot|crawl|spider|slurp|preview|monitor|uptime|curl|wget|python|headless|httpclient|okhttp|go-http|java\//i.test(ua);
@@ -80,7 +81,8 @@ export async function route(req, env, ctx, proxyHandle) {
   }
   // each address may make PROXY_RL's number of proxy calls a minute (wrangler.toml), so nobody can use the proxy as a
   // free relay that gets the sources to block it; without the binding (npm run web) there is no limit
-  const ip = req.headers.get('cf-connecting-ip') || '';
-  const limit = env.PROXY_RL && ip ? async () => (await env.PROXY_RL.limit({key: ip})).success : null;
-  return secured(await proxyHandle(req, {origins: env.ALLOWED_ORIGINS, limit}));
+  const who = proxy.visitor(req.headers.get('cf-connecting-ip') || '');
+  const limit = env.PROXY_RL && who ? async () => (await env.PROXY_RL.limit({key: who})).success : null;
+  // pages on localhost may use the proxy only when it runs there too: `wrangler dev` has no cf-ray, the live site does
+  return secured(await proxyHandle(req, {origins: env.ALLOWED_ORIGINS, limit, who, local: !req.headers.get('cf-ray')}));
 }

@@ -4007,8 +4007,8 @@ function fakeUpstream(seen) {
     return res('not found', 404);
   };
 }
-const viaProxy = (seen, origin) => async (url, init) => {
-  const r = await proxy.handle(new Request(url, {method: init.method || 'GET', headers: {origin, ...(init.headers || {})}, body: init.body}), {fetch: fakeUpstream(seen)});
+const viaProxy = (seen, origin, origins) => async (url, init) => {
+  const r = await proxy.handle(new Request(url, {method: init.method || 'GET', headers: {origin, ...(init.headers || {})}, body: init.body}), {fetch: fakeUpstream(seen), origins});
   return {ok: r.ok, status: r.status, json: () => r.json()};
 };
 
@@ -4073,9 +4073,9 @@ test('browser copy: on localhost the Europe page finds the proxy and works as in
 
 test('browser copy: elsewhere the page asks for a proxy address, remembers it and can forget it', async () => {
   const seen = [];
-  // as on GitHub Pages: the page's own address has no proxy (the page tries it, quietly), the Worker's has
-  const via = viaProxy(seen, 'https://neyroudhuw-tech.github.io');
-  const p = await openPage({europe: true, url: 'https://neyroudhuw-tech.github.io/Balancing-Mech/', open: fakeOpenDirect, proxy: (url, init) => url.startsWith('https://neyroudhuw-tech.github.io/') ? Promise.resolve({ok: false, status: 404, json: async () => { throw new Error('not JSON'); }}) : via(url, init)});
+  // as on a plain file host: the page's own address has no proxy (the page tries it, quietly), the Worker's has
+  const via = viaProxy(seen, 'https://copy.example', 'https://copy.example');
+  const p = await openPage({europe: true, url: 'https://copy.example/', open: fakeOpenDirect, proxy: (url, init) => url.startsWith('https://copy.example/') ? Promise.resolve({ok: false, status: 404, json: async () => { throw new Error('not JSON'); }}) : via(url, init)});
   const {$, w, text, until} = p;
   $('#side [data-pg=europe]').click();
   await until(() => $('#euProxyForm'));
@@ -4097,9 +4097,9 @@ test('proxy: only allowed pages, only allowed requests, stores nothing and passe
   const seen = [], fetch = fakeUpstream(seen);
   const call = (route, body, origin = 'http://localhost:8787', method = 'POST') => proxy.handle(new Request('http://localhost:8787/proxy/' + route, {method, headers: {origin}, body: body && JSON.stringify(body)}), {fetch});
   assert.deepEqual(await (await call('ping', null, undefined, 'GET')).json(), {ok: true, v: 1});
-  const pre = await call('entsoe', null, 'https://neyroudhuw-tech.github.io', 'OPTIONS');
+  const pre = await call('entsoe', null, 'http://localhost:5555', 'OPTIONS');
   assert.equal(pre.status, 204);
-  assert.equal(pre.headers.get('access-control-allow-origin'), 'https://neyroudhuw-tech.github.io');
+  assert.equal(pre.headers.get('access-control-allow-origin'), 'http://localhost:5555');
   const evil = await call('open', {src: 'umm', path: 'messages', q: {}}, 'https://evil.example');
   assert.equal(evil.status, 403);
   assert.equal(seen.length, 0);
@@ -4118,6 +4118,69 @@ test('proxy: only allowed pages, only allowed requests, stores nothing and passe
   assert.ok(ok.json.data.length > 0);
   assert.equal(seen.at(-1).headers['x-api-key'], 'fingrid-key-123456');
   assert.equal((await (await call('nowhere', {})).json()).error, 'Unknown route');
+  // a name every object has is not a source, a large body is refused, and so is one that isn't an object
+  for (const src of ['constructor', '__proto__', 'toString', ['umm']]) for (const route of ['open', 'keyed']) assert.match((await (await call(route, {src, path: 'x', key: {key: 'fingrid-key-123456'}})).json()).error, /not allowed/, route + ' ' + src);
+  const n = seen.length;
+  assert.equal((await call('open', {src: 'umm', path: 'messages', q: {Limit: '5'}, pad: 'x'.repeat(40000)})).status, 413);
+  assert.equal((await call('open', 'text')).status, 400);
+  assert.equal(seen.length, n);
+});
+
+test('proxy: on the live site only its own pages may use it, not pages on localhost or the old GitHub copy', async () => {
+  const seen = [], fetch = fakeUpstream(seen);
+  const ask = (origin, o = {}) => proxy.handle(new Request('https://constraintiq.uk/proxy/open', {method: 'POST', headers: {origin}, body: JSON.stringify({src: 'umm', path: 'messages'})}), {fetch, ...o});
+  assert.equal((await ask('https://constraintiq.uk')).status, 200);
+  for (const o of ['http://localhost:5555', 'http://127.0.0.1:3000', 'https://neyroudhuw-tech.github.io', 'null']) { const r = await ask(o); assert.equal(r.status, 403, o); assert.equal(r.headers.get('access-control-allow-origin'), null, o); }
+  assert.equal((await ask('http://localhost:8787', {local: true})).status, 200, 'wrangler dev');
+  assert.equal(seen.length, 2);
+});
+
+test('proxy: each visitor has their own share, so one cannot hold up another', async () => {
+  const slow = [], fetch = (url, o) => new Promise(ok => slow.push(() => ok(new Response('{"data":[]}'))));
+  const ask = who => proxy.handle(new Request('https://constraintiq.uk/proxy/keyed', {method: 'POST', body: JSON.stringify({src: 'fingrid', path: 'data', q: {datasets: '192'}, key: {key: 'fingrid-key-123456'}})}), {fetch, who});
+  const a = [ask('a'), ask('a'), ask('a')], tick = ms => new Promise(f => setTimeout(f, ms));
+  await tick(60);
+  assert.equal(slow.length, 1, 'one at a time for each visitor');
+  const b = ask('b');
+  await tick(20);
+  assert.equal(slow.length, 2, 'the second visitor does not wait for the first');
+  slow[1](); assert.equal((await b).status, 200);
+  for (let i = 0; i < 3; i++) { const k = [0, 2, 3][i]; for (let t = 0; t < 50 && !slow[k]; t++) await tick(20); slow[k](); }
+  for (const r of await Promise.all(a)) assert.deepEqual(await r.json(), {json: {data: []}});
+  // in turn, with a cap on the queue, and a failed call gives its place back
+  const g = proxy.gate(100, 1, 2), order = [];
+  const job = i => g(async () => { order.push(i); await tick(10); if (i === 1) throw new Error('failed'); });
+  const res = await Promise.allSettled([job(1), job(2), job(3), job(4)]);
+  assert.deepEqual(order, [1, 2, 3]);
+  assert.equal(res[3].reason.code, 'RATE');
+  // an IPv6 visitor is their network, however it is written
+  assert.equal(proxy.visitor('203.0.113.9'), '203.0.113.9');
+  assert.equal(proxy.visitor('2001:db8:1:2:aaaa::1'), proxy.visitor('2001:0DB8:0001:0002:0:0:0:5'));
+  assert.notEqual(proxy.visitor('2001:db8:1:2::1'), proxy.visitor('2001:db8:1:3::1'));
+  assert.equal(proxy.visitor('2001:db8::1'), '2001:db8:0:0::/64');
+});
+
+test('proxy: a source cannot send a key on to another address, or a ZIP that unpacks without end', async () => {
+  const eu = createRequire(import.meta.url)('../europe.js'), zlib = createRequire(import.meta.url)('node:zlib');
+  const hops = [], keys = {get: () => ({key: 'fingrid-key-123456'})};
+  const to = loc => async (url, o) => { hops.push([url, o.redirect]); return hops.length === 1 ? new Response(null, {status: 302, headers: {location: loc}}) : new Response('{"data":[]}'); };
+  await assert.rejects(eu.keyedFetcher(keys, {fetch: to('https://evil.example/x')})('fingrid', 'data', {}), /another address/);
+  assert.equal(hops.length, 1, 'neither followed nor tried again'); assert.equal(hops[0][1], 'manual');
+  hops.length = 0;
+  await assert.rejects(eu.openJson('umm', 'messages', {}, {fetch: to('http://ummapi.nordpoolgroup.com/messages')}), /another address/);
+  hops.length = 0;
+  assert.deepEqual(await eu.openJson('umm', 'messages', {}, {fetch: to('/messages/')}), {json: {data: []}});
+  assert.equal(hops[1][0], 'https://ummapi.nordpoolgroup.com/messages/', 'the same address is followed');
+  hops.length = 0;
+  await assert.rejects(eu.query({documentType: 'A44', periodStart: '202611292300', periodEnd: '202611302300'}, 'abcdef12-3456-7890', {fetch: to('https://evil.example/')}), e => /another address/.test(e.message) && !/abcdef12/.test(e.message));
+  // one deflated file of 1 MB of zeros
+  const raw = zlib.deflateRawSync(Buffer.alloc(1e6)), name = Buffer.from('a.xml'), loc = Buffer.alloc(30), cen = Buffer.alloc(46), end = Buffer.alloc(22);
+  loc.writeUInt32LE(0x04034b50); loc.writeUInt16LE(5, 26);
+  cen.writeUInt32LE(0x02014b50); cen.writeUInt16LE(8, 10); cen.writeUInt32LE(raw.length, 20); cen.writeUInt16LE(5, 28);
+  end.writeUInt32LE(0x06054b50); end.writeUInt16LE(1, 10); end.writeUInt32LE(35 + raw.length, 16);
+  const zip = Buffer.concat([loc, name, raw, cen, name, end]);
+  assert.equal(eu.unzip(zip)[0].data.length, 1e6);
+  assert.throws(() => eu.unzip(zip, 1e5), /too large/);
 });
 
 test('npm run web serves the page and the proxy, and nothing outside app/', async () => {
@@ -4159,17 +4222,19 @@ test('content policy: only the page\'s own scripts run, and the fingerprints are
 
 test('the Tests workflow runs the whole suite on every pull request to main, with a read-only token', () => {
   const y = readFileSync(new URL('../.github/workflows/tests.yml', import.meta.url), 'utf8');
-  assert.match(y, /pull_request:\n    branches: \[main\]/);
+  assert.match(y, /pull_request:\n    branches: \[main\]\n  push:\n    branches: \[main\]/);
   assert.match(y, /\n  tests:\n/, 'the job name the ruleset asks for');
   assert.match(y, /run: npm test\n/);
   assert.match(y, /permissions:\n  contents: read\n/);
   assert.ok(!/pull_request_target|continue-on-error|secrets\./.test(y));
 });
 
-test('GitHub Pages workflow tests the app and publishes app/', () => {
+test('the old GitHub Pages address only sends visitors on to the site, with the same view', () => {
   const y = readFileSync(new URL('../.github/workflows/pages.yml', import.meta.url), 'utf8');
-  assert.match(y, /npm test/);
-  assert.match(y, /path: app/);
+  assert.match(y, /path: pages\n/); assert.doesNotMatch(y, /path: app/);
+  const old = readFileSync(new URL('../pages/index.html', import.meta.url), 'utf8');
+  assert.match(old, /location\.replace\('https:\/\/constraintiq\.uk\/' \+ location\.search \+ location\.hash\)/);
+  assert.match(old, /<a href="https:\/\/constraintiq\.uk\/">/);
   assert.match(y, /actions\/deploy-pages/);
 });
 

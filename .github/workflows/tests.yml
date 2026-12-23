@@ -1,10 +1,11 @@
 name: Tests
 
-# Runs the tests on every pull request to main. The `tests` job is meant to be required before merging (Settings >
+# Runs the tests on every pull request to main, and again on main itself once merged. The `tests` job is meant to be required before merging (Settings >
 # Rules > Rulesets), because Cloudflare deploys main as soon as something is merged and does not wait for tests.
-# A push to main itself is tested by pages.yml.
 on:
   pull_request:
+    branches: [main]
+  push:
     branches: [main]
   workflow_dispatch:
 
