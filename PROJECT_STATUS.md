@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 22 December 2026, after WP-033.
+Last updated: 23 December 2026, after the Gas link page.
 
 ## Current position
 
@@ -50,6 +50,15 @@ Last updated: 22 December 2026, after WP-033.
   units have no fuel in Elexon's list, so `fuels` in `data/config.json` counts them as wind until Elexon gives one.
 - Outstanding: the buyer of 1.95% of Hornsea 1 (sold by Greencoat UK Wind in 2025) is not named in the sources checked;
   Hornsea 3's position is approximate; saved daily pages keep their old owner and name until they are redone.
+
+### Gas link page (23 December 2026)
+
+- New page (`?p=gaslink`, Research) and data product: the power price beside the gas price since 2019, half-hours when power
+  was too cheap to cover a gas plant's fuel, how far power moved for each £1 on gas by year, wholesale's share of a bill,
+  and the stages of the government's plan with sources. No existing figure, page or link changed.
+- New source: the System Average Price of gas from ONS, read by a step in the daily pages job (`scripts/gaslink-daily.mjs`).
+- Outstanding: whether ONS answers GitHub's servers is only known once the job runs there; if not, new days wait for a gas
+  price and the job says so. The plan and options tables are kept by hand. No carbon price is included.
 
 ### WP-001 (21 December 2026, audited at commit `a61d868`)
 

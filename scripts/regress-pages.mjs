@@ -13,7 +13,7 @@ const {chromium, devices} = createRequire(import.meta.url)('playwright');
 
 const OUT = process.argv[2] || 'regress';
 const D = process.argv[3] || new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10);
-const PAGES = ['home', 'overview', 'live', 'day', 'forecasts', 'evidence', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'compare', 'builder', 'alerts', 'data', 'pro', 'about', 'admin'];
+const PAGES = ['home', 'overview', 'live', 'day', 'forecasts', 'evidence', 'gaslink', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'compare', 'builder', 'alerts', 'data', 'pro', 'about', 'admin'];
 await mkdir(OUT, {recursive: true});
 const srv = server().listen(0, '127.0.0.1');
 await new Promise(r => srv.once('listening', r));
