@@ -4111,6 +4111,26 @@ test('npm run web serves the page and the proxy, and nothing outside app/', asyn
   } finally { s.close(); }
 });
 
+test('content policy: only the page\'s own scripts run, and the fingerprints are up to date', async () => {
+  const {fingerprint, withFingerprints} = await import('../scripts/sync-csp.mjs');
+  const {next, prints} = withFingerprints(html);
+  assert.equal(next, html, 'a script in app/index.html changed: run npm run csp, or the page will not work at all');
+  assert.equal(prints.length, 3);
+  const csp = Object.fromEntries(html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)"/)[1].split(';').map(d => d.trim().split(/\s+/)).map(([k, ...v]) => [k, v]));
+  assert.deepEqual(csp['script-src'], prints, 'no unsafe-inline, unsafe-eval or hosts');
+  assert.deepEqual(csp['script-src-attr'], ["'none'"]);
+  assert.deepEqual(csp['object-src'], ["'none'"]);
+  // no wildcard hosts, which anyone could register an address under
+  assert.deepEqual(csp['connect-src'].filter(h => /\*/.test(h)), ['http://localhost:*', 'http://127.0.0.1:*']);
+  assert.ok(csp['connect-src'].includes('https://api.anthropic.com') && csp['connect-src'].includes('https://data.elexon.co.uk'));
+  // on… attributes would be refused, in the page and in what its scripts write
+  assert.deepEqual(html.match(/<[a-z][^<>]{0,300}\son(click|change|input|submit|load|error|keydown|toggle)\s*=\s*["'][^<>]{0,60}/gi) || [], []);
+  // a Windows checkout (CRLF) gives the same fingerprints, a changed script a different one, and a script file is refused
+  assert.deepEqual(withFingerprints(html.replace(/\n/g, '\r\n')).prints, prints);
+  assert.notEqual(fingerprint('a()'), fingerprint('b()'));
+  assert.throws(() => withFingerprints(html + '<script src="x.js"></scr' + 'ipt>'), /loads a script from a file/);
+});
+
 test('the Tests workflow runs the whole suite on every pull request to main, with a read-only token', () => {
   const y = readFileSync(new URL('../.github/workflows/tests.yml', import.meta.url), 'utf8');
   assert.match(y, /pull_request:\n    branches: \[main\]/);
