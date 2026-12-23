@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 23 December 2026, after the Gas link page.
+Last updated: 23 December 2026, after three speed fixes.
 
 ## Current position
 
@@ -908,3 +908,10 @@ Electron 45.8.2, not tried on Windows). The hostile-text test also found that a 
 (battery revenue, projects by council) broke its page; fixed. Decided by the owner: browser keys are forgotten
 by default (step 4), the GitHub Pages copy is retired, Admin stays as it is. Left for
 the owner: the GitHub and Cloudflare switches, and electron-builder's next major version when it is out of alpha.
+
+## Three speed fixes (23 December 2026)
+
+- The page no longer freezes for about 2 seconds while the solar history is worked out: each day's clock offset is worked out once instead of once per half-hour. The answers are the same (tested across the clock changes).
+- A day's acceptances are asked for 16 half-hours at a time instead of 8.
+- The demand and forecast data (about 360 requests, 4.6 MB) is fetched only by a view that shows it, not on every visit. Those views show "loading" for some seconds the first time they are opened in a visit.
+- Not done: keeping the demand data between visits, so it is fetched again on each visit that needs it.
