@@ -35,8 +35,9 @@ Key handling for Europe was reviewed separately in `docs/europe-keys.md` (WP-013
 
 ## Not done, and why
 
-- **Major upgrades of jsdom and electron-builder**: they fix denial-of-service advisories in tools that only run in tests
-  and when building the installer, on trusted input. Worth doing as its own change, with a full test run and a Windows build.
+- **electron-builder's advisories**: jsdom is now on 31, which clears `parse5`. What `npm audit` still lists is inside
+  electron-builder (`tar`, `plist`, `minimatch`, `semver`), which runs only when the installer is built, on our own files.
+  The fix is its version 27, still in alpha on 23 December 2026: take it when it is released, with a Windows build.
 - **Encrypting keys in the browser**: anything the page can decrypt, a script on the page can too. The real fixes are
   the desktop app (Windows encryption) or a server-held key, which needs the accounts decision.
 - **Removing `'unsafe-inline'`** from the CSP would need the scripts split out of the single file or hashed on every

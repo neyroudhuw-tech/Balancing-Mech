@@ -893,5 +893,9 @@ and making the 48h forecast test independent of the clock.
 Six steps, approved 23 December 2026, one pull request each: https only; tests on every pull request; script
 fingerprints in the content policy; safer key storage; a fairer proxy; a permanent hostile-text test and the supply
 chain. Done so far: step 1 (`toHttps` in `worker/visits.mjs`; PR 67, live), step 2 (`tests.yml`, and the 48h forecast
-test at a half-hour boundary; PR 68), step 3 (`scripts/sync-csp.mjs`: script fingerprints in the page's policy; PR 69), step 4 (`WKEY`: browser keys kept for the tab unless remembered; PR 71) and step 5 (proxy shares per visitor, own pages only; GitHub Pages copy retired). Decided by the owner: browser keys are forgotten
-by default (step 4), the GitHub Pages copy is retired, Admin stays as it is. Next: step 6.
+test at a half-hour boundary; PR 68), step 3 (`scripts/sync-csp.mjs`: script fingerprints in the page's policy; PR 69), step 4 (`WKEY`: browser keys kept for the tab unless remembered; PR 71) and step 5 (proxy shares per visitor, own pages only; GitHub Pages copy retired) and
+step 6 (two hostile-text tests over every page; workflows on exact action versions; `.github/dependabot.yml`; jsdom 31 and
+Electron 45.8.2, not tried on Windows). The hostile-text test also found that a data product with nothing loaded yet
+(battery revenue, projects by council) broke its page; fixed. Decided by the owner: browser keys are forgotten
+by default (step 4), the GitHub Pages copy is retired, Admin stays as it is. Left for
+the owner: the GitHub and Cloudflare switches, and electron-builder's next major version when it is out of alpha.
