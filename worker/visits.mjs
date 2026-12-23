@@ -10,6 +10,7 @@
 // Read the counts with `npm run visits` (scripts/visits.mjs).
 
 import {pages, previewDay, withPreview} from './pages.mjs';
+import {ranged} from './films.mjs';
 
 const PAGES = new Set(['/', '/index.html']);
 export const isBot = ua => !ua || /bot|crawl|spider|slurp|preview|monitor|uptime|curl|wget|python|headless|httpclient|okhttp|go-http|java\//i.test(ua);
@@ -45,9 +46,11 @@ function secured(res) {
 }
 
 // The Worker's fetch: the page and its files come from app/ (env.ASSETS), everything else goes to the proxy.
-// wrangler.toml runs the Worker first only for the page itself, so fonts and the like never reach this code.
+// wrangler.toml runs the Worker first only for the page itself and the films, so fonts and the like never reach this code.
 export async function route(req, env, ctx, proxyHandle) {
   const path = new URL(req.url).pathname;
+  // the films, in the parts a browser asks for (worker/films.mjs)
+  if (env.ASSETS && path.startsWith('/films/')) return secured(await ranged(req, await env.ASSETS.fetch(req)));
   if (env.ASSETS && !path.startsWith('/proxy/')) {
     // the daily pages (worker/pages.mjs), else the page and its files from app/, with the dashboard's link preview
     // set to the day it opens on

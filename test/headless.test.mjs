@@ -4670,6 +4670,48 @@ test('insights: written pieces from the data, a report to send on and text to co
   p.w.close();
 });
 
+test('films: five on Insights, nothing fetched until pressed, each with its date, its words, its sources and a link', async () => {
+  const {stat, readFile} = await import('node:fs/promises');
+  const {$, w, T, text, errors} = await openPage({url: 'https://example.test/?p=insights'});
+  const cards = [...w.document.querySelectorAll('#filmList [data-film]')];
+  assert.deepEqual(cards.map(b => b.dataset.film), ['whats-wrong', '55-days', 'every-dot', 'money-mountains', 'what-could-help']);
+  assert.equal($('#pgInsights video'), null, 'no player until a film is chosen');
+  assert.equal(w.document.querySelectorAll('#pgInsights h1').length, 1);
+  for (const f of T.FILMS) {
+    // Cloudflare serves files of up to 25 MiB
+    const {size} = await stat(new URL(`../app/films/${f.id}.mp4`, import.meta.url)); assert.ok(size > 1e6 && size < 25 * 1024 * 1024, f.id);
+    await stat(new URL(`../app/films/${f.id}.jpg`, import.meta.url));
+    assert.match(f.to, /^\d+ December 2026$/); assert.ok(f.words.length >= 4 && f.know.length && f.src.length && f.rel.length, f.id);
+    for (const [l, k] of f.rel) assert.ok($(`#side a[data-key="${k}"]`), `${f.id}: ${l}`);
+    $(`#filmList [data-film="${f.id}"]`).click();
+    const v = $('#filmPlay video');
+    assert.equal(v.getAttribute('src'), `films/${f.id}.mp4`); assert.equal(v.getAttribute('preload'), 'none'); assert.ok(v.hasAttribute('controls') && v.hasAttribute('playsinline') && v.hasAttribute('autoplay'));
+    const t = text($('#filmPlay')); assert.ok(t.includes(`data to ${f.to}`)); assert.ok(t.includes(f.words.at(-1).replace(/\s+/g, ' ')));
+    assert.equal(/draft rates, so it can change/.test(t), !!f.rate, f.id);
+    assert.deepEqual([...w.document.querySelectorAll('#filmList [aria-expanded=true]')].map(b => b.dataset.film), [f.id]);
+  }
+  assert.match(w.location.search, /film=what-could-help/);
+  // the written pieces redraw without touching the player
+  const v = $('#filmPlay video'); $('#insBody [data-ins=day]').click(); assert.equal($('#filmPlay video'), v);
+  $('#filmPlay [data-filmact=close]').click();
+  assert.equal($('#filmPlay video'), null); assert.doesNotMatch(w.location.search, /film=/); assert.equal(w.document.activeElement, $('#filmList [data-film=what-could-help]'));
+  // the £50 bill says what NESO's final rates give once they replace the drafts
+  const P = (a, b, draft) => [{from: '2027-04-01', to: '2027-09-30', r: a, draft}, {from: '2027-10-01', to: '2028-03-31', r: b, draft}];
+  assert.match(T.filmRate(P(21.67, 18.42, true)), /uses NESO's draft rates/);
+  assert.match(T.filmRate(P(20, 16, false)), /On the final rates it is about £45\./);
+  assert.match(T.filmRate(P(20, 16, true)), /On the latest rates it is about £45\./);
+  assert.equal(T.filmRate([]), '');
+  // a link opens the film without starting it; one the site doesn't have is ignored
+  const d = await openPage({url: 'https://example.test/?p=insights&film=55-days'});
+  assert.equal(d.$('#filmPlay video').getAttribute('src'), 'films/55-days.mp4'); assert.equal(d.$('#filmPlay video').hasAttribute('autoplay'), false);
+  const x = await openPage({url: 'https://example.test/?p=insights&film=nope'}); assert.equal(x.$('#filmPlay video'), null);
+  // the installer leaves the films out, so the desktop app plays them from the site
+  const page = await readFile(new URL('../app/index.html', import.meta.url), 'utf8');
+  assert.match(page, /media-src 'self' https:\/\/constraintiq\.uk;/);
+  assert.ok(JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).build.files.includes('!app/films/*.mp4'));
+  assert.deepEqual(errors, []);
+});
+
 test('insights expansion: seven categories, the standard format, weekly, monthly, batteries, owners, regions and forecasts', async () => {
   const p = await openPage({costs: true, battrev: true}), {$, w, text, until, T, blobText, errors} = p;
   $('#side [data-pg=insights]').click();

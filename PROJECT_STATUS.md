@@ -874,3 +874,11 @@ and making the 48h forecast test independent of the clock.
 - Affected: the Batteries section, the gas and battery figures on the Command Centre, Home, the lenses, What needs fixing and the Insights day piece, the `battgas` and `batteries` products, the Batteries only map, the battery market check, battery alerts, and `batMWh`, `batGbp`, `gasMWh`, `gasGbp` in the saved days (the daily pages and `gas` in `index.json`). Not affected: Battery revenue, and station, owner group, region and day totals.
 - Fixed: batteries count their own BM units (`battOwn`, `battLight`, `battRaw`). Saved days carry `batBasis: 'units'`.
 - Outstanding: days saved before the fix keep the old split until the Daily pages workflow is run by hand with `all` (the owner's decision; the scheduled run redoes only the last three days). Units missing from the battery list since it was built (Benthead, Stella, Drum Farm and Whitelaw Brae on 22 December 2026) count as neither until `npm run batteries` is run.
+
+## Films on Insights (23 December 2026)
+
+- The five showcase films are at the top of Insights, each with its length, the date its data stops, a summary, what to know, links to the matching pages, its text written out and its sources. A film downloads only when pressed; a link can open one (`film=`), and search finds them.
+- Re-encoded from 96 MB to 39 MB. The largest is 11.7 MB, against Cloudflare's limit of 25 MiB a file. "Every dot is £50,000" is 864 × 1080; the others keep 1080 × 1350.
+- Found while building: Workers' static files ignore Range requests (checked with `wrangler dev`), which Safari needs to play video. The Worker now answers them for `/films/*`.
+- The £50 a year for 2027/28 in two films uses NESO's draft BSUoS rates. When the final rates go into `data/config.json`, the page says what they give instead; the films themselves would still show £50 until remade.
+- Not checked: a real iPhone or Safari, and the desktop app (which plays the films from constraintiq.uk, so only once this is live).

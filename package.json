@@ -56,6 +56,7 @@
       "europe.js",
       "ai.js",
       "app/**/*",
+      "!app/films/*.mp4",
       "build/tray*.png",
       "build/icon.ico"
     ],

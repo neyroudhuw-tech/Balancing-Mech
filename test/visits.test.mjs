@@ -101,3 +101,27 @@ test('app/_headers sets the same security headers for files served without the W
   const txt = readFileSync(new URL('../app/_headers', import.meta.url), 'utf8').toLowerCase();
   for (const [k, v] of Object.entries(SECURITY)) assert.ok(txt.includes(`${k}: ${v}`.toLowerCase()), k);
 });
+
+test('films: the Worker answers in the parts a browser asks for, as Safari needs, and does not count them as visits', async () => {
+  const file = Uint8Array.from({length: 1000}, (_, i) => i % 256), written = [];
+  const env = {VISITS: {writeDataPoint: d => written.push(d)}, ASSETS: {fetch: async req => /missing/.test(req.url) ? new Response('no', {status: 404}) : new Response(file, {headers: {'content-type': 'video/mp4', etag: '"a"'}})}};
+  const get = (range, path = '/films/x.mp4', h = {}) => route(page(undefined, undefined, path, {...(range ? {range} : {}), 'sec-fetch-dest': 'video', ...h}), env, {waitUntil() {}}, () => assert.fail('proxy'));
+  const bytes = async r => [...new Uint8Array(await r.arrayBuffer())];
+  const all = await get();
+  assert.equal(all.status, 200); assert.equal(all.headers.get('accept-ranges'), 'bytes'); assert.equal((await bytes(all)).length, 1000);
+  for (const [r, a, b] of [['bytes=0-1', 0, 1], ['bytes=100-199', 100, 199], ['bytes=990-', 990, 999], ['bytes=-10', 990, 999], ['bytes=900-5000', 900, 999]]) {
+    const x = await get(r);
+    assert.equal(x.status, 206, r); assert.equal(x.headers.get('content-range'), `bytes ${a}-${b}/1000`);
+    assert.equal(x.headers.get('content-length'), String(b - a + 1)); assert.equal(x.headers.get('content-type'), 'video/mp4');
+    assert.equal(x.headers.get('x-frame-options'), 'DENY');
+    assert.deepEqual(await bytes(x), [...file.slice(a, b + 1)]);
+  }
+  const bad = await get('bytes=1000-'); assert.equal(bad.status, 416); assert.equal(bad.headers.get('content-range'), 'bytes */1000');
+  for (const r of ['bytes=5-2', 'bytes=0-1,5-6', 'lines=1-2', 'bytes=-']) assert.equal((await get(r)).status, 200, r);
+  assert.equal((await get('bytes=0-1', undefined, {'if-range': '"old"'})).status, 200, 'the file has changed since');
+  assert.equal((await get('bytes=0-1', undefined, {'if-range': '"a"'})).status, 206);
+  assert.equal((await get('bytes=0-1', '/films/missing.mp4')).status, 404);
+  assert.equal(written.length, 0);
+  const {readFile} = await import('node:fs/promises');
+  assert.match(await readFile(new URL('../wrangler.toml', import.meta.url), 'utf8'), /run_worker_first = \[.*"\/films\/\*"\]/);
+});
