@@ -7,10 +7,12 @@ import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 
+import {ranged} from '../worker/films.mjs';
+
 const require = createRequire(import.meta.url);
 const {handle} = require('../proxy.js');
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'app');
-const TYPES = {'.html': 'text/html; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.json': 'application/json', '.js': 'text/javascript'};
+const TYPES = {'.html': 'text/html; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp4': 'video/mp4', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.json': 'application/json', '.js': 'text/javascript'};
 const PORT = +process.env.PORT || 8787;
 
 export function server() {
@@ -29,7 +31,14 @@ export function server() {
       const file = path.join(ROOT, rel);
       if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403).end(); return; }
       const body = await readFile(file);
-      res.writeHead(200, {'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache'});
+      const head = {'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache'};
+      if (path.extname(file) === '.mp4') {
+        const r = await ranged(new Request(url, {method: req.method, headers: req.headers}), new Response(body, {headers: head}));
+        res.writeHead(r.status, Object.fromEntries(r.headers));
+        res.end(Buffer.from(await r.arrayBuffer()));
+        return;
+      }
+      res.writeHead(200, head);
       res.end(body);
     } catch (e) {
       res.writeHead(e.code === 'ENOENT' || e.code === 'EISDIR' ? 404 : 500, {'content-type': 'text/plain'}).end(e.code === 'ENOENT' ? 'Not found' : 'Error');
