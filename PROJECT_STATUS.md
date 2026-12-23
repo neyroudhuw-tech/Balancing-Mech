@@ -889,3 +889,8 @@ Six steps, approved 23 December 2026, one pull request each: https only; tests o
 fingerprints in the content policy; safer key storage; a fairer proxy; a permanent hostile-text test and the supply
 chain. Done so far: step 1 (`toHttps` in `worker/visits.mjs`, tested). Decided by the owner: browser keys are forgotten
 by default (step 4), the GitHub Pages copy is retired, Admin stays as it is. Next: step 2.
+
+## Every visit opens on Home (23 December 2026)
+
+- Opening the plain address (or the desktop app) now shows Home, not the last page viewed. Links that name a page, a day or a dashboard setting open there as before, and so does a refresh, because the address carries the page. Back and forward are unchanged.
+- Filters, saved areas, dashboards and the other choices are still remembered.

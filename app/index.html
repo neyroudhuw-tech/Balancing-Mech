@@ -7435,7 +7435,7 @@ if(store.get('bmw_thr'))$('#thr').value=store.get('bmw_thr');
 $('#cTo').value=dEl.value;$('#cFrom').value=shift(dEl.value,-6);
 $('#oFrom').max=today;$('#oTo').max=today;$('#oTo').value=dEl.value;
 {const y=+today.slice(0,4),m=+today.slice(5,7);$('#oFrom').value=(m>=10?y:y-1)+'-10-01'}
-// Pages: the data and the household guide (remembered as bmw_page)
+// Pages: the one showing is kept as bmw_page, which also updates the address; a visit with no link opens on Home
 let PAGE='data';
 // Admin is for whoever keeps the data: the desktop app, a copy on this computer (npm run web or the file itself)
 // and the tests. The public web copies (GitHub Pages, Cloudflare) leave it out.
@@ -11838,12 +11838,14 @@ function syncUrl(){
   if(AP_RE.test(g('asset')))AP.url=g('asset');
   if(g('view')==='gate2'){G2.on=true;G2.go=true;G2.goId='sitG2';if(G2_W.some(x=>x[0]===g('window')))G2.w=g('window');if(G2_T.some(x=>x[0]===g('tech')))G2.t=g('tech');store.set('bmw_g2',JSON.stringify({w:G2.w,t:G2.t}))}
   if(EUZ[g('zone')]){EU.sel=g('zone');store.set('bmw_euzone',EU.sel)}
-  // a link names its page, and one with no page is the dashboard's
+  // a link names its page, and one with a day or a dashboard setting but no page is the dashboard's. Anything else (the
+  // plain address, or one with only a tracking tag) opens on Home, whatever page was open last time. A refresh keeps
+  // the page, because the address names it.
   const gp=g('p');
   if(DVIEWS.includes(gp)){store.set('bmw_page','data');DVIEW=gp;store.set('bmw_view',gp)}
   else if(gp)store.set('bmw_page',URL_PAGE[gp]||gp);
   else if(['date','thr','flag','map','st','lens','tab'].some(k=>q.has(k))){store.set('bmw_page','data');DVIEW='overview';store.set('bmw_view','overview')}
-  else if(!q.toString()&&!store.get('bmw_page'))store.set('bmw_page','home');
+  else store.set('bmw_page','home');
 }
 // the Live grid page is the map on its Live tab, whatever tab was remembered
 if(DVIEW==='live'&&MAPM!=='live'){MAPM='live';store.set('bmw_mapm',MAPM)}
