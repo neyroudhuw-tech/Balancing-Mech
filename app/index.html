@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-c6D1rRudG7fdx6PBE9VChOwWJ8zpTO56F+uZiXyzaLk=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-GnJnJIcW2g/eNm9o24T9/4i4DfrgtJy3+tsS5R8G4q4='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-c6D1rRudG7fdx6PBE9VChOwWJ8zpTO56F+uZiXyzaLk=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-lonyJ6ZJUOc/qbVRGdCvWS7TicOAnHIf6O1abqVt4S8='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
 <title>ConstraintIQ</title>
 <meta name="description" content="Who got paid to balance Britain&#8217;s grid: Balancing Mechanism payments by station and owner, constraints, batteries, prices and demand forecasts, from Elexon and NESO data.">
 <meta name="theme-color" content="#0a4a35">
@@ -1478,7 +1478,7 @@ body.rail .theme{flex-direction:column}
     <li><b>The data sources.</b> Your browser fetches figures straight from the public sources listed below, so, as with any website, they see your IP address.</li>
     <li><b>Postcodes.</b> A postcode typed on Your area or Where to build is sent to postcodes.io to find its council or point, and only then. Nothing else goes with it. Your area keeps only the council; Where to build keeps only the postcode sector, at about 1 km. Placing projects and stations in councils and grid regions, and the distances between them, is worked out in this page from published boundaries; no location leaves it.</li>
     <li><b>The Europe page.</b> Sources that a browser can't reach directly are fetched through this site's proxy on Cloudflare, which passes the request, and your ENTSO-E token or key if you give one, only to that source. It stores nothing. Each address may make a limited number of proxy calls a minute.</li>
-    <li><b>Your own keys.</b> An ENTSO-E token, a national source's key or a Claude API key you enter is kept in this browser, not encrypted: anyone who can use this browser profile, and browser extensions with access to this site, could read it. Remove it with the page's Forget button or by clearing the site's data. An ENTSO-E token can instead be kept for the browser session only ("Forget it when I close the browser"). The desktop app keeps keys encrypted where Windows allows. The Europe page also keeps a summary of each market day you load (averages and totals per zone, up to 14 days) in this browser, to compare days; it is not sent anywhere.</li>
+    <li><b>Your own keys.</b> An ENTSO-E token, a national source's key or a Claude API key you enter is kept for the tab you enter it in and forgotten when you close that tab. If you tick "Remember on this device" it is kept in this browser until you remove it, not encrypted: anyone who can use this browser profile could read it, so don't tick it on a shared computer. Browser extensions with access to this site could read a key either way. <button type="button" class="linkbtn" data-clearkeys>Clear all saved keys</button> <span id="abKeysMsg" role="status"></span> The desktop app keeps keys encrypted where Windows allows. The Europe page also keeps a summary of each market day you load (averages and totals per zone, up to 14 days) in this browser, to compare days; it is not sent anywhere.</li>
     <li><b>The AI help</b> in the dashboard builder is optional and uses your own Claude API key. It sends the tile's settings and the summed-up figures it draws to Anthropic (api.anthropic.com), never the full detail; Anthropic's terms apply to what you send.</li>
   </ul>
   <h2>What the figures are, and aren't</h2>
@@ -8252,11 +8252,36 @@ function euSum(id){
 /* ---------- Browser copy: the ConstraintIQ proxy ---------- */
 // A browser has no window.bmw. With the proxy (npm run web on this computer, or the Cloudflare Worker in worker/
 // for the GitHub Pages copy), window.bmw.europe is filled in here and talks to it, so the Europe page works as in
-// the app. The token and keys are then kept in this browser (localStorage, not encrypted) and sent with each
+// the app. The token and keys are then kept for this tab, or in this browser if asked (WKEY), and sent with each
 // request to the proxy, which stores nothing and passes each only to its own source (proxy.js).
 const WEB={url:'',base:'',err:'',saved:false};
 const TOKRE=/^[A-Za-z0-9-]{20,64}$/,KEYRE=/^[A-Za-z0-9._~+\/=-]{8,200}$/;
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+// The user's own keys in a browser copy: kept for this tab only (sessionStorage) unless they tick "Remember on this
+// device" (localStorage, not encrypted). Where the browser refuses sessionStorage the key lasts until the page closes.
+const WKEY_ALL=['bmw_entsoe','bmw_eukeys','bmw_aikey'],WKEY_MEM={};
+const WKEY={
+  sget:k=>{try{return window.sessionStorage.getItem(k)||WKEY_MEM[k]||''}catch(_){return WKEY_MEM[k]||''}},
+  sset:(k,v)=>{delete WKEY_MEM[k];try{if(v)window.sessionStorage.setItem(k,v);else window.sessionStorage.removeItem(k)}catch(_){if(v)WKEY_MEM[k]=v}},
+  get:k=>WKEY.sget(k)||store.get(k)||'',
+  set:(k,v,remember)=>{lsDel(k);WKEY.sset(k,remember?'':v);if(v&&remember)store.set(k,v)},
+  clear:()=>{for(const k of WKEY_ALL){lsDel(k);WKEY.sset(k,'')}}};
+const KEYREM=(attr,on)=>`<label class="chk"><input type="checkbox" ${attr}${on?' checked':''}> Remember on this device</label>`;
+const KEYWARN='Unless you tick “Remember on this device”, a key is forgotten when you close this tab. A remembered key is kept in this browser, not encrypted. Don\'t remember a key on a shared computer. Browser extensions that can read this site could read a key either way.';
+const KEYCLR='<button type="button" class="ghost" data-clearkeys>Clear all saved keys</button>';
+// after the keys have gone: what the pages know about them, and anything loaded with them
+async function keysCleared(msg){
+  if(!window.bmw?.ai){BAI.key={set:false,encrypted:false,web:true,session:false};BAI.keyMsg=msg;if(PAGE==='builder')renderBuilder()}
+  if(window.bmw?.europe?.web){EU.key=await window.bmw.europe.status();EU.keys=await window.bmw.europe.keys();EU.keyMsg={ok:true,t:msg};EU.keysMsg=null;EU.Z=null;EU.det={};for(const k in EX)delete EX[k];if(PAGE==='europe')renderEurope()}
+  const el=$('#abKeysMsg');if(el)el.textContent=msg;
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest?.('[data-clearkeys]'))return;
+  WKEY.clear();store.set('bmw_keysclr',String(Date.now()));lsDel('bmw_keysclr');  // tells other open tabs
+  keysCleared('All saved keys cleared from this browser.').catch(err=>logErr('clearing keys',err));
+});
+if(window.bmw?.desktop)document.querySelectorAll('[data-clearkeys]').forEach(b=>b.remove());  // the app keeps keys in its settings folder: each has its own Remove
+window.addEventListener('storage',e=>{if(e.key!=='bmw_keysclr'||!e.newValue)return;WKEY.clear();keysCleared('Keys were cleared in another tab.').catch(err=>logErr('clearing keys',err))});
 async function proxyPost(route,body){
   const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),TIMEOUT*4);
   try{const r=await fetch(WEB.base+route,{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify(body),signal:ac.signal});
@@ -8265,23 +8290,22 @@ async function proxyPost(route,body){
   finally{clearTimeout(timer)}
 }
 function webBridge(){
-  // a token can be kept for this browser session only (sessionStorage), or until removed (localStorage)
-  const ss=()=>{try{return window.sessionStorage}catch(_){return null}},sget=()=>{try{return ss()?.getItem('bmw_entsoe')||''}catch(_){return ''}};
-  const tok=()=>sget()||store.get('bmw_entsoe')||'',keys=()=>{try{return JSON.parse(store.get('bmw_eukeys')||'{}')||{}}catch(e){return {}}};
-  const st=()=>({set:!!tok(),encrypted:false,browser:true,session:!!sget()});
-  const kst=()=>{const K=keys(),o={encrypted:false,browser:true};for(const s of Object.keys(KEYSRC))o[s]=!!K[s];return o};
+  const parse=t=>{try{return JSON.parse(t||'{}')||{}}catch(e){return {}}};
+  const tok=()=>WKEY.get('bmw_entsoe'),skeys=()=>parse(WKEY.sget('bmw_eukeys')),lkeys=()=>parse(store.get('bmw_eukeys')),keys=()=>({...lkeys(),...skeys()});
+  const st=()=>({set:!!tok(),encrypted:false,browser:true,session:!!WKEY.sget('bmw_entsoe')});
+  const kst=()=>{const K=keys(),S=skeys(),o={encrypted:false,browser:true,session:{}};for(const s of Object.keys(KEYSRC)){o[s]=!!K[s];o.session[s]=!!S[s]}return o};
   return {web:true,status:async()=>st(),
-    setKey:async(t,o={})=>{t=String(t||'').trim();if(!t){lsDel('bmw_entsoe');try{ss()?.removeItem('bmw_entsoe')}catch(_){}return st()}
-      if(!TOKRE.test(t))throw new Error('That does not look like an ENTSO-E security token (letters, numbers and dashes).');
-      if(o.session&&ss()){ss().setItem('bmw_entsoe',t);lsDel('bmw_entsoe')}else{store.set('bmw_entsoe',t);try{ss()?.removeItem('bmw_entsoe')}catch(_){}}return st()},
+    setKey:async(t,o={})=>{t=String(t||'').trim();if(t&&!TOKRE.test(t))throw new Error('That does not look like an ENTSO-E security token (letters, numbers and dashes).');
+      WKEY.set('bmw_entsoe',t,o.remember);return st()},
     query:p=>proxyPost('entsoe',{params:p,token:tok()}),
     fetchJson:(src,path,q)=>proxyPost('open',{src,path,q}),
     keys:async()=>kst(),
-    setKeys:async(s,vals)=>{
-      if(!KEYSRC[s])throw new Error(`Unknown source ${s}`);const K=keys();
-      if(!vals)delete K[s];
-      else{const o={};for(const [f] of KEYSRC[s].fields){const v=String(vals[f]||'').trim();if(!KEYRE.test(v))throw new Error('That does not look like a key: letters, numbers and - . _ ~ + / = only, 8 to 200 characters.');o[f]=v}K[s]=o}
-      store.set('bmw_eukeys',JSON.stringify(K));return kst()},
+    setKeys:async(s,vals,{remember}={})=>{
+      if(!KEYSRC[s])throw new Error(`Unknown source ${s}`);const S=skeys(),L=lkeys();let o=null;
+      if(vals){o={};for(const [f] of KEYSRC[s].fields){const v=String(vals[f]||'').trim();if(!KEYRE.test(v))throw new Error('That does not look like a key: letters, numbers and - . _ ~ + / = only, 8 to 200 characters.');o[f]=v}}
+      delete S[s];delete L[s];if(o)(remember?L:S)[s]=o;
+      const put=K=>Object.keys(K).length?JSON.stringify(K):'';
+      WKEY.sset('bmw_eukeys',put(S));if(put(L))store.set('bmw_eukeys',put(L));else lsDel('bmw_eukeys');return kst()},
     fetchKeyed:(src,path,q)=>proxyPost('keyed',{src,path,q,key:keys()[src]||null})};
 }
 // url: the proxy's address (the page's own origin for npm run web, or a Worker's). save: remember it in this browser.
@@ -8326,7 +8350,7 @@ function euStatus(){
 function euSteps(){
   const way=window.bmw?.europe?(window.bmw.europe.web?`the ConstraintIQ proxy at ${WEB.url}`:'the desktop app'):'',tok=!!EU.key?.set,bad=/did not accept/.test(EU.err||''),ok=!!EU.Z&&!bad;
   const st=[[!!way,'A way to reach ENTSO-E',way?`Using ${way}.`:'The desktop app or the ConstraintIQ proxy: ENTSO-E does not let web pages call it directly.'],
-    [tok,'Your own ENTSO-E token',tok?`Saved ${EU.key.session?'for this browser session only':EU.key.browser?'in this browser':'on this computer'}${EU.key.encrypted?', encrypted by Windows':''}.`:'Free from ENTSO-E; the steps are below.'],
+    [tok,'Your own ENTSO-E token',tok?`Saved ${EU.key.session?'for this tab only':EU.key.browser?'in this browser':'on this computer'}${EU.key.encrypted?', encrypted by Windows':''}.`:'Free from ENTSO-E; the steps are below.'],
     [ok,'Checked against ENTSO-E',bad?'ENTSO-E refused the token: see the message above.':ok?`Worked for ${dayLabel(EU.D)}.`:'Load a day to check it.']];
   return `<ol class="eusteps" aria-label="Getting ENTSO-E data">${st.map(([d,h,t])=>`<li class="${d?'done':''}"><span class="eustep-i" aria-hidden="true">${d?'✓':''}</span><b>${esc(h)}</b><span class="small">${esc(t)}${d?'':' <span class="vh">(not done)</span>'}</span></li>`).join('')}</ol>`;
 }
@@ -8338,9 +8362,9 @@ function renderEuKey0(){
   const m=EU.keyMsg?`<p class="admsg ${EU.keyMsg.ok?'good':'bad'}">${esc(EU.keyMsg.t)}</p>`:'';
   if(window.bmw.europe.web){
     const px=`<p class="small muted">Using the ConstraintIQ proxy at ${esc(WEB.url)}.${WEB.saved?' <button type="button" class="linkbtn" id="euProxyDel">Stop using it</button>':''}</p>`;
-    const form=`<form class="ctrl" id="euKeyForm"><label class="f">ENTSO-E security token<input type="password" id="euKeyIn" autocomplete="off" spellcheck="false" placeholder="Paste it here" style="width:min(24em,100%)"></label><label class="chk"><input type="checkbox" id="euKeySess"> Forget it when I close the browser</label><button type="submit" class="go">Save token</button>${EU.key?.set?'<button type="button" class="ghost" id="euKeyDel">Remove token</button>':''}</form>`;
-    if(EU.key?.set){el.innerHTML=`<details><summary>ENTSO-E token saved ${EU.key.session?'for this browser session only':'in this browser'}. Change it</summary>${form}</details>${px}${m}`;return}
-    el.innerHTML=`<div class="note"><b>You need a free ENTSO-E security token.</b><ol class="small"><li>Register at <a href="https://transparency.entsoe.eu/" target="_blank" rel="noopener">transparency.entsoe.eu</a>.</li><li>Email <b>transparency@entsoe.eu</b> with the subject “Restful API access”, giving the email address you registered with.</li><li>Once they have turned it on (usually within a few working days), sign in, open My Account Settings and generate a security token.</li><li>Paste it here. It is kept in this browser (not encrypted), and sent with each request to the proxy, which passes it to ENTSO-E alone and stores nothing.</li></ol></div>${form}${px}${m}`;return;
+    const form=`<form class="ctrl" id="euKeyForm"><label class="f">ENTSO-E security token<input type="password" id="euKeyIn" autocomplete="off" spellcheck="false" placeholder="Paste it here" style="width:min(24em,100%)"></label>${KEYREM('id="euKeyRem"')}<button type="submit" class="go">Save token</button>${EU.key?.set?'<button type="button" class="ghost" id="euKeyDel">Remove token</button>':''}</form><p class="small muted">${KEYWARN}</p>`;
+    if(EU.key?.set){el.innerHTML=`<details><summary>ENTSO-E token saved ${EU.key.session?'for this tab only':'in this browser'}. Change it</summary>${form}</details>${px}${m}`;return}
+    el.innerHTML=`<div class="note"><b>You need a free ENTSO-E security token.</b><ol class="small"><li>Register at <a href="https://transparency.entsoe.eu/" target="_blank" rel="noopener">transparency.entsoe.eu</a>.</li><li>Email <b>transparency@entsoe.eu</b> with the subject “Restful API access”, giving the email address you registered with.</li><li>Once they have turned it on (usually within a few working days), sign in, open My Account Settings and generate a security token.</li><li>Paste it here. It is sent with each request to the proxy, which passes it to ENTSO-E alone and stores nothing.</li></ol></div>${form}${px}${m}`;return;
   }
   const form=`<form class="ctrl" id="euKeyForm"><label class="f">ENTSO-E security token<input type="password" id="euKeyIn" autocomplete="off" spellcheck="false" placeholder="Paste it here" style="width:min(24em,100%)"></label><button type="submit" class="go">Save token</button>${EU.key?.set?'<button type="button" class="ghost" id="euKeyDel">Remove token</button>':''}</form>`;
   if(EU.key?.set){el.innerHTML=`<details><summary>ENTSO-E token saved ${EU.key.browser?'in this browser':'on this computer'}${EU.key.encrypted?', encrypted by Windows':''}. Change it</summary>${form}</details>${m}`;return}
@@ -8470,7 +8494,7 @@ $('#euCmpSec').addEventListener('change',e=>{
 $('#euCmpSec').addEventListener('submit',e=>{if(e.target.id!=='euHistForm')return;e.preventDefault();const d=$('#euHistDate').value;if(d&&d!==EU.D)loadEuCmpDay(d);else if($('#euHistSel').value){EU.cmpD=$('#euHistSel').value;renderEuCmp()}});
 $('#euKey').addEventListener('submit',async e=>{
   if(e.target.id!=='euKeyForm')return;e.preventDefault();
-  try{EU.key=await window.bmw.europe.setKey($('#euKeyIn').value,{session:!!$('#euKeySess')?.checked});EU.err='';EU.keyMsg={ok:true,t:'Token saved. Loading the day to check it works…'};renderEurope();loadEurope($('#euDate').value)}
+  try{EU.key=await window.bmw.europe.setKey($('#euKeyIn').value,{remember:!!$('#euKeyRem')?.checked});EU.err='';EU.keyMsg={ok:true,t:'Token saved. Loading the day to check it works…'};renderEurope();loadEurope($('#euDate').value)}
   catch(err){EU.keyMsg={ok:false,t:String(err.message||err).replace(/^Error invoking remote method '[^']+': (Error: )?/,'')};renderEuKey()}
 });
 $('#euKey').addEventListener('submit',async e=>{
@@ -8706,16 +8730,16 @@ function renderEuKeys(){
   const K=EU.keys||{},set=Object.keys(KEYSRC).filter(s=>K[s]);
   const m=EU.keysMsg?`<p class="admsg ${EU.keysMsg.ok?'good':'bad'}">${esc(EU.keysMsg.t)}</p>`:'';
   el.innerHTML=`<details${EU.keysOpen?' open':''}><summary>Keys for national sources (optional, free)${set.length?`: ${esc(set.map(s=>KEYSRC[s].name).join(', '))} saved`:''}</summary>
-    <p class="small muted">Each adds detail for one country that ENTSO-E doesn't carry. Keys are kept ${K.browser?'in this browser (not encrypted)':`in the app's settings folder${K.encrypted===false?'':', encrypted by Windows'}`}, and each is only sent to its own source.</p>
-    ${Object.entries(KEYSRC).map(([s,k])=>`<form class="ctrl euks" data-ksrc="${s}"><div><b>${esc(k.name)}</b>${K[s]?' <span class="tag">saved</span>':''}<br><span class="small">${esc(k.what)}.</span><br><span class="small muted">${k.how}</span></div>
+    <p class="small muted">Each adds detail for one country that ENTSO-E doesn't carry. ${K.browser?`Each key is only sent to its own source. ${KEYWARN}`:`Keys are kept in the app's settings folder${K.encrypted===false?'':', encrypted by Windows'}, and each is only sent to its own source.`}</p>
+    ${Object.entries(KEYSRC).map(([s,k])=>`<form class="ctrl euks" data-ksrc="${s}"><div><b>${esc(k.name)}</b>${K[s]?` <span class="tag">saved${K.session?.[s]?' for this tab':''}</span>`:''}<br><span class="small">${esc(k.what)}.</span><br><span class="small muted">${k.how}</span></div>
       ${k.fields.map(([f,l])=>`<label class="f">${esc(l)}<input type="password" name="${f}" autocomplete="off" spellcheck="false" placeholder="${K[s]?'Saved; paste to replace':'Paste it here'}"></label>`).join('')}
-      <button type="submit" class="go">Save</button>${K[s]?`<button type="button" class="ghost" data-kdel="${s}">Remove</button>`:''}</form>`).join('')}${m}</details>`;
+      ${K.browser?KEYREM('name="remember"'):''}<button type="submit" class="go">Save</button>${K[s]?`<button type="button" class="ghost" data-kdel="${s}">Remove</button>`:''}</form>`).join('')}${K.browser&&(set.length||EU.key?.set)?`<p>${KEYCLR}</p>`:''}${m}</details>`;
 }
 $('#euKeys').addEventListener('toggle',e=>{if(e.target.tagName==='DETAILS')EU.keysOpen=e.target.open},true);
 $('#euKeys').addEventListener('submit',async e=>{
   const f=e.target.closest('form[data-ksrc]');if(!f)return;e.preventDefault();const s=f.dataset.ksrc;
   const vals=Object.fromEntries(KEYSRC[s].fields.map(([k])=>[k,f.elements[k].value]));
-  try{EU.keys=await window.bmw.europe.setKeys(s,vals);EU.keysMsg={ok:true,t:`${KEYSRC[s].name} key saved. Loading ${KEYSRC[s].zone}'s data to check it works…`};EU.keysOpen=true;renderEuKeys();keyReload(s)}
+  try{EU.keys=await window.bmw.europe.setKeys(s,vals,{remember:!!f.elements.remember?.checked});EU.keysMsg={ok:true,t:`${KEYSRC[s].name} key saved. Loading ${KEYSRC[s].zone}'s data to check it works…`};EU.keysOpen=true;renderEuKeys();keyReload(s)}
   catch(err){EU.keysMsg={ok:false,t:String(err.message||err).replace(/^Error invoking remote method '[^']+': (Error: )?/,'')};renderEuKeys()}
 });
 $('#euKeys').addEventListener('click',async e=>{
@@ -11323,17 +11347,15 @@ document.addEventListener('submit',e=>{if(e.target.id!=='bedForm')return;e.preve
 
 /* ---------- AI help: the Claude API with the user's own key ---------- */
 // Desktop: the key is kept by the main process (ai.js), encrypted with safeStorage where Windows allows, and the page
-// only sends the request body (window.bmw.ai). Browser copy: the key is kept in this browser's localStorage (bmw_aikey),
-// not encrypted, and the page calls the Claude API itself (api.anthropic.com is in the CSP; the API allows browser calls
+// only sends the request body (window.bmw.ai). Browser copy: the key is kept for this tab, or in localStorage if asked
+// (WKEY, bmw_aikey), and the page calls the Claude API itself (api.anthropic.com is in the CSP; the API allows browser calls
 // with the anthropic-dangerous-direct-browser-access header). The key is never written to a log.
 const AI_MODEL='claude-opus-5-5',AI_URL='https://api.anthropic.com/v1/messages',AI_VER='2026-10-21',AI_BETA='server-side-fallback-2026-07-01';
 const AI_KEYRE=/^[A-Za-z0-9._~+\/=-]{8,200}$/;
-// WP-027: in a browser the key can be kept for this tab only (sessionStorage, gone when the tab closes) instead of localStorage
-const aiSess=()=>{try{return window.sessionStorage}catch(_){return null}};
-const aiWebKey=()=>{try{return aiSess()?.getItem('bmw_aikey')||store.get('bmw_aikey')||''}catch(_){return store.get('bmw_aikey')||''}};
+const aiWebKey=()=>WKEY.get('bmw_aikey');
 async function aiStatus(){
   if(window.bmw?.ai){try{BAI.key=await window.bmw.ai.status()}catch(e){logErr('ai: key status',e);BAI.key={set:false,encrypted:false}}}
-  else BAI.key={set:!!aiWebKey(),encrypted:false,web:true,session:!!aiSess()?.getItem('bmw_aikey')};
+  else BAI.key={set:!!aiWebKey(),encrypted:false,web:true,session:!!WKEY.sget('bmw_aikey')};
   return BAI.key;
 }
 async function aiSaveKey(remove){
@@ -11341,8 +11363,7 @@ async function aiSaveKey(remove){
   if(!remove&&!AI_KEYRE.test(k)){BAI.keyMsg='That does not look like a Claude API key.';renderBuilder();return}
   try{
     if(window.bmw?.ai)BAI.key=await window.bmw.ai.setKey(k||null);
-    else{const sess=!!$('#aiKeySess')?.checked&&!!aiSess();try{localStorage.removeItem('bmw_aikey')}catch(e){}try{aiSess()?.removeItem('bmw_aikey')}catch(e){}
-      if(k){if(sess)aiSess().setItem('bmw_aikey',k);else store.set('bmw_aikey',k)}BAI.key={set:!!k,encrypted:false,web:true,session:sess&&!!k}}
+    else{WKEY.set('bmw_aikey',k,!!$('#aiKeyRem')?.checked);BAI.key={set:!!k,encrypted:false,web:true,session:!!WKEY.sget('bmw_aikey')}}
     BAI.keyMsg=remove?'Key removed.':'Key saved.';BAI.err='';
   }catch(e){BAI.keyMsg=String(e.message||e).replace(/^Error invoking remote method '[^']+': (Error: )?/,'')}
   renderBuilder();
@@ -11358,10 +11379,10 @@ function aiHtml(){
     ${BAI.err?`<p class="err" role="alert">${esc(BAI.err)}</p>`:''}
     ${BAI.answer?`<div class="bnote"><p>${esc(BAI.answer)}</p></div>`:''}
     ${BAI.props.length?`<ul class="bprops">${BAI.props.map((t,i)=>{const p=PRODUCTS.find(x=>x.id===t.product);return `<li><b>${esc(t.title)}</b> <span class="small muted">${esc(BLD_CHARTS.find(c=>c[0]===t.chart)?.[1]||t.chart)} of ${esc(p?.name||t.product)}${p&&!pAvail(p)?' (not loaded yet)':''}</span>${t.why?`<br><span class="small">${esc(t.why)}</span>`:''} <button type="button" data-baip="${i}">Add</button></li>`}).join('')}</ul><p><button type="button" data-baip="-1">Add all ${BAI.props.length}</button></p>`:''}
-    <details class="baikey"${set?'':' open'}><summary>Claude API key: ${set?'saved':'not set'}</summary>
+    <details class="baikey"${set?'':' open'}><summary>Claude API key: ${set?'saved'+(K.session?' for this tab only':''):'not set'}</summary>
       <p class="small">The AI help uses the Claude API with your own key (from console.anthropic.com, under API keys); you pay Anthropic for what you use. It uses ${esc(AI_MODEL)}. Everything else on this page works without a key.</p>
-      <p class="small">${window.bmw?.ai?(K?.encrypted?'The key is kept in the settings folder, encrypted by Windows, and only sent to api.anthropic.com.':'The key is kept in the settings folder (Windows encryption is not available here, so it is stored as plain text) and only sent to api.anthropic.com.'):'In this browser copy the key is kept in this browser\'s storage, <b>not encrypted</b>: anyone who can use this browser profile, and browser extensions allowed on this site, could read it. Use a key with a monthly spending limit (set in the Claude Console) and remove it when you are done. The page sends it only to api.anthropic.com. The desktop app keeps it encrypted.'+(K?.session?' Kept for this tab only: it goes when you close the tab.':'')}</p>
-      <div class="btnrow"><label class="f">Key<input type="password" id="aiKey" autocomplete="off" spellcheck="false" placeholder="${set?'Saved: paste a new key to replace it':'sk-ant-…'}"></label><button type="button" data-bact="aikey">Save key</button>${window.bmw?.ai?'':`<label class="small"><input type="checkbox" id="aiKeySess"${K?.session?' checked':''}> Forget it when I close this tab</label>`}${set?'<button type="button" class="ghost" data-bact="aikeyrm">Remove key</button>':''}</div>
+      <p class="small">${window.bmw?.ai?(K?.encrypted?'The key is kept in the settings folder, encrypted by Windows, and only sent to api.anthropic.com.':'The key is kept in the settings folder (Windows encryption is not available here, so it is stored as plain text) and only sent to api.anthropic.com.'):KEYWARN+' Use a key with a monthly spending limit (set in the Claude Console). The page sends it only to api.anthropic.com. The desktop app keeps it encrypted.'}</p>
+      <div class="btnrow"><label class="f">Key<input type="password" id="aiKey" autocomplete="off" spellcheck="false" placeholder="${set?'Saved: paste a new key to replace it':'sk-ant-…'}"></label><button type="button" data-bact="aikey">Save key</button>${window.bmw?.ai?'':KEYREM('id="aiKeyRem"')}${set?'<button type="button" class="ghost" data-bact="aikeyrm">Remove key</button>':''}${set&&!window.bmw?.ai?KEYCLR:''}</div>
       ${BAI.keyMsg?`<p class="small" aria-live="polite">${esc(BAI.keyMsg)}</p>`:''}</details></section>`;
 }
 // one request to the Claude API with a JSON schema for the answer; returns the parsed answer

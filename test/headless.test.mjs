@@ -4012,23 +4012,24 @@ const viaProxy = (seen, origin) => async (url, init) => {
   return {ok: r.ok, status: r.status, json: () => r.json()};
 };
 
-test('browser copy: on localhost the Europe page finds the proxy and works as in the app, with the token kept in the browser', async () => {
+test('browser copy: on localhost the Europe page finds the proxy and works as in the app, with the token kept for the tab, or in the browser if asked', async () => {
   const seen = [];
   const p = await openPage({europe: true, url: 'http://localhost:8787/', open: fakeOpenDirect, proxy: viaProxy(seen, 'http://localhost:8787'), seed: w => { w.localStorage.setItem('bmw_euzone', 'FI'); }});
   const {$, w, text, until, T} = p;
   $('#euDate').value = EU_D;
   $('#side [data-pg=europe]').click();
   await until(() => w.bmw?.europe?.web && /free ENTSO-E security token/.test(text($('#euKey'))));
-  assert.match(text($('#euKey')), /kept in this browser \(not encrypted\).*passes it to ENTSO-E alone/);
+  assert.match(text($('#euKey')), /passes it to ENTSO-E alone.*Remember on this device.*not encrypted/);
   assert.match(text($('#euKey')), /Using the ConstraintIQ proxy at http:\/\/localhost:8787/);
   // Nord Pool goes through the proxy, with no token needed
   await until(() => T.EX.FI?.umm?.rows);
   assert.ok(seen.some(s => s.host === 'ummapi.nordpoolgroup.com'));
-  // the token: checked, kept in localStorage, sent to ENTSO-E through the proxy
+  // the token: checked, kept in localStorage when asked, sent to ENTSO-E through the proxy
   $('#euKeyIn').value = 'short';
   $('#euKeyForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
   await until(() => /does not look like/.test(text($('#euKey'))));
-  $('#euKeyIn').value = 'abcdef12-3456-7890-abcd-ef1234567890';
+  assert.equal($('#euKeyRem').checked, false, 'forgotten by default');
+  $('#euKeyRem').checked = true; $('#euKeyIn').value = 'abcdef12-3456-7890-abcd-ef1234567890';
   $('#euKeyForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
   await until(() => /^Loaded/.test(text($('#euStatus'))), 20000);
   assert.equal(w.localStorage.getItem('bmw_entsoe'), 'abcdef12-3456-7890-abcd-ef1234567890');
@@ -4036,21 +4037,37 @@ test('browser copy: on localhost the Europe page finds the proxy and works as in
   assert.ok(T.euSum('DE-LU').avg > 0, 'German prices through the proxy');
   const ent = seen.filter(s => s.host === 'web-api.tp.entsoe.eu');
   assert.ok(ent.length > 40 && ent.every(s => s.url.includes('securityToken=abcdef12-')));
-  // a Fingrid key: kept in the browser and sent only to Fingrid
+  // a Fingrid key: kept for the tab and sent only to Fingrid
   const f = $('#euKeys form[data-ksrc=fingrid]');
   f.elements.key.value = 'fingrid-key-123456';
   f.dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
   await until(() => T.EX.FI?.nat?.data);
   assert.match(text($('#euNat')), /From Fingrid Open Data, Finland/);
-  assert.match(text($('#euKeys')), /in this browser \(not encrypted\)/);
-  assert.deepEqual(JSON.parse(w.localStorage.getItem('bmw_eukeys')), {fingrid: {key: 'fingrid-key-123456'}});
+  assert.match(text($('#euKeys')), /saved for this tab/);
+  assert.deepEqual(JSON.parse(w.sessionStorage.getItem('bmw_eukeys')), {fingrid: {key: 'fingrid-key-123456'}});
+  assert.equal(w.localStorage.getItem('bmw_eukeys'), null, 'not remembered unless asked');
   assert.ok(seen.filter(s => JSON.stringify(s).includes('fingrid-key-123456')).every(s => s.host === 'data.fingrid.fi'));
-  // the token can be kept for this browser session only
-  $('#euKeySess').checked = true; $('#euKeyIn').value = 'session12-3456-7890-abcd-ef1234567890';
+  // saved again without the tick, the token is kept for this tab only
+  $('#euKeyIn').value = 'session12-3456-7890-abcd-ef1234567890';
   $('#euKeyForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
-  await until(() => /for this browser session only/.test(text($('#euKey'))));
+  await until(() => /for this tab only/.test(text($('#euKey'))));
   assert.equal(w.sessionStorage.getItem('bmw_entsoe'), 'session12-3456-7890-abcd-ef1234567890');
-  assert.equal(w.localStorage.getItem('bmw_entsoe'), null, 'not kept after the browser closes');
+  assert.equal(w.localStorage.getItem('bmw_entsoe'), null, 'not kept after the tab closes');
+  // a national key remembered beside one kept for the tab; clearing takes every key, wherever it is kept
+  await w.bmw.europe.setKeys('tennet', {key: 'tennet-key-123456'}, {remember: true});
+  assert.deepEqual(JSON.parse(w.localStorage.getItem('bmw_eukeys')), {tennet: {key: 'tennet-key-123456'}});
+  assert.deepEqual(JSON.parse(JSON.stringify((await w.bmw.europe.keys()).session)), {fingrid: true, tennet: false, ntp: false});
+  w.localStorage.setItem('bmw_aikey', 'sk-ant-test-remembered-0123');
+  $('#euKeys [data-clearkeys]').click();
+  await until(() => /All saved keys cleared/.test(text($('#euKey'))));
+  for (const k of ['bmw_entsoe', 'bmw_eukeys', 'bmw_aikey']) { assert.equal(w.localStorage.getItem(k), null, k); assert.equal(w.sessionStorage.getItem(k), null, k); }
+  assert.equal(T.EU.key.set, false); assert.equal(T.EU.keys.fingrid, false);
+  assert.match(text($('#abKeysMsg')), /cleared/);
+  // cleared in another tab: this one lets go of its own too
+  await w.bmw.europe.setKey('session12-3456-7890-abcd-ef1234567890');
+  w.dispatchEvent(new w.StorageEvent('storage', {key: 'bmw_keysclr', newValue: '1'}));
+  assert.equal(w.sessionStorage.getItem('bmw_entsoe'), null);
+  await until(() => /cleared in another tab/.test(text($('#euKey'))));
   assert.equal(p.errors.length, 0, p.errors.join('\n'));
 });
 
@@ -5146,7 +5163,7 @@ test('dashboard builder AI in a browser: proposes tiles from the schemas and wri
   $('#aiKey').value = 'not a key!';
   $('[data-bact=aikey]').click();
   await until(() => /does not look like a Claude API key/.test(text($('.bai'))));
-  $('#aiKey').value = KEY;
+  $('#aiKey').value = KEY; $('#aiKeyRem').checked = true;
   $('[data-bact=aikey]').click();
   await until(() => /Claude API key: saved/.test(text($('.bai'))));
   assert.equal(w.localStorage.getItem('bmw_aikey'), KEY);
@@ -5859,17 +5876,17 @@ test('security review (WP-027): secrets removed from logs, the desktop bridge on
   // the page's CSP: no plugins, no <base> rewrite
   const csp = w.document.querySelector('meta[http-equiv="Content-Security-Policy"]').content;
   assert.match(csp, /object-src 'none'/); assert.match(csp, /base-uri 'none'/);
-  // the AI key in a browser can be kept for this tab only
+  // the AI key in a browser is kept for this tab only unless the user ticks Remember on this device
   T.showPage('builder');
-  await until(() => T.BAI.key && $('#aiKeySess'));
+  await until(() => T.BAI.key && $('#aiKeyRem'));
   $('#aiKey').value = 'sk-ant-test-session-0123456789';
-  $('#aiKeySess').checked = true;
+  assert.equal($('#aiKeyRem').checked, false);
   $('[data-bact=aikey]').click();
   await until(() => /Claude API key: saved/.test(text($('.bai'))));
   assert.equal(w.sessionStorage.getItem('bmw_aikey'), 'sk-ant-test-session-0123456789');
   assert.equal(w.localStorage.getItem('bmw_aikey'), null, 'not kept beyond the tab');
   assert.equal(T.aiWebKey(), 'sk-ant-test-session-0123456789');
-  assert.match(text($('.baikey')), /Kept for this tab only/);
+  assert.match(text($('.baikey')), /saved for this tab only/);
   $('[data-bact=aikeyrm]').click();
   await until(() => /Key removed/.test(text($('.bai'))));
   assert.equal(w.sessionStorage.getItem('bmw_aikey'), null);
