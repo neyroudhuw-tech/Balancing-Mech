@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-c6D1rRudG7fdx6PBE9VChOwWJ8zpTO56F+uZiXyzaLk=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-hITGTOh4FRANpCdQ5Lx0uOLnLsLJ1HjsBm+XLofSWZI='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-c6D1rRudG7fdx6PBE9VChOwWJ8zpTO56F+uZiXyzaLk=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-lonyJ6ZJUOc/qbVRGdCvWS7TicOAnHIf6O1abqVt4S8='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
 <title>ConstraintIQ</title>
 <meta name="description" content="Who got paid to balance Britain&#8217;s grid: Balancing Mechanism payments by station and owner, constraints, batteries, prices and demand forecasts, from Elexon and NESO data.">
 <meta name="theme-color" content="#0a4a35">
@@ -7438,7 +7438,7 @@ if(store.get('bmw_thr'))$('#thr').value=store.get('bmw_thr');
 $('#cTo').value=dEl.value;$('#cFrom').value=shift(dEl.value,-6);
 $('#oFrom').max=today;$('#oTo').max=today;$('#oTo').value=dEl.value;
 {const y=+today.slice(0,4),m=+today.slice(5,7);$('#oFrom').value=(m>=10?y:y-1)+'-10-01'}
-// Pages: the data and the household guide (remembered as bmw_page)
+// Pages: the one showing is kept as bmw_page, which also updates the address; a visit with no link opens on Home
 let PAGE='data';
 // Admin is for whoever keeps the data: the desktop app, a copy on this computer (npm run web or the file itself)
 // and the tests. The public web copies (GitHub Pages, Cloudflare) leave it out.
@@ -11862,12 +11862,14 @@ function syncUrl(){
   if(AP_RE.test(g('asset')))AP.url=g('asset');
   if(g('view')==='gate2'){G2.on=true;G2.go=true;G2.goId='sitG2';if(G2_W.some(x=>x[0]===g('window')))G2.w=g('window');if(G2_T.some(x=>x[0]===g('tech')))G2.t=g('tech');store.set('bmw_g2',JSON.stringify({w:G2.w,t:G2.t}))}
   if(EUZ[g('zone')]){EU.sel=g('zone');store.set('bmw_euzone',EU.sel)}
-  // a link names its page, and one with no page is the dashboard's
+  // a link names its page, and one with a day or a dashboard setting but no page is the dashboard's. Anything else (the
+  // plain address, or one with only a tracking tag) opens on Home, whatever page was open last time. A refresh keeps
+  // the page, because the address names it.
   const gp=g('p');
   if(DVIEWS.includes(gp)){store.set('bmw_page','data');DVIEW=gp;store.set('bmw_view',gp)}
   else if(gp)store.set('bmw_page',URL_PAGE[gp]||gp);
   else if(['date','thr','flag','map','st','lens','tab'].some(k=>q.has(k))){store.set('bmw_page','data');DVIEW='overview';store.set('bmw_view','overview')}
-  else if(!q.toString()&&!store.get('bmw_page'))store.set('bmw_page','home');
+  else store.set('bmw_page','home');
 }
 // the Live grid page is the map on its Live tab, whatever tab was remembered
 if(DVIEW==='live'&&MAPM!=='live'){MAPM='live';store.set('bmw_mapm',MAPM)}
