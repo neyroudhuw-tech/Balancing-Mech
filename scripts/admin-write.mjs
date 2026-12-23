@@ -10,6 +10,7 @@ import {dirname, join} from 'node:path';
 import {parseCsv, sync as syncOwners} from './sync-owners.mjs';
 import {sync as syncLocations} from './sync-locations.mjs';
 import {sync as syncConfig} from './sync-config.mjs';
+import {sync as syncCsp} from './sync-csp.mjs';
 import {appendLog} from './owner-log.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -80,6 +81,9 @@ export function writeRepo(ch) {
     problems.push(...r.problems);
     if (r.changed) { r.write(); if (!changed.includes('app/index.html')) changed.push('app/index.html'); }
   }
+  // the data sits inside the page's script, so its fingerprint in the page's policy changes with it
+  const csp = syncCsp();
+  if (csp.changed) csp.write();
   return {changed, problems, done: out.done};
 }
 

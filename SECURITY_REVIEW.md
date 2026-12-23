@@ -53,3 +53,4 @@ pull request each. Each row is added when its step is done.
 |---|---|
 | 1. https only | The Worker sends plain http to https (308) before serving anything. Cloudflare's Always Use HTTPS setting should be on as well, for files the Worker doesn't serve. |
 | 2. Tests before merging | `tests.yml` runs the whole suite on every pull request to `main` with a read-only token. A ruleset on `main` (a repository setting) should require its `tests` job. A test that failed in the first minute of any half-hour was corrected, so it can't block merges at random. |
+| 3. Only our scripts run | The page's policy names its three scripts by fingerprint instead of allowing any inline script, refuses `on…` attributes, and names the site's own `workers.dev` address instead of all of them. This replaces WP-027's "Removing 'unsafe-inline'" under Not done. |

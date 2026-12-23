@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://*.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-c6D1rRudG7fdx6PBE9VChOwWJ8zpTO56F+uZiXyzaLk=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-xR71m63k8Q4aVDJIU/VttfqJ9CI4wpSbVvk0NlHB+pQ='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
 <title>ConstraintIQ</title>
 <meta name="description" content="Who got paid to balance Britain&#8217;s grid: Balancing Mechanism payments by station and owner, constraints, batteries, prices and demand forecasts, from Elexon and NESO data.">
 <meta name="theme-color" content="#0a4a35">
@@ -1135,7 +1135,7 @@ body.rail .theme{flex-direction:column}
 <section class="band" id="alertsBand" role="dialog" aria-modal="true" aria-labelledby="alertsH" tabindex="-1"><div class="wrap"><button type="button" class="newsx" id="alertsX" aria-label="Close">×</button>
   <div class="head"><div><h2 id="alertsH">Desktop app and morning alert</h2><p class="lede">Each morning after the time you set, the app checks yesterday and sends a Windows notification if it was an expensive day. It keeps running in the system tray when you close the window.</p></div>
   <div class="btnrow"><button type="button" class="ghost" id="checkNow">Check yesterday now</button><button type="button" class="ghost" id="alRulesBtn">Alert rules</button></div></div>
-  <form class="ctrl" id="alertForm" onsubmit="return false">
+  <form class="ctrl" id="alertForm">
     <label class="f">Alert when BM + trades exceeds (£m)<input type="number" id="aCost" min="1" step="1" value="40"></label>
     <label class="f">Or a station averages at least (× market)<input type="number" id="aX" min="1" step="0.5" value="8"></label>
     <label class="f">Check after (UK time)<input type="time" id="aTime" value="08:00"></label>
@@ -1301,7 +1301,7 @@ body.rail .theme{flex-direction:column}
   <h3>BSUoS rates and when they apply</h3>
   <div id="gRates"></div>
   <div class="gcols">
-    <form class="gcalc" id="gCalc" onsubmit="return false">
+    <form class="gcalc" id="gCalc">
       <h3>Your share of the balancing charge</h3>
       <label class="f">Electricity you use in a year (kWh)<input type="number" id="gKwh" min="0" max="100000" step="100" value="2700" inputmode="numeric"></label>
       <p class="small muted">Your annual kWh is on your bill or your supplier's app. Ofgem's typical figure for a home is <span id="gTyp">2,500</span> kWh.</p>
@@ -1321,7 +1321,7 @@ body.rail .theme{flex-direction:column}
 <section class="band" id="gBill"><div class="wrap">
   <h2>5. What's in an electricity bill</h2>
   <p class="lede">Ofgem's price cap splits a typical bill into what it pays for. Here the balancing charge is taken out of the network costs so wholesale, balancing and the wires can be seen side by side, for the period and payment method you choose.</p>
-  <form class="gcalc gbillf" id="gBillF" onsubmit="return false">
+  <form class="gcalc gbillf" id="gBillF">
     <label class="f">Price cap period<select id="gCapP"></select></label>
     <label class="f">How you pay<select id="gPay"><option value="dd">Direct Debit</option><option value="sc">Standard credit (pay on receipt of bill)</option><option value="ppm">Prepayment</option></select></label>
   </form>
@@ -1625,6 +1625,9 @@ const STAMP='Source: ConstraintIQ (constraintiq.uk), from public data: Elexon, N
 // Where the page keeps things: the desktop app on this computer, a web copy in this browser.
 const HERE=window.bmw?.desktop?'on this computer':'in this browser';
 for(const e of document.querySelectorAll('[data-here]'))e.textContent=HERE;
+// Enter in a form that only filters or calculates must not reload the page. Handlers go here, never in on… attributes:
+// the page's policy refuses those (scripts/sync-csp.mjs).
+for(const id of ['alertForm','gCalc','gBillF'])document.getElementById(id)?.addEventListener('submit',e=>e.preventDefault());
 for(const e of document.querySelectorAll('[data-elxyr]'))e.textContent=new Date().getFullYear(); // WP-028: the year in Elexon's credit
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms*(window.__bmwTest?.backoff??1)));
