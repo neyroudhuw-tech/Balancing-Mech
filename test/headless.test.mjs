@@ -540,9 +540,18 @@ test('home: a first visit opens on what the site does and the day as five questi
   $('#side a[data-key=home]').click();
   $('#homeBody [data-hmgo=overview]').click();
   assert.equal(T.PAGE(), 'data'); assert.equal(T.DVIEW(), 'overview');
-  // a returning visitor keeps their page; a link with a date opens the dashboard
-  const r = await openPage({seed: w => w.localStorage.setItem('bmw_page', 'guide')});
-  assert.equal(r.T.PAGE(), 'guide');
+  // every plain visit opens on Home, whatever page was open last time; a link with a date opens the dashboard
+  for (const [url, last] of [['https://example.test/', 'guide'], ['https://example.test/', 'data'], ['https://example.test/?utm_source=x', 'battrev']]) {
+    const r = await openPage({url, seed: w => w.localStorage.setItem('bmw_page', last)});
+    assert.equal(r.T.PAGE(), 'home', `${url} after ${last}`);
+    // a refresh keeps the page: the address names it, and opening that address opens the page
+    r.$('#side a[data-key=guide]').click();
+    const again = await openPage({url: r.w.location.href, seed: w => w.localStorage.setItem('bmw_page', 'home')});
+    assert.equal(again.T.PAGE(), 'guide');
+    r.$('#side a[data-key=overview]').click();
+    const cc = await openPage({url: r.w.location.href, seed: w => w.localStorage.setItem('bmw_page', 'guide')});
+    assert.equal(cc.T.PAGE(), 'data'); assert.equal(cc.T.DVIEW(), 'overview');
+  }
   const d = await openPage({url: 'https://example.test/?date=2026-11-20'});
   assert.equal(d.T.PAGE(), 'data');
   assert.deepEqual(errors, []);
@@ -1277,8 +1286,8 @@ test('live helpers: a level between two points, and the London half-hour NESO us
   assert.equal(T.londonSlot(Date.parse('2026-07-01T09:17:00Z')), '2026-07-01T10:00:00', 'British Summer Time');
 });
 
-test('guide tab is remembered between visits', async () => {
-  const {$} = await openPage({seed: w => w.localStorage.setItem('bmw_page', 'guide')});
+test('guide tab opens from its link', async () => {
+  const {$} = await openPage({url: 'https://example.test/?p=guide'});
   assert.equal($('#pgGuide').hidden, false);
   assert.equal($('#pgData').hidden, true);
 });
@@ -1445,10 +1454,10 @@ test('admin: names, BSUoS rates and boundaries', async () => {
   assert.equal([...w.document.querySelectorAll('#adBody td.ok')].length, 2, 'SCOTEX and FLOWSTH found');
 });
 
-test('admin: the app opens on the data page even if Admin was open last time', async () => {
+test('admin: the app opens on Home even if Admin was open last time', async () => {
   const {$, errors} = await openPage({seed: w => w.localStorage.setItem('bmw_page', 'admin')});
   assert.equal($('#pgAdmin').hidden, true);
-  assert.equal($('#pgData').hidden, false);
+  assert.equal($('#pgHome').hidden, false);
   assert.deepEqual(errors, []);
 });
 
@@ -2243,8 +2252,8 @@ test('period products fill once days are compared or a period is added up', asyn
   assert.match(text($('#prodBody')), /Covers ?Mon, 5 Jan 2026 to Tue, 6 Jan 2026 \(2 days\)/);
 });
 
-test('the last data product opened is reopened at start-up', async () => {
-  const {$, text} = await openPage({seed: w => { w.localStorage.setItem('bmw_page', 'product'); w.localStorage.setItem('bmw_prod', 'trades'); }});
+test('a data product link with no product named opens the last one', async () => {
+  const {$, text} = await openPage({url: 'https://example.test/?p=product', seed: w => w.localStorage.setItem('bmw_prod', 'trades')});
   assert.equal($('#pgProduct').hidden, false);
   assert.equal(text($('#prodBody h1')), 'NESO trades');
   assert.match(text($('#prodBody')), /Download full detail \(CSV, 1 row\)/);

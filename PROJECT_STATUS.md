@@ -883,6 +883,11 @@ and making the 48h forecast test independent of the clock.
 - The £50 a year for 2027/28 in two films uses NESO's draft BSUoS rates. When the final rates go into `data/config.json`, the page says what they give instead; the films themselves would still show £50 until remade.
 - Not checked: a real iPhone or Safari, and the desktop app (which plays the films from constraintiq.uk, so only once this is live).
 
+## Every visit opens on Home (23 December 2026)
+
+- Opening the plain address (or the desktop app) now shows Home, not the last page viewed. Links that name a page, a day or a dashboard setting open there as before, and so does a refresh, because the address carries the page. Back and forward are unchanged.
+- Filters, saved areas, dashboards and the other choices are still remembered.
+
 ## Security phase (from 23 December 2026)
 
 Six steps, approved 23 December 2026, one pull request each: https only; tests on every pull request; script
