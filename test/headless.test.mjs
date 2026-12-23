@@ -271,6 +271,8 @@ async function openPage(opts = {}) {
       }
       if (!url.startsWith(API)) {
         counts.open = (counts.open || 0) + 1;
+        const tx = opts.text?.(url);
+        if (tx != null) return Promise.resolve({ok: true, status: 200, text: async () => tx});
         const j = opts.open?.(url);
         return Promise.resolve(j ? {ok: true, status: 200, json: async () => j} : {ok: false, status: 404, json: async () => ({})});
       }
@@ -561,13 +563,13 @@ test('home: a first visit opens on what the site does and the day as five questi
 test('the menu is Home, then Overview, the intelligence and research groups, the workspace, documentation and Admin, with real links for every page', async () => {
   const {w} = await openPage();
   const groups = [...w.document.querySelectorAll('#pgTabs nav[aria-labelledby]')].map(n => [w.document.getElementById(n.getAttribute('aria-labelledby')).textContent, n.querySelectorAll('a[data-key]').length]);
-  assert.deepEqual(groups, [['Overview', 2], ['Grid intelligence', 3], ['Investment intelligence', 3], ['Research', 3], ['My workspace', 3], ['Data and documentation', 3], ['Administration', 1]]);
+  assert.deepEqual(groups, [['Overview', 2], ['Grid intelligence', 3], ['Investment intelligence', 3], ['Research', 4], ['My workspace', 3], ['Data and documentation', 3], ['Administration', 1]]);
   // every group in order, with its pages in order (WP-002); Alerts is a page (WP-021) and the specification downloads, as before
   const keys = id => [...w.document.querySelectorAll(`nav[aria-labelledby=${id}] a[data-key]`)].map(a => a.dataset.key);
   assert.deepEqual(keys('nvOver'), ['overview', 'live']);
   assert.deepEqual(keys('nvGrid'), ['day', 'forecasts', 'evidence']);
   assert.deepEqual(keys('nvInv'), ['siting', 'batteries', 'owners']);
-  assert.deepEqual(keys('nvRes'), ['europe', 'insights', 'compare']);
+  assert.deepEqual(keys('nvRes'), ['gaslink', 'europe', 'insights', 'compare']);
   assert.deepEqual(keys('nvWork'), ['area', 'builder', 'alerts']);
   assert.deepEqual(keys('nvDocs'), ['data', 'guide', 'about']);
   assert.ok(w.document.querySelector('nav[aria-labelledby=nvWork] #navAlerts'));
@@ -587,7 +589,7 @@ test('the menu is Home, then Overview, the intelligence and research groups, the
   assert.ok(w.document.querySelector('header #alertsBtn')); assert.equal(w.document.querySelector('#side #alertsBtn'), null);
   assert.deepEqual([...w.document.querySelectorAll('#aboutNav [data-key], #aboutNav button')].map(e => e.dataset.key || e.id), ['pro']);
   const hrefs = [...w.document.querySelectorAll('#side a[data-key]')].map(a => a.getAttribute('href'));
-  for (const k of ['home', 'overview', 'live', 'day', 'forecasts', 'evidence', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'compare', 'builder', 'data', 'pro', 'about', 'admin']) assert.ok(hrefs.includes('?p=' + k), k);
+  for (const k of ['home', 'overview', 'live', 'day', 'forecasts', 'evidence', 'gaslink', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'compare', 'builder', 'data', 'pro', 'about', 'admin']) assert.ok(hrefs.includes('?p=' + k), k);
   // every page the app can show is in the menu once (no page orphaned)
   assert.equal(new Set(hrefs).size, hrefs.length);
 });
@@ -1811,7 +1813,7 @@ test('data products page: every product with its title and summary, by group, ea
   const entries = cards;
   assert.ok(T.PRODUCTS.length >= 15);
   // each product also has a link under its chart or table on the dashboard
-  for (const p of T.PRODUCTS) assert.ok(w.document.querySelector(`${p.group === 'europe' ? '#pgEurope' : '#pgData'} .prodlink [data-prod="${p.id}"]`), `${p.id} link on its page`);
+  for (const p of T.PRODUCTS) assert.ok(w.document.querySelector(`${p.group === 'europe' ? '#pgEurope' : p.id === 'gaslink' ? '#pgGas' : '#pgData'} .prodlink [data-prod="${p.id}"]`), `${p.id} link on its page`);
   for (const p of T.PRODUCTS.filter(p => p.group === 'day' && p.need !== 'dem')) { // demand loads on its own (see the demand test)
     $('#side [data-pg=products]').click();
     w.document.querySelector(`#catBody [data-prod="${p.id}"]`).click();
@@ -4285,7 +4287,7 @@ test('regression (WP-031): every menu page opens from the menu with its address,
 
 test('data products: one that has nothing loaded yet opens, says what it needs and links to where to load it', async () => {
   const {$, w, T, text, errors} = await openPage();
-  const page = {battrev: 'battrev', battrevgrp: 'battrev', area: 'area'};
+  const page = {gaslink: 'gaslink', battrev: 'battrev', battrevgrp: 'battrev', area: 'area'};
   for (const p of T.PRODUCTS) {
     T.openProduct(p.id);
     assert.ok(text($('#prodBody')).includes(p.name), `${p.id} opens`);
@@ -6282,4 +6284,83 @@ test('accessibility (WP-033): skip link, landmarks, named charts and lists, tabl
   for (const el of doc.querySelectorAll('.fig-box[aria-label]')) assert.ok(el.getAttribute('role'), `${el.id} has a role for its label`);
   assert.deepEqual(errors, []);
   w.close();
+});
+
+// made-up daily rows: power is exactly 2 × gas − 1.5 per GW of wind + 1 per GW of demand + 5, so the fit is known
+const GAS_CSV = (() => {
+  const out = ['date,half_hours,power_gbp_mwh,gas_gbp_mwh,below_fuel_54,below_fuel_50,wind_mw,gas_mw,generation_mw,imports_mw'];
+  for (let t = Date.UTC(2025, 0, 1), i = 0; t <= Date.UTC(2026, 11, 20); t += 864e5, i++) {
+    const D = new Date(t).toISOString().slice(0, 10), g = (D < '2026' ? 30 : 45) + i % 7, wind = 4000 + (i * 37 % 11) * 1000, gen = 25000 + (i * 13 % 5) * 1000, p = 2 * g - 1.5 * wind / 1e3 + (gen + 3000) / 1e3 + 5;
+    const priced = D <= '2026-12-13';
+    out.push([D, 48, p.toFixed(2), priced ? g : '', priced ? (D < '2026' ? 6 : 12) : '', priced ? 3 : '', wind, 8000, gen, 3000].join(','));
+  }
+  return out.join('\n') + '\n';
+})();
+const until = async (f, ms = 5000) => { const t = Date.now(); while (!f()) { if (Date.now() - t > ms) throw new Error('timed out'); await new Promise(r => setTimeout(r, 25)); } };
+const gasFile = part => url => url.includes('raw.githubusercontent.com') && url.endsWith(part) ? GAS_CSV : null;
+
+test('gas link: the page adds up the daily prices, says what it can and cannot show, and its choices work', async () => {
+  const p = await openPage({url: 'https://example.test/?p=gaslink', text: gasFile('/snapshots/gaslink.csv')});
+  const {w, T, $} = p;
+  await until(() => $('#glYears'));
+  assert.equal($('#pgGas').hidden, false);
+  assert.equal($('#pgTabs a[aria-current]')?.dataset.key ?? 'gaslink', 'gaslink');
+  const N = T.glNow();
+  assert.equal(N.last, '2026-12-13');
+  assert.equal(N.prev.at(-1).D, '2025-12-13');
+  assert.ok(Math.abs(N.F.b - 2) < .01, `fit ${N.F.b}`);
+  assert.ok(Math.abs(N.C.cheap - .25) < 1e-9 && Math.abs(N.P.cheap - .125) < 1e-9);
+  assert.match($('#glBody h1').textContent, /power price still follows gas in 2026/);
+  assert.match($('#glBody').textContent, /about £2\.00\/MWh on the power price/);
+  assert.match($('#glBody').textContent, /12\.5 percentage points above/);
+  // the plan and the options each carry a source; nothing says which plant set the price
+  for (const x of [...T.GL_PLAN, ...T.GL_OPTS]) assert.match(x[4], /^https:\/\//);
+  assert.equal(w.document.querySelectorAll('#glBody h2').length, 8);
+  assert.match($('#glBody').textContent, /Nobody publishes it/);
+  // the other plant, and the longer range, are remembered
+  const e = $('#glEff'); e.value = '50'; e.dispatchEvent(new w.Event('change', {bubbles: true}));
+  assert.equal(T.GL.eff, 50);
+  assert.ok(Math.abs(T.glNow().C.cheap - 3 / 48) < 1e-9);
+  $('[data-glv="all"]').click();
+  assert.equal(w.localStorage.getItem('bmw_glfrom'), 'all');
+  assert.equal($('[data-glv="all"]').getAttribute('aria-pressed'), 'true');
+  // the data product: every day, blank where there is no gas price yet, and months that add up
+  const pr = T.PRODUCTS.find(x => x.id === 'gaslink'), d = pr.detail.rows(), m = pr.summary.rows();
+  assert.equal(d.length, 719); assert.ok(Number.isNaN(d.at(-1).gas_gbp_mwh));
+  assert.equal(m.reduce((a, x) => a + x.days, 0), 712); assert.equal(m.at(-1).month, '2026-12'); assert.equal(m.at(-1).days, 13);
+  assert.ok($('#pgGas .prodlink [data-prod=gaslink]'));
+  assert.deepEqual(p.errors, []);
+});
+
+test('gas link: falls back to the copy on main, and says so when neither loads', async () => {
+  const a = await openPage({url: 'https://example.test/?p=gaslink', text: gasFile('/main/data/gas-link.csv')});
+  await until(() => a.$('#glYears'));
+  const b = await openPage({url: 'https://example.test/?p=gaslink'});
+  await until(() => b.$('[data-gl="retry"]'));
+  assert.match(b.$('#glBody').textContent, /did not load/);
+  assert.ok(b.$('#glPlan'), 'the plan still shows');
+  assert.equal(b.$('#glYears'), null);
+  assert.throws(() => b.T.glParse('<html>nope</html>'), /could not be read/);
+});
+
+test('gas link: the daily job puts half-hours in gas days and keeps days that have no gas price', async () => {
+  const g = await import('../scripts/gaslink-daily.mjs');
+  assert.equal(g.gasDay('2026-01-10T04:30:00Z'), '2026-01-09'); assert.equal(g.gasDay('2026-01-10T05:00:00Z'), '2026-01-10');
+  assert.equal(g.gasDay('2026-07-10T03:30:00Z'), '2026-07-09'); assert.equal(g.gasDay('2026-07-10T04:00:00Z'), '2026-07-10');
+  const at = i => new Date(Date.UTC(2026, 0, 10, 5) + i * 18e5).toISOString().replace('.000', '');
+  const mid = [0, 1, 2].map(i => ({dataProvider: 'APXMIDP', startTime: at(i), price: [50, 90, 95][i], volume: 10}));
+  mid.push({...mid[0]}, {dataProvider: 'N2EXMIDP', startTime: at(0), price: 0, volume: 0});
+  const fuel = [0, 1, 2].flatMap(i => [['CCGT', 9000], ['OCGT', 100], ['WIND', 5000], ['PS', -500], ['INTFR', -1000]].map(([fuelType, generation]) => ({startTime: at(i), fuelType, generation})));
+  const [r] = g.gasRows(mid, fuel, {'2026-01-10': 46});
+  assert.deepEqual(r, {date: '2026-01-10', half_hours: 3, power_gbp_mwh: 78.33, gas_gbp_mwh: 46, below_fuel_54: 1, below_fuel_50: 2, wind_mw: 5000, gas_mw: 9100, generation_mw: 14100, imports_mw: -1000});
+  const [n] = g.gasRows(mid, fuel, {});
+  assert.equal(n.gas_gbp_mwh, null); assert.deepEqual(g.fromCsv(g.toCsv([r, n])), [r, n]);
+  assert.equal(g.startDay([r], '2026-01-20'), '2026-01-11'); assert.equal(g.startDay([n], '2026-01-20'), '2026-01-10'); assert.equal(g.startDay([], '2026-01-20'), g.FROM);
+  assert.equal(g.onsLink('<a href="/file?uri=/x/systemaveragepricesapofgas/2026/sap171226.xlsx">x</a>'), 'https://www.ons.gov.uk/file?uri=/x/systemaveragepricesapofgas/2026/sap171226.xlsx');
+  assert.equal(g.onsLink('<p>checking your browser</p>'), null);
+  // the copy the page falls back on: every day once, in order
+  const rows = g.fromCsv(readFileSync(new URL('../data/gas-link.csv', import.meta.url), 'utf8'));
+  assert.equal(rows[0].date, g.FROM);
+  // (Elexon has no market index price for 19 days in 2019 to 2021)
+  for (let i = 1; i < rows.length; i++) assert.ok(rows[i].date > rows[i - 1].date && (rows[i].date < '2021-05' || Date.parse(rows[i].date) - Date.parse(rows[i - 1].date) === 864e5), rows[i].date);
 });

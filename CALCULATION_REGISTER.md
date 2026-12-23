@@ -96,6 +96,7 @@ These were consistent. Only the batteries' measure is called revenue.
 | Product `rank` (by group) | rows of `rank` | `avg_offer_price` via `accPrice` |
 | NESO trades by link or party | product `trades` | `cost ÷ mwh` of the trades (a trade price, not the BM stack) |
 | One half-hour | `spiRows` | Unit stack volume and price |
+| Gas link | `glSum`, `glFit`, `glWind`; `gasRows` in the daily job | Elexon's market index price and ONS's gas price by gas day: wholesale prices, not balancing payments |
 | Try a battery, wind farms turned down | `bidVolCf`, `simDay`, `curtHtml` | Indicative volumes (DISPTAV) with cashflows |
 
 These were consistent. Price is always stack value ÷ stack volume, and the indicative-volume pages say they use a

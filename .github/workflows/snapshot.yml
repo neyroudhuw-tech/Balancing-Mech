@@ -47,6 +47,10 @@ jobs:
         env:
           CHROME: /usr/bin/google-chrome
           DATES: ${{ github.event.inputs.dates }}
+      # the Gas link page's daily prices; a failure here leaves yesterday's file and never stops the daily pages
+      - name: Power and gas prices
+        continue-on-error: true
+        run: node scripts/gaslink-daily.mjs snap/gaslink.csv
       - name: Replace the snapshots branch
         run: |
           cd snap
