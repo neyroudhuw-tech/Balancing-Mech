@@ -4111,6 +4111,15 @@ test('npm run web serves the page and the proxy, and nothing outside app/', asyn
   } finally { s.close(); }
 });
 
+test('the Tests workflow runs the whole suite on every pull request to main, with a read-only token', () => {
+  const y = readFileSync(new URL('../.github/workflows/tests.yml', import.meta.url), 'utf8');
+  assert.match(y, /pull_request:\n    branches: \[main\]/);
+  assert.match(y, /\n  tests:\n/, 'the job name the ruleset asks for');
+  assert.match(y, /run: npm test\n/);
+  assert.match(y, /permissions:\n  contents: read\n/);
+  assert.ok(!/pull_request_target|continue-on-error|secrets\./.test(y));
+});
+
 test('GitHub Pages workflow tests the app and publishes app/', () => {
   const y = readFileSync(new URL('../.github/workflows/pages.yml', import.meta.url), 'utf8');
   assert.match(y, /npm test/);
@@ -4544,10 +4553,11 @@ test('forecasts: the next 48 hours with publish times and coverage, and forecast
     const X = T.F48.X, body = text($('#fcBody'));
     assert.match(body, /The next 48 hours, and how good the forecasts are/);
     assert.match(body, /The demand model, opened up/);
-    // 96 half-hours from the one under way; the wind forecast starts at the next half-hour
+    // 96 half-hours from the one under way; the wind forecast starts at the next half-hour, or at the one under way when
+    // it was asked for in that half-hour's first minute (publish times are to the minute)
     assert.equal(X.S.length, 96);
-    assert.ok(X.S[0].t <= Date.now() && X.S[0].t + 18e5 > Date.now());
-    assert.equal(X.wind.filter(Number.isFinite).length, 95);
+    assert.ok(X.S[0].t <= X.now && X.S[0].t + 18e5 > X.now);
+    assert.equal(X.wind.filter(Number.isFinite).length, X.now % 18e5 < 6e4 ? 96 : 95);
     assert.ok(X.wind.slice(1).every(v => v === 5000));
     assert.ok(X.dem.some(Number.isFinite), "NESO's forecast for tomorrow is in the window");
     // the margin at the shortest lead time
