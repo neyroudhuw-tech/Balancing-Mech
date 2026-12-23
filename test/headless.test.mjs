@@ -4891,7 +4891,7 @@ test('insights: written pieces from the data, a report to send on and text to co
   assert.match(piece(), /The day in balancing: .+ 2026/);
   assert.match(piece(), /The owner group paid most to turn up was/);
   $('#insBody [data-ins=demand]').click();
-  assert.match(piece(), /which loads after the first day/);
+  assert.match(piece(), /which loads when it is needed/);
   assert.deepEqual(errors, []);
   p.w.close();
 });
@@ -5585,6 +5585,54 @@ test('battery revenue: when NESO refuses the product column, response is still c
 });
 
 /* ---------- the page stays responsive while the demand model is fitted ---------- */
+test('demand: the data is fetched only by a view that shows it, once', async () => {
+  // a browser whose demand section never comes near the screen
+  const seed = w => { w.IntersectionObserver = class { observe() { w.__watched = true; } disconnect() {} }; };
+  // the day load asks for its own day's demand and solar, from a date to the same date: not these
+  const oneDay = u => /from=([-\d]+)&to=\1&|From=([-\d]+)&settlementDateTo=\2$/i.test(u);
+  const isDem = u => !oneDay(u) && /\/demand\/outturn\?|\/datasets\/NDF|demand\/day-ahead|open-meteo|wind-and-solar\?from|EMBEDDED|embedded-wind|08e41551/.test(decodeURIComponent(u));
+  const open = async (url, extra) => {
+    const asked = [], p = await openPage({url: 'https://example.test/' + url, demand: true, demDays: 60, demFc: 10, open: fakeMeteo, seed: w => { seed(w); extra?.(w); },
+      wrapFetch: f => (u, i) => { if (isDem(String(u))) asked.push(String(u)); return f(u, i); }});
+    await p.until(() => p.w.__watched, 10000);
+    return {...p, asked, loaded: () => p.until(() => p.T.DEM.act && !p.T.DEM.busy, 15000)};
+  };
+  const settle = w => new Promise(r => w.setTimeout(r, 60));
+  // pages that don't show it fetch none of it, whichever is opened
+  const p = await open('?p=home'), {T, w, $, asked, errors, text} = p;
+  try {
+    for (const g of ['settlement', 'overview', 'live', 'owners', 'insights', 'evidence', 'siting', 'area', 'builder', 'data', 'home']) { T.showPage(g === 'settlement' ? 'day' : g === 'data' ? 'products' : g); await settle(w); }
+    assert.deepEqual(asked, [], 'no demand data asked for');
+    assert.ok(!T.DEM.act && !T.DEM.busy);
+    // the Command Centre's next 48h asks for it, and shows it when it arrives
+    T.showPage('overview'); $('#ccIntelTabs [data-ci=risk]').click();
+    assert.ok(T.DEM.busy);
+    assert.match(text($('#ccIntel')), /demand forecast for tomorrow is loading/);
+    await p.loaded();
+    assert.doesNotMatch(text($('#ccIntel')), /is loading/);
+    const n = asked.length; assert.ok(n > 0);
+    T.showPage('forecasts'); await settle(w); T.showPage('overview'); await settle(w);
+    assert.equal(asked.filter(u => /demand\/outturn\?/.test(u)).length, asked.slice(0, n).filter(u => /demand\/outturn\?/.test(u)).length, 'not fetched twice');
+    assert.deepEqual(errors, []);
+  } finally { w.close(); }
+  // every other view that shows it asks by itself, from a link too
+  const tile = {id: 'a', title: 'Demand', product: 'demand', table: 'detail', chart: 'table', x: 'sp', y: ['demand_mw'], agg: 'avg', filters: []};
+  for (const [name, url, extra] of [['Forecasts', '?p=forecasts'], ['a demand data product', '?p=product&prod=demand'], ['the demand Insight', '?p=insights&ins=demand'],
+    ['the next 48h tab, remembered', '?p=overview', w => w.localStorage.setItem('bmw_cci', 'risk')],
+    ['a dashboard with a demand tile', '?p=builder', w => w.localStorage.setItem('bmw_dash', JSON.stringify({v: 1, cur: 'D', boards: {D: {tiles: [tile]}}}))]]) {
+    const q = await open(url, extra);
+    try { await q.loaded().catch(() => assert.fail(name + ' did not load the demand data')); assert.deepEqual(q.errors, [], name); } finally { q.w.close(); }
+  }
+});
+
+test('demand: a half-hour\'s UTC hour is right across the clock changes, whatever order days are asked in', async () => {
+  const {w, T} = await openPage();
+  try {
+    const want = {'2026-01-15|1': '2026-01-15T00', '2026-07-15|1': '2026-07-14T23', '2026-07-15|3': '2026-07-15T00', '2026-03-28|48': '2026-03-28T23', '2026-03-30|1': '2026-03-29T23', '2026-10-24|1': '2026-10-23T23', '2026-10-26|1': '2026-10-26T00'};
+    for (const ks of [Object.keys(want), Object.keys(want).reverse()]) for (const k of ks) { const [D, sp] = k.split('|'); assert.equal(T.spHour(D, +sp), want[k], k); }
+  } finally { w.close(); }
+});
+
 test('demand: the model is worked out only near the screen, in steps, so the page never freezes', async () => {
   // a stand-in IntersectionObserver the test can fire by hand
   let fire = null;
@@ -5592,12 +5640,14 @@ test('demand: the model is worked out only near the screen, in steps, so the pag
   const p = await openPage({demand: true, demDays: 120, demFc: 20, open: fakeMeteo, seed}), {$, w, text, until, T, errors, logs} = p;
   try {
     assert.ok(w.document.querySelector('link[rel=icon][href^="data:image/svg+xml"]'), 'an inline favicon: no /favicon.ico request');
-    await until(() => T.DEM.act && !T.DEM.busy, 10000);
-    assert.match(text($('#demBody')), /The model is worked out when you scroll down to here/);
-    assert.equal(Object.keys(T.LMOD).length, 0, 'nothing fitted before the section is near the screen');
+    await until(() => fire, 10000);
+    assert.match(text($('#demBody')), /Loads when you scroll down to here/);
+    assert.ok(!T.DEM.act && !T.DEM.busy, 'nothing fetched before the section is near the screen');
+    assert.equal(Object.keys(T.LMOD).length, 0, 'nothing fitted either');
     fire();
-    assert.match(text($('#demBody')), /Working out the demand model/);
-    assert.ok(T.FITQ.demand, 'fitting in steps');
+    assert.ok(T.DEM.busy, 'loading once it is near');
+    await until(() => T.FITQ.demand, 10000);
+    assert.match(text($('#demBody')), /Working out the demand model/, 'fitting in steps');
     await until(() => !T.FITQ.demand && /Forecasts: NESO against our model/.test(text($('#demBody'))), 20000);
     assert.ok(Object.keys(T.LMOD).length >= 2);
     // afterFits: fits what the function asks for, in steps, then runs it
