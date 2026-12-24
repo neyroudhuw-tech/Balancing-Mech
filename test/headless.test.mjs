@@ -5714,7 +5714,7 @@ test('pro: coming soon, with nothing to buy, and a watchlist of three stations',
   assert.equal($$('#proBody .pvgrid tbody tr').length, 8); assert.equal($$('#proBody .pvgrid tbody td').length, 144);
   assert.match(t, /14 of the 16 days/); assert.doesNotMatch(t, /[4-9] days ahead|FlexMap/);
   // prices are marked as indicative, and interest goes to the visitor's own email app: no form, no field
-  assert.match(t, /These prices are indicative/); assert.match(t, /About £95 a month/); assert.match(t, /About £4,800 a year/);
+  assert.match(t, /These prices are indicative/); assert.match(t, /£95 a month/); assert.match(t, /£4,800 a year/); assert.doesNotMatch(t, /About £/);
   assert.match(p.$('#proBody a.pvbtn').getAttribute('href'), /^mailto:/);
   assert.equal($$('#proBody form, #proBody input, #proBody textarea').length, 0);
   assert.equal(p.w.document.querySelectorAll('[data-pro], a[href*="stripe"], input#proKeyIn').length, 0);
