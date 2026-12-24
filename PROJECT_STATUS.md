@@ -921,3 +921,8 @@ the owner: the GitHub and Cloudflare switches, and electron-builder's next major
 - A returning browser is told when the page has not changed, instead of being sent it again (0.84 MB). Visits are still counted. To check once live: whether Cloudflare passes on `Last-Modified` on a page it adds its bot script to; it is documented to remove the `ETag`.
 - The demand section's sources load together, not one after another.
 - Not done: keeping past days of demand, weather and NESO's archive in the browser, so a second visit needs only the new days.
+
+## Pro preview (24 December 2026)
+
+- The Pro page is now a "coming soon" preview built around the forecast by region and 3-hour block: a labelled sample from a past test beside what happened, test results, limits, indicative prices and what Pro would add. Home's Pro box points to it.
+- Interest is registered by email from the visitor's own app. No form, no payment, nothing stored. Prices are not settled.

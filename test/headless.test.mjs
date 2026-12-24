@@ -1980,7 +1980,10 @@ test('asset profiles (WP-019): one panel per station from every page, over the p
   const P = T.assetProfile('SEAB');
   assert.ok(P.known && P.units.length && P.L && P.reg, 'units, a site and a region');
   assert.ok(P.day && P.day.off > 0, 'paid on the loaded day');
-  assert.match(text(panel), new RegExp('Gross offer payments' + fakeM(dayN(T.MODEL().D)))); assert.match(text(panel), /this station 0% of the turn-down and 96% of the turn-up/);
+  assert.match(text(panel), new RegExp('Gross offer payments' + fakeM(dayN(T.MODEL().D))));
+  // the fake offers grow with the day of the month, so Seabank's share of its region does too
+  const n = dayN(T.MODEL().D), share = Math.round(100 * n / (n + 0.8));
+  assert.match(text(panel), new RegExp(`this station 0% of the turn-down and ${share}% of the turn-up`));
   panel.querySelector('[data-apclose]').click();
   assert.equal(panel.hidden, true);
   // from Where to build
@@ -5704,7 +5707,16 @@ test('pro: coming soon, with nothing to buy, and a watchlist of three stations',
   assert.equal(p.T.WATCH().length, 2);
   p.$('[data-pg="pro"]').click();
   const t = p.$('#proBody').textContent;
-  assert.match(t, /Coming soon/); assert.doesNotMatch(t, /£\d|Stripe|Pay /);
+  assert.match(t, /coming soon/); assert.match(t, /not on sale yet/); assert.doesNotMatch(t, /Stripe|Pay |Buy /);
+  // the preview: a sample labelled as a past test, forecast and outcome for 24 blocks, six regions, three days at most
+  assert.match(t, /Sample from a past test, not a live forecast/);
+  assert.equal($$('#proBody .pvsvg rect').length, 48); assert.equal($$('#proBody .pvsvg .pva').length, 48);
+  assert.equal($$('#proBody .pvgrid tbody tr').length, 8); assert.equal($$('#proBody .pvgrid tbody td').length, 144);
+  assert.match(t, /14 of the 16 days/); assert.doesNotMatch(t, /[4-9] days ahead|FlexMap/);
+  // prices are marked as indicative, and interest goes to the visitor's own email app: no form, no field
+  assert.match(t, /These prices are indicative/); assert.match(t, /About £95 a month/); assert.match(t, /About £4,800 a year/);
+  assert.match(p.$('#proBody a.pvbtn').getAttribute('href'), /^mailto:/);
+  assert.equal($$('#proBody form, #proBody input, #proBody textarea').length, 0);
   assert.equal(p.w.document.querySelectorAll('[data-pro], a[href*="stripe"], input#proKeyIn').length, 0);
   assert.doesNotMatch(html, /stripe\.com|\/pay\/|ciq-pay|LICENCE_PUB/i);
 });
