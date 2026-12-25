@@ -6570,3 +6570,34 @@ test('saved results: Battery revenue and League tables open on the daily job\'s 
   assert.equal(q.T.BR.X, null); assert.equal(q.T.getOWN(), null); assert.deepEqual(q.errors, []);
   } finally { BR_CF = null; REF.pop(); }
 });
+
+test('shorter pages: tables open on their first rows, long parts are folded, and every page ends with one way on', async () => {
+  const {w, $, T} = await openPage({url: 'https://example.test/?p=overview'});
+  const D = w.document, keys = [...D.querySelectorAll('#side a[data-key]')].map(a => a.dataset.key).filter(k => k !== 'admin');
+  // the Next link: on every page but Admin, one link, to a page in the menu that isn't this one
+  for (const k of keys) {
+    D.querySelector(`#side a[data-key="${k}"]`).click();
+    const L = D.querySelectorAll('#nextPg a'); assert.equal(L.length, 1, k);
+    assert.ok(!$('#nextPg').hidden && keys.includes(L[0].dataset.next) && L[0].dataset.next !== k, k);
+    assert.equal(L[0].getAttribute('href'), '?p=' + L[0].dataset.next);
+  }
+  D.querySelector('#side a[data-key="siting"]').click();
+  D.querySelector('#nextPg a').dispatchEvent(new w.MouseEvent('click', {bubbles: true, cancelable: true}));
+  assert.equal(new URL(w.location.href).searchParams.get('p'), 'batteries');
+  D.querySelector('#side a[data-key="admin"]')?.click(); assert.ok($('#nextPg').hidden, 'none on Admin');
+  // a table's later rows are in the page but hidden until asked for, and a redraw keeps the choice
+  const X = {label: 'S', fuel: 'Wind', g: '_N', up: 1, down: 1, near: {o: 0, c: 0, a: 0, p: 0}}, L = Array.from({length: 9}, (_, i) => ({...X, key: 'K' + i}));
+  const box = D.createElement('div'); D.body.append(box);
+  const draw = () => { box.innerHTML = T.sitCandTable(L, 'down', 'tst') + T.moreBtn('tst', 5, 9, 'stations'); }, shown = () => [...box.querySelectorAll('tbody tr')].filter(r => !r.hidden).length;
+  draw(); const b = () => box.querySelector('[data-more]');
+  assert.equal(shown(), 5); assert.equal(b().textContent, 'Show all 9 stations'); assert.equal(b().getAttribute('aria-expanded'), 'false');
+  assert.equal(T.tableRows(box.querySelector('table')).body.length, 9, 'a copied image has every row');
+  b().click(); assert.equal(shown(), 9); assert.equal(b().textContent, 'Show fewer'); draw(); assert.equal(shown(), 9);
+  b().click(); assert.equal(shown(), 5); assert.equal(T.moreBtn('tst', 5, 5, 'stations'), '');
+  assert.ok(!T.sitCandTable(L, 'down').includes('hidden'), 'the brief has them all'); box.remove();
+  // Where to build: the full assessment is folded, and the contents row leads to parts that exist
+  D.querySelector('#side a[data-key="siting"]').click();
+  assert.equal($('[data-fold=asm]').open, false); assert.ok($('[data-fold=asm] #asmH'));
+  const J = [...D.querySelectorAll('[data-sitjump]')]; assert.equal(J.length, 7);
+  for (const j of J) { assert.ok(D.getElementById(j.dataset.sitjump), j.dataset.sitjump); j.click(); assert.equal(D.activeElement.id, j.dataset.sitjump); }
+});
