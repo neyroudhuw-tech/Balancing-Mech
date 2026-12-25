@@ -938,5 +938,5 @@ the owner: the GitHub and Cloudflare switches, and electron-builder's next major
 
 - A private page for the owner, `/visitors`: real people, not sure and likely robots by day, the pages people opened, the sites they came from, countries and devices. It stays shut until the secret `VISITORS_KEY` is set in Cloudflare.
 - The page now tells the site which of its pages was opened and, once, that somebody used it. No cookies, nothing kept in the browser, and nothing typed or searched for is sent. The About page says so.
-- Counts start when this goes live. `npm run visits` and its older counts are unchanged.
+- The split starts on 25 December 2026. Earlier days come from the older count, in a section of their own marked rough, because it can't tell people from hidden robots. `npm run visits` and its older counts are unchanged.
 - Once live, the password and the SQL binding worked, but Cloudflare refused `MAX` on this kind of dataset. The query now uses `APPROX_MAX`, as its message asks.
