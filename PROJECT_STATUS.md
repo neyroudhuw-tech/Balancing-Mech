@@ -952,3 +952,7 @@ the owner: the GitHub and Cloudflare switches, and electron-builder's next major
 - The Command Centre and Where to build are about half as long on a phone (40 screens to 20, 26 to 16). Long tables open on their first rows with "Show all", and the full site assessment and the notes on method are folded. Nothing was removed; downloads and reports still hold every row.
 - Where to build starts with a row of links to its parts, and the Command Centre's tabs slide in one row on a phone.
 - Every page but Admin ends with one Next link.
+
+## Welcome film on Home (25 December 2026)
+
+- A 44-second film sits under Home's opening, as a picture that plays, with music, when pressed: real station payments rising from a map of Britain, then the site's own pages. The music was made for it. Its text is written out beside it, and its figures stop at 24 December 2026.

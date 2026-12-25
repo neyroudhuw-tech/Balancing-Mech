@@ -6601,3 +6601,17 @@ test('shorter pages: tables open on their first rows, long parts are folded, and
   const J = [...D.querySelectorAll('[data-sitjump]')]; assert.equal(J.length, 7);
   for (const j of J) { assert.ok(D.getElementById(j.dataset.sitjump), j.dataset.sitjump); j.click(); assert.equal(D.activeElement.id, j.dataset.sitjump); }
 });
+
+test('films: the welcome film on Home waits to be pressed, keeps playing through a redraw and pauses on leaving', async () => {
+  const {stat} = await import('node:fs/promises');
+  const {w, $, T} = await openPage({url: 'https://example.test/?p=home'});
+  assert.equal(w.document.querySelectorAll('#homeBody #hmFilm').length, 1); assert.equal($('#hmFilm video'), null, 'nothing fetched before a press');
+  for (const x of ['mp4', 'jpg']) { const {size} = await stat(new URL(`../app/films/welcome.${x}`, import.meta.url)); assert.ok(size > 1e4 && size < 25 * 1024 * 1024); }
+  $('[data-hmfilm]').click();
+  const v = $('#hmFilm video'); assert.equal(v.getAttribute('src'), 'films/welcome.mp4'); assert.ok(v.hasAttribute('playsinline') && v.hasAttribute('controls') && !v.hasAttribute('muted'));
+  T.renderHome(); T.renderHome();
+  assert.equal($('#hmFilm video'), v, 'the same player after a redraw');
+  const ids = [...$('#homeBody').children].map(x => x.id); assert.equal(ids.indexOf('hmFilm'), 1, 'under the opening'); assert.equal(ids.indexOf('hmBrief'), 2); assert.equal(ids.filter(Boolean).length, new Set(ids.filter(Boolean)).size);
+  let paused = 0; Object.defineProperty(v, 'paused', {get: () => false}); v.pause = () => paused++;
+  w.document.querySelector('#side a[data-key="overview"]').click(); assert.equal(paused, 1);
+});
