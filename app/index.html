@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-c6D1rRudG7fdx6PBE9VChOwWJ8zpTO56F+uZiXyzaLk=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-G3joGB7AovNeOWT+3dyJ5nEwY85881XVqCL+XRJ/sP0='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-c6D1rRudG7fdx6PBE9VChOwWJ8zpTO56F+uZiXyzaLk=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-97HxHKMt59KomGLXbOPj7hJBi8c4NJkDJhsSV88Ni4g='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
 <title>ConstraintIQ</title>
 <meta name="description" content="Who got paid to balance Britain&#8217;s grid: Balancing Mechanism payments by station and owner, constraints, batteries, prices and demand forecasts, from Elexon and NESO data.">
 <meta name="theme-color" content="#0a4a35">
@@ -498,7 +498,7 @@ pre.adlog{max-height:380px;overflow:auto;font-size:12px;line-height:1.45;backgro
 .euz:hover circle{stroke:var(--ink)}.euz.sel circle{stroke:var(--ink);stroke-width:2.2}.euz.sel text{fill:var(--ink);font-weight:700}
 #euTable tr.sel>td{background:var(--mist);font-weight:600}
 .euh{margin:26px 0 8px}
-body.pg-europe #form,body.pg-europe #status{display:none}
+body.nodate #form,body.nodate #status,body.nodate #dayBtn{display:none}
 #euWhy{margin:0 0 18px}
 form.euks{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}form.euks>div{flex:1 1 100%}
 #pgEurope h4.small{font-size:14px;margin:16px 0 6px}#euNat .pmeta{margin:8px 0}#euWhy h3{margin-bottom:4px}
@@ -624,11 +624,11 @@ h1,.h1{letter-spacing:-.025em}h2{letter-spacing:-.015em}
 .hero .fig{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px 16px;backdrop-filter:blur(4px)}
 .hero .fig-l{color:rgba(255,255,255,.75);font-weight:600;letter-spacing:.01em}
 .hero .fig-n{color:#fff}
-.news{margin:0 0 clamp(10px,1.2vw,16px)}.newsin{position:relative;border:1px solid var(--line);border-left:4px solid var(--offer);border-radius:12px;background:var(--card);padding:14px 48px 14px 18px}
-.news h2{font-size:clamp(17px,1.6vw,21px);margin:2px 0 6px}.news p{margin:0 0 10px;max-width:100ch;color:var(--ink2)}.news .kick{font-size:12px;color:var(--ink2)}
+.news{margin:0 0 clamp(10px,1.2vw,16px)}.newsin{position:relative;border:1px solid var(--line);border-left:4px solid var(--offer);border-radius:12px;background:var(--card);padding:10px 48px 10px 14px}
+.news h2{font-size:clamp(17px,1.6vw,21px);margin:2px 0 6px}.news p{margin:0 0 10px;max-width:100ch;color:var(--ink2)}.news summary{cursor:pointer;font-size:14.5px;line-height:1.35}.news summary h2{display:inline;font:inherit;font-weight:600;letter-spacing:0;margin:0}.news details[open] summary{margin-bottom:8px}
 .star{border:0;background:none;padding:0 6px 0 0;font-size:16px;line-height:1;color:var(--ink2);cursor:pointer}.star[aria-pressed=true]{color:var(--offer)}
 .cardimg{display:inline-flex;gap:8px;align-items:center}
-.newsact{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.newsx{position:absolute;top:8px;right:8px;width:34px;height:34px;border:0;background:none;font-size:22px;color:var(--ink2);border-radius:8px}.newsx:hover{color:var(--ink);background:var(--canvas)}
+.newsact{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.newsx{position:absolute;top:4px;right:6px;width:34px;height:34px;border:0;background:none;font-size:22px;color:var(--ink2);border-radius:8px}.newsx:hover{color:var(--ink);background:var(--canvas)}
 .brief{margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.18)}
 .brief .bq{font-size:14px;margin:0 0 10px;color:rgba(255,255,255,.82)}.brief .bq b{color:#fff}
 .brief ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
@@ -710,7 +710,16 @@ td.regln{white-space:nowrap}tr.hlrow td{background:color-mix(in srgb,var(--offer
 
 header.band .brand{display:none}@media(max-width:900px){header.band .brand{display:block}}
 /* narrow screens: Menu, the name and the bell on one row, then the day's controls; the flag's explanation shows while its box is in use */
-@media(max-width:900px){header.band .bar{align-items:center}header.band .menubtn{order:0}header.band .brand{order:1;margin-right:auto}header.band .bell{order:2;margin-left:0}header.band #form{order:3;flex-basis:100%}}
+.daybtn{display:none}
+@media(max-width:900px){header.band .bar{flex-wrap:wrap;align-items:center;gap:8px}header.band .menubtn{order:0;margin:0}header.band .brand{order:1;display:flex;align-items:center;gap:8px}header.band .qbox{order:2;flex:1 1 0;min-width:0;max-width:none}header.band .bell{order:4;margin-left:0}
+.daybtn{display:inline-flex;align-items:center;gap:7px;order:3;white-space:nowrap;padding:0 11px}.daybtn::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.daybtn[aria-expanded=true]::after{transform:translateY(2px) rotate(-135deg)}
+header.band #form{order:5;flex-basis:100%;margin:4px 0 2px}header.band #form:not(.open){display:none}
+/* the bar shows while a day loads; the words only when something did not load, or beside the open controls */
+.status{margin-top:8px;min-height:6px}.bar:not(:has(#go:disabled))+.status .prog{visibility:hidden}.bar:not(:has(#form.open))+.status #statusText:not(:has(.err:not(:empty))){display:none}}
+.brand .logo{width:28px;height:28px;border-radius:8px;flex:none;background:linear-gradient(135deg,#0a4a35,#00a862);display:grid;place-items:center}.brand .logo svg{width:16px;height:16px}
+@media(max-width:640px){header.band .brand b,header.band .bell{display:none}}
+/* on a phone the Command Centre leads with the headline and the brief; focus order still matches what is seen */
+@media(max-width:640px){#ccTop>.wrap{display:flex;flex-direction:column}#ccTop>.wrap>.kick{order:0}#ccH{order:1}#ccBrief{order:2}#ccTop .ccacts{order:3;justify-content:flex-start;margin:12px 0}#ccTop .ccintro{order:4}#ccStatus{order:5}#ccPills{order:6}}
 @media(max-width:640px){header.band #form:not(:focus-within) #thrHint{display:none}}
 .sidetop{border-bottom:1px solid var(--line);margin:0 0 8px;padding:0 0 10px}
 .sidetop .pulse{cursor:default}
@@ -919,8 +928,9 @@ body.rail .theme{flex-direction:column}
   <div class="bar">
     <button type="button" class="ghost menubtn" id="menuBtn" aria-controls="side" aria-expanded="false">Menu</button>
     <button type="button" class="ghost bell" id="alertsBtn" aria-label="Desktop app and morning alert" title="Desktop app and morning alert"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a4 4 0 0 0-4 4v2.5L2.8 11h10.4L12 8.5V6a4 4 0 0 0-4-4zM6.5 12.5a1.5 1.5 0 0 0 3 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
-    <div class="brand"><b>ConstraintIQ</b></div>
+    <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 11h3l2-6 2 8 2-4h3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>ConstraintIQ</b></div>
     <form id="qBox" class="qbox" role="search" aria-label="Site search" autocomplete="off"><label class="vh" for="qIn">Search ConstraintIQ</label><input id="qIn" type="search" placeholder="Search stations, owners, regions, pages (/)" role="combobox" aria-autocomplete="list" aria-controls="qList" aria-expanded="false" aria-describedby="qStat" spellcheck="false" enterkeyhint="go"><ul id="qList" role="listbox" aria-label="Search results" hidden></ul><span id="qStat" class="vh" role="status" aria-live="polite"></span></form>
+    <button type="button" class="ghost daybtn" id="dayBtn" aria-controls="form" aria-expanded="false"><span class="vh">Settlement day and flag: </span><span id="dayBtnT">Day</span></button>
     <form class="ctrl" id="form">
       <span class="daystep"><button type="button" class="ghost" id="prevDay" aria-label="Previous day" title="Previous day">‹</button><label class="f">Settlement date<input type="date" id="date" required></label><button type="button" class="ghost" id="nextDay" aria-label="Next day" title="Next day">›</button></span>
       <label class="f"><span>Flag at <span class="jt" tabindex="0" data-jt="x">× market</span></span><input type="number" id="thr" min="1" max="50" step="0.5" value="5" aria-describedby="thrHint"></label>
@@ -934,10 +944,9 @@ body.rail .theme{flex-direction:column}
 <div id="pgData" data-view="overview" role="main">
 <h1 class="vh" id="viewH"></h1>
 <aside class="news" id="newsG2" hidden aria-labelledby="newsG2h"><div class="newsin">
-  <div class="kick">News · 18 December 2026</div>
-  <h2 id="newsG2h">Grid connection offers for 2031 to 2035 are paused (Gate 2 Phase 2)</h2>
-  <p>Ministers have asked NESO and the network companies to stop issuing Phase 2 connection offers while they review the queue; Phase 1 offers, mostly connecting by 2030, go ahead. See where NESO already pays wind farms to turn down, and what batteries earn now.</p>
-  <div class="newsact"><button type="button" class="go" data-news="queue">The queue against constraints</button><button type="button" class="ghost" data-news="curt">Wind farms paid to turn down</button><button type="button" class="ghost" data-pg-go="battrev">Battery revenue</button><button type="button" class="ghost" data-pg-go="evidence">The briefing</button><a class="small" href="https://www.neso.energy/industry-information/connections-reform/connections-reform-timeline" target="_blank" rel="noopener">NESO's connections reform timeline</a></div>
+  <details><summary><h2 id="newsG2h">Connection offers for 2031–35 paused</h2></summary>
+  <p>18 December 2026 (Gate 2 Phase 2). Ministers have asked NESO and the network companies to stop issuing Phase 2 connection offers while they review the queue; Phase 1 offers, mostly connecting by 2030, go ahead. See where NESO already pays wind farms to turn down, and what batteries earn now.</p>
+  <div class="newsact"><button type="button" class="go" data-news="queue">The queue against constraints</button><button type="button" class="ghost" data-news="curt">Wind farms paid to turn down</button><button type="button" class="ghost" data-pg-go="battrev">Battery revenue</button><button type="button" class="ghost" data-pg-go="evidence">The briefing</button><a class="small" href="https://www.neso.energy/industry-information/connections-reform/connections-reform-timeline" target="_blank" rel="noopener">NESO's connections reform timeline</a></div></details>
   <button type="button" class="newsx" id="newsG2x" aria-label="Hide this news">×</button>
 </div></aside>
 
@@ -3295,7 +3304,7 @@ function renderAll(){
   if(M.stackFail)f+=` ${M.stackFail} of ${M.stackN} half-hourly acceptance pulls failed, so volumes, £/MWh and × market are understated.`;
   if(M.pnFail)f+=` Physical notifications did not load for ${M.pnFail} unit${M.pnFail>1?'s':''}, so the "Running only on NESO's instruction" table is incomplete.`;
   if(f)f+=' Load the day again to retry.';
-  $('#statusText').innerHTML=`Loaded ${esc(dayLabel(M.D))}. Data created ${esc(M.created?new Date(M.created).toLocaleString('en-GB',{timeZone:'Europe/London',dateStyle:'medium',timeStyle:'short'}):'–')}. Offers by stack ${esc(fmtM(M.offCost))} vs cashflows ${esc(fmtM(M.cfOff))}.<span class="err">${esc(f)}</span>`;
+  $('#statusText').innerHTML=`Loaded ${esc(dayLabel(M.D))}. Data created ${esc(M.created?new Date(M.created).toLocaleString('en-GB',{timeZone:'Europe/London',dateStyle:'medium',timeStyle:'short'}):'–')}.<span class="err">${esc(f)}</span>`;
 }
 
 function renderMap(){
@@ -7373,11 +7382,10 @@ async function run(){
   store.set('bmw_date',D);store.set('bmw_thr',$('#thr').value);
   $('#go').disabled=true;$('#statusText').textContent=`Fetching ${dayLabel(D)} from Elexon…`;setProg(0);
   $('#finding').textContent='Loading the day…';{const k=$('#ccKpis');k.innerHTML=Array(4).fill('<div class="kpi skel" aria-hidden="true"><div class="kl"></div><div class="kn"></div><div class="ks"></div></div>').join('');k.setAttribute('aria-busy','true')}$('#kick').textContent=dayLabel(D);$('#subline').textContent='';
-  const t0=performance.now();
+  dayBtnSet(D);
   try{
     MODEL=await loadDay(D,setProg);
     VS=null;renderAll();loadVs(MODEL);URLHOOK?.();
-    $('#statusText').insertAdjacentText('afterbegin',`${((performance.now()-t0)/1000).toFixed(1)}s. `);
     const to=$('#cTo');if(!to.dataset.touched){to.value=D;$('#cFrom').value=shift(D,-6)}
   }catch(err){
     logErr(`loading ${D}`,err);
@@ -7386,9 +7394,14 @@ async function run(){
     // the Command Centre's data status says so too; a day loaded earlier stays on screen and the strip says which
     const cs=$('#ccStatus');if(cs)cs.innerHTML=`<span class="bad">${esc(dayLabel(D))} did not load: ${esc(failWords(err))}</span>${MODEL?`<span>Still showing ${esc(dayLabel(MODEL.D))}</span>`:''}`;
     if(!MODEL){$('#ccBrief').textContent='Choose Load day to try again, or an earlier date.';$('#ccFind').innerHTML='<li><p class="small muted">No findings: the day did not load.</p></li>'}
-  }finally{$('#go').disabled=false}
+  }finally{$('#go').disabled=false;dayBtnSet(MODEL?.D||D)}
 }
-$('#form').addEventListener('submit',e=>{e.preventDefault();run()});
+// on a narrow screen the day's controls sit behind a button that names the day; Load day closes them, ‹ and › don't
+function dayBtnSet(D){$('#dayBtnT').textContent=new Date(D+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC',...(D.slice(0,4)===londonToday().slice(0,4)?{}:{year:'2-digit'})})}
+function dayCtl(on){$('#form').classList.toggle('open',on);$('#dayBtn').setAttribute('aria-expanded',String(on))}
+$('#dayBtn').addEventListener('click',()=>{const on=!$('#form').classList.contains('open');dayCtl(on);if(on)$('#date').focus()});
+$('#form').addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#form').classList.contains('open')){dayCtl(false);$('#dayBtn').focus()}});
+$('#form').addEventListener('submit',e=>{e.preventDefault();if(e.submitter?.id==='go'&&$('#form').classList.contains('open')){dayCtl(false);$('#dayBtn').focus()}run()});
 $('#thr').addEventListener('input',()=>{store.set('bmw_thr',$('#thr').value);if(MODEL){renderRank();renderCC()}});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b||!MODEL)return;TAB=b.dataset.t;store.set('bmw_tab',TAB);renderRank()});
 $('#tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const bs=[...document.querySelectorAll('#tabs button')];const i=bs.findIndex(b=>b.dataset.t===TAB);const n=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];n.focus();n.click()});
@@ -7513,14 +7526,16 @@ function go(key){
 // the menu's groups: one open at a time, the current page's (none on Home); a heading opens or closes its own
 function navOpen(id){for(const h of document.querySelectorAll('#pgTabs button.sidehd')){const on=h.id===id;h.setAttribute('aria-expanded',String(on));document.getElementById(h.getAttribute('aria-controls')).hidden=!on}}
 $('#pgTabs').addEventListener('click',e=>{const h=e.target.closest('button.sidehd');if(h)navOpen(h.getAttribute('aria-expanded')==='true'?'':h.id)});
+// pages that never use the loaded day, so the day's controls are hidden there
+const NODATE=new Set(['compare','owners','batteries','gaslink','europe','alerts','about','pro','admin']);
 function showPage(p){
   if(DVIEWS.includes(p)){setView(p);p='data'}
   if(p==='admin'&&!ADMIN_ON)p='data';
   PAGE=['home','guide','admin','product','products','builder','pro','alerts','evidence','gaslink','europe','insights','forecasts','siting','area','battrev','about'].includes(p)?p:'data';store.set('bmw_page',PAGE);
   for(const [id,k] of [['#pgHome','home'],['#pgData','data'],['#pgGuide','guide'],['#pgAdmin','admin'],['#pgProduct','product'],['#pgProducts','products'],['#pgEvidence','evidence'],['#pgGas','gaslink'],['#pgPro','pro'],['#pgAlerts','alerts'],['#pgEurope','europe'],['#pgInsights','insights'],['#pgForecasts','forecasts'],['#pgSiting','siting'],['#pgArea','area'],['#pgBuild','builder'],['#pgBattRev','battrev'],['#pgAbout','about']])$(id).hidden=PAGE!==k;
-  document.body.classList.toggle('pg-europe',PAGE==='europe');if(PAGE!=='area'&&AR.max)arMax(false);if(PAGE!=='data'&&MAXST)setMax(MAXST,false);
+  if(PAGE!=='area'&&AR.max)arMax(false);if(PAGE!=='data'&&MAXST)setMax(MAXST,false);
   $('#pgData').dataset.view=DVIEW;$('#viewH').textContent=VIEWH[DVIEW]||'';
-  const nk=navKey();document.querySelectorAll('#side [data-key]').forEach(b=>{if(b.dataset.key===nk)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  const nk=navKey();document.body.classList.toggle('nodate',NODATE.has(nk));dayCtl(false);document.querySelectorAll('#side [data-key]').forEach(b=>{if(b.dataset.key===nk)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   // the menu group holding the current page is marked too, so the section shows as well as the page
   for(const n of document.querySelectorAll('#pgTabs nav[aria-labelledby]'))document.getElementById(n.getAttribute('aria-labelledby'))?.classList.toggle('on',!!n.querySelector('[aria-current=page]'));
   navOpen(document.querySelector('#pgTabs .sidehd.on')?.id);
@@ -9430,7 +9445,7 @@ function dayRec(M){
   return dqRec({src:'Elexon Insights Solution: indicative settlement cashflows, the bid-offer acceptance stack and NESO trades (DISBSAD), with system prices, generation and the unit list',
     srcAt:[M.created,M.cfCreated].filter(Boolean).sort().at(-1)||'',ingAt:M.got,st:['indicative'],
     tx:'Cashflows summed per BM unit, then per station, owner group (split by stake), fuel and region; accepted volume × price per half-hour from the stack; NESO trades netted for the day. Money terms as defined under How these money figures are defined.',
-    lim:`Indicative settlement: later runs (SF, R1 and on) will move it. A cashflow is a payment for a balancing action, not revenue or profit.${miss.length?` Did not load: ${miss.join(', ')}.`:''}`});
+    lim:`Indicative settlement: later runs (SF, R1 and on) will move it. A cashflow is a payment for a balancing action, not revenue or profit. Check: offers come to ${fmtM(M.offCost)} from the acceptance stack and ${fmtM(M.cfOff)} from the cashflows.${miss.length?` Did not load: ${miss.join(', ')}.`:''}`});
 }
 function ccStatus(M){
   const miss=M.failed.map(k=>CTX_NAMES[k]||k);
@@ -10498,6 +10513,7 @@ $('#qIn').addEventListener('keydown',e=>{
   else if(e.key==='Escape'){if(open){e.preventDefault();e.stopPropagation();qClose()}else if($('#qIn').value){e.preventDefault();$('#qIn').value='';qMsg('')}}
 });
 $('#qBox').addEventListener('submit',e=>e.preventDefault());
+{const m=window.matchMedia?.('(max-width:900px)'),full=$('#qIn').placeholder,set=()=>{$('#qIn').placeholder=m?.matches?'Search':full};set();m?.addEventListener?.('change',set)}
 $('#qList').addEventListener('mousedown',e=>{if(e.target.closest('[data-qi]'))e.preventDefault()});
 $('#qList').addEventListener('click',e=>{const o=e.target.closest('[data-qi]');if(o)qChoose(+o.dataset.qi)});
 document.addEventListener('focusin',e=>{if(!$('#qBox').contains(e.target))qClose()});
