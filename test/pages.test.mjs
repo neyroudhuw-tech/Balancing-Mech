@@ -57,7 +57,7 @@ test('pages: the preview card escapes names', () => {
 });
 
 // a fake snapshots branch and the Worker around it
-const A = aggregate(DAYS), files = {'/index.json': A.index, '/league.json': A.league, '/stations.json': A.stations};
+const A = aggregate(DAYS), files = {'/index.json': A.index, '/league.json': A.league, '/stations.json': A.stations, '/owners.json': {v: 1}};
 for (const d of DAYS) files[`/days/${d.D}.json`] = d;
 for (const x of A.each) files[`/stations/${safeKey(x.k)}.json`] = x;
 const PNG = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
@@ -132,6 +132,10 @@ test('pages: the latest day, a missing day, stations, the league, sitemap, RSS a
   assert.equal(idx[0].D, '2026-12-02');
   assert.equal(idx[0].wind, 8000);
   assert.equal(idx[0].dem, 30000);
+  r = await get('/data/owners.json');
+  assert.equal(JSON.parse(r.text).v, 1); assert.match(r.res.headers.get('content-type'), /json/); assert.match(r.res.headers.get('cache-control'), /max-age=600/);
+  r = await get('/data/batteries.json');
+  assert.equal(r.res.status, 404, 'not saved yet'); assert.match(r.res.headers.get('cache-control'), /max-age=30/);
   r = await get('/robots.txt');
   assert.match(r.text, /Sitemap: https:\/\/constraintiq\.uk\/sitemap\.xml/);
 });

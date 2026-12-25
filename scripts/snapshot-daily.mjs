@@ -1,7 +1,8 @@
 // The daily pages' data: runs app/index.html in jsdom against the real Elexon, NESO and Carbon Intensity APIs, loads
 // each day the way the dashboard does, and saves the page's own figures for it (daySnap) as days/<date>.json in the
 // given folder. Then it adds them up into index.json (one line per day), league.json (this winter and this month)
-// and stations/<key>.json, and draws a link preview card per day (og/<date>.png) with headless Chrome or Edge.
+// and stations/<key>.json, saves each day's battery figures (batt/<date>.json) and what League tables and Battery
+// revenue open on (owners.json, batteries.json), and draws a link preview card per day (og/<date>.png) with headless Chrome or Edge.
 // worker/pages.mjs turns these into /day/<date>, /station/<key>, /league, the sitemap and the RSS feed.
 //
 //   node scripts/snapshot-daily.mjs <folder> [all | date…]
@@ -15,7 +16,7 @@ import {pathToFileURL} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 
-export const FROM = '2026-10-01', BACKFILL = 100, KEEP_SERIES = 92, TOP = 25;
+export const FROM = '2026-10-01', BACKFILL = 100, KEEP_SERIES = 92, TOP = 25, BATT_DAYS = 30, BATT_KEEP = 40;
 const isDate = d => /^\d{4}-\d\d-\d\d$/.test(d || '');
 const shift = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const londonToday = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/London'}).format(new Date());
@@ -82,6 +83,33 @@ export function aggregate(days) {
   const stations = L.filter(x => x.win.off || x.win.bid).sort((a, b) => (b.win.off + Math.abs(b.win.bid)) - (a.win.off + Math.abs(a.win.bid)))
     .map(x => ({k: x.k, n: x.n, f: x.f, r: x.r, o: x.o, off: x.win.off, bid: x.win.bid, down: x.win.down, last: x.last}));
   return {index: days.map(headline).reverse(), league, stations, each: L, winter: win};
+}
+
+// this winter by station, for League tables to open on (page: ownFromSaved); the same sums as the page's own add-up
+export function ownersFile(days, made = new Date().toISOString().slice(0, 16) + 'Z') {
+  const last = days.map(d => d.D).sort().at(-1); if (!last) return null;
+  const a = winterOf(last), use = days.filter(d => d.D >= a && (d.off > 0 || d.bid)).sort((x, y) => x.D.localeCompare(y.D)), have = new Set(use.map(d => d.D));
+  if (!use.length) return null;
+  const F = {v: 1, made, a, b: use.at(-1).D, off: 0, bid: 0, trd: 0, trdMiss: 0, missing: [], byDay: {}, leads: [], st: []}, li = {}, st = {};
+  for (let d = a; d <= F.b; d = shift(d, 1)) if (!have.has(d)) F.missing.push(d);
+  for (const d of use) {
+    F.off += d.off; F.bid += d.bid; F.trd += d.trd || 0; if (d.trd == null) F.trdMiss++;
+    F.byDay[d.D] = [d.off, d.bid, d.trd];
+    for (const r of d.st) {
+      if (li[r.l] == null) { li[r.l] = F.leads.length; F.leads.push(r.l); }
+      const x = st[r.k] || (st[r.k] = [r.k, li[r.l], 0, 0, 0]);
+      x[2] += r.off; x[3] += r.bid; x[4] += Math.max(0, r.bid);
+    }
+  }
+  F.st = Object.values(st);
+  return F;
+}
+// the last BATT_DAYS days of battery figures up to the latest saved, for Battery revenue to open on (page: brFromSaved)
+export function batteriesFile(days, made = new Date().toISOString().slice(0, 16) + 'Z') {
+  const b = days.map(d => d.D).sort().at(-1); if (!b) return null;
+  const a = shift(b, 1 - BATT_DAYS), use = days.filter(d => d.D >= a).sort((x, y) => x.D.localeCompare(y.D)), have = new Set(use.map(d => d.D)), missing = [];
+  for (let d = a; d <= b; d = shift(d, 1)) if (!have.has(d)) missing.push(d);
+  return {v: 1, made, a, b, missing, days: use};
 }
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -176,6 +204,15 @@ async function main(folder, asked) {
     n++;
     console.log(`${D}: ${fmtM(s.total)}, ${s.st.length} stations${s.fail.length ? ', missing ' + s.fail.join(', ') : ''} (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
   }
+  // battery figures, a day at a time: the last three days again, and any of the last BATT_DAYS not saved yet
+  const bd = join(folder, 'batt'); mkdirSync(bd, {recursive: true});
+  const bHave = () => readdirSync(bd).filter(f => f.endsWith('.json')).map(f => f.slice(0, 10)), y = shift(londonToday(), -1), bs = new Set(bHave());
+  for (let i = BATT_DAYS - 1; i >= 0; i--) {
+    const D = shift(y, -i); if (bs.has(D) && i > 2) continue;
+    try { writeFileSync(join(bd, D + '.json'), JSON.stringify(await T.battSave(D))); console.log(`${D}: batteries saved`); }
+    catch (e) { (i ? warn : console.warn)(`${D}: battery figures not ${bs.has(D) ? 'updated, kept the earlier ones' : 'saved'} (${e.message})`); }
+  }
+  for (const D of bHave()) if (D < shift(y, -BATT_KEEP)) rmSync(join(bd, D + '.json'));
   const days = readdirSync(dd).filter(f => f.endsWith('.json')).map(f => JSON.parse(readFileSync(join(dd, f), 'utf8')));
   const today = londonToday(), A = aggregate(days), missing = gaps(new Set(days.map(x => x.D)), today);
   // yesterday is often not settled at the early run, so only older gaps are worth a warning
@@ -184,6 +221,9 @@ async function main(folder, asked) {
   writeFileSync(join(folder, 'index.json'), JSON.stringify(A.index));
   writeFileSync(join(folder, 'league.json'), JSON.stringify(A.league));
   writeFileSync(join(folder, 'stations.json'), JSON.stringify(A.stations));
+  const oF = ownersFile(days), bF = batteriesFile(bHave().map(D => JSON.parse(readFileSync(join(bd, D + '.json'), 'utf8'))));
+  if (oF) writeFileSync(join(folder, 'owners.json'), JSON.stringify(oF));
+  if (bF) writeFileSync(join(folder, 'batteries.json'), JSON.stringify(bF));
   rmSync(sd, {recursive: true, force: true}); mkdirSync(sd, {recursive: true});
   for (const x of A.each) if (x.win.off || x.win.bid || x.days.length) writeFileSync(join(sd, safeKey(x.k) + '.json'), JSON.stringify(x));
   console.log(`Saved ${n} of ${todo.length} days; ${days.length} days and ${A.stations.length} stations this winter in ${folder}`);
