@@ -59,6 +59,7 @@ ALLOWED_ORIGINS = ""
 [previews.vars]
 ALLOWED_ORIGINS = ""
 USE_DATASET = "bmw_use_preview"
+VISITS_DATASET = "bmw_visits_preview"
 
 [[previews.ratelimits]]
 name = "PROXY_RL"

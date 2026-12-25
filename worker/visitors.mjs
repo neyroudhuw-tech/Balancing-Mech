@@ -120,6 +120,46 @@ export function summariseUse(rows, days, {mine = {}, now = new Date()} = {}) {
   return {T, byDay, now30, own, anon, full: rows.length >= ROWS_MAX, pages: top(tally.pages), sources: top(tally.sources), countries: top(tally.countries), devices: top(tally.devices)};
 }
 
+// The simpler count from before this page (bmw_visits, visits.mjs): page loads, told apart only by what the browser says
+// it is. Shown apart, up to the day the split began, until the store has let go of it (about 90 days).
+export const SPLIT_DAY = '2026-12-25';
+export const oldSql = (day, dataset = 'bmw_visits') => `SELECT ${day} AS day, blob2 AS country, blob3 AS visitor, blob4 AS kind, COUNT(*) AS n
+FROM events.analyticsEngine.${dataset} WHERE timestamp > NOW() - INTERVAL '91' DAY
+GROUP BY ${day}, blob2, blob3, blob4 LIMIT ${ROWS_MAX}`;
+export function summariseOld(rows, mine = {}) {
+  const D = {}, C = {}, seen = new Set();
+  let own = 0;
+  for (const r of rows) {
+    const day = String(r.day).slice(0, 10), n = +r.n || 0;
+    if (day > SPLIT_DAY) continue;
+    const d = D[day] ||= {day, browsers: 0, robots: 0, loads: 0}, id = `${day}|${r.visitor}`, first = !seen.has(id);
+    seen.add(id);
+    if (r.visitor && mine[day] === r.visitor) { if (first) own++; continue; }
+    d.loads += n;
+    // no visitor code (VISIT_SALT was not set yet): loads were counted but browsers could not be, which is not zero
+    if (!r.visitor) { d.noCode = true; continue; }
+    if (!first) continue;
+    if (r.kind === 'bot') d.robots++;
+    else { d.browsers++; C[r.country] = (C[r.country] || 0) + 1; }
+  }
+  return {days: Object.values(D).sort((a, b) => b.day.localeCompare(a.day)), countries: Object.entries(C).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])), own, full: rows.length >= ROWS_MAX};
+}
+// null when there is nothing left to show; {err} when it did not load, which never stops the rest of the page
+async function oldCounts(req, env, now) {
+  if (now - Date.parse(SPLIT_DAY) > 91 * 864e5) return null;
+  let err;
+  // the date is asked for in two ways, in case this kind of dataset takes only one of them
+  for (const day of ['toDate(timestamp)', 'toStartOfDay(timestamp)']) {
+    try {
+      const {data} = await env.ANALYTICS_SQL.query({query: oldSql(day, env.VISITS_DATASET)});
+      const days = [...new Set(data.map(r => String(r.day).slice(0, 10)))];
+      if (days.some(d => !/^\d{4}-\d\d-\d\d$/.test(d))) throw new Error('the days came back in a form this page does not know');
+      return summariseOld(data, Object.fromEntries(await Promise.all(days.map(async d => [d, await visitorCode(req, env.VISIT_SALT, d)]))));
+    } catch (e) { err = e; console.error('visitors, earlier:', e); }
+  }
+  return {err: String(err?.message || err).slice(0, 300)};
+}
+
 const country = c => { try { return c && c !== 'T1' ? new Intl.DisplayNames('en-GB', {type: 'region'}).of(c) : c ? 'Tor network' : 'Not known'; } catch (e) { return c; } };
 const VCSS = `.fig em{font-style:normal;font-size:13px;opacity:.85;display:block}.stack{display:flex;height:14px;border-radius:4px;overflow:hidden;background:#eef2f0;min-width:120px}
 .stack i{display:block}.p{background:#00804b}.u{background:#c98a00}.b{background:#8a9691}.key span{display:inline-flex;align-items:center;gap:6px;margin-right:16px}.key i{width:12px;height:12px;border-radius:3px}
@@ -129,7 +169,22 @@ const html = (body, status = 200, extra = {}) => new Response(`<!doctype html><h
 const head = inner => `<header><div class="wrap"><a class="brand" href="/">ConstraintIQ</a><div class="kick">Private page</div>${inner}</div></header>`;
 const plain = (h, t, status, extra) => html(`${head(`<h1>${esc(h)}</h1>`)}<main><div class="wrap"><section><p>${esc(t)}</p></section></div></main>`, status, extra);
 
-export function visitorsHtml(S, days, now = new Date()) {
+// the earlier days, never called people: that count can't tell
+export function oldHtml(O) {
+  if (!O) return '';
+  const h = `<section id="before"><h2>Before ${esc(dayWords(SPLIT_DAY).replace(/^\w+, /, ''))} <span class="muted small">(rough)</span></h2>`;
+  if (O.err) return `${h}<p>The earlier counts did not load: ${esc(O.err)}</p></section>`;
+  if (!O.days.length) return `${h}<p class="muted">Nothing was counted in the last 90 days.</p></section>`;
+  const num = v => v.toLocaleString('en-GB');
+  return `${h}<p>An older, simpler count. It only knows a robot that says it is one, so <b>"Browsers" is people and hidden robots together</b>. It can't show whether anybody used the site.</p>
+${O.full ? '<p><b>Too much to count in full</b>, so these figures are too low.</p>' : ''}
+<div class="scroll"><table><thead><tr><th>Day</th><th class="n">Browsers</th><th class="n">Robots that say so</th><th class="n hide-sm">Page loads</th></tr></thead><tbody>
+${O.days.map(d => `<tr><td>${esc(dayWords(d.day))}</td><td class="n"><b>${d.noCode && !d.browsers ? 'not counted' : num(d.browsers)}</b></td><td class="n">${d.noCode && !d.robots ? 'not counted' : num(d.robots)}</td><td class="n hide-sm">${num(d.loads)}</td></tr>`).join('')}</tbody></table></div>
+${O.countries.length ? `<p class="small"><b>Where the browsers were:</b> ${O.countries.slice(0, 12).map(([k, v]) => `${esc(country(k))} ${num(v)}`).join(', ')}${O.countries.length > 12 ? ` and ${O.countries.length - 12} more` : ''}.</p>` : ''}
+<p class="small muted">Each browser is counted once a day. ${esc(dayWords(SPLIT_DAY).replace(/^\w+, /, ''))} is in both counts, because the newer one began that evening. Your own visits are left out only where this browser and this connection were the same that day${O.own ? ` (${num(O.own)} left out)` : ''}. The site's own automatic checks are in here too.</p></section>`;
+}
+
+export function visitorsHtml(S, days, now = new Date(), old = null) {
   const n = days.length, count = (v, one, many = one + 's') => `${v.toLocaleString('en-GB')} ${v === 1 ? one : many}`;
   const span = n === 1 ? 'today so far' : `over the last ${n} days`, max = Math.max(1, ...Object.values(S.byDay).map(d => d.person + d.unsure + d.bot));
   const table = (title, h, rows, label, note = '') => `<section><h2>${title}</h2>${note}${rows.length ? `<div class="scroll"><table><thead><tr><th>${h}</th><th class="n">Real people</th></tr></thead><tbody>${rows.slice(0, 25).map(([k, v]) => `<tr><td>${esc(label(k))}</td><td class="n">${v.toLocaleString('en-GB')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">None yet.</p>'}</section>`;
@@ -142,18 +197,19 @@ ${S.full ? '<section><p><b>Too much to count in full.</b> The store sent back as
 ${S.anon ? `<section><p><b>${count(S.anon, 'event')} could not be given to a visitor</b> and ${S.anon === 1 ? 'is' : 'are'} left out, because the secret VISIT_SALT is not set in Cloudflare.</p></section>` : ''}
 <section><h2>Day by day</h2><p class="small key"><span><i class="p"></i>Real people</span><span><i class="u"></i>Not sure</span><span><i class="b"></i>Likely robots</span></p>
 <div class="scroll"><table><thead><tr><th>Day</th><th class="hide-sm">Split</th><th class="n">People</th><th class="n">Not sure</th><th class="n">Robots</th></tr></thead><tbody>
-${days.map(d => { const x = S.byDay[d], w = v => `width:${(v / max * 100).toFixed(1)}%`; return `<tr><td>${esc(dayWords(d))}</td><td class="hide-sm"><div class="stack" aria-hidden="true"><i class="p" style="${w(x.person)}"></i><i class="u" style="${w(x.unsure)}"></i><i class="b" style="${w(x.bot)}"></i></div></td><td class="n"><b>${x.person}</b></td><td class="n">${x.unsure}</td><td class="n">${x.bot}</td></tr>`; }).join('')}</tbody></table></div></section>
+${days.filter(d => d >= SPLIT_DAY).map(d => { const x = S.byDay[d], w = v => `width:${(v / max * 100).toFixed(1)}%`; return `<tr><td>${esc(dayWords(d))}</td><td class="hide-sm"><div class="stack" aria-hidden="true"><i class="p" style="${w(x.person)}"></i><i class="u" style="${w(x.unsure)}"></i><i class="b" style="${w(x.bot)}"></i></div></td><td class="n"><b>${x.person}</b></td><td class="n">${x.unsure}</td><td class="n">${x.bot}</td></tr>`; }).join('')}</tbody></table></div></section>
 <div class="two">${table('Pages they opened', 'Page', S.pages, k => USE_PAGES[k] || PLAIN[k] || k)}
 ${table('Where they came from', 'Site', S.sources, k => k || 'Typed in, saved, or not said')}
 ${table('Countries', 'Country', S.countries, country)}
 ${table('Devices', 'Device', S.devices, k => k)}</div>
+${oldHtml(old)}
 <section><h2>How to read this</h2><ul>
 <li><b>Real people</b> opened the site in an ordinary browser and tapped, clicked, typed or scrolled. That is strong evidence, not proof: a clever robot can copy it.</li>
 <li><b>Not sure</b> covers people who looked and left without touching anything, people who only read a plain page (one day, one station, the plain league table), and use through a hosting company's network, such as some work VPNs.</li>
 <li><b>Likely robots</b> say they are one, are driven by a program, or fetched the site without running it. A person who blocks scripts lands here too.</li>
 <li><b>Two people can count as one</b> if they share an internet connection and have the same browser, such as in one office. One person on a phone and a laptop counts as two.</li>
 <li><b>You are left out</b> while you use this browser on this connection${S.own ? ` (${count(S.own, 'day')} left out here)` : ''}. Your other devices are counted.</li>
-<li>It can't show names, employers or what anyone typed: none of that is recorded. Counts are kept for about three months, and start from the day this page went live.</li>
+<li>It can't show names, employers or what anyone typed: none of that is recorded. Counts are kept for about three months. This split into people and robots began on ${esc(dayWords(SPLIT_DAY).replace(/^\w+, /, ''))}.</li>
 </ul><p class="small muted">Read ${esc(now.toISOString().slice(0, 16).replace('T', ' '))} UTC. New visits can take a few minutes to appear.</p></section></div></main>`;
 }
 
@@ -170,10 +226,12 @@ export async function visitorsPage(req, env, limit, now = new Date()) {
     if (limit && !(await limit())) return plain('Too many tries', 'Wait a minute, then try again.', 429, {'retry-after': '60'});
     if (!(await keyOk(req, key))) return plain('Password needed', 'This page is for the owner of the site.', 401, {'www-authenticate': 'Basic realm="ConstraintIQ visitors", charset="UTF-8"'});
     const want = +new URL(req.url).searchParams.get('days'), days = lastDays(RANGES.includes(want) ? want : 7, now);
-    let rows;
+    let rows, old;
     try {
       if (!env.ANALYTICS_SQL) throw new Error('the ANALYTICS_SQL binding is missing');
-      rows = (await env.ANALYTICS_SQL.query({query: useSql(days.length, env.USE_DATASET)})).data;
+      let answer;
+      [answer, old] = await Promise.all([env.ANALYTICS_SQL.query({query: useSql(days.length, env.USE_DATASET)}), oldCounts(req, env, now)]);
+      rows = answer.data;
       if (!Array.isArray(rows)) throw new Error('the answer had no rows in it');
     } catch (e) {
       console.error('visitors:', e);
@@ -181,6 +239,6 @@ export async function visitorsPage(req, env, limit, now = new Date()) {
     }
     // the owner's own visits: this browser on this connection, worked out for each day and never stored
     const mine = Object.fromEntries(await Promise.all(days.map(async d => [d, await visitorCode(req, env.VISIT_SALT, d)])));
-    return html(visitorsHtml(summariseUse(rows, days, {mine, now}), days, now));
+    return html(visitorsHtml(summariseUse(rows, days, {mine, now}), days, now, old));
   }
 }

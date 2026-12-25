@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {route, visitorCode} from '../worker/visits.mjs';
-import {USE_PAGES, usePoint, sourceOf, deviceOf, classify, summariseUse, useSql, lastDays, keyOk} from '../worker/visitors.mjs';
+import {oldSql, summariseOld, oldHtml, SPLIT_DAY, USE_PAGES, usePoint, sourceOf, deviceOf, classify, summariseUse, useSql, lastDays, keyOk, visitorsPage} from '../worker/visitors.mjs';
 
 const CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36';
 const PHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1';
@@ -84,7 +84,7 @@ test('visitors: people, not sure and likely robots', () => {
 
 test('visitors: the private page stays shut without the key, and asks only for what it should', async () => {
   const asked = [], day = new Date().toISOString().slice(0, 10), nasty = '<img src=x onerror=alert(1)>';
-  const {env, use, visits, go} = setup({ANALYTICS_SQL: {query: async q => { asked.push(q.query); if (/\b(MAX|MIN|DISTINCT)\b/i.test(q.query)) throw new Error('not supported on sampled datasets'); return {data: [row(day, 'a', 'open', 'home', {source: nasty}), row(day, 'a', 'act', 'home'), row(day, await visitorCode(ask('/'), 's', day), 'act', 'live')]}; }}});
+  const {env, use, visits, go} = setup({ANALYTICS_SQL: {query: async q => { asked.push(q.query); if (/\b(MAX|MIN|DISTINCT)\b/i.test(q.query)) throw new Error('not supported on sampled datasets'); if (q.query.includes('bmw_visits')) return {data: []}; return {data: [row(day, 'a', 'open', 'home', {source: nasty}), row(day, 'a', 'act', 'home'), row(day, await visitorCode(ask('/'), 's', day), 'act', 'live')]}; }}});
   // no key, or a short one: shut, whatever is typed
   for (const k of [undefined, 'short']) { env.VISITORS_KEY = k; assert.equal((await go(ask('/visitors', {h: basic(k || '')}))).status, 404); }
   env.VISITORS_KEY = KEY;
@@ -107,4 +107,28 @@ test('visitors: the private page stays shut without the key, and asks only for w
   delete env.PROXY_RL; env.ANALYTICS_SQL = {query: async () => { throw new Error('not on this plan'); }};
   const ce = console.error; console.error = () => {};
   try { const b = await go(ask('/visitors', {h: basic(KEY)})); assert.equal(b.status, 502); assert.match(await b.text(), /not on this plan/); } finally { console.error = ce; }
+});
+
+test('visitors: the earlier count is shown apart, as browsers and never as people', async () => {
+  const o = (day, visitor, kind = 'person', n = 1, country = 'GB') => ({day, visitor, kind, n, country});
+  const O = summariseOld([o('2026-12-24T00:00:00Z', 'a', 'person', 3), o('2026-12-24', 'a', 'person', 1, 'IE'), o('2026-12-24', 'b', 'bot', 5), o('2026-12-24', 'me'), o('2026-12-20', '', 'person', 2), o('2026-12-26', 'z')], {'2026-12-24': 'me'});
+  assert.deepEqual(O.days, [{day: '2026-12-24', browsers: 1, robots: 1, loads: 9}, {day: '2026-12-20', browsers: 0, robots: 0, loads: 2, noCode: true}]);
+  assert.deepEqual([O.own, O.countries], [1, [['GB', 1]]]);
+  assert.match(oldHtml(O), /rough/); assert.match(oldHtml(O), /not counted/, 'an unknown is not a zero'); assert.doesNotMatch(oldHtml(O), /real pe/i); assert.equal(oldHtml(null), '');
+  // through the page: the date asked for a second way when the first is refused, and a failure keeps the rest
+  const now = new Date(SPLIT_DAY + 'T22:00:00Z'), H = basic(KEY), nasty = '<b onclick=x>';
+  const go = async (old, at = now) => {
+    const asked = [], ce = console.error; console.error = () => {};
+    try {
+      const r = await visitorsPage(ask('/visitors', {h: H}), {VISITORS_KEY: KEY, VISIT_SALT: 's', ANALYTICS_SQL: {query: async ({query}) => { asked.push(query); return query.includes('bmw_visits') ? old(query) : {data: []}; }}}, null, at);
+      return {status: r.status, t: await r.text(), asked};
+    } finally { console.error = ce; }
+  };
+  const a = await go(q => { if (q.includes('toDate(')) throw new Error('no toDate'); return {data: [o('2026-12-24', 'a', 'person', 1, nasty)]}; });
+  assert.equal(a.status, 200); assert.match(a.t, /Before 25 Dec 2026/); assert.ok(!a.t.includes(nasty)); assert.deepEqual(a.asked.slice(1), [oldSql('toDate(timestamp)'), oldSql('toStartOfDay(timestamp)')]);
+  const b = await go(() => { throw new Error('store asleep'); });
+  assert.equal(b.status, 200); assert.match(b.t, /earlier counts did not load: store asleep/); assert.match(b.t, /Day by day/); assert.equal((b.t.match(/class="stack"/g) || []).length, 1, 'no row of zeros for a day before the split began');
+  // gone once the store has let go of it
+  const c = await go(() => ({data: []}), new Date('2027-04-10T12:00:00Z'));
+  assert.equal(c.asked.length, 1); assert.doesNotMatch(c.t, /id="before"/);
 });
