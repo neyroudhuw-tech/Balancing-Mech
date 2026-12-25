@@ -260,6 +260,13 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - **Performance and accessibility** (WP-033, `docs/PERFORMANCE_AND_ACCESSIBILITY.md`; headless `accessibility (WP-033)` test, `scripts/regress-a11y.mjs`; `axe-core` is a devDependency, never loaded by the page): a skip link first (`#skipLink`, focuses the page showing); every page is a `main` (`#pgData` has `role="main"`); white text goes on `--greenD` (#007a47), never `--green`; interactive charts get `role="group"` and `aria-roledescription="chart"` in `icWire`, and every chart SVG a name (`o.label`, else `data-iclabel`); the map lists and Admin's lists are listboxes of options (never `li role=button`); empty header cells carry `<span class="vh">` words; `scrollStops` gives a scrolling box with nothing focusable a Tab stop and a name (`scrollName`); `closeAsset` gives focus to the redrawn opener. The headless test runs axe's no-layout rules on every page at once; contrast, scrolling and focus rings are checked by the script.
 - Tests: the headless `command centre:` and menu tests. The test harness's stub of `HTMLAnchorElement.click` lets the menu's links through.
 
+## Long pages and the Next link
+
+- Tables show their first rows and a "Show all" button (`rowH(k, i, n)` on each row, `moreBtn(k, n, total, what)` under the table; the half-hour's units 8, Where to build's stations 5, its wind farms 10), and reference parts are folded (`fold(k, title, html)`, `details[data-fold]`: the full assessment, "How far to trust it", "How the numbers are built"). `OPENS` keeps what is open through redraws, for the visit. The hidden rows stay in the page, so CSVs and copied images have them all; reports draw every row. A new long table should use them.
+- Each of Today's Grid Intelligence's findings has its Source and How inside its "Explain this, and its source".
+- Where to build has a contents row (`SIT_JUMP`, `data-sitjump`), and the Command Centre's tabs are one sliding row under 640 px.
+- Every page but Admin ends with one Next link (`#nextPg`, `NEXT` by menu key, `renderNext` from `showPage`): a new page needs an entry (the `shorter pages:` test checks). At phone size on 25 December 2026 the Command Centre went from 40 screens to 20 and Where to build from 26 to 16.
+
 ## Lenses
 
 - The "I'm here for" select at the top of Daily settlement's hero (`#sideLens`, the only lens control; it was in the menu until 25 December 2026): Everything, Trading, Assets and investment, Policy and media, My bill (`LENSES`, `LENS`, remembered as `bmw_lens`, in links as `lens=`). The data and the page stay the same; a lens only changes the view.

@@ -946,3 +946,9 @@ the owner: the GitHub and Cloudflare switches, and electron-builder's next major
 - The page now tells the site which of its pages was opened and, once, that somebody used it. No cookies, nothing kept in the browser, and nothing typed or searched for is sent. The About page says so.
 - The split starts on 25 December 2026. Earlier days come from the older count, in a section of their own marked rough, because it can't tell people from hidden robots. `npm run visits` and its older counts are unchanged.
 - Once live, the password and the SQL binding worked, but Cloudflare refused `MAX` on this kind of dataset. The query now uses `APPROX_MAX`, as its message asks.
+
+## Shorter pages and a Next link (25 December 2026)
+
+- The Command Centre and Where to build are about half as long on a phone (40 screens to 20, 26 to 16). Long tables open on their first rows with "Show all", and the full site assessment and the notes on method are folded. Nothing was removed; downloads and reports still hold every row.
+- Where to build starts with a row of links to its parts, and the Command Centre's tabs slide in one row on a phone.
+- Every page but Admin ends with one Next link.
