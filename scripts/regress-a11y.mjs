@@ -164,6 +164,7 @@ for (const [name, re] of [['elexon', /data\.elexon\.co\.uk/], ['neso', /api\.nes
   const page = await ctx.newPage();
   await page.goto(`${BASE}?date=${D}`);
   await dayDone(page);
+  await openKey(page, 'day');   // the lens sits on Daily settlement
   await page.selectOption('#sideLens', 'assets').catch(() => {});
   await openKey(page, 'siting');
   const before = await page.evaluate(() => ({url: location.search, shown: [...document.querySelectorAll('main,[role=main]')].find(m => !m.hidden)?.id, lens: document.querySelector('#sideLens').value}));
