@@ -640,6 +640,46 @@ test('station table: every station, the ones paid with no plan to run, and the c
   }
 });
 
+test('command centre: every figure says what it means, why it matters and how to use it, and stays open through a redraw', async () => {
+  const {w, $, T, until} = await openPage({url: 'https://example.test/?p=overview'});
+  const all = () => [...w.document.querySelectorAll('#pgData details[data-mx]')], of = k => all().find(d => d.dataset.mx === k);
+  // one under each of the four figures, NESO's total, each finding and the intelligence tab showing
+  for (const c of w.document.querySelectorAll('#ccKpis .kpi, #ccFind li, #ccTot, #ccIntelBody')) assert.equal(c.querySelectorAll('details[data-mx]').length, 1, c.textContent.slice(0, 80));
+  for (const ci of ['misses', 'risk', 'drivers']) { $(`#ccIntelTabs [data-ci=${ci}]`).click(); assert.ok(of(ci), ci); }
+  // every written entry is whole, neutral, and leads somewhere that exists
+  const X = T.CCX, menu = [...w.document.querySelectorAll('#side a[data-key]')].map(a => a.dataset.key);
+  assert.equal(Object.keys(X).length, 14);
+  for (const [k, x] of Object.entries(X)) {
+    for (const f of ['m', 'w', 'u']) assert.ok(x[f].length > 40, `${k}.${f}`);
+    assert.doesNotMatch(x.m + x.w + x.u, /skip|guarantee|undefined|NaN/i, k);
+    assert.ok(x.g.length >= 1, k);
+    for (const [t, v] of x.g) {
+      if (t === 'pg') assert.ok(menu.includes(v), `${k}: ${v}`);
+      else if (t === 'j') { const [tab, id] = v.split(':'); assert.equal($('#' + id)?.dataset.tab, tab, `${k}: ${v}`); }
+      else assert.ok(T.AL_TYPES[v.split('|')[0]], `${k}: ${v}`);
+    }
+  }
+  for (const d of all()) { assert.equal(d.open, false); assert.deepEqual([...d.querySelectorAll('dt')].map(e => e.textContent), ['What it means', 'Why it matters', 'How to use it']); assert.doesNotMatch(d.textContent, /NaN|undefined|Infinity/); }
+  // a line with nothing to work from is left out or says so
+  const N = T.mxNow(T.MODEL(), {total: 1, base: NaN, home: NaN, share: NaN, gasShare: NaN, top: undefined});
+  assert.equal(N.bmt, ''); assert.equal(N.top, ''); assert.match(N.sys, /no share is given/); assert.match(N.gas, /nothing was taken/);
+  // opening one keeps it open, with the keyboard on it, when the cards are drawn again
+  of('gas').open = true; await until(() => T.CCXO.has('gas'), 'the open explanation to be kept');
+  of('gas').querySelector('summary').focus(); T.renderCC();
+  assert.equal(of('gas').open, true); assert.equal(of('bmt').open, false); assert.equal(w.document.activeElement, of('gas').querySelector('summary'));
+  // all at once, remembered and in the link; closing one leaves the others open
+  $('#ccMxAll').click();
+  assert.ok(all().every(d => d.open)); assert.equal($('#ccMxAll').getAttribute('aria-pressed'), 'true');
+  assert.equal(w.localStorage.getItem('bmw_ccx'), '1'); assert.equal(new URL(w.location.href).searchParams.get('explain'), '1');
+  of('sys').open = false; await until(() => $('#ccMxAll').getAttribute('aria-pressed') === 'false', 'the button to follow');
+  T.renderCC(); assert.equal(of('sys').open, false); assert.equal(of('bmt').open, true);
+  assert.equal(new URL(w.location.href).searchParams.get('explain'), null);
+  // a link in an explanation goes to its page, and an alert is only filled in, never saved
+  of('Regional pattern').querySelector('[data-mxgo=siting]').click(); assert.equal(T.PAGE(), 'siting');
+  $('#side a[data-key=overview]').click(); of('bmt').querySelector('[data-alnew]').click();
+  assert.equal(T.PAGE(), 'alerts'); assert.equal(T.ALS.rules.length, 0);
+});
+
 test('command centre: the dashboard’s first view, with a brief, four figures, tabs over every section and links that keep the view', async () => {
   const {w, $, T, until} = await openPage({url: 'https://example.test/?p=overview'});
   const pg = $('#pgData'), on = () => [...w.document.querySelectorAll('#pgData>[data-tab].tabon')].map(e => e.id).sort();

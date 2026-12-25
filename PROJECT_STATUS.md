@@ -926,3 +926,10 @@ the owner: the GitHub and Cloudflare switches, and electron-builder's next major
 
 - The Pro page is now a "coming soon" preview built around the forecast by region and 3-hour block: a labelled sample from a past test beside what happened, test results, limits, indicative prices and what Pro would add. Home's Pro box points to it.
 - Interest is registered by email from the visitor's own app. No form, no payment, nothing stored. Prices are not settled.
+
+## Every Command Centre figure explains itself (25 December 2026)
+
+- Under each of the four figures, NESO's total, the six findings and the three intelligence tabs, "Explain this" says what it means, why it matters and how to use it, with links to the next page or a ready-filled alert. The four figures add the day's own numbers. "Explain every figure" opens them all, is remembered and is kept in shared links (`explain=1`).
+- No figure, calculation or source changed. The wording is general guidance written for the site, not advice.
+- All 197 tests pass (183 headless, 14 others). Checked in Chromium at desktop and phone sizes with live data for 23 December 2026; not on a real phone or in the Windows app.
+- Not covered: the charts in the tabs below the map, which have their own "Why this matters" notes.
