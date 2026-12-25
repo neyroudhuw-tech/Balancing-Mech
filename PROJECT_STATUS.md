@@ -78,6 +78,8 @@ No application code, data or configuration was changed.
 
 ### WP-002 (21 December 2026)
 
+- *(25 December 2026: on constraintiq.uk, League tables open on this winter and Battery revenue on the last 30 days, already added up by
+  the daily job; on phones the dates fold behind a button.)*
 - *(25 December 2026: on narrow screens the top bar is one row with the day behind a button; pages that never use the loaded day hide
   its controls at every width; the connection offers news is one line that opens.)*
 - *(Replaced on 25 December 2026 by Home and four groups that open one at a time: Today, Opportunities, Explained, Tools and data. The

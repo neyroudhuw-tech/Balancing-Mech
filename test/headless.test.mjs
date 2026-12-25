@@ -200,7 +200,7 @@ async function openPage(opts = {}) {
   virtualConsole.on('error', m => logs.push(String(m)));
   virtualConsole.on('jsdomError', e => errors.push(e.message));
   const dom = new JSDOM(html, {url: opts.url || 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(w) {
-    w.__bmwTest = {timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, f48: !!opts.f48, chk: !!opts.chk, demDays: opts.demDays, demFc: opts.demFc};
+    w.__bmwTest = {saved: !!opts.saved, timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, f48: !!opts.f48, chk: !!opts.chk, demDays: opts.demDays, demFc: opts.demFc};
     if (opts.bmw) w.bmw = opts.bmw(w);
     w.ResizeObserver = class { observe() {} disconnect() {} };
     // WebCrypto and text encoding, as browsers have them (Pro keys are checked with Ed25519)
@@ -6518,4 +6518,55 @@ test('visitors: the public site counts pages opened and used, and no other copy 
     await new Promise(r => setTimeout(r, 30));
     assert.equal(b.sent.length, 0, u);
   }
+});
+
+test('saved results: Battery revenue and League tables open on the daily job\'s figures, the same as a fresh add-up', async () => {
+  const S = await import('../scripts/snapshot-daily.mjs'), days = ['2026-12-01', '2026-12-02'];
+  // a gas unit sharing Coalburn's station code must not count as the battery's, saved or fresh
+  BR_CF = {offer: {'T_COALB-1': 2e4, 'T_COALB-9': 1e6}, bid: {'T_COALB-1': -5e3}};
+  REF.push({elexonBmUnit: 'T_COALB-9', nationalGridBmUnit: 'COALB-9', bmUnitName: 'Coalburn gas', fuelType: 'CCGT', leadPartyName: 'Gas Co', transmissionLossFactor: 0.98, gspGroupId: '_N', interconnectorId: null, bmUnitType: 'T'});
+  try {
+  // what the daily job would save, from the page's own functions
+  const a = await openPage({battrev: true}), saved = [];
+  for (const D of days) saved.push(JSON.parse(JSON.stringify(await a.T.battSave(D))));
+  await a.T.loadBr(...days);
+  const fresh = a.T.BR.X, B = S.batteriesFile(saved, '2026-12-03T07:45Z');
+  assert.equal(B.a, '2026-11-03'); assert.equal(B.b, '2026-12-02'); assert.equal(B.missing.length, 28);
+  const light = D => ({D, off: 1000, bid: -100, trd: D === days[0] ? 50 : null, st: [{k: 'SEAB', l: 'Seabank Power Limited', off: 900, bid: -150}, {k: 'MOWWO', l: 'Moray', off: 100, bid: 50}]});
+  const O = S.ownersFile(days.map(light), '2026-12-03T07:45Z');
+  assert.equal(O.a, '2026-10-01'); assert.equal(O.b, '2026-12-02'); assert.equal(O.missing.length, 61); assert.equal(O.trdMiss, 1); assert.equal(O.trd, 50);
+  assert.deepEqual(O.st, [['SEAB', 0, 1800, -300, 0], ['MOWWO', 1, 200, 100, 100]]);
+  assert.equal(S.ownersFile([]), null); assert.equal(S.batteriesFile([]), null);
+
+  const files = {'/data/batteries.json': B, '/data/owners.json': O};
+  const p = await openPage({saved: true, battrev: true, open: u => Object.entries(files).find(([k]) => u.endsWith(k))?.[1]}), {$, T, w, until, errors} = p;
+  $('#oFrom').value = '2026-10-01';
+  const before = p.counts.cashflows;
+  T.showPage('battrev'); await until(() => T.BR.X);
+  await until(() => $('#brTbl tbody tr'));
+  for (const k of ['total', 'bm', 'anc', 'ws']) assert.ok(Math.abs(T.BR.X.T[k] - fresh.T[k]) < 1, `${k}: ${T.BR.X.T[k]} against ${fresh.T[k]}`);
+  assert.equal(T.BR.X.list.length, fresh.list.length);
+  assert.match(p.text($('#brStatus')), /3 Nov 2026 to .*2 Dec 2026: 2 days \(saved 3 Dec, 07:45\)\. No complete figures for 28 days/);
+  assert.equal($('#brTo').value, '2026-12-02');
+  $('#side a[data-view=owners]').click(); await until(() => T.getOWN());
+  const own = T.getOWN();
+  assert.equal(own.off, 2000); assert.equal(own.days, 2); assert.equal(own.stations.find(x => x.key === 'MOWWO').down, 100);
+  assert.ok(own.list.some(o => o.mapped)); assert.equal($('#ownCsv').disabled, false);
+  assert.match(p.text($('#ownStatus')), /2 days \(saved 3 Dec, 07:45\).*NESO trades are missing for 1 day\./);
+  assert.equal(p.counts.cashflows, before, 'nothing fetched from Elexon');
+  // the dates fold away on a phone and open on a tap
+  const b = $('#ownSec [data-per]'); assert.ok(b.closest('.savedper')); b.click();
+  assert.equal(b.getAttribute('aria-expanded'), 'true'); assert.ok(b.closest('.peropen'));
+  // a full add-up still works afterwards
+  $('#oFrom').value = days[0]; $('#oTo').value = days[1]; $('#ownForm').dispatchEvent(new w.Event('submit', {cancelable: true}));
+  await until(() => !$('#ownGo').disabled && T.getOWN().a === days[0]);
+  assert.deepEqual(errors, []);
+
+  assert.ok(fresh.T.off < 5e5, 'the gas unit is left out');
+  // no saved file: the pages stay as they were, ready for a click
+  const q = await openPage({saved: true, battrev: true, open: u => /\/data\/(owners|batteries)\.json$/.test(u) ? {v: 0} : undefined});
+  q.T.showPage('battrev'); await q.until(() => /Choose a period/.test(q.$('#brRes').textContent));
+  q.$('#side a[data-view=owners]').click(); await q.until(() => /Pick a period/.test(q.$('#ownStatus').textContent));
+  assert.equal(q.T.BR.X, null); assert.equal(q.T.getOWN(), null); assert.deepEqual(q.errors, []);
+  } finally { BR_CF = null; REF.pop(); }
 });

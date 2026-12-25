@@ -165,6 +165,12 @@ export async function pages(req, env) {
     const idx = await snap(env, '/index.json');
     return new Response(JSON.stringify(idx || []), {headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=600'}});
   }
+  // this winter by station and the last 30 days by battery, already added up, for League tables and Battery revenue
+  const sv = p.match(/^\/data\/(owners|batteries)\.json$/);
+  if (sv) {
+    const r = await snap(env, `/${sv[1]}.json`, 'raw');
+    return new Response(r ? r.body : 'null', {status: r ? 200 : 404, headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': `public, max-age=${r ? 600 : 30}`}});
+  }
   if (p === '/day' || p === '/day/') {
     const idx = await snap(env, '/index.json');
     return idx?.length ? Response.redirect(`${u.origin}/day/${idx[0].D}`, 302) : notFound('No days have been saved yet.');
