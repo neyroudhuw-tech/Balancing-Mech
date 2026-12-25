@@ -72,8 +72,8 @@ export async function keyOk(req, key) {
 }
 
 export const RANGES = [1, 7, 30, 90], ROWS_MAX = 10000;
-// days is one of RANGES, never text from the address
-export const useSql = (days, dataset = 'bmw_use') => `SELECT blob1 AS day, blob2 AS event, blob3 AS visitor, blob4 AS page, blob5 AS country, blob6 AS device, blob7 AS source, blob8 AS kind, COUNT(*) AS n, MAX(double2) AS last
+// days is one of RANGES, never text from the address. APPROX_MAX: Cloudflare refuses MAX on these datasets
+export const useSql = (days, dataset = 'bmw_use') => `SELECT blob1 AS day, blob2 AS event, blob3 AS visitor, blob4 AS page, blob5 AS country, blob6 AS device, blob7 AS source, blob8 AS kind, COUNT(*) AS n, APPROX_MAX(double2) AS last
 FROM events.analyticsEngine.${dataset} WHERE timestamp > NOW() - INTERVAL '${days + 1}' DAY
 GROUP BY blob1, blob2, blob3, blob4, blob5, blob6, blob7, blob8 LIMIT ${ROWS_MAX}`;
 
