@@ -1746,7 +1746,7 @@ test('failed half-hourly pulls are reported, logged and not cached', async () =>
   // SP 5 offers and SP 6 bids fail for every date
   const p = await openPage({status: path => /stack\/all\/(offer\/[\d-]+\/5|bid\/[\d-]+\/6)$/.test(path) ? 404 : 0});
   const status = p.text(p.$('#statusText'));
-  assert.match(status, /^[\d.]+s\. Loaded/);
+  assert.match(status, /^Loaded/);
   assert.match(status, /2 of 100 half-hourly acceptance pulls failed, so volumes, £\/MWh and × market are understated\. Load the day again to retry\./);
   assert.ok(p.logs.some(l => /2 of 100 acceptance \(stack\) pulls failed .*HTTP 404/s.test(l)), 'failure should be logged');
   // loading the same day again fetches it again rather than reusing the partial copy
@@ -2871,12 +2871,30 @@ test('terms of use and disclaimer: on the About page, linked from the footer', a
   w.close();
 });
 
+test('the top bar: the day behind a button on narrow screens, no day controls where a page does not use the day, and no check figures', async () => {
+  const {$, w, T, text, until, errors} = await openPage();
+  await until(() => T.MODEL() && !$('#go').disabled, 3000);
+  const D = T.MODEL().D, b = $('#dayBtn'), f = $('#form'), open = () => { assert.equal(f.classList.contains('open'), b.getAttribute('aria-expanded') === 'true'); return f.classList.contains('open'); };
+  assert.match($('#dayBtnT').textContent, new RegExp('^' + +D.slice(8) + ' '));
+  assert.doesNotMatch(text($('#statusText')), /by stack|\ds\./); assert.match(text($('#statusText')), /^Loaded /);
+  assert.match(T.dayRec(T.MODEL()).lim, /Check: offers come to £.* from the acceptance stack and £.* from the cashflows/);
+  assert.equal(open(), false);
+  b.click(); assert.equal(open(), true); assert.equal(w.document.activeElement, $('#date'));
+  f.dispatchEvent(new w.KeyboardEvent('keydown', {key: 'Escape', bubbles: true})); assert.equal(open(), false);   // focus goes back to the button (checked in Chromium: jsdom has no narrow screen)
+  b.click(); $('#go').click(); assert.equal(open(), false, 'Load day closes them'); await until(() => !$('#go').disabled, 3000);
+  const off = [...w.document.querySelectorAll('#side a[data-key]')].map(a => a.dataset.key).filter(k => { b.click(); $(`#side a[data-key="${k}"]`).click(); assert.equal(open(), false, k); return w.document.body.classList.contains('nodate'); });
+  assert.deepEqual(off.sort(), ['about', 'admin', 'alerts', 'batteries', 'compare', 'europe', 'gaslink', 'owners', 'pro']);
+  assert.deepEqual(errors, []);
+  w.close();
+});
+
 test('the Gate 2 Phase 2 news: a banner on the dashboard that hides for good, and a briefing card on the evidence page', async () => {
   const {$, w, T, text, errors} = await openPage();
   const n = $('#newsG2');
   assert.equal(n.hidden, T.londonToday() > '2027-03-31');
   if (!n.hidden) {
-    assert.match(text(n), /Grid connection offers for 2031 to 2035 are paused \(Gate 2 Phase 2\)/);
+    assert.equal(text(n.querySelector('summary')), 'Connection offers for 2031–35 paused');
+    assert.equal(n.querySelector('details').open, false, 'one line until opened');
     $('#newsG2x').click();
     assert.ok(n.hidden); assert.equal(w.localStorage.getItem('bmw_news_g2'), '1');
   }
