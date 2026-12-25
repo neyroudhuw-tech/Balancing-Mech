@@ -7,19 +7,25 @@
 // same day gives the same value, so unique visitors a day can be counted, but the address is never stored, and with
 // the date in it the same person can't be followed from one day to the next. The salt is the Worker secret
 // VISIT_SALT; without it, visits are still counted but unique visitors are not.
-// Read the counts with `npm run visits` (scripts/visits.mjs).
+// Read the counts with `npm run visits` (scripts/visits.mjs). Whether a visitor is a person or a robot, and the pages they
+// open, are counted apart, in visitors.mjs.
 
 import {pages, previewDay, withPreview} from './pages.mjs';
 import {ranged} from './films.mjs';
+import {usePoint, loadPage, visitPing, visitorsPage} from './visitors.mjs';
 import proxy from '../proxy.js';
 
 const PAGES = new Set(['/', '/index.html']);
 export const isBot = ua => !ua || /bot|crawl|spider|slurp|preview|monitor|uptime|curl|wget|python|headless|httpclient|okhttp|go-http|java\//i.test(ua);
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 
+// the daily code for a visitor; '' without the salt or an address
+export async function visitorCode(req, salt, day) {
+  const ip = req.headers.get('cf-connecting-ip') || '', ua = req.headers.get('user-agent') || '';
+  return salt && ip ? hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${salt}|${day}|${ip}|${ua}`))).slice(0, 16) : '';
+}
 export async function visitPoint(req, salt, now = new Date()) {
-  const day = now.toISOString().slice(0, 10), ip = req.headers.get('cf-connecting-ip') || '', ua = req.headers.get('user-agent') || '';
-  const visitor = salt && ip ? hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${salt}|${day}|${ip}|${ua}`))).slice(0, 16) : '';
+  const ua = req.headers.get('user-agent') || '', visitor = await visitorCode(req, salt, now.toISOString().slice(0, 10));
   return {blobs: [new URL(req.url).pathname, req.cf?.country || '', visitor, isBot(ua) ? 'bot' : 'person'], doubles: [1], indexes: [visitor || 'anon']};
 }
 
@@ -88,6 +94,12 @@ export async function route(req, env, ctx, proxyHandle) {
   // be typed into it). 308 keeps the method, the path and the query, so links into a view still open it.
   const https = toHttps(req);
   if (https) return secured(new Response(null, {status: 308, headers: {location: https, 'cache-control': 'max-age=3600'}}));
+  // each address has PROXY_RL's number of tries a minute at each of these; without the binding there is no limit
+  const who = proxy.visitor(req.headers.get('cf-connecting-ip') || '');
+  const limitFor = what => env.PROXY_RL && who ? async () => (await env.PROXY_RL.limit({key: what + who})).success : null;
+  // people or robots (worker/visitors.mjs): the page's own count, and the owner's private page
+  if (path === '/visit') return secured(await visitPing(req, env, limitFor('visit:')));
+  if (path === '/visitors') return secured(await visitorsPage(req, env, limitFor('visitors:')));
   // the films, in the parts a browser asks for (worker/films.mjs)
   if (env.ASSETS && path.startsWith('/films/')) return secured(await ranged(req, await env.ASSETS.fetch(req)));
   if (env.ASSETS && !path.startsWith('/proxy/')) {
@@ -95,16 +107,18 @@ export async function route(req, env, ctx, proxyHandle) {
     // set to the day it opens on
     const res = await pages(req, env).catch(e => { console.error('pages:', e); return null; }) ||
       await (PAGES.has(path) && req.method === 'GET' ? dashboard(req, env) : env.ASSETS.fetch(req));
-    if (env.VISITS && isPageLoad(req, res)) {
-      const p = visitPoint(req, env.VISIT_SALT).then(d => env.VISITS.writeDataPoint(d)).catch(e => console.error('visits:', e));
+    if ((env.VISITS || env.USE) && isPageLoad(req, res)) {
+      const p = Promise.all([
+        env.VISITS && visitPoint(req, env.VISIT_SALT).then(d => env.VISITS.writeDataPoint(d)).catch(e => console.error('visits:', e)),
+        env.USE && usePoint(req, env.VISIT_SALT, 'load', loadPage(path)).then(d => env.USE.writeDataPoint(d)).catch(e => console.error('visitors:', e))
+      ]);
       ctx?.waitUntil ? ctx.waitUntil(p) : await p;
     }
     return secured(res);
   }
   // each address may make PROXY_RL's number of proxy calls a minute (wrangler.toml), so nobody can use the proxy as a
   // free relay that gets the sources to block it; without the binding (npm run web) there is no limit
-  const who = proxy.visitor(req.headers.get('cf-connecting-ip') || '');
-  const limit = env.PROXY_RL && who ? async () => (await env.PROXY_RL.limit({key: who})).success : null;
+  const limit = limitFor('');
   // pages on localhost may use the proxy only when it runs there too: `wrangler dev` has no cf-ray, the live site does
   return secured(await proxyHandle(req, {origins: env.ALLOWED_ORIGINS, limit, who, local: !req.headers.get('cf-ray')}));
 }

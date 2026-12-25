@@ -933,3 +933,10 @@ the owner: the GitHub and Cloudflare switches, and electron-builder's next major
 - No figure, calculation or source changed. The wording is general guidance written for the site, not advice.
 - All 197 tests pass (183 headless, 14 others). Checked in Chromium at desktop and phone sizes with live data for 23 December 2026; not on a real phone or in the Windows app.
 - Not covered: the charts in the tabs below the map, which have their own "Why this matters" notes.
+
+## Visitors: people or robots (25 December 2026)
+
+- A private page for the owner, `/visitors`: real people, not sure and likely robots by day, the pages people opened, the sites they came from, countries and devices. It stays shut until the secret `VISITORS_KEY` is set in Cloudflare.
+- The page now tells the site which of its pages was opened and, once, that somebody used it. No cookies, nothing kept in the browser, and nothing typed or searched for is sent. The About page says so.
+- Counts start when this goes live. `npm run visits` and its older counts are unchanged.
+- Not yet checked: reading the counts back from the real Cloudflare account (the SQL binding is in beta), which can only be done once live.

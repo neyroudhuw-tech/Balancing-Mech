@@ -9,7 +9,7 @@ Prepared 21 December 2026 for ConstraintIQ (constraintiq.uk) and the BM Winners 
 | Area | Where it stands | Needs |
 |---|---|---|
 | Existing terms (About page, `#terms`) | Written 20 December 2026; never reviewed by a solicitor | Legal review before any paid tier |
-| Privacy | No cookies, no accounts, no customer records; a hashed daily visit count; keys kept in the browser | Legal review of the UK GDPR points in §3 |
+| Privacy | No cookies, no accounts, no customer records; a hashed daily count of visits, pages opened and whether somebody used them; keys kept in the browser | Legal review of the UK GDPR points in §3 |
 | Elexon and NESO (the core GB data) | Both licences allow commercial use with a credit and no suggestion of endorsement. All 10 NESO datasets used carry the NESO Open Data Licence (checked today) | Credit now carried in every data product download (changed in this package) |
 | Open-Meteo | The free API is for non-commercial use only | A paid plan, or a decision, before any subscription or advertising |
 | Nord Pool UMM | Its terms forbid making the content available on a website without written consent | Legal review, and Nord Pool's consent or switching the panel off on the public site |
@@ -47,6 +47,7 @@ Source: About page, "Privacy". What the code does, checked against the page (see
 |---|---|---|
 | Choices, dashboards, alerts, saved areas | localStorage and IndexedDB in the browser | Until cleared |
 | Visit count: path, country, bot flag, SHA-256 of a secret salt, the date, IP and user agent, cut to 16 characters | Cloudflare Workers Analytics Engine | About three months (as the page says) |
+| People or robots (added December 2026, `worker/visitors.mjs`): the same code, country, kind of device, the name of the site they came from, the menu pages opened, that somebody tapped, clicked, typed or scrolled, and whether the visit looks like a robot's | Cloudflare Workers Analytics Engine; read by the owner at `/visitors` | About three months |
 | IP address | Every data source the browser fetches from (as on any website), Cloudflare | By each provider |
 | Postcode | postcodes.io, only when typed | Your area keeps the council; the site assessment keeps the sector, rounded to 0.01° |
 | ENTSO-E token, national keys, Claude key | The browser (not encrypted; can be session-only); the desktop app encrypts with Windows where it can | Until removed |
@@ -54,7 +55,7 @@ Source: About page, "Privacy". What the code does, checked against the page (see
 | Correction emails | Cloudflare Email Routing forwards `corrections@constraintiq.uk` to the owner | In the owner's mailbox |
 
 Points where the product and the law meet (stated as facts about the product, not conclusions):
-- The hashed visitor code is made from an IP address and user agent. Under UK GDPR, pseudonymised data can still be personal data. The page does not name a lawful basis.
+- The hashed visitor code is made from an IP address and user agent. Under UK GDPR, pseudonymised data can still be personal data. The page does not name a lawful basis. Since December 2026 the code also ties together the pages one visitor opens in a day, so the point matters more. A solicitor should also say whether the message the page sends when it is used counts as access to the visitor's device under the Privacy and Electronic Communications Regulations; it stores nothing there.
 - The page does not name the operator, only "an individual", with an email address. UK GDPR asks a controller to give its identity and contact details.
 - Cloudflare (a US company) processes the visit counts and forwarded emails; the page names Cloudflare but does not discuss transfers.
 - localStorage, sessionStorage and IndexedDB are storage on the user's device. The site sets no cookies and stores only what the user chose, but the Privacy and Electronic Communications Regulations cover device storage, not just cookies.
