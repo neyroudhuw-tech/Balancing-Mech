@@ -560,28 +560,33 @@ test('home: a first visit opens on what the site does and the day as five questi
   assert.deepEqual(errors, []);
 });
 
-test('the menu is Home, then Overview, the intelligence and research groups, the workspace, documentation and Admin, with real links for every page', async () => {
+test('the menu is Home, then four groups that open one at a time and Admin, with real links for every page', async () => {
   const {w} = await openPage();
   const groups = [...w.document.querySelectorAll('#pgTabs nav[aria-labelledby]')].map(n => [w.document.getElementById(n.getAttribute('aria-labelledby')).textContent, n.querySelectorAll('a[data-key]').length]);
-  assert.deepEqual(groups, [['Overview', 2], ['Grid intelligence', 3], ['Investment intelligence', 3], ['Research', 4], ['My workspace', 3], ['Data and documentation', 3], ['Administration', 1]]);
-  // every group in order, with its pages in order (WP-002); Alerts is a page (WP-021) and the specification downloads, as before
+  assert.deepEqual(groups, [['Today', 4], ['Opportunities', 4], ['Explained', 4], ['Tools and data', 6], ['Administration', 1]]);
+  // every group in order, with its pages in order
   const keys = id => [...w.document.querySelectorAll(`nav[aria-labelledby=${id}] a[data-key]`)].map(a => a.dataset.key);
-  assert.deepEqual(keys('nvOver'), ['overview', 'live']);
-  assert.deepEqual(keys('nvGrid'), ['day', 'forecasts', 'evidence']);
-  assert.deepEqual(keys('nvInv'), ['siting', 'batteries', 'owners']);
-  assert.deepEqual(keys('nvRes'), ['gaslink', 'europe', 'insights', 'compare']);
-  assert.deepEqual(keys('nvWork'), ['area', 'builder', 'alerts']);
-  assert.deepEqual(keys('nvDocs'), ['data', 'guide', 'about']);
-  assert.ok(w.document.querySelector('nav[aria-labelledby=nvWork] #navAlerts'));
-  assert.ok(w.document.querySelector('nav[aria-labelledby=nvDocs] #specBtn'));
-  w.document.querySelector('#navAlerts').click(); assert.equal(w.document.querySelector('#pgAlerts').hidden, false);
-  // the group of the page on screen is marked, and only that one
-  w.document.querySelector('#side a[data-key=siting]').click();
-  assert.deepEqual([...w.document.querySelectorAll('#pgTabs .sidehd.on')].map(e => e.id), ['nvInv']);
-  w.document.querySelector('#side a[data-key=compare]').click();
-  assert.deepEqual([...w.document.querySelectorAll('#pgTabs .sidehd.on')].map(e => e.id), ['nvRes']);
-  w.document.querySelector('#side a[data-key=home]').click();
-  assert.deepEqual([...w.document.querySelectorAll('#pgTabs .sidehd.on')].map(e => e.id), []);
+  assert.deepEqual(keys('nvToday'), ['overview', 'live', 'day', 'forecasts']);
+  assert.deepEqual(keys('nvOpp'), ['siting', 'batteries', 'owners', 'area']);
+  assert.deepEqual(keys('nvExp'), ['insights', 'evidence', 'guide', 'gaslink']);
+  assert.deepEqual(keys('nvTools'), ['compare', 'builder', 'alerts', 'europe', 'data', 'about']);
+  // a heading is a button that opens its pages; one group is open at a time, and none on Home
+  const click = q => w.document.querySelector(q).click();
+  const open = () => { const h = [...w.document.querySelectorAll('#pgTabs button.sidehd')];
+    for (const b of h) assert.equal(w.document.getElementById(b.getAttribute('aria-controls')).hidden, b.getAttribute('aria-expanded') !== 'true', b.id);
+    return h.filter(b => b.getAttribute('aria-expanded') === 'true').map(b => b.id); };
+  const marked = () => [...w.document.querySelectorAll('#pgTabs .sidehd.on')].map(e => e.id);
+  click('#side a[data-key=home]'); assert.deepEqual(open(), []); assert.deepEqual(marked(), []);
+  click('#nvTools'); assert.deepEqual(open(), ['nvTools']); assert.equal(w.document.querySelector('#pgHome').hidden, false, 'a heading opens no page');
+  click('#nvExp'); assert.deepEqual(open(), ['nvExp']);
+  click('#nvExp'); assert.deepEqual(open(), []);
+  // going to a page opens and marks its group, and only that one
+  click('#navAlerts'); assert.equal(w.document.querySelector('#pgAlerts').hidden, false); assert.deepEqual(open(), ['nvTools']);
+  click('#side a[data-key=siting]'); assert.deepEqual(open(), ['nvOpp']); assert.deepEqual(marked(), ['nvOpp']);
+  click('#side a[data-key=compare]'); assert.deepEqual(open(), ['nvTools']); assert.deepEqual(marked(), ['nvTools']);
+  click('#side a[data-key=home]'); assert.deepEqual(open(), []); assert.deepEqual(marked(), []);
+  // the lens sits on the page it rearranges, not in the menu
+  assert.equal(w.document.querySelector('#side #sideLens'), null); assert.ok(w.document.querySelector('#hero #sideLens'));
   assert.equal(w.document.querySelector('#pgTabs nav:first-child a[data-key]').dataset.key, 'home');
   // one league tables item; the live pulse is a status, not a link; alerts are also a bell in the header; Pro sits in the footer strip
   assert.equal([...w.document.querySelectorAll('#side a')].filter(a => /League tables/.test(a.textContent)).length, 1);
@@ -752,7 +757,7 @@ test('command centre: the dashboard’s first view, with a brief, four figures, 
   assert.equal($('#navDay .ndot').hidden, !(T.MODEL().stations.some(r => r.off > 0 && r.price / T.MODEL().midAvg >= 5)));
   const sel = $('#sideLens'); sel.value = 'home'; sel.dispatchEvent(new w.Event('change'));
   assert.equal(w.localStorage.getItem('bmw_lens'), 'home');
-  assert.ok($('#side a[data-key=siting]').classList.contains('dim')); assert.ok(!$('#side a[data-key=guide]').classList.contains('dim'));
+  assert.equal(w.document.querySelectorAll('#side a.dim').length, 0, 'a lens leaves the menu alone');
   $('#railBtn').click(); assert.ok(w.document.body.classList.contains('rail')); assert.equal(w.localStorage.getItem('bmw_rail'), '1');
   // the desktop app and alerts dialog
   // in a browser the bell opens the Alerts page; the desktop app's dialog opens from it there
@@ -766,7 +771,8 @@ test('command centre: the dashboard’s first view, with a brief, four figures, 
   const e = await openPage({url: 'https://example.test/?p=battrev'}); assert.equal(e.T.PAGE(), 'battrev');
   const f = await openPage({url: 'https://example.test/?p=products'}); assert.equal(f.T.PAGE(), 'products');
   const g = await openPage({url: 'https://example.test/?p=owners&thr=4'}); assert.equal(g.$('#pgData').dataset.view, 'owners'); assert.equal(g.$('#thr').value, '4');
-  assert.equal(g.$('#nvInv').classList.contains('on'), true, 'the group of a linked page is marked from the start');
+  assert.equal(g.$('#nvOpp').classList.contains('on'), true, 'the group of a linked page is marked from the start');
+  assert.equal(g.$('#nvOppN').hidden, false, 'and open');
   for (const x of [{w}, b, c, d, e, f, g]) x.w.close();
 });
 
@@ -3333,7 +3339,8 @@ test('station table: search, sort by owner and the top three marked', async () =
 
 test('the specification download lists the pages, sections, every data product and the data sources', async () => {
   const p = await openPage(), {$, w} = p;
-  assert.ok($('#specBtn'));
+  $('#side a[data-key=data]').click();
+  assert.ok($('#pgProducts #specBtn'));
   const html = await w.__bmwTest.specDoc();
   assert.match(html, /^<!doctype html>/);
   for (const t of ['What it does', 'Pages', 'Dashboard sections', 'Data products', 'Data used', 'Things to bear in mind', 'Elexon Insights API', 'NESO data portal'])

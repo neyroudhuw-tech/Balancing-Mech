@@ -78,6 +78,8 @@ No application code, data or configuration was changed.
 
 ### WP-002 (21 December 2026)
 
+- *(Replaced on 25 December 2026 by Home and four groups that open one at a time: Today, Opportunities, Explained, Tools and data. The
+  "I'm here for" choice moved to Daily settlement and the specification download to Data products. No page or address changed.)*
 - The menu is now Home, then **Overview** (Command Centre, Live grid), **Grid intelligence** (Daily settlement, 48h forecasts,
   What needs fixing), **Investment intelligence** (Where to build, Battery revenue, League tables), **Research** (Europe,
   Insights, Compare days), **My workspace** (Your area, Dashboard builder, Alerts), **Data and documentation** (Data products

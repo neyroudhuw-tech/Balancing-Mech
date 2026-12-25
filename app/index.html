@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-c6D1rRudG7fdx6PBE9VChOwWJ8zpTO56F+uZiXyzaLk=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-HIK9uFQSEibZmOGIiN+5G+AHtgqGO2UcDSG51VWuFnc='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-c6D1rRudG7fdx6PBE9VChOwWJ8zpTO56F+uZiXyzaLk=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-G3joGB7AovNeOWT+3dyJ5nEwY85881XVqCL+XRJ/sP0='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
 <title>ConstraintIQ</title>
 <meta name="description" content="Who got paid to balance Britain&#8217;s grid: Balancing Mechanism payments by station and owner, constraints, batteries, prices and demand forecasts, from Elexon and NESO data.">
 <meta name="theme-color" content="#0a4a35">
@@ -643,8 +643,8 @@ h1,.h1{letter-spacing:-.025em}h2{letter-spacing:-.015em}
 .lfigs .lpages{margin:12px 0 0;font-size:13.5px;color:rgba(255,255,255,.85)}
 .lfigs .lpages button{background:none;border:0;padding:0 2px;min-height:0;color:#fff;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .whyt{display:none;margin:10px 0 0;min-height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--canvas);color:var(--ink2);font-size:12.5px;font-weight:600;cursor:pointer}
-.lens-dense .whyt{display:inline-flex;align-items:center;gap:6px}
-.lens-dense .why:not(.open){display:none}
+#pgData.lens-dense[data-view=day] .whyt{display:inline-flex;align-items:center;gap:6px}
+#pgData.lens-dense[data-view=day] .why:not(.open){display:none}
 @media(max-width:1000px){.lfigs .figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hero .fig-s,.hero .fig-cmp,#figNote{color:rgba(255,255,255,.78);opacity:1}
 .hero button{color:#fff;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.06)}
@@ -725,25 +725,34 @@ body.rail .footstrip{flex-direction:column}
 .side nav a[data-pg],.side nav a.navlink,.side nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;min-height:36px;padding:7px 10px;font-size:14px;line-height:1.3;border-radius:10px;color:var(--ink2);font-weight:500;text-decoration:none;cursor:pointer}
 .side nav a[data-pg]:hover{background:var(--mist);color:var(--ink)}
 .side nav a[aria-current=page]{background:color-mix(in srgb,var(--green) 12%,var(--card));color:var(--ink);font-weight:600}
-.side nav a.dim{opacity:.5}.side nav a.dim:hover{opacity:1}
 .side .ni{flex:none;width:26px;height:22px;border-radius:6px;display:grid;place-items:center;font:600 10.5px/1 Inter,system-ui,sans-serif;font-style:normal;letter-spacing:.02em;background:var(--mist);color:var(--ink2)}
 .side nav a[aria-current=page] .ni{background:var(--greenD);color:#fff}
 .side nav button[aria-current=page]::before{display:none}
 .ndot{width:8px;height:8px;border-radius:50%;margin-left:auto;flex:none;background:#e2a400}.ndot.red{background:#d64545}
 .pulse{display:flex;align-items:center;gap:8px;margin:0 4px 10px;padding:7px 10px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;color:var(--ink);text-decoration:none;font-variant-numeric:tabular-nums}
 .pulse:hover{background:var(--mist)}
-.slens{display:flex;align-items:center;gap:8px;margin:0 4px 6px;font-size:12px;color:var(--ink2)}.slens select{flex:1;min-width:0;font-size:13px;padding:4px 6px}
+.slens{display:flex;align-items:center;gap:8px;width:fit-content;max-width:100%;margin:0 0 14px;font-size:13.5px;color:rgba(255,255,255,.88)}.slens select{min-width:0;font-size:14px;padding:6px 8px}
 .sidefoot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
 .sidebrand{position:relative}.railbtn{margin-left:auto;border:0;background:none;color:var(--ink2);font-size:18px;cursor:pointer;padding:2px 6px;border-radius:6px}.railbtn:hover{background:var(--mist)}
 body.rail{grid-template-columns:64px minmax(0,1fr)}
 body.rail .side{padding:16px 8px;overflow-x:hidden}
-body.rail .side .nt,body.rail .side .sidehd,body.rail #themeHd,body.rail .slens{display:none}
+body.rail .side .nt,body.rail .side .sidehd,body.rail #themeHd{display:none}
 body.rail .sidebrand{flex-direction:column;padding:2px 0 12px}
 body.rail .railbtn{margin:6px 0 0;transform:scaleX(-1)}
 body.rail .side nav a[data-pg],body.rail .side nav a.navlink,body.rail .side nav button{justify-content:center;padding:7px 0}
 body.rail .ndot{position:absolute;margin:0;transform:translate(14px,-10px)}
 body.rail .side nav a[data-pg]{position:relative}
 .side .sidehd.on{color:var(--ink)}
+/* a menu group is a button that opens its pages; one group is open at a time, and a closed one shows its pages' status dots */
+#pgTabs button.sidehd{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;margin:2px 0 0;padding:8px 10px;border:0;border-radius:10px;background:none;text-align:left;font:600 14.5px/1.3 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink);cursor:pointer}
+#pgTabs button.sidehd:hover{background:var(--mist)}#pgTabs button.sidehd:focus-visible{outline:2px solid var(--offer);outline-offset:-2px}
+#pgTabs button.sidehd::after{content:"";flex:none;order:3;width:7px;height:7px;margin:0 4px 0 auto;border:solid var(--ink2);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}
+#pgTabs button.sidehd[aria-expanded=true]::after{transform:rotate(45deg)}
+#pgTabs button.sidehd[aria-expanded=false]:has(+nav .ndot:not([hidden]))::before{content:"";order:2;width:8px;height:8px;border-radius:50%;background:#e2a400}
+#pgTabs button.sidehd[aria-expanded=false]:has(+nav .ndot.red:not([hidden]))::before{background:#d64545}
+#pgTabs nav[hidden]{display:none}#pgTabs nav[aria-labelledby]:not([hidden]){margin:0 0 6px}
+body.rail #pgTabs button.sidehd{display:none}body.rail #pgTabs nav[hidden]{display:block}body.rail #pgTabs nav[aria-labelledby]{border-top:1px solid var(--line);margin:6px 0 0;padding-top:6px}
+@media(prefers-reduced-motion:reduce){#pgTabs button.sidehd::after{transition:none}}
 .side .sidehd.on .nt::before{content:"";display:inline-block;width:3px;height:.9em;border-radius:2px;background:var(--green);margin-right:6px;vertical-align:-1px}
 body.rail .pulse{justify-content:center;padding:7px 0}
 body.rail .theme{flex-direction:column}
@@ -852,52 +861,44 @@ body.rail .theme{flex-direction:column}
   <div class="sidebrand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 11h3l2-6 2 8 2-4h3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nt">ConstraintIQ</span><button type="button" class="railbtn" id="railBtn" aria-pressed="false" aria-label="Collapse the menu to icons" title="Collapse the menu">«</button></div>
   <div class="sidetop">
   <div class="pulse" id="pulse" role="status" aria-live="polite" title="Live status: from the Live grid, while it is open"><span class="lvpulse" aria-hidden="true"></span><span class="nt" id="pulseT">Live status: open Live grid</span></div>
-  <label class="slens" id="slensL"><span class="nt">I'm here for</span><select id="sideLens" aria-label="Lens: what you are here for"></select></label>
   </div>
   <div id="pgTabs">
   <nav aria-label="Home" class="navhome">
     <a href="?p=home" data-pg="home" data-key="home" title="Home"><i class="ni" aria-hidden="true">⌂</i><span class="nt">Home</span><span class="ndot" hidden></span></a>
   </nav>
-  <div class="sidehd" id="nvOver"><span class="nt">Overview</span></div>
-  <nav aria-labelledby="nvOver">
+  <button type="button" class="sidehd" id="nvToday" aria-expanded="false" aria-controls="nvTodayN"><span class="nt">Today</span></button>
+  <nav aria-labelledby="nvToday" id="nvTodayN" hidden>
     <a href="?p=overview" data-pg="data" data-view="overview" data-key="overview" title="Command Centre"><i class="ni" aria-hidden="true">CC</i><span class="nt">Command Centre</span><span class="ndot" hidden></span></a>
     <a href="?p=live" data-pg="data" data-view="live" data-key="live" title="Live grid"><i class="ni" aria-hidden="true">LG</i><span class="nt">Live grid</span><span class="ndot" hidden></span></a>
-  </nav>
-  <div class="sidehd" id="nvGrid"><span class="nt">Grid intelligence</span></div>
-  <nav aria-labelledby="nvGrid">
     <a href="?p=day" data-pg="data" data-view="day" data-key="day" title="Daily settlement" id="navDay"><i class="ni" aria-hidden="true">DS</i><span class="nt">Daily settlement</span><span class="ndot" hidden></span></a>
     <a href="?p=forecasts" data-pg="forecasts" data-key="forecasts" title="48h forecasts" id="navFc"><i class="ni" aria-hidden="true">FC</i><span class="nt">48h forecasts</span><span class="ndot" hidden></span></a>
-    <a href="?p=evidence" data-pg="evidence" data-key="evidence" title="What needs fixing"><i class="ni" aria-hidden="true">WF</i><span class="nt">What needs fixing</span><span class="ndot" hidden></span></a>
   </nav>
-  <div class="sidehd" id="nvInv"><span class="nt">Investment intelligence</span></div>
-  <nav aria-labelledby="nvInv">
+  <button type="button" class="sidehd" id="nvOpp" aria-expanded="false" aria-controls="nvOppN"><span class="nt">Opportunities</span></button>
+  <nav aria-labelledby="nvOpp" id="nvOppN" hidden>
     <a href="?p=siting" data-pg="siting" data-key="siting" title="Where to build"><i class="ni" aria-hidden="true">WB</i><span class="nt">Where to build</span><span class="ndot" hidden></span></a>
     <a href="?p=batteries" data-pg="battrev" data-key="batteries" title="Battery revenue"><i class="ni" aria-hidden="true">BR</i><span class="nt">Battery revenue</span><span class="ndot" hidden></span></a>
     <a href="?p=owners" data-pg="data" data-view="owners" data-key="owners" title="League tables"><i class="ni" aria-hidden="true">LT</i><span class="nt">League tables</span><span class="ndot" hidden></span></a>
-  </nav>
-  <div class="sidehd" id="nvRes"><span class="nt">Research</span></div>
-  <nav aria-labelledby="nvRes">
-    <a href="?p=gaslink" data-pg="gaslink" data-key="gaslink" title="Gas link"><i class="ni" aria-hidden="true">GL</i><span class="nt">Gas link</span><span class="ndot" hidden></span></a>
-    <a href="?p=europe" data-pg="europe" data-key="europe" title="Europe: one market day"><i class="ni" aria-hidden="true">EU</i><span class="nt">Europe: one market day</span><span class="ndot" hidden></span></a>
-    <a href="?p=insights" data-pg="insights" data-key="insights" title="Insights"><i class="ni" aria-hidden="true">IN</i><span class="nt">Insights</span><span class="ndot" hidden></span></a>
-    <a href="?p=compare" data-pg="data" data-view="compare" data-key="compare" title="Compare days"><i class="ni" aria-hidden="true">CD</i><span class="nt">Compare days</span><span class="ndot" hidden></span></a>
-  </nav>
-  <div class="sidehd" id="nvWork"><span class="nt">My workspace</span></div>
-  <nav aria-labelledby="nvWork">
     <a href="?p=area" data-pg="area" data-key="area" title="Your area"><i class="ni" aria-hidden="true">YA</i><span class="nt">Your area</span><span class="ndot" hidden></span></a>
+  </nav>
+  <button type="button" class="sidehd" id="nvExp" aria-expanded="false" aria-controls="nvExpN"><span class="nt">Explained</span></button>
+  <nav aria-labelledby="nvExp" id="nvExpN" hidden>
+    <a href="?p=insights" data-pg="insights" data-key="insights" title="Insights"><i class="ni" aria-hidden="true">IN</i><span class="nt">Insights</span><span class="ndot" hidden></span></a>
+    <a href="?p=evidence" data-pg="evidence" data-key="evidence" title="What needs fixing"><i class="ni" aria-hidden="true">WF</i><span class="nt">What needs fixing</span><span class="ndot" hidden></span></a>
+    <a href="?p=guide" data-pg="guide" data-key="guide" title="Balancing and your bill"><i class="ni" aria-hidden="true">£</i><span class="nt">Balancing and your bill</span><span class="ndot" hidden></span></a>
+    <a href="?p=gaslink" data-pg="gaslink" data-key="gaslink" title="Gas link"><i class="ni" aria-hidden="true">GL</i><span class="nt">Gas link</span><span class="ndot" hidden></span></a>
+  </nav>
+  <button type="button" class="sidehd" id="nvTools" aria-expanded="false" aria-controls="nvToolsN"><span class="nt">Tools and data</span></button>
+  <nav aria-labelledby="nvTools" id="nvToolsN" hidden>
+    <a href="?p=compare" data-pg="data" data-view="compare" data-key="compare" title="Compare days"><i class="ni" aria-hidden="true">CD</i><span class="nt">Compare days</span><span class="ndot" hidden></span></a>
     <a href="?p=builder" data-pg="builder" data-key="builder" title="Dashboard builder"><i class="ni" aria-hidden="true">DB</i><span class="nt">Dashboard builder</span><span class="ndot" hidden></span></a>
     <a href="?p=alerts" data-pg="alerts" data-key="alerts" id="navAlerts" title="Alerts"><i class="ni" aria-hidden="true">AL</i><span class="nt">Alerts</span><span class="ndot" hidden></span></a>
-  </nav>
-  <div class="sidehd" id="nvDocs"><span class="nt">Data and documentation</span></div>
-  <nav aria-labelledby="nvDocs">
-    <a href="?p=data" data-pg="products" data-key="data" title="Data products and specs"><i class="ni" aria-hidden="true">DP</i><span class="nt">Data products and specs</span><span class="ndot" hidden></span></a>
-    <a href="?p=guide" data-pg="guide" data-key="guide" title="Balancing and your bill"><i class="ni" aria-hidden="true">£</i><span class="nt">Balancing and your bill</span><span class="ndot" hidden></span></a>
-    <button type="button" id="specBtn" title="Download the specification: pages, sections, data products, sources and caveats"><i class="ni" aria-hidden="true">SP</i><span class="nt">Specification (download)</span></button>
-    <a href="?p=about" data-pg="about" data-key="about" title="About, sources and terms"><i class="ni" aria-hidden="true">AB</i><span class="nt">About, sources and terms</span><span class="ndot" hidden></span></a>
+    <a href="?p=europe" data-pg="europe" data-key="europe" title="Europe"><i class="ni" aria-hidden="true">EU</i><span class="nt">Europe</span><span class="ndot" hidden></span></a>
+    <a href="?p=data" data-pg="products" data-key="data" title="Data products"><i class="ni" aria-hidden="true">DP</i><span class="nt">Data products</span><span class="ndot" hidden></span></a>
+    <a href="?p=about" data-pg="about" data-key="about" title="About"><i class="ni" aria-hidden="true">AB</i><span class="nt">About</span><span class="ndot" hidden></span></a>
   </nav>
   <div id="admGrp">
-  <div class="sidehd" id="nvAdmin"><span class="nt">Administration</span></div>
-  <nav aria-labelledby="nvAdmin">
+  <button type="button" class="sidehd" id="nvAdmin" aria-expanded="false" aria-controls="nvAdminN"><span class="nt">Administration</span></button>
+  <nav aria-labelledby="nvAdmin" id="nvAdminN" hidden>
     <a href="?p=admin" data-pg="admin" data-key="admin" id="admBtn" title="Admin"><i class="ni" aria-hidden="true">⚙</i><span class="nt">Admin</span><span class="ndot" hidden></span></a>
   </nav>
   </div>
@@ -963,6 +964,7 @@ body.rail .theme{flex-direction:column}
 </div></section>
 <nav class="cc cctabs" id="ccTabs" role="tablist" aria-label="Explore the day"><button type="button" role="tab" data-cct="cost">Cost and half-hours</button><button type="button" role="tab" data-cct="units">Units and owners</button><button type="button" role="tab" data-cct="batteries">Batteries and gas</button><button type="button" role="tab" data-cct="bids">Turn-downs and regions</button><button type="button" role="tab" data-cct="trades">Interconnectors and trades</button><button type="button" role="tab" data-cct="system">System, fuel and bills</button></nav>
 <section class="band hero" id="hero"><div class="wrap">
+  <label class="slens" id="slensL"><span class="sl">I'm here for</span><select id="sideLens" aria-label="I'm here for: puts those sections first on this page"></select></label>
   <div class="kick" id="kick">Loading…</div>
   <h2 class="h1" id="finding">Loading the day…</h2>
   <p class="sub" id="subline"></p>
@@ -7508,6 +7510,9 @@ function go(key){
   if(DVIEWS.includes(key)){setView(key);return showPage('data')}
   showPage(URL_PAGE[key]||key);
 }
+// the menu's groups: one open at a time, the current page's (none on Home); a heading opens or closes its own
+function navOpen(id){for(const h of document.querySelectorAll('#pgTabs button.sidehd')){const on=h.id===id;h.setAttribute('aria-expanded',String(on));document.getElementById(h.getAttribute('aria-controls')).hidden=!on}}
+$('#pgTabs').addEventListener('click',e=>{const h=e.target.closest('button.sidehd');if(h)navOpen(h.getAttribute('aria-expanded')==='true'?'':h.id)});
 function showPage(p){
   if(DVIEWS.includes(p)){setView(p);p='data'}
   if(p==='admin'&&!ADMIN_ON)p='data';
@@ -7518,6 +7523,7 @@ function showPage(p){
   const nk=navKey();document.querySelectorAll('#side [data-key]').forEach(b=>{if(b.dataset.key===nk)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   // the menu group holding the current page is marked too, so the section shows as well as the page
   for(const n of document.querySelectorAll('#pgTabs nav[aria-labelledby]'))document.getElementById(n.getAttribute('aria-labelledby'))?.classList.toggle('on',!!n.querySelector('[aria-current=page]'));
+  navOpen(document.querySelector('#pgTabs .sidehd.on')?.id);
   pageTitle();USEHOOK?.();
   closeSide();
   if(PAGE==='admin')openAdmin();
@@ -9716,12 +9722,11 @@ function renderPulse(){
   t.textContent=[D.freq?D.freq.frequency.toFixed(2)+' Hz':'',b?`${b.short||b.g} ${pc>=1?'over limit':pc>=.95?'high':pc>=.8?'busy':'normal'}`:'',`${D.nAcc} units in BM`].filter(Boolean).join(' · ');
   $('#pulse').title=`Live at ${hhmm(D.now)}${b?`; ${b.l||b.g}: ${Math.round(pc*100)}% of its forecast limit`:''}`;
 }
-// the lens, also from the menu; pages outside the lens's list are dimmed, never hidden
+// the lens's select, at the top of Daily settlement, the page it rearranges
 function sideLens(){
   const sel=$('#sideLens');if(!sel)return;
   if(!sel.options.length)sel.innerHTML=Object.entries(LENSES).map(([k,L])=>`<option value="${k}">${esc(L.name)}</option>`).join('');
-  sel.value=LENS;const L=LENSES[LENS],keep=new Set(['home','overview','day','live',...(L.pages||[]).map(x=>PAGE_URL[x[0]]||x[0])]);
-  for(const a of document.querySelectorAll('#pgTabs a[data-key]'))a.classList.toggle('dim',LENS!=='all'&&!keep.has(a.dataset.key));
+  sel.value=LENS;
 }
 $('#sideLens').addEventListener('change',e=>{if(!LENSES[e.target.value])return;LENS=e.target.value;store.set('bmw_lens',LENS);applyLens()});
 // collapse to an icon rail
@@ -9801,8 +9806,9 @@ const CAT_GROUPS=[['day','Great Britain: one day','From the day loaded on the da
 function renderCatalog(){
   const el=$('#catBody');if(!el)return;const M=MODEL;
   const tabs=`<div class="tabs cattabs" role="tablist" aria-label="Data catalogue">${CAT_TABS.map(([k,l])=>`<button type="button" role="tab" data-cattab="${k}" aria-selected="${CATT===k}">${esc(l)}</button>`).join('')}</div>`;
-  const head=`<div class="kick muted">Data products and specs</div><h1>Data products</h1>
-    <p class="lede">Every chart and table in ConstraintIQ as a data product: what it covers, where it comes from, filters, a preview, a description of every column, and downloads of the summed-up numbers and the full detail. Behind them: every dataset with its provenance and licence, a data dictionary, how each figure is worked out, the addresses and example queries, what changed and when, and how fresh the data is.</p>${tabs}`;
+  const head=`<div class="kick muted">Data products</div><h1>Data products</h1>
+    <p class="lede">Every chart and table in ConstraintIQ as a data product: what it covers, where it comes from, filters, a preview, a description of every column, and downloads of the summed-up numbers and the full detail. Behind them: every dataset with its provenance and licence, a data dictionary, how each figure is worked out, the addresses and example queries, what changed and when, and how fresh the data is.</p>
+    <p><button type="button" id="specBtn">Download the specification (HTML)</button> <span class="small muted">The pages, sections, data products, sources and caveats in one file.</span></p>${tabs}`;
   if(CATT!=='products'){el.innerHTML=head+catTab();return}
   el.innerHTML=`${head}
     ${CAT_GROUPS.map(([g,l,d])=>{const ps=PRODUCTS.filter(p=>p.group===g);if(!ps.length)return '';
@@ -10386,7 +10392,7 @@ const Q_REPORTS=[['day','The day in balancing (HTML report)','The loaded day as 
   ['dash','Dashboard report (HTML)','A dashboard\'s tiles, numbers and sources','builder','#pgBuild'],
   ['checks','Market checks (CSV)','Records flagged on the loaded day, each with why it can happen','evidence','#evChk'],
   ['register','Dataset register (CSV)','Every data source with its licence and limitations','data','#pgProducts'],
-  ['spec','Specification (HTML)','A plain breakdown of the pages, sections, data products and sources','about','#specBtn']];
+  ['spec','Specification (HTML)','A plain breakdown of the pages, sections, data products and sources','data','#specBtn']];
 function qPageLabel(k){return document.querySelector(`#side [data-key="${k}"] .nt`)?.textContent.trim()||''}
 // the index, rebuilt when what it is built from changes
 function qIndex(){
@@ -11797,9 +11803,9 @@ const SPEC={
     ['What needs fixing: the evidence','Six findings drawn from the data (constraints, north and south, batteries and gas, very high prices, the household figure, and what would help where), each with what it points to and what the data cannot show.'],
     ['Gas link','How closely the electricity price follows gas since January 2019: monthly prices, the share of half-hours when power was too cheap to cover a gas plant\'s fuel, how far power moved for each £1 on gas year by year, days with most and least wind, how much of a household bill is wholesale cost, the stages of the government\'s plan (checked by hand, with the date) and the ways to weaken the link with their evidence and drawbacks. It does not say which plant set the price, because nobody publishes that.'],
     ['Europe','One market day for every bidding zone in continental Europe, the Nordics, the Baltics and Ireland: day-ahead prices, generation by fuel, demand and where prices split between neighbours, on a map and in a table; then, for one zone, the units of 100 MW or more that generated, cross-border flows, imbalance prices and volumes, power station outages and a list of signs of strain. Needs the desktop app and a free ENTSO-E security token. Without a token, each zone still shows outage messages by company from Nord Pool, with owner groups from the European owner map built into the app, and, for Denmark, Belgium, France, Spain and Germany, live data from the national system operator. With a free key of their own, Finland (Fingrid) and the Netherlands (TenneT) get live data too, and Germany gets redispatch by power station (Netztransparenz).'],
-    ['Data products and specs','A page listing every data product, Great Britain and Europe, with its title, what it is and what it covers now. Choosing one opens its own page, with filters, downloads (CSV, a schema with its provenance, and a Jupyter notebook with the data inside for Python), a preview, a description of every column, and the datasets and calculations behind it. Tabs beside the products document every dataset (provider, source, update frequency, historical coverage, format, licence, transformation, known limitations and last successful update), a data dictionary of every column, how each figure is worked out, ConstraintIQ\'s addresses with example queries and an example CSV, a version history of the data and methods, and data freshness, with a check against Elexon, NESO and the daily records.'],
+    ['Data products','A page listing every data product, Great Britain and Europe, with its title, what it is and what it covers now. Choosing one opens its own page, with filters, downloads (CSV, a schema with its provenance, and a Jupyter notebook with the data inside for Python), a preview, a description of every column, and the datasets and calculations behind it. Tabs beside the products document every dataset (provider, source, update frequency, historical coverage, format, licence, transformation, known limitations and last successful update), a data dictionary of every column, how each figure is worked out, ConstraintIQ\'s addresses with example queries and an example CSV, a version history of the data and methods, and data freshness, with a check against Elexon, NESO and the daily records.'],
     ['Battery revenue','What each battery in the Balancing Mechanism earned over a period of up to 92 days, in total and per MW of export power a year: the Balancing Mechanism, NESO\'s frequency response and reserve auctions, and an estimate of wholesale trading; ranked, and added up by owner group, route to market (lead party) and region, with the fleet day by day.'],
-    ['Command Centre','The default page: a three-sentence brief of the loaded day worked out in the page (cost against the week before and per home, the share NESO flagged as system actions, Scotland turn-down against England and Wales turn-up, gas against batteries 16:00–19:00, the highest × market), four headline figures, the map beside top cost drivers, wind forecast misses and the next 48 hours, a note under every figure on what it means, why it matters and how to use it, and every dashboard section in six tabs (cost, units and owners, batteries and gas, turn-downs and regions, interconnectors and trades, system, fuel and bills). Daily settlement shows the same sections in one page; Live grid, Compare days and Owner league tables are pages of their own. The menu has four groups, a live pulse, the lens, status dots and a collapsed icon rail.'],
+    ['Command Centre','The default page: a three-sentence brief of the loaded day worked out in the page (cost against the week before and per home, the share NESO flagged as system actions, Scotland turn-down against England and Wales turn-up, gas against batteries 16:00–19:00, the highest × market), four headline figures, the map beside top cost drivers, wind forecast misses and the next 48 hours, a note under every figure on what it means, why it matters and how to use it, and every dashboard section in six tabs (cost, units and owners, batteries and gas, turn-downs and regions, interconnectors and trades, system, fuel and bills). Daily settlement shows the same sections in one page; Live grid, Compare days and Owner league tables are pages of their own. The menu is Home and four groups that open one at a time (Today, Opportunities, Explained, Tools and data), with a live pulse, status dots and a collapsed icon rail. Daily settlement has the "I\'m here for" choice, which puts the sections for trading, assets, policy or a household bill first.'],
     ['ConstraintIQ Pro (coming soon)','A page announcing a planned subscription for people who use the data at work: a three-day forecast by region and 3-hour block, longer history, every Great Britain download and an unlimited watchlist. It shows a labelled sample of the forecast from a past test, how the tests went and indicative prices. Not on sale: nothing is bought or kept on the site. The watchlist (three stations) is free now.'],
     ['Alerts','Alert rules kept in this browser or app: high balancing expenditure, expensive accepted offers, a chosen station, an owner group\'s payments against the period before, battery Balancing Mechanism payments, turn-down in a region, NESO\'s system warnings and new or moved REPD projects in a council. Each has thresholds and, where it applies, a day or 7-day period; checks run on request, on opening the page or site if chosen, and each morning in the desktop app. Each finding is alerted once, with its evidence; email is a draft to an address the user confirms as their own, never sent by the site.'],
     ['Dashboard builder','Make your own dashboards from any data product: each tile is a line, bar, stacked bar, scatter, table or single number, with the columns, grouping, filters, sorting and limit you choose. Dashboards are saved by name in this browser or app, can be duplicated, set to a day of their own, shared as a link (the layout only), exported and imported as JSON, and downloaded as an HTML report, on a schedule if wanted (prepared when the dashboard is next opened). Eight templates, five of them by role (battery developer, energy trader, renewable developer, generator owner, market analyst). Each tile says where its data comes from. Optional AI help (Claude, with your own key) suggests tiles from a plain-English request and writes a short neutral commentary on a tile.'],
@@ -11918,7 +11924,7 @@ async function downloadSpec(){
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await specDoc()],{type:'text/html'}));a.download='constraintiq-specification.html';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
   catch(e){logErr('spec: download',e)}
 }
-$('#specBtn').addEventListener('click',downloadSpec);
+document.addEventListener('click',e=>{if(e.target.closest('#specBtn'))downloadSpec()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-goabout]');if(!b)return;showPage('about');if(b.dataset.goabout==='terms')$('#terms')?.scrollIntoView?.({block:'start'});else document.documentElement.scrollTop=0});
 // the menu entries, and a link under each chart and table on the dashboard
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pg-go]');if(b){e.preventDefault();showPage(b.dataset.pgGo);document.documentElement.scrollTop=0}});

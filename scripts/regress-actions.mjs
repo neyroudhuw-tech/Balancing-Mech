@@ -132,7 +132,7 @@ const txt = (page, sel) => page.evaluate(s => document.querySelector(s)?.textCon
   await page.goto(`${BASE}?date=${D}`); await page.waitForTimeout(3000);
   await page.click('#menuBtn'); await page.waitForTimeout(400);
   const open = await page.evaluate(() => { const r = document.querySelector('#side').getBoundingClientRect(); return r.left >= -1 && r.right > 100; });
-  await page.click('#side a[data-key="siting"]'); await page.waitForTimeout(1500);
+  await page.click('#nvOpp'); await page.click('#side a[data-key="siting"]'); await page.waitForTimeout(1500);
   const closed = await page.evaluate(() => document.querySelector('#side').getBoundingClientRect().right <= 1 || getComputedStyle(document.querySelector('#side')).visibility === 'hidden');
   check('phone: the menu opens as a drawer and closes after choosing a page', open && closed && /p=siting/.test(page.url()), `open ${open}, closed ${closed}`);
   check('phone: Where to build fits the screen', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
