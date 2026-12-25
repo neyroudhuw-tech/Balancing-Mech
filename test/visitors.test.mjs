@@ -127,7 +127,7 @@ test('visitors: the earlier count is shown apart, as browsers and never as peopl
   const a = await go(q => { if (q.includes('toDate(')) throw new Error('no toDate'); return {data: [o('2026-12-24', 'a', 'person', 1, nasty)]}; });
   assert.equal(a.status, 200); assert.match(a.t, /Before 25 Dec 2026/); assert.ok(!a.t.includes(nasty)); assert.deepEqual(a.asked.slice(1), [oldSql('toDate(timestamp)'), oldSql('toStartOfDay(timestamp)')]);
   const b = await go(() => { throw new Error('store asleep'); });
-  assert.equal(b.status, 200); assert.match(b.t, /earlier counts did not load: store asleep/); assert.match(b.t, /Day by day/);
+  assert.equal(b.status, 200); assert.match(b.t, /earlier counts did not load: store asleep/); assert.match(b.t, /Day by day/); assert.equal((b.t.match(/class="stack"/g) || []).length, 1, 'no row of zeros for a day before the split began');
   // gone once the store has let go of it
   const c = await go(() => ({data: []}), new Date('2027-04-10T12:00:00Z'));
   assert.equal(c.asked.length, 1); assert.doesNotMatch(c.t, /id="before"/);
