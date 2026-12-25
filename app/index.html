@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-c6D1rRudG7fdx6PBE9VChOwWJ8zpTO56F+uZiXyzaLk=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-hqVrq2/KbekA9kBxt6gxRzD6cSD2yFbAi3jt7FoCM+I='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-c6D1rRudG7fdx6PBE9VChOwWJ8zpTO56F+uZiXyzaLk=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-HIK9uFQSEibZmOGIiN+5G+AHtgqGO2UcDSG51VWuFnc='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
 <title>ConstraintIQ</title>
 <meta name="description" content="Who got paid to balance Britain&#8217;s grid: Balancing Mechanism payments by station and owner, constraints, batteries, prices and demand forecasts, from Elexon and NESO data.">
 <meta name="theme-color" content="#0a4a35">
@@ -1482,9 +1482,9 @@ body.rail .theme{flex-direction:column}
   </ul></div>
   <h2>Privacy</h2>
   <ul>
-    <li><b>No cookies, no advertising and no tracking scripts.</b></li>
+    <li><b>No cookies, no advertising and nobody else's tracking scripts.</b></li>
     <li><b>Your choices stay in your browser.</b> The day, page, filters, dashboards and settings you pick are kept in this browser's local storage so the page remembers them. They are never sent to us. Clearing the site's data in your browser removes them.</li>
-    <li><b>Counting visits.</b> When the page is loaded from this site, the server records one count with the page's path, the country Cloudflare gives for the connection, whether the browser looks like a robot, and a code made by scrambling (hashing) your IP address and browser name with a secret and the date. The address itself is not kept, and the code changes every day, so a visitor can be counted once a day but not followed. The counts are kept in Cloudflare's analytics store, which deletes them after about three months.</li>
+    <li><b>Counting visits.</b> When the page is loaded from this site, the server records a count with the page's path, the country Cloudflare gives for the connection, the kind of device (phone, tablet or computer), the name of the site you came from (not the page or the search), whether the visit looks like a robot's (what the browser says it is, and whether the connection belongs to a hosting company), and a code made by scrambling (hashing) your IP address and browser name with a secret and the date. The address itself is not kept, and the code changes every day, so a visitor can be counted once a day but not followed from one day to the next. The page also tells this site, and nobody else, which of its pages you open and, once, that somebody tapped, clicked, typed or scrolled, so people can be told from robots. It never sends what you type, choose or search for, and it keeps nothing in your browser to do this. The counts are kept in Cloudflare's analytics store, which deletes them after about three months.</li>
     <li><b>The data sources.</b> Your browser fetches figures straight from the public sources listed below, so, as with any website, they see your IP address.</li>
     <li><b>Postcodes.</b> A postcode typed on Your area or Where to build is sent to postcodes.io to find its council or point, and only then. Nothing else goes with it. Your area keeps only the council; Where to build keeps only the postcode sector, at about 1 km. Placing projects and stations in councils and grid regions, and the distances between them, is worked out in this page from published boundaries; no location leaves it.</li>
     <li><b>The Europe page.</b> Sources that a browser can't reach directly are fetched through this site's proxy on Cloudflare, which passes the request, and your ENTSO-E token or key if you give one, only to that source. It stores nothing. Each address may make a limited number of proxy calls a minute.</li>
@@ -1673,6 +1673,8 @@ const londonToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'}
 const hhmm=iso=>new Date(iso).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/London'});
 // URLHOOK is set once the page is set up (shareable links): every remembered choice also updates the address.
 let URLHOOK=null;
+// USEHOOK is set on the public site only: it counts the page just opened (see countUse)
+let USEHOOK=null;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}URLHOOK?.()}};
 
 const GSP={_P:'North Scotland',_N:'South Scotland',_F:'Northern',_G:'North Western',_M:'Yorkshire',_D:'Merseyside & N Wales',_B:'East Midlands',_E:'Midlands',_A:'Eastern',_K:'South Wales',_C:'London',_J:'South Eastern',_H:'Southern',_L:'South Western'};
@@ -7516,7 +7518,7 @@ function showPage(p){
   const nk=navKey();document.querySelectorAll('#side [data-key]').forEach(b=>{if(b.dataset.key===nk)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   // the menu group holding the current page is marked too, so the section shows as well as the page
   for(const n of document.querySelectorAll('#pgTabs nav[aria-labelledby]'))document.getElementById(n.getAttribute('aria-labelledby'))?.classList.toggle('on',!!n.querySelector('[aria-current=page]'));
-  pageTitle();
+  pageTitle();USEHOOK?.();
   closeSide();
   if(PAGE==='admin')openAdmin();
   if(PAGE==='product')renderProduct();
@@ -9537,7 +9539,7 @@ ${ok?`<div class="hmq">${H.C.map(c=>`<article><span class="q">${esc(c.q)}</span>
 <li>${b('siting','5 · Try a battery','simSec')}<p>Replay the period with one added, then download the brief.</p></li>
 </ol></div></section>
 <section class="band hero"><div class="wrap btnrow" style="justify-content:space-between;align-items:center;gap:16px">
-<div style="flex:999 1 420px;min-width:0"><div class="kick">ConstraintIQ Pro · coming soon</div><h2 style="margin:4px 0 0">A three-day forecast of where and when the grid will act</h2><p style="margin:6px 0 0;color:rgba(255,255,255,.86)">The free site stays free, with no cookies or tracking. Teams working on a site, a portfolio or a trading desk can ask about early access.</p></div>
+<div style="flex:999 1 420px;min-width:0"><div class="kick">ConstraintIQ Pro · coming soon</div><h2 style="margin:4px 0 0">A three-day forecast of where and when the grid will act</h2><p style="margin:6px 0 0;color:rgba(255,255,255,.86)">The free site stays free, with no cookies or advertising. Teams working on a site, a portfolio or a trading desk can ask about early access.</p></div>
 <div class="hmcta" style="margin:0"><button type="button" class="hmw" data-hmgo="pro">See the preview</button>${CONTACT?`<a class="hmo go" href="mailto:${esc(CONTACT)}?subject=${encodeURIComponent('ConstraintIQ Pro: early access')}" style="display:inline-flex;align-items:center;padding:0 18px;border-radius:10px;text-decoration:none">Ask about early access</a>`:''}</div>
 </div></section>`;
 }
@@ -11782,7 +11784,7 @@ const SPEC={
     ['Dashboard','One settlement day at a time: who was paid to balance the grid, how much, where and why. Most sections below are on this page.'],
     ['Terms of use and disclaimer','On the About page (and linked from every footer): who runs the site (an individual, in a personal capacity), information only and not advice, no warranty, what naming a company does and does not mean, the limit on liability, reuse and credit, fair use, and the law of England and Wales.'],
     ['The connection queue against the constraints','On Where to build: NESO\'s TEC register by transmission owner\'s area (North Scotland, South Scotland, England and Wales), technology and connection date (by 2030, 2031 to 2035, 2036 on), with the register\'s own Gate column, beside what NESO paid to turn plant down and up in each area in the period.'],
-    ['Privacy, sources and corrections','What the site keeps about visitors (no cookies; a daily hashed visit count), every data source with its credit and licence, what the figures are and are not, and how to report a mistake.'],
+    ['Privacy, sources and corrections','What the site keeps about visitors (no cookies; a daily hashed count of visits, the pages opened and whether a person or a robot opened them), every data source with its credit and licence, what the figures are and are not, and how to report a mistake.'],
     ['Guide: balancing and your bill','A plain-English guide for households: what balancing is, offers and bids, constraints, BSUoS in detail with each rate\'s dates and status, a calculator, the electricity bill split into wholesale, balancing, networks and the rest (Ofgem\'s price cap), 12 months month by month, a year at each recent cap, the assumptions behind every figure, links to the technical sections, and a glossary.'],
     ['Forecasts','The demand model opened up: choose its inputs (temperature, sunshine, wind, calendar, recent demand, the week before, solar generation) and the weather (as it happened, or as forecast a day ahead for a fair test), and see how it compares with NESO\'s day-ahead forecast over 14, 28 or 56 days, where it goes wrong (by half-hour, day type, temperature and sunshine), each input\'s part in a forecast, a log of experiments, the model\'s versions, and a daily track record of forecasts made before the day.'],
     ['Insights','Five short films made from ConstraintIQ\'s data, silent with on-screen text, each with the date its figures stop, its text written out, what to know and its sources (fixed figures: they do not update with the app). Then written pieces in seven categories (daily market findings, weekly constraint reports, monthly market analysis, battery performance, owner activity, regional opportunities, forecast performance), each in one format: headline, summary, why it matters, supporting evidence, relevant charts, data sources, methodology, what the data can\'t show, related pages and how to reproduce it. Pieces: the loaded day; the last 7 days against the 7 before; the last full month of NESO\'s costs against the month before and a year earlier; 12 months of costs; what batteries earned; owner group rankings; constraints by owner group; where storage could help by region; NESO\'s demand and Elexon\'s wind forecasts. Each can be saved as a standalone report (HTML), copied as text or downloaded as the numbers behind it (CSV).'],
@@ -11947,6 +11949,18 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#side').classLis
 // /day/<date>, /station/<key> and /league are served by the Worker (worker/pages.mjs), so they are linked only there.
 const DAYPAGES=/^(constraintiq\.uk|.*\.workers\.dev)$/.test(location.hostname);
 $('#leagueLnk').hidden=!DAYPAGES;
+// Counting use, on the public site only (worker/visitors.mjs): the page opened, by its menu name, once it has been up for
+// a second, and once a visit that somebody tapped, clicked, typed or scrolled by hand, which tells people from robots.
+// Nothing about what was typed, chosen or searched for is sent, and nothing is kept in the browser.
+const USE_ON=(DAYPAGES||location.hostname==='www.constraintiq.uk')&&(!TEST||!!TEST.use);
+function countUse(){
+  let last='',used=false,t=0;
+  const send=(e,p)=>{try{fetch('/visit',{method:'POST',keepalive:true,credentials:'omit',body:JSON.stringify({e,p,a:navigator.webdriver?1:0})}).catch(()=>{})}catch(e){}};
+  USEHOOK=()=>{clearTimeout(t);t=setTimeout(()=>{const p=navKey();if(p!==last){last=p;send('open',p)}},TEST?1:1000)};
+  const acts=['pointerdown','keydown','wheel','touchmove'],act=e=>{if(used||!(e.isTrusted||TEST))return;used=true;for(const k of acts)removeEventListener(k,act,true);send('act',navKey())};
+  for(const k of acts)addEventListener(k,act,{capture:true,passive:true});
+}
+if(USE_ON)countUse();
 function dayPageLink(M){const a=$('#dayPg');a.hidden=!(DAYPAGES&&M&&M.D<londonToday()&&(M.cfOff>0||M.trdCost));if(!a.hidden)a.href='/day/'+M.D}
 
 /* ---------- Lenses ---------- */

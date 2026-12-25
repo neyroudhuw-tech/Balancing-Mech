@@ -5720,7 +5720,7 @@ test('go-live: on a domain of its own the page finds its proxy, and the About pa
     assert.equal(w.localStorage.getItem('bmw_page'), 'about');
     assert.equal($('#side a[data-key=about]').getAttribute('aria-current'), 'page');
     const body = text($('#pgAbout'));
-    assert.match(body, /No cookies, no advertising and no tracking scripts/);
+    assert.match(body, /No cookies, no advertising and nobody else.s tracking scripts/);
     assert.match(body, /The address itself is not kept/);
     assert.match(body, /Weather data by Open-Meteo\.com, CC BY 4\.0/);
     assert.match(body, /Supported by National Energy SO Open Data/);
@@ -6465,4 +6465,32 @@ test('gas link: the daily job puts half-hours in gas days and keeps days that ha
   assert.equal(rows[0].date, g.FROM);
   // (Elexon has no market index price for 19 days in 2019 to 2021)
   for (let i = 1; i < rows.length; i++) assert.ok(rows[i].date > rows[i - 1].date && (rows[i].date < '2021-05' || Date.parse(rows[i].date) - Date.parse(rows[i - 1].date) === 864e5), rows[i].date);
+});
+
+test('visitors: the public site counts pages opened and used, and no other copy does', async () => {
+  const run = async (url, use = true) => {
+    const sent = [], o = await openPage({url, seed: w => {
+      w.__bmwTest.use = use;
+      const f = w.fetch;
+      w.fetch = (u, i) => u === '/visit' ? (sent.push([i.method, i.credentials, JSON.parse(i.body)]), Promise.resolve({ok: true, status: 204})) : f(u, i);
+    }});
+    return {...o, sent};
+  };
+  const {w, until, sent, errors} = await run('https://constraintiq.uk/?p=area&area=Leeds');
+  await until(() => sent.length === 1);
+  assert.deepEqual(sent[0], ['POST', 'omit', {e: 'open', p: 'area', a: 0}], 'the page only, not the council');
+  w.document.querySelector('#side [data-key="guide"]').click();
+  await until(() => sent.length === 2);
+  assert.equal(sent[1][2].p, 'guide');
+  // used: once a visit
+  for (const k of ['keydown', 'pointerdown', 'wheel']) w.dispatchEvent(new w.Event(k));
+  assert.deepEqual(sent.slice(2).map(x => x[2]), [{e: 'act', p: 'guide', a: 0}]);
+  assert.ok(![...Object.keys(w.localStorage)].some(k => /visit|use/.test(k)) && !w.document.cookie);
+  assert.deepEqual(errors, []);
+  for (const u of ['https://example.test/', 'http://localhost:8787/']) {
+    const b = await run(u);
+    b.w.dispatchEvent(new b.w.Event('keydown'));
+    await new Promise(r => setTimeout(r, 30));
+    assert.equal(b.sent.length, 0, u);
+  }
 });

@@ -25,6 +25,16 @@ binding = "CF_VERSION"
 binding = "VISITS"
 dataset = "bmw_visits"
 
+# People or robots, and the pages opened (worker/visitors.mjs). The owner reads them at /visitors, which stays shut until
+# the secret VISITORS_KEY (16 characters or more) is set in the Cloudflare dashboard. ANALYTICS_SQL lets the Worker read
+# the counts without an API token (Wrangler 4.145.0 or later).
+[[analytics_engine_datasets]]
+binding = "USE"
+dataset = "bmw_use"
+
+[analytics]
+binding = "ANALYTICS_SQL"
+
 # How many proxy calls one address may make a minute (worker/visits.mjs). Loading the Europe overview makes about
 # 135 over five minutes. Rejected calls still count as Worker requests: to protect the daily allowance too, add a
 # rate-limiting rule for /proxy/* on the domain in the Cloudflare dashboard (see CLAUDE.md, Going live).
@@ -48,6 +58,7 @@ ALLOWED_ORIGINS = ""
 # page loads go to their own dataset, so `npm run visits` counts only the real site.
 [previews.vars]
 ALLOWED_ORIGINS = ""
+USE_DATASET = "bmw_use_preview"
 
 [[previews.ratelimits]]
 name = "PROXY_RL"
@@ -57,3 +68,10 @@ simple = { limit = 120, period = 60 }
 [[previews.analytics_engine_datasets]]
 binding = "VISITS"
 dataset = "bmw_visits_preview"
+
+[[previews.analytics_engine_datasets]]
+binding = "USE"
+dataset = "bmw_use_preview"
+
+[previews.analytics]
+binding = "ANALYTICS_SQL"

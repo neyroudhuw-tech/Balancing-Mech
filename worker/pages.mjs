@@ -8,7 +8,7 @@
 const SNAP = 'https://raw.githubusercontent.com/neyroudhuw-tech/Balancing-Mech/snapshots';
 export const SITE = 'https://constraintiq.uk';
 const isDate = d => /^\d{4}-\d\d-\d\d$/.test(d || '');
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 export const fmtM = v => { const a = Math.abs(v || 0); return (v < 0 ? '−' : '') + (a >= 1e6 ? '£' + (a / 1e6).toFixed(a >= 1e8 ? 0 : a >= 1e7 ? 1 : 2) + 'm' : a >= 1e3 ? '£' + Math.round(a / 1e3) + 'k' : '£' + Math.round(a)); };
 const fmtN = (v, d = 0) => (v ?? 0).toLocaleString('en-GB', {maximumFractionDigits: d, minimumFractionDigits: d});
 const pct = v => v == null || !isFinite(v) ? '–' : Math.round(v * 100) + '%';
@@ -28,7 +28,7 @@ async function snap(env, path, type = 'json') {
   return type === 'json' ? r.json() : r;
 }
 
-const CSS = `:root{color-scheme:light;--ink:#14201b;--ink2:#4d5c55;--line:#dde5e1;--canvas:#f3f6f4;--green:#00804b;--offer:#2f7ed8;--bid:#e0712c}
+export const CSS = `:root{color-scheme:light;--ink:#14201b;--ink2:#4d5c55;--line:#dde5e1;--canvas:#f3f6f4;--green:#00804b;--offer:#2f7ed8;--bid:#e0712c}
 *{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 @font-face{font-family:Inter;src:url(/fonts/inter-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Space Grotesk";src:url(/fonts/spacegrotesk-latin.woff2) format("woff2");font-weight:300 700;font-display:swap}
