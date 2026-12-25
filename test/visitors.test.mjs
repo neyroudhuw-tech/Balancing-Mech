@@ -84,7 +84,7 @@ test('visitors: people, not sure and likely robots', () => {
 
 test('visitors: the private page stays shut without the key, and asks only for what it should', async () => {
   const asked = [], day = new Date().toISOString().slice(0, 10), nasty = '<img src=x onerror=alert(1)>';
-  const {env, use, visits, go} = setup({ANALYTICS_SQL: {query: async q => { asked.push(q.query); return {data: [row(day, 'a', 'open', 'home', {source: nasty}), row(day, 'a', 'act', 'home'), row(day, await visitorCode(ask('/'), 's', day), 'act', 'live')]}; }}});
+  const {env, use, visits, go} = setup({ANALYTICS_SQL: {query: async q => { asked.push(q.query); if (/\b(MAX|MIN|DISTINCT)\b/i.test(q.query)) throw new Error('not supported on sampled datasets'); return {data: [row(day, 'a', 'open', 'home', {source: nasty}), row(day, 'a', 'act', 'home'), row(day, await visitorCode(ask('/'), 's', day), 'act', 'live')]}; }}});
   // no key, or a short one: shut, whatever is typed
   for (const k of [undefined, 'short']) { env.VISITORS_KEY = k; assert.equal((await go(ask('/visitors', {h: basic(k || '')}))).status, 404); }
   env.VISITORS_KEY = KEY;
