@@ -208,7 +208,7 @@ async function openPage(opts = {}) {
     w.URL.createObjectURL = b => { w.__lastBlob = b; return 'blob:x'; };
     w.URL.revokeObjectURL = () => {};
     // downloads go nowhere; the menu's links (real links the page handles itself) are clicked as in a browser
-    w.HTMLAnchorElement.prototype.click = function () { if (this.closest('#side')) this.dispatchEvent(new w.MouseEvent('click', {bubbles: true, cancelable: true})); };
+    w.HTMLAnchorElement.prototype.click = function () { if (this.closest('#side') || this.dataset.ex) this.dispatchEvent(new w.MouseEvent('click', {bubbles: true, cancelable: true})); };
     if (opts.idb !== false) w.indexedDB = opts.idb || new IDBFactory();
     w.fetch = (url, init = {}) => {
       if (url.startsWith('https://api.neso.energy/')) {
@@ -524,7 +524,7 @@ test('names: each page has one name, in the menu, on Home, in search, in the tab
   // search, the tab and the Next link; every way in on Home's routes uses the name too
   const found = Object.fromEntries(T.qIndex().filter(e => e.c === 'page').map(e => [e.id, e.t]));
   for (const [k, n] of Object.entries(NM)) assert.equal(found[k], n, k);
-  for (const a of doc.querySelectorAll('#hmRoutes a[href^="?p="]')) assert.equal(text(a), NM[a.dataset.hmgo]);
+  for (const a of doc.querySelectorAll('#hmRoutes a[data-hmgo][href^="?p="]')) assert.equal(text(a), NM[a.dataset.hmgo]);
   for (const [k, n] of Object.entries(NM)) {
     $(`#side a[data-key=${k}]`).click();
     assert.equal(doc.title, `${n} · ConstraintIQ`, k);
@@ -568,11 +568,12 @@ test('home: a first visit opens on what the site does and the day as five questi
   assert.ok(ic.every(i => i.getAttribute('aria-hidden') === 'true'));
   assert.doesNotMatch(text($('#homeBody .hmways')), /–|\)\)/, 'no empty figure or doubled brackets');
   // four routes by who is reading, as links that open the same page in a new tab
-  const roles = [...w.document.querySelectorAll('#hmRoutes article')], to = roles.map(a => [...a.querySelectorAll('a')].map(x => x.dataset.hmgo));
+  const roles = [...w.document.querySelectorAll('#hmRoutes article')], to = roles.map(a => [...a.querySelectorAll('a[data-hmgo]')].map(x => x.dataset.hmgo));
   assert.deepEqual(roles.map(a => text(a.querySelector('.kick'))), ['Battery and site developers', 'Policy and regulation', 'Traders and analysts', 'Councils and households']);
   assert.deepEqual(to, [['siting', 'batteries'], ['evidence', 'cost'], ['overview', 'forecasts', 'data'], ['area', 'guide']]);
   const menu = new Set([...w.document.querySelectorAll('#side [data-key]')].map(a => a.dataset.key));
-  for (const a of w.document.querySelectorAll('#hmRoutes a')) { const q = new URLSearchParams(a.getAttribute('href').slice(1)); assert.ok(a.dataset.hmgo === 'cost' ? q.get('tab') === 'cost' : q.get('p') === a.dataset.hmgo && menu.has(q.get('p')), a.textContent); }
+  assert.deepEqual([...w.document.querySelectorAll('#hmRoutes a:not([data-hmgo])')].map(a => [text(a), a.getAttribute('href')]), [['Worked example', '?p=siting&ex=1']]);
+  for (const a of w.document.querySelectorAll('#hmRoutes a[data-hmgo]')) { const q = new URLSearchParams(a.getAttribute('href').slice(1)); assert.ok(a.dataset.hmgo === 'cost' ? q.get('tab') === 'cost' : q.get('p') === a.dataset.hmgo && menu.has(q.get('p')), a.textContent); }
   // the day's controls belong to the pages that use them
   assert.ok(w.document.body.classList.contains('nodate'));
   $('#hmRoutes [data-hmgo=cost]').dispatchEvent(new w.MouseEvent('click', {bubbles: true, cancelable: true}));
@@ -583,7 +584,7 @@ test('home: a first visit opens on what the site does and the day as five questi
   assert.equal(T.PAGE(), 'battrev');
   $('#side a[data-key=home]').click();
   assert.equal(T.PAGE(), 'home');
-  $('#homeBody [data-hmgo=queue]').click();
+  $('#homeBody .hmsteps [data-ex="4"]').click();
   assert.equal(T.PAGE(), 'siting');
   $('#side a[data-key=home]').click();
   $('#homeBody .hmways [data-hmgo=overview]').click();
@@ -6371,6 +6372,66 @@ test('journey B (WP-032): battery investment research, from a region on Where to
   $('#scrOut [data-alnew="region|_N"]').click();
   assert.equal(T.PAGE(), 'alerts'); assert.equal($('#alForm [data-alf=target]').value, '_N');
   assert.deepEqual(errors, []);
+});
+
+test('journey F: the worked example, from Home over five steps on one region to the report and what Pro would add', async () => {
+  const S = await import('../scripts/snapshot-daily.mjs');
+  const light = D => ({D, off: 3e6, bid: 2e6, trd: 0, st: [{k: 'SEAB', l: 'Seabank Power Limited', off: 3e6, bid: 0}, {k: 'NSCOW', l: 'North Wind Ltd', off: 0, bid: 2e6}]});
+  const O = S.ownersFile(['2026-12-01', '2026-12-02', '2026-12-03'].map(light), '2026-12-04T07:45Z'), open = u => u.endsWith('/data/owners.json') ? O : undefined;
+  // the fake unit list has nothing in North Scotland, so a wind farm there is added
+  REF.push({elexonBmUnit: 'E_NSCOW-1', nationalGridBmUnit: 'NSCOW-1', bmUnitName: 'North wind farm', fuelType: 'WIND', leadPartyName: 'North Wind Ltd', transmissionLossFactor: 0.95, gspGroupId: '_P', interconnectorId: null, bmUnitType: 'E'});
+  try {
+  // a visitor with choices of their own: another region, one day, the whole queue
+  const seed = w => { w.localStorage.setItem('bmw_scr', '_N'); w.localStorage.setItem('bmw_brby', 'owner'); w.localStorage.setItem('bmw_brreg', '_N'); w.localStorage.setItem('bmw_g2', JSON.stringify({w: 'to2030', t: 'wind'})); };
+  const p = await openPage({url: 'https://constraintiq.uk/', saved: true, battrev: true, open, seed}), {$, w, T, text, until, blobText, errors} = p, D = w.document;
+  $('#oFrom').value = '2026-10-01';
+  const q = () => new URL(w.location.href).searchParams, bar = () => text($('#exBar')), next = () => $('#exGo .exn').click();
+  assert.equal($('#exBar').hidden, true);
+  $('#hmRoutes [data-ex="1"]').click();
+  await until(() => T.getOWN() && T.MODEL() && $('#sitRegT'));
+  // 1. the region table, on the winter, with the example's region marked
+  assert.equal(T.PAGE(), 'siting'); assert.equal(q().get('ex'), '1'); assert.equal(q().get('p'), 'siting');
+  assert.equal($('#exBar').hidden, false); assert.match(bar(), /step 1 of 5: a battery in North Scotland/); assert.match(bar(), /Where plant is turned down/);
+  assert.match(text($('#sitRegT tr.hlrow')), /^North Scotland/); assert.equal(D.activeElement, $('#exGo .exn'), 'the next step has the focus');
+  assert.equal($('#exGo [data-ex="0"]'), null); assert.match($('#exTx').getAttribute('role'), /status/);
+  // 2. the region's screen
+  next(); assert.equal(q().get('ex'), '2'); assert.equal($('#scrSel').value, '_P'); assert.match(text($('#scrOut')), /North Scotland/);
+  // 3. the batteries there
+  next(); assert.equal(T.PAGE(), 'battrev'); assert.equal(q().get('ex'), '3'); assert.equal(q().get('p'), 'batteries'); assert.equal(T.BR.reg, '_P'); assert.equal(T.BR.by, 'region');
+  assert.match(bar(), /what they earned, not what a new one would/);
+  // 4. the queue: batteries dated 2031 to 2035, the region's own area marked
+  next(); assert.equal(T.PAGE(), 'siting'); assert.equal(q().get('ex'), '4'); assert.match(text($('#g2Tbl tr.hlrow')), /^North Scotland/);
+  assert.deepEqual([...D.querySelectorAll('[data-g2w][aria-pressed=true],[data-g2t][aria-pressed=true]')].map(text), ['2031 to 2035 (paused window)', 'Batteries']);
+  // 5. the report, for the same region
+  next(); assert.equal(q().get('ex'), '5'); $('#scrOut [data-scr=report]:not([data-fmt])').click();
+  const rep = await blobText(); assert.match(rep, /Site screen: North Scotland/); assert.deepEqual(jMissing(T, rep), []);
+  // what it adds up to, on the Pro page: the bar goes, each step has its figure, what it leaves open and what Pro would add
+  next(); assert.equal(T.PAGE(), 'pro'); assert.equal($('#exBar').hidden, true); assert.equal(q().get('ex'), null); assert.equal(D.activeElement, $('#pvExH'));
+  const t = text($('#pvEx')), cards = [...D.querySelectorAll('#pvEx .excards li')].map(text);
+  assert.equal(cards.length, 6); assert.match(cards[0], /£6\.00m ?paid to turn plant down there, 1 Oct to 3 Dec 2026/); assert.ok(cards.slice(0, 5).every(c => /Leaves open:/.test(c) && /With Pro:/.test(c)));
+  assert.match(cards[0], /three years of history, against 184 days/); assert.match(cards[2], /against 92 days now/); assert.match(cards[5], /not on sale yet/);
+  assert.match(t, /with no account/); assert.match(t, /not a recommendation, and it can't say what a new battery would earn/); assert.match(text($('#pvExSum')), /^North Scotland had £6\.00m paid/);
+  assert.match(text($('#proBody')), /coming soon/); assert.equal(D.querySelectorAll('#proBody form, #proBody input').length, 0);
+  for (const s of [t, html.slice(html.indexOf('the worked example ----------'), html.indexOf('function renderEx()'))]) assert.doesNotMatch(s, /would earn £|will earn|payback|return on|guarantee|you could make|best place/i);
+  // the visitor's own choices were never overwritten, and are back
+  assert.equal(w.localStorage.getItem('bmw_scr'), '_N'); assert.equal(w.localStorage.getItem('bmw_brreg'), '_N'); assert.equal(w.localStorage.getItem('bmw_brby'), 'owner');
+  $('#side a[data-key=siting]').click(); assert.equal($('#scrSel').value, '_N'); assert.equal($('#exBar').hidden, true); assert.equal($('#sitRegT tr.hlrow'), null);
+  assert.deepEqual([...D.querySelectorAll('[data-g2w][aria-pressed=true],[data-g2t][aria-pressed=true]')].map(text), ['By 2030', 'Wind']);
+  // Leave gives the page back where it is; the menu moves between the two pages' steps, and any other page ends it
+  $('#sitBody [data-ex="1"]').click(); $('#exGo [data-ex=end]').click(); assert.equal(T.PAGE(), 'siting'); assert.equal($('#exBar').hidden, true); assert.equal($('#scrSel').value, '_N'); assert.equal(q().get('ex'), null);
+  $('#sitBody [data-ex="1"]').click(); $('#side a[data-key=batteries]').click(); assert.match(bar(), /step 3 of 5/);
+  $('#side a[data-key=area]').click(); assert.equal($('#exBar').hidden, true); assert.equal(T.BR.reg, '_N');
+  // search finds it
+  assert.ok(T.qIndex().some(e => e.id === 'example'));
+  assert.deepEqual(errors, []);
+  // a link opens on its step; a number that isn't a step on that page is ignored
+  const l = await openPage({url: 'https://constraintiq.uk/?p=batteries&ex=3', battrev: true});
+  assert.equal(l.T.PAGE(), 'battrev'); assert.match(l.text(l.$('#exBar')), /step 3 of 5/); assert.equal(l.T.BR.reg, '_P');
+  for (const u of ['?p=batteries&ex=1', '?p=siting&ex=9', '?p=siting&ex=x', '?p=guide&ex=2']) { const n = await openPage({url: 'https://constraintiq.uk/' + u}); assert.equal(n.$('#exBar').hidden, true, u); }
+  // with nothing saved the summary still reads, without figures it does not have, and takes the day once it loads
+  const n = await openPage({url: 'https://constraintiq.uk/?p=pro'}), nt = () => n.text(n.$('#pvEx')); await n.until(() => n.T.MODEL() && /What the steps add up to/.test(nt()));
+  assert.equal(n.w.document.querySelectorAll('#pvEx .excards li').length, 6); assert.doesNotMatch(nt(), /NaN|undefined|Infinity/); assert.match(nt(), /What the batteries there took in, per MW\./);
+  } finally { REF.pop(); }
 });
 
 test('journey C (WP-032): market monitoring, from the next 48 hours to the Live grid, the evidence and a saved alert', async () => {

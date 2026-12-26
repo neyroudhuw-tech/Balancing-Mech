@@ -1,4 +1,4 @@
-// WP-032: the five end-to-end user journeys in a real browser (Chromium through Playwright) against the live APIs,
+// WP-032: the end-to-end user journeys (A to E, and F, the worked example) in a real browser (Chromium through Playwright) against the live APIs,
 // page to page through the controls a user would use. Run: node scripts/regress-journeys.mjs <out folder> [date].
 // Prints one line per step, PASS or FAIL, writes journeys.json and a screenshot at the end of each journey.
 // Requests to the data sources are made by Node (page.route): set NODE_USE_ENV_PROXY=1 where a proxy is needed.
@@ -127,6 +127,35 @@ const step = async (j, name, fn) => { try { const r = await fn(); check(`${j}: $
   await step(J, '6 saved', async () => { await page.click('#areaBody [data-ar-act=save]'); await page.waitForTimeout(300); const s = await page.evaluate(() => JSON.parse(localStorage.getItem('bmw_arsave') || '[]').map(x => x.c)); return {ok: s.join() === 'Highland', d: s.join()}; });
   await shot(page, 'journey-e'); check('E: no page errors', !page.errs.length, page.errs.join(' | ')); await ctx.close();
 }
+
+// Journey F: the worked example, from Home to the report and the summary on the Pro page, at desktop and phone size. The
+// page is served as constraintiq.uk so that it opens on the winter and the 30 days the daily job has saved, as the site does.
+await Promise.all([['desktop', {}], ['phone', devices['iPhone 13']]].map(async ([size, opts]) => {
+  const {defaultBrowserType, ...o} = opts, {ctx, page} = await context(o), J = `F (${size})`;
+  await ctx.route('https://constraintiq.uk/**', async r => {
+    const p = new URL(r.request().url()).pathname;
+    if (p === '/visit') return r.fulfill({status: 204});
+    if (p.startsWith('/data/')) return viaNode(r);
+    try { await r.fulfill({status: 200, body: await readFile(path.join(APP, p === '/' ? 'index.html' : p)), contentType: p.endsWith('.woff2') ? 'font/woff2' : p.endsWith('.png') ? 'image/png' : p.endsWith('.jpg') ? 'image/jpeg' : 'text/html; charset=utf-8'}); } catch (_) { await r.fulfill({status: 404, body: ''}); }
+  });
+  const REG = 'North Scotland';
+  // on step n: its place in the address, its words in the bar, and its part of the page in view above the bar
+  const on = async (n, sel) => {
+    await page.waitForFunction(([n, sel]) => { const e = document.querySelector(sel), b = document.querySelector('#exBar'); if (!e || !b || b.hidden || !b.textContent.includes(`step ${n} of 5`)) return false; const y = e.getBoundingClientRect().top; return y > -40 && y < b.getBoundingClientRect().top; }, [n, sel], {timeout: 60e3});
+    return new URL(page.url()).searchParams.get('ex') === String(n);
+  };
+  const next = () => page.click('#exGo .exn');
+  await page.goto('https://constraintiq.uk/?p=home');
+  await step(J, '1 from Home to the region table, the region marked', async () => { await page.click('#hmRoutes [data-ex="1"]'); const ok = await on(1, '#sitStoH'), t = await txt(page, '#sitRegT tr.hlrow'); return {ok: ok && t.startsWith(REG), d: t}; });
+  await step(J, '2 the region screened', async () => { await next(); const ok = await on(2, '#sitScr'); return {ok: ok && await page.inputValue('#scrSel') === '_P' && (await txt(page, '#scrOut')).includes('Paid to turn down'), d: (await txt(page, '#scrOut .keys')).slice(0, 120)}; });
+  await step(J, '3 only the batteries there', async () => { await next(); await page.waitForSelector('#brTbl tbody tr', {timeout: 60e3}); const ok = await on(3, '#brListH'); const rows = await page.$$eval('#brTbl tbody tr', a => a.map(t => t.textContent)); return {ok: ok && rows.length > 0 && rows.every(t => t.includes(REG)), d: rows.length + ' batteries'}; });
+  await step(J, '4 the connection queue there', async () => { await next(); const ok = await on(4, '#sitG2'), t = await txt(page, '#g2Tbl tr.hlrow'); return {ok: ok && t.startsWith(REG), d: t}; });
+  await step(J, '5 the report', async () => { await next(); const ok = await on(5, '#scrOut [data-scr=report]:not([data-fmt])'); const r = await dl(page, '#scrOut [data-scr=report]:not([data-fmt])'); return {ok: ok && !std(r.html).length && r.html.includes(REG), d: r.name + (std(r.html).length ? ' missing ' + std(r.html) : '')}; });
+  await step(J, '6 what it adds up to, with Pro still coming soon', async () => { await next(); await page.waitForSelector('#pvExSum'); const t = await txt(page, '#pvEx'); return {ok: await page.isHidden('#exBar') && /not a recommendation/.test(t) && /not on sale yet/.test(t) && /coming soon/i.test(await txt(page, '#proBody')) && !/NaN|undefined/.test(t), d: await txt(page, '#pvExSum')}; });
+  await step(J, 'links straight to steps 3 and 5 open at the same place', async () => { let ok = true; for (const [n, p, sel] of [[3, 'batteries', '#brListH'], [5, 'siting', '#scrOut [data-scr=report]:not([data-fmt])']]) { await page.goto(`https://constraintiq.uk/?p=${p}&ex=${n}`); ok = await on(n, sel) && ok; } return ok; });
+  await step(J, 'no sideways scroll', async () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await shot(page, `journey-f-${size}`); check(`${J}: no page errors`, !page.errs.length, page.errs.join(' | ')); await ctx.close();
+}));
 
 await browser.close(); srv.close();
 await writeFile(path.join(OUT, 'journeys.json'), JSON.stringify({date: D, results}, null, 1));
