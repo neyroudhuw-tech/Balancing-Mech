@@ -969,3 +969,8 @@ the owner: the GitHub and Cloudflare switches, and electron-builder's next major
 - In a desktop browser, with the saved files served locally: the day showed in about 1.1 seconds against 7.3 to 8.1 on the live site, with 27 requests against about 180 and 1.3 MB against about 10. One run each, not measured on the live site yet.
 - The job now runs four times a day instead of two. The first run after the merge fills in the days since 1 October 2026; until a day has a copy it loads from Elexon as before.
 - Not covered: days before 1 October 2026 and the Windows app, which load from Elexon as before.
+
+## Explainer film on the Pro page (26 December 2026)
+
+- A two-minute narrated film near the top of the Pro page shows how ConstraintIQ Pro will work: the forecast by region and 3-hour block, how it did in a past test and where it missed, what it would do for a battery, a flexible site and maintenance planning, the £30m warning, and what it can't tell you. Captions and the full text come with it.
+- Every figure in it is already on the Pro page. It gives no prices, because they aren't settled. The narration is a computer voice and the music was made for it.

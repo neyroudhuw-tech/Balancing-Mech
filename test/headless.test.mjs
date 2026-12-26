@@ -6616,6 +6616,22 @@ test('films: the welcome film on Home waits to be pressed, keeps playing through
   w.document.querySelector('#side a[data-key="overview"]').click(); assert.equal(paused, 1);
 });
 
+test('films: the Pro page film waits to be pressed, has its words and captions, and pauses on leaving', async () => {
+  const {stat} = await import('node:fs/promises');
+  const {w, $} = await openPage({url: 'https://example.test/?p=pro'}), D = w.document;
+  assert.equal(D.querySelectorAll('#proBody #pvFilm').length, 1); assert.equal($('#pvFilm video'), null, 'nothing fetched before a press');
+  for (const x of ['mp4', 'jpg']) { const {size} = await stat(new URL(`../app/films/pro.${x}`, import.meta.url)); assert.ok(size > 1e4 && size < 25 * 1024 * 1024); }
+  const words = $('#pvFilm details').textContent; assert.match(words, /14 of the 16 days, with 11 false alarms/); assert.match(words, /isn’t on sale yet/);
+  const cues = []; w.VTTCue = class { constructor(a, b, t) { Object.assign(this, {a, b, t}); } };
+  w.HTMLMediaElement.prototype.addTextTrack = () => ({addCue: c => cues.push(c)});
+  $('[data-pvfilm]').click();
+  const v = $('#pvFilm video'); assert.equal(v.getAttribute('src'), 'films/pro.mp4'); assert.ok(v.hasAttribute('playsinline') && v.hasAttribute('controls') && !v.hasAttribute('muted'));
+  assert.equal(cues.length, D.querySelectorAll('#pvFilm details p').length); cues.forEach((c, i) => assert.ok(c.b > c.a && (!i || c.a >= cues[i - 1].b)));
+  let paused = 0; Object.defineProperty(v, 'paused', {get: () => false}); v.pause = () => paused++;
+  D.querySelector('#side a[data-key="overview"]').click(); assert.equal(paused, 1);
+  D.querySelector('[data-pg="pro"]').click(); assert.equal($('#pvFilm video'), v, 'the same player on coming back');
+});
+
 test('saved days: the dashboard opens on the copy the daily job keeps, with the same figures and nothing fetched from Elexon', async () => {
   const a = await openPage();
   await a.until(() => a.T.MODEL()); a.T.keepRaw = true;
