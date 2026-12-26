@@ -6007,7 +6007,7 @@ test('mapped owners: headline owner figures and owner CSVs say, once each, how t
   assert.deepEqual(words([{conf: 'high', off: 5, bid: -1}]), ['by lead party', 'Owner taken from the lead party, not checked separately.', ['mapped', 'unverified']]);
   assert.deepEqual(words([{conf: 'inferred', off: 0, bid: 2}]), ['from a name', "Owner inferred from the lead party's name.", ['mapped', 'inferred']]);
   assert.deepEqual(words([{conf: 'verified', off: 60, bid: 0}, {conf: 'high', off: 20, bid: -10}, {conf: 'inferred', off: 10, bid: 0}, {conf: 'unmapped', off: 100, bid: 0}]),
-    ['60% checked', "Owners mapped by ConstraintIQ, by money: 60% checked against a source; 30% taken from the lead party, not checked separately; 10% inferred from the lead party's name. Another 50% has no owner mapped.", ['mapped', 'inferred', 'unverified']]);
+    ['60% checked', "Owners mapped by ConstraintIQ, by money: 60% checked against a source; 30% taken from the lead party, not checked separately; 10% inferred from the lead party's name. 50% of the total has no owner mapped.", ['mapped', 'inferred', 'unverified']]);
   assert.equal(words([{conf: 'high', s: .5}, {conf: 'inferred', s: .5}])[0], 'not checked'); assert.match(words([{conf: 'high', s: .5}, {conf: 'inferred', s: .5}])[1], /by stake: 50%/);
   assert.equal(words([{conf: 'unmapped', off: 1, bid: 0}]), null); assert.equal(T.ownMapTag([]), '');
   // Home: the day's card and the brief's "Who was paid"; the copied brief says it too

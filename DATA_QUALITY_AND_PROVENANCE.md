@@ -1,9 +1,9 @@
 # Data quality and provenance (WP-024)
 
 How ConstraintIQ says what kind of figure it is showing and where it came from. The code is in `app/index.html`
-(`DQ`, `DS_ST`, `PROD_DQ`, `prodDq`, `dqRec`, `dqHtml`); the test is the headless "data status labels (WP-024)" test.
+(`DQ`, `DS_ST`, `PROD_DQ`, `prodDq`, `dqRec`, `dqHtml`); the tests are the headless "data status labels (WP-024)" and "mapped owners" tests.
 
-## The six labels
+## The seven labels
 
 | Label | Meaning | Examples |
 |---|---|---|
@@ -11,6 +11,7 @@ How ConstraintIQ says what kind of figure it is showing and where it came from. 
 | INDICATIVE | From an early settlement run: later runs (SF, R1 and on) will revise it. | Every Balancing Mechanism money figure (cashflows), the acceptance stack, system prices, saved daily snapshots |
 | ESTIMATED | Worked out from other data or a model, not measured or published as such. | Battery revenue's wholesale stream, Elexon's solar estimate, carbon intensity, past weather |
 | FORECAST | Published before the event (a forecast or a plan); not an outturn. | Demand, wind and solar forecasts, de-rated margins, boundary forecasts, physical notifications, draft BSUoS rates |
+| MAPPED | Joined to the figures by ConstraintIQ: owner groups come from its owner map, not from Elexon or NESO. | Owner groups, with how they were mapped (checked, by lead party, or from a name) |
 | INFERRED | Deduced by ConstraintIQ from a rule, not recorded by any source. | Owner groups taken from a lead party's name, transmission units' regions, REPD projects' regions |
 | UNVERIFIED | Recorded, but not checked against a source. | Owner map rows by lead party, approximate station sites |
 
@@ -18,7 +19,7 @@ A label is never a score. A dataset or product carries every label its records c
 
 ## Where the labels appear
 
-- **Datasets** (Data products, Datasets tab): each dataset's labels with the reason (`DS_ST`), a legend of all six
+- **Datasets** (Data products, Datasets tab): each dataset's labels with the reason (`DS_ST`), a legend of all seven
   (`dqLegend`, `#dqLeg`), and `data_status_labels` in the register CSV.
 - **Data products**: the product page's "Data status" row (its datasets' labels plus `PROD_DQ`), `provenance.status`
   in the schema JSON, and `# Data status:` in every product CSV.
@@ -27,6 +28,10 @@ A label is never a score. A dataset or product carries every label its records c
   next 48 hours.
 - **Figures**: ownership (station table, owner detail, asset profile), approximate sites, battery revenue's streams,
   forecast cards.
+- **Headline owner figures** (`ownMapTag`): one MAPPED label for each figure or table on Home, the Command Centre, the
+  station and owner tables, League tables and the asset profile, with the share of the money whose owner was checked
+  against a source. The hover text gives the rest (by lead party, from a name, no owner mapped). Owner CSVs carry the
+  label in `# Data status:` and the same words in a note (`ownMeta`).
 
 ## Record metadata
 
@@ -46,7 +51,7 @@ A label is never a score. A dataset or product carries every label its records c
 
 ConstraintIQ shows a confidence level only where the data carries one of its own:
 
-- **Ownership** (`OWN_CONF`): verified (checked against a source; no status label), high (in the owner map by lead
+- **Ownership** (`OWN_CONF`): verified (checked against a source; MAPPED only), high (in the owner map by lead
   party: UNVERIFIED), inferred (lead-party name rule: INFERRED), unmapped.
 - **Location**: site, or approximate (UNVERIFIED).
 - **Battery links**: reviewed or confident reach the app; probable links are not used.

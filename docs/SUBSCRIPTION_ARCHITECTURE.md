@@ -7,7 +7,7 @@ Prepared 21 December 2026. **Proposal only.** Nothing here is switched on. Payme
 | Part | State |
 |---|---|
 | Accounts | None. No sign-in and no server-side user records. Everything a user saves (dashboards, alerts, watchlist, saved areas, assessments, keys) stays in their own browser, or on their own computer in the desktop app |
-| Pro page (`#pgPro`, `renderPro`) | "Coming soon". Lists the planned additions with no prices; teams are pointed to `CONTACT` |
+| Pro page (`#pgPro`, `renderPro`) | "Coming soon". Lists the planned additions with no prices; teams are pointed to `ENQ` (`enquiries@constraintiq.uk`) |
 | Entitlement switch | `isPro()` is always `false` |
 | Free limits in code | Compare days 31 days (`cmpMax`); Owners over a period 184 days (`ownMax`); Battery revenue 92 days (`brMax`); watchlist 3 stations (`WATCH_FREE`); data product downloads locked on the public site (`DL_LOCK`: chart, schema and the first 100 rows shown) |
 | Other caps (product choices, not commercial) | Saved areas 10 (`AR_SAVE_MAX`); saved site assessments 6 (`SCR_CMP_MAX`); batteries side by side 5 (`BRC`); Europe zones compared 5 (`EU_CMP_MAX`); alert history 200 (`AL_KEEP`) |

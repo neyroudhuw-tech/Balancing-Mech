@@ -60,7 +60,8 @@ figures (`.num`, `font-variant-numeric: tabular-nums`) in tables.
 
 ## Layout and responsiveness
 
-- Desktop: menu (`#side`) beside the content; collapses to a 64 px icon rail (`bmw_rail`).
+- Desktop: menu (`#side`) beside the content; collapses to a 64 px icon rail (`bmw_rail`). Each page
+  has one line icon (`#ni-<page key>`, 24 px grid, 1.7 stroke, `currentColor`), used in the menu and on Home; no initials.
 - Under 900 px the header is one row (Menu, name, bell) above the day's controls; under 768 px the menu is a drawer.
 - From 901 px the bell stays on the date controls' row (WP-003).
 - Breakpoints in use: 640, 700, 760, 767, 820, 860, 900, 1000, 1100, 1280 px. Check new layouts at 390, 1024, 1280

@@ -52,7 +52,7 @@ Source: About page, "Privacy". What the code does, checked against the page (see
 | Postcode | postcodes.io, only when typed | Your area keeps the council; the site assessment keeps the sector, rounded to 0.01° |
 | ENTSO-E token, national keys, Claude key | The browser (not encrypted; can be session-only); the desktop app encrypts with Windows where it can | Until removed |
 | Tile settings and summed-up figures (AI help) | Anthropic, with the user's own key | Anthropic's terms |
-| Correction emails | Cloudflare Email Routing forwards `corrections@constraintiq.uk` to the owner | In the owner's mailbox |
+| Correction and enquiry emails | Cloudflare Email Routing forwards `corrections@constraintiq.uk` and `enquiries@constraintiq.uk` to the owner | In the owner's mailbox; the About page says they are deleted within 12 months of the last one |
 
 Points where the product and the law meet (stated as facts about the product, not conclusions):
 - The hashed visitor code is made from an IP address and user agent. Under UK GDPR, pseudonymised data can still be personal data. The page does not name a lawful basis. Since December 2026 the code also ties together the pages one visitor opens in a day, so the point matters more. A solicitor should also say whether the message the page sends when it is used counts as access to the visitor's device under the Privacy and Electronic Communications Regulations; it stores nothing there.
@@ -125,9 +125,9 @@ A paid API, if ever offered, would need (**Legal review**): API terms with usage
 
 ## 9. Customer information
 
-None is held: no accounts, no payments, no mailing list. Alerts' email is a `mailto:` draft the user's own mail program sends; the address is kept only in the user's browser. The locked-download note and Pro send people to `corrections@constraintiq.uk` by email, which reaches the owner's mailbox through Cloudflare Email Routing.
+None is held: no accounts, no payments, no mailing list. Alerts' email is a `mailto:` draft the user's own mail program sends; the address is kept only in the user's browser. The locked-download note and Pro send people to `enquiries@constraintiq.uk` by email (corrections have their own address), which reaches the owner's mailbox through Cloudflare Email Routing.
 
-Enquiries about data access arrive in a personal mailbox. **Legal review** of how long to keep them and whether the privacy page should say so. Pro would add customer records (Stripe) and need its own section.
+Enquiries about data access arrive in a personal mailbox. Since 26 December 2026 the privacy text says so, that addresses are used only to reply or to say when Pro opens, and that emails are deleted within 12 months of the last one; the owner has to keep to that. **Legal review** of the period and the wording. Pro would add customer records (Stripe) and need its own section.
 
 ## 10. Liability provisions
 
