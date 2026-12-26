@@ -136,6 +136,9 @@ test('pages: the latest day, a missing day, stations, the league, sitemap, RSS a
   assert.equal(JSON.parse(r.text).v, 1); assert.match(r.res.headers.get('content-type'), /json/); assert.match(r.res.headers.get('cache-control'), /max-age=600/);
   r = await get('/data/batteries.json');
   assert.equal(r.res.status, 404, 'not saved yet'); assert.match(r.res.headers.get('cache-control'), /max-age=30/);
+  // what the dashboard opens on; nothing else under /data/day/ reaches the branch
+  for (const f of ['light', 'ref', 'day/2026-12-02']) assert.equal((await get(`/data/${f}.json`)).res.status, 404, f);
+  for (const f of ['day/latest', 'day/..%2Findex', 'day/2026-12-02x']) assert.notEqual((await get(`/data/${f}.json`)).text, 'null', f);
   r = await get('/robots.txt');
   assert.match(r.text, /Sitemap: https:\/\/constraintiq\.uk\/sitemap\.xml/);
 });

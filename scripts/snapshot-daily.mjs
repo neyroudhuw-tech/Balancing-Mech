@@ -3,6 +3,9 @@
 // given folder. Then it adds them up into index.json (one line per day), league.json (this winter and this month)
 // and stations/<key>.json, saves each day's battery figures (batt/<date>.json) and what League tables and Battery
 // revenue open on (owners.json, batteries.json), and draws a link preview card per day (og/<date>.png) with headless Chrome or Edge.
+// It also saves what the dashboard opens on without asking Elexon: each day's source rows (full/<date>.json, the
+// page's own packDay), the last LIGHT_DAYS days' totals (light/<date>.json, together in light.json) and the unit list
+// (ref.json).
 // worker/pages.mjs turns these into /day/<date>, /station/<key>, /league, the sitemap and the RSS feed.
 //
 //   node scripts/snapshot-daily.mjs <folder> [all | date…]
@@ -16,7 +19,7 @@ import {pathToFileURL} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 
-export const FROM = '2026-10-01', BACKFILL = 100, KEEP_SERIES = 92, TOP = 25, BATT_DAYS = 30, BATT_KEEP = 40;
+export const FROM = '2026-10-01', BACKFILL = 100, KEEP_SERIES = 92, TOP = 25, BATT_DAYS = 30, BATT_KEEP = 40, LIGHT_DAYS = 31;
 const isDate = d => /^\d{4}-\d\d-\d\d$/.test(d || '');
 const shift = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const londonToday = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/London'}).format(new Date());
@@ -171,7 +174,7 @@ async function main(folder, asked) {
   const html = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
   const vc = new VirtualConsole();
   vc.on('error', m => process.stderr.write('page: ' + String(m).slice(0, 200) + '\n'));
-  const T = {noProxy: true};
+  const T = {noProxy: true, keepRaw: true};
   const dom = new JSDOM(html, {url: 'http://localhost/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc, beforeParse(w) {
     w.__bmwTest = T;
     w.ResizeObserver = class { observe() {} disconnect() {} };
@@ -183,18 +186,31 @@ async function main(folder, asked) {
   const until = async (f, ms) => { const t = Date.now(); while (!f()) { if (Date.now() - t > ms) throw new Error('timed out'); await new Promise(r => setTimeout(r, 300)); } };
   // the page loads yesterday by itself at start-up: let that finish first
   await until(() => w.document.readyState === 'complete' && T.daySnap && (T.MODEL() || /Could not/.test($('#statusText').textContent)) && !$('#go').disabled, 5 * 60e3);
+  // the source rows of the day just loaded, packed for the dashboard; a day with a part missing keeps its earlier copy
+  const fd = join(folder, 'full'), first = T.rawDay; mkdirSync(fd, {recursive: true});
+  const pack = D => {
+    const raw = [T.rawDay, first].find(r => r?.D === D);
+    try { if (!raw) throw new Error('its source rows were not kept'); writeFileSync(join(fd, D + '.json'), JSON.stringify(T.packDay(raw))); return true; }
+    catch (e) { warn(`${D}: the dashboard's copy was not saved (${e.message})`); return false; }
+  };
+  const load = async D => {
+    $('#date').value = D;
+    $('#form').dispatchEvent(new w.Event('submit', {cancelable: true}));
+    await new Promise(r => setTimeout(r, 200));
+    try { await until(() => !$('#go').disabled, 10 * 60e3); } catch (e) { warn(`${D} timed out`); return null; }
+    const M = T.MODEL();
+    if (!M || M.D !== D) { warn(`${D} did not load: ${$('#statusText').textContent}`); return null; }
+    return M;
+  };
   const browser = findBrowser(), land = T.GB?.land, fonts = new URL('../app/fonts', import.meta.url).href;
   if (!browser) console.warn('No Chrome or Edge found (set CHROME): no preview cards this time.');
   let n = 0;
   for (const D of todo) {
     const t0 = Date.now();
-    $('#date').value = D;
-    $('#form').dispatchEvent(new w.Event('submit', {cancelable: true}));
-    await new Promise(r => setTimeout(r, 200));
-    try { await until(() => !$('#go').disabled, 10 * 60e3); } catch (e) { warn(`${D} timed out`); continue; }
-    const M = T.MODEL();
-    if (!M || M.D !== D) { warn(`${D} did not load: ${$('#statusText').textContent}`); continue; }
+    const M = await load(D);
+    if (!M) continue;
     if (M.cfOff <= 0 && !M.trdCost) { console.warn(D, 'has no balancing data yet'); continue; }
+    pack(D);
     const s = T.daySnap(M, [...hist.values()].filter(x => x.D < D));
     if (s.fail.length && have.has(D) && !all) { warn(`${D} partly failed (${s.fail.join(', ')}): kept the earlier snapshot`); continue; }
     if (s.fail.length) warn(`${D} saved with parts missing: ${s.fail.join(', ')}`);
@@ -204,6 +220,24 @@ async function main(folder, asked) {
     n++;
     console.log(`${D}: ${fmtM(s.total)}, ${s.st.length} stations${s.fail.length ? ', missing ' + s.fail.join(', ') : ''} (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
   }
+  // earlier days whose page was saved before the dashboard's copies began: the copy alone, BACKFILL at a time
+  const noPack = [...have].filter(D => !existsSync(join(fd, D + '.json'))).sort().reverse().slice(0, BACKFILL);
+  for (const D of noPack) if (await load(D)) pack(D);
+  // day totals and station payments for the comparisons with the days before
+  const ld = join(folder, 'light'); mkdirSync(ld, {recursive: true});
+  const lHave = () => readdirSync(ld).filter(f => f.endsWith('.json')).map(f => f.slice(0, 10)), ls = new Set(lHave());
+  for (let i = LIGHT_DAYS; i >= 1; i--) {
+    const D = shift(londonToday(), -i); if (ls.has(D) && i > 3) continue;
+    try {
+      const made = new Date().toISOString(), c = await T.loadLight(D);
+      if (!(c.off > 0) || !c.trdOk) throw new Error('not complete yet');
+      writeFileSync(join(ld, D + '.json'), JSON.stringify({made, ...c}));
+    } catch (e) { (i > 1 ? warn : console.warn)(`${D}: day totals not saved (${e.message})`); }
+  }
+  for (const D of lHave()) if (D < shift(londonToday(), -LIGHT_DAYS)) rmSync(join(ld, D + '.json'));
+  writeFileSync(join(folder, 'light.json'), JSON.stringify({v: 1, days: lHave().sort().map(D => JSON.parse(readFileSync(join(ld, D + '.json'), 'utf8')))}));
+  try { const c = JSON.parse(w.localStorage.getItem('bmw_ref')); if (c.u.length > 1000) writeFileSync(join(folder, 'ref.json'), JSON.stringify({v: 1, made: new Date(c.t).toISOString(), u: c.u})); }
+  catch (e) { warn(`the unit list was not saved (${e.message})`); }
   // battery figures, a day at a time: the last three days again, and any of the last BATT_DAYS not saved yet
   const bd = join(folder, 'batt'); mkdirSync(bd, {recursive: true});
   const bHave = () => readdirSync(bd).filter(f => f.endsWith('.json')).map(f => f.slice(0, 10)), y = shift(londonToday(), -1), bs = new Set(bHave());

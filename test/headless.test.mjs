@@ -6615,3 +6615,49 @@ test('films: the welcome film on Home waits to be pressed, keeps playing through
   let paused = 0; Object.defineProperty(v, 'paused', {get: () => false}); v.pause = () => paused++;
   w.document.querySelector('#side a[data-key="overview"]').click(); assert.equal(paused, 1);
 });
+
+test('saved days: the dashboard opens on the copy the daily job keeps, with the same figures and nothing fetched from Elexon', async () => {
+  const a = await openPage();
+  await a.until(() => a.T.MODEL()); a.T.keepRaw = true;
+  const D = a.T.MODEL().D, fresh = await a.T.loadDay(D, () => {}, true), copy = JSON.parse(JSON.stringify(a.T.packDay(a.T.rawDay)));
+  assert.equal(copy.D, D); assert.ok(!JSON.stringify(copy).includes('bidOfferPairCashflows'));
+  // a day with a part missing is never saved
+  assert.throws(() => a.T.packDay({...a.T.rawDay, meta: {...a.T.rawDay.meta, failed: ['dis']}}), /did not load/);
+  assert.throws(() => a.T.packDay({...a.T.rawDay, meta: {...a.T.rawDay.meta, stackFail: 1}}), /did not load/);
+  const lights = [];
+  for (let i = 1; i <= 7; i++) lights.push({made: new Date().toISOString(), ...await a.T.loadLight(new Date(Date.parse(D + 'T12:00Z') - i * 864e5).toISOString().slice(0, 10))});
+
+  const files = {[`/data/day/${D}.json`]: copy, '/data/light.json': {v: 1, days: JSON.parse(JSON.stringify(lights))}};
+  const open = u => Object.entries(files).find(([k]) => u.endsWith(k))?.[1];
+  const p = await openPage({saved: true, compare: true, open}), {T, $, w, until} = p;
+  await until(() => /Compared with 7 of the seven days before/.test(p.text($('#ccStatus'))));
+  const M = T.MODEL(), near = (x, y, k) => assert.ok(x === y || Number.isNaN(x) && Number.isNaN(y) || Math.abs(x - y) <= 1e-6 * Math.max(1, Math.abs(x)), `${k}: ${x} against ${y}`);
+  assert.equal(M.saved, true); assert.equal(p.counts.cashflows, 0, 'no cashflows fetched, for the day or the seven before');
+  for (const k of ['cfOff', 'cfBid', 'offVol', 'offCost', 'midAvg', 'trdCost', 'trdVol', 'nSP', 'top8Share', 'created', 'cfCreated']) near(fresh[k], M[k], k);
+  assert.deepEqual(M.stations.map(s => s.key).join(), fresh.stations.map(s => s.key).join());
+  fresh.rows.forEach((r, i) => { for (const k in r) near(r[k], M.rows[i][k], `half-hour ${r.sp} ${k}`); });
+  fresh.stations.forEach((s, i) => { for (const k of ['off', 'bid', 'vol', 'cost', 'sys']) near(s[k], M.stations[i][k], s.key + ' ' + k); });
+  assert.equal(M.hold.length, fresh.hold.length); fresh.hold.forEach((h, i) => { near(h.bmOnly, M.hold[i].bmOnly, 'hold'); near(h.mel, M.hold[i].mel, 'hold'); });
+  for (const k of ['mix', 'bnd', 'warns']) assert.equal(JSON.stringify(M[k]), JSON.stringify(fresh[k]), k);
+  assert.match(p.text($('#ccStatus')), /ConstraintIQ's copy, saved .*Load day fetches it again/);
+  // Load day on the same day asks Elexon
+  $('#form').dispatchEvent(Object.assign(new w.Event('submit', {cancelable: true}), {submitter: $('#go')}));
+  await until(() => T.MODEL() !== M);
+  assert.ok(!T.MODEL().saved); assert.ok(p.counts.cashflows > 0);
+  assert.deepEqual(p.errors, []);
+
+  // an old copy that Elexon may have revised is shown, then replaced
+  files[`/data/day/${D}.json`] = {...copy, made: new Date(Date.parse(D + 'T12:00Z')).toISOString()};
+  if (!T.savedFresh(D, files[`/data/day/${D}.json`].made)) {
+    const q = await openPage({saved: true, open}); await q.until(() => q.T.MODEL() && !q.T.MODEL().saved);
+    assert.ok(q.counts.cashflows > 0); assert.deepEqual(q.errors, []);
+  }
+  // no copy, or one the page can't use: the day comes from Elexon as before
+  for (const bad of [undefined, {v: 0}, {...copy, v: 99}, {...copy, D: '2026-10-02'}, {...copy, stack: null}]) {
+    files[`/data/day/${D}.json`] = bad;
+    const q = await openPage({saved: true, open}); await q.until(() => q.T.MODEL());
+    assert.ok(!q.T.MODEL().saved); near(fresh.cfOff, q.T.MODEL().cfOff, 'cfOff'); assert.deepEqual(q.errors, []);
+  }
+  // Elexon revises a day until just after midnight two days later
+  assert.equal(T.dayFinal('2026-12-20', '2026-12-22T00:30Z'), false); assert.equal(T.dayFinal('2026-12-20', '2026-12-22T01:10Z'), true);
+});
