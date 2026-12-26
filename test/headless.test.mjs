@@ -3253,27 +3253,32 @@ test('costs do not load in the tests unless asked, and a NESO failure is named',
   assert.ok(q.logs.some(l => /balancing costs from NESO/.test(l)));
 });
 
-test('evidence page: each finding with a number, what it points to and what the data cannot show', async () => {
+const EV_SIX = ['What was observed', 'Where', 'How often', 'What it cost', 'What might be worth investigating', 'What would show improvement', 'What the data can\'t show'];
+const evHeads = c => [...c.querySelectorAll('.evseen h4, .evp > h4, :scope > h4')].map(h => h.firstChild.textContent.trim());
+test('evidence page: each finding in the same six parts, with what the data cannot show', async () => {
   const p = await openPage({costs: true}), {$, w, text} = p;
   await p.until(() => /balancing the grid cost/.test(text($('#costBody'))));
   $('#side [data-pg=evidence]').click();
   assert.equal($('#pgEvidence').hidden, false);
   assert.equal($('#side [data-pg=evidence]').getAttribute('aria-current'), 'page');
   const t = text($('#evBody'));
-  assert.match(t, /1\. Constraints are the largest balancing cost ?[^·]*to Mon, 23 Nov 2026 · total cost over 12 months, as NESO publishes it ?Constraints cost £36\.5m in the 12 months to Mon, 23 Nov 2026: 87% of all balancing costs/);
+  assert.match(t, /1\. Constraints are the largest balancing cost ?[^·]*to Mon, 23 Nov 2026 · total cost over 12 months, as NESO publishes it ?What was observedConstraints cost £36\.5m in the 12 months to Mon, 23 Nov 2026: 87% of all balancing costs/);
   assert.match(t, /Lines running full \(thermal constraints\) were 90%/);
-  assert.match(t, /2\. Paying the north to turn down and the south to turn up ?.* · total paid on one day, indicative settlement ?On .*, NESO paid no unit in Scotland to turn down, and £[\d.]+[km]? to stations in England and Wales to turn up/);
+  assert.match(t, /Constraints were the largest of NESO's six cost categories on 365 of 365 days\./);
+  assert.match(t, /2\. Paying the north to turn down and the south to turn up ?.* · total paid on one day, indicative settlement ?What was observedOn .*, NESO paid no unit in Scotland to turn down, and £[\d.]+[km]? to stations in England and Wales to turn up/);
   // the fake day has no stack volumes or market index, so findings 3 and 4 are left out rather than shown empty
   assert.doesNotMatch(t, /3\. |4\. High prices/);
   assert.match(t, /5\. What it means for a household/);
-  assert.match(t, /6\. What would help, and where ?.* · total paid on one day, indicative settlement ?On .*, NESO paid £0 to turn plant down, and £[\d.]+[km]? to turn plant up.*Reinforce the grid.*Batteries and storage.*Plant and demand that would gain/);
-  assert.equal(w.document.querySelectorAll('#evBody .evcard').length, 7, 'four findings, what the data can\'t settle, the market checks and the Gate 2 briefing');
+  assert.match(t, /6\. What would help, and where ?.* · total paid on one day, indicative settlement ?What was observedOn .*, NESO paid £0 to turn plant down, and £[\d.]+[km]? to turn plant up.*Reinforce the grid.*Batteries and storage.*Plant and demand that would gain/);
+  assert.equal(w.document.querySelectorAll('#evBody .evcard').length, 8, 'four findings, what the data can\'t settle, the download, the market checks and the Gate 2 briefing');
   // the findings come before the records behind them, and the buttons at the top name only what is there
   const order = [...w.document.querySelectorAll('#evBody .evcard[id]')].map(x => x.id);
-  assert.deepEqual(order, ['ev1', 'ev2', 'ev5', 'ev6', 'evChk', 'evG2']);
+  assert.deepEqual(order, ['ev1', 'ev2', 'ev5', 'ev6', 'evDl', 'evChk', 'evG2']);
   assert.deepEqual([...w.document.querySelectorAll('#evBody [data-evjump]')].map(b => b.dataset.evjump).sort(), [...order].sort());
   assert.match(text($('#evG2')), /constraints at £36\.5m in the 12 months to Mon, 23 Nov 2026, 87% of all balancing costs/, 'the briefing works the cost out from NESO\'s data');
-  for (const c of w.document.querySelectorAll('#evBody .evcard:not(#evG2):not(#evChk)')) if (!/can't settle/.test(text(c))) assert.match(text(c), /What it points to.*What the data can't show/s);
+  const L = [...w.document.querySelectorAll('#evBody .evf')]; assert.equal(L.length, 4);
+  for (const c of L) assert.deepEqual(evHeads(c), EV_SIX, c.id);
+  assert.match(text($('#ev2 .evp-often')), /Left out\. One day can't show how often it happens\./); assert.match(text($('#ev2 .evp-better')), /Left out\. One day can't show a change\./);
   assert.ok(w.document.querySelectorAll('#evMon .pbars .l').length >= 12, 'constraint cost by month');
 });
 
@@ -6926,8 +6931,10 @@ test('winter by default: What needs fixing and Where to build open on the saved 
   assert.match(text($('#sitBody')), /turn-down money per MW built or being built, added up over the 3 days/);
   // What needs fixing takes the same period; its one-day findings say so
   $('#side a[data-key=evidence]').click();
-  assert.match(text($('#ev2')), /1 Oct 2026 to .*3 Dec 2026 · total paid over 3 days \(61 more days have no complete figures\), indicative settlement ?From .*, NESO paid £6\.00m to stations in Scotland to turn down, and £\d[^ ]* to stations in England and Wales to turn up\. On the latest day loaded/);
+  await until(() => $('#ev2 .big'));
+  assert.match(text($('#ev2')), /1 Oct 2026 to .*3 Dec 2026 · total paid over 3 days \(61 more days have no complete figures\), indicative settlement ?What was observedFrom .*, NESO paid £6\.00m to stations in Scotland to turn down, and £\d[^ ]* to stations in England and Wales to turn up\. On the latest day loaded/);
   assert.match(text($('#ev6')), /100% of it to stations in Scotland/);
+  assert.match(text($('#ev2 .evp-often')), /Left out\. The daily record did not load/, 'no record: the part says so');
   // one day, on both pages, and in the link
   $('#evBody [data-perv=day]').click();
   assert.equal(new URL(w.location.href).searchParams.get('basis'), 'day');
@@ -6947,6 +6954,70 @@ test('winter by default: What needs fixing and Where to build open on the saved 
   // no saved winter: the day, as before
   const n = await openPage({url: 'https://constraintiq.uk/?p=siting', saved: true, open: u => /owners\.json$/.test(u) ? {v: 0} : undefined});
   await n.until(() => /Figures for one day/.test(n.$('#sitBody').textContent)); assert.equal(n.$('#sitBody [data-perv]'), null);
+});
+
+// 1 October to 20 December: a day missing, a day with no stack, quiet days, days over the price rule
+const fndDays = () => {
+  const out = [], st = (k, n, r, f, off, bid, x = {}) => ({k, n, r, f, l: '', o: '', off, bid, ov: off / 100, oc: off, bv: 0, ...x});
+  for (let i = 0; i < 81; i++) {
+    const D = new Date(Date.UTC(2026, 9, 1 + i)).toISOString().slice(0, 10); if (D === '2026-11-10') continue;
+    const hot = i % 27 === 5, quiet = i % 9 === 4, nov = D >= '2026-11-21';
+    out.push({D, off: 5e6, bid: 3e5, mid: 100, gasMWh: 9000, batMWh: nov ? 1000 : 500, gasGbp: 9e5, batGbp: 5e4, fail: D === '2026-11-12' ? ['stack'] : [],
+      st: [st('MOWEO', 'Moray East', '_P', 'Wind', 0, quiet ? 5e4 : nov ? 2e5 : 4e5), st('SEAB', 'Seabank', '_L', 'Gas (CCGT)', 5e6, 0, hot ? {ov: 1e4, oc: 6e6} : {}), st('LEAF', 'Leaf', '_J', 'Wind', 0, 6e4)]});
+  }
+  return out;
+};
+test('findings: six parts from the daily record, and a report, a CSV and a link that agree with the page', async () => {
+  const S = await import('../scripts/snapshot-daily.mjs'), days = fndDays(), F = S.findingsFile(days, '2026-12-21T07:45Z');
+  const O = S.ownersFile(days.map(d => ({...d, trd: 0})), '2026-12-21T07:45Z');
+  const open = u => u.endsWith('/data/findings.json') ? F : u.endsWith('/data/owners.json') ? O : undefined;
+  const p = await openPage({url: 'https://constraintiq.uk/?p=evidence', saved: true, costs: true, open}), {$, w, T, text, until, errors, blobText} = p, all = q => [...w.document.querySelectorAll(q)];
+  $('#oFrom').value = '2026-10-01';
+  await until(() => $('#ev1 .big') && $('#ev3') && $('#ev2 .evp-often'));
+  assert.deepEqual(all('#evBody .evf').map(c => c.id), ['ev1', 'ev2', 'ev3', 'ev4', 'ev5', 'ev6']);
+  for (const c of all('#evBody .evf')) assert.deepEqual(evHeads(c), EV_SIX, c.id);
+  // each part gives its dates, or a reason where it has none
+  for (const h of all('#evBody .evp')) if (!h.classList.contains('evp-look')) assert.ok(/\d{4}/.test(text(h.querySelector('.evd'))) || /Left out\. \S/.test(text(h)), text(h).slice(0, 80));
+  // the page counts days as the daily job does, and never counts the missing day
+  for (const k of Object.keys(F.sums)) assert.deepEqual({...T.fndSums(F.days, k, F.a, F.b)}, F.sums[k], k);
+  assert.equal(F.sums.ns.known, 80); assert.ok(F.missing.includes('2026-11-10'));
+  assert.match(text($('#ev2 .evp-often')), new RegExp(`It held on ${F.sums.ns.held} of 80 days, at most ${F.sums.ns.run} days in a row .* 1 day has no data and counts as neither`));
+  assert.match(text($('#ev3 .evp-often')), /It held on 79 of 79 days\. 2 days have no data and count as neither/);
+  assert.equal(all('#ev2 .fst i').length, 81); assert.equal(all('#ev2 .fst i.x').length, 1); assert.equal(all('#ev3 .fst i.x').length, 2);
+  const nov = text(all('#ev2 .fmon tbody tr')[1]); assert.match(nov, /^Nov\d+ of 29£/);
+  // findings 3 and 4 cover the winter, and 4 keeps its own fixed limit whatever the page's threshold is
+  assert.match(text($('#ev3 .evper')), /1 Oct 2026 to .*20 Dec 2026 · MWh accepted over 79 days/);
+  assert.match(text($('#ev4 .big')), /On 3 of 79 days, at least one station was paid an average of 5× the market price or more for turning up: £15\.0m in all/);
+  assert.match(text($('#ev4 .evp-where')), /1 station\. Paid most: .*Seabank.* \(£15\.0m\)/);
+  // improvement is a number from the record: the last 30 days against the 30 before
+  assert.match(text($('#ev3 .evp-better')), /21 Nov to 20 Dec 2026, against 22 Oct to 20 Nov 2026.*Batteries' share: 10\.0%, against 5\.3%/);
+  assert.match(text($('#ev1 .evp-better')), /against a year earlier/);
+  // the CSV: every number the page words, and the same text once formatted
+  $('[data-evdl=csv]').click(); const csv = await blobText(), rows = T.evCsvRows();
+  assert.equal(rows[0].join(), 'finding,title,part,measure,value,unit,from,to,note'); assert.ok(rows.length > 60);
+  const f2 = v => T.fmtM(v), seen = r => { const c = text($(`#ev${r[0]}`)); return r[5].startsWith('£') && !/MWh|a year/.test(r[5]) ? c.includes(f2(r[4])) : r[5] === 'days' ? c.includes(String(r[4])) : r[5] === '%' ? c.includes(Math.round(Math.abs(r[4])) + '%') || c.includes(r[4].toFixed(1) + '%') : true; };
+  for (const r of rows.slice(1)) assert.ok(r[4] === '' || seen(r), 'on the page: ' + r.join());
+  for (const r of rows.slice(1)) assert.ok(r[3] === 'Left out' ? r[8] : r[6] && r[7], 'dates: ' + r.join());
+  assert.ok(csv.startsWith(rows[0].join())); assert.match(csv, /# Dates: Balancing Mechanism: 1 Oct to 20 Dec 2026 \(80 days with data\); NESO's balancing costs: .*23 Nov 2026/);
+  assert.match(csv, /# Rule: Finding 2: More than £100k .* Limits set 26 Dec 2026/); assert.match(csv, /# Limit, finding 4: /); assert.match(csv, /# Cite: ConstraintIQ, ""?"?What needs fixing: six findings/); assert.match(csv, /# Source: ConstraintIQ/);
+  // the report: every standard part, the same words as the page, and a link to the same dates
+  $('[data-evdl=report]:not([data-fmt])').click(); const rep = await blobText(), doc = new w.DOMParser().parseFromString(rep, 'text/html');
+  assert.deepEqual(jMissing(T, rep), []); assert.doesNotMatch(rep, /<script|<button|On the latest day loaded/); assert.match(rep, /How to cite this/);
+  for (const [i, sec] of [...doc.querySelectorAll('section:not(.cq-std)')].entries()) { assert.equal(sec.querySelector('.evgrid').textContent, $(`#ev${i + 1} .evgrid`).textContent, 'finding ' + (i + 1)); }
+  const link = [...doc.querySelectorAll('.cq-meta a')].at(-1).getAttribute('href');
+  assert.match(link, /^https:\/\/constraintiq\.uk\/\?p=evidence&from=2026-10-01&to=2026-12-20&costs=2026-11-23$/); assert.ok(csv.includes('# View: ' + link));
+  assert.ok($('[data-evdl=report][data-fmt=pdf]')); assert.deepEqual(errors, []);
+  const was = all('#evBody .evf').map(c => text(c).replace(/ On the latest day loaded.*?turn up\./, ''));
+  // later, with more days saved, the link still opens on the report's dates; the reader can go to the latest
+  const more = [...days, {...days.at(-1), D: '2026-12-21'}, {...days.at(-1), D: '2026-12-22'}], F2 = S.findingsFile(more, 'T'), O2 = S.ownersFile(more.map(d => ({...d, trd: 0})), '2026-12-23T07:45Z');
+  const q = await openPage({url: link, saved: true, costs: true, open: u => u.endsWith('/data/findings.json') ? F2 : u.endsWith('/data/owners.json') ? O2 : undefined}), at = () => q.$('#evBody [data-perv][aria-pressed=true]');
+  await q.until(() => q.$('#ev1 .big') && q.$('#ev3') && q.$('#ev2 .evp-often') && at());
+  assert.deepEqual([...q.w.document.querySelectorAll('#evBody .evf')].map(c => q.text(c)), was);
+  assert.match(q.text(at()), /^The link's dates: 1 Oct to 20 Dec 2026/); assert.equal(new URL(q.w.location.href).searchParams.get('to'), '2026-12-20');
+  q.$('#evBody [data-perv=period]').click(); assert.match(q.text(q.$('#ev2 .evper')), /22 Dec 2026/); assert.equal(new URL(q.w.location.href).searchParams.get('from'), null);
+  // dates the record doesn't hold: the latest figures, and it says so
+  const r = await openPage({url: 'https://constraintiq.uk/?p=evidence&from=2026-08-01&to=2026-10-10', saved: true, open});
+  await r.until(() => r.$('#ev2 .evp-often') && r.$('#evBody [data-perv]')); assert.match(r.text(r.$('#evBody')), /The link asked for 1 Aug to 10 Oct 2026\. The daily record covers 1 Oct to 20 Dec 2026/);
 });
 
 test('films: the welcome film on Home waits to be pressed, keeps playing through a redraw and pauses on leaving', async () => {

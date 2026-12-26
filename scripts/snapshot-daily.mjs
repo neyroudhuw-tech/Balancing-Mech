@@ -2,7 +2,7 @@
 // each day the way the dashboard does, and saves the page's own figures for it (daySnap) as days/<date>.json in the
 // given folder. Then it adds them up into index.json (one line per day), league.json (this winter and this month)
 // and stations/<key>.json, saves each day's battery figures (batt/<date>.json) and what League tables and Battery
-// revenue open on (owners.json, batteries.json), and draws a link preview card per day (og/<date>.png) with headless Chrome or Edge.
+// revenue open on (owners.json, batteries.json) and how often each finding held (findings.json), and draws a link preview card per day (og/<date>.png) with headless Chrome or Edge.
 // It also saves what the dashboard opens on without asking Elexon: each day's source rows (full/<date>.json, the
 // page's own packDay), the last LIGHT_DAYS days' totals (light/<date>.json, together in light.json) and the unit list
 // (ref.json).
@@ -113,6 +113,55 @@ export function batteriesFile(days, made = new Date().toISOString().slice(0, 16)
   const a = shift(b, 1 - BATT_DAYS), use = days.filter(d => d.D >= a).sort((x, y) => x.D.localeCompare(y.D)), have = new Set(use.map(d => d.D)), missing = [];
   for (let d = a; d <= b; d = shift(d, 1)) if (!have.has(d)) missing.push(d);
   return {v: 1, made, a, b, missing, days: use};
+}
+
+// A daily record for the findings on What needs fixing: each day's measures, added up from the saved days, and whether the
+// finding held that day. 1 and 5 use NESO's own daily costs, which the page loads, so they aren't here.
+// The limits were agreed on 26 December 2026 with the days before it in view, so FIND_SET says from when a rule is judged on
+// new days. Changing a limit or a rule: change it here and add a row to FIND_LOG; every day is worked out again.
+export const FIND_SET = '2026-12-26';
+export const FIND_RULES = {
+  ns: {n: 2, name: 'North paid down, south paid up', rule: 'More than £100k paid to turn down in Scotland and more than £1m paid to turn up in England and Wales on the same day', down: 1e5, up: 1e6},
+  gas: {n: 3, name: 'Gas against batteries', rule: 'Gas turned up more MWh than batteries that day'},
+  hi: {n: 4, name: 'High prices', rule: "A station's accepted turn-up averaged five times the day's market price or more", x: 5},
+  sc: {n: 6, name: 'Scotland\'s share of turn-down', rule: 'More than half of the money paid to turn down went to stations in Scotland that day'}};
+export const FIND_LOG = [{date: FIND_SET, rule: 'all', change: 'First set, with the days from 1 October to 25 December 2026 in view'}];
+export const FIND_REGS = ['_P', '_N', '_F', '_G', '_M', '_D', '_B', '_E', '_A', '_K', '_C', '_J', '_H', '_L'];
+const isScot = r => r === '_P' || r === '_N';
+export function findingDay(d) {
+  const zero = () => FIND_REGS.map(() => 0), dn = zero(), up = zero(), gu = zero(), hi = [], noStack = (d.fail || []).includes('stack');
+  let dnO = 0, upO = 0;   // paid outside the 14 regions (interconnectors, units with no region)
+  for (const r of d.st) {
+    const i = FIND_REGS.indexOf(r.r), v = Math.max(0, r.bid), u = Math.max(0, r.off);
+    if (i < 0) { dnO += v; upO += u; continue; }
+    dn[i] += v; up[i] += u; if (/^Gas/.test(r.f)) gu[i] += u;
+  }
+  // a price needs the settlement stack and the market price: without either the day is unknown, not quiet
+  const priced = !noStack && d.mid > 0;
+  if (priced) for (const r of d.st) if (r.off > 0 && r.ov > 0 && r.oc / r.ov / d.mid >= FIND_RULES.hi.x) hi.push([r.k, r.off, Math.round(r.oc / r.ov / d.mid * 10) / 10]);
+  hi.sort((a, b) => b[1] - a[1]);
+  const sum = (a, f) => a.reduce((s, v, i) => s + (f(FIND_REGS[i]) ? v : 0), 0), scot = sum(dn, isScot), south = sum(up, r => !isScot(r)), all = sum(dn, () => true) + dnO;
+  const mix = noStack || d.gasMWh == null || d.batMWh == null ? null : [d.gasMWh, d.batMWh, d.gasGbp, d.batGbp];
+  return {D: d.D, off: d.off, dn, dnO, up, upO, gu, mix, hi: priced ? hi : null,
+    h: {ns: scot > FIND_RULES.ns.down && south > FIND_RULES.ns.up, gas: mix && mix[0] > mix[1], hi: priced ? hi.length > 0 : null, sc: scot > all / 2}};
+}
+// how often each finding held: days known, days held and the longest run. A missing day ends a run, because nobody knows
+export function findingSums(days, a, b) {
+  const by = new Map(days.map(d => [d.D, d])), out = {};
+  for (const k of Object.keys(FIND_RULES)) {
+    const o = out[k] = {known: 0, held: 0, run: 0, from: null, to: null}; let n = 0, start = null;
+    for (let D = a; D <= b; D = shift(D, 1)) {
+      const v = by.get(D)?.h[k]; if (v != null) o.known++;
+      if (v) { o.held++; if (!n) start = D; if (++n > o.run) Object.assign(o, {run: n, from: start, to: D}); } else n = 0;
+    }
+  }
+  return out;
+}
+export function findingsFile(days, made = new Date().toISOString().slice(0, 16) + 'Z') {
+  const use = [...days].filter(d => d.D >= FROM && (d.off > 0 || d.bid)).sort((x, y) => x.D.localeCompare(y.D)); if (!use.length) return null;
+  const b = use.at(-1).D, have = new Set(use.map(d => d.D)), missing = [], rec = use.map(findingDay);
+  for (let D = FROM; D <= b; D = shift(D, 1)) if (!have.has(D)) missing.push(D);
+  return {v: 1, made, a: FROM, b, missing, set: FIND_SET, rules: FIND_RULES, log: FIND_LOG, regs: FIND_REGS, sums: findingSums(rec, FROM, b), days: rec};
 }
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -255,6 +304,7 @@ async function main(folder, asked) {
   writeFileSync(join(folder, 'index.json'), JSON.stringify(A.index));
   writeFileSync(join(folder, 'league.json'), JSON.stringify(A.league));
   writeFileSync(join(folder, 'stations.json'), JSON.stringify(A.stations));
+  const fF = findingsFile(days); if (fF) writeFileSync(join(folder, 'findings.json'), JSON.stringify(fF));
   const oF = ownersFile(days), bF = batteriesFile(bHave().map(D => JSON.parse(readFileSync(join(bd, D + '.json'), 'utf8'))));
   if (oF) writeFileSync(join(folder, 'owners.json'), JSON.stringify(oF));
   if (bF) writeFileSync(join(folder, 'batteries.json'), JSON.stringify(bF));

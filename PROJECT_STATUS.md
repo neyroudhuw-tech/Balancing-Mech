@@ -1035,7 +1035,7 @@ Task 6 of the second adoption package, approved by the owner. Live since 26 Dece
 
 ## Who runs ConstraintIQ (26 December 2026)
 
-Task 5 of the second adoption package, approved by the owner. Not live until its pull request is merged.
+Task 5 of the second adoption package, approved by the owner. Live since 26 December 2026 (PR 97).
 
 - **About opens with who runs the site**: the owner's name, that it is independent and run in a personal capacity, that
   it is free with no advertising and Pro is only planned, where to write, and how to credit a figure. Kept brief, with no
@@ -1046,3 +1046,25 @@ Task 5 of the second adoption package, approved by the owner. Not live until its
   sources now open at that part of the page instead of its top.
 - Not reviewed by a solicitor.
 - No address, figure or download name changed.
+
+## What needs fixing: a daily record, six parts and a report (26 December 2026)
+
+Tasks 8, 9 and 10 of the second adoption package, approved by the owner. Not live until its pull request is merged and
+the daily job has run once, which writes the record the page reads. Until then the page works as it did, on the period
+and the loaded day, and says the record did not load.
+
+- **A daily record** (`/data/findings.json`): for each saved day since 1 October 2026, the money by region, gas against
+  batteries, the stations over the price rule, and whether each finding held. On the 86 days to 25 December 2026:
+  finding 2 (more than £100k down in Scotland and more than £1m up in England and Wales) held on 58 days, at most 10 in
+  a row; 3 (gas over batteries) on all 86; 4 (a station at five times the market price) on 9, at most 2 in a row; 6
+  (Scotland took more than half of the turn-down money) on 74, at most 22 in a row. No day was missing.
+- **The limits were set with those days in view.** The page says so, and from 26 December it also counts the days since.
+- **Six parts on every finding**, in one order, each with its dates. A part with no data says why. Findings 3 and 4 moved
+  from one day to the winter. What would show improvement is always a number: the last 30 days beside the 30 before, or
+  beside a year earlier for NESO's costs.
+- **A report** (HTML or PDF), **a CSV** and **a citation**, from the same numbers as the page. Their link opens the page on
+  the same dates, also after more days are added.
+- No page address, download name or saved item changed. The page is longer on a phone; the row of buttons at the top
+  still leads to each part, and the first finding still starts on the first screen.
+- Not checked: a real phone, the Windows app. The Windows app and copies elsewhere have no daily record, so How often is
+  left out there and says so.
