@@ -38,6 +38,7 @@ day". It runs on the fake Elexon day and checks the following.
 | 7, 10 | "batteries sharing a station key with other plant" | A £1m gas unit on a battery's site: gas volume goes to gas, and only the battery's £30k and −£20k count on the dashboard, saved day, product, map, market checks and alerts |
 | 7–9 | "battery revenue" (`openPage({battrev: true})`) | Each stream, coverage, per MW a year, wholesale estimate (Coalburn 1: 400 MWh in at £40, out at £140) |
 | 10–11 | "daily settlement: one half-hour in detail" | Stack volume and price per unit, never added to cashflow |
+| 5a, 7, 11 | "findings record" (`test/pages.test.mjs`) and "findings: six parts" | Each rule on made-up days: at a limit exactly, a missing day, a day with no prices, a revised day, a run across a month end, and the same file whatever the order; the page counts as the job does; every number in the CSV is on the page, and the report's link gives the same findings back |
 | 1–3 | "how we check figures" (two tests) | One station's offers recalculated from the fake records alone, by unit and half-hour, to its owners and the day; each automatic check passing and failing; every count against the data |
 | Catalogue | "data catalogue (WP-018)" | Every `CALCS` entry names real datasets and products; every `FIN` term is a calculation |
 
