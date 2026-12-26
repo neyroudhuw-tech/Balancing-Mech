@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-5yUiYI4WLferlUpsNzwcmwLbSKlsJuQJpSTfvPyJ+xM=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-fIKWKRqRE4UqKbnHGB/F5nD3ly1/jijboxVUDuYgXTY='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-5yUiYI4WLferlUpsNzwcmwLbSKlsJuQJpSTfvPyJ+xM=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-tCL6MISWEMeliJD1diZGRaSPw4HBLHUdCK8c8e2orKg='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
 <title>ConstraintIQ | GB Electricity Constraints, Balancing Costs and Opportunities</title>
 <meta name="description" content="Explore Britain&#8217;s electricity constraints, balancing costs, generation, battery opportunities and network intelligence. Independent analysis bringing fragmented energy data together to support better decisions.">
 <meta name="theme-color" content="#0a4a35">
@@ -347,7 +347,7 @@ body{display:grid;grid-template-columns:248px minmax(0,1fr);align-items:start}
 .dsst{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid currentColor;color:var(--ink2);white-space:nowrap}
 .dsst.ok{color:var(--ok)}.dsst.bad,.dsst.behind{color:var(--crit-ink)}
 .dq{display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.04em;line-height:1.5;padding:0 6px;border-radius:4px;border:1px solid currentColor;color:var(--ink2);white-space:nowrap;vertical-align:1px}
-.dq-actual{color:var(--ok)}.dq-indicative{color:var(--link)}.dq-inferred,.dq-unverified{border-style:dashed;color:var(--crit-ink)}
+.hmday .dq{color:#fff;border-color:rgba(255,255,255,.55)}.dq-actual{color:var(--ok)}.dq-indicative{color:var(--link)}.dq-inferred,.dq-unverified{border-style:dashed;color:var(--crit-ink)}
 .dqrec{margin:6px 0}.dqrec>summary{cursor:pointer}.dqrec .pmeta{margin-top:6px}.dqleg td:first-child{white-space:nowrap}
 .calc{border-top:1px solid var(--line);padding:6px 0}.calc h3{margin:8px 0 2px;font-size:15px}.calc.on{outline:2px solid var(--link);outline-offset:4px}
 .apiex{margin:10px 0 16px}.apiex pre,#exCsv{white-space:pre-wrap;word-break:break-all;background:var(--canvas);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;margin:4px 0}
@@ -608,12 +608,12 @@ h1,.h1{letter-spacing:-.025em}h2{letter-spacing:-.015em}
 #homeBody{--hmlink:light-dark(#00703f,#5fdca0)}.hmq .q{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--hmlink)}
 .hmq .hmhow{font-size:12px;color:var(--ink2);margin-top:auto;padding-top:6px;border-top:1px dashed var(--line)}#homeBody .hmq .linkbtn{color:var(--hmlink);font-weight:600}
 .hmq .f{font-family:'Space Grotesk',Inter,sans-serif;font-size:24px;font-weight:700}.hmq p{margin:0;font-size:14px;line-height:1.5}
-.hmways{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-top:18px}
+.hmways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px;margin-top:18px}
 .hmways article{border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px}
 .hmways h3{margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:21px}.hmways .fig{background:var(--mist);border-radius:12px;padding:12px 14px}
-.hmways ul{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+.hmways ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}
 /* the pages' icons (#ni-…): line drawings in the card's colour; decoration, the words carry the meaning */
-.hmc{--hmi:light-dark(#00703f,#5fdca0);--hmib:light-dark(#e0f4ea,#123a2a)}.hmm{--hmi:light-dark(#1a5fb4,#8fc0ff);--hmib:light-dark(#e3eefb,#16304f)}.hme{--hmi:light-dark(#8a4b00,#ffc46b);--hmib:light-dark(#fdf0da,#46320f)}
+.hmc{--hmi:light-dark(#00703f,#5fdca0);--hmib:light-dark(#e0f4ea,#123a2a)}.hmm{--hmi:light-dark(#1a5fb4,#8fc0ff);--hmib:light-dark(#e3eefb,#16304f)}.hme{--hmi:light-dark(#8a4b00,#ffc46b);--hmib:light-dark(#fdf0da,#46320f)}.hmt{--hmi:light-dark(#5a3aa0,#c6adff);--hmib:light-dark(#efe9fb,#2c2247)}
 .hmi{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--hmib);color:var(--hmi)}.hmi svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .hmhd{display:flex;gap:14px;align-items:center}.hmhd>div{min-width:0}.hmhd .hmi{width:52px;height:52px;border-radius:14px}.hmhd .hmi svg{width:31px;height:31px}
 #homeBody .hmways li button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:5px 8px 5px 5px;border-radius:12px;text-decoration:none}.hmways li button span{text-decoration:underline;text-underline-offset:3px}
@@ -747,7 +747,7 @@ body.rail .footstrip{flex-direction:column}
 .side nav a[data-pg],.side nav a.navlink,.side nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;min-height:36px;padding:7px 10px;font-size:14px;line-height:1.3;border-radius:10px;color:var(--ink2);font-weight:500;text-decoration:none;cursor:pointer}
 .side nav a[data-pg]:hover{background:var(--mist);color:var(--ink)}
 .side nav a[aria-current=page]{background:color-mix(in srgb,var(--green) 12%,var(--card));color:var(--ink);font-weight:600}
-.side .ni{flex:none;width:26px;height:22px;border-radius:6px;display:grid;place-items:center;font:600 10.5px/1 Inter,system-ui,sans-serif;font-style:normal;letter-spacing:.02em;background:var(--mist);color:var(--ink2)}
+.side .ni{flex:none;width:28px;height:26px;border-radius:8px;display:grid;place-items:center;color:var(--ink2)}.side .ni svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .side nav a[aria-current=page] .ni{background:var(--greenD);color:#fff}
 .side nav button[aria-current=page]::before{display:none}
 .ndot{width:8px;height:8px;border-radius:50%;margin-left:auto;flex:none;background:#e2a400}.ndot.red{background:#d64545}
@@ -854,7 +854,18 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
 </head>
 <body class="nodate">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
-<symbol id="ni-constraint" viewBox="0 0 24 24"><path d="M3 5c5 0 5 4.5 9 4.5S16 5 21 5M3 19c5 0 5-4.5 9-4.5s4 4.5 9 4.5M4 12h14M15.5 9.5 18 12l-2.5 2.5"/></symbol>
+<symbol id="ni-today" viewBox="0 0 24 24"><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/><circle cx="12" cy="12" r="4"/></symbol>
+<symbol id="ni-tools" viewBox="0 0 24 24"><path d="M3.5 8.5h17V19h-17zM9 8.5v-3h6v3M3.5 13h17M12 11.5v3"/></symbol>
+<symbol id="ni-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7M6 9.2V20h12V9.2M10 20v-5.5h4V20"/></symbol>
+<symbol id="ni-day" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15.5" rx="2"/><path d="M4 10h16M8 2.8v4M16 2.8v4M8.8 15l2.2 2.2 4.2-4.2"/></symbol>
+<symbol id="ni-forecasts" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2.2"/></symbol>
+<symbol id="ni-gaslink" viewBox="0 0 24 24"><path d="M12 3c.6 3.6 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.3 1-3.9 2.2-5.1.2 1.7.8 2.6 1.7 3.1C10.2 8.6 10.9 5.6 12 3z"/></symbol>
+<symbol id="ni-builder" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7.5" height="10" rx="1.2"/><rect x="13" y="3.5" width="7.5" height="5.5" rx="1.2"/><rect x="13" y="11" width="7.5" height="9.5" rx="1.2"/><rect x="3.5" y="15.5" width="7.5" height="5" rx="1.2"/></symbol>
+<symbol id="ni-alerts" viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2H5zM10 21h4M12 3v2.5"/></symbol>
+<symbol id="ni-data" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.7"/><path d="M4.5 5.5v13c0 1.5 3.4 2.7 7.5 2.7s7.5-1.2 7.5-2.7v-13M4.5 12c0 1.5 3.4 2.7 7.5 2.7s7.5-1.2 7.5-2.7"/></symbol>
+<symbol id="ni-about" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.5v.1"/></symbol>
+<symbol id="ni-pro" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
+<symbol id="ni-admin" viewBox="0 0 24 24"><path d="M3.5 7H13M17 7h3.5M3.5 12H7M11 12h9.5M3.5 17H13M17 17h3.5"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="17" r="2"/></symbol>
 <symbol id="ni-market" viewBox="0 0 24 24"><path d="M3 17.5l6-6 4 4 8-9M15.5 6.5H21V12"/></symbol>
 <symbol id="ni-explained" viewBox="0 0 24 24"><path d="M9 18h6M10.2 21h3.6M9 18c0-1.6 0-2.2-.6-2.7a6.5 6.5 0 1 1 7.2 0c-.6.5-.6 1.1-.6 2.7"/></symbol>
 <symbol id="ni-overview" viewBox="0 0 24 24"><path d="M4.5 18.5a9 9 0 1 1 15 0M12 13.5l4-5M4.5 18.5h2M17.5 18.5h2M12 4.5v2"/><circle cx="12" cy="13.5" r="1.5"/></symbol>
@@ -867,7 +878,7 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
 <symbol id="ni-queue" viewBox="0 0 24 24"><circle cx="4.5" cy="12" r="2.7"/><circle cx="11.6" cy="12" r="2.7"/><path d="M17 12h1.5M21.5 4v16"/></symbol>
 <symbol id="ni-area" viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5zM5.5 9.5V18M10 9.5V18M14 9.5V18M18.5 9.5V18M4 18h16M3 21h18"/></symbol>
 <symbol id="ni-europe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3.5 9h17M3.5 15h17"/></symbol>
-<symbol id="ni-guide" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20.5h13V9.5M14.3 12.3a1.9 1.9 0 0 0-3.7.6c0 1.7.4 2.7-.9 4.3h4.9M9.7 14.8h3.6"/></symbol>
+<symbol id="ni-guide" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M14.9 9.3a2.6 2.6 0 0 0-5 .9c0 2.3.9 3.6-1.2 5.8h6.5M8.7 12.5h4.6"/></symbol>
 <symbol id="ni-insights" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 17.5v-2M12.5 17.5V12M16 17.5v-3.5M9 8h2.5"/></symbol>
 <symbol id="pi-wind" viewBox="0 0 24 24"><path d="M11.2 12.6h1.6l.7 9.4h-3z" fill="#fff"/><path d="M12 9.8c-.9-2.6-.9-5.6 0-8.3.9 2.7.9 5.7 0 8.3zM12.9 11.3c2.7.5 5.300 2 7.200 4.100-2.800-.6-5.400-2.100-7.200-4.100zM11.100 11.300c-1.800 2-4.400 3.500-7.200 4.100 1.900-2.100 4.500-3.600 7.200-4.100z" fill="#fff" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/><circle cx="12" cy="10.900" r="1.500" fill="#fff"/></symbol>
 <symbol id="pi-batt" viewBox="0 0 24 24"><rect x="2.500" y="7" width="17" height="10.500" rx="2.200" fill="none" stroke="#fff" stroke-width="2"/><rect x="20.300" y="10" width="2" height="4.500" rx=".8" fill="#fff"/><path d="M12.200 8.400 7.600 12.900h2.900l-.9 3.300 4.700-4.600h-3z" fill="#fff"/></symbol>
@@ -892,48 +903,48 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
   </div>
   <div id="pgTabs">
   <nav aria-label="Home" class="navhome">
-    <a href="?p=home" data-pg="home" data-key="home" title="Home"><i class="ni" aria-hidden="true">⌂</i><span class="nt">Home</span><span class="ndot" hidden></span></a>
+    <a href="?p=home" data-pg="home" data-key="home" title="Home"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-home"/></svg></i><span class="nt">Home</span><span class="ndot" hidden></span></a>
   </nav>
   <button type="button" class="sidehd" id="nvToday" aria-expanded="false" aria-controls="nvTodayN"><span class="nt">Today</span></button>
   <nav aria-labelledby="nvToday" id="nvTodayN" hidden>
-    <a href="?p=overview" data-pg="data" data-view="overview" data-key="overview" title="Command Centre"><i class="ni" aria-hidden="true">CC</i><span class="nt">Command Centre</span><span class="ndot" hidden></span></a>
-    <a href="?p=live" data-pg="data" data-view="live" data-key="live" title="Live grid"><i class="ni" aria-hidden="true">LG</i><span class="nt">Live grid</span><span class="ndot" hidden></span></a>
-    <a href="?p=day" data-pg="data" data-view="day" data-key="day" title="Daily settlement" id="navDay"><i class="ni" aria-hidden="true">DS</i><span class="nt">Daily settlement</span><span class="ndot" hidden></span></a>
-    <a href="?p=forecasts" data-pg="forecasts" data-key="forecasts" title="48h forecasts" id="navFc"><i class="ni" aria-hidden="true">FC</i><span class="nt">48h forecasts</span><span class="ndot" hidden></span></a>
+    <a href="?p=overview" data-pg="data" data-view="overview" data-key="overview" title="Command Centre"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-overview"/></svg></i><span class="nt">Command Centre</span><span class="ndot" hidden></span></a>
+    <a href="?p=live" data-pg="data" data-view="live" data-key="live" title="Live grid"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-live"/></svg></i><span class="nt">Live grid</span><span class="ndot" hidden></span></a>
+    <a href="?p=day" data-pg="data" data-view="day" data-key="day" title="Daily settlement" id="navDay"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-day"/></svg></i><span class="nt">Daily settlement</span><span class="ndot" hidden></span></a>
+    <a href="?p=forecasts" data-pg="forecasts" data-key="forecasts" title="48h forecasts" id="navFc"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-forecasts"/></svg></i><span class="nt">48h forecasts</span><span class="ndot" hidden></span></a>
   </nav>
   <button type="button" class="sidehd" id="nvOpp" aria-expanded="false" aria-controls="nvOppN"><span class="nt">Opportunities</span></button>
   <nav aria-labelledby="nvOpp" id="nvOppN" hidden>
-    <a href="?p=siting" data-pg="siting" data-key="siting" title="Where to build"><i class="ni" aria-hidden="true">WB</i><span class="nt">Where to build</span><span class="ndot" hidden></span></a>
-    <a href="?p=batteries" data-pg="battrev" data-key="batteries" title="Battery revenue"><i class="ni" aria-hidden="true">BR</i><span class="nt">Battery revenue</span><span class="ndot" hidden></span></a>
-    <a href="?p=owners" data-pg="data" data-view="owners" data-key="owners" title="League tables"><i class="ni" aria-hidden="true">LT</i><span class="nt">League tables</span><span class="ndot" hidden></span></a>
-    <a href="?p=area" data-pg="area" data-key="area" title="Your area"><i class="ni" aria-hidden="true">YA</i><span class="nt">Your area</span><span class="ndot" hidden></span></a>
+    <a href="?p=siting" data-pg="siting" data-key="siting" title="Where to build"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-siting"/></svg></i><span class="nt">Where to build</span><span class="ndot" hidden></span></a>
+    <a href="?p=batteries" data-pg="battrev" data-key="batteries" title="Battery revenue"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-batteries"/></svg></i><span class="nt">Battery revenue</span><span class="ndot" hidden></span></a>
+    <a href="?p=owners" data-pg="data" data-view="owners" data-key="owners" title="League tables"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-owners"/></svg></i><span class="nt">League tables</span><span class="ndot" hidden></span></a>
+    <a href="?p=area" data-pg="area" data-key="area" title="Your area"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-area"/></svg></i><span class="nt">Your area</span><span class="ndot" hidden></span></a>
   </nav>
   <button type="button" class="sidehd" id="nvExp" aria-expanded="false" aria-controls="nvExpN"><span class="nt">Explained</span></button>
   <nav aria-labelledby="nvExp" id="nvExpN" hidden>
-    <a href="?p=insights" data-pg="insights" data-key="insights" title="Insights"><i class="ni" aria-hidden="true">IN</i><span class="nt">Insights</span><span class="ndot" hidden></span></a>
-    <a href="?p=evidence" data-pg="evidence" data-key="evidence" title="What needs fixing"><i class="ni" aria-hidden="true">WF</i><span class="nt">What needs fixing</span><span class="ndot" hidden></span></a>
-    <a href="?p=guide" data-pg="guide" data-key="guide" title="Balancing and your bill"><i class="ni" aria-hidden="true">£</i><span class="nt">Balancing and your bill</span><span class="ndot" hidden></span></a>
-    <a href="?p=gaslink" data-pg="gaslink" data-key="gaslink" title="Gas link"><i class="ni" aria-hidden="true">GL</i><span class="nt">Gas link</span><span class="ndot" hidden></span></a>
+    <a href="?p=insights" data-pg="insights" data-key="insights" title="Insights"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-insights"/></svg></i><span class="nt">Insights</span><span class="ndot" hidden></span></a>
+    <a href="?p=evidence" data-pg="evidence" data-key="evidence" title="What needs fixing"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-evidence"/></svg></i><span class="nt">What needs fixing</span><span class="ndot" hidden></span></a>
+    <a href="?p=guide" data-pg="guide" data-key="guide" title="Balancing and your bill"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-guide"/></svg></i><span class="nt">Balancing and your bill</span><span class="ndot" hidden></span></a>
+    <a href="?p=gaslink" data-pg="gaslink" data-key="gaslink" title="Gas link"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-gaslink"/></svg></i><span class="nt">Gas link</span><span class="ndot" hidden></span></a>
   </nav>
   <button type="button" class="sidehd" id="nvTools" aria-expanded="false" aria-controls="nvToolsN"><span class="nt">Tools and data</span></button>
   <nav aria-labelledby="nvTools" id="nvToolsN" hidden>
-    <a href="?p=compare" data-pg="data" data-view="compare" data-key="compare" title="Compare days"><i class="ni" aria-hidden="true">CD</i><span class="nt">Compare days</span><span class="ndot" hidden></span></a>
-    <a href="?p=builder" data-pg="builder" data-key="builder" title="Dashboard builder"><i class="ni" aria-hidden="true">DB</i><span class="nt">Dashboard builder</span><span class="ndot" hidden></span></a>
-    <a href="?p=alerts" data-pg="alerts" data-key="alerts" id="navAlerts" title="Alerts"><i class="ni" aria-hidden="true">AL</i><span class="nt">Alerts</span><span class="ndot" hidden></span></a>
-    <a href="?p=europe" data-pg="europe" data-key="europe" title="Europe"><i class="ni" aria-hidden="true">EU</i><span class="nt">Europe</span><span class="ndot" hidden></span></a>
-    <a href="?p=data" data-pg="products" data-key="data" title="Data products"><i class="ni" aria-hidden="true">DP</i><span class="nt">Data products</span><span class="ndot" hidden></span></a>
-    <a href="?p=about" data-pg="about" data-key="about" title="About"><i class="ni" aria-hidden="true">AB</i><span class="nt">About</span><span class="ndot" hidden></span></a>
+    <a href="?p=compare" data-pg="data" data-view="compare" data-key="compare" title="Compare days"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-compare"/></svg></i><span class="nt">Compare days</span><span class="ndot" hidden></span></a>
+    <a href="?p=builder" data-pg="builder" data-key="builder" title="Dashboard builder"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-builder"/></svg></i><span class="nt">Dashboard builder</span><span class="ndot" hidden></span></a>
+    <a href="?p=alerts" data-pg="alerts" data-key="alerts" id="navAlerts" title="Alerts"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-alerts"/></svg></i><span class="nt">Alerts</span><span class="ndot" hidden></span></a>
+    <a href="?p=europe" data-pg="europe" data-key="europe" title="Europe"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-europe"/></svg></i><span class="nt">Europe</span><span class="ndot" hidden></span></a>
+    <a href="?p=data" data-pg="products" data-key="data" title="Data products"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-data"/></svg></i><span class="nt">Data products</span><span class="ndot" hidden></span></a>
+    <a href="?p=about" data-pg="about" data-key="about" title="About"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-about"/></svg></i><span class="nt">About</span><span class="ndot" hidden></span></a>
   </nav>
   <div id="admGrp">
   <button type="button" class="sidehd" id="nvAdmin" aria-expanded="false" aria-controls="nvAdminN"><span class="nt">Administration</span></button>
   <nav aria-labelledby="nvAdmin" id="nvAdminN" hidden>
-    <a href="?p=admin" data-pg="admin" data-key="admin" id="admBtn" title="Admin"><i class="ni" aria-hidden="true">⚙</i><span class="nt">Admin</span><span class="ndot" hidden></span></a>
+    <a href="?p=admin" data-pg="admin" data-key="admin" id="admBtn" title="Admin"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-admin"/></svg></i><span class="nt">Admin</span><span class="ndot" hidden></span></a>
   </nav>
   </div>
   </div>
   <div class="sidefoot">
   <nav aria-label="ConstraintIQ Pro" id="aboutNav" class="footstrip">
-    <a href="?p=pro" data-pg="pro" data-key="pro" title="ConstraintIQ Pro (coming soon)"><i class="ni" aria-hidden="true">PR</i><span class="nt">Pro</span></a>
+    <a href="?p=pro" data-pg="pro" data-key="pro" title="ConstraintIQ Pro (coming soon)"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-pro"/></svg></i><span class="nt">Pro</span></a>
   </nav>
   <div class="sidehd" id="themeHd">Appearance</div>
   <div class="theme" role="group" aria-labelledby="themeHd" id="themeSw"><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button><button type="button" data-theme="auto">Auto</button></div>
@@ -1236,6 +1247,7 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
   </form></div>
   <div class="status" style="margin-top:0;margin-bottom:10px"><div class="prog"><i id="ownBar"></i></div><span id="ownStatus">Pick a period. It defaults to this winter so far.</span></div>
   <button type="button" class="ghost perbtn" data-per aria-expanded="false">Change the dates</button>
+  <p class="small" id="ownMapd" hidden></p>
   <div class="scroll"><table id="own"></table></div>
   <div class="btnrow" style="margin-top:12px">
     <button type="button" class="ghost" id="ownCsv" disabled>Download owners (CSV)</button>
@@ -1283,7 +1295,7 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
 <main id="pgGuide" class="guide" hidden>
 <nav class="ptoc" id="gToc" aria-label="Contents"><b>Contents</b><ol></ol></nav>
 <section class="band"><div class="wrap">
-  <div class="kick muted">A plain guide for households</div>
+  <div class="kick muted">Balancing and your bill</div>
   <h1>Balancing the grid, and what it does to your bill</h1>
   <p class="lede">What the figures on the data tab mean, how they end up on an electricity bill, and why prices go up and down. Every number here has a source at the bottom of the page.</p>
   <div class="gshort">
@@ -1345,7 +1357,7 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
     <p>New cables from Scotland to England, some under the sea, are being built to ease this. Until they are running, constraint costs are expected to stay high.</p>
   </div>
   <p><button type="button" class="ghost" data-goto="#map" data-mapm="pro">Show me on the map</button></p>
-  <p class="gtech small"><b>Technical detail:</b> <button type="button" class="linkbtn" data-ccj="cost:costSec">NESO's daily balancing costs by category, last 12 months</button> · <button type="button" class="linkbtn" data-pg-go="siting">Where wind is turned down and gas turned up (Where to build)</button> · <button type="button" class="linkbtn" data-pg-go="evidence">What needs fixing: the evidence</button></p>
+  <p class="gtech small"><b>Technical detail:</b> <button type="button" class="linkbtn" data-ccj="cost:costSec">NESO's daily balancing costs by category, last 12 months</button> · <button type="button" class="linkbtn" data-pg-go="siting">Where wind is turned down and gas turned up (Where to build)</button> · <button type="button" class="linkbtn" data-pg-go="evidence">What needs fixing</button></p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -1546,6 +1558,7 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
     <li><b>The Europe page.</b> Sources that a browser can't reach directly are fetched through this site's proxy on Cloudflare, which passes the request, and your ENTSO-E token or key if you give one, only to that source. It stores nothing. Each address may make a limited number of proxy calls a minute.</li>
     <li><b>Your own keys.</b> An ENTSO-E token, a national source's key or a Claude API key you enter is kept for the tab you enter it in and forgotten when you close that tab. If you tick "Remember on this device" it is kept in this browser until you remove it, not encrypted: anyone who can use this browser profile could read it, so don't tick it on a shared computer. Browser extensions with access to this site could read a key either way. <button type="button" class="linkbtn" data-clearkeys>Clear all saved keys</button> <span id="abKeysMsg" role="status"></span> The desktop app keeps keys encrypted where Windows allows. The Europe page also keeps a summary of each market day you load (averages and totals per zone, up to 14 days) in this browser, to compare days; it is not sent anywhere.</li>
     <li><b>The AI help</b> in the dashboard builder is optional and uses your own Claude API key. It sends the tile's settings and the summed-up figures it draws to Anthropic (api.anthropic.com), never the full detail; Anthropic's terms apply to what you send.</li>
+    <li id="abMail"><b>Emails to us.</b> Corrections and enquiries are forwarded by Cloudflare to the operator's own mailbox. We use your address only to reply, or to tell you when ConstraintIQ Pro opens if you asked, and delete the emails within 12 months of the last one.</li>
   </ul>
   <h2>What the figures are, and aren't</h2>
   <ul>
@@ -1556,6 +1569,8 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
   </ul>
   <h2>Corrections</h2>
   <p id="aboutContact">If a figure, an owner or a station's place looks wrong, please tell us<span data-contact></span>, with the station or the date, and we will check it.</p>
+  <h2>Access and other questions</h2>
+  <p id="aboutEnq">For data downloads, ConstraintIQ Pro or anything else, write to <span data-enq></span>.</p>
   <h2>Data sources and credits</h2>
   <p class="small">This site is independent: it is not affiliated with or endorsed by any of the organisations below. It adds up, matches and models their data, so its figures are derived from theirs rather than copied.</p>
   <ul class="small">
@@ -1903,7 +1918,7 @@ const NOT_MAPPED='Not mapped';
 // the owner group, not separately checked), inferred (not in owners.csv: the lead party's name matches LEAD_OWNER), unmapped.
 const OWN_CONF={verified:['Verified','In the owner map and checked against its source.'],high:['High confidence','In the owner map because the lead party belongs to the owner group; not separately checked.'],
   inferred:['Inferred','Not in the owner map: the owner group is taken from the lead party\'s name.'],unmapped:['Unmapped','No owner group known: counted under Not mapped.']};
-// Data status labels (WP-024). Six labels, each with one meaning, used the same way on every page, product, CSV and
+// Data status labels (WP-024). Seven labels, each with one meaning, used the same way on every page, product, CSV and
 // report. A label says what kind of figure it is; it is never a score. Confidence comes only from the schemes the data
 // already carries (OWN_CONF, a site's location basis, a battery link's review state, a market check's conf, a site
 // assessment part's Q): nothing here invents a level.
@@ -1911,10 +1926,11 @@ const DQ={actual:['ACTUAL','Recorded or published by the source for something th
   indicative:['INDICATIVE','From an early settlement run: later runs (SF, R1 and on) will revise it.'],
   estimated:['ESTIMATED','Worked out from other data or a model, not measured or published as such.'],
   forecast:['FORECAST','Published before the event (a forecast or a plan); not an outturn.'],
+  mapped:['MAPPED','Joined to the figures by ConstraintIQ: owner groups come from its owner map, not from Elexon or NESO.'],
   inferred:['INFERRED','Deduced by ConstraintIQ from a rule, such as a company name, not recorded by any source.'],
   unverified:['UNVERIFIED','Recorded, but not checked against a source.']};
 const DQ_KEYS=Object.keys(DQ);
-const dqTag=(k,why)=>DQ[k]?`<span class="dq dq-${k}" title="${esc(why||DQ[k][1])}" aria-label="Status: ${DQ[k][0].toLowerCase()}. ${esc(why||DQ[k][1])}">${DQ[k][0]}</span>`:'';
+const dqTag=(k,why,more)=>DQ[k]?`<span class="dq dq-${k}" title="${esc(why||DQ[k][1])}" aria-label="Status: ${DQ[k][0].toLowerCase()}. ${esc(why||DQ[k][1])}">${DQ[k][0]}${more?` · ${esc(more)}`:''}</span>`:'';
 const dqTags=(ks,why)=>dqSort(ks).map(k=>dqTag(k,why?.[k])).join(' ');
 const dqSort=ks=>[...new Set(ks||[])].filter(k=>DQ[k]).sort((a,b)=>DQ_KEYS.indexOf(a)-DQ_KEYS.indexOf(b));
 const dqWords=ks=>dqSort(ks).map(k=>DQ[k][0]).join('; ');
@@ -1923,6 +1939,22 @@ const dqWords=ks=>dqSort(ks).map(k=>DQ[k][0]).join('; ');
 const OWN_DQ={high:'unverified',inferred:'inferred'};
 const ownDq=h=>OWN_DQ[h?.conf]||'';
 const ownDqTag=h=>{const k=ownDq(h);return k?' '+dqTag(k,(OWN_CONF[h.conf]||[])[1]):''};
+// The MAPPED label on a headline owner figure or table, once each: it says how the owners behind it were mapped, by money
+// where there are several (checked against a source, taken from the lead party, or inferred from its name). held: stakes as
+// {conf, off, bid}, from byOwner or ownHeld, or a station's own {conf, s} from ownersOf. Rows by lead party keep their own UNVERIFIED or INFERRED tag beside this.
+const OWN_MAPW={verified:['checked','checked against a source'],high:['by lead party','taken from the lead party, not checked separately'],inferred:['from a name','inferred from the lead party\'s name']};
+const ownHeld=(rows,D)=>rows.flatMap(x=>ownersOf(x.key,x.lead,D).map(o=>({conf:o.conf,off:(Math.abs(x.off||0)+Math.abs(x.bid||0))*o.s,bid:0})));
+function ownMapped(held){
+  const w={verified:0,high:0,inferred:0,unmapped:0},stake=!held.some(h=>h.off||h.bid);
+  for(const h of held)w[h.conf in w?h.conf:'unmapped']+=stake?h.s||1:Math.abs(h.off)+Math.abs(h.bid);
+  const t=w.verified+w.high+w.inferred,all=t+w.unmapped;if(!(t>0))return null;
+  const ks=Object.keys(OWN_MAPW).filter(k=>w[k]/t>=.005),one=ks.length===1&&OWN_MAPW[ks[0]],non=w.unmapped/all>=.005?` Another ${pct(w.unmapped/all)} has no owner mapped.`:'';
+  return {keys:['mapped',...(ks.includes('inferred')?['inferred']:[]),...(ks.includes('high')?['unverified']:[])],
+    short:one?one[0]:ks.includes('verified')?`${pct(w.verified/t)} checked`:'not checked',
+    long:(one?`Owner ${one[1]}.`:`Owners mapped by ConstraintIQ, by ${stake?'stake':'money'}: ${ks.map(k=>`${pct(w[k]/t)} ${OWN_MAPW[k][1]}`).join('; ')}.`)+non}}
+const ownMapTag=held=>{const m=ownMapped(held);return m?dqTag('mapped',m.long,m.short):''};
+// what an owner CSV says about itself: its status labels, how its owners were mapped and the owner map's edition
+const ownMeta=(held,st=['indicative'])=>{const m=ownMapped(held);return {status:dqWords([...st,...(m?m.keys:[])]),notes:[...(m?[m.long]:[]),ownEdTxt()]}};
 // one record's metadata: {src, srcAt, ingAt, st: [labels], conf: [level, why] or null, tx, lim}. Times are ISO strings.
 const dqRec=(o)=>({src:o.src||'',srcAt:o.srcAt||'',ingAt:o.ingAt||'',st:dqSort(o.st),conf:o.conf||null,tx:o.tx||'',lim:o.lim||''});
 const dqTime=iso=>iso?new Date(iso).toLocaleString('en-GB',{timeZone:'Europe/London',dateStyle:'medium',timeStyle:'short'}):'';
@@ -3477,6 +3509,7 @@ function renderStationRank(){
   list=[...list].sort(RSORT[RS.sort]||RSORT.paid);
   const max=all[0]?.off||1,flagged=all.filter(r=>r.price/M.midAvg>=T).length;
   $('#rankLede').textContent=`Offer cashflows by station. ${flagged} stations averaged ${T}× the market index or more (${fmtP(M.midAvg*T)}/MWh). ${q||zk?`${list.length} of ${all.length} stations ${q?`match "${RS.q.trim()}"`:''}${q&&zk?' and ':''}${zk?`were paid in half-hours their plan had them at zero (of the ${(M.hold||[]).length} units checked)`:''}.`:`Showing the top ${Math.min(TOPN,all.length)} by money paid; search to find any station.`}`;
+  $('#rankLede').insertAdjacentHTML('beforeend',` Owners: ${ownMapTag(ownHeld(list))||'not mapped'}.`);
   $('#rankSort').value=RS.sort;
   const th=(k,label,cls='',j)=>`<th class="${cls}"${RS.sort===k?` aria-sort="${k==='owner'||k==='name'?'ascending':'descending'}"`:''}><button type="button" class="sorth" data-sort="${k}">${esc(label)}</button>${j?' '+`<span class="jt" tabindex="0" data-tip="${esc(JT[j])}" aria-label="What is ${esc(label)}?">?</span>`:''}</th>`;
   const medal=n=>n<=3?`<span class="medal m${n}" data-tip="${['','Paid the most','Paid the second most','Paid the third most'][n]} to turn up on ${esc(dayLabel(M.D))}">${n}</span>`:n;
@@ -4344,11 +4377,11 @@ function fcRisk(){
     card(`Biggest gap, ours against NESO ${dqTag('forecast')}`,gap?esc((gap.d<0?'−':'+')+fmtN(Math.abs(gap.d)))+' MW':'–',gap?`Tomorrow from ${hh(gap.sp)}; model v${DEM_V} on forecast weather`:'Needs tomorrow\'s forecast weather and NESO\'s forecast'),
     card('Margin or capacity warnings',W?String(W.length):'–',W?`Published for ${esc(dayLabel(M.D))}`:'Load a day to see them')].join('')}</div>`;
 }
-function renderForecasts(){lazyRender('forecasts',renderForecastsNow,()=>{const el=$('#fcBody');if(el&&PAGE==='forecasts'){if(!el.querySelector('h1'))el.innerHTML='<div class="kick muted">Forecasts</div><h1>The next 48 hours, and how good the forecasts are</h1>';const at=el.querySelector('.lede');if(!$('#fcWait'))(at||el).insertAdjacentHTML(at?'afterend':'afterbegin','<p class="small muted" id="fcWait">Fitting the model for each test day…</p>')}})}
+function renderForecasts(){lazyRender('forecasts',renderForecastsNow,()=>{const el=$('#fcBody');if(el&&PAGE==='forecasts'){if(!el.querySelector('h1'))el.innerHTML='<div class="kick muted">48h forecasts</div><h1>The next 48 hours, and how good the forecasts are</h1>';const at=el.querySelector('.lede');if(!$('#fcWait'))(at||el).insertAdjacentHTML(at?'afterend':'afterbegin','<p class="small muted" id="fcWait">Fitting the model for each test day…</p>')}})}
 function renderForecastsNow(){fcLabNow();f48Draw();accDraw()}
 function fcLabNow(){
   const el=$('#fcBody');if(!el||PAGE!=='forecasts')return;
-  const head=`<div class="kick muted">Forecasts</div><h1>The next 48 hours, and how good the forecasts are</h1><p class="lede">Elexon's and NESO's published forecasts for the next 48 hours, how close their forecasts have come, and our own demand model opened up. Forecasts and actuals are kept apart, and every figure says when it was published.</p>`+fcRisk()+f48Html()+accHtml()+`<h2>The demand model, opened up</h2><p class="small">How our forecast of national demand is made, how it compares with NESO's day-ahead forecast, where it goes wrong, and a log for testing changes to it. The dashboard's demand section uses model v${DEM_V}.</p>`;
+  const head=`<div class="kick muted">48h forecasts</div><h1>The next 48 hours, and how good the forecasts are</h1><p class="lede">Elexon's and NESO's published forecasts for the next 48 hours, how close their forecasts have come, and our own demand model opened up. Forecasts and actuals are kept apart, and every figure says when it was published.</p>`+fcRisk()+f48Html()+accHtml()+`<h2>The demand model, opened up</h2><p class="small">How our forecast of national demand is made, how it compares with NESO's day-ahead forecast, where it goes wrong, and a log for testing changes to it. The dashboard's demand section uses model v${DEM_V}.</p>`;
   if(!DEM.act||DEM.busy){el.innerHTML=head+`<p class="small muted">${DEM.busy?'Loading two years of demand, weather and NESO\'s forecasts…':DEM.err?`Demand did not load: ${esc(failWords(DEM.err))}.`:'Demand loads after the first day on the dashboard.'}</p>${DEM.busy?'':'<div class="btnrow"><button type="button" class="go" data-fc="load">Load demand data</button></div>'}`;return}
   const S=mkSpec(FS.g,FS.wx,{hl:FS.hl,res:FS.res,sk:FS.sk,ad:FS.ad}),need=S.wx==='fc';
   if(S.g.includes('emb')&&!DEM.emb){el.innerHTML=head+`<p class="small err">NESO's forecasts of rooftop solar and local wind did not load, so models that use them can't be tested. <button type="button" class="linkbtn" data-fc="noemb">Leave that input out</button></p>`;return}
@@ -4479,7 +4512,7 @@ ${row('De-rated margin',X.mar,'min',fmtMWr,"NESO's de-rated margin forecast (sho
 <h3>Grid boundaries</h3>
 ${X.bounds.length?`<p class="small">NESO's day-ahead forecast of flow against its limit, before balancing actions, for each boundary's fullest half-hour in the window, and how many half-hours are at ${Math.round(BRIEF_TIGHT*100)}% of the limit or more. NESO publishes a day at a time, so the later hours may not be there yet.</p><div class="scroll"><table class="instab"><thead><tr><th>Boundary</th><th class="num">Fullest</th><th>When</th><th class="num">Flow</th><th class="num">Limit</th><th class="num">Half-hours at ${Math.round(BRIEF_TIGHT*100)}% or more</th><th><span class="vh">On the map</span></th></tr></thead><tbody>${X.bounds.map(b=>`<tr><td>${esc(b.l)}</td><td class="num">${esc(pct(b.ratio))}</td><td>${esc(lonWhen(b.t))}</td><td class="num">${esc(fmtMWr(b.flow))} ${esc(b.dir)}</td><td class="num">${esc(fmtMWr(b.limit))}</td><td class="num">${b.hot} of ${b.n}</td><td><button type="button" class="linkbtn" data-f48b="${esc(b.g)}" aria-label="Show ${esc(b.l)} on the Live grid">Live grid</button></td></tr>`).join('')}</tbody></table></div>`:`<p class="small muted">${X.bndOk?'NESO has published no boundary forecasts for this window yet.':"NESO's boundary forecasts did not load."}</p>`}
 <h3>System warnings</h3>
-${W?(W.length?`<ul class="small lvw">${W.slice(0,5).map(w=>`<li${hot.test(w.type+' '+w.text)?' class="hot"':''}><b>${esc(w.type)}</b>, published ${esc(lonWhen(Date.parse(w.t)))}: ${esc(w.text.slice(0,260))}${w.text.length>260?'…':''}</li>`).join('')}</ul>`:'<p class="small muted">NESO published no system warnings in the last 24 hours.</p>'):'<p class="small muted">NESO\'s system warnings did not load.</p>'}<p class="small"><button type="button" class="linkbtn" data-alnew="forecast|hot">Set an alert on NESO's margin and capacity warnings</button> · <button type="button" class="linkbtn" data-pg-go="evidence">What needs fixing: the evidence</button></p>${ref}`;
+${W?(W.length?`<ul class="small lvw">${W.slice(0,5).map(w=>`<li${hot.test(w.type+' '+w.text)?' class="hot"':''}><b>${esc(w.type)}</b>, published ${esc(lonWhen(Date.parse(w.t)))}: ${esc(w.text.slice(0,260))}${w.text.length>260?'…':''}</li>`).join('')}</ul>`:'<p class="small muted">NESO published no system warnings in the last 24 hours.</p>'):'<p class="small muted">NESO\'s system warnings did not load.</p>'}<p class="small"><button type="button" class="linkbtn" data-alnew="forecast|hot">Set an alert on NESO's margin and capacity warnings</button> · <button type="button" class="linkbtn" data-pg-go="evidence">What needs fixing</button></p>${ref}`;
   return h;
 }
 function f48Draw(){
@@ -4777,9 +4810,9 @@ const INS_META={
   week:{why:['Constraint costs come in runs of windy days, so a week is the shortest span that shows whether they are building or easing.','Comparing a week with the one before shows who is being paid more or less to turn down, before a monthly figure is published.'],
     src:['cf','dis','ref','own','costs'],rel:[['League tables','owners'],['Compare days','compare'],['Where to build','siting']],charts:[['Compare days, day by day','compare']]},
   month:{why:['NESO publishes its full balancing cost, including trades and contracts outside the Balancing Mechanism, by day. A month is long enough to compare with the month before and the same month a year earlier.','These costs are recovered through BSUoS, so a dearer month feeds through to bills.'],
-    src:['costs','kb','dem'],rel:[['Balancing costs on Daily settlement','day','costSec'],['What needs fixing: the evidence','evidence'],['Balancing and your bill','guide']],charts:[['Balancing costs by category','day','costSec']]},
+    src:['costs','kb','dem'],rel:[['Balancing costs on Daily settlement','day','costSec'],['What needs fixing','evidence'],['Balancing and your bill','guide']],charts:[['Balancing costs by category','day','costSec']]},
   costs:{why:['A year of NESO\'s balancing costs shows how big constraints are against everything else NESO buys, and what that means for a household.'],
-    src:['costs','kb','tar','dem'],rel:[['Balancing costs on Daily settlement','day','costSec'],['What needs fixing: the evidence','evidence'],['Balancing and your bill','guide']],charts:[['Balancing costs by category','day','costSec']]},
+    src:['costs','kb','tar','dem'],rel:[['Balancing costs on Daily settlement','day','costSec'],['What needs fixing','evidence'],['Balancing and your bill','guide']],charts:[['Balancing costs by category','day','costSec']]},
   battery:{why:['Batteries earn from several places at once. Seeing the Balancing Mechanism, response and reserve, and wholesale trading side by side shows where the money is and how it is shifting.','For investors, per MW of export power is the nearest like-for-like comparison the public data allows.'],
     src:['cf','eac','pn','ref','own'],rel:[['Battery revenue','batteries'],['Where to build','siting'],['Batteries on Daily settlement','day','battSec']],charts:[['The fleet over time','batteries']]},
   owners:{why:['Owner groups, not single stations, are who gets paid. Joint ventures are split by stake, so a group\'s total is what its share of each station earned.','How sure the ownership is matters as much as the ranking: each figure says how much of it rests on checked ownership.'],
@@ -5062,7 +5095,7 @@ const FILMS=[
       '£50 next year: up 53% on NESO\'s draft rates from April. They include £1.06bn to make up this year\'s expected shortfall.',
       '92p in every £1 spent balancing the grid this winter went on constraints: the limits of the grid itself.'],
     know:['The comparison shows scale, not who paid: businesses pay the same charge.','A home is Ofgem\'s typical 2,500 kWh a year, before VAT. "Every home" is about 28.2 million in Great Britain, from ONS figures.','The rate is fixed in advance, so an expensive day doesn\'t change your bill that day. NESO can revise its daily costs. The 92p covers 1 October to 15 December.'],
-    src:[FILM_NESO,['Households: Office for National Statistics, Open Government Licence v3.0','https://www.ons.gov.uk/']],rel:[['Balancing and your bill','guide'],['Balancing costs on Daily settlement','day','costSec'],['What needs fixing: the evidence','evidence']]},
+    src:[FILM_NESO,['Households: Office for National Statistics, Open Government Licence v3.0','https://www.ons.gov.uk/']],rel:[['Balancing and your bill','guide'],['Balancing costs on Daily settlement','day','costSec'],['What needs fixing','evidence']]},
   {id:'every-dot',t:'Every dot is £50,000',line:'£1.38bn as 27,566 dots',len:29,to:'21 December 2026',
     what:'The £1.38bn paid to turn British power plants up, drawn as 27,566 dots that regroup by day, by time of day, by station and by fuel.',
     words:['Every dot is £50,000 paid to turn a British power plant up to keep the grid in balance, 1 October to 21 December 2026. 27,566 dots spell out £1.38bn.',
@@ -5091,7 +5124,7 @@ const FILMS=[
       '5. Change where things get built. In July 2025 the government kept one national wholesale price, and plans to steer building with location charges, connections and a national plan. The other option was regional prices. For: clearer signals to build and use power in the right place. Against: years of change, risk for investors, and bills that vary by postcode.',
       'The sooner links arrive, the less we pay to wait. NESO modelled the yearly cost of constraints in 2030 at £11–13bn with no upgrades, £7–8bn with upgrades that aren\'t sped up, £3–4bn with three key projects sped up and £1–2bn with eight more sped up. The upgrades aren\'t free: about £70bn by 2031.'],
     know:['The savings come from different studies with different methods and dates, so they can\'t be added together.','The boundary figure is NESO\'s day-ahead forecast at 95% of the limit or more, before NESO acts. Not all wind turned down is due to one limit.','The 2030 costs are NESO\'s modelling of November 2024, in 2024 prices, for thermal constraints only.','Dots show direction, not megawatts. Cable routes and sites are approximate, and Shetland isn\'t shown.'],
-    src:[FILM_ELX,FILM_NESO,FILM_NAO,FILM_DESNZ,FILM_LDES,['NESO on storage re-trading','https://www.neso.energy/document/389366/download'],FILM_ARUP,FILM_CMS],rel:[['Where to build','siting'],['Live grid','live'],['What needs fixing: the evidence','evidence']]}];
+    src:[FILM_ELX,FILM_NESO,FILM_NAO,FILM_DESNZ,FILM_LDES,['NESO on storage re-trading','https://www.neso.energy/document/389366/download'],FILM_ARUP,FILM_CMS],rel:[['Where to build','siting'],['Live grid','live'],['What needs fixing','evidence']]}];
 let FILM='';
 // The welcome film on Home: real station payments on a map, then the site's own pages, cut to an original music track.
 // Made on 25 December 2026. Not in FILMS (Insights' five, which are silent).
@@ -6728,7 +6761,7 @@ document.addEventListener('change',e=>{const t=e.target;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mchk]');if(!b)return;
   if(b.dataset.mchk==='reset'){Object.assign(MCHK,MCHK_DEF);store.set('bmw_mchk','{}');renderEvidence()}
   else if(b.dataset.mchk==='csv'&&MODEL){const A=marketChecks(MODEL,MCK.H||[],MCHK,thr()).filter(a=>!MCK.type||a.type===MCK.type),name=Object.fromEntries(MCHK_TYPES);
-    csv(`constraintiq-market-checks-${MODEL.D}.csv`,[['check','date','period','asset','station_key','owner','observed','compared_with','threshold','confidence','confidence_reason','explanation','source'],...A.map(a=>[name[a.type],a.date,a.sp||'Whole day',a.asset,a.key||'',a.owner||'',a.obs,a.ref,a.thr,a.conf.lvl,a.conf.why,a.why,a.src])],{title:'Market checks',dates:dayLabel(MODEL.D)+((MCK.H||[]).length?`, with the ${(MCK.H||[]).length} days before`:''),filters:[`Show: ${MCK.type?Object.fromEntries(MCHK_TYPES)[MCK.type]:'every check'}`,`Thresholds: ${Object.entries(MCHK).map(([k,v])=>`${k} ${v}`).join(', ')}`,`× market flag: ${thr()}`]})}});
+    csv(`constraintiq-market-checks-${MODEL.D}.csv`,[['check','date','period','asset','station_key','owner','observed','compared_with','threshold','confidence','confidence_reason','explanation','source'],...A.map(a=>[name[a.type],a.date,a.sp||'Whole day',a.asset,a.key||'',a.owner||'',a.obs,a.ref,a.thr,a.conf.lvl,a.conf.why,a.why,a.src])],{title:'Market checks',dates:dayLabel(MODEL.D)+((MCK.H||[]).length?`, with the ${(MCK.H||[]).length} days before`:''),filters:[`Show: ${MCK.type?Object.fromEntries(MCHK_TYPES)[MCK.type]:'every check'}`,`Thresholds: ${Object.entries(MCHK).map(([k,v])=>`${k} ${v}`).join(', ')}`,`× market flag: ${thr()}`],status:dqWords(['indicative','forecast','mapped','unverified','inferred']),notes:[ownEdTxt()]})}});
 // the findings come first; the connection offers briefing and the flagged records follow (user review, 26 December 2026)
 const evJump=html=>`<nav class="sitjump" aria-label="On this page"><b>On this page</b>${[['ev1','Constraints'],['ev2','North and south'],['ev3','Batteries and gas'],['ev4','High prices'],['ev5','Household bill'],['ev6','What would help'],['evChk','Flagged records'],['evG2','Paused offers']].filter(([id])=>html.includes(`id="${id}"`)).map(([id,l])=>`<button type="button" class="ghost" data-evjump="${id}">${l}</button>`).join('')}</nav>`;
 // a link to one of the page's parts (EVGO) holds its place while the findings above it fill in, until the reader moves
@@ -6958,6 +6991,7 @@ function renderOwnerRank(){
   const list=mapped.slice(0,TOPN),max=Math.max(1,...list.map(o=>Math.abs(o.net)));
   const cov=M.cfOff>0?mapped.reduce((a,o)=>a+o.off,0)/M.cfOff:NaN;
   $('#rankLede').textContent=`Net Balancing Mechanism cash by owner group (offers plus bids), joint ventures split by equity stake. ${pct(cov)} of offer payments are mapped to an owner. Click a row for its stations.`;
+  $('#rankLede').insertAdjacentHTML('beforeend',' '+ownMapTag(mapped.flatMap(o=>o.held)));
   const row=(o,i)=>{const x=o.price/M.midAvg;return `<tr class="click${o.mapped?'':' nm'}" tabindex="0" aria-expanded="false"><td class="num">${o.mapped?i+1:''}</td><td><span class="chev">›</span><b>${esc(o.label)}</b><span class="code">${esc(o.sub)}</span></td><td class="num"><b>${esc(fmtM(o.net))}</b></td><td class="num">${esc(fmtM(o.off))}</td><td class="num">${esc(fmtM(o.bid))}</td><td class="num">${esc(pct(o.off/M.cfOff))}</td><td class="num hide-sm">${esc(fmtP(o.price))}</td><td class="num">${isFinite(x)?(x>=T?`<span class="flag">${esc(x.toFixed(1))}×</span>`:esc(x.toFixed(1))+'×'):'–'}</td><td class="barcell hide-sm"><span class="hbar${o.net<0?' bid':''}" style="width:${(Math.abs(o.net)/max*100).toFixed(1)}%"></span></td></tr><tr class="det" hidden><td colspan="9">${ownerDetail(o,!o.mapped)}</td></tr>`};
   $('#rank').innerHTML=`<thead><tr><th class="num">#</th><th>Owner group</th><th class="num">${jt('Net','net')}</th><th class="num">${jt('Offers','offers')}</th><th class="num">${jt('Bids','bids')}</th><th class="num">${jt('Share of offers','share')}</th><th class="num hide-sm">${jt('Avg £/MWh','price')}</th><th class="num">${jt('× market','x')}</th><th class="hide-sm"><span class="vh">Bar</span></th></tr></thead><tbody>${list.map(row).join('')}${nm&&(nm.off||nm.bid)?row(nm,0):''}</tbody>`;
   if(!list.length)$('#rank').innerHTML='<tr><td class="empty">No payments for this date.</td></tr>';
@@ -7046,7 +7080,7 @@ document.addEventListener('click',e=>{
   if(k==='units')csv(`bm-units-${M.D}.csv`,[['bm_unit','ng_unit','name','fuel','lead_party','region','offer_cashflow_gbp','bid_cashflow_gbp','offer_mwh','bid_mwh','avg_offer_price_gbp_mwh','x_market','system_flag_share'],...M.units.filter(u=>u.offCF||u.bidCF||u.offVol||u.bidVol).sort((a,b)=>b.offCF-a.offCF).map(u=>[u.id,u.ngu,u.name,u.fuel,u.lead,u.region?GSP[u.region]:'',r2(u.offCF),r2(u.bidCF),r2(u.offVol),r2(u.bidVol),r2(u.price),r2(u.price/M.midAvg),r2(u.offCost>0?u.offSys/u.offCost:NaN)])],{title:'BM units on the day',dates:dayLabel(M.D)+' (indicative settlement)'});
   if(k==='stations')csv(`bm-stations-${M.D}.csv`,[['station','units','lead_party','region','fuel','offer_cashflow_gbp','bid_cashflow_gbp','offer_mwh','avg_offer_price_gbp_mwh','x_market','share_of_offers'],...rsShown(M,M.stations.filter(s=>s.off||s.bid)).map(s=>[s.label,s.code,s.lead,s.region?GSP[s.region]:'',s.fuel,r2(s.off),r2(s.bid),r2(s.vol),r2(s.price),r2(s.price/M.midAvg),r2(s.off/M.cfOff)])],{title:'Stations on the day',dates:dayLabel(M.D)+' (indicative settlement)',filters:rsWords()});
   if(k==='periods')csv(`bm-halfhours-${M.D}.csv`,[['settlement_period','start_local','offers_gbp','offers_system_gbp','bids_gbp','bids_system_gbp','trades_gbp','trades_mwh','system_buy_price','market_index','wind_outturn_mw','wind_forecast_mw','interconnector_net_mw','demand_itsdo_mw','derated_margin_mw','lolp'],...M.rows.map(r=>[r.sp,r.t,r2(r.off),r2(r.offSys),r2(r.bid),r2(r.bidSys),r2(r.trd),r2(r.trdVol),r.sbp??'',r.mid??'',r.wind??'',r.wf??'',r.ic??'',r.dem??'',r.margin??'',r.lolp??''])],{title:'Half-hour by half-hour',dates:dayLabel(M.D)+' (indicative settlement)'});
-  if(k==='owners')csv(`bm-owners-${M.D}.csv`,[OWNER_CSV_HEAD,...ownerCsvRows(M.owners)],{title:'Owner groups on the day',dates:dayLabel(M.D)+' (indicative settlement)',notes:[ownEdTxt()]});
+  if(k==='owners')csv(`bm-owners-${M.D}.csv`,[OWNER_CSV_HEAD,...ownerCsvRows(M.owners)],{title:'Owner groups on the day',dates:dayLabel(M.D)+' (indicative settlement)',...ownMeta(M.owners.flatMap(o=>o.held))});
   if(k==='trades')csv(`neso-trades-${M.D}.csv`,[['settlement_period','asset_id','link','party','service','so_flag','volume_mwh','cost_gbp'],...M.trdRows],{title:'NESO trades',dates:dayLabel(M.D)+' (indicative settlement)'});
 });
 
@@ -7404,6 +7438,7 @@ function renderOwn(){
   const gap=Math.abs(tot.off-O.off)+Math.abs(tot.bid-O.bid);
   $('#own').innerHTML=`<thead><tr><th class="num">#</th><th>Owner group</th><th class="num">Net</th><th class="num">Offers</th><th class="num">Bids</th>${PV?`<th class="num" data-tip="Net over ${esc(dayLabel(O.prev.a))} to ${esc(dayLabel(O.prev.b))}">Net, a year earlier</th><th class="num">Change</th>`:''}<th class="num hide-sm">Share of offers</th><th class="hide-sm"><span class="vh">Bar</span></th></tr></thead><tbody>${mapped.map(row).join('')}${nm?row(nm,0):''}<tr class="tot"><td></td><td>Total, ${O.days} day${O.days===1?'':'s'}${gap>1e4?` <span class="muted small">(Elexon day totals ${esc(fmtM(O.off))} offers, ${esc(fmtM(O.bid))} bids)</span>`:''}</td><td class="num">${esc(fmtM(tot.off+tot.bid))}</td><td class="num">${esc(fmtM(tot.off))}</td><td class="num">${esc(fmtM(tot.bid))}</td>${PV?`<td class="num">${esc(fmtM(O.prev.off+O.prev.bid))}</td><td class="num">${esc(times(O.off+O.bid,O.prev.off+O.prev.bid))}</td>`:''}<td class="num hide-sm">${esc(pct(O.off?mapped.reduce((a,o)=>a+o.off,0)/O.off:NaN))} mapped</td><td class="hide-sm"></td></tr></tbody>`;
   wireExpand('#own');
+  const mp=ownMapped(O.list.flatMap(o=>o.held||[]));$('#ownMapd').hidden=!mp;$('#ownMapd').innerHTML=mp?`${dqTag('mapped',mp.long,mp.short)} ${esc(mp.long)}`:'';
   renderOwnRank();
   renderOwnRep();renderInsights();renderSiting();renderArea();renderEvidence();
   renderOwnMap();
@@ -7481,7 +7516,7 @@ function renderOwnRank(){
   el.innerHTML=`<h3 style="margin-top:22px">Rankings</h3>
 <div class="ctrl"><label class="f">Rank by<select data-ork="m">${ORK_M.map(([k,l])=>`<option value="${k}"${k===ORK.m?' selected':''}${k==='yoy'&&!O.prev?' disabled':''}>${esc(l)}${k==='yoy'&&!O.prev?' (needs a year earlier)':''}</option>`).join('')}</select></label>
 <div class="cctabs sm" role="group" aria-label="Rank">${[['owner','Owner groups'],['station','Stations']].map(([k,l])=>`<button type="button" data-ork-lvl="${k}" aria-pressed="${ORK.lvl===k}">${l}</button>`).join('')}</div></div>
-<p class="small"><b>${esc(def[1])}:</b> ${esc(def[2])} ${ORK.lvl==='owner'?'Owner groups take each station\'s figures × their equity stake.':'Stations are whole, whoever owns them.'} Period: ${esc(perLabel(O))}.</p>${hlTxt}
+<p class="small"><b>${esc(def[1])}:</b> ${esc(def[2])} ${ORK.lvl==='owner'?'Owner groups take each station\'s figures × their equity stake.':'Stations are whole, whoever owns them.'} Period: ${esc(perLabel(O))}. ${ownMapTag(O.list.flatMap(o=>o.held||[]))}</p>${hlTxt}
 ${ORK.m==='yoy'&&!O.prev?'<p class="small muted">Tick "Against the same days a year earlier" above and add up again to rank the changes.</p>':`<div class="scroll"><table class="instab" id="ownRankT"><thead><tr><th class="num">#</th><th>${ORK.lvl==='owner'?'Owner group':'Station'}</th><th class="num">${esc(def[1].replace(/^(Highest|Largest|Biggest) /,'').replace(/^./,c=>c.toUpperCase()))}</th><th class="hide-sm">${ORK.m==='permw'||ORK.m==='yoy'?'Basis':''}</th><th>Ownership confidence</th></tr></thead><tbody>
 ${(()=>{const L=R.rows.slice(0,ORK_N),h=hlI>=ORK_N?R.rows[hlI]:null;return (h?[...L,h]:L)})().map(r=>`<tr${ORK.lvl==='owner'&&ORK.hl&&r.name===ORK.hl?' class="hlrow" id="ownHlRow"':''}><td class="num">${R.rows.indexOf(r)+1}</td><td><b>${esc(r.name)}</b><span class="code">${esc(r.key||'')}</span>${ORK.lvl==='station'?' '+apBtn(r.key,r.name):''}<br><span class="small muted">${esc(r.sub)}</span></td><td class="num"><b>${esc(fmt(r.v))}</b></td><td class="hide-sm small">${esc(r.extra||'')}</td><td class="small">${esc(r.conf)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Nothing to rank in this period.</td></tr>'}</tbody></table></div>
 <p class="small muted">The top ${Math.min(ORK_N,R.rows.length)} of ${R.rows.length}.${ORK.m==='permw'&&R.out?` ${R.out} ${ORK.lvl==='owner'?'owner groups have':'stations paid in the period have'} no registered capacity of ${ORK_MINMW} MW or more in Elexon's unit list and are left out.`:''}</p>
@@ -7499,11 +7534,11 @@ $('#ownRank').addEventListener('click',e=>{
   const g=e.target.closest('[data-ork="unm"],[data-ork="map"],[data-ork="log"]');
   if(g){const k=g.dataset.ork,ed=[ownEdTxt()];
     if(k==='log')csv(`constraintiq-owner-changes-${OWNER_ED.d||'none'}.csv`,[OWN_LOG_HEAD,...OWNER_LOG],{title:'Owner map change history',notes:ed});
-    else if(k==='map')csv(`constraintiq-owner-map-${OWNER_ED.d||'none'}.csv`,ownMapCsvRows(),{title:'Owner map with sources',notes:ed});
+    else if(k==='map')csv(`constraintiq-owner-map-${OWNER_ED.d||'none'}.csv`,ownMapCsvRows(),{title:'Owner map with sources',status:dqWords(['mapped','unverified']),notes:ed});
     else if(OWN)csv(`constraintiq-unmapped-${OWN.a}-to-${OWN.b}.csv`,[['station_key','station','lead_party','offer_cashflow_gbp','bid_cashflow_gbp'],...unmappedRows(OWN.stations,OWN.b).map(x=>[x.key,x.label,x.lead,r2(x.off),r2(x.bid)])],{title:'Stations not mapped to an owner group',dates:perLabel(OWN),notes:ed});
     return}
   const c=e.target.closest('[data-ork="csv"]');if(!c||!OWN)return;const R=ownRanking(OWN,ORK.m,ORK.lvl),def=ORK_M.find(x=>x[0]===ORK.m);
-  csv(`constraintiq-ranking-${ORK.m}-${ORK.lvl}-${OWN.a}-to-${OWN.b}.csv`,[['rank',ORK.lvl==='owner'?'owner_group':'station','station_key','metric','value','basis','ownership_confidence','period_from','period_to','definition'],...R.rows.map((r,i)=>[i+1,r.name,r.key||'',def[1],r2(r.v),r.extra||'',r.conf,OWN.a,OWN.b,def[2]])],{title:'Owner rankings',dates:perLabel(OWN),filters:[`Measure: ${(ORK_M.find(x=>x[0]===ORK.m)||[,ORK.m])[1]}`,`Level: ${ORK.lvl==='owner'?'owner group':'station'}`]})});
+  csv(`constraintiq-ranking-${ORK.m}-${ORK.lvl}-${OWN.a}-to-${OWN.b}.csv`,[['rank',ORK.lvl==='owner'?'owner_group':'station','station_key','metric','value','basis','ownership_confidence','period_from','period_to','definition'],...R.rows.map((r,i)=>[i+1,r.name,r.key||'',def[1],r2(r.v),r.extra||'',r.conf,OWN.a,OWN.b,def[2]])],{title:'Owner rankings',dates:perLabel(OWN),filters:[`Measure: ${(ORK_M.find(x=>x[0]===ORK.m)||[,ORK.m])[1]}`,`Level: ${ORK.lvl==='owner'?'owner group':'station'}`],...ownMeta(OWN.list.flatMap(o=>o.held||[]))})});
 // "2.3×" when both are above zero, otherwise a dash
 const times=(a,b)=>a>0&&b>0?(a/b).toFixed(1)+'×':'–';
 // North to south, then interconnectors and units with no region
@@ -7605,8 +7640,8 @@ ${T(['Region','Paid to turn down','Paid to turn up','Net','Batteries in the BM']
 <h2>Method and caveats</h2><ul class="m"><li>Elexon's indicative settlement cashflows for every unit, day by day, added up by station. Later settlement runs (SF, R1 and later) will move them. NESO trades: Elexon's DISBSAD.</li><li>Owners from ConstraintIQ' owner map, one row per stake; stations not in it fall back to their lead party's group where clear, or show as Not mapped.</li><li>Paid to turn down: each station's bid cashflow on days it was above zero (NESO paid it), added up.</li><li>The data can't say whether any price was too high, or why NESO chose one station over another. Cashflow is not profit.</li><li>${esc(STAMP)} Made on ${esc(dayLabel(londonToday()))}.</li></ul>
 </body></html>`,{kind:'Period report',title:'Who got paid to balance Britain\'s grid',dates:perLabel(O)+(O.prev?', against the same days a year earlier':''),filters:[O.prev?'Against the same days a year earlier: on':'Against a year earlier: off',`${O.days} day${O.days===1?'':'s'} added up`],ds:['elx-cf','elx-ref','owners','locs','shapes','repd']});
 }
-$('#ownCsv').addEventListener('click',()=>{if(!OWN)return;csv(`bm-owners-${OWN.a}-to-${OWN.b}.csv`,[['owner_group','net_gbp','offer_cashflow_gbp','bid_cashflow_gbp','stations','days','verified_share','high_confidence_share','inferred_share','unmapped_share'],...OWN.list.map(o=>{const c=ownConfMix(o);return [o.label,r2(o.net),r2(o.off),r2(o.bid),o.n,OWN.days,...['verified','high','inferred','unmapped'].map(k=>isFinite(c[k])?Math.round(c[k]*1000)/1000:'')]})],{title:'Owner groups over a period',dates:perLabel(OWN),filters:[OWN.prev?'With the same days a year earlier':'']})});
-$('#ownStCsv').addEventListener('click',()=>{if(!OWN)return;csv(`bm-owner-stations-${OWN.a}-to-${OWN.b}.csv`,[OWNER_CSV_HEAD,...ownerCsvRows(OWN.list)],{title:'Owner stakes by station over a period',dates:perLabel(OWN),notes:[ownEdTxt()]})});
+$('#ownCsv').addEventListener('click',()=>{if(!OWN)return;csv(`bm-owners-${OWN.a}-to-${OWN.b}.csv`,[['owner_group','net_gbp','offer_cashflow_gbp','bid_cashflow_gbp','stations','days','verified_share','high_confidence_share','inferred_share','unmapped_share'],...OWN.list.map(o=>{const c=ownConfMix(o);return [o.label,r2(o.net),r2(o.off),r2(o.bid),o.n,OWN.days,...['verified','high','inferred','unmapped'].map(k=>isFinite(c[k])?Math.round(c[k]*1000)/1000:'')]})],{title:'Owner groups over a period',dates:perLabel(OWN),filters:[OWN.prev?'With the same days a year earlier':''],...ownMeta(OWN.list.flatMap(o=>o.held||[]))})});
+$('#ownStCsv').addEventListener('click',()=>{if(!OWN)return;csv(`bm-owner-stations-${OWN.a}-to-${OWN.b}.csv`,[OWNER_CSV_HEAD,...ownerCsvRows(OWN.list)],{title:'Owner stakes by station over a period',dates:perLabel(OWN),...ownMeta(OWN.list.flatMap(o=>o.held||[]))})});
 
 /* ---------- wiring ---------- */
 const setProg=f=>{$('#progbar').style.width=Math.min(100,f*100).toFixed(0)+'%'};
@@ -7753,7 +7788,7 @@ const URL_PAGE={batteries:'battrev',data:'products'},PAGE_URL={battrev:'batterie
 // the tab's title follows the page (bookmarks and history name it), from the menu's own words
 const HOME_TITLE=document.title;   // as written in the page's head
 function pageTitle(){try{const nk=navKey(),lab=document.querySelector(`#side [data-key="${nk}"] .nt`)?.textContent.trim(),pr=PAGE==='product'&&PRODUCTS.find(x=>x.id===PROD)?.name;
-  document.title=nk==='home'?HOME_TITLE:nk==='overview'||!lab&&!pr?'ConstraintIQ: GB grid balancing intelligence':`${pr||lab} · ConstraintIQ`}catch(e){}}
+  document.title=nk==='home'||!lab&&!pr?HOME_TITLE:`${pr||lab} · ConstraintIQ`}catch(e){}}
 const navKey=()=>PAGE==='data'?DVIEW:PAGE==='product'?'data':PAGE_URL[PAGE]||PAGE;
 const VIEWH={day:'Daily settlement',live:'Live grid',compare:'Compare days',owners:'League tables'};
 function setView(v){
@@ -7839,6 +7874,9 @@ addEventListener('popstate',()=>{let q;try{q=new URLSearchParams(location.search
   if(DVIEWS.includes(k)||k==='overview'){setView(k);showPage('data')}else go(k)});
 // where to send corrections: set before going live (an email address or a web page); empty says it is to come
 const CONTACT='corrections@constraintiq.uk';
+// data access, Pro and other commercial questions: a mailbox of their own, so they don't sit among corrections
+const ENQ='enquiries@constraintiq.uk';
+for(const e of document.querySelectorAll('[data-enq]'))e.innerHTML=`<a href="mailto:${esc(ENQ)}?subject=${encodeURIComponent('ConstraintIQ: enquiry')}">${esc(ENQ)}</a>`;
 for(const e of document.querySelectorAll('[data-contact]'))e.innerHTML=CONTACT?(/^https?:/.test(CONTACT)?` at <a href="${esc(CONTACT)}" target="_blank" rel="noopener">${esc(CONTACT)}</a>`:` at <a href="mailto:${esc(CONTACT)}">${esc(CONTACT)}</a>`):' (a contact address is to be added)';
 // "see it in the data" buttons in the guide
 document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(!g)return;
@@ -9502,7 +9540,7 @@ function renderProduct(){
 }
 // On the public site the data products' downloads are locked: the page shows the chart, a sample (the first 100
 // rows) and the schema, and the downloads are by arrangement. Choosing one opens a note asking the visitor to email
-// CONTACT, with the product named in the subject. The desktop app, copies on this computer and the tests keep them.
+// ENQ, with the product named in the subject. The desktop app, copies on this computer and the tests keep them.
 let DL_LOCK=!ADMIN_ON;
 // Europe's downloads stay by arrangement on the public site even with Pro: most of ENTSO-E's data can't be passed on
 // without its owners' agreement (see CLAUDE.md, Source terms), and Pro is never sold as a way to get it
@@ -9532,7 +9570,7 @@ const PRO_S={d:['Sun 13 Dec','Mon 14 Dec','Tue 15 Dec'],
 const PRO_ACC=[[1,380,583,96],[2,529,665,92],[3,661,782,90]];
 // indicative only: no buyer has been asked to pay them
 const PRO_PRICE=[['Pro, for one person','£95 a month'],['Team','£4,800 a year']];
-const proMail=()=>`mailto:${CONTACT}?subject=${encodeURIComponent('ConstraintIQ Pro: register interest')}&body=${encodeURIComponent('Hello,\n\nPlease tell me when ConstraintIQ Pro opens.\n\nWhat I would use it for:\nWhat I use now:\nWhether the indicative price seems right:\n')}`;
+const proMail=()=>`mailto:${ENQ}?subject=${encodeURIComponent('ConstraintIQ Pro: register interest')}&body=${encodeURIComponent('Hello,\n\nPlease tell me when ConstraintIQ Pro opens.\n\nWhat I would use it for:\nWhat I use now:\nWhether the indicative price seems right:\n')}`;
 function proChart(){
   const X=50,W=39,H=130,x=i=>X+i*W,T=[34,220],top=5000,t=(a,b,s,c='',anc='middle')=>`<text x="${a}" y="${b}" text-anchor="${anc}" class="${c}">${s}</text>`;let o='';
   PRO_S.tot.forEach(([n,c,f,act],k)=>{const y=v=>T[k]+H-v*H/top;
@@ -9595,7 +9633,7 @@ function renderPro(){
   const R=[['Everything on the site today','Yes','Yes'],['Forecast by region and 3-hour block, three days ahead','No','Every evening'],['Warning when a day could cost £30m or more nationally','No','Yes'],['Past forecasts against what happened','Yes, planned','Yes, with downloads'],
     ['Compare days','Up to 31 days','Up to a year'],['Owners over a period','Up to 184 days','Up to three years'],['Battery revenue','Up to 92 days','Up to a year'],
     ['Data product downloads (CSV, schema, Python notebook)','The chart, schema and 100 rows','Every Great Britain download'],['Watchlist','3 stations','As many as you like']];
-  const ask=CONTACT?`<a class="hmw pvbtn" href="${esc(proMail())}">Register interest by email</a>`:'';
+  const ask=`<a class="hmw pvbtn" href="${esc(proMail())}">Register interest by email</a>`;
   el.innerHTML=`<section class="band hero"><div class="wrap"><div class="kick">ConstraintIQ Pro · coming soon</div><h1>Know where and when the grid will turn power down and up</h1>
 <p class="lede">A forecast for the next three days, by region and 3-hour block, planned for teams running batteries and flexible sites. It is still being tested and is not on sale yet.</p>
 <div class="hmcta">${ask}</div><p class="pvnote">This opens your own email app. The site takes no details and no payment.</p></div></section>
@@ -9616,7 +9654,7 @@ ${proFilm()}
 <div class="gcard up"><h3>${esc(PRO_PRICE[0][0])}</h3><p class="gbig">${esc(PRO_PRICE[0][1])}</p><p>The forecast, the £30m warning, longer history and every Great Britain download.</p></div>
 <div class="gcard up"><h3>${esc(PRO_PRICE[1][0])}</h3><p class="gbig">${esc(PRO_PRICE[1][1])}</p><p>The same for several people in one organisation. A data feed (API) may follow later.</p></div></div>
 <div class="scroll"><table class="instab"><thead><tr><th>Feature</th><th>Free</th><th>Pro (planned)</th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><b>${esc(r[2])}</b></td></tr>`).join('')}</tbody></table></div>
-${CONTACT?`<div class="gprose"><h3>Help shape it</h3><p>If you run a battery or flexible site, it would help to know what you’d use this for and whether the price seems right. Email <a href="${esc(proMail())}">${esc(CONTACT)}</a>.</p></div>`:''}
+<div class="gprose"><h3>Help shape it</h3><p>If you run a battery or flexible site, it would help to know what you’d use this for and whether the price seems right. Email <a href="${esc(proMail())}">${esc(ENQ)}</a>.</p></div>
 <p class="muted">A forecast, not advice. ${esc(ELX_CREDIT)} Supported by National Energy SO Open Data. Weather data from ECMWF (CC BY 4.0) and NOAA.</p></div></section>`;
 }
 
@@ -9698,7 +9736,7 @@ ${R.length>show.length?`<p class="small muted">The table holds the ${show.length
 }
 function spiCsv(){const M=MODEL;if(!M)return;const R=spiView(M);
   csv(`constraintiq-halfhour-${M.D}-sp${SPI.sp}${SPI.cmp?'-vs-sp'+SPI.cmp:''}.csv`,[['settlement_date','settlement_period','start_local','side','bm_unit','ng_unit','station','station_key','owner_group','lead_party','fuel','accepted_mwh','accepted_price_gbp_mwh','market_index_gbp_mwh','x_market_index','stack_value_gbp','indicative_cashflow_gbp'],
-    ...R.map(x=>[M.D,x.sp,x.t,x.side==='off'?'offer':'bid',x.unit,x.ngu,x.station,x.key,x.owner,x.lead,x.fuel,r2(x.vol),r2(x.price),r2(x.mid),r2(x.x),r2(x.value),r2(x.cf)])],{title:'One half-hour in detail',dates:dayLabel(M.D),filters:[`Settlement period ${SPI.sp}${SPI.cmp?' against '+SPI.cmp:''}`,`Side: ${SPI.side==='off'?'offers':SPI.side==='bid'?'bids':'offers and bids'}`,SPI.q?`Search: ${SPI.q}`:'']})}
+    ...R.map(x=>[M.D,x.sp,x.t,x.side==='off'?'offer':'bid',x.unit,x.ngu,x.station,x.key,x.owner,x.lead,x.fuel,r2(x.vol),r2(x.price),r2(x.mid),r2(x.x),r2(x.value),r2(x.cf)])],{title:'One half-hour in detail',dates:dayLabel(M.D),filters:[`Settlement period ${SPI.sp}${SPI.cmp?' against '+SPI.cmp:''}`,`Side: ${SPI.side==='off'?'offers':SPI.side==='bid'?'bids':'offers and bids'}`,SPI.q?`Search: ${SPI.q}`:''],...ownMeta(ownHeld(R.map(x=>({key:x.key,lead:x.lead,off:x.value,bid:0}))))})}
 document.addEventListener('change',e=>{const id=e.target.id;
   if(id==='spiSp'){SPI.sp=+e.target.value;renderSpi();URLHOOK?.()}
   if(id==='spiCmp'){SPI.cmp=+e.target.value;renderSpi();URLHOOK?.()}
@@ -9793,7 +9831,7 @@ function ccFinds(M,F){
   if(hh)R.push({k:'Highest-cost half-hour',f:hh.t,t:`${fmtM(hh.off)} of accepted offers in the half-hour from ${hh.t}${hh.sbp!=null&&isFinite(hh.sbp)?`; the system buy price was ${fmtP(hh.sbp)}/MWh`:''}${hh.mid!=null&&isFinite(hh.mid)?` against a market index of ${fmtP(hh.mid)}`:''}.`,src:"Elexon's settlement stack (accepted offers) and system prices.",how:'Accepted volume × price for offers in each half-hour (the stack basis, not cashflows); the largest.',j:'cost:moneySec',jl:'Cost by half-hour',spi:hh.sp});
   const st=M.stations.filter(r=>r.off>0).sort((a,b)=>b.off-a.off)[0];
   if(st){const x=isFinite(st.price)&&M.midAvg>0?st.price/M.midAvg:NaN;
-    R.push({k:'Generator activity',f:st.label,t:`paid ${fmtM(st.off)} to turn up, the most of any station${ownText(st)?` (${ownText(st)})`:''}${isFinite(x)?`, at an average ${fmtN(x,1)}× the market index`:''}. ${F.nFlag} station${F.nFlag===1?' was':'s were'} at ${F.T}× or more.`,src:"Elexon indicative settlement cashflows by unit, grouped by station; ConstraintIQ's owner map.",how:'Gross offer payments by station; average accepted offer price ÷ the day\'s average market index.',j:'units:rankSec',jl:'The station table'})}
+    R.push({k:'Generator activity',f:st.label,t:`paid ${fmtM(st.off)} to turn up, the most of any station${ownText(st)?` (${ownText(st)})`:''}${isFinite(x)?`, at an average ${fmtN(x,1)}× the market index`:''}. ${F.nFlag} station${F.nFlag===1?' was':'s were'} at ${F.T}× or more.`,src:"Elexon indicative settlement cashflows by unit, grouped by station; ConstraintIQ's owner map.",held:ownHeld([st]),how:'Gross offer payments by station; average accepted offer price ÷ the day\'s average market index.',j:'units:rankSec',jl:'The station table'})}
   const B=F.B,L=B.list,bo=L.reduce((a,x)=>a+x.off,0);
   R.push(L.length?{k:'Battery participation',f:`${L.length} batteries`,t:`had accepted actions and were paid ${fmtM(bo)} to turn up (${pct(M.cfOff>0?bo/M.cfOff:NaN)} of gross offer payments). They turned up ${fmtN(B.bat.vol)} MWh against gas's ${fmtN(B.gas.vol)} MWh.`,src:"Elexon cashflows and settlement stack for the battery units in ConstraintIQ's battery list.",how:'Gross offer payments and accepted turn-up MWh for battery units, against gas (CCGT and OCGT). A day-on-day change needs battery history the site does not keep yet.',j:'batteries:battSec',jl:'Batteries and gas'}
     :{k:'Battery participation',f:'None',t:`No battery had accepted actions on ${dayLabel(M.D)}.`,src:"Elexon settlement data for the battery units in ConstraintIQ's battery list.",how:'Battery units with any accepted offer or bid.',j:'batteries:battSec',jl:'Batteries and gas'});
@@ -9810,8 +9848,8 @@ function ccText(M,F){
   const s3=`${isFinite(F.gasShare)?`From 16:00 to 19:00, gas gave ${pct(F.gasShare)} of the turn-up taken from gas and batteries (${fmtN(F.pg)} MWh against ${fmtN(F.pb)} MWh)`:'No turn-up was taken from gas or batteries from 16:00 to 19:00'}${F.top?`; the highest average offer was ${F.top.label} at ${fmtN(F.top.x,1)}× the market index`:''}.`;
   return [s1,s2,s3];
 }
-// Home (#pgHome): what the site does, four routes by who is reading, the loaded day's brief as five questions, the main
-// pages by subject (constraint intelligence, market opportunities, grid explained) and the route from a constraint to a decision. It fetches
+// Home (#pgHome): what the site does, four routes by who is reading, the loaded day's brief as five questions, every
+// page in the menu's groups and the route from a constraint to a decision. It fetches
 // nothing: every figure comes from the day already loaded, the connection queue built into the page and the guide.
 function homeTight(M){const B=M.bnd;if(!B)return null;let best=null;
   for(const b of BOUNDS){const d=B[b.g];if(!d)continue;let n=0;for(const r of M.rows){const x=d[r.sp];if(x&&x[0]/x[1]>=BRIEF_TIGHT)n++}if(n&&(!best||n>best.n))best={b,n}}
@@ -9824,7 +9862,7 @@ function homeCards(M){
   C.push({q:'What happened',how:"Elexon's indicative settlement cashflows for every unit; the eight stations' share of the money paid to turn up.",j:'cost:moneySec',jl:'See where the money went',f:fmtM(M.cfOff),t:`paid to turn plant up; ${M.stations.length>=8?`eight stations took ${pct(M.top8Share)} of it`:'a few stations took most of it'}. ${M.cfBid<0?`Turn-down netted ${fmtM(-M.cfBid)} back to NESO.`:`Turn-down cost ${fmtM(M.cfBid)}.`}`});
   if(bd)C.push({q:'What lined up',how:`NESO's day-ahead boundary forecasts (flow at 95% of the limit or more) set against the money for actions NESO flagged as system actions, half-hour by half-hour${wd?"; wind outturn against Elexon's day-ahead wind forecast":''}.`,j:'cost:moneySec',jl:'See the half-hours',f:bd.fig,t:`${bd.h.replace(/^Flagged money while/,'of the money for flagged system actions fell while')}.${wd?` Wind ran ${wd.fig.replace(/^[−+]/,'')} ${wd.fig[0]==='−'?'under':'over'} its forecast on average.`:''}`});
   else C.push({q:'What lined up',how:`The system flag on each accepted action in Elexon's settlement stack${wd?"; wind outturn against Elexon's day-ahead wind forecast":''}.`,j:'cost:moneySec',jl:'See the half-hours',f:isFinite(F.share)?pct(F.share):fmtM(F.sys),t:`${isFinite(F.share)?'of the Balancing Mechanism money was':'went'} for actions NESO flagged as system actions.${wd?` Wind ran ${wd.fig.replace(/^[−+]/,'')} ${wd.fig[0]==='−'?'under':'over'} its forecast on average.`:''}`});
-  C.push(own[0]?{q:'Who was paid',how:"Net cashflow by owner group; stations shared by stake from ConstraintIQ's owner map (checked against sources, or by lead party where marked).",j:'units:rankSec',jl:'See the station table',f:own[0].label,t:`${fmtM(own[0].net)} net${own[1]?`, then ${own[1].label} (${fmtM(own[1].net)})${own[2]?` and ${own[2].label} (${fmtM(own[2].net)})`:''}`:''}. Joint ventures split by stake.`}
+  C.push(own[0]?{q:'Who was paid',how:"Net cashflow by owner group; stations shared by stake from ConstraintIQ's owner map (checked against sources, or by lead party where marked).",j:'units:rankSec',jl:'See the station table',f:own[0].label,t:`${fmtM(own[0].net)} net${own[1]?`, then ${own[1].label} (${fmtM(own[1].net)})${own[2]?` and ${own[2].label} (${fmtM(own[2].net)})`:''}`:''}. Joint ventures split by stake.`,held:own.slice(0,3).flatMap(o=>o.held)}
     :{q:'Who was paid',how:"Offer cashflows by station.",j:'units:rankSec',jl:'See the station table',f:st?st.label:'–',t:st?`${fmtM(st.off)} to turn up, the most of any station.`:'No station was paid to turn up.'});
   const whereHow="Bid cashflows NESO paid to units in the North and South Scotland grid regions, against offer cashflows to the other 12 regions; interconnectors left out.";
   C.push(NS.down>0?{q:'Where',how:whereHow,j:'bids:downSec',jl:'See turn-down by region',f:fmtM(NS.down),t:`paid to turn ${fmtN(NS.downN)} unit${NS.downN===1?'':'s'} down in Scotland, against ${fmtM(NS.up)} to turn plant up in England and Wales.`}
@@ -9839,9 +9877,13 @@ function renderHome(){
   // a card's links and heading carry their page's icon; the system share can't be a percentage when either side nets below zero, so say both sums
   const ico=k=>`<i class="hmi" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-${k}"/></svg></i>`,li=(k,l)=>`<li><button type="button" data-hmgo="${k}">${ico(k)}<span>${esc(l)}</span></button></li>`;
   const hd=(k,kick,h)=>`<div class="hmhd">${ico(k)}<div><span class="kick" style="color:var(--hmlink)">${kick}</span><h3>${h}</h3></div></div>`;
+  // one card per group of the menu: its name, its pages and their names are read from the menu, so the two can't differ
+  const grp=(c,k,id,kick,p,l,v)=>`<article class="${c}">${hd(k,kick,esc($(`#${id} .nt`).textContent))}<p style="margin:0">${p}</p>
+<div class="fig small"><span class="muted">${l}</span><b class="tnum">${v}</b></div>
+<ul>${[...document.querySelectorAll(`#${id}N a[data-key]`)].map(a=>li(a.dataset.key,qPageLabel(a.dataset.key))).join('')}</ul></article>`;
   const latest=M&&M.D>=shift(londonToday(),-2),miss=ok?dayMiss(M):[];
   const day=ok?`<p class="small" style="margin:0;color:rgba(255,255,255,.8)"><b>${latest?'Latest settled day':'Settlement day'}:</b> ${esc(dayLabel(M.D))} · indicative</p><p class="big tnum">${fmtM(F.total)}</p><p class="small" style="margin:0;color:rgba(255,255,255,.86)">to balance the grid${M.trdOk?': Balancing Mechanism and NESO trades':''}</p>
-<dl><div><dt>Tightest boundary</dt><dd>${tight?esc(tight.b.short):'None near its limit'}</dd></div><div><dt>Paid most</dt><dd>${H.st?`${esc(H.st.label)}, ${fmtM(H.st.off)}`:'–'}</dd></div><div><dt>Owner group</dt><dd>${H.own[0]?`${esc(H.own[0].label)}, ${fmtM(H.own[0].net)} net`:'–'}</dd></div><div><dt>Carbon</dt><dd class="tnum">${ci&&isFinite(ci.avg)?`${fmtN(ci.avg)} g/kWh`:'Not loaded'}</dd></div></dl>
+<dl><div><dt>Tightest boundary</dt><dd>${tight?esc(tight.b.short):'None near its limit'}</dd></div><div><dt>Paid most</dt><dd>${H.st?`${esc(H.st.label)}, ${fmtM(H.st.off)}`:'–'}</dd></div><div><dt>Owner group</dt><dd>${H.own[0]?`${esc(H.own[0].label)}, ${fmtM(H.own[0].net)} net <span class="small">${ownMapTag(H.own[0].held)}</span>`:'–'}</dd></div><div><dt>Carbon</dt><dd class="tnum">${ci&&isFinite(ci.avg)?`${fmtN(ci.avg)} g/kWh`:'Not loaded'}</dd></div></dl>
 <p class="small" style="margin:14px 0 0;color:rgba(255,255,255,.8)">Settlement figures come the morning after. For the grid right now: <button type="button" class="hmlive" data-hmgo="live">Live grid</button></p>${miss.length?`<p class="small" style="margin:8px 0 0">Incomplete: ${esc(miss.join(', '))} did not load.</p>`:''}${RUNERR?`<p class="small" style="margin:8px 0 0">${esc(RUNERR)}</p>`:''}`
     :`<p style="margin:0">${M?'No balancing data published for this date yet. Indicative data usually appears the morning after the settlement day.':RUNERR?esc(RUNERR):'Loading the latest day…'}</p>${!M&&RUNERR?'<p style="margin:12px 0 0"><button type="button" class="hmo" data-hmact="retry">Try again</button></p>':''}`;
   homeDraw(el,`<section class="band hero"><div class="wrap hmtop"><div>${HM_INTRO}</div><div class="hmday${M||RUNERR?'':' hmwait'}" aria-live="polite">${day}</div></div></section>
@@ -9850,22 +9892,17 @@ ${homeFilm()}
 <section class="band" id="hmBrief" tabindex="-1"><div class="wrap">
 <div class="btnrow" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">The daily brief</h2>${ok?`<span class="btnrow"><button type="button" class="ghost" data-hmact="report">Download as a report (HTML)</button>${pdfBtn('data-hmact="report"')}<button type="button" class="ghost" data-hmact="copy">Copy brief</button><span class="small muted" id="hmMsg" role="status"></span></span>`:''}</div>
 <p class="muted" style="margin:6px 0 0">Five questions, answered from the day's settlement data and NESO's forecasts: what lines up, not why.</p>
-${ok?`<div class="hmq">${H.C.map(c=>`<article><span class="q">${esc(c.q)}</span><span class="f tnum">${esc(c.f)}</span><p>${esc(c.t)}</p><p class="hmhow"><b>How:</b> ${esc(c.how)}</p><p>${c.j?`<button type="button" class="linkbtn" data-ccj="${c.j}">${esc(c.jl)}</button>`:''}${c.go?b(c.go,c.gol):''}</p></article>`).join('')}</div>
+${ok?`<div class="hmq">${H.C.map(c=>`<article><span class="q">${esc(c.q)}</span><span class="f tnum">${esc(c.f)}</span><p>${esc(c.t)}${c.held?' '+ownMapTag(c.held):''}</p><p class="hmhow"><b>How:</b> ${esc(c.how)}</p><p>${c.j?`<button type="button" class="linkbtn" data-ccj="${c.j}">${esc(c.jl)}</button>`:''}${c.go?b(c.go,c.gol):''}</p></article>`).join('')}</div>
 <p class="small muted" style="margin:14px 0 0">Indicative settlement; later runs will move it. Cashflow is not profit. Contains BMRS data © Elexon Limited; supported by National Energy SO Open Data. ${b('day','The whole day in detail')} · ${b('about','How the figures are worked out')}</p>`:`<p>${M?'The brief appears once the day is published.':RUNERR?'The brief needs the day, which did not load.':'Loading…'}</p>`}
 </div></section>
 <section class="band"><div class="wrap">
-<h2 style="margin:0">Browse by subject</h2>
-<p class="muted" style="margin:6px 0 0">The main pages, grouped by what they cover. The menu has the rest.</p>
+<h2 style="margin:0">Browse every page</h2>
+<p class="muted" style="margin:6px 0 0">The same groups and names as the menu.</p>
 <div class="hmways">
-<article class="hmc">${hd('constraint','The flagship','Constraint intelligence')}<p style="margin:0">Where the constraints are, what NESO pays to resolve them, who receives it and how the pattern is moving.</p>
-<div class="fig small"><span class="muted">${ok?esc(dayLabel(M.D))+': flagged as system actions':'Share flagged as system actions'}</span><br><b class="tnum">${ok&&isFinite(F.share)?`${pct(F.share)} of the Balancing Mechanism money (${fmtM(F.sys)})`:ok?`${fmtM(F.sys)} net${F.sys<0?' (paid to NESO)':''}, against ${fmtM(F.en)} for energy balancing`:'–'}</b></div>
-<ul>${li('overview','Command Centre')}${li('live','Live grid and boundaries')}${li('owners','League tables: owner groups and stations')}${li('compare','Compare days')}${li('evidence','What needs fixing: the evidence')}</ul></article>
-<article class="hmm">${hd('market','For developers and investors','Market opportunities')}<p style="margin:0">From a constraint to a site: what batteries earn, where storage already sits, what the queue holds and how regions compare.</p>
-<div class="fig small"><span class="muted">Connection queue dated 2031 to 2035 (${esc(TECQ.ed.replace(/^TEC Register \((.*)\)$/,'NESO TEC register, $1'))})</span><br><b class="tnum">${fmtN(q/1000,1)} GW</b></div>
-<ul>${li('siting','Where to build, with the sandbox')}${li('batteries','Battery revenue, per MW')}${li('queue','The connection queue against the constraints')}${li('area','Your area: councils and their projects')}${li('europe','Europe: one market day')}</ul></article>
-<article class="hme">${hd('explained','For everyone','Grid explained')}<p style="margin:0">Why balancing costs money, why wind farms are paid to turn down, what batteries do and how it reaches a household bill.</p>
-<div class="fig small"><span class="muted">${ok?esc(dayLabel(M.D))+": a home's share of the day":"A home's share of one day"}</span><br><b class="tnum">${ok&&isFinite(F.home)?`${money(F.home)} for ${fmtN(homeKwh())} kWh a year`:'In the calculator'}</b></div>
-<ul>${li('guide','Balancing and your bill')}${li('insights','Insights: short written pieces')}</ul></article>
+${grp('hmc','today','nvToday','Now and next','What happened on the latest settled day, what the grid is doing now and what the next two days look like.',ok?esc(dayLabel(M.D))+': flagged as system actions':'Share flagged as system actions',ok&&isFinite(F.share)?`${pct(F.share)} of the Balancing Mechanism money (${fmtM(F.sys)})`:ok?`${fmtM(F.sys)} net${F.sys<0?' (paid to NESO)':''}, against ${fmtM(F.en)} for energy balancing`:'–')}
+${grp('hmm','market','nvOpp','For developers and investors','Where NESO pays plant to turn down and up, the storage already there and planned, what batteries earn and who was paid most.',`Connection queue dated 2031 to 2035 (${esc(TECQ.ed.replace(/^TEC Register \((.*)\)$/,'NESO TEC register, $1'))})`,`${fmtN(q/1000,1)} GW`)}
+${grp('hme','explained','nvExp','For everyone','What the numbers point to, how balancing reaches a household bill and how closely power prices follow gas.',ok?esc(dayLabel(M.D))+": a home's share of the day":"A home's share of one day",ok&&isFinite(F.home)?`${money(F.home)} for ${fmtN(homeKwh())} kWh a year`:'In the calculator')}
+${grp('hmt','tools','nvTools','For analysts','Put periods side by side, build a dashboard, set alerts, look across Europe, and see the data and sources behind each figure.','Data products, each with its source and definitions',fmtN(PRODUCTS.length))}
 </div></div></section>
 <section class="band"><div class="wrap">
 <h2 style="margin:0">From a constraint to a decision</h2>
@@ -9879,7 +9916,7 @@ ${ok?`<div class="hmq">${H.C.map(c=>`<article><span class="q">${esc(c.q)}</span>
 </ol></div></section>
 <section class="band hero"><div class="wrap btnrow" style="justify-content:space-between;align-items:center;gap:16px">
 <div style="flex:999 1 420px;min-width:0"><div class="kick">ConstraintIQ Pro · coming soon</div><h2 style="margin:4px 0 0">A three-day forecast of where and when the grid will act</h2><p style="margin:6px 0 0;color:rgba(255,255,255,.86)">The free site stays free, with no cookies or advertising. Teams working on a site, a portfolio or a trading desk can ask about early access.</p></div>
-<div class="hmcta" style="margin:0"><button type="button" class="hmw" data-hmgo="pro">See the preview</button>${CONTACT?`<a class="hmo go" href="mailto:${esc(CONTACT)}?subject=${encodeURIComponent('ConstraintIQ Pro: early access')}" style="display:inline-flex;align-items:center;padding:0 18px;border-radius:10px;text-decoration:none">Ask about early access</a>`:''}</div>
+<div class="hmcta" style="margin:0"><button type="button" class="hmw" data-hmgo="pro">See the preview</button><a class="hmo go" href="mailto:${esc(ENQ)}?subject=${encodeURIComponent('ConstraintIQ Pro: early access')}" style="display:inline-flex;align-items:center;padding:0 18px;border-radius:10px;text-decoration:none">Ask about early access</a></div>
 </div></section>`);
 }
 document.addEventListener('click',e=>{
@@ -9895,7 +9932,7 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('[data-hmact]');if(a?.dataset.hmact==='retry'){run();renderHome();return}
   if(!a||!MODEL)return;const M=MODEL,m=$('#hmMsg');
   if(a.dataset.hmact==='report'){const P=INS_PIECES.find(x=>x.id==='day'),X=P&&P.build();if(X?.ready)savePage(X.file+'.html',insReport(X));return}
-  if(a.dataset.hmact==='copy'){const H=homeCards(M),t=`ConstraintIQ: the daily brief, ${dayLabel(M.D)}\n\n${H.C.map(c=>`${c.q}: ${c.f} ${c.t}`).join('\n')}\n\n${STAMP}`;
+  if(a.dataset.hmact==='copy'){const H=homeCards(M),t=`ConstraintIQ: the daily brief, ${dayLabel(M.D)}\n\n${H.C.map(c=>`${c.q}: ${c.f} ${c.t}${c.held?' '+(ownMapped(c.held)?.long||''):''}`).join('\n')}\n\n${STAMP}`;
     copyText(t).then(ok=>{if(m)m.textContent=ok?'Copied.':'Could not copy here.'})}
 });
 // What each figure on the Command Centre means, why it matters and how to use it (CCX), opened under the figure.
@@ -9993,7 +10030,7 @@ function drawCC(){
   const F=ccFacts(M),[s1,s2,s3]=ccText(M,F);M.ccText=`${s1} ${s2} ${s3}`;
   const N=ccNesoTot(M.D);
   $('#ccTot').innerHTML=`<b>${esc(FIN.tot[0])}</b> (NESO, all services): ${N.v!=null?`<b class="tnum">${esc(fmtM(N.v))}</b>, against ${esc(fmtM(F.total))} for the Balancing Mechanism and trades`:esc(N.t)}. <button type="button" class="linkbtn" data-ccj="cost:costSec">Balancing costs by category ›</button>${mx('tot',FIN.tot[0])}`;
-  $('#ccFind').innerHTML=ccFinds(M,F).map(x=>`<li><span class="fk">${esc(x.k)}</span><span class="ff tnum">${esc(x.f)}</span><p>${esc(x.t)}</p><span><button type="button" class="linkbtn" data-ccj="${x.j}">${esc(x.jl)} ›</button>${x.spi?` <button type="button" class="linkbtn" data-spi="${x.spi}">The units in it ›</button>`:''}</span>${mx(x.k,x.k,'',`<p class="fs"><b>Source:</b> ${esc(x.src)}</p><p class="fs"><b>How:</b> ${esc(x.how)}</p>`)}</li>`).join('');
+  $('#ccFind').innerHTML=ccFinds(M,F).map(x=>`<li><span class="fk">${esc(x.k)}</span><span class="ff tnum">${esc(x.f)}</span><p>${esc(x.t)}${x.held?' '+ownMapTag(x.held):''}</p><span><button type="button" class="linkbtn" data-ccj="${x.j}">${esc(x.jl)} ›</button>${x.spi?` <button type="button" class="linkbtn" data-spi="${x.spi}">The units in it ›</button>`:''}</span>${mx(x.k,x.k,'',`<p class="fs"><b>Source:</b> ${esc(x.src)}</p><p class="fs"><b>How:</b> ${esc(x.how)}</p>`)}</li>`).join('');
   el.innerHTML=[s1,s2,s3].map(esc).join(' ');
   $('#ccPills').innerHTML=`<button type="button" data-ccj="cost:moneySec">Where the money went ›</button><button type="button" data-ccj="bids:downSec">Turn-down and the north–south pattern ›</button><button type="button" data-ccj="batteries:battSec">Batteries and gas by half-hour ›</button>`;
   const now=mxNow(M,F),K=[
@@ -10015,7 +10052,7 @@ function renderCCI(){
     const row=(r,v)=>{const x=r.off>0&&M.midAvg>0?r.price/M.midAvg:NaN;return `<tr class="ccrow" data-ccst="st:${esc(r.key)}" tabindex="0" title="Show ${esc(r.label)} on the map"><td><b>${esc(r.label)}</b> ${apBtn(r.key,r.label)}<div class="small muted">${esc(ownText(r)||'Not mapped')} · ${esc(stFuel(r.key)||'')}</div></td><td class="num">${esc(fmtN(v==='off'?r.vol||0:Math.abs(r.units.reduce((a,u)=>a+(u.bidVol||0),0))))}</td><td class="num"><b>${esc(fmtM(v==='off'?r.off:r.bid))}</b>${v==='off'&&x>=T?` <span class="xbadge">${esc(fmtN(x,1))}×</span>`:''}</td></tr>`};
     h=`<h3>Paid most to turn up</h3><div class="scroll"><table class="instab"><thead><tr><th>Station</th><th class="num">MWh</th><th class="num">£</th></tr></thead><tbody>${top.map(r=>row(r,'off')).join('')}</tbody></table></div>
 ${down.length?`<h3>Paid most to turn down</h3><div class="scroll"><table class="instab"><tbody>${down.map(r=>row(r,'bid')).join('')}</tbody></table></div>`:''}
-<p class="small muted">Choose a station to find it on the map. An orange badge marks an average offer at ${T}× the market index or more. Cashflow is not profit. <button type="button" class="linkbtn" data-ccj="units:rankSec">The full table ›</button></p>`;
+<p class="small muted">Owner groups: ${ownMapTag(ownHeld([...top,...down]))||'not mapped'}. Choose a station to find it on the map. An orange badge marks an average offer at ${T}× the market index or more. Cashflow is not profit. <button type="button" class="linkbtn" data-ccj="units:rankSec">The full table ›</button></p>`;
   }else if(CCI==='misses'){
     const R=M.rows.filter(r=>r.wind!=null&&r.wf!=null).map(r=>({...r,d:r.wind-r.wf})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,6);
     h=R.length?`<h3>Half-hours with the biggest wind forecast misses</h3><div class="scroll"><table class="instab"><thead><tr><th>From</th><th class="num">Outturn − forecast</th><th class="num">System buy price</th><th class="num">Market index</th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r.t)}</td><td class="num">${esc((r.d<0?'−':'+')+fmtN(Math.abs(r.d)))} MW</td><td class="num">${r.sbp!=null?esc(fmtP(r.sbp)):'–'}</td><td class="num">${r.mid!=null?esc(fmtP(r.mid)):'–'}</td></tr>`).join('')}</tbody></table></div>
@@ -10107,14 +10144,14 @@ document.addEventListener('click',e=>{
 const LOCKI='<svg class="lki" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 function lockMail(p){
   const sub=`Access to data product: ${p.name}`,body=`Hello,\n\nI would like to know how to get access to the "${p.name}" data product on ConstraintIQ (${location.origin}${location.pathname}?p=product&prod=${p.id}).\n\nWhat I would use it for:\n\n`;
-  return `mailto:${CONTACT}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
+  return `mailto:${ENQ}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
 }
 function lockHtml(p){
   return `<div class="plock" id="pLock" role="region" aria-label="How to get access" tabindex="-1"><h3>${LOCKI}Downloads are by arrangement</h3>
   <p>The chart, a sample of the rows and the full schema are open to everyone. The full downloads (CSV, the schema as JSON and the Python notebook) for <b>${esc(p.name)}</b> are available on request.</p>
   ${p.group==='europe'?'':`<p><b>ConstraintIQ Pro</b>, coming soon, is planned to include every Great Britain download. <button type="button" class="linkbtn" data-pg-go="pro">About Pro</button></p>`}
-  <p>To find out how to get access now, email <a href="${esc(lockMail(p))}">${esc(CONTACT)}</a> and say which product you would like and what you would use it for.</p>
-  <p class="btnrow"><a class="btn go" href="${esc(lockMail(p))}">Email ${esc(CONTACT)}</a><button type="button" class="ghost" data-pact="lock-close">Close</button></p></div>`;
+  <p>To find out how to get access now, email <a href="${esc(lockMail(p))}">${esc(ENQ)}</a> and say which product you would like and what you would use it for.</p>
+  <p class="btnrow"><a class="btn go" href="${esc(lockMail(p))}">Email ${esc(ENQ)}</a><button type="button" class="ghost" data-pact="lock-close">Close</button></p></div>`;
 }
 function pDownload(kind){
   const {p,S,D}=PDATA||{};if(!p)return;
@@ -10331,7 +10368,7 @@ const DS_ST={
   'repd':{actual:'Planning status as DESNZ published it (not connection dates).'},
   'tec':{actual:'NESO\'s register as published.'},
   'pricecap':{actual:'Ofgem\'s published cap levels.'},
-  'owners':{unverified:'Rows in the owner map by lead party: the trading company is in the group, ownership not separately checked. Rows checked against a source carry no label.',inferred:'Stations not in the map whose owner comes from the lead party\'s name.'},
+  'owners':{mapped:'Owner groups are joined to each station by ConstraintIQ\'s owner map; no market source publishes them.',unverified:'Rows in the owner map by lead party: the trading company is in the group, ownership not separately checked.',inferred:'Stations not in the map whose owner comes from the lead party\'s name.'},
   'locs':{actual:'Sites from the Power Station Dictionary or REPD.',unverified:'Approximate rows placed by hand at the town or substation in the unit\'s name.'},
   'shapes':{actual:'Boundaries as ONS and NESO published them (generalised).'},
   'snaps':{indicative:'Indicative settlement at the time each day was saved.'},
@@ -10384,6 +10421,7 @@ const CALCS=[
 const calcsFor=p=>CALCS.filter(c=>c.prods.includes(p.id));
 // changes to the data and how it is worked out, newest first: [date, area, what changed]
 const DATA_LOG=[
+  ['2026-12-26','Owner figures marked as mapped, and reasons taken out','Owner groups now carry a MAPPED label on Home, the Command Centre, League tables, a station\'s profile and every owner CSV, saying how much of the money is with owners checked against a source, taken from the lead party or inferred from its name. Pages, reports and data products no longer give a reason for turn-down payments, because the payment records hold none; NESO\'s own constraint cost keeps its name. "Constraints by region" is now "Turn-down and turn-up by region". No figure or calculation changed.'],
   ['2026-12-26','Days open from a saved copy','On constraintiq.uk a day since 1 October 2026 opens on the source rows the daily job has already fetched, worked out with the same calculations, instead of asking Elexon for everything on each visit. The data status says when the copy was saved, and Load day fetches a day Elexon may still revise again. No figure or calculation changed.'],
   ['2026-12-23','Gas link','New page and data product: the power price beside the System Average Price of gas since 2019, the half-hours when power was too cheap to cover a gas plant\'s fuel, and the government\'s plan to weaken the link. No existing figure changed.'],
   ['2026-12-23','Hornsea 1, 2 and 3','The three wind farms now show under their own names, with their owner groups split by stake (they counted under Not mapped before) and Hornsea 2 and 3 on the maps. Hornsea 3\'s units have no fuel in Elexon\'s list, so ConstraintIQ counts them as wind until it does. Owner totals change for every date; no payment changes.'],
@@ -10555,7 +10593,7 @@ async function dsCheck(){
   try{loadBriefHist()}catch(e){logErr('data freshness: saved days',e)}
   DSCHK=false;renderCatalog();
 }
-// what the six data status labels mean, and how confidence is handled (WP-024)
+// what the seven data status labels mean, and how confidence is handled (WP-024)
 function dqLegend(){
   return `<section class="catgrp" id="dqLeg"><h3>Data status labels</h3><p class="small muted">Every dataset, data product, CSV and record panel says what kind of figure it holds with these labels. A label is never a score.</p>
     <div class="scroll"><table class="ptab dqleg"><thead><tr><th>Label</th><th>What it means</th><th>Where you will see it</th></tr></thead><tbody>${DQ_KEYS.map(k=>`<tr><td>${dqTag(k)}</td><td>${esc(DQ[k][1])}</td><td>${esc(DQ_WHERE[k])}</td></tr>`).join('')}</tbody></table></div>
@@ -10565,6 +10603,7 @@ const DQ_WHERE={actual:'NESO\'s published balancing costs, metered generation by
   indicative:'Every Balancing Mechanism money figure (offers, bids, net, the station and owner tables) and system prices.',
   estimated:'Battery revenue\'s wholesale stream, Elexon\'s solar estimate, carbon intensity and past weather.',
   forecast:'Demand, wind and solar forecasts, de-rated margins, boundary forecasts, physical notifications and draft BSUoS rates.',
+  mapped:'Owner groups: on Home, the Command Centre, League tables, a station\'s profile and every owner CSV, with how the owners were mapped (checked, by lead party, or from a name).',
   inferred:'Owner groups taken from a lead party\'s name, transmission units\' regions and projects\' regions.',
   unverified:'Owner map rows by lead party and approximate station sites.'};
 function dsCsvRows(){
@@ -10646,7 +10685,7 @@ function assetHtml(P,H){
     ${P.known?'':`<p class="note">ConstraintIQ holds nothing on ${esc(P.k)} yet${REF?'':' (the unit list is still loading)'}.</p>`}
     <p class="btnrow apacts">${M&&D&&MAPS['#map']?`<button type="button" class="ghost" data-apmap="${esc(P.k)}">Show on the day map</button>`:''}${DAYPAGES?`<a href="/station/${encodeURIComponent(P.k)}">This winter, day by day</a>`:''}<button type="button" class="ghost" data-apcopy>Copy link</button>${P.known?`<button type="button" class="ghost" data-alnew="${P.batt?'battery':'station'}|${esc(P.k)}">Set an alert on this ${P.batt?'battery':'station'}</button><button type="button" class="ghost" data-apact="report">Download the profile (HTML)</button>${pdfBtn('data-apact="report"')}`:''}</p>
     ${sec('id','What it is',`<dl class="apdl">${row('Asset name',esc(P.name))}${row('Technology',esc(P.tech||'Not recorded')+(P.units.some(u=>u.fuelBy)?' <span class="small muted">(set by ConstraintIQ: Elexon\'s unit list gives no fuel for '+(P.units.every(u=>u.fuelBy)?'these units':'some of these units')+')</span>':''))}${row('Lead party',esc(P.leads.join(', ')||P.lead||'Not published'))}${row('Capacity',esc(cap.join('; ')||'Not held'))}${row('Location',where)}${P.reg?row('Grid region',esc(GSP[P.reg])):''}</dl><h4>BM units</h4>${units}`)}
-    ${sec('own','Owner',`<ul class="apown">${own}</ul><p class="small muted">${P.src?`Source: <a href="${esc(P.src)}" target="_blank" rel="noopener">${esc(P.src.replace(/^https?:\/\//,'').slice(0,60))}</a>. `:''}Shares split payments by stake. Ownership effective dates are not yet recorded for any station, so the stakes above apply to every date.</p>${histHtml}${P.owners.filter(o=>o.o!==NOT_MAPPED).map(o=>`<p class="small"><button type="button" class="linkbtn" data-apown="${esc(o.o)}">Compare ${esc(o.o)} with other owner groups</button> <span class="muted">(League tables)</span></p>`).join('')}<p class="small"><a class="linkbtn" href="${esc(ownCorrMail(P.k,P.name,P.owners[0]?.lead))}">Suggest a correction</a> <span class="muted">${esc(ownEdTxt())}.</span></p>`)}
+    ${sec('own','Owner',`${ownMapped(P.owners)?`<p class="small">${ownMapTag(P.owners)} ${esc(ownMapped(P.owners).long)}</p>`:''}<ul class="apown">${own}</ul><p class="small muted">${P.src?`Source: <a href="${esc(P.src)}" target="_blank" rel="noopener">${esc(P.src.replace(/^https?:\/\//,'').slice(0,60))}</a>. `:''}Shares split payments by stake. Ownership effective dates are not yet recorded for any station, so the stakes above apply to every date.</p>${histHtml}${P.owners.filter(o=>o.o!==NOT_MAPPED).map(o=>`<p class="small"><button type="button" class="linkbtn" data-apown="${esc(o.o)}">Compare ${esc(o.o)} with other owner groups</button> <span class="muted">(League tables)</span></p>`).join('')}<p class="small"><a class="linkbtn" href="${esc(ownCorrMail(P.k,P.name,P.owners[0]?.lead))}">Suggest a correction</a> <span class="muted">${esc(ownEdTxt())}.</span></p>`)}
     ${sec('act','Activity',`<h4>${M?esc(dayLabel(M.D)):'The loaded day'}</h4>${dayHtml}<h4>Days saved ${esc(HERE)}</h4>${hist}`)}
     ${sec('rev','Revenue',rev)}
     ${sec('cons','Constraints around it',cons.length?`<ul class="apcons">${cons.join('')}</ul><p class="small muted">What lines up in time and place, not a cause: the Balancing Mechanism does not label constraint actions.</p>`:'<p class="small muted">Load a day to see the region and boundaries around it.</p>')}
@@ -10670,7 +10709,7 @@ function assetReport(P,H){
 <h2>Summary</h2>${sum.map(x=>`<p>${esc(x)}</p>`).join('')}
 <h2>What it is</h2>${t(['Field','Value'],[['Technology',(P.tech||'Not recorded')+(P.units.some(u=>u.fuelBy)?' (set by ConstraintIQ where Elexon\'s unit list gives no fuel)':'')],['Lead party',P.leads.join(', ')||P.lead||'Not published'],['Registered capacity',isFinite(P.mw)?fmtMW(P.mw):'Not held'],...(P.batt?.mw?[['Battery export',fmtMW(P.batt.mw)]]:[]),['Location',P.L?`${P.L[0].toFixed(3)}, ${P.L[1].toFixed(3)} (${P.approx?'approximate':'site'})`:'No location held'],['Grid region',P.reg?GSP[P.reg]:'Not known'],['Council',P.council||'Not known']])}
 ${P.units.length?`<p class="m">BM units</p>${t(['BM unit','Fuel','Lead party','MW'],P.units.map(u=>[u.id,FUEL[fuelOf(u,u.id)]||fuelOf(u,u.id)||'',u.lead||'',isFinite(u.cap)?fmtN(u.cap):'']))}`:''}
-<h2>Owner</h2>${P.owners.length?t(['Owner group','Stake','Ownership confidence','How it was mapped'],P.owners.map(o=>[o.o,o.s<1?stakeTxt(o.s):'whole',conf(o.conf),ownTrace(o)])):'<p>Not mapped.</p>'}<p class="small">${esc(ownEdTxt())}. Ownership effective dates are not yet recorded, so the stakes apply to every date.</p>
+<h2>Owner</h2>${P.owners.length?t(['Owner group','Stake','Ownership confidence','How it was mapped'],P.owners.map(o=>[o.o,o.s<1?stakeTxt(o.s):'whole',conf(o.conf),ownTrace(o)])):'<p>Not mapped.</p>'}<p class="small">${esc(ownMapped(P.owners)?.long||'')} ${esc(ownEdTxt())}. Ownership effective dates are not yet recorded, so the stakes apply to every date.</p>
 <h2>Activity</h2>${D?`${t(['Measure','Value'],[[FIN.off[0],fmtM(D.off)],[FIN.bid[0],fmtM(D.bid)],[FIN.net[0],fmtM(D.off+D.bid)],...(D.vol?[['Accepted offers',`${fmtN(D.vol)} MWh at ${fmtP(D.price)}/MWh`]]:[])])}${bars(`${dayLabel(M.D)}: offers and bid cashflows`,[{l:'Offers',v:D.off},{l:'Bids',v:D.bid}],fmtM)}`:`<p>${M?`No payments on ${esc(dayLabel(M.D))}.`:'No day loaded.'}</p>`}
 ${H&&H.months?.length?`<p class="m">Days saved ${esc(HERE)}, by month</p>${t(['Month','Days with payments','Offers','Bids','Paid to turn down'],H.months.map(m=>[mName(m.m),String(m.n),fmtM(m.off),fmtM(m.bid),fmtM(m.down)]))}${bars('Offers by month',H.months.map(m=>({l:mName(m.m),v:m.off})),fmtM)}`:`<p class="small">No earlier days were saved ${esc(HERE)} when this report was made.</p>`}
 <h2>Constraints around it</h2>${cons.length?`<ul>${cons.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><p class="small">What lines up in time and place, not a cause: the Balancing Mechanism does not label constraint actions.</p>`:'<p>No day was loaded, so the region and boundaries around it are not shown.</p>'}
@@ -12161,7 +12200,7 @@ const SPEC={
     ['Terms of use and disclaimer','On the About page (and linked from every footer): who runs the site (an individual, in a personal capacity), information only and not advice, no warranty, what naming a company does and does not mean, the limit on liability, reuse and credit, fair use, and the law of England and Wales.'],
     ['The connection queue against the constraints','On Where to build: NESO\'s TEC register by transmission owner\'s area (North Scotland, South Scotland, England and Wales), technology and connection date (by 2030, 2031 to 2035, 2036 on), with the register\'s own Gate column, beside what NESO paid to turn plant down and up in each area in the period.'],
     ['Privacy, sources and corrections','What the site keeps about visitors (no cookies; a daily hashed count of visits, the pages opened and whether a person or a robot opened them), every data source with its credit and licence, what the figures are and are not, and how to report a mistake.'],
-    ['Guide: balancing and your bill','A plain-English guide for households: what balancing is, offers and bids, constraints, BSUoS in detail with each rate\'s dates and status, a calculator, the electricity bill split into wholesale, balancing, networks and the rest (Ofgem\'s price cap), 12 months month by month, a year at each recent cap, the assumptions behind every figure, links to the technical sections, and a glossary.'],
+    ['Balancing and your bill','A plain-English guide for households: what balancing is, offers and bids, constraints, BSUoS in detail with each rate\'s dates and status, a calculator, the electricity bill split into wholesale, balancing, networks and the rest (Ofgem\'s price cap), 12 months month by month, a year at each recent cap, the assumptions behind every figure, links to the technical sections, and a glossary.'],
     ['Forecasts','The demand model opened up: choose its inputs (temperature, sunshine, wind, calendar, recent demand, the week before, solar generation) and the weather (as it happened, or as forecast a day ahead for a fair test), and see how it compares with NESO\'s day-ahead forecast over 14, 28 or 56 days, where it goes wrong (by half-hour, day type, temperature and sunshine), each input\'s part in a forecast, a log of experiments, the model\'s versions, and a daily track record of forecasts made before the day.'],
     ['Home','What the site does, a 44-second welcome film with music (fixed figures, with its text written out) and the latest day as five questions.'],
     ['Insights','Five short films made from ConstraintIQ\'s data, silent with on-screen text, each with the date its figures stop, its text written out, what to know and its sources (fixed figures: they do not update with the app). Then written pieces in seven categories (daily market findings, weekly constraint reports, monthly market analysis, battery performance, owner activity, regional opportunities, forecast performance), each in one format: headline, summary, why it matters, supporting evidence, relevant charts, data sources, methodology, what the data can\'t show, related pages and how to reproduce it. Pieces: the loaded day; the last 7 days against the 7 before; the last full month of NESO\'s costs against the month before and a year earlier; 12 months of costs; what batteries earned; owner group rankings; constraints by owner group; where storage could help by region; NESO\'s demand and Elexon\'s wind forecasts. Each can be saved as a standalone report (HTML), copied as text or downloaded as the numbers behind it (CSV).'],
@@ -12171,7 +12210,7 @@ const SPEC={
     ['The wind farms turned down most','On Where to build: the 25 transmission-connected wind farms with the most turn-down money in the period, with Elexon\'s accepted bid volumes for their units day by day (energy turned down, what NESO paid, £ per MWh, share of half-hours with any turned down) and a co-location score (0 to 100: half energy, three tenths how often, a fifth how little NESO paid per MWh), which ranks them against each other only.'],
     ['The pause on new connections (Gate 2 Phase 2)','A news banner on the dashboard (until the end of March 2027, or until hidden) and a briefing card first on the evidence page: what is paused and what isn\'t (from NESO\'s connections reform timeline, 18 December 2026), the 12 months\' constraint cost from NESO\'s data, and links to the wind farms turned down most and to battery revenue.'],
     ['Tables as images','The region table and the wind farms on Where to build, and Battery revenue\'s ranking, can be copied as a PNG with their title, what they cover and the source line, as can the day\'s Where the money went.'],
-    ['What needs fixing: the evidence','Six findings drawn from the data (constraints, north and south, batteries and gas, very high prices, the household figure, and what would help where), each with what it points to and what the data cannot show.'],
+    ['What needs fixing','Six findings drawn from the data (constraints, north and south, batteries and gas, very high prices, the household figure, and what would help where), each with what it points to and what the data cannot show.'],
     ['Gas link','How closely the electricity price follows gas since January 2019: monthly prices, the share of half-hours when power was too cheap to cover a gas plant\'s fuel, how far power moved for each £1 on gas year by year, days with most and least wind, how much of a household bill is wholesale cost, the stages of the government\'s plan (checked by hand, with the date) and the ways to weaken the link with their evidence and drawbacks. It does not say which plant set the price, because nobody publishes that.'],
     ['Europe','One market day for every bidding zone in continental Europe, the Nordics, the Baltics and Ireland: day-ahead prices, generation by fuel, demand and where prices split between neighbours, on a map and in a table; then, for one zone, the units of 100 MW or more that generated, cross-border flows, imbalance prices and volumes, power station outages and a list of signs of strain. Needs the desktop app and a free ENTSO-E security token. Without a token, each zone still shows outage messages by company from Nord Pool, with owner groups from the European owner map built into the app, and, for Denmark, Belgium, France, Spain and Germany, live data from the national system operator. With a free key of their own, Finland (Fingrid) and the Netherlands (TenneT) get live data too, and Germany gets redispatch by power station (Netztransparenz).'],
     ['Data products','A page listing every data product, Great Britain and Europe, with its title, what it is and what it covers now. Choosing one opens its own page, with filters, downloads (CSV, a schema with its provenance, and a Jupyter notebook with the data inside for Python), a preview, a description of every column, and the datasets and calculations behind it. Tabs beside the products document every dataset (provider, source, update frequency, historical coverage, format, licence, transformation, known limitations and last successful update), a data dictionary of every column, how each figure is worked out, ConstraintIQ\'s addresses with example queries and an example CSV, a version history of the data and methods, and data freshness, with a check against Elexon, NESO and the daily records.'],
@@ -12348,10 +12387,10 @@ function dayPageLink(M){const a=$('#dayPg');a.hidden=!(DAYPAGES&&M&&M.D<londonTo
 // neutral, like the Insights: what the data shows, not why.
 const LENSES={
   all:{name:'Everything',order:[]},
-  trade:{name:'Trading',q:'Where were prices, margin and unusual unit behaviour?',order:['sysSec','moneySec','rankSec','holdSec','trdSec'],dense:true,pages:[['forecasts','Forecasts'],['products','Data products'],['builder','Dashboard builder']]},
+  trade:{name:'Trading',q:'Where were prices, margin and unusual unit behaviour?',order:['sysSec','moneySec','rankSec','holdSec','trdSec'],dense:true,pages:[['forecasts','48h forecasts'],['products','Data products'],['builder','Dashboard builder']]},
   assets:{name:'Assets and investment',q:'Where is the grid constrained, who is earning, and where would new assets fit?',order:['battSec','mapSec','downSec','rankSec','ownSec'],dense:true,pages:[['battrev','Battery revenue'],['siting','Where to build'],['area','Your area']]},
-  policy:{name:'Policy and media',q:'What did balancing cost, who was paid, and where?',order:['costSec','downSec','rankSec','mixSec','cmpSec'],pages:[['insights','Insights'],['evidence','What needs fixing: the evidence']]},
-  home:{name:'My bill',q:'What does this mean for a household bill, and when is power cleanest and cheapest?',order:['costSec','tarSec','mixSec'],pages:[['guide','Guide: balancing and your bill']]}
+  policy:{name:'Policy and media',q:'What did balancing cost, who was paid, and where?',order:['costSec','downSec','rankSec','mixSec','cmpSec'],pages:[['insights','Insights'],['evidence','What needs fixing']]},
+  home:{name:'My bill',q:'What does this mean for a household bill, and when is power cleanest and cheapest?',order:['costSec','tarSec','mixSec'],pages:[['guide','Balancing and your bill']]}
 };
 let LENS=LENSES[store.get('bmw_lens')]?store.get('bmw_lens'):'all';
 const LENS_HOME=[...document.querySelectorAll('#pgData > section.band')].filter(e=>e.id!=='hero').map(e=>e.id);
@@ -13204,7 +13243,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{packDay,openPack,savedDay,savedLight,dayFinal,savedFresh,loadDay,loadRef,renderHome,moreBtn,tableRows,battSave,brFromSaved,renderCC,CCX,CCXO,mxNow,GL,glParse,glSum,glFit,glWind,glNow,glHeadline,glMonths,glBill,loadGas,GL_PLAN,GL_OPTS,FILMS,filmRate,filmSrc,stName,battLight,battKeysOf,PT,ptOf,selectMap,arFiltered,arfWords,arProjects,arRegTotals,arOpen,arMax,arBox,mapBox,mapHome,importAdmin,adDiff,adValidate,adVal,adReview,adMonitor,getADLOG:()=>ADLOG,dsCredits,ELX_CREDIT,DSI,redact,logErr,aiWebKey,fetchRT,jobHealth,jobHtml,ERRLOG,dayStale,getBRIEF:()=>BRIEF_HIST,setBRIEF:(a,st)=>{BRIEF_HIST=a;BRIEF_ST=st},ownTrace,ownHistory,OWNER_LOG,OWNER_ED,OWNER_REF,OWN_LOCAL,unmappedRows,ownMapCsvRows,ownCorrMail,ownEdTxt,DQ,DQ_KEYS,dqTag,dqRec,dqHtml,dqWords,DS_ST,PROD_DQ,prodDq,dsSt,ownDq,dayRec,costRec,dqLegend,evNorthSouth,loadLight,finDay,upOf,downOf,downUnits,recvOf,accPrice,perMWyr,alRecv,repStd,repAudit,REP_PARTS,REP_BM_LIMITS,csvMeta,madeAt,rsShown,rsWords,RS,arCmpReport,getREPFMT:()=>REPFMT,ALS,AL_TYPES,alCheck,alEval,alClean,alPlan,alDay,getAL:()=>AL,renderAlerts,qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{packDay,openPack,savedDay,savedLight,dayFinal,savedFresh,loadDay,loadRef,renderHome,moreBtn,tableRows,battSave,brFromSaved,renderCC,CCX,CCXO,mxNow,GL,glParse,glSum,glFit,glWind,glNow,glHeadline,glMonths,glBill,loadGas,GL_PLAN,GL_OPTS,FILMS,filmRate,filmSrc,stName,battLight,battKeysOf,PT,ptOf,selectMap,arFiltered,arfWords,arProjects,arRegTotals,arOpen,arMax,arBox,mapBox,mapHome,importAdmin,adDiff,adValidate,adVal,adReview,adMonitor,getADLOG:()=>ADLOG,dsCredits,ELX_CREDIT,DSI,redact,logErr,aiWebKey,fetchRT,jobHealth,jobHtml,ERRLOG,dayStale,getBRIEF:()=>BRIEF_HIST,setBRIEF:(a,st)=>{BRIEF_HIST=a;BRIEF_ST=st},ownTrace,ownHistory,OWNER_LOG,OWNER_ED,OWNER_REF,OWN_LOCAL,unmappedRows,ownMapCsvRows,ownCorrMail,ownEdTxt,DQ,DQ_KEYS,dqTag,dqRec,dqHtml,dqWords,DS_ST,PROD_DQ,prodDq,dsSt,ownDq,ownMapped,ownMapTag,ownHeld,ownMeta,dayRec,costRec,dqLegend,evNorthSouth,loadLight,finDay,upOf,downOf,downUnits,recvOf,accPrice,perMWyr,alRecv,repStd,repAudit,REP_PARTS,REP_BM_LIMITS,csvMeta,madeAt,rsShown,rsWords,RS,arCmpReport,getREPFMT:()=>REPFMT,ALS,AL_TYPES,alCheck,alEval,alClean,alPlan,alDay,getAL:()=>AL,renderAlerts,qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
