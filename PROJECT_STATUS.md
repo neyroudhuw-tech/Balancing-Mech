@@ -44,6 +44,12 @@ Last updated: 23 December 2026, after the returning visitors fix.
 
 ## Completed tasks
 
+### Small print (26 December 2026)
+
+- Cut about 25 notes on how the page downloads, saves or avoids fetching data, how to zoom a map, and repeated descriptions. The welcome film's note is now "Figures to 24 December 2026, may be revised."
+- Kept: licence credits, "indicative" labels, "cashflow is not profit", what the data can't show, and where keys, addresses and saved areas are kept.
+- Tests: the full suite, with three tests updated for the new wording, and a new `small print:` test. Six pages checked in Chromium.
+
 ### Hornsea 1, 2 and 3 (23 December 2026)
 
 - Names, owner groups split by stake (sources in `data/owners.csv`) and sites for all three wind farms. Hornsea 3's

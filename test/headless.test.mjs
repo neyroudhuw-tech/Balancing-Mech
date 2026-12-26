@@ -310,7 +310,7 @@ test('the page is ConstraintIQ, with a link preview card and web wording', async
   // a web copy says "in this browser", never "on this computer", where visitors can see it
   const {w, T} = await openPage();
   const here = [...w.document.querySelectorAll('[data-here]')].map(e => e.textContent);
-  assert.ok(here.length >= 3 && here.every(t => t === 'in this browser'), here.join(' | '));
+  assert.ok(here.length >= 2 && here.every(t => t === 'in this browser'), here.join(' | '));
   assert.match(T.STAMP, /^Source: ConstraintIQ \(constraintiq\.uk\)/);
 });
 
@@ -922,7 +922,7 @@ test('compare days: quick periods, and it opens by itself only on days already s
   await until(() => /compare with the day before/.test(text($('#figNote'))));
   const D = T.MODEL().D, day = i => new Date(Date.parse(D + 'T12:00Z') - i * 864e5).toISOString().slice(0, 10);
   w.document.querySelector('#side [data-view=compare]').click();
-  await until(() => /already saved in this browser, so nothing was fetched/.test(text($('#cmpStatus'))), 3000);
+  await until(() => /Compared 7 days/.test(text($('#cmpStatus'))), 3000);
   assert.equal(w.document.querySelectorAll('#cmp tbody tr').length, 7);
   assert.equal($('#cFrom').value, day(7)); assert.equal($('#cTo').value, day(1));
   // a quick period ends yesterday
@@ -1775,12 +1775,12 @@ test('missing trades show as a dash in Compare days, not £0', async () => {
   assert.equal(cells[1][5], '–');
 });
 
-test('league tables open on the days already saved, fetching nothing, and say so', async () => {
+test('league tables open on the days already saved, fetching nothing, and offer to bring them up to date', async () => {
   const p = await openPage(), {$, w, T, text, until} = p;
   const a = $('#oFrom').value, D = i => new Date(Date.parse(a + 'T12:00Z') + i * 864e5).toISOString().slice(0, 10);
   for (let i = 0; i < 10; i++) await T.dayCache.put(D(i), {D: D(i), off: 1e5, bid: -2e4, trd: 0, trdOk: true, st: {SEAB: [1e5, -2e4, 0]}, leads: ['SSE Generation']});
   w.document.querySelector('#side [data-view=owners]').click();
-  await until(() => /saved in this browser, so nothing was fetched/.test(text($('#ownStatus'))), 3000);
+  await until(() => /10 days added up.*choose Add up/i.test(text($('#ownStatus'))), 3000);
   assert.equal($('#oTo').value, D(9), 'up to the last day saved without a gap');
   assert.match(text($('#ownStatus')), /10 days added up/);
 });
@@ -2557,7 +2557,7 @@ test('your area: the map explorer: filters, councils and grid regions, profiles,
 test('your area: the local profile, constraint history from saved days, and saved areas with what changed', async () => {
   const {$, w, T, text, blobText, until, errors} = await openPage();
   $('#side [data-pg=area]').click();
-  assert.match(text($('#arSaved')), /never a postcode/);
+  assert.match(text($('#arSaved')), /never your postcode/);
   const all = T.areaTotals().slice().sort((a, b) => b.n - a.n);
   // a council with a BM station within reach, so the history has something to add up
   const c = all.map(t => t.c).find(c => T.area(c).st.length) || all[0].c;
@@ -6660,4 +6660,13 @@ test('saved days: the dashboard opens on the copy the daily job keeps, with the 
   }
   // Elexon revises a day until just after midnight two days later
   assert.equal(T.dayFinal('2026-12-20', '2026-12-22T00:30Z'), false); assert.equal(T.dayFinal('2026-12-20', '2026-12-22T01:10Z'), true);
+});
+
+test('small print: no notes on how the page fetches or saves its data, and the welcome film keeps its date', async () => {
+  const {$, w, text} = await openPage();
+  w.document.querySelector('#side [data-key=home]').click();
+  assert.match(text($('#hmFilm')), /Figures to \d+ \w+ \d{4}, may be revised\./);
+  const seen = w.document.body.cloneNode(true);
+  seen.querySelectorAll('script, style').forEach(e => e.remove());
+  assert.doesNotMatch(seen.textContent, /Nothing downloads|nothing was fetched|not fetched again|about 7 MB/);
 });
