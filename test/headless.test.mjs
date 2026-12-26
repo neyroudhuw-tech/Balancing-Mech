@@ -2911,7 +2911,7 @@ test('terms of use and disclaimer: on the About page, linked from the footer', a
   w.document.querySelector('[data-goabout=terms]').click();
   assert.equal($('#pgAbout').hidden, false);
   const t = text($('#pgAbout'));
-  for (const re of [/Terms of use and disclaimer/, /run by an individual in a personal capacity/, /not .*advice/i, /not authorised or regulated by the Financial Conduct Authority/, /"as is" and "as available"/,
+  for (const re of [/Terms of use and disclaimer/, /run in a personal capacity by the person named at the top of this page/, /not .*advice/i, /not authorised or regulated by the Financial Conduct Authority/, /"as is" and "as available"/,
     /does not say, and is not meant to suggest, that anyone did anything wrong/, /limited to £100/, /death or personal injury caused by negligence, for fraud/, /law of England and Wales/, /corrections@constraintiq\.uk/]) assert.match(t, re);
   assert.deepEqual(errors, []);
   w.close();
@@ -5800,6 +5800,14 @@ test('go-live: on a domain of its own the page finds its proxy, and the About pa
     assert.equal(w.localStorage.getItem('bmw_page'), 'about');
     assert.equal($('#side a[data-key=about]').getAttribute('aria-current'), 'page');
     const body = text($('#pgAbout'));
+    // who runs it: one name, in one place, first on the page; the terms and the privacy text point to it, and every footer links to it
+    assert.match(body, /^About ?About ConstraintIQ.{0,200}Who runs it ?ConstraintIQ is run by Huw Neyroud, independently and in a personal capacity\./);
+    assert.equal(body.split($('#abBy').textContent).length, 2, 'the name is written once');
+    assert.doesNotMatch(body, /business analyst/i);
+    assert.match(body, /Who is responsible\. The person named at the top of this page\./);
+    assert.match(body, /run in a personal capacity by the person named at the top of this page/);
+    for (const f of [$('footer.band'), $('#pgEurope')]) assert.equal(text(f.querySelector('[data-goabout=abWho]')), 'Who runs ConstraintIQ');
+    for (const b of w.document.querySelectorAll('[data-goabout]')) assert.ok(b.dataset.goabout && $('#pgAbout #' + b.dataset.goabout), 'leads somewhere: ' + b.textContent);
     assert.match(body, /No cookies, no advertising and nobody else.s tracking scripts/);
     assert.match(body, /The address itself is not kept/);
     assert.match(body, /Weather data by Open-Meteo\.com, CC BY 4\.0/);

@@ -95,6 +95,7 @@ test('pages: a day page carries its figures, its card and the credits', async ()
   assert.match(text, /href="\/day\/2026-11-30">‹/);
   assert.match(text, /href="\/day\/2026-12-02">/);
   assert.match(text, /Contains BMRS data © Elexon Limited/);
+  assert.match(text, /<a href="\/\?p=about">Who runs ConstraintIQ, sources and corrections<\/a>/);
   assert.match(text, /"@type":"Dataset"/);
   assert.match(text, /<h2>The day in brief<\/h2>/);
   assert.match(text, /<b class="bf">£150\/MWh<\/b><div><b>Gap between flagged turn-up and turn-down\.<\/b> Turn-up &lt;b&gt;averaged/);

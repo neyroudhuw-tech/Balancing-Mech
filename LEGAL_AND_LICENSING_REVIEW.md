@@ -56,7 +56,7 @@ Source: About page, "Privacy". What the code does, checked against the page (see
 
 Points where the product and the law meet (stated as facts about the product, not conclusions):
 - The hashed visitor code is made from an IP address and user agent. Under UK GDPR, pseudonymised data can still be personal data. The page does not name a lawful basis. Since December 2026 the code also ties together the pages one visitor opens in a day, so the point matters more. A solicitor should also say whether the message the page sends when it is used counts as access to the visitor's device under the Privacy and Electronic Communications Regulations; it stores nothing there.
-- The page does not name the operator, only "an individual", with an email address. UK GDPR asks a controller to give its identity and contact details.
+- The operator is named at the top of the About page since December 2026, with two email addresses, and the privacy text points there. UK GDPR asks a controller to give its identity and contact details; a solicitor should confirm that this is enough without a postal address.
 - Cloudflare (a US company) processes the visit counts and forwarded emails; the page names Cloudflare but does not discuss transfers.
 - localStorage, sessionStorage and IndexedDB are storage on the user's device. The site sets no cookies and stores only what the user chose, but the Privacy and Electronic Communications Regulations cover device storage, not just cookies.
 - No rights section (access, deletion, complaint to the ICO). The site holds almost nothing it could link to a person, but the page does not say how to ask.
