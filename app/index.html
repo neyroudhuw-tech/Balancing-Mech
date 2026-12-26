@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-5yUiYI4WLferlUpsNzwcmwLbSKlsJuQJpSTfvPyJ+xM=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-WNRcOIre90vBLaS2I+gFL2nIGZ8ZpdlilF4R0jorxtA='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-5yUiYI4WLferlUpsNzwcmwLbSKlsJuQJpSTfvPyJ+xM=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-wZBsDDKpswvwsb6S7MRfq8KYKHIGSnDWQCBuA7/6UrU='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
 <title>ConstraintIQ | GB Electricity Constraints, Balancing Costs and Opportunities</title>
 <meta name="description" content="Explore Britain&#8217;s electricity constraints, balancing costs, generation, battery opportunities and network intelligence. Independent analysis bringing fragmented energy data together to support better decisions.">
 <meta name="theme-color" content="#0a4a35">
@@ -11464,7 +11464,7 @@ async function brAuto(){
     BR.msg=`${dayLabel(f.a)} to ${dayLabel(f.b)}: ${f.days.length} days (${savedWhen(f.made)}).${f.missing.length?` No complete figures for ${f.missing.length} day${f.missing.length===1?'':'s'} (${f.missing.slice(0,3).map(dayLabel).join(', ')}${f.missing.length>3?'…':''}).`:''}`;
     renderInsights();if(PAGE==='product'||PAGE==='products')renderProduct();
   }catch(e){logErr('battery revenue: saved days',e)}
-  finally{BR.opening=false;renderBr();if(WEX.n)renderSiting();renderEx()}
+  finally{BR.opening=false;renderBr();if(WEX.n)renderSiting();renderEx();exScroll()}
 }
 async function loadBr(a,b){
   if(BR.busy||!a||!b)return;if(a>b)[a,b]=[b,a];

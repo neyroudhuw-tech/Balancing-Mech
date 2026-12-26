@@ -1006,5 +1006,5 @@ Task 7 of the second adoption package, approved by the owner. Not live until the
 - **What it adds up to**, on the Pro page: each step's live figure, what it leaves open and what Pro would add. Two steps say nothing extra is planned. Pro still reads "coming soon" and "not on sale yet".
 - It is an example, not a recommendation, and gives no figure for what a new battery would earn. The five batteries' figure is what they took in over 30 days, with the wholesale part marked as an estimate.
 - Ways in: Home (the developers' route and "From a constraint to a decision"), Where to build, search and the Pro page. No page address or download name changed, and there is no new calculated figure.
-- New tests: the headless `journey F`, and journey F in `scripts/regress-journeys.mjs`, walked on live data at desktop and phone size (16 of 16 checks passed).
+- New tests: the headless `journey F`, and journey F in `scripts/regress-journeys.mjs`, walked on live data at desktop and phone size (18 of 18 checks passed).
 - Not checked: a real phone or the Windows app. The Windows app has no saved winter, so there the steps show the days already loaded, or the latest day.
