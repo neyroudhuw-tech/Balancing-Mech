@@ -1750,7 +1750,7 @@ test('period against a year earlier: week by week, regions, map layers and the r
   assert.match(html, /Who got paid to balance Britain's grid/);
   assert.match(html, /<th class="n">A year earlier<\/th>/);
   assert.match(html, /<h2>Week by week<\/h2>.*<svg viewBox="0 0 760 240"/s);
-  assert.match(html, /<h2>Where constraints bite<\/h2>.*stroke-dasharray="7 5"/s);
+  assert.match(html, /<h2>Where plant was turned down and up<\/h2>.*stroke-dasharray="7 5"/s);
   assert.match(html, /Source: ConstraintIQ \(constraintiq\.uk\)/);
   assert.deepEqual(p.errors, []);
 });
@@ -2569,7 +2569,7 @@ test('your area: the map explorer: filters, councils and grid regions, profiles,
   b.w.close();
 });
 
-test('your area: the local profile, constraint history from saved days, and saved areas with what changed', async () => {
+test('your area: the local profile, turn-down and turn-up history from saved days, and saved areas with what changed', async () => {
   const {$, w, T, text, blobText, until, errors} = await openPage();
   $('#side [data-pg=area]').click();
   assert.match(text($('#arSaved')), /never your postcode/);
@@ -2579,7 +2579,7 @@ test('your area: the local profile, constraint history from saved days, and save
   $('#arIn').value = c; $('#arForm').dispatchEvent(new w.Event('submit', {bubbles: true, cancelable: true}));
   assert.equal(T.AR.c, c);
   const X = T.area(c), body = text($('#areaBody'));
-  for (const h of ['Local authority', 'How it compares', 'Generation nearby', 'Battery storage', 'Planning: consented and in planning', 'Constraint history', 'Your saved areas'])
+  for (const h of ['Local authority', 'How it compares', 'Generation nearby', 'Battery storage', 'Planning: consented and in planning', 'Turn-down and turn-up history', 'Your saved areas'])
     assert.ok(body.includes(h), h);
   // the comparison: its region's councils and GB, ranks in range, medians real numbers
   const K = X.cmp, R = T.arRegionOf();
@@ -2645,7 +2645,7 @@ test('your area: the local profile, constraint history from saved days, and save
   // the brief carries the local profile
   w.__lastBlob = null; $('#areaBody [data-ar-act=report]').click();
   const brief = await blobText();
-  for (const h of ['Local authority and grid region', 'How it compares', 'Generation nearby', 'Battery storage', 'Planning: consented and in planning', 'Constraint history']) assert.ok(brief.includes(h), h);
+  for (const h of ['Local authority and grid region', 'How it compares', 'Generation nearby', 'Battery storage', 'Planning: consented and in planning', 'Turn-down and turn-up history']) assert.ok(brief.includes(h), h);
   assert.doesNotMatch(brief, /<script/i);
   // remove
   $('#arSaved [data-ardel="1"]').click();
@@ -2694,7 +2694,7 @@ test('where to build: a site assessment in ten parts for a region or a place, sa
   $('#side [data-pg=siting]').click();
   const out = () => text($('#scrOut'));
   // all ten parts, each with completeness and confidence, and no combined score
-  for (const [i, h] of T.siteAssess(T.SITX || T.siting(T.sitSource()), $('#scrSel').value, null) ? ['Historical constraint expenditure', 'Relevant network boundaries', 'Existing battery capacity', 'Generation in the region and nearby', 'Connection queue', 'Planning applications', 'Network developments', 'Regional revenue benchmarks', 'Data completeness', 'Data confidence'].entries() : [])
+  for (const [i, h] of T.siteAssess(T.SITX || T.siting(T.sitSource()), $('#scrSel').value, null) ? ['Money paid to turn down and up', 'Relevant network boundaries', 'Existing battery capacity', 'Generation in the region and nearby', 'Connection queue', 'Planning applications', 'Network developments', 'Regional revenue benchmarks', 'Data completeness', 'Data confidence'].entries() : [])
     assert.ok(out().includes(`${i + 1}. ${h}`), `part ${i + 1}: ${h}`);
   assert.equal($('#scrOut table.asmq tbody').children.length, 8);
   assert.match(out(), /There is no combined score/);
@@ -2750,7 +2750,7 @@ test('where to build: a site assessment in ten parts for a region or a place, sa
   w.__lastBlob = null; $('#scrOut [data-scr=report]').click();
   const html = await blobText();
   assert.match(html, /^<!DOCTYPE html>/);
-  for (const h of ['Location', 'Geographic coverage', 'Existing assets', 'Constraint history', 'Regional market information', 'Relevant development pipeline', 'Known data gaps', 'Supporting references', 'Calculation methodology'])
+  for (const h of ['Location', 'Geographic coverage', 'Existing assets', 'Money paid to turn down and up', 'Regional market information', 'Relevant development pipeline', 'Known data gaps', 'Supporting references', 'Calculation methodology'])
     assert.ok(html.includes(`<h2>${h}</h2>`), h);
   assert.match(html, /not a forecast of returns/);
   assert.doesNotMatch(html, /<script/i);
@@ -2804,7 +2804,7 @@ test('where to build: the wind farms turned down most, with their volumes and a 
   $('#side [data-pg=siting]').click();
   // Moray East pays NESO to turn down on the day (bids below zero), so it counts by the size of its bids
   assert.equal(JSON.stringify(T.curtCands(T.sitSource()).map(c => [c.key, c.units])), '[["MOWEO",["T_MOWEO-1"]]]');
-  assert.match(text($('#sitCurt').parentElement), /Where trapped power sits/);
+  assert.match(text($('#sitCurt').parentElement), /The wind farms turned down most/);
   $('#sitBody [data-curt=load]').click();
   await until(() => T.CURT.res, 5000);
   const [r] = T.CURT.res.rows;
@@ -4944,7 +4944,7 @@ test('insights: written pieces from the data, a report to send on and text to co
   assert.match(piece(), /^Insight · .*The day in balancing/);
   // constraints: needs a period added up first, and offers to add up winter to date
   $('#insBody [data-ins=constraints]').click();
-  assert.match(piece(), /Who earned what from constraints, by owner group.*Add up winter to date/);
+  assert.match(piece(), /Who NESO paid to turn down in Scotland, by owner group.*Add up winter to date/);
   $('#oYoY').checked = true;
   await runOwners(p, '2026-11-01', '2026-11-03');
   // the fake pays no unit to turn down, so give Moray East (Scotland, joint venture) some: 6 this period, 3 a year earlier
@@ -4953,7 +4953,7 @@ test('insights: written pieces from the data, a report to send on and text to co
   T.renderInsights();
   const c = piece();
   assert.match(c, /Insight · Sun, 1 Nov 2026 to Tue, 3 Nov 2026/);
-  assert.match(c, /Who earned what from constraints, Sun, 1 Nov 2026 to Tue, 3 Nov 2026, by owner group/);
+  assert.match(c, /Who NESO paid to turn down in Scotland, Sun, 1 Nov 2026 to Tue, 3 Nov 2026, by owner group/);
   assert.match(c, /Paid to turn down in Scotland£600k100% of all turn-down/);
   assert.match(c, /Against a year earlier2\.0×/);
   assert.match(c, /Ocean Winds \(EDPR\/Engie\) received the most for turning down in Scotland: £240k, 40% of the total, followed by Diamond Green/);
@@ -4968,10 +4968,10 @@ test('insights: written pieces from the data, a report to send on and text to co
   const rep = await blobText();
   assert.match(rep, /^<!DOCTYPE html>/);
   assert.doesNotMatch(rep, /<script/i);
-  assert.match(rep, /<h1>Who earned what from constraints/);
+  assert.match(rep, /<h1>Who NESO paid to turn down in Scotland/);
   $('#insBody [data-ins-act=copy]').click();
   await until(() => w.__copied);
-  assert.match(w.__copied, /^Who earned what from constraints/);
+  assert.match(w.__copied, /^Who NESO paid to turn down in Scotland/);
   assert.match(w.__copied, /WHAT THE DATA CAN'T SHOW\n- Profit/);
   assert.doesNotMatch(w.__copied, /<b>|&amp;/);
   // the other pieces
@@ -6766,6 +6766,22 @@ test('saved days: the dashboard opens on the copy the daily job keeps, with the 
   }
   // Elexon revises a day until just after midnight two days later
   assert.equal(T.dayFinal('2026-12-20', '2026-12-22T00:30Z'), false); assert.equal(T.dayFinal('2026-12-20', '2026-12-22T01:10Z'), true);
+});
+
+// Offers and bids carry no reason, so nothing the site says about them may give one. Every page, report, Insight, product
+// and search result is written in these files, so reading the files covers them all, whatever the day. General explanations
+// of what a constraint is (the guide, the cost section's note, the glossary) and NESO's own constraint cost keep the word.
+test('neutral wording: no page, report or product says why NESO paid a station to turn down or up', () => {
+  const plain = s => s.replace(/^\s*\/\/.*$/gm, '').replace(/\\'/g, "'");
+  const files = {page: plain(html), worker: plain(readFileSync(new URL('../worker/pages.mjs', import.meta.url), 'utf8')), readme: readFileSync(new URL('../README.md', import.meta.url), 'utf8')};
+  const CAUSE = [/(?:could|can)(?: ?not|n't) carry (?:it|its|the) (?:power|south|all)/i, /because (?:the (?:grid|network)|the lines)/i, /trapped power/i, /cost of these boundaries being full/i,
+    /sign of constraints/i, /constraint (?:money|history)\b/i, /historical constraint expenditure/i, /(?:most|mostly|nearly all)(?: of it)?(?: turn-down)? is (?:for )?constraints/i, /from constraints, (?:by|\$)/i, /constraints bite/i,
+    /(?:which|what|who) caused the/i, /because of (?:a )?constraint(?!s: turn-up also|s; some|s, and nor)/i];
+  for (const [n, s] of Object.entries(files)) for (const re of CAUSE) {
+    const m = s.match(re); assert.equal(m && s.slice(Math.max(0, m.index - 80), m.index + 120), null, `${n}: ${re}`);
+  }
+  // the wording that replaced it says what the payment records don't hold
+  assert.match(html, /The payments don't record a reason/);
 });
 
 test('small print: no notes on how the page fetches or saves its data, and the welcome film keeps its date', async () => {
