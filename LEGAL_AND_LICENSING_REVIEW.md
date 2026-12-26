@@ -37,7 +37,7 @@ What the product does that the terms need to cover, and does:
 3. Defamation exposure from naming companies beside payments, high-price flags and rankings, and whether the wording of section 4, the market checks and the Insights is enough.
 4. The financial promotion and "not advice" wording (section 2), given that Where to build, Battery revenue and the screening reports are aimed at investors. The site never recommends a trade or investment, but a lawyer should confirm the wording is enough.
 5. Running the site as an individual "in a personal capacity": the operator carries any liability personally. Whether to trade through a company and hold insurance is a decision for the owner with advice.
-6. The section 1 statement that the site is unconnected with any employer or client of the operator: the owner should confirm this matches their employment contract.
+6. The section 1 statement that the site is unconnected with any employer or client of the operator: the owner should confirm this matches their employment contract. This matters more now that the page gives the owner's name (December 2026).
 
 ## 3. Privacy policy
 
@@ -56,7 +56,7 @@ Source: About page, "Privacy". What the code does, checked against the page (see
 
 Points where the product and the law meet (stated as facts about the product, not conclusions):
 - The hashed visitor code is made from an IP address and user agent. Under UK GDPR, pseudonymised data can still be personal data. The page does not name a lawful basis. Since December 2026 the code also ties together the pages one visitor opens in a day, so the point matters more. A solicitor should also say whether the message the page sends when it is used counts as access to the visitor's device under the Privacy and Electronic Communications Regulations; it stores nothing there.
-- The page does not name the operator, only "an individual", with an email address. UK GDPR asks a controller to give its identity and contact details.
+- The operator is named at the top of the About page since December 2026, with two email addresses, and the privacy text points there. UK GDPR asks a controller to give its identity and contact details; a solicitor should confirm that this is enough without a postal address.
 - Cloudflare (a US company) processes the visit counts and forwarded emails; the page names Cloudflare but does not discuss transfers.
 - localStorage, sessionStorage and IndexedDB are storage on the user's device. The site sets no cookies and stores only what the user chose, but the Privacy and Electronic Communications Regulations cover device storage, not just cookies.
 - No rights section (access, deletion, complaint to the ICO). The site holds almost nothing it could link to a person, but the page does not say how to ask.

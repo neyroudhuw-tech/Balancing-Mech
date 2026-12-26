@@ -1011,7 +1011,7 @@ Task 7 of the second adoption package, approved by the owner. Live since 26 Dece
 
 ## How we check figures (26 December 2026)
 
-Task 6 of the second adoption package, approved by the owner. Not live until its pull request is merged.
+Task 6 of the second adoption package, approved by the owner. Live since 26 December 2026 (PR 96).
 
 - **A new page, How we check figures** (`?p=checks`, last in Explained). It follows one station's money from Elexon's
   records to the screen, to the penny, with a link to each record, so a reader can repeat it. "Check it against Elexon
@@ -1032,3 +1032,18 @@ Task 6 of the second adoption package, approved by the owner. Not live until its
   journey steps. The other two steps need a boundary from NESO's day-ahead forecasts, and NESO had published none for
   26 to 28 December; the live site showed none either.
 - **Not checked**: a real phone, the Windows app.
+
+## Who runs ConstraintIQ (26 December 2026)
+
+Task 5 of the second adoption package, approved by the owner. Not live until its pull request is merged.
+
+- **About opens with who runs the site**: the owner's name, that it is independent and run in a personal capacity, that
+  it is free with no advertising and Pro is only planned, where to write, and how to credit a figure. Kept brief, with no
+  job role, as the owner asked. The rest of the page follows as before, with links to its four parts.
+- **One name, in one place.** The terms of use (dated 26 December 2026) and the privacy text point to it instead of
+  "an individual".
+- **Footers**: the dashboard, Europe and the day, station and league pages link to it. Links to privacy, corrections and
+  sources now open at that part of the page instead of its top.
+- **For the owner**: the terms say the site is unconnected with any employer. The legal review asks the owner to check
+  that against their employment contract, which matters more with a name on the page. Not reviewed by a solicitor.
+- No address, figure or download name changed.

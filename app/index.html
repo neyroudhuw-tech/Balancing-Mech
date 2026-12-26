@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-5yUiYI4WLferlUpsNzwcmwLbSKlsJuQJpSTfvPyJ+xM=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-BEFExq18V8b3gVLodjkJgzDgM9nkiOx51FKNvrJRYQg='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-5yUiYI4WLferlUpsNzwcmwLbSKlsJuQJpSTfvPyJ+xM=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-izSsyHXV5X39uzpcTUThy4Jj6SFLstdqBzdQINCpj7g='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
 <title>ConstraintIQ | GB Electricity Constraints, Balancing Costs and Opportunities</title>
 <meta name="description" content="Explore Britain&#8217;s electricity constraints, balancing costs, generation, battery opportunities and network intelligence. Independent analysis bringing fragmented energy data together to support better decisions.">
 <meta name="theme-color" content="#0a4a35">
@@ -641,7 +641,7 @@ h1,.h1{letter-spacing:-.025em}h2{letter-spacing:-.015em}
 .exbar .ext button{background:none;border:0;box-shadow:none;padding:0;min-height:28px;font-family:'Space Grotesk',Inter,sans-serif;font-size:18px;text-align:left;text-decoration:underline;text-underline-offset:3px}
 .exbar .exgo a,.exbar .exgo button{display:inline-flex;align-items:center;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.45);background:transparent;text-decoration:none}.exbar .exgo a.exn{background:#fff;color:#06291e;border-color:#fff}.exbar .exgo :hover{text-decoration:underline}.exbar :focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(max-width:640px){.exbar{bottom:8px;padding:12px 14px;gap:8px}.exbar .exgo{width:100%}.exbar .exgo a.exn{flex:1;justify-content:center}.exbar .ext button{font-size:16px}.exbar .exl{font-size:13.5px}.exbar .exw{display:none}.exbar .exc{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}@media print{.exbar{display:none}}
-#sitStoH,#sitScr,#brListH,#sitG2,#pvExH{scroll-margin-top:14px}html:has(#exBar:not([hidden])){scroll-padding-bottom:160px}
+#sitStoH,#sitScr,#brListH,#sitG2,#pvExH,#abPriv,#abCorr,#abSrc,#terms{scroll-margin-top:14px}html:has(#exBar:not([hidden])){scroll-padding-bottom:160px}
 .excards{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
 .excards li{border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;background:var(--card)}#proBody .excards h3{margin:0;font-size:18px}.excards p{margin:0!important;font-size:15px;line-height:1.5}.excards .gbig{font-size:26px;margin:2px 0 -4px!important}
 .excards .exw{border-top:1px solid var(--line);padding-top:8px;margin-top:auto!important}.excards a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--link);text-underline-offset:3px}.excards li.exfc{background:var(--mist)}
@@ -1306,7 +1306,7 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
     <li><b>Map</b>: station sites come from the Power Station Dictionary (Open Source UK Energy Data, MIT licence), with some newer batteries and wind farms placed by hand at the town or substation in their name and marked as approximate. Interconnectors sit at their GB landing point. Stations without a mapped site are added up at their region, drawn dashed at the middle of that region's mapped stations. Coastline: Natural Earth.</li>
     <li>Excludes ancillary services, Capacity Market, CfD and constraint contracts outside the BM. Data: Elexon Insights Solution API (data.elexon.co.uk), public, no key.</li>
   </ul></details>
-  <p class="small muted">Contains BMRS data © Elexon Limited copyright and database right <span data-elxyr>2026</span> (<a href="https://www.elexon.co.uk/bsc/operations-settlement/bsc-central-services/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/" target="_blank" rel="noopener">licence</a>). Supported by National Energy SO Open Data. Weather data by Open-Meteo.com (CC BY 4.0). Also the Carbon Intensity API, Ofgem, DESNZ and Octopus Energy. Not affiliated with or endorsed by any of them: <button type="button" class="linkbtn" data-goabout>all sources, privacy and corrections</button>. <a href="?p=checks" data-hmgo="checks">How we check figures</a>. Information only, not advice: <button type="button" class="linkbtn" data-goabout="terms">terms of use and disclaimer</button>.</p>
+  <p class="small muted">Contains BMRS data © Elexon Limited copyright and database right <span data-elxyr>2026</span> (<a href="https://www.elexon.co.uk/bsc/operations-settlement/bsc-central-services/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/" target="_blank" rel="noopener">licence</a>). Supported by National Energy SO Open Data. Weather data by Open-Meteo.com (CC BY 4.0). Also the Carbon Intensity API, Ofgem, DESNZ and Octopus Energy. Not affiliated with or endorsed by any of them: <button type="button" class="linkbtn" data-goabout="abSrc">all sources</button>. <button type="button" class="linkbtn" data-goabout="abWho">Who runs ConstraintIQ</button>. <button type="button" class="linkbtn" data-goabout="abPriv">Privacy</button> and <button type="button" class="linkbtn" data-goabout="abCorr">corrections</button>. <a href="?p=checks" data-hmgo="checks">How we check figures</a>. Information only, not advice: <button type="button" class="linkbtn" data-goabout="terms">terms of use and disclaimer</button>.</p>
 </div></footer>
 </div>
 
@@ -1558,16 +1558,22 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
 <main id="pgAbout" class="guide" hidden>
 <section class="band"><div class="wrap gprose">
   <div class="kick muted">About</div>
-  <h1>Privacy, data sources and corrections</h1>
-  <p class="lede">What this site keeps about you (very little), where every figure comes from, and how to tell us about a mistake.</p>
+  <h1>About ConstraintIQ</h1>
+  <p class="lede">ConstraintIQ shows who is paid to balance Great Britain's electricity grid, where the money goes and what lines up with it, from public data.</p>
+  <h2 id="abWho">Who runs it</h2>
+  <p>ConstraintIQ is run by <b id="abBy">Huw Neyroud</b>, independently and in a personal capacity. It is not affiliated with or endorsed by Elexon, NESO, Ofgem, the government or any other source of its data.</p>
+  <p>It is free to use and carries no advertising. A paid version, <a href="?p=pro" data-hmgo="pro">ConstraintIQ Pro</a>, is planned, and nothing is on sale yet.</p>
+  <p>If a figure looks wrong, please tell us<span data-contact></span>. For anything else, write to <span data-enq></span>. To quote a figure, credit "ConstraintIQ (constraintiq.uk)" with the date it covers.</p>
+  <p class="small">Further down: <button type="button" class="linkbtn" data-goabout="abPriv">privacy</button> · <button type="button" class="linkbtn" data-goabout="abCorr">corrections</button> · <button type="button" class="linkbtn" data-goabout="abSrc">data sources and credits</button> · <button type="button" class="linkbtn" data-goabout="terms">terms of use and disclaimer</button></p>
   <p class="small muted">ConstraintIQ was called BM Winners until December 2026. The desktop app still carries that name.</p>
   <div class="diff"><b>What ConstraintIQ adds to the public data</b> <span class="small muted">(the figures themselves come from Elexon and NESO)</span><ul>
     <li><b>Owner groups, not just lead parties:</b> stations are mapped to the groups that own them, with joint ventures split by equity stake, so money paid can be added up by who owns the plant.</li>
-    <li><b>Where the money went and why it lines up:</b> payments on a map, Scotland turn-down against England and Wales turn-up, NESO's boundary forecasts, the connection queue and the planning pipeline side by side.</li>
+    <li><b>Where the money went and what lines up with it:</b> payments on a map, Scotland turn-down against England and Wales turn-up, NESO's boundary forecasts, the connection queue and the planning pipeline side by side.</li>
     <li><b>Checks a reader can follow:</b> units paid in half-hours when their own plan was zero (running only on NESO's instruction), and offers at a chosen multiple of the market price. These are pointers to look further, not findings of wrongdoing.</li>
   </ul></div>
-  <h2>Privacy</h2>
+  <h2 id="abPriv">Privacy</h2>
   <ul>
+    <li><b>Who is responsible.</b> The person named at the top of this page.</li>
     <li><b>No cookies, no advertising and nobody else's tracking scripts.</b></li>
     <li><b>Your choices stay in your browser.</b> The day, page, filters, dashboards and settings you pick are kept in this browser's local storage so the page remembers them. They are never sent to us. Clearing the site's data in your browser removes them.</li>
     <li><b>Counting visits.</b> When the page is loaded from this site, the server records a count with the page's path, the country Cloudflare gives for the connection, the kind of device (phone, tablet or computer), the name of the site you came from (not the page or the search), whether the visit looks like a robot's (what the browser says it is, and whether the connection belongs to a hosting company), and a code made by scrambling (hashing) your IP address and browser name with a secret and the date. The address itself is not kept, and the code changes every day, so a visitor can be counted once a day but not followed from one day to the next. The page also tells this site, and nobody else, which of its pages you open and, once, that somebody tapped, clicked, typed or scrolled, so people can be told from robots. It never sends what you type, choose or search for, and it keeps nothing in your browser to do this. The counts are kept in Cloudflare's analytics store, which deletes them after about three months.</li>
@@ -1586,11 +1592,11 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
     <li>Nothing here is investment, trading or financial advice.</li>
   </ul>
   <p>To repeat a figure from Elexon's own records, and to see what is checked, estimated and missing, open <a href="?p=checks" data-hmgo="checks">How we check figures</a>.</p>
-  <h2>Corrections</h2>
+  <h2 id="abCorr">Corrections</h2>
   <p id="aboutContact">If a figure, an owner or a station's place looks wrong, please tell us<span data-contact></span>, with the station or the date, and we will check it.</p>
   <h2>Access and other questions</h2>
   <p id="aboutEnq">For data downloads, ConstraintIQ Pro or anything else, write to <span data-enq></span>.</p>
-  <h2>Data sources and credits</h2>
+  <h2 id="abSrc">Data sources and credits</h2>
   <p class="small">This site is independent: it is not affiliated with or endorsed by any of the organisations below. It adds up, matches and models their data, so its figures are derived from theirs rather than copied.</p>
   <ul class="small">
     <li><b>Elexon</b>, Insights Solution: the Balancing Mechanism, generation, demand and prices. Contains BMRS data © Elexon Limited copyright and database right <span data-elxyr>2026</span>. Used under <a href="https://www.elexon.co.uk/bsc/operations-settlement/bsc-central-services/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/" target="_blank" rel="noopener">Elexon's BMRS data licence</a>.</li>
@@ -1609,9 +1615,9 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
   </ul>
   <p class="small"><b>What is theirs and what is ours.</b> The underlying data belongs to the sources above and stays under their licences. ConstraintIQ's own work is what is built from it: the owner-group mapping, station sites and battery links, the co-location score, battery revenue per MW, the demand model, the what-if replays, the daily brief and the written findings.</p>
   <h2 id="terms">Terms of use and disclaimer</h2>
-  <p class="small muted">Last updated 20 December 2026. These terms apply to constraintiq.uk, its day, station and league pages, its feeds, and everything downloaded, copied or exported from it (charts, images, tables, reports, briefs, notebooks and data files). By using the site you accept them. If you do not accept them, please do not use it.</p>
+  <p class="small muted">Last updated 26 December 2026. These terms apply to constraintiq.uk, its day, station and league pages, its feeds, and everything downloaded, copied or exported from it (charts, images, tables, reports, briefs, notebooks and data files). By using the site you accept them. If you do not accept them, please do not use it.</p>
   <h3>1. Who runs this site</h3>
-  <p>ConstraintIQ is an independent project, run by an individual in a personal capacity ("we", "us", "the operator"). It is not a company, a regulated firm or a professional adviser. It is not affiliated with, endorsed by or run on behalf of Elexon, NESO, Ofgem, the Department for Energy Security and Net Zero, any data source, or any employer or client of the operator, past or present. Anything said here is the operator's own and not theirs. You can reach us<span data-contact></span>.</p>
+  <p>ConstraintIQ is an independent project, run in a personal capacity by the person named at the top of this page ("we", "us", "the operator"). It is not a company, a regulated firm or a professional adviser. It is not affiliated with, endorsed by or run on behalf of Elexon, NESO, Ofgem, the Department for Energy Security and Net Zero, any data source, or any employer or client of the operator, past or present. Anything said here is the operator's own and not theirs. You can reach us<span data-contact></span>.</p>
   <h3>2. Information only, not advice</h3>
   <p>Everything on this site is general information, published free of charge. Nothing on it is investment, financial, trading, legal, tax, planning, engineering, regulatory or any other professional advice, and nothing on it is a recommendation, an invitation or an inducement to buy, sell, hold, build, finance, connect or contract for anything. The operator is not authorised or regulated by the Financial Conduct Authority. Scores, rankings, league tables, forecasts, what-if replays, revenue estimates, siting pointers and "what would help" notes are illustrations worked out from public data, not valuations, forecasts you can rely on, or advice about any site, asset, company or decision. Take your own professional advice, and check the original sources, before you act.</p>
   <h3>3. No promise that it is right, complete or available</h3>
@@ -1658,7 +1664,7 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
   <form class="ctrl" id="euForm"><label class="f">Market day (Central European Time)<input type="date" id="euDate" required></label><button class="go" id="euGo" type="submit">Load Europe</button></form>
   <div class="status"><div class="prog"><i id="euBar"></i></div><span id="euStatus">Not loaded.</span></div>
   <div id="euKey"></div>
-  <p class="small muted">Data: ENTSO-E Transparency Platform, fetched with your own token; items on ENTSO-E's free re-use list are CC BY 4.0, the rest are subject to its terms of use. National sources and credits: <button type="button" class="linkbtn" data-goabout>sources, privacy and corrections</button>.</p>
+  <p class="small muted">Data: ENTSO-E Transparency Platform, fetched with your own token; items on ENTSO-E's free re-use list are CC BY 4.0, the rest are subject to its terms of use. National sources and credits: <button type="button" class="linkbtn" data-goabout="abSrc">data sources</button>. <button type="button" class="linkbtn" data-goabout="abWho">Who runs ConstraintIQ</button>.</p>
   <div id="euKeys"></div>
 </div></section>
 <section class="band" id="euMapSec"><div class="wrap two">
@@ -12428,9 +12434,9 @@ async function aiExplain(t){
 const SPEC={
   pages:[
     ['Dashboard','One settlement day at a time: who was paid to balance the grid, how much, where and why. Most sections below are on this page.'],
-    ['Terms of use and disclaimer','On the About page (and linked from every footer): who runs the site (an individual, in a personal capacity), information only and not advice, no warranty, what naming a company does and does not mean, the limit on liability, reuse and credit, fair use, and the law of England and Wales.'],
+    ['Terms of use and disclaimer','On the About page (and linked from every footer): who runs the site (in a personal capacity), information only and not advice, no warranty, what naming a company does and does not mean, the limit on liability, reuse and credit, fair use, and the law of England and Wales.'],
     ['The connection queue against the constraints','On Where to build: NESO\'s TEC register by transmission owner\'s area (North Scotland, South Scotland, England and Wales), technology and connection date (by 2030, 2031 to 2035, 2036 on), with the register\'s own Gate column, beside what NESO paid to turn plant down and up in each area in the period.'],
-    ['Privacy, sources and corrections','What the site keeps about visitors (no cookies; a daily hashed count of visits, the pages opened and whether a person or a robot opened them), every data source with its credit and licence, what the figures are and are not, and how to report a mistake.'],
+    ['About','Who runs ConstraintIQ, how to reach it, what the site keeps about visitors (no cookies; a daily hashed count of visits, the pages opened and whether a person or a robot opened them), every data source with its credit and licence, what the figures are and are not, and how to report a mistake.'],
     ['Balancing and your bill','A plain-English guide for households: what balancing is, offers and bids, constraints, BSUoS in detail with each rate\'s dates and status, a calculator, the electricity bill split into wholesale, balancing, networks and the rest (Ofgem\'s price cap), 12 months month by month, a year at each recent cap, the assumptions behind every figure, links to the technical sections, and a glossary.'],
     ['Forecasts','The demand model opened up: choose its inputs (temperature, sunshine, wind, calendar, recent demand, the week before, solar generation) and the weather (as it happened, or as forecast a day ahead for a fair test), and see how it compares with NESO\'s day-ahead forecast over 14, 28 or 56 days, where it goes wrong (by half-hour, day type, temperature and sunshine), each input\'s part in a forecast, a log of experiments, the model\'s versions, and a daily track record of forecasts made before the day.'],
     ['Home','What the site does, a 44-second welcome film with music (fixed figures, with its text written out) and the latest day as five questions.'],
@@ -12568,7 +12574,7 @@ async function downloadSpec(){
   catch(e){logErr('spec: download',e)}
 }
 document.addEventListener('click',e=>{if(e.target.closest('#specBtn'))downloadSpec()});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-goabout]');if(!b)return;showPage('about');if(b.dataset.goabout==='terms')$('#terms')?.scrollIntoView?.({block:'start'});else document.documentElement.scrollTop=0});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-goabout]');if(!b)return;showPage('about');const at=b.dataset.goabout;if(at&&at!=='abWho')$('#'+at)?.scrollIntoView?.({block:'start'});else document.documentElement.scrollTop=0});
 // the menu entries, and a link under each chart and table on the dashboard
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pg-go]');if(b){e.preventDefault();EVGO=b.dataset.pgAt||'';showPage(b.dataset.pgGo);if(!EVGO)document.documentElement.scrollTop=0}});
 for(const p of PRODUCTS){const el=$(p.host||p.anchor);if(!el)continue;let host=p.host?el:el.closest('.scroll,.fig-box,.rg,ol,#warns')||el;if(host.nextElementSibling?.classList.contains('why'))host=host.nextElementSibling;host.insertAdjacentHTML('afterend',`<p class="prodlink"><button type="button" class="linkbtn" data-prod="${p.id}">Data product: ${esc(p.name)} ›</button></p>`)}
