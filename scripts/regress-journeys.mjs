@@ -1,5 +1,5 @@
 // WP-032: the end-to-end user journeys (A to E, and F, the worked example) in a real browser (Chromium through Playwright) against the live APIs,
-// page to page through the controls a user would use. Run: node scripts/regress-journeys.mjs <out folder> [date].
+// page to page through the controls a user would use. Run: node scripts/regress-journeys.mjs <out folder> [date] [journeys, e.g. A,C].
 // Prints one line per step, PASS or FAIL, writes journeys.json and a screenshot at the end of each journey.
 // Requests to the data sources are made by Node (page.route): set NODE_USE_ENV_PROXY=1 where a proxy is needed.
 import {createRequire} from 'node:module';
@@ -11,6 +11,8 @@ import {fileURLToPath} from 'node:url';
 const {chromium, devices} = createRequire(import.meta.url)('playwright');
 const OUT = process.argv[2] || 'regress';
 const D = process.argv[3] || new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10);
+// only these journeys, so they can run side by side (a folder each); all of them when left out
+const ONLY = (process.argv[4] || 'A,B,C,D,E,F').toUpperCase().split(',');
 const PREV = new Date(Date.parse(D) - 864e5).toISOString().slice(0, 10), PREV2 = new Date(Date.parse(D) - 2 * 864e5).toISOString().slice(0, 10);
 const APP = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'app');
 await mkdir(OUT, {recursive: true});
@@ -53,7 +55,7 @@ const shot = (page, n) => page.screenshot({path: path.join(OUT, n + '.png')});
 const step = async (j, name, fn) => { try { const r = await fn(); check(`${j}: ${name}`, r?.ok ?? r, r?.d); } catch (e) { check(`${j}: ${name}`, false, e.message.split('\n')[0]); } };
 
 // Journey A: generator research
-{
+if (ONLY.includes('A')) {
   const {ctx, page} = await context(), J = 'A';
   await page.goto(`${BASE}?date=${D}`); await dayLoaded(page);
   let k = '', owner = '';
@@ -71,7 +73,7 @@ const step = async (j, name, fn) => { try { const r = await fn(); check(`${j}: $
 }
 
 // Journey B: battery investment research
-{
+if (ONLY.includes('B')) {
   const {ctx, page} = await context(), J = 'B';
   await page.goto(`${BASE}?p=siting&date=${D}`);
   await step(J, '1-2 Where to build, North Scotland', async () => { await page.waitForSelector('#scrSel', {timeout: 240e3}); await page.selectOption('#scrSel', '_P'); await page.waitForTimeout(400); return {ok: /North Scotland/.test(await txt(page, '#scrOut')), d: (await txt(page, '#scrOut')).slice(0, 120)}; });
@@ -88,7 +90,7 @@ const step = async (j, name, fn) => { try { const r = await fn(); check(`${j}: $
 }
 
 // Journey C: market monitoring
-{
+if (ONLY.includes('C')) {
   const {ctx, page} = await context(), J = 'C';
   await page.goto(`${BASE}?p=forecasts`);
   let g = '';
@@ -100,7 +102,7 @@ const step = async (j, name, fn) => { try { const r = await fn(); check(`${j}: $
 }
 
 // Journey D: research reporting
-{
+if (ONLY.includes('D')) {
   const {ctx, page} = await context(), J = 'D';
   await page.goto(`${BASE}?p=compare&date=${D}`);
   await step(J, '1-2 two dates on Compare days', async () => { await page.waitForSelector('#cmpForm'); await page.fill('#cFrom', PREV); await page.fill('#cTo', D); await page.click('#cmpGo'); await page.waitForFunction(() => document.querySelectorAll('#cmp tbody tr').length === 2 && !document.querySelector('#cmpGo').disabled, null, {timeout: 300e3}); return {ok: true, d: await txt(page, '#cmp tbody')}; });
@@ -117,7 +119,7 @@ const step = async (j, name, fn) => { try { const r = await fn(); check(`${j}: $
 }
 
 // Journey E: local intelligence (postcodes.io is not reachable from the test machine, so a council is typed)
-{
+if (ONLY.includes('E')) {
   const {ctx, page} = await context(), J = 'E';
   await page.goto(`${BASE}?p=area&date=${D}`);
   await step(J, '1-2 Your area, Highland', async () => { await page.waitForSelector('#arIn'); await page.fill('#arIn', 'Highland'); await page.press('#arIn', 'Enter'); await page.waitForSelector('#arCmp', {timeout: 120e3}); return {ok: new URL(page.url()).searchParams.get('area') === 'Highland'}; });
@@ -130,7 +132,7 @@ const step = async (j, name, fn) => { try { const r = await fn(); check(`${j}: $
 
 // Journey F: the worked example, from Home to the report and the summary on the Pro page, at desktop and phone size. The
 // page is served as constraintiq.uk so that it opens on the winter and the 30 days the daily job has saved, as the site does.
-await Promise.all([['desktop', {}], ['phone', devices['iPhone 13']]].map(async ([size, opts]) => {
+if (ONLY.includes('F')) await Promise.all([['desktop', {}], ['phone', devices['iPhone 13']]].map(async ([size, opts]) => {
   const {defaultBrowserType, ...o} = opts, {ctx, page} = await context(o), J = `F (${size})`;
   await ctx.route('https://constraintiq.uk/**', async r => {
     const p = new URL(r.request().url()).pathname;

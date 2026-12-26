@@ -63,4 +63,5 @@ Everything else says "No confidence level: the source gives none, and Constraint
 ## Adding a source or product
 
 A new dataset needs a `DS_ST` entry (the test fails without one); a product that works out an estimate or inference
-of its own adds it to `PROD_DQ`. A change to labels needs a `DATA_LOG` row.
+of its own adds it to `PROD_DQ`. A change to labels needs a `DATA_LOG` row. How we check figures lists every estimated or
+inferred dataset and product from these two, so a new one appears there by itself.

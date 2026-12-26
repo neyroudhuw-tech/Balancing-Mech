@@ -23,6 +23,7 @@ A new page should call these helpers rather than writing its own sum.
 | Compare days, product `compare` | `renderCmp`, `pDays` | `total = off + bid + trd` per day, shown as "BM + trades", NaN where trades did not load | Unchanged. The label is already the `FIN` term |
 | Two periods | `cp2Agg`, `cp2Compare` | Per-day averages; trades only over days they loaded | Unchanged |
 | Owner groups | `byOwner` | Station money × stake | Unchanged |
+| How we check figures (added 26 December 2026) | `ckFigure`, `ckDay` | Not there | No sum of its own: units' `spOffCF` and `offCF` from `compute`, stakes from `ownersOf`, the day from `finDay`. `ckDay` compares `finDay` with the stations, the owner groups and `offCost` (accepted volume × price), and passes the last within 2% |
 
 There is no difference in value. The only inconsistency was that the same sum was written out in seven places, and
 all seven now call `finDay`.

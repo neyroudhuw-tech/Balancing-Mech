@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 26 December 2026, after task 7 of the second adoption package.
+Last updated: 26 December 2026, after task 6 of the second adoption package.
 
 ## Current position
 
@@ -1000,7 +1000,7 @@ Tasks 1 to 4 of the second adoption package, chosen by the owner. Live since 26 
 
 ## A worked example for battery developers (26 December 2026)
 
-Task 7 of the second adoption package, approved by the owner. Not live until the pull request is merged.
+Task 7 of the second adoption package, approved by the owner. Live since 26 December 2026 (PR 95).
 
 - **Five steps over the free pages**, all opening on North Scotland (paid most to turn down this winter): the region table, Screen a region, what the batteries there earned, the connection queue, and the screening report. A bar at the foot of the page says what to look for and leads on. Each step has its own link (`ex=1` to `5`), and the visitor's own choices on those pages are put back afterwards.
 - **What it adds up to**, on the Pro page: each step's live figure, what it leaves open and what Pro would add. Two steps say nothing extra is planned. Pro still reads "coming soon" and "not on sale yet".
@@ -1008,3 +1008,27 @@ Task 7 of the second adoption package, approved by the owner. Not live until the
 - Ways in: Home (the developers' route and "From a constraint to a decision"), Where to build, search and the Pro page. No page address or download name changed, and there is no new calculated figure.
 - New tests: the headless `journey F`, and journey F in `scripts/regress-journeys.mjs`, walked on live data at desktop and phone size (18 of 18 checks passed).
 - Not checked: a real phone or the Windows app. The Windows app has no saved winter, so there the steps show the days already loaded, or the latest day.
+
+## How we check figures (26 December 2026)
+
+Task 6 of the second adoption package, approved by the owner. Not live until its pull request is merged.
+
+- **A new page, How we check figures** (`?p=checks`, last in Explained). It follows one station's money from Elexon's
+  records to the screen, to the penny, with a link to each record, so a reader can repeat it. "Check it against Elexon
+  now" asks Elexon again and compares. Then: what is checked automatically, matched by hand, estimated, missing and
+  corrected. Every count on it is worked out from the data.
+- **Four checks run on the day shown**: every part loaded; stations add up to the day; owner groups add up to it; and
+  Elexon's payments agree with its accepted volumes times prices within 2%. On the 86 saved days from 1 October to
+  25 December 2026 those two were never more than 1.36% apart, half of them within 0.4%.
+- **Links in**: the menu, search, Home, About, the footer, the day pages' footer and the Calculations tab.
+- **Fixed on the way**: a date before 2016 opened an empty day marked "Every part loaded". Dates before 2016 and after
+  today are now refused, and a day with no payments says so. The button "Open its profile" now reads its own words to a
+  screen reader.
+- **Scripts**: `regress-a11y.mjs` had stopped working since the page's script fingerprints came in, because the policy
+  refused the way it loaded axe. It works again. It and `regress-journeys.mjs` take a list of parts, so they can run
+  side by side.
+- **Tests**: 202 page tests and 20 others pass, three of them new. In Chromium on 23 December 2026's data: 44 of 44
+  page checks, 23 of 23 controls, axe clean on the new page in light and dark at desktop and phone size, and 51 of 53
+  journey steps. The other two steps need a boundary from NESO's day-ahead forecasts, and NESO had published none for
+  26 to 28 December; the live site showed none either.
+- **Not checked**: a real phone, the Windows app.
