@@ -1,12 +1,15 @@
 // WP-033: performance and accessibility in a real browser (Chromium through Playwright), against the live APIs.
-// Run: node scripts/regress-a11y.mjs <out folder> [date]. Serves app/ itself on localhost, like regress-pages.mjs.
+// Run: node scripts/regress-a11y.mjs <out folder> [date] [parts, e.g. axe-phone,keys]. Parts: axe-desktop, axe-dark,
+// axe-tablet, axe-phone, perf, slow, failed, reload, keys (with the charts); all of them when left out, and side by
+// side (a folder each) when given apart; run perf on its own, since it measures time.
+// Serves app/ itself on localhost, like regress-pages.mjs.
 // Checks: axe-core (WCAG 2.2 A and AA rules) on every menu page on a desktop, a tablet and a phone and in the dark
 // theme; overflow on a tablet; load time, long tasks, memory and DOM size over repeated navigation; a long period;
 // slow and failed APIs; reload and a new session from the saved state; the keyboard (skip link, Tab order, visible
 // focus, Escape); chart text size and contrast. Writes results.json and summary.md to the folder.
 import {createRequire} from 'node:module';
 import {server} from './serve.mjs';
-import {mkdir, writeFile} from 'node:fs/promises';
+import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 
 const req = createRequire(import.meta.url);
@@ -15,7 +18,8 @@ const AXE = req.resolve('axe-core/axe.min.js'); // devDependency
 
 const OUT = process.argv[2] || 'regress-a11y';
 const D = process.argv[3] || new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10);
-const PAGES = ['home', 'overview', 'live', 'day', 'forecasts', 'evidence', 'gaslink', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'compare', 'builder', 'alerts', 'data', 'pro', 'about', 'admin'];
+const ONLY = (process.argv[4] || '').split(',').filter(Boolean), part = k => !ONLY.length || ONLY.includes(k);
+const PAGES = ['home', 'overview', 'live', 'day', 'forecasts', 'evidence', 'gaslink', 'checks', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'compare', 'builder', 'alerts', 'data', 'pro', 'about', 'admin'];
 const SLOW = ['europe', 'forecasts', 'insights', 'live'];
 await mkdir(OUT, {recursive: true});
 const srv = server().listen(0, '127.0.0.1');
@@ -59,7 +63,7 @@ async function openKey(page, key) {
   return r;
 }
 async function axeRun(page) {
-  if (!(await page.evaluate(() => !!window.axe))) await page.addScriptTag({path: AXE});
+  if (!(await page.evaluate(() => !!window.axe))) await page.evaluate(await readFile(AXE, 'utf8'));   // not a script tag: the page's own policy refuses it
   return page.evaluate(async () => {
     const r = await axe.run(document, {runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']}, resultTypes: ['violations']});
     return r.violations.map(v => ({id: v.id, impact: v.impact, n: v.nodes.length, nodes: v.nodes.slice(0, 3).map(n => n.target.join(' ') + ' :: ' + (n.failureSummary || '').split('\n').slice(1, 2).join(''))}));
@@ -68,6 +72,7 @@ async function axeRun(page) {
 
 // 1. axe on every page: desktop light, desktop dark, tablet, phone; overflow on the tablet
 for (const [vp, opts] of [['desktop', {}], ['dark', {colorScheme: 'dark'}], ['tablet', {...devices['iPad (gen 7)']}], ['phone', {...devices['iPhone 13']}]]) {
+  if (!part('axe-' + vp)) continue;
   const ctx = await context(opts);
   const page = await ctx.newPage();
   const errs = [];
@@ -89,7 +94,7 @@ for (const [vp, opts] of [['desktop', {}], ['dark', {colorScheme: 'dark'}], ['ta
 }
 
 // 2. Performance: long tasks on the first load, then repeated navigation (memory, DOM nodes, listeners), a long period
-{
+if (part('perf')) {
   const ctx = await context();
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
@@ -125,7 +130,7 @@ for (const [vp, opts] of [['desktop', {}], ['dark', {colorScheme: 'dark'}], ['ta
 }
 
 // 3. Slow APIs (every outside request held 4 s): the page answers input while it waits, and says it is loading
-{
+if (part('slow')) {
   const ctx = await context({}, {delay: 4000});
   const page = await ctx.newPage();
   const t0 = Date.now();
@@ -145,6 +150,7 @@ for (const [vp, opts] of [['desktop', {}], ['dark', {colorScheme: 'dark'}], ['ta
 
 // 4. Failed APIs: Elexon answers 503 to everything; then only NESO fails
 for (const [name, re] of [['elexon', /data\.elexon\.co\.uk/], ['neso', /api\.neso\.energy/]]) {
+  if (!part('failed')) continue;
   const ctx = await context({}, {fail: re});
   const page = await ctx.newPage();
   const errs = [];
@@ -159,7 +165,7 @@ for (const [name, re] of [['elexon', /data\.elexon\.co\.uk/], ['neso', /api\.nes
 }
 
 // 5. Reload and a new session from the saved state (localStorage and IndexedDB)
-{
+if (part('reload')) {
   const ctx = await context();
   const page = await ctx.newPage();
   await page.goto(`${BASE}?date=${D}`);
@@ -185,7 +191,7 @@ for (const [name, re] of [['elexon', /data\.elexon\.co\.uk/], ['neso', /api\.nes
 }
 
 // 6. Keyboard: skip link, Tab order and visible focus, charts, the map list, Escape
-{
+if (part('keys')) {
   const ctx = await context();
   const page = await ctx.newPage();
   await page.goto(`${BASE}?date=${D}`);
@@ -270,6 +276,6 @@ for (const [vp, pages] of Object.entries(R.axe)) {
 lines.push('## Tablet overflow', ...Object.entries(R.tablet).map(([k, v]) => `- ${k}: ${v.overflowX > 0 ? `${v.overflowX}px too wide (${v.wide.join(', ')})` : 'fits'}`), '');
 lines.push('## Performance', '```', JSON.stringify(R.perf, null, 1), '```', '', '## Slow APIs', '```', JSON.stringify(R.slow, null, 1), '```', '', '## Failed APIs', '```', JSON.stringify(R.failed, null, 1), '```', '');
 lines.push('## Reload and session', '```', JSON.stringify({reload: R.reload, session: R.session}, null, 1), '```', '');
-lines.push('## Keyboard', '```', JSON.stringify({...R.keyboard, stops: R.keyboard.stops.map(s => `${s.el} ${s.name}${s.ring ? '' : ' (NO RING)'}`)}, null, 1), '```', '', '## Charts', '```', JSON.stringify(R.charts, null, 1), '```');
+lines.push('## Keyboard', '```', JSON.stringify({...R.keyboard, stops: (R.keyboard.stops || []).map(s => `${s.el} ${s.name}${s.ring ? '' : ' (NO RING)'}`)}, null, 1), '```', '', '## Charts', '```', JSON.stringify(R.charts, null, 1), '```');
 await writeFile(path.join(OUT, 'summary.md'), lines.join('\n'));
 log('written', OUT);

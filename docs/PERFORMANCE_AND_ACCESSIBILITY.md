@@ -70,5 +70,5 @@ From the second run (`/tmp/a11y2`, 22 December 2026), the same script and date:
 
 ## Keeping it
 
-- The headless `accessibility (WP-033)` test draws every menu page, then runs the axe rules that jsdom can judge without layout (ARIA, names, lists, tables, landmarks, headings) on all of them at once, and checks the skip link, the landmarks, the darker green, named chart pictures, table headers and that no list item is a button. Colour contrast, scrolling and focus rings need a real browser: run `scripts/regress-a11y.mjs`.
+- The headless `accessibility (WP-033)` test draws every menu page, then runs the axe rules that jsdom can judge without layout (ARIA, names, lists, tables, landmarks, headings) on all of them at once, and checks the skip link, the landmarks, the darker green, named chart pictures, table headers and that no list item is a button. Colour contrast, scrolling and focus rings need a real browser: run `scripts/regress-a11y.mjs`, whole or by part (`axe-desktop`, `axe-dark`, `axe-tablet`, `axe-phone`, `perf`, `slow`, `failed`, `reload`, `keys`).
 - White text goes on `--greenD`, never `--green`. A new table column with no heading gets `<span class="vh">` words. A new chart drawer names its SVG. A new list of choices is a listbox of options or a list of buttons, never `li role=button`.

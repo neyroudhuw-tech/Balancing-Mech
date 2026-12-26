@@ -561,10 +561,10 @@ test('home: a first visit opens on what the site does and the day as five questi
   assert.match(w.__copied, /Source: ConstraintIQ/);
   // every page listed by subject, and each card's heading, has its own icon from the page's sprite, hidden from screen readers
   const li = [...w.document.querySelectorAll('#homeBody .hmways li button')], ic = [...w.document.querySelectorAll('#homeBody .hmways .hmi')];
-  assert.equal(li.length, 18); assert.equal(ic.length, 22);
+  assert.equal(li.length, 19); assert.equal(ic.length, 23);
   assert.ok(li.every(b => b.querySelector('.hmi') && text(b)), 'an icon beside the words, never instead of them');
   const ids = ic.map(i => i.querySelector('use').getAttribute('href'));
-  assert.equal(new Set(ids).size, 22, 'no icon used twice'); assert.ok(ids.every(h => $(h)), 'and each is drawn');
+  assert.equal(new Set(ids).size, 23, 'no icon used twice'); assert.ok(ids.every(h => $(h)), 'and each is drawn');
   assert.ok(ic.every(i => i.getAttribute('aria-hidden') === 'true'));
   assert.doesNotMatch(text($('#homeBody .hmways')), /–|\)\)/, 'no empty figure or doubled brackets');
   // four routes by who is reading, as links that open the same page in a new tab
@@ -609,12 +609,12 @@ test('home: a first visit opens on what the site does and the day as five questi
 test('the menu is Home, then four groups that open one at a time and Admin, with real links for every page', async () => {
   const {w} = await openPage();
   const groups = [...w.document.querySelectorAll('#pgTabs nav[aria-labelledby]')].map(n => [w.document.getElementById(n.getAttribute('aria-labelledby')).textContent, n.querySelectorAll('a[data-key]').length]);
-  assert.deepEqual(groups, [['Today', 4], ['Opportunities', 4], ['Explained', 4], ['Tools and data', 6], ['Administration', 1]]);
+  assert.deepEqual(groups, [['Today', 4], ['Opportunities', 4], ['Explained', 5], ['Tools and data', 6], ['Administration', 1]]);
   // every group in order, with its pages in order
   const keys = id => [...w.document.querySelectorAll(`nav[aria-labelledby=${id}] a[data-key]`)].map(a => a.dataset.key);
   assert.deepEqual(keys('nvToday'), ['overview', 'live', 'day', 'forecasts']);
   assert.deepEqual(keys('nvOpp'), ['siting', 'batteries', 'owners', 'area']);
-  assert.deepEqual(keys('nvExp'), ['insights', 'evidence', 'guide', 'gaslink']);
+  assert.deepEqual(keys('nvExp'), ['insights', 'evidence', 'guide', 'gaslink', 'checks']);
   assert.deepEqual(keys('nvTools'), ['compare', 'builder', 'alerts', 'europe', 'data', 'about']);
   // a heading is a button that opens its pages; one group is open at a time, and none on Home
   const click = q => w.document.querySelector(q).click();
@@ -640,7 +640,7 @@ test('the menu is Home, then four groups that open one at a time and Admin, with
   assert.ok(w.document.querySelector('header #alertsBtn')); assert.equal(w.document.querySelector('#side #alertsBtn'), null);
   assert.deepEqual([...w.document.querySelectorAll('#aboutNav [data-key], #aboutNav button')].map(e => e.dataset.key || e.id), ['pro']);
   const hrefs = [...w.document.querySelectorAll('#side a[data-key]')].map(a => a.getAttribute('href'));
-  for (const k of ['home', 'overview', 'live', 'day', 'forecasts', 'evidence', 'gaslink', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'compare', 'builder', 'data', 'pro', 'about', 'admin']) assert.ok(hrefs.includes('?p=' + k), k);
+  for (const k of ['home', 'overview', 'live', 'day', 'forecasts', 'evidence', 'gaslink', 'checks', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'compare', 'builder', 'data', 'pro', 'about', 'admin']) assert.ok(hrefs.includes('?p=' + k), k);
   // every page the app can show is in the menu once (no page orphaned)
   assert.equal(new Set(hrefs).size, hrefs.length);
 });
@@ -6575,6 +6575,130 @@ const GAS_CSV = (() => {
 const until = async (f, ms = 5000) => { const t = Date.now(); while (!f()) { if (Date.now() - t > ms) throw new Error('timed out'); await new Promise(r => setTimeout(r, 25)); } };
 const gasFile = part => url => url.includes('raw.githubusercontent.com') && url.endsWith(part) ? GAS_CSV : null;
 
+// Seabank paid through two units over several half-hours, so the page's sum has something to add up; Elexon's records can change between asks
+const CK_ROWS = [['T_SEAB-1', 20, 1000.25], ['T_SEAB-1', 21, 2500.5], ['T_SEAB-1', 22, 900], ['T_SEAB-2', 21, 400.4], ['T_SEAB-2', 30, 99.1], ['T_PEHE-1', 20, 1234.56], ['E_TESLB-1', 30, 10]];
+const ckFetch = S => f => (url, init) => {
+  const m = url.match(/cashflows\/all\/offer\/(\d{4}-\d\d-\d\d)(\?bmUnit=)?/);
+  if (!m) return f(url, init);
+  if (m[2]) S.asked.push(url);
+  if (m[2] && S.fail) return Promise.resolve({ok: false, status: 404, json: async () => ({})});
+  const data = CK_ROWS.map(([bmUnit, settlementPeriod, totalCashflow]) => ({bmUnit, settlementDate: m[1], settlementPeriod, leadPartyName: 'x', createdDateTime: '2026-11-29T01:00:00Z', totalCashflow}));
+  if (m[2] && S.extra) data[0].totalCashflow += S.extra;
+  return Promise.resolve({ok: true, status: 200, json: async () => ({data: m[2] && S.none ? [] : data})});
+};
+
+test('how we check figures: the worked figure comes from Elexon\'s records, and its half-hours, owners and day total add up', async () => {
+  const S = {asked: []}, p = await openPage({url: 'https://example.test/?p=checks', wrapFetch: ckFetch(S)}), {w, T, $, text, until, errors} = p;
+  await until(() => $('#ckTab'));
+  assert.equal($('#pgChecks').hidden, false); assert.equal(w.document.title, 'How we check figures · ConstraintIQ');
+  const D = T.MODEL().D, gbp = v => '£' + v.toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  // the same sums, worked out here from the records alone
+  const mine = CK_ROWS.filter(r => /SEAB/.test(r[0])), by = u => mine.filter(r => r[0] === u).reduce((a, r) => a + r[2], 0), tot = by('T_SEAB-1') + by('T_SEAB-2');
+  assert.equal(gbp(tot), '£4,900.25');
+  const F = T.ckFigure(T.MODEL());
+  assert.equal(F.st.key, 'SEAB', 'it opens on the station paid most'); assert.ok(Math.abs(F.tot - tot) < 1e-6 && Math.abs(F.st.off - tot) < 1e-6);
+  const cells = tr => [...tr.children].map(text), body = [...w.document.querySelectorAll('#ckTab tbody tr')].map(cells);
+  assert.deepEqual(body.map(r => +r[0].match(/^\d+/)[0]), [20, 21, 22, 30], 'the half-hours with money, in order');
+  assert.deepEqual(body[1].slice(1), ['£2,500.50', '£400.40', '£2,900.90']); assert.deepEqual(body[3].slice(1), ['–', '£99.10', '£99.10']);
+  assert.deepEqual(cells($('#ckTab tfoot tr')).slice(1), [gbp(by('T_SEAB-1')), gbp(by('T_SEAB-2')), gbp(tot)]);
+  // the records themselves are linked, by unit and for the whole day
+  const hrefs = [...w.document.querySelectorAll('#ck1 .ckst a')].map(a => a.href);
+  for (const u of ['offer/' + D + '?bmUnit=T_SEAB-1', 'offer/' + D + '?bmUnit=T_SEAB-2', 'offer/' + D, 'bid/' + D]) assert.ok(hrefs.includes(`${API}/balancing/settlement/indicative/cashflows/all/${u}`), u);
+  // owners: their shares and their money add up to the station
+  const own = [...w.document.querySelectorAll('#ckOwn tbody tr')].map(cells);
+  assert.ok(own.length > 1, 'Seabank is a joint venture');
+  assert.equal(own.reduce((a, r) => a + parseFloat(r[1]), 0), 100);
+  assert.ok(Math.abs(own.reduce((a, r) => a + +r[2].replace(/[£,]/g, ''), 0) - tot) < .02);
+  // the day: every unit's offers, and the bids
+  const off = CK_ROWS.reduce((a, r) => a + r[2], 0), bid = Object.values(BID()).reduce((a, b) => a + b, 0);
+  const last = text($('.ckst li:last-child'));
+  assert.ok(last.includes(`4 units had money for offers, ${gbp(off)} in all`), last);
+  assert.ok(last.includes(`generators paid NESO ${gbp(-bid)} net`)); assert.ok(last.includes('−' + gbp(off - (-0) + bid).replace('£-', '£').replace('-', '')), last);
+  // the station table on the Command Centre says the same
+  assert.ok(Math.abs(T.MODEL().stations.find(s => s.key === 'SEAB').off - tot) < 1e-6);
+  // asked again: the same, revised, none, refused. Only this station's units are asked for
+  const ask = async () => { $('[data-ckact=again]').click(); await until(() => !$('[data-ckact=again]').disabled && !/Asking/.test($('#ckMsg').textContent)); return text($('#ckMsg')); };
+  assert.equal(await ask(), `Elexon's records add up to ${gbp(tot)}: the same as this page.`);
+  assert.ok(S.asked[0].endsWith(`/offer/${D}?bmUnit=T_SEAB-1&bmUnit=T_SEAB-2`));
+  S.extra = 250; assert.match(await ask(), /now add up to £5,150\.25, £250\.00 more than this page\. Elexon has revised them/);
+  S.none = true; assert.match(await ask(), /^Elexon sent no records/);
+  S.fail = true; assert.match(await ask(), /^Elexon did not answer: /);
+  // the numbers as a file, one row per unit and half-hour, each with its record
+  w.__lastBlob = null; $('[data-ckact=csv]').click();
+  const rows = (await p.blobText()).split('\n').filter(l => /T_SEAB/.test(l) && l.startsWith(D));
+  assert.equal(rows.length, mine.length); assert.ok(Math.abs(rows.reduce((a, l) => a + +l.split(',')[4], 0) - tot) < 1e-6);
+  // another station: one unit, one half-hour
+  const sel = $('#ckSel'); sel.value = 'PEHE'; sel.dispatchEvent(new w.Event('change', {bubbles: true}));
+  assert.match(text($('#ck1')), /Peterhead was paid £\S+ to turn up\./); assert.match(text($('#ck1')), /This station had one unit paid, so its total is the station's: £1,234\.56/);
+  assert.equal(w.document.querySelectorAll('#ckTab tbody tr').length, 1);
+  assert.deepEqual(errors, []);
+  w.close();
+});
+
+test('how we check figures: the checks pass and fail on the day\'s own figures, and every count comes from the data', async () => {
+  const {w, T, $, text, until, errors} = await openPage({url: 'https://example.test/?p=checks'});
+  await until(() => $('#ckTab'));
+  const M = T.MODEL(), find = (L, n) => L.find(c => c.n.startsWith(n));
+  // the fake day has payments but no acceptances, so the two records can't be compared: said, not passed
+  const day = T.ckDay(M);
+  assert.equal(find(day, 'Stations add up').ok, true); assert.equal(find(day, 'Owner groups add up').ok, true);
+  assert.equal(find(day, "Elexon's two records").ok, null); assert.match(text($('#ck2')), /Not checked Elexon's two records of the same offers agree\./);
+  // each check fails when its figures don't agree
+  const as = x => T.ckDay({...M, ...x}), off = T.finDay(M).off;
+  assert.equal(find(as({offCost: off * 1.019}), "Elexon's two").ok, true); assert.equal(find(as({offCost: off * 1.03}), "Elexon's two").ok, false); assert.equal(find(as({offCost: off * .97}), "Elexon's two").ok, false);
+  assert.equal(find(as({stations: M.stations.slice(1)}), 'Stations add up').ok, false);
+  assert.equal(find(as({owners: M.owners.slice(1)}), 'Owner groups').ok, false);
+  const part = find(as({failed: ['prices'], stackFail: 3}), 'Every part'); assert.equal(part.ok, false); assert.match(part.t, /did not load\.$/);
+  assert.equal(T.ckBuilt().map(c => c.ok).join(), 'true,true,true');
+  const keep = T.OWNERS.SEAB; T.OWNERS.SEAB = keep.map(([o, s, ...r]) => [o, s / 2, ...r]);
+  assert.equal(T.ckBuilt()[0].ok, false); assert.match(T.ckBuilt()[0].t, /Seabank.*add up to 0\.5/); T.OWNERS.SEAB = keep;
+  const loc = T.LOC.SEAB; T.LOC.SEAB = [10, 10]; assert.equal(T.ckBuilt()[1].ok, false); T.LOC.SEAB = loc;
+  // matched by hand: the counts are the owner map's and the reference data's
+  const csvRows = readFileSync(new URL('../data/owners.csv', import.meta.url), 'utf8').trim().split(/\r?\n/).slice(1), hand = T.ckHand(M);
+  assert.equal(hand[0][1], `${Object.keys(T.OWNERS).length} stations, ${csvRows.length} stakes`);
+  const [, chk, lead] = hand[0][2].match(/^(\d+) stakes checked against a published source; (\d+) taken/); assert.equal(+chk + +lead, csvRows.length); assert.equal(+chk, csvRows.filter(r => /,checked,/.test(r)).length);
+  assert.equal(hand[1][1], `${Object.keys(T.LOC).length} stations`); assert.ok(hand[1][2].includes(`${T.LOC_APPROX.size} placed at the town`));
+  assert.equal(hand[2][1], `${Object.keys(T.BATT).length} batteries`); assert.equal(hand[3][1], `${T.BOUNDS.length} lines`);
+  // estimated or by rule: everything the labels say, and nothing without a reason
+  const est = T.ckEst(), on = est.reduce((a, x) => a + x.on.length, 0);
+  const want = [...Object.values(T.DS_ST), ...Object.values(T.PROD_DQ)].reduce((a, x) => a + !!x.estimated + !!x.inferred, 0);
+  assert.equal(on, want); assert.ok(est.every(x => x.why && x.on.length)); assert.equal(w.document.querySelectorAll('#ckEst tbody tr').length, est.length);
+  // missing: the unmapped owners are the day's own
+  const um = T.unmappedRows(M.stations, M.D);
+  assert.ok(um.length); assert.ok(T.ckGaps(M).find(g => g[0] === 'Some owners')[1].includes(`${um.length} paid station`));
+  // corrected: the change log's rows that put something right, newest first
+  const fixed = T.DATA_LOG.filter(r => r[3]); assert.ok(fixed.length >= 8); assert.equal(w.document.querySelectorAll('#ckFix li').length, fixed.length);
+  assert.ok(T.DATA_LOG.every(r => r.length === 3 || (r.length === 4 && r[3])));
+  assert.match(text($('#ck6')), new RegExp(`^6\\. What has been corrected ?${fixed.length} mistakes`)); assert.match($('#ck6 a[href^="mailto:"]').href, /corrections@constraintiq\.uk/);
+  // it links to the catalogue rather than repeat it
+  for (const [t, h] of [['calcs', /calculation/i], ['fresh', /./], ['versions', /./]]) {
+    $('#side a[data-key=checks]').click(); $(`#ckBody [data-cattab=${t}]`).click();
+    assert.equal(T.PAGE(), 'products', t); assert.equal(T.getCATT(), t); assert.match(text($('#catBody') || $('#pgProducts')), h);
+  }
+  // search finds it by what a reader might type, and each way in leads here
+  for (const q of ['how we check figures', 'methodology', 'accuracy', 'corrections']) assert.ok(T.qSearch(q).flatMap(g => g.hits || g.items || g[1] || g).some(e => e.id === 'checks'), q);
+  $('#side a[data-key=home]').click(); $('#homeBody [data-hmgo=checks]').click(); assert.equal(T.PAGE(), 'checks');
+  $('#side a[data-key=about]').click(); $('#pgAbout a[data-hmgo=checks]').dispatchEvent(new w.MouseEvent('click', {bubbles: true, cancelable: true})); assert.equal(T.PAGE(), 'checks');
+  assert.deepEqual(errors, []);
+  w.close();
+});
+
+test('the day: a date with no records is refused or said to be empty, never "Every part loaded"', async () => {
+  const p = await openPage({url: 'https://example.test/?p=overview', wrapFetch: f => (url, init) => /cashflows\/all\/\w+\/2026-11-05/.test(url) ? Promise.resolve({ok: true, status: 200, json: async () => ({data: []})}) : f(url, init)}), {w, T, $, text, until, errors, counts} = p;
+  const D = T.MODEL().D, n = counts.cashflows, load = async d => { $('#date').value = d; $('#go').click(); await until(() => !$('#go').disabled); };
+  assert.equal($('#date').min, '2016-01-01');
+  for (const d of ['2015-06-01', '2999-01-01']) {
+    $('#date').value = d; $('#form').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
+    assert.match(text($('#statusText')), /^Choose a day from .*2016 to today\.$/, d); assert.equal($('#date').value, D, 'the day shown is put back');
+  }
+  assert.equal(counts.cashflows, n, 'nothing is asked for'); assert.equal(T.MODEL().D, D);
+  await load('2026-11-05'); assert.equal(T.MODEL().D, '2026-11-05');
+  assert.match(text($('#ccStatus')), /No Balancing Mechanism payments published for this day/); assert.doesNotMatch(text($('#ccStatus')), /Every part loaded/);
+  $('#side a[data-key=checks]').click(); assert.match(text($('#ck1')), /No station was paid to turn up on .*5 Nov 2026/); assert.match(text($('#ck2')), /so there is nothing to check/); assert.doesNotMatch(text($('#ck2')), /Every part of the day loaded/);
+  assert.deepEqual(errors, []);
+  w.close();
+});
+
 test('gas link: the page adds up the daily prices, says what it can and cannot show, and its choices work', async () => {
   const p = await openPage({url: 'https://example.test/?p=gaslink', text: gasFile('/snapshots/gaslink.csv')});
   const {w, T, $} = p;
@@ -6920,11 +7044,11 @@ test('contact: every email link goes to the address for its purpose, with a subj
     assert.match(to, /^(corrections|enquiries)@constraintiq\.uk$/);
     // corrections are about figures and owners; Pro, access and anything else go to enquiries, and say what they are about
     if (to.startsWith('enquiries')) assert.match(sub, /^ConstraintIQ( Pro)?: (enquiry|early access|register interest)$/);
-    else assert.ok(!sub || /^Ownership correction: /.test(sub), sub);
+    else assert.ok(!sub || /^(Ownership correction: |ConstraintIQ: a correction$)/.test(sub), sub);
   }
   assert.match([...seen.home].join(), /enquiries@constraintiq\.uk\|ConstraintIQ Pro: early access/); assert.match([...seen.pro].join(), /enquiries@constraintiq\.uk\|ConstraintIQ Pro: register interest/);
   // in the code, only corrections use CONTACT
-  const uses = html.split('\n').filter(l => /mailto:\$\{(?:esc\()?CONTACT/.test(l)); assert.ok(uses.length && uses.every(l => /ownCorrMail=|data-contact/.test(l)), 'a commercial link uses the corrections address');
+  const uses = html.split('\n').filter(l => /mailto:\$\{(?:esc\()?CONTACT/.test(l)); assert.ok(uses.length && uses.every(l => /ownCorrMail=|data-contact|ConstraintIQ: a correction/.test(l)), 'a commercial link uses the corrections address');
   assert.doesNotMatch(text($('#pgPro')), /corrections@/);
   assert.deepEqual(errors, []);
 });
