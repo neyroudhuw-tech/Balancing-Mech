@@ -128,7 +128,7 @@ function fakeApi(path, counts) {
   // history endpoint has given it since 18 Dec 2026, with the NDF dataset still carrying it)
   if ((m = path.match(/^\/forecast\/demand\/day-ahead\/history\?publishTime=(\d{4}-\d\d-\d\d)/))) {
     const D = new Date(Date.parse(m[1] + 'T12:00Z') + 864e5).toISOString().slice(0, 10);
-    return Array.from({length: 48}, (_, i) => ({settlementDate: D, settlementPeriod: i + 1, transmissionSystemDemand: 25000, nationalDemand: NDF_NULL ? null : fakeDemand(D, i + 1) + 500}));
+    return Array.from({length: 48}, (_, i) => ({publishTime: path.split('publishTime=')[1], settlementDate: D, settlementPeriod: i + 1, transmissionSystemDemand: 25000, nationalDemand: NDF_NULL ? null : fakeDemand(D, i + 1) + 500}));
   }
   if ((m = path.match(/^\/datasets\/NDF\?publishDateTimeFrom=([\dT:Z-]+)&publishDateTimeTo=(\d{4}-\d\d-\d\d)T(\d\d:\d\d)Z/))) {
     const D = new Date(Date.parse(m[2] + 'T12:00Z') + 864e5).toISOString().slice(0, 10);
@@ -200,7 +200,7 @@ async function openPage(opts = {}) {
   virtualConsole.on('error', m => logs.push(String(m)));
   virtualConsole.on('jsdomError', e => errors.push(e.message));
   const dom = new JSDOM(html, {url: opts.url || 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(w) {
-    w.__bmwTest = {saved: !!opts.saved, timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, f48: !!opts.f48, chk: !!opts.chk, demDays: opts.demDays, demFc: opts.demFc};
+    w.__bmwTest = {saved: !!opts.saved, timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, f48: !!opts.f48, ranges: !!opts.ranges, chk: !!opts.chk, demDays: opts.demDays, demFc: opts.demFc};
     if (opts.bmw) w.bmw = opts.bmw(w);
     w.ResizeObserver = class { observe() {} disconnect() {} };
     // WebCrypto and text encoding, as browsers have them (Pro keys are checked with Ed25519)
@@ -4909,13 +4909,15 @@ test('forecasts: the next 48 hours with publish times and coverage, and forecast
     assert.ok(!X.mar.includes(9999));
     // boundaries: SCOTEX is over its limit in the first 24 half-hours of each day, and its limit is never assumed
     assert.equal(X.bounds[0].g, 'SCOTEX'); assert.ok(Math.abs(X.bounds[0].ratio - 1.12) < 1e-9); assert.ok(X.bounds[0].hot > 0);
-    // explicit horizon and publish times; interconnectors said to have no forecast; no confidence ranges
+    // explicit horizon and publish times; interconnectors said to have no forecast; no range without the tested record
     const tab = text($('#f48Tab'));
     assert.match(tab, /Wind generation.*5\.0 GW to 5\.0 GW/);
     assert.match(tab, /De-rated margin.*Lowest 2,500 MW/);
     assert.match(tab, /Interconnector flows.*none of the sources ConstraintIQ uses publishes a forecast/);
     assert.match(body, /Covers to/); assert.match(body, /Loaded /);
-    assert.match(body, /none of them is published with a confidence range/);
+    // NESO and Elexon publish no range; with ConstraintIQ's own not loaded, none is shown and the page says so
+    assert.match(body, /None is published with a range/); assert.match(body, /The tested ranges load when this page opens/); assert.equal(T.f48Ranges(), null);
+    assert.doesNotMatch(tab, /80% range|No tested range/);
     assert.ok($('#cF48'));
     // by lead time: wind 5,000 MW against 3,000 then 9,000, so 3,000 MW out and 50% of the output
     const lead = text($('#accLead'));
@@ -4939,6 +4941,59 @@ test('forecasts: the next 48 hours with publish times and coverage, and forecast
     assert.ok($('#cAcc'));
     assert.deepEqual(errors, []);
   } finally { WINDFC = false; SOLAR_GAP = []; p.w.close(); }
+});
+
+// a made-up file of tested ranges: every case held 80% of the time except wind up to 6 hours ahead (60%), and wind of
+// 5 GW or more is the largest size with a range
+function rngFile({set, at = () => [-1000, 500, 60]} = {}) {
+  const day = k => new Date(Date.now() + k * 864e5).toISOString().slice(0, 10), t = held => [1000, held, 100, 1500000, 90];
+  const K = (cells, bands, step, top, bad = () => false) => ({set: set || day(-2), step, bands, now: Object.fromEntries(cells.map(c => [c, Array.from({length: top + 1}, () => at(c))])),
+    tally: Object.fromEntries(cells.flatMap(c => bands.concat(0).flatMap((_, b) => [0, 1, 2, 3].map(s => [`${c}|${b}|${s}`, t(bad(c) ? 600 : 800)]))))});
+  const dem = [0, 1, 2, 3, 4].flatMap(l => [...Array.from({length: 8}, (_, b) => `${l}.${b}`), ...Array.from({length: 4}, (_, b) => `h${l}.${b}`)]);
+  return {v: 1, from: '2022-10-15', to: day(-3), made: 'x', window: 60, kinds: {dem: K(dem, [], 0, 0),
+    wind: K(['0', '1', '2', '3', '4'], [5000, 10000, 15000, 20000], 1000, 5, c => c === '0'), sol: K(['1', '2', '3', '4', '5', '6'], [4000, 8000], 500, 40)}};
+}
+test('forecasts: a tested range around each forecast, and none where it has not held or has too few days', async () => {
+  WINDFC = true; let file = rngFile();
+  const opts = {f48: true, ranges: true, open: url => url.endsWith('/ranges.json') ? file : null};
+  const p = await openPage(opts), {$, w, text, until, T, errors} = p;
+  try {
+    $('#side [data-pg=forecasts]').click();
+    await until(() => T.F48.X && T.RNG.X && $('#rngTab'), 10000);
+    const X = T.F48.X, G = T.f48Ranges(), lead = i => (X.S[i].t - Date.parse(X.pub.wind)) / 36e5;
+    G.wind.forEach((r, i) => { if (!Number.isFinite(X.wind[i])) return assert.equal(r, null); const h = lead(i); if (h >= 0 && h < 6) assert.equal(r.no, 'held'); else if (h >= 6 && h < 48) assert.deepEqual([r.lo, r.hi, r.days], [4000, 5500, 60]); });
+    assert.ok(G.wind.some(r => r?.lo === 4000) && G.wind.some(r => r?.no === 'held') && G.dem.some(r => r?.lo > 0));
+    // the page: held shares, why some have none, and the range beside the half-hour to watch
+    assert.match(text($('#rngTab')), /National demand80\.0%1,500 MW[\d,]+\d+ of \d+ half-hours/); assert.match(text($('#rngTab')), /Wind \(metered\)76\.0%/);
+    assert.match(text($('#rngNo')), /Where no range is shown:.*\d+ half-hours of wind: ranges for wind, 0 to 6 hours ahead held 60\.0% of the time when tested, not the 75% to 85% needed/);
+    assert.match(text($('#f48Tab')), /80% range [\d.]+ GW to [\d.]+ GW/); assert.match(text($('#fcBody')), /Expect about one half-hour in five to fall outside it/);
+    // the shading: drawn behind the lines, read out at the pointer, and gone with its series
+    const c = $('#cF48'); sized(c); T.MDRAW.cF48();
+    assert.ok(c.querySelectorAll('.rband').length >= 2); assert.ok(c.querySelector('.rband').compareDocumentPosition(c.querySelector('path:not(.rband)')) & 4);
+    // a larger forecast than any in the window, a time the record can't say, and a record left behind
+    const D = X.S[40].D, at = f => T.rngFor('wind', f, D, 1, Date.parse(X.pub.wind) + 7 * 36e5, X.pub.wind);
+    assert.equal(at(9000).no, 'days'); assert.equal(at(5000).hi, 5500); assert.equal(at(300).lo, 0, 'never below zero');
+    assert.equal(T.rngFor('wind', 5000, D, 1, Date.parse(X.pub.wind) + 50 * 36e5, X.pub.wind).no, 'lead');
+    assert.equal(T.rngFor('sol', 0, D, 1, 0, X.pub.wind), null, 'no range on a night with no sun');
+    const old = T.RNG.X.kinds.wind.set; T.RNG.X.kinds.wind.set = '2026-01-01'; assert.equal(at(5000).no, 'old'); T.RNG.X.kinds.wind.set = old;
+    // Christmas takes the holiday ranges, an ordinary January day does not
+    const N = T.RNG.X.kinds.dem.now; for (const k in N) if (k[0] === 'h') N[k] = [[-3000, 3000, 40]];
+    const dem = d => T.rngFor('dem', 30000, d, 20, Date.parse(d + 'T09:30Z'), d + 'T03:00Z');
+    assert.deepEqual([dem('2026-12-27').lo, dem('2026-12-27').h, dem('2027-01-12').lo, dem('2027-01-12').h], [27000, true, 29000, false]);
+    // the CSV says what each case held and whether a range is shown for it
+    const R = T.rngCsvRows(); assert.ok(R.some(r => r[0] === 'Wind (metered)' && r[2] === '0 to 6 hours' && r[4] === '60.0' && r[8] === 'no'));
+    assert.ok(R.some(r => r[0] === 'National demand' && /Bank holidays/.test(r[2]) && r[4] === '80.0' && r[8] === 'yes'));
+    $('[data-fc=rngcsv]').click(); const csv = await w.__lastBlob.text(); assert.match(csv, /^forecast,split,case,half_hours_tested,held_pct/); assert.match(csv, /# Data status: ESTIMATED/);
+    assert.doesNotMatch(text($('#fcBody')), /NaN|undefined|Infinity/); assert.deepEqual(errors, []);
+  } finally { p.w.close(); }
+  // no file, or one of another version: the forecasts stand without ranges and the page says why
+  for (const f of [{v: 0}, null]) {
+    file = f; const q = await openPage(opts);
+    try { q.$('#side [data-pg=forecasts]').click(); await q.until(() => q.T.F48.X && q.T.RNG.err, 10000);
+      assert.match(q.text(q.$('#fcBody')), /The tested ranges did not load: .+ The forecasts above are shown without them\./); assert.ok(q.$('#f48Tab')); assert.deepEqual(q.errors, []);
+    } finally { q.w.close(); }
+  }
+  WINDFC = false;
 });
 
 test('forecasts: the daily job records tomorrow once and scores earlier days', async () => {
