@@ -364,7 +364,7 @@ test('on the public site the data products show a sample and lock their download
   assert.ok(box, 'the note opens');
   assert.match(text(box), /Downloads are by arrangement/);
   const a = box.querySelector('a[href^="mailto:"]');
-  assert.match(a.getAttribute('href'), /^mailto:corrections@constraintiq\.uk\?subject=Access%20to%20data%20product%3A%20/);
+  assert.match(a.getAttribute('href'), /^mailto:enquiries@constraintiq\.uk\?subject=Access%20to%20data%20product%3A%20/);
   assert.match(decodeURIComponent(a.getAttribute('href')), /Station rankings|"[^"]+" data product/);
   box.querySelector('[data-pact=lock-close]').click();
   assert.equal($('#pLock'), null);
@@ -504,6 +504,36 @@ test('the day says so when NESO\'s boundary forecasts fail', async () => {
   assert.ok(T.daySnap(T.MODEL()).fail.includes('boundary forecasts'));
 });
 
+test('names: each page has one name, in the menu, on Home, in search, in the tab and in the Next link; Home lists the menu\'s groups', async () => {
+  const {$, w, text, T} = await openPage(), doc = w.document;
+  doc.querySelector('#side a[data-key=home]').click();
+  const menu = [...doc.querySelectorAll('#pgTabs nav[aria-labelledby]')].filter(n => n.id !== 'nvAdminN')
+    .map(n => [text($('#' + n.getAttribute('aria-labelledby'))), [...n.querySelectorAll('a[data-key]')].map(a => [a.dataset.key, text(a.querySelector('.nt'))])]);
+  // Home: the same groups, in the same order, with the same pages and names, and the menu's own icon for each
+  const home = [...doc.querySelectorAll('#homeBody .hmways article')].map(a => [text(a.querySelector('h3')), [...a.querySelectorAll('li [data-hmgo]')].map(b => [b.dataset.hmgo, text(b)])]);
+  assert.deepEqual(home, menu);
+  const NM = Object.fromEntries(menu.flatMap(g => g[1])), use = e => e.querySelector('use')?.getAttribute('href');
+  for (const k of Object.keys(NM)) assert.equal(use($(`#homeBody .hmways [data-hmgo=${k}]`)), use($(`#side a[data-key=${k}]`)), k);
+  // the menu: a drawn icon for every page, none twice, no initials left; collapsed, the title still gives the name
+  const links = [...doc.querySelectorAll('#side a[data-key]')], icons = links.map(use);
+  assert.equal(new Set(icons).size, links.length); assert.ok(icons.every(h => h && $(h)));
+  for (const a of links) {
+    assert.equal(text(a.querySelector('.ni')), '', a.dataset.key); assert.equal(a.querySelector('.ni').getAttribute('aria-hidden'), 'true');
+    assert.ok(a.title.includes(text(a.querySelector('.nt'))), a.dataset.key);
+  }
+  // search, the tab and the Next link; every way in on Home's routes uses the name too
+  const found = Object.fromEntries(T.qIndex().filter(e => e.c === 'page').map(e => [e.id, e.t]));
+  for (const [k, n] of Object.entries(NM)) assert.equal(found[k], n, k);
+  for (const a of doc.querySelectorAll('#hmRoutes a[href^="?p="]')) assert.equal(text(a), NM[a.dataset.hmgo]);
+  for (const [k, n] of Object.entries(NM)) {
+    $(`#side a[data-key=${k}]`).click();
+    assert.equal(doc.title, `${n} · ConstraintIQ`, k);
+    const nx = $('#nextPg a[data-next]'); assert.equal(text(nx.querySelector('b')).replace(/\s*›$/, ''), NM[nx.dataset.next], `the Next link after ${n}`);
+  }
+  // no other name for a page in a link to it
+  assert.doesNotMatch(html, /What needs fixing: the evidence|\['forecasts','Forecasts'\]|Guide: balancing and your bill/);
+});
+
 test('home: a first visit opens on what the site does and the day as five questions, fetching nothing more', async () => {
   const p = await openPage({seed: w => Object.defineProperty(w.navigator, 'clipboard', {configurable: true, value: {writeText: async t => { w.__copied = t; }}})}), {$, w, text, T, errors} = p;
   assert.equal(T.PAGE(), 'home');
@@ -531,10 +561,10 @@ test('home: a first visit opens on what the site does and the day as five questi
   assert.match(w.__copied, /Source: ConstraintIQ/);
   // every page listed by subject, and each card's heading, has its own icon from the page's sprite, hidden from screen readers
   const li = [...w.document.querySelectorAll('#homeBody .hmways li button')], ic = [...w.document.querySelectorAll('#homeBody .hmways .hmi')];
-  assert.equal(li.length, 12); assert.equal(ic.length, 15);
+  assert.equal(li.length, 18); assert.equal(ic.length, 22);
   assert.ok(li.every(b => b.querySelector('.hmi') && text(b)), 'an icon beside the words, never instead of them');
   const ids = ic.map(i => i.querySelector('use').getAttribute('href'));
-  assert.equal(new Set(ids).size, 15, 'no icon used twice'); assert.ok(ids.every(h => $(h)), 'and each is drawn');
+  assert.equal(new Set(ids).size, 22, 'no icon used twice'); assert.ok(ids.every(h => $(h)), 'and each is drawn');
   assert.ok(ic.every(i => i.getAttribute('aria-hidden') === 'true'));
   assert.doesNotMatch(text($('#homeBody .hmways')), /–|\)\)/, 'no empty figure or doubled brackets');
   // four routes by who is reading, as links that open the same page in a new tab
@@ -1750,7 +1780,7 @@ test('period against a year earlier: week by week, regions, map layers and the r
   assert.match(html, /Who got paid to balance Britain's grid/);
   assert.match(html, /<th class="n">A year earlier<\/th>/);
   assert.match(html, /<h2>Week by week<\/h2>.*<svg viewBox="0 0 760 240"/s);
-  assert.match(html, /<h2>Where constraints bite<\/h2>.*stroke-dasharray="7 5"/s);
+  assert.match(html, /<h2>Where plant was turned down and up<\/h2>.*stroke-dasharray="7 5"/s);
   assert.match(html, /Source: ConstraintIQ \(constraintiq\.uk\)/);
   assert.deepEqual(p.errors, []);
 });
@@ -2569,7 +2599,7 @@ test('your area: the map explorer: filters, councils and grid regions, profiles,
   b.w.close();
 });
 
-test('your area: the local profile, constraint history from saved days, and saved areas with what changed', async () => {
+test('your area: the local profile, turn-down and turn-up history from saved days, and saved areas with what changed', async () => {
   const {$, w, T, text, blobText, until, errors} = await openPage();
   $('#side [data-pg=area]').click();
   assert.match(text($('#arSaved')), /never your postcode/);
@@ -2579,7 +2609,7 @@ test('your area: the local profile, constraint history from saved days, and save
   $('#arIn').value = c; $('#arForm').dispatchEvent(new w.Event('submit', {bubbles: true, cancelable: true}));
   assert.equal(T.AR.c, c);
   const X = T.area(c), body = text($('#areaBody'));
-  for (const h of ['Local authority', 'How it compares', 'Generation nearby', 'Battery storage', 'Planning: consented and in planning', 'Constraint history', 'Your saved areas'])
+  for (const h of ['Local authority', 'How it compares', 'Generation nearby', 'Battery storage', 'Planning: consented and in planning', 'Turn-down and turn-up history', 'Your saved areas'])
     assert.ok(body.includes(h), h);
   // the comparison: its region's councils and GB, ranks in range, medians real numbers
   const K = X.cmp, R = T.arRegionOf();
@@ -2645,7 +2675,7 @@ test('your area: the local profile, constraint history from saved days, and save
   // the brief carries the local profile
   w.__lastBlob = null; $('#areaBody [data-ar-act=report]').click();
   const brief = await blobText();
-  for (const h of ['Local authority and grid region', 'How it compares', 'Generation nearby', 'Battery storage', 'Planning: consented and in planning', 'Constraint history']) assert.ok(brief.includes(h), h);
+  for (const h of ['Local authority and grid region', 'How it compares', 'Generation nearby', 'Battery storage', 'Planning: consented and in planning', 'Turn-down and turn-up history']) assert.ok(brief.includes(h), h);
   assert.doesNotMatch(brief, /<script/i);
   // remove
   $('#arSaved [data-ardel="1"]').click();
@@ -2694,7 +2724,7 @@ test('where to build: a site assessment in ten parts for a region or a place, sa
   $('#side [data-pg=siting]').click();
   const out = () => text($('#scrOut'));
   // all ten parts, each with completeness and confidence, and no combined score
-  for (const [i, h] of T.siteAssess(T.SITX || T.siting(T.sitSource()), $('#scrSel').value, null) ? ['Historical constraint expenditure', 'Relevant network boundaries', 'Existing battery capacity', 'Generation in the region and nearby', 'Connection queue', 'Planning applications', 'Network developments', 'Regional revenue benchmarks', 'Data completeness', 'Data confidence'].entries() : [])
+  for (const [i, h] of T.siteAssess(T.SITX || T.siting(T.sitSource()), $('#scrSel').value, null) ? ['Money paid to turn down and up', 'Relevant network boundaries', 'Existing battery capacity', 'Generation in the region and nearby', 'Connection queue', 'Planning applications', 'Network developments', 'Regional revenue benchmarks', 'Data completeness', 'Data confidence'].entries() : [])
     assert.ok(out().includes(`${i + 1}. ${h}`), `part ${i + 1}: ${h}`);
   assert.equal($('#scrOut table.asmq tbody').children.length, 8);
   assert.match(out(), /There is no combined score/);
@@ -2750,7 +2780,7 @@ test('where to build: a site assessment in ten parts for a region or a place, sa
   w.__lastBlob = null; $('#scrOut [data-scr=report]').click();
   const html = await blobText();
   assert.match(html, /^<!DOCTYPE html>/);
-  for (const h of ['Location', 'Geographic coverage', 'Existing assets', 'Constraint history', 'Regional market information', 'Relevant development pipeline', 'Known data gaps', 'Supporting references', 'Calculation methodology'])
+  for (const h of ['Location', 'Geographic coverage', 'Existing assets', 'Money paid to turn down and up', 'Regional market information', 'Relevant development pipeline', 'Known data gaps', 'Supporting references', 'Calculation methodology'])
     assert.ok(html.includes(`<h2>${h}</h2>`), h);
   assert.match(html, /not a forecast of returns/);
   assert.doesNotMatch(html, /<script/i);
@@ -2804,7 +2834,7 @@ test('where to build: the wind farms turned down most, with their volumes and a 
   $('#side [data-pg=siting]').click();
   // Moray East pays NESO to turn down on the day (bids below zero), so it counts by the size of its bids
   assert.equal(JSON.stringify(T.curtCands(T.sitSource()).map(c => [c.key, c.units])), '[["MOWEO",["T_MOWEO-1"]]]');
-  assert.match(text($('#sitCurt').parentElement), /Where trapped power sits/);
+  assert.match(text($('#sitCurt').parentElement), /The wind farms turned down most/);
   $('#sitBody [data-curt=load]').click();
   await until(() => T.CURT.res, 5000);
   const [r] = T.CURT.res.rows;
@@ -4944,7 +4974,7 @@ test('insights: written pieces from the data, a report to send on and text to co
   assert.match(piece(), /^Insight · .*The day in balancing/);
   // constraints: needs a period added up first, and offers to add up winter to date
   $('#insBody [data-ins=constraints]').click();
-  assert.match(piece(), /Who earned what from constraints, by owner group.*Add up winter to date/);
+  assert.match(piece(), /Who NESO paid to turn down in Scotland, by owner group.*Add up winter to date/);
   $('#oYoY').checked = true;
   await runOwners(p, '2026-11-01', '2026-11-03');
   // the fake pays no unit to turn down, so give Moray East (Scotland, joint venture) some: 6 this period, 3 a year earlier
@@ -4953,7 +4983,7 @@ test('insights: written pieces from the data, a report to send on and text to co
   T.renderInsights();
   const c = piece();
   assert.match(c, /Insight · Sun, 1 Nov 2026 to Tue, 3 Nov 2026/);
-  assert.match(c, /Who earned what from constraints, Sun, 1 Nov 2026 to Tue, 3 Nov 2026, by owner group/);
+  assert.match(c, /Who NESO paid to turn down in Scotland, Sun, 1 Nov 2026 to Tue, 3 Nov 2026, by owner group/);
   assert.match(c, /Paid to turn down in Scotland£600k100% of all turn-down/);
   assert.match(c, /Against a year earlier2\.0×/);
   assert.match(c, /Ocean Winds \(EDPR\/Engie\) received the most for turning down in Scotland: £240k, 40% of the total, followed by Diamond Green/);
@@ -4968,10 +4998,10 @@ test('insights: written pieces from the data, a report to send on and text to co
   const rep = await blobText();
   assert.match(rep, /^<!DOCTYPE html>/);
   assert.doesNotMatch(rep, /<script/i);
-  assert.match(rep, /<h1>Who earned what from constraints/);
+  assert.match(rep, /<h1>Who NESO paid to turn down in Scotland/);
   $('#insBody [data-ins-act=copy]').click();
   await until(() => w.__copied);
-  assert.match(w.__copied, /^Who earned what from constraints/);
+  assert.match(w.__copied, /^Who NESO paid to turn down in Scotland/);
   assert.match(w.__copied, /WHAT THE DATA CAN'T SHOW\n- Profit/);
   assert.doesNotMatch(w.__copied, /<b>|&amp;/);
   // the other pieces
@@ -5778,6 +5808,8 @@ test('go-live: on a domain of its own the page finds its proxy, and the About pa
     assert.match(body, /Cashflow is not profit/);
     assert.match(text($('#aboutContact')), /please tell us at corrections@constraintiq\.uk, with the station/);
     assert.equal($('#aboutContact a').getAttribute('href'), 'mailto:corrections@constraintiq.uk');
+    assert.match($('#aboutEnq a').getAttribute('href'), /^mailto:enquiries@constraintiq\.uk\?subject=/);
+    assert.match(text($('#abMail')), /Corrections and enquiries .* only to reply.* within 12 months of the last one\./);
     assert.equal($('#admBtn'), null, 'no Admin on a public domain');
     assert.equal($('#nvAdmin'), null, 'nor its heading');
     assert.deepEqual(errors, []);
@@ -5804,7 +5836,7 @@ test('pro: coming soon, with nothing to buy, and a watchlist of three stations',
   assert.match(t, /14 of the 16 days/); assert.doesNotMatch(t, /[4-9] days ahead|FlexMap/);
   // prices are marked as indicative, and interest goes to the visitor's own email app: no form, no field
   assert.match(t, /These prices are indicative/); assert.match(t, /£95 a month/); assert.match(t, /£4,800 a year/); assert.doesNotMatch(t, /About £/);
-  assert.match(p.$('#proBody a.pvbtn').getAttribute('href'), /^mailto:/);
+  assert.match(p.$('#proBody a.pvbtn').getAttribute('href'), /^mailto:enquiries@constraintiq\.uk\?subject=ConstraintIQ%20Pro%3A%20register%20interest/);
   assert.equal($$('#proBody form, #proBody input, #proBody textarea').length, 0);
   assert.equal(p.w.document.querySelectorAll('[data-pro], a[href*="stripe"], input#proKeyIn').length, 0);
   assert.doesNotMatch(html, /stripe\.com|\/pay\/|ciq-pay|LICENCE_PUB/i);
@@ -5967,11 +5999,43 @@ test('canonical calculations (WP-023): one definition per money and volume measu
 
 /* ---------- data quality and provenance (WP-024) ---------- */
 
-test('data status labels (WP-024): six labels, every dataset and product labelled, record panels with source and fetch times, labels in CSVs, schemas and reports', async () => {
+test('mapped owners: headline owner figures and owner CSVs say, once each, how their owners were mapped', async () => {
+  const p = await openPage(), {$, w, text, T, blobText, errors} = p, all = q => [...w.document.querySelectorAll(q)];
+  const words = held => { const m = T.ownMapped(held); return m && [m.short, m.long, [...m.keys]]; };
+  // one level each, then a mix by money, then nothing where no owner is known
+  assert.deepEqual(words([{conf: 'verified', off: 5, bid: 0}]), ['checked', 'Owner checked against a source.', ['mapped']]);
+  assert.deepEqual(words([{conf: 'high', off: 5, bid: -1}]), ['by lead party', 'Owner taken from the lead party, not checked separately.', ['mapped', 'unverified']]);
+  assert.deepEqual(words([{conf: 'inferred', off: 0, bid: 2}]), ['from a name', "Owner inferred from the lead party's name.", ['mapped', 'inferred']]);
+  assert.deepEqual(words([{conf: 'verified', off: 60, bid: 0}, {conf: 'high', off: 20, bid: -10}, {conf: 'inferred', off: 10, bid: 0}, {conf: 'unmapped', off: 100, bid: 0}]),
+    ['60% checked', "Owners mapped by ConstraintIQ, by money: 60% checked against a source; 30% taken from the lead party, not checked separately; 10% inferred from the lead party's name. 50% of the total has no owner mapped.", ['mapped', 'inferred', 'unverified']]);
+  assert.equal(words([{conf: 'high', s: .5}, {conf: 'inferred', s: .5}])[0], 'not checked'); assert.match(words([{conf: 'high', s: .5}, {conf: 'inferred', s: .5}])[1], /by stake: 50%/);
+  assert.equal(words([{conf: 'unmapped', off: 1, bid: 0}]), null); assert.equal(T.ownMapTag([]), '');
+  // Home: the day's card and the brief's "Who was paid"; the copied brief says it too
+  $('#side a[data-key=home]').click();
+  assert.equal(all('#homeBody .hmday .dq-mapped').length, 1); assert.equal(all('#homeBody .hmq .dq-mapped').length, 1);
+  assert.match(all('#homeBody .hmq article').find(a => a.querySelector('.dq-mapped')).textContent, /^Who was paid/);
+  // Command Centre: the generator finding and the cost drivers; the day's station and owner tables, once each
+  $('#side a[data-key=overview]').click();
+  assert.equal(all('#ccFind .dq-mapped').length, 1); assert.equal(all('#ccIntelBody .dq-mapped').length, 1);
+  assert.equal(all('#rankSec .dq-mapped').length, 1); assert.match(text($('#rankLede')), /Owners: MAPPED · /);
+  $('#tabs [data-t=owner]').click(); assert.equal(all('#rankSec .dq-mapped').length, 1);
+  // a station's profile
+  T.openAsset('SEAB'); assert.equal(all('#asset .dq-mapped').length, 1); assert.match(text($('#asset .dq-mapped')), /^MAPPED · (checked|by lead party)$/);
+  T.closeAsset();
+  // League tables: the table and the rankings, once each, with the words beside the table
+  await runOwners(p, '2026-11-01', '2026-11-03');
+  assert.equal(all('#ownMapd .dq-mapped').length, 1); assert.match(text($('#ownMapd')), /MAPPED · .+(Owner|Owners mapped by ConstraintIQ)/); assert.equal(all('#ownRank > p .dq-mapped').length, 1);
+  // every owner CSV's status line
+  const csvs = {'[data-csv=owners]': 0, '#ownCsv': 0, '#ownStCsv': 0, '#ownRank [data-ork=csv]': 0, '#ownRank [data-ork=map]': 0};
+  for (const q of Object.keys(csvs)) { $(q).click(); assert.match(await blobText(), /\r\n# Data status: (?:INDICATIVE; )?MAPPED/, q); }
+  assert.deepEqual(errors, []);
+});
+
+test('data status labels (WP-024): seven labels, every dataset and product labelled, record panels with source and fetch times, labels in CSVs, schemas and reports', async () => {
   const p = await openPage({costs: true, battrev: true}), {$, w, text, until, T, blobText, errors} = p;
-  // the six labels, each with one meaning, and nothing else
-  assert.deepEqual([...T.DQ_KEYS], ['actual', 'indicative', 'estimated', 'forecast', 'inferred', 'unverified']);
-  assert.deepEqual([...T.DQ_KEYS].map(k => T.DQ[k][0]), ['ACTUAL', 'INDICATIVE', 'ESTIMATED', 'FORECAST', 'INFERRED', 'UNVERIFIED']);
+  // the seven labels, each with one meaning, and nothing else
+  assert.deepEqual([...T.DQ_KEYS], ['actual', 'indicative', 'estimated', 'forecast', 'mapped', 'inferred', 'unverified']);
+  assert.deepEqual([...T.DQ_KEYS].map(k => T.DQ[k][0]), ['ACTUAL', 'INDICATIVE', 'ESTIMATED', 'FORECAST', 'MAPPED', 'INFERRED', 'UNVERIFIED']);
   assert.equal(T.dqTag('nonsense'), '', 'an unknown label draws nothing');
   assert.match(T.dqTag('forecast'), /class="dq dq-forecast"[^>]*aria-label="Status: forecast\./);
   assert.equal(T.dqWords(['forecast', 'actual', 'forecast', 'bogus']), 'ACTUAL; FORECAST', 'sorted, unique, known only');
@@ -5987,7 +6051,7 @@ test('data status labels (WP-024): six labels, every dataset and product labelle
   assert.ok(lab('battrev').includes('estimated'), 'battery revenue carries the wholesale estimate');
   assert.ok(lab('demand').includes('forecast'));
   assert.ok(lab('costs').includes('actual'), "NESO's published costs");
-  // ownership: checked rows carry no label; the owner map by lead party is UNVERIFIED; the name rule INFERRED
+  // ownership: checked rows carry no label of their own (the table's MAPPED label covers them); the owner map by lead party is UNVERIFIED; the name rule INFERRED
   assert.equal(T.ownDq({conf: 'verified'}), ''); assert.equal(T.ownDq({conf: 'high'}), 'unverified');
   assert.equal(T.ownDq({conf: 'inferred'}), 'inferred'); assert.equal(T.ownDq({conf: 'unmapped'}), '');
   const leadRows = [...w.document.querySelectorAll('#rankBody tr, #rankSec tbody tr')].filter(r => /by lead party/.test(text(r)));
@@ -6005,11 +6069,11 @@ test('data status labels (WP-024): six labels, every dataset and product labelle
   // NESO's balancing costs: ACTUAL, no publish time claimed
   await until(() => $('#costRec'));
   assert.ok($('#costRec .dq-actual')); assert.match(text($('#costRec')), /Source timestamp ?Not given by the source/);
-  // the catalogue: each dataset lists its labels, the legend explains all six, the register CSV carries them
+  // the catalogue: each dataset lists its labels, the legend explains all seven, the register CSV carries them
   T.showPage('products'); w.document.querySelector('#catBody [data-cattab=datasets]').click();
-  assert.equal($('#dqLeg').querySelectorAll('tbody tr').length, 6);
+  assert.equal($('#dqLeg').querySelectorAll('tbody tr').length, 7);
   assert.match(text($('#ds-elx-cf')), /Data status ?INDICATIVE/);
-  assert.match(text($('#ds-owners')), /UNVERIFIED/); assert.match(text($('#ds-owners')), /INFERRED/);
+  assert.match(text($('#ds-owners')), /MAPPED/); assert.match(text($('#ds-owners')), /UNVERIFIED/); assert.match(text($('#ds-owners')), /INFERRED/);
   w.document.querySelector('#catBody [data-dsact=csv]').click();
   let csv = await blobText();
   assert.match(csv.split('\r\n')[0], /,data_status_labels$/);
@@ -6766,6 +6830,42 @@ test('saved days: the dashboard opens on the copy the daily job keeps, with the 
   }
   // Elexon revises a day until just after midnight two days later
   assert.equal(T.dayFinal('2026-12-20', '2026-12-22T00:30Z'), false); assert.equal(T.dayFinal('2026-12-20', '2026-12-22T01:10Z'), true);
+});
+
+// Offers and bids carry no reason, so nothing the site says about them may give one. Every page, report, Insight, product
+// and search result is written in these files, so reading the files covers them all, whatever the day. General explanations
+// of what a constraint is (the guide, the cost section's note, the glossary) and NESO's own constraint cost keep the word.
+test('neutral wording: no page, report or product says why NESO paid a station to turn down or up', () => {
+  const plain = s => s.replace(/^\s*\/\/.*$/gm, '').replace(/\\'/g, "'");
+  const files = {page: plain(html), worker: plain(readFileSync(new URL('../worker/pages.mjs', import.meta.url), 'utf8')), readme: readFileSync(new URL('../README.md', import.meta.url), 'utf8')};
+  const CAUSE = [/(?:could|can)(?: ?not|n't) carry (?:it|its|the) (?:power|south|all)/i, /because (?:the (?:grid|network)|the lines)/i, /trapped power/i, /cost of these boundaries being full/i,
+    /sign of constraints/i, /constraint (?:money|history)\b/i, /historical constraint expenditure/i, /(?:most|mostly|nearly all)(?: of it)?(?: turn-down)? is (?:for )?constraints/i, /from constraints, (?:by|\$)/i, /constraints bite/i,
+    /(?:which|what|who) caused the/i, /because of (?:a )?constraint(?!s: turn-up also|s; some|s, and nor)/i];
+  for (const [n, s] of Object.entries(files)) for (const re of CAUSE) {
+    const m = s.match(re); assert.equal(m && s.slice(Math.max(0, m.index - 80), m.index + 120), null, `${n}: ${re}`);
+  }
+  // the wording that replaced it says what the payment records don't hold
+  assert.match(html, /The payments don't record a reason/);
+});
+
+test('contact: every email link goes to the address for its purpose, with a subject on every commercial one', async () => {
+  const {$, w, text, T, errors} = await openPage(), doc = w.document, seen = {};
+  const read = where => { for (const a of doc.querySelectorAll('a[href^="mailto:"]')) { const u = new URL(a.getAttribute('href')); (seen[where] ||= new Set()).add(`${decodeURIComponent(u.pathname)}|${u.searchParams.get('subject') || ''}`); } };
+  for (const k of [...doc.querySelectorAll('#side a[data-key]')].map(a => a.dataset.key)) { $(`#side a[data-key=${k}]`).click(); read(k); }
+  T.openAsset('SEAB'); read('asset'); T.closeAsset();
+  const all = [...new Set(Object.values(seen).flatMap(s => [...s]))].map(x => x.split('|'));
+  assert.ok(all.length >= 5, JSON.stringify(all));
+  for (const [to, sub] of all) {
+    assert.match(to, /^(corrections|enquiries)@constraintiq\.uk$/);
+    // corrections are about figures and owners; Pro, access and anything else go to enquiries, and say what they are about
+    if (to.startsWith('enquiries')) assert.match(sub, /^ConstraintIQ( Pro)?: (enquiry|early access|register interest)$/);
+    else assert.ok(!sub || /^Ownership correction: /.test(sub), sub);
+  }
+  assert.match([...seen.home].join(), /enquiries@constraintiq\.uk\|ConstraintIQ Pro: early access/); assert.match([...seen.pro].join(), /enquiries@constraintiq\.uk\|ConstraintIQ Pro: register interest/);
+  // in the code, only corrections use CONTACT
+  const uses = html.split('\n').filter(l => /mailto:\$\{(?:esc\()?CONTACT/.test(l)); assert.ok(uses.length && uses.every(l => /ownCorrMail=|data-contact/.test(l)), 'a commercial link uses the corrections address');
+  assert.doesNotMatch(text($('#pgPro')), /corrections@/);
+  assert.deepEqual(errors, []);
 });
 
 test('small print: no notes on how the page fetches or saves its data, and the welcome film keeps its date', async () => {

@@ -37,8 +37,8 @@ all seven now call `finDay`.
 | Two periods | `cp2Agg` | NESO's total and constraint cost, only where both sides have published days |
 | Gate 2 briefing | `g2Card` | `costSpan(365)` |
 
-These were consistent. ConstraintIQ's own sums are never labelled constraint expenditure. The day Insight describes
-Scotland turn-down as a sign of constraints only above its stated threshold.
+These were consistent. ConstraintIQ's own sums are never labelled constraint expenditure. The day Insight sets
+Scotland turn-down beside turn-up in England and Wales only above its stated threshold, and gives no reason for either.
 
 ## 5a. Paid to turn down
 

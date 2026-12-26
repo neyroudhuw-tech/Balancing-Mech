@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 23 December 2026, after the returning visitors fix.
+Last updated: 26 December 2026, after tasks 1 to 4 of the second adoption package.
 
 ## Current position
 
@@ -986,3 +986,14 @@ From an outside review of the site, ranked and approved by the owner. Not live u
 - The Where to build brief now covers the winter by default, and loading its battery replay takes about two minutes, so a button saves it without the battery.
 - Checked in Chromium at desktop and phone sizes, light and dark, with live data for 1 October to 25 December 2026; axe found nothing on the three pages. Not checked: a real phone or the Windows app. The Windows app has no saved winter file, so there the two pages open on days already loaded, or on the latest day, as before.
 - Findings 3 (batteries and gas) and 4 (high prices) still cover one day, and say so.
+
+## Clearer wording, one set of names, mapped owners and an enquiries address (26 December 2026)
+
+Tasks 1 to 4 of the second adoption package, chosen by the owner. Not live until the pull request is merged.
+
+- **What the data shows, not why.** About 35 sentences and headings that gave a reason for turn-down payments now say what NESO paid. The payment records hold no reason. Renamed: "Who earned what from constraints" (Insights), "Where trapped power sits", "Where constraints bite", "Constraint history" and the data product "Constraints by region" (its address is unchanged). NESO's own constraint cost keeps its name.
+- **One name per page.** Home's cards now use the menu's four groups and are built from the menu, so the two can't drift apart. The menu's two-letter initials are now line icons, the same ones as on Home. The Command Centre's tab title, the 48h forecasts and guide headings and several links now use the menu's name. No address changed.
+- **Mapped owners.** Headline owner figures and tables carry one MAPPED label with how much of the money is with owners checked against a source. This winter to 25 December it is 83% checked and 17% by lead party, with 10% of the total not mapped to an owner. Every owner CSV says the same.
+- **Enquiries.** Data access and Pro emails go to `enquiries@constraintiq.uk`, with a subject; corrections keep their own address. The About page says what happens to the emails. It must not go live until the address has been set up in Cloudflare Email Routing and a test email has arrived.
+- New tests: `neutral wording:`, `names:`, `mapped owners:` and `contact:`. No figure or calculation changed.
+- Not checked: a real phone or the Windows app. The films keep their own words, as they are fixed.
