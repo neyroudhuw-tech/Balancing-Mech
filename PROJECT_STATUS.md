@@ -956,3 +956,10 @@ the owner: the GitHub and Cloudflare switches, and electron-builder's next major
 ## Welcome film on Home (25 December 2026)
 
 - A 44-second film sits under Home's opening, as a picture that plays, with music, when pressed: real station payments rising from a map of Britain, then the site's own pages. The music was made for it. Its text is written out beside it, and its figures stop at 24 December 2026.
+
+## Days open from a saved copy (26 December 2026)
+
+- The daily job already fetched every day; it now also keeps the rows a day is worked out from, and constraintiq.uk opens on them. The calculations are the same code. Every figure was compared for 23 and 25 December 2026: totals differ by less than a penny.
+- In a desktop browser, with the saved files served locally: the day showed in about 1.1 seconds against 7.3 to 8.1 on the live site, with 27 requests against about 180 and 1.3 MB against about 10. One run each, not measured on the live site yet.
+- The job now runs four times a day instead of two. The first run after the merge fills in the days since 1 October 2026; until a day has a copy it loads from Elexon as before.
+- Not covered: days before 1 October 2026 and the Windows app, which load from Elexon as before.

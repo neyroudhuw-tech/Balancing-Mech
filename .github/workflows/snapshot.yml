@@ -4,11 +4,14 @@ name: Daily pages
 # the link preview cards), by running the dashboard in jsdom against the real APIs (scripts/snapshot-daily.mjs).
 # The files live on the `snapshots` branch, which the Worker reads (worker/pages.mjs). Only the latest state matters,
 # so the branch is one commit, replaced each run, and its history doesn't grow.
-# Runs in the morning, once Elexon has published yesterday's indicative figures, and again at midday for revisions.
+# Runs soon after Elexon publishes yesterday's indicative figures (about 00:45 UTC), and again through the day for its
+# revisions, so the copy the dashboard opens on is never more than about eight hours old (SAVED_FOR in the page).
 on:
   schedule:
+    - cron: '10 1 * * *'
     - cron: '40 7 * * *'
     - cron: '40 12 * * *'
+    - cron: '40 18 * * *'
   workflow_dispatch:
     inputs:
       dates:

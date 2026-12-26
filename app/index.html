@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-c6D1rRudG7fdx6PBE9VChOwWJ8zpTO56F+uZiXyzaLk=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-a5Xoi5gMdXXqR8eJdNStqy1ti/+KTBIjl4aJDHGAYXo='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-c6D1rRudG7fdx6PBE9VChOwWJ8zpTO56F+uZiXyzaLk=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-Xa0QPQF/UCCOJTfhvzALhy4lLbbkQCuO7tzxxpaE33I='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
 <title>ConstraintIQ</title>
 <meta name="description" content="Who got paid to balance Britain&#8217;s grid: Balancing Mechanism payments by station and owner, constraints, batteries, prices and demand forecasts, from Elexon and NESO data.">
 <meta name="theme-color" content="#0a4a35">
@@ -1785,6 +1785,11 @@ async function loadRef(){
   if(REF)return REF;
   let c=null;try{c=JSON.parse(store.get('bmw_ref')||'null')}catch(e){}
   if(c&&Date.now()-c.t<7*864e5&&Array.isArray(c.u)&&c.u[0]?.length>=10){REF=buildRef(c.u);return REF}
+  // the daily job keeps the same columns, a tenth of the size
+  if(savedOn())try{
+    const f=(await fetchRT('/data/ref.json',"ConstraintIQ's saved unit list",{pass:[404]})).data;
+    if(f?.v===1&&Array.isArray(f.u)&&f.u.length>1000&&f.u[0]?.length>=10&&Date.now()-Date.parse(f.made)<7*864e5){store.set('bmw_ref',JSON.stringify({t:Date.parse(f.made),u:f.u}));REF=buildRef(f.u);return REF}
+  }catch(e){logErr('the saved unit list',e)}
   const all=await get('/reference/bmunits/all');
   const u=all.map(x=>[x.elexonBmUnit,x.nationalGridBmUnit,x.bmUnitName,x.fuelType,x.leadPartyName,x.transmissionLossFactor,x.gspGroupId,x.interconnectorId,x.bmUnitType,x.generationCapacity??null]);
   store.set('bmw_ref',JSON.stringify({t:Date.now(),u}));
@@ -2682,8 +2687,9 @@ let MAPM=store.get('bmw_mapm')||'pro';if(!MAPV[MAPM])MAPM='pro';
 const CACHE=new Map();
 // Half-hours of acceptances asked for at once: 96 take 5.7 s eight at a time and 2.2 to 3 s at 20 (December 2026)
 const STACK_CONC=16;
-async function loadDay(D,setProg){
-  const hit=CACHE.get(D);if(hit&&(D<=shift(londonToday(),-3)||Date.now()-hit.t<36e5))return hit.M;
+async function loadDay(D,setProg,fresh=false){
+  const hit=CACHE.get(D);if(!fresh&&hit&&(D<=shift(londonToday(),-3)||Date.now()-hit.t<36e5))return hit.M;
+  if(!fresh){const M=await Promise.race([savedDay(D).catch(e=>{logErr(`the saved copy of ${D}`,e);return null}),new Promise(r=>setTimeout(r,SAVED_WAIT))]);if(M){setProg(1);keepDay(D,M);return M}}
   const ref=await loadRef();
   const prev=shift(D,-1),next=shift(D,1),win=`from=${prev}T22:00Z&to=${next}T01:00Z`;
   const ctx={
@@ -2714,22 +2720,97 @@ async function loadDay(D,setProg){
   settled.forEach((s,i)=>{raw[keys[i]]=s.status==='fulfilled'?s.value:[];if(s.status!=='fulfilled'){failed.push(keys[i]);logErr(`${keys[i]} for ${D}`,s.reason)}});
   if(stackFail)logErr(`${stackFail} of ${tasks.length} acceptance (stack) pulls failed for ${D}; last error`,stackErr);
   if(failed.includes('cfO')&&!stack.length)throw new Error('Elexon returned no balancing data for this date.');
-  const M=compute(D,raw,ref);
-  M.got=new Date().toISOString();
-  M.failed=failed;M.trdOk=!failed.includes('dis');M.stackFail=stackFail;M.stackN=tasks.length;M.stackFailSp=[...failSp].sort((a,b)=>a-b);
-  M.mix=buildMix(D,raw,M);
-  M.bnd=bndDay(await bndP);
+  const bnd=await bndP,meta={failed,stackFail,stackN:tasks.length,stackFailSp:[...failSp].sort((a,b)=>a-b),bnd,got:new Date().toISOString()};
+  const M=buildDay(D,raw,ref,meta);
   // physical notifications for the top offer earners
-  const top=M.units.filter(u=>/^(T_|E_)/.test(u.id)&&u.offCost>0).sort((a,b)=>b.offCost-a.offCost).slice(0,12);
+  const top=holdTop(M);
   let pnErr=null;
   const pn=await pool(top.map(u=>()=>get(`/balancing/physical?bmUnit=${encodeURIComponent(u.id)}&${win}&dataset=PN&dataset=MELS`).catch(e=>{pnErr=e;return null})),6,tick);
-  M.pnFail=pn.filter(x=>x===null).length;
+  addHold(M,top,pn);
   if(M.pnFail)logErr(`physical notifications failed for ${M.pnFail} of ${top.length} units on ${D}; last error`,pnErr);
-  M.hold=top.map((u,i)=>holdback(D,u,pn[i])).filter(Boolean);
+  if(TEST?.keepRaw)TEST.rawDay={D,raw,meta,pn:Object.fromEntries(top.map((u,i)=>[u.id,pn[i]]))};
   setProg(1);
   // Only complete pulls are kept, so loading the day again retries whatever failed
-  if(!failed.some(k=>['cfO','cfB','dis'].includes(k))&&!stackFail&&!M.pnFail){CACHE.set(D,{M,t:Date.now()});if(CACHE.size>12)CACHE.delete(CACHE.keys().next().value)}
+  if(!failed.some(k=>['cfO','cfB','dis'].includes(k))&&!stackFail&&!M.pnFail)keepDay(D,M);
   return M;
+}
+function keepDay(D,M){CACHE.delete(D);CACHE.set(D,{M,t:Date.now()});if(CACHE.size>12)CACHE.delete(CACHE.keys().next().value)}
+// the day from its source rows, whether they came from Elexon just now or from the saved copy
+function buildDay(D,raw,ref,m){
+  const M=compute(D,raw,ref);
+  M.got=m.got;M.failed=m.failed;M.trdOk=!m.failed.includes('dis');M.stackFail=m.stackFail;M.stackN=m.stackN;M.stackFailSp=m.stackFailSp;
+  M.mix=buildMix(D,raw,M);M.bnd=bndDay(m.bnd);
+  return M;
+}
+const holdTop=M=>M.units.filter(u=>/^(T_|E_)/.test(u.id)&&u.offCost>0).sort((a,b)=>b.offCost-a.offCost).slice(0,12);
+function addHold(M,top,pn){M.pnFail=pn.filter(x=>x===null).length;M.hold=top.map((u,i)=>holdback(M.D,u,pn[i])).filter(Boolean)}
+
+/* ---------- saved days ----------
+   The daily job (scripts/snapshot-daily.mjs) keeps the rows a day is worked out from, without the fields the page
+   doesn't use and with each unit's acceptances added up per half-hour (packDay): about 0.1 MB in place of 7 MB in
+   120 requests. The page works the day out from them with the same code (openPack), so a change to a calculation
+   needs no new files. A field that compute, buildMix or holdback starts to use must be added to PACK. */
+const PACK={mid:['settlementDate','settlementPeriod','dataProvider','volume','price'],sp:['settlementDate','settlementPeriod','startTime','systemBuyPrice'],
+  dis:['settlementDate','settlementPeriod','assetId','partyId','service','soFlag','volume','cost'],fuel:['settlementDate','settlementPeriod','fuelType','generation'],sol:['settlementDate','settlementPeriod','psrType','quantity'],
+  ci:['from','intensity'],wf:['settlementDate','settlementPeriod','generation'],dem:['settlementDate','settlementPeriod','initialTransmissionSystemDemandOutturn'],
+  lolp:['settlementDate','settlementPeriod','forecastHorizon','deratedMargin','lossOfLoadProbability'],warn:['publishTime','warningType','warningText']};
+const PACK_V=1;
+function packDay({D,raw,meta,pn}){
+  if(meta.failed.length||meta.stackFail||!meta.bnd||Object.values(pn).some(x=>!x))throw new Error('part of the day did not load');
+  const day=a=>(a||[]).filter(x=>!x.settlementDate||x.settlementDate===D),tab=(f,a)=>({f,r:a.map(x=>f.map(k=>x[k]??null))}),n=v=>+(+v).toPrecision(9);
+  // acceptances: [volume, cost] by side, system flag, unit and half-hour
+  const g=new Map();let created='';
+  for(const r of raw.stack){
+    if(r.id==null||r.id===''||/^\d+$/.test(String(r.id)))continue;
+    const c=r.volume*r.originalPrice;if(!isFinite(c))continue;
+    if(r.createdDateTime>created)created=r.createdDateTime;
+    const k=JSON.stringify([r.side==='offer'?1:0,r.soFlag?1:0,r.id]);if(!g.has(k))g.set(k,{});
+    const u=g.get(k),x=u[r.settlementPeriod]||(u[r.settlementPeriod]=[0,0]);x[0]+=r.volume;x[1]+=c;
+  }
+  const stack=[...g].map(([k,u])=>[...JSON.parse(k),Object.entries(u).flatMap(([sp,x])=>[+sp,n(x[0]),n(x[1])])]);
+  let cfCreated='';for(const x of [...raw.cfO,...raw.cfB])if(x.createdDateTime>cfCreated)cfCreated=x.createdDateTime;
+  const cf=a=>{const m={};for(const x of a)if(x.totalCashflow&&x.bmUnit)(m[x.bmUnit]=m[x.bmUnit]||[x.leadPartyName??null]).push(x.settlementPeriod??0,n(x.totalCashflow));return m};
+  // the margin forecast made closest to each half-hour is the one used
+  const lo={};for(const x of day(raw.lolp)){const o=lo[x.settlementPeriod];if(!o||x.forecastHorizon<o.forecastHorizon)lo[x.settlementPeriod]=x}
+  return {v:PACK_V,D,made:meta.got,created,cfCreated,stackN:meta.stackN,stack,cfO:cf(raw.cfO),cfB:cf(raw.cfB),
+    t:Object.fromEntries(Object.entries(PACK).map(([k,f])=>[k,tab(f,k==='lolp'?Object.values(lo):day(raw[k]))])),
+    bnd:tab(['bg','bt','bl','bf'],meta.bnd),pn:Object.fromEntries(Object.entries(pn).map(([id,a])=>[id,tab(['settlementPeriod','dataset','levelFrom','levelTo'],day(a))]))};
+}
+function openPack(p,ref){
+  const D=p.D,rows=t=>t.r.map(r=>Object.fromEntries(t.f.map((k,i)=>[k,r[i]]))),raw={stack:[]};
+  // compute multiplies volume by price, so each half-hour's price is its average
+  for(const [o,so,id,a] of p.stack)for(let i=0;i<a.length;i+=3){const v=a[i+1];raw.stack.push({side:o?'offer':'bid',id,soFlag:!!so,settlementPeriod:a[i],volume:v,originalPrice:v?a[i+2]/v:0,createdDateTime:p.created})}
+  for(const k of ['cfO','cfB']){raw[k]=[];for(const [bmUnit,a] of Object.entries(p[k]))for(let i=1;i<a.length;i+=2)raw[k].push({bmUnit,leadPartyName:a[0]??undefined,settlementPeriod:a[i],totalCashflow:a[i+1],createdDateTime:p.cfCreated})}
+  for(const k in PACK)raw[k]=rows(p.t[k]);
+  const M=buildDay(D,raw,ref,{failed:[],stackFail:0,stackN:p.stackN,stackFailSp:[],bnd:rows(p.bnd),got:p.made});
+  const pn=Object.fromEntries(Object.entries(p.pn).map(([id,t])=>[id,rows(t).map(x=>({...x,settlementDate:D}))])),top=holdTop(M).filter(u=>pn[u.id]);
+  addHold(M,top,top.map(u=>pn[u.id]));M.saved=true;
+  return M;
+}
+// Elexon revises a day until just after midnight two days later; a copy fetched after that won't change
+const dayFinal=(D,made)=>Date.parse(made)>=Date.parse(shift(D,2)+'T01:00Z');
+// otherwise a copy is used as it is for this long, then shown while the day is fetched again (refreshSaved)
+const SAVED_FOR=8*36e5;
+// and if the copy itself is slow to arrive, the day comes from Elexon instead
+const SAVED_WAIT=8000;
+const savedFresh=(D,made)=>dayFinal(D,made)||Date.now()-Date.parse(made)<SAVED_FOR;
+async function savedDay(D){
+  if(!savedOn()||D<'2026-10-01'||D>=londonToday())return null;
+  const [ref,r]=await Promise.all([loadRef(),fetchRT(`/data/day/${D}.json`,"ConstraintIQ's saved days",{pass:[404]})]),p=r.data;
+  if(r.status===404||p?.v!==PACK_V||p.D!==D||!isFinite(Date.parse(p.made)))return null;
+  // working the day out and drawing it are two steps, so a slow phone can scroll in between
+  await pageTurn();
+  const M=openPack(p,ref);if(!(M.cfOff>0))return null;
+  await pageTurn();
+  dsNote('snaps');return M;
+}
+// the last month's day totals and station payments in one file, for the comparisons with the days before
+let LIGHTS=null;
+async function savedLight(D){
+  if(!savedOn()||D<shift(londonToday(),-32)||D>=londonToday())return null;
+  LIGHTS=LIGHTS||fetchRT('/data/light.json',"ConstraintIQ's saved days",{pass:[404]}).then(r=>r.status!==404&&r.data?.v===1&&Array.isArray(r.data.days)?r.data.days:[]).catch(e=>{logErr('the saved days before',e);return []});
+  const c=(await LIGHTS).find(x=>x.D===D);
+  return c&&c.off>0&&c.st&&c.leads&&savedFresh(D,c.made)?c:null;
 }
 
 function compute(D,raw,ref){
@@ -3330,7 +3411,7 @@ function renderAll(){
   if(M.stackFail)f+=` ${M.stackFail} of ${M.stackN} half-hourly acceptance pulls failed, so volumes, £/MWh and × market are understated.`;
   if(M.pnFail)f+=` Physical notifications did not load for ${M.pnFail} unit${M.pnFail>1?'s':''}, so the "Running only on NESO's instruction" table is incomplete.`;
   if(f)f+=' Load the day again to retry.';
-  $('#statusText').innerHTML=`Loaded ${esc(dayLabel(M.D))}. Data created ${esc(M.created?new Date(M.created).toLocaleString('en-GB',{timeZone:'Europe/London',dateStyle:'medium',timeStyle:'short'}):'–')}.<span class="err">${esc(f)}</span>`;
+  $('#statusText').innerHTML=`Loaded ${esc(dayLabel(M.D))}. Data created ${esc(M.created?new Date(M.created).toLocaleString('en-GB',{timeZone:'Europe/London',dateStyle:'medium',timeStyle:'short'}):'–')}.${M.saved?` ConstraintIQ's copy, ${esc(savedWhen(M.got))}${dayFinal(M.D,M.got)?'':'; Load day fetches it again from Elexon'}.`:''}<span class="err">${esc(f)}</span>`;
 }
 
 function renderMap(){
@@ -6958,6 +7039,8 @@ async function loadLight(D){
   const stable=D<=shift(londonToday(),-3);
   if(stable){const c=await dayCache.get(D);if(c&&c.D===D&&c.st)return c}
   else{const m=LMEM.get(D);if(m&&Date.now()-m.t<36e5)return m.v}
+  const sv=await savedLight(D);
+  if(sv){const {made,...c}=sv;if(stable&&dayFinal(D,made))await dayCache.put(D,c);else LMEM.set(D,{t:Date.now(),v:c});return c}
   const ref=await loadRef();
   const [o,b,dis]=await Promise.all([get(`/balancing/settlement/indicative/cashflows/all/offer/${D}`),get(`/balancing/settlement/indicative/cashflows/all/bid/${D}`),getDis(D).then(x=>x,()=>null)]);
   const st={},leads=[],li={};let off=0,bid=0,trd=0;
@@ -7455,15 +7538,23 @@ $('#ownStCsv').addEventListener('click',()=>{if(!OWN)return;csv(`bm-owner-statio
 
 /* ---------- wiring ---------- */
 const setProg=f=>{$('#progbar').style.width=Math.min(100,f*100).toFixed(0)+'%'};
-async function run(){
+// a saved copy that is not final and not recent is on screen: fetch the day again and swap it in, unless another day was chosen
+async function refreshSaved(M){
+  if(!M.saved||savedFresh(M.D,M.got))return;
+  const say=t=>{const el=$('#statusText');if(el&&MODEL===M)el.textContent=t};
+  say(`Showing ${dayLabel(M.D)} as ${savedWhen(M.got)}. Checking Elexon for later figures…`);
+  try{const N=await loadDay(M.D,()=>{},true);if(MODEL===M){MODEL=N;renderAll();URLHOOK?.()}}
+  catch(e){logErr(`later figures for ${M.D}`,e);say(`Showing ${dayLabel(M.D)} as ${savedWhen(M.got)}. Later figures did not load: ${failWords(e)}`)}
+}
+async function run(fresh=false){
   const D=$('#date').value;if(!D)return;
   store.set('bmw_date',D);store.set('bmw_thr',$('#thr').value);
-  $('#go').disabled=true;$('#statusText').textContent=`Fetching ${dayLabel(D)} from Elexon…`;setProg(0);
+  $('#go').disabled=true;$('#statusText').textContent=`Loading ${dayLabel(D)}…`;setProg(0);
   $('#finding').textContent='Loading the day…';{const k=$('#ccKpis');k.innerHTML=Array(4).fill('<div class="kpi skel" aria-hidden="true"><div class="kl"></div><div class="kn"></div><div class="ks"></div></div>').join('');k.setAttribute('aria-busy','true')}$('#kick').textContent=dayLabel(D);$('#subline').textContent='';
   dayBtnSet(D);
   try{
-    MODEL=await loadDay(D,setProg);
-    VS=null;renderAll();loadVs(MODEL);URLHOOK?.();
+    MODEL=await loadDay(D,setProg,fresh);
+    VS=null;renderAll();refreshSaved(MODEL);loadVs(MODEL);URLHOOK?.();
     const to=$('#cTo');if(!to.dataset.touched){to.value=D;$('#cFrom').value=shift(D,-6)}
   }catch(err){
     logErr(`loading ${D}`,err);
@@ -7479,7 +7570,9 @@ function dayBtnSet(D){$('#dayBtnT').textContent=new Date(D+'T12:00:00Z').toLocal
 function dayCtl(on){$('#form').classList.toggle('open',on);$('#dayBtn').setAttribute('aria-expanded',String(on))}
 $('#dayBtn').addEventListener('click',()=>{const on=!$('#form').classList.contains('open');dayCtl(on);if(on)$('#date').focus()});
 $('#form').addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#form').classList.contains('open')){dayCtl(false);$('#dayBtn').focus()}});
-$('#form').addEventListener('submit',e=>{e.preventDefault();if(e.submitter?.id==='go'&&$('#form').classList.contains('open')){dayCtl(false);$('#dayBtn').focus()}run()});
+$('#form').addEventListener('submit',e=>{e.preventDefault();if(e.submitter?.id==='go'&&$('#form').classList.contains('open')){dayCtl(false);$('#dayBtn').focus()}
+  // Load day on the day already shown from a saved copy that Elexon may since have revised: fetch it again
+  run(!!(e.submitter?.id==='go'&&MODEL?.saved&&MODEL.D===$('#date').value&&!dayFinal(MODEL.D,MODEL.got)))});
 $('#thr').addEventListener('input',()=>{store.set('bmw_thr',$('#thr').value);if(MODEL){renderRank();renderCC()}});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b||!MODEL)return;TAB=b.dataset.t;store.set('bmw_tab',TAB);renderRank()});
 $('#tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const bs=[...document.querySelectorAll('#tabs button')];const i=bs.findIndex(b=>b.dataset.t===TAB);const n=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];n.focus();n.click()});
@@ -9562,7 +9655,8 @@ function ccStatus(M){
   const P=[`<span><b>Settlement date:</b> ${esc(dayLabel(M.D))}</span>`,`<span>${dqTag('indicative')} Indicative settlement: final runs will move it</span>`];
   if(M.got)P.push(`<span>Fetched ${esc(dqTime(M.got))}</span>`);
   // WP-026: a recent day fetched over an hour ago may have been revised since (Elexon's cashflows settle by about D+2)
-  if(dayStale(M))P.push(`<span class="dsst behind" id="ccStale">Fetched over an hour ago and still being revised: load it again for the latest</span>`);
+  if(M.saved&&!dayFinal(M.D,M.got))P.push(`<span id="ccStale">ConstraintIQ's copy, ${esc(savedWhen(M.got))}: Elexon may still revise this day, and Load day fetches it again</span>`);
+  else if(dayStale(M))P.push(`<span class="dsst behind" id="ccStale">Fetched over an hour ago and still being revised: load it again for the latest</span>`);
   if(M.created)P.push(`<span>Data created ${esc(new Date(M.created).toLocaleString('en-GB',{timeZone:'Europe/London',dateStyle:'medium',timeStyle:'short'}))}</span>`);
   P.push(miss.length?`<span class="bad">Incomplete: ${esc(miss.join(', '))} did not load</span>`:'<span class="ok">Every part loaded</span>');
   P.push(`<span>${C?(C.done<C.n?`Comparing with the seven days before: ${C.done} of ${C.n} checked`:`Compared with ${C.days.length} of the seven days before`):'Not compared with earlier days'}</span>`);
@@ -10050,8 +10144,8 @@ const DATASETS=[
     tx:'site rows from the dictionary or REPD (Hornsea 2 from its notice to mariners); approximate rows placed by hand at the town or substation.',lim:'Approximate rows are not checked; offshore wind farms are placed at sea.',ed:()=>`${Object.keys(LOC).length} stations placed`,held:()=>''},
   {id:'shapes',kind:'built',n:'Grid regions and council boundaries',prov:'NESO (DNO licence areas), ONS (Local Authority Districts, May 2026)',src:'data/shapes.json (built by scripts/build-shapes.mjs)',doc:'',freq:'When boundaries change.',hist:'Current boundaries: ONS May 2026 and NESO\'s DNO licence areas.',fmt:'Built into the page (from GeoJSON)',lic:['NESO Open Licence; Open Government Licence v3.0 (contains OS data © Crown copyright)',''],
     tx:'Projected like the GB outline and simplified.',lim:'Generalised: points just off the coast take the nearest council.',ed:()=>`${SHAPES.L.length} councils, ${Object.keys(SHAPES.R).length} regions`,held:()=>''},
-  {id:'snaps',kind:'own',n:'Daily snapshots (daily pages)',prov:'ConstraintIQ',src:'GitHub branch snapshots (days/<date>.json, index.json, owners.json, batteries.json), served at constraintiq.uk/data/index.json, /data/owners.json and /data/batteries.json',doc:'',freq:'Daily at 07:40 and 12:40 UTC; the last three days are redone.',hist:'Every day since 1 October 2026.',fmt:'JSON',lic:['ConstraintIQ, derived from Elexon and NESO data',''],
-    tx:'The dashboard run in jsdom against the real APIs, saving the page\'s own figures for each day.',lim:'Indicative settlement at the time it was saved.',m:/\/data\/index\.json/,held:()=>BRIEF_HIST?.[0]?.D||'',lag:4},
+  {id:'snaps',kind:'own',n:'Daily snapshots (daily pages)',prov:'ConstraintIQ',src:'GitHub branch snapshots (days/<date>.json, index.json, owners.json, batteries.json, and what the dashboard opens on: full/<date>.json, light.json, ref.json), served at constraintiq.uk/data/index.json, /data/owners.json, /data/batteries.json, /data/day/<date>.json, /data/light.json and /data/ref.json',doc:'',freq:'Daily at 01:10, 07:40, 12:40 and 18:40 UTC; the last three days are redone.',hist:'Every day since 1 October 2026.',fmt:'JSON',lic:['ConstraintIQ, derived from Elexon and NESO data',''],
+    tx:'The dashboard run in jsdom against the real APIs, saving the page\'s own figures for each day and the source rows the dashboard works it out from.',lim:'Indicative settlement at the time it was saved.',m:/\/data\/index\.json/,held:()=>BRIEF_HIST?.[0]?.D||'',lag:4},
   {id:'track',kind:'own',n:'Demand forecast track record',prov:'ConstraintIQ',src:'GitHub branch forecasts (forecasts.csv)',doc:'',freq:'Daily at 13:15 UTC, after NESO\'s noon forecast.',hist:'Since the daily job started.',fmt:'CSV',lic:['ConstraintIQ, derived from Elexon, NESO and Open-Meteo data',''],
     tx:'Tomorrow\'s forecast from the dashboard\'s model, NESO\'s noon-before figure and, later, the actual.',lim:'A day\'s forecast is never rewritten.',m:/forecasts\/forecasts\.csv/,held:()=>dsLast((LAB.track||[]).map(r=>r.D)),lag:1},
   {id:'gaslink',kind:'own',n:'Power and gas prices by gas day',prov:'ConstraintIQ, from Elexon and the Office for National Statistics (National Gas data)',src:'GitHub branch snapshots (gaslink.csv), with data/gas-link.csv as the fallback',doc:'https://www.ons.gov.uk/economy/economicoutputandproductivity/output/datasets/systemaveragepricesapofgas',freq:'Daily job; the gas price follows ONS\'s releases (usually weekly), so the latest days have none yet.',hist:'Gas days since 1 January 2019, except 19 days in 2019 to 2021 with no market index price from Elexon.',fmt:'CSV',lic:[`Open Government Licence v3.0 (System Average Price of gas); Elexon BMRS data licence`,OGL[1]],
@@ -10171,6 +10265,7 @@ const CALCS=[
 const calcsFor=p=>CALCS.filter(c=>c.prods.includes(p.id));
 // changes to the data and how it is worked out, newest first: [date, area, what changed]
 const DATA_LOG=[
+  ['2026-12-26','Days open from a saved copy','On constraintiq.uk a day since 1 October 2026 opens on the source rows the daily job has already fetched, worked out with the same calculations, instead of asking Elexon for everything on each visit. The data status says when the copy was saved, and Load day fetches a day Elexon may still revise again. No figure or calculation changed.'],
   ['2026-12-23','Gas link','New page and data product: the power price beside the System Average Price of gas since 2019, the half-hours when power was too cheap to cover a gas plant\'s fuel, and the government\'s plan to weaken the link. No existing figure changed.'],
   ['2026-12-23','Hornsea 1, 2 and 3','The three wind farms now show under their own names, with their owner groups split by stake (they counted under Not mapped before) and Hornsea 2 and 3 on the maps. Hornsea 3\'s units have no fuel in Elexon\'s list, so ConstraintIQ counts them as wind until it does. Owner totals change for every date; no payment changes.'],
   ['2026-12-22','Battery figures at shared stations','Batteries on the dashboard, the Command Centre, What needs fixing, the Insights day piece, the battery data products, the Batteries only map, market checks, battery alerts and the daily pages counted every unit at a station whose code a battery shares. West Burton B\'s gas units were therefore counted as a battery, as were four other Centrica units beside Brigg Battery. Batteries now count their own BM units only and West Burton B\'s gas units count as gas. Station, owner group, region and day totals do not change, and Battery revenue already did this. Daily pages saved before the fix keep the old battery split until they are saved again.'],
@@ -12987,7 +13082,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{renderHome,moreBtn,tableRows,battSave,brFromSaved,renderCC,CCX,CCXO,mxNow,GL,glParse,glSum,glFit,glWind,glNow,glHeadline,glMonths,glBill,loadGas,GL_PLAN,GL_OPTS,FILMS,filmRate,filmSrc,stName,battLight,battKeysOf,PT,ptOf,selectMap,arFiltered,arfWords,arProjects,arRegTotals,arOpen,arMax,arBox,mapBox,mapHome,importAdmin,adDiff,adValidate,adVal,adReview,adMonitor,getADLOG:()=>ADLOG,dsCredits,ELX_CREDIT,DSI,redact,logErr,aiWebKey,fetchRT,jobHealth,jobHtml,ERRLOG,dayStale,getBRIEF:()=>BRIEF_HIST,setBRIEF:(a,st)=>{BRIEF_HIST=a;BRIEF_ST=st},ownTrace,ownHistory,OWNER_LOG,OWNER_ED,OWNER_REF,OWN_LOCAL,unmappedRows,ownMapCsvRows,ownCorrMail,ownEdTxt,DQ,DQ_KEYS,dqTag,dqRec,dqHtml,dqWords,DS_ST,PROD_DQ,prodDq,dsSt,ownDq,dayRec,costRec,dqLegend,evNorthSouth,loadLight,finDay,upOf,downOf,downUnits,recvOf,accPrice,perMWyr,alRecv,repStd,repAudit,REP_PARTS,REP_BM_LIMITS,csvMeta,madeAt,rsShown,rsWords,RS,arCmpReport,getREPFMT:()=>REPFMT,ALS,AL_TYPES,alCheck,alEval,alClean,alPlan,alDay,getAL:()=>AL,renderAlerts,qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{packDay,openPack,savedDay,savedLight,dayFinal,savedFresh,loadDay,loadRef,renderHome,moreBtn,tableRows,battSave,brFromSaved,renderCC,CCX,CCXO,mxNow,GL,glParse,glSum,glFit,glWind,glNow,glHeadline,glMonths,glBill,loadGas,GL_PLAN,GL_OPTS,FILMS,filmRate,filmSrc,stName,battLight,battKeysOf,PT,ptOf,selectMap,arFiltered,arfWords,arProjects,arRegTotals,arOpen,arMax,arBox,mapBox,mapHome,importAdmin,adDiff,adValidate,adVal,adReview,adMonitor,getADLOG:()=>ADLOG,dsCredits,ELX_CREDIT,DSI,redact,logErr,aiWebKey,fetchRT,jobHealth,jobHtml,ERRLOG,dayStale,getBRIEF:()=>BRIEF_HIST,setBRIEF:(a,st)=>{BRIEF_HIST=a;BRIEF_ST=st},ownTrace,ownHistory,OWNER_LOG,OWNER_ED,OWNER_REF,OWN_LOCAL,unmappedRows,ownMapCsvRows,ownCorrMail,ownEdTxt,DQ,DQ_KEYS,dqTag,dqRec,dqHtml,dqWords,DS_ST,PROD_DQ,prodDq,dsSt,ownDq,dayRec,costRec,dqLegend,evNorthSouth,loadLight,finDay,upOf,downOf,downUnits,recvOf,accPrice,perMWyr,alRecv,repStd,repAudit,REP_PARTS,REP_BM_LIMITS,csvMeta,madeAt,rsShown,rsWords,RS,arCmpReport,getREPFMT:()=>REPFMT,ALS,AL_TYPES,alCheck,alEval,alClean,alPlan,alDay,getAL:()=>AL,renderAlerts,qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
