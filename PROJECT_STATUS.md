@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 26 December 2026, after task 11 of the second adoption package.
+Last updated: 26 December 2026, after task 12, the last of the second adoption package.
 
 ## Current position
 
@@ -1069,9 +1069,7 @@ Tasks 8, 9 and 10 of the second adoption package, approved by the owner. Live si
 
 ## Forecasts with a tested range (26 December 2026)
 
-Task 11 of the second adoption package, approved by the owner. Not live until its pull request is merged and the daily
-job has run once (about six minutes longer than usual). Until then the forecasts are shown without ranges, and the page
-says so.
+Task 11 of the second adoption package, approved by the owner. Live since 26 December 2026 (PR 99).
 
 - **48h forecasts shades an 80% range** around NESO's demand forecast and Elexon's wind and solar forecasts, worked out
   from how far the same forecasts missed over the last 60 days at the same number of hours ahead. Tomorrow's peak shows
@@ -1088,5 +1086,29 @@ says so.
 - **Found on the way**: NESO's record of its own day-ahead forecasts no longer matches what Elexon published since
   18 December 2026. The ranges use Elexon's archive. "NESO, corrected" still learns from that record; not yet looked at.
 - ConstraintIQ's own demand forecast has no range yet: its record starts on 10 December 2026.
+- No page address, download name or saved item changed.
+- Not checked: a real phone, the Windows app.
+
+## An intervention to watch: NESO's intertrip service (26 December 2026)
+
+Task 12 of the second adoption package, the last, approved by the owner. Not live until its pull request is merged and
+the daily job has run once (about 20 minutes longer than usual the first time, a minute or so after that). Until then
+the section says that the days did not load.
+
+- **What needs fixing has a section on NESO's intertrip service**: wind farms in Scotland paid to be ready to switch off
+  automatically after a fault, so the boundary to England can carry more before one. NESO's record has 1,060 armings
+  from April 2022 to November 2026, at £15.5m, with units armed for an hour or more on 190 of 1,705 days.
+- **Those days beside similar days without**: matched on forecast wind, demand and the time of year; 150 of the 190 have
+  one. The page gives both groups' days, wind, demand, average, middle day and middle half, a 95% range on the
+  difference, a chart of every day and a CSV. The limits for a match were set before any result was looked at.
+- **What it shows**: more turn-down on the days with units armed, 42.2 GWh a day against 33.5 GWh (95% range on the
+  difference 3.6 to 14.0 GWh) and £1.85m against £1.48m (£83k to £639k). Matched on NESO's forecast of the boundary as
+  well (88 days, from 2023), the energy is still higher and the money shows no clear difference.
+- **It does not show what the service did**, and the page says so beside the figures: NESO chooses the days, and may
+  choose those when it expects most trouble at the boundary.
+- **Checked**: Scotland's turn-down for October and November 2026 matches the daily record behind the findings to £1 in
+  £76.8m; with made-up arming on real days that had none, 7% to 8% of tries were called clear.
+- **To recheck by 30 September 2027**, when NESO's current contracts end. The same method can watch a grid project, such
+  as Eastern Green Link 2, once it opens.
 - No page address, download name or saved item changed.
 - Not checked: a real phone, the Windows app.

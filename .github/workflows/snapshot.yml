@@ -59,6 +59,12 @@ jobs:
         continue-on-error: true
         timeout-minutes: 20
         run: node scripts/ranges-daily.mjs snap/ranges.json snap/ranges-state.json
+      # the days NESO's intertrip service was armed, for What needs fixing; the first run reads every day since April 2022
+      # (about 20 minutes) and saves as it goes, so one cut short carries on next time
+      - name: Intertrip service
+        continue-on-error: true
+        timeout-minutes: 45
+        run: node scripts/intertrip-daily.mjs snap/intertrip.json
       - name: Replace the snapshots branch
         run: |
           cd snap
