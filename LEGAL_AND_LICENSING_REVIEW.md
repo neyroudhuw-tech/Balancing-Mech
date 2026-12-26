@@ -37,7 +37,7 @@ What the product does that the terms need to cover, and does:
 3. Defamation exposure from naming companies beside payments, high-price flags and rankings, and whether the wording of section 4, the market checks and the Insights is enough.
 4. The financial promotion and "not advice" wording (section 2), given that Where to build, Battery revenue and the screening reports are aimed at investors. The site never recommends a trade or investment, but a lawyer should confirm the wording is enough.
 5. Running the site as an individual "in a personal capacity": the operator carries any liability personally. Whether to trade through a company and hold insurance is a decision for the owner with advice.
-6. The section 1 statement that the site is unconnected with any employer or client of the operator: the owner should confirm this matches their employment contract. This matters more now that the page gives the owner's name (December 2026).
+6. The section 1 statement that the site is unconnected with any employer or client of the operator: the owner should confirm this matches their employment contract.
 
 ## 3. Privacy policy
 

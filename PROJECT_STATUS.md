@@ -1044,6 +1044,5 @@ Task 5 of the second adoption package, approved by the owner. Not live until its
   "an individual".
 - **Footers**: the dashboard, Europe and the day, station and league pages link to it. Links to privacy, corrections and
   sources now open at that part of the page instead of its top.
-- **For the owner**: the terms say the site is unconnected with any employer. The legal review asks the owner to check
-  that against their employment contract, which matters more with a name on the page. Not reviewed by a solicitor.
+- Not reviewed by a solicitor.
 - No address, figure or download name changed.
