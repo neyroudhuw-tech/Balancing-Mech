@@ -381,6 +381,7 @@ table.ptab.schema th{cursor:auto}table.ptab.schema td:last-child{min-width:28ch}
 .pbars{display:grid;grid-template-columns:minmax(0,16em) minmax(0,1fr) max-content;gap:5px 10px;align-items:center;font-size:14px;max-width:900px}
 .pbars .l{text-align:right;overflow-wrap:anywhere}.pbars .b{display:block}.pbars .b i{display:block;height:16px;border-radius:0 4px 4px 0;background:var(--offer)}.pbars .b i.neg{background:var(--bid)}
 .pbars .v{font-variant-numeric:tabular-nums}
+@media(max-width:640px){.pbars{grid-template-columns:fit-content(42%) minmax(0,1fr) max-content}}
 @media(max-width:900px){
   body{display:block}
   .menubtn{display:inline-flex;align-items:center;margin-right:8px}
