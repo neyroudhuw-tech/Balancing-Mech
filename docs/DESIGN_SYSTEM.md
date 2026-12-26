@@ -51,6 +51,7 @@ figures (`.num`, `font-variant-numeric: tabular-nums`) in tables.
 | Date selection | The header form: `#prevDay`, `#date`, `#nextDay`, `#go` | Pages that need a period use their own from/to with quick periods (`data-cmppre`, `data-brpre`) |
 | Tabs | Buttons with `role="tab"` / `aria-selected` in a `role="tablist"` (`.instab`, `#ccTabs`, map tabs) | Remember the choice in `bmw_*` and the URL where it changes the view |
 | Modals | `#alertsBand` (`alertsOpen`), the sandbox (`openSbx`), map full window (`setMax`) | Escape closes; focus returns to the opener |
+| Step bar | `#exBar` (`.exbar`), for the worked example only | Sticky at the foot of the content, white on deep green, under the menu drawer and the asset profile. Shorter on a phone; not printed. A guided path is one bar, not a set of pop-ups |
 | Tooltips | `data-tip` (charts, maps; `#tip`), jargon notes `jt()` / `data-jt` | Shown on hover and keyboard focus |
 | Status indicators | `.tag` (e.g. "Indicative settlement"), menu dots `.ndot` (`navDots`), live pulse `#pulse` | |
 | Loading | The status line and bar (`#statusText`, `#progbar`), `.skel`, "Loading …" text in place | Say what is loading and from where |

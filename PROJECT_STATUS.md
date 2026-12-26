@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 26 December 2026, after tasks 1 to 4 of the second adoption package.
+Last updated: 26 December 2026, after task 7 of the second adoption package.
 
 ## Current position
 
@@ -977,7 +977,7 @@ the owner: the GitHub and Cloudflare switches, and electron-builder's next major
 
 ## Easier to adopt: the first four changes (26 December 2026)
 
-From an outside review of the site, ranked and approved by the owner. Not live until the pull request is merged.
+From an outside review of the site, ranked and approved by the owner. Live since 26 December 2026 (PR 93).
 
 - **Winter by default.** What needs fixing and Where to build open on this winter so far instead of the latest single day, with the day a press away (kept in links as `basis=day`). Each headline figure gives its dates and says whether it is a total, a daily average or money per MW over the period.
 - **Findings first.** What needs fixing starts with its six findings. The flagged records follow, five at first, then "Show all"; none was removed and the CSV still has them all.
@@ -989,7 +989,7 @@ From an outside review of the site, ranked and approved by the owner. Not live u
 
 ## Clearer wording, one set of names, mapped owners and an enquiries address (26 December 2026)
 
-Tasks 1 to 4 of the second adoption package, chosen by the owner. Not live until the pull request is merged.
+Tasks 1 to 4 of the second adoption package, chosen by the owner. Live since 26 December 2026 (PR 94).
 
 - **What the data shows, not why.** About 35 sentences and headings that gave a reason for turn-down payments now say what NESO paid. The payment records hold no reason. Renamed: "Who earned what from constraints" (Insights), "Where trapped power sits", "Where constraints bite", "Constraint history" and the data product "Constraints by region" (its address is unchanged). NESO's own constraint cost keeps its name.
 - **One name per page.** Home's cards now use the menu's four groups and are built from the menu, so the two can't drift apart. The menu's two-letter initials are now line icons, the same ones as on Home. The Command Centre's tab title, the 48h forecasts and guide headings and several links now use the menu's name. No address changed.
@@ -997,3 +997,14 @@ Tasks 1 to 4 of the second adoption package, chosen by the owner. Not live until
 - **Enquiries.** Data access and Pro emails go to `enquiries@constraintiq.uk`, with a subject; corrections keep their own address. The About page says what happens to the emails. It must not go live until the address has been set up in Cloudflare Email Routing and a test email has arrived.
 - New tests: `neutral wording:`, `names:`, `mapped owners:` and `contact:`. No figure or calculation changed.
 - Not checked: a real phone or the Windows app. The films keep their own words, as they are fixed.
+
+## A worked example for battery developers (26 December 2026)
+
+Task 7 of the second adoption package, approved by the owner. Not live until the pull request is merged.
+
+- **Five steps over the free pages**, all opening on North Scotland (paid most to turn down this winter): the region table, Screen a region, what the batteries there earned, the connection queue, and the screening report. A bar at the foot of the page says what to look for and leads on. Each step has its own link (`ex=1` to `5`), and the visitor's own choices on those pages are put back afterwards.
+- **What it adds up to**, on the Pro page: each step's live figure, what it leaves open and what Pro would add. Two steps say nothing extra is planned. Pro still reads "coming soon" and "not on sale yet".
+- It is an example, not a recommendation, and gives no figure for what a new battery would earn. The five batteries' figure is what they took in over 30 days, with the wholesale part marked as an estimate.
+- Ways in: Home (the developers' route and "From a constraint to a decision"), Where to build, search and the Pro page. No page address or download name changed, and there is no new calculated figure.
+- New tests: the headless `journey F`, and journey F in `scripts/regress-journeys.mjs`, walked on live data at desktop and phone size (16 of 16 checks passed).
+- Not checked: a real phone or the Windows app. The Windows app has no saved winter, so there the steps show the days already loaded, or the latest day.

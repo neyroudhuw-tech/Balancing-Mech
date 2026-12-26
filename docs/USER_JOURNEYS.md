@@ -1,12 +1,12 @@
 # End-to-end user journeys (WP-032)
 
-Tested 22 December 2026. The five journeys in the master work package were walked through the site page by page, with the controls a user would use, first to find where a step had no way through, then as tests.
+Tested 22 December 2026; journey F added 26 December 2026. The five journeys in the master work package were walked through the site page by page, with the controls a user would use, first to find where a step had no way through, then as tests.
 
 ## How they are tested
 
 | Layer | What it is | Where |
 |---|---|---|
-| Headless | One test per journey, driving clicks through the page in jsdom against the fake APIs | `test/headless.test.mjs`, tests named `journey A (WP-032)` to `journey E` |
+| Headless | One test per journey, driving clicks through the page in jsdom against the fake APIs | `test/headless.test.mjs`, tests named `journey A (WP-032)` to `journey E`, and `journey F` |
 | Browser, live data | The same journeys in Chromium against the real Elexon, NESO, Carbon Intensity, Octopus and Open-Meteo APIs, with downloads read back and a screenshot at the end of each | `node scripts/regress-journeys.mjs <folder> [date]` (needs Playwright; `NODE_USE_ENV_PROXY=1` behind a proxy) |
 
 Run on 22 December 2026 for settlement day 20 December: **35 of 35 steps passed** after the fixes below (33 of 35 on the first run: the two failures were the script's own check for report headings, which was stricter than the site's standard; see "What the first run found").
@@ -38,6 +38,8 @@ Before this package each journey could be done only by leaving the page and find
 
 **E. Local intelligence.** Your area → a council or a full postcode → generation nearby, battery storage, planning, constraint history → How it compares (rank and median in its main grid region and in GB) → Save this area (never a postcode) → Set an alert on planning here.
 
+**F. The worked example (battery developers).** Home, "Battery and site developers" → Worked example → Where to build, turn-down money and storage by region with North Scotland marked → Screen a region → Battery revenue, the batteries there → the connection queue, batteries dated 2031 to 2035 → Download the screening report → the Pro page: each step's figure, what it leaves open and what Pro would add. A bar at the foot of the page leads from step to step; every step has its own link (`ex=1` to `5`), Back works, and the visitor's own choices on those pages are put back at the end. No account, no recommendation and no figure for what a new battery would earn. Walked on live data at desktop and phone size on 26 December 2026: 16 of 16 checks passed.
+
 ## What the first live run found
 
 - Every journey went through. 33 of 35 steps passed; the two "failures" were the period report and the screening report, which carry their method and caveats under their own headings ("Method and caveats"; "Calculation methodology" and "Known data gaps") rather than the standard shell's. The site's own check (`repAudit`) accepts those headings; the script's check was made to match it.
@@ -48,6 +50,6 @@ Before this package each journey could be done only by leaving the page and find
 
 - A full postcode in Journey E on live data: postcodes.io is not reachable from the test machine, so the live run types a council (the headless journey uses a postcode against a fake postcodes.io, and the WP-012 tests cover the lookup).
 - The desktop app's Save as PDF (Electron `printToPDF`) was not run on Windows. The live run prints the dashboard report to A4 with Chromium instead (121 KB, every page), which is the same engine.
-- Journeys on a phone: the WP-031 page pass covers every page at phone size, but the journeys were run at desktop size only.
+- Journeys on a phone: the WP-031 page pass covers every page at phone size, but journeys A to E were run at desktop size only (F at both).
 - Journeys with saved days already in the browser (a returning user): covered headlessly (Journey A seeds ten saved days), not live.
 - Europe is in no journey.
