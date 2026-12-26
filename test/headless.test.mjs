@@ -200,7 +200,7 @@ async function openPage(opts = {}) {
   virtualConsole.on('error', m => logs.push(String(m)));
   virtualConsole.on('jsdomError', e => errors.push(e.message));
   const dom = new JSDOM(html, {url: opts.url || 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(w) {
-    w.__bmwTest = {saved: !!opts.saved, timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, f48: !!opts.f48, ranges: !!opts.ranges, chk: !!opts.chk, demDays: opts.demDays, demFc: opts.demFc};
+    w.__bmwTest = {saved: !!opts.saved, timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, f48: !!opts.f48, ranges: !!opts.ranges, watch: !!opts.watch, chk: !!opts.chk, demDays: opts.demDays, demFc: opts.demFc};
     if (opts.bmw) w.bmw = opts.bmw(w);
     w.ResizeObserver = class { observe() {} disconnect() {} };
     // WebCrypto and text encoding, as browsers have them (Pro keys are checked with Ed25519)
@@ -3270,10 +3270,10 @@ test('evidence page: each finding in the same six parts, with what the data cann
   assert.doesNotMatch(t, /3\. |4\. High prices/);
   assert.match(t, /5\. What it means for a household/);
   assert.match(t, /6\. What would help, and where ?.* · total paid on one day, indicative settlement ?What was observedOn .*, NESO paid £0 to turn plant down, and £[\d.]+[km]? to turn plant up.*Reinforce the grid.*Batteries and storage.*Plant and demand that would gain/);
-  assert.equal(w.document.querySelectorAll('#evBody .evcard').length, 8, 'four findings, what the data can\'t settle, the download, the market checks and the Gate 2 briefing');
+  assert.equal(w.document.querySelectorAll('#evBody .evcard').length, 9, 'four findings, what the data can\'t settle, the download, the market checks, the intertrip service and the Gate 2 briefing');
   // the findings come before the records behind them, and the buttons at the top name only what is there
   const order = [...w.document.querySelectorAll('#evBody .evcard[id]')].map(x => x.id);
-  assert.deepEqual(order, ['ev1', 'ev2', 'ev5', 'ev6', 'evDl', 'evChk', 'evG2']);
+  assert.deepEqual(order, ['ev1', 'ev2', 'ev5', 'ev6', 'evDl', 'evChk', 'evWatch', 'evG2']);
   assert.deepEqual([...w.document.querySelectorAll('#evBody [data-evjump]')].map(b => b.dataset.evjump).sort(), [...order].sort());
   assert.match(text($('#evG2')), /constraints at £36\.5m in the 12 months to Mon, 23 Nov 2026, 87% of all balancing costs/, 'the briefing works the cost out from NESO\'s data');
   const L = [...w.document.querySelectorAll('#evBody .evf')]; assert.equal(L.length, 4);
@@ -7022,6 +7022,54 @@ const fndDays = () => {
   }
   return out;
 };
+// made-up days for the intertrip section: wind and turn-down carry over from day to day, units are armed more often when it
+// is windy, and turn-down on those days is `more` times what the weather alone would give (0: no real difference)
+function watchDays(seed, more = 0, n = 700) {
+  const r = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const nrm = () => Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(2 * Math.PI * r()), out = []; let z = 0, q = 0;
+  for (let i = 0; i < n; i++) {
+    z = .7 * z + .71 * nrm(); q = .5 * q + .87 * nrm();
+    const D = new Date(Date.UTC(2023, 0, 1 + i)).toISOString().slice(0, 10), w = Math.max(500, 9000 + 4500 * z), d = 28000 + 4000 * Math.cos(i / 58) + 1500 * nrm();
+    const armed = r() < .02 + .25 * Math.max(0, Math.min(1, (w - 8000) / 9000)), v = Math.max(0, (w - 6000) * 4 + 9000 * q) * (armed ? 1 + more : 1);
+    out.push({D, min: armed ? 600 : 0, cost: armed ? 10000 : 0, units: armed ? 3 : 0, down: Math.round(v * 30), mwh: Math.round(v), w: Math.round(w), d: Math.round(d), t: i % 5 ? Math.round(r() * 6) : null});
+  }
+  return out;
+}
+test("intertrip service: similar days are paired once each, a made-up record with no real difference reports none, and too few days aren't compared", async () => {
+  const file = days => ({v: 1, made: 'x', from: days[0].D, to: days.at(-1).D, src: '', cols: [], years: [[2022, 3, 5000], [2023, 200, 2500000]], days: days.map(x => [x.D, x.min, x.cost, x.units, x.down, x.mwh, x.w, x.d, x.t])});
+  let now = file(watchDays(7)); const opts = {url: 'https://constraintiq.uk/?p=evidence', watch: true, open: u => u.endsWith('/intertrip.json') ? now : undefined};
+  let p = await openPage(opts);
+  try {
+    const {$, T, text, until, errors, blobText} = p, D = (D, min, w, d = 30000, o = {}) => ({D, min, cost: 0, units: 0, down: 0, mwh: 0, w, d, t: null, ...o});
+    // the pairs: closest first, each day used once, nothing outside the limits, a day with a gap or a short arming left out
+    const m = T.watchPairs([D('2026-01-10', 600, 10000), D('2026-01-11', 600, 10100), D('2026-01-12', 0, 10090), D('2026-01-13', 0, 11000), D('2026-01-14', 0, 10000, 32500), D('2026-05-01', 0, 10000),
+      D('2026-01-15', 30, 10000), D('2026-01-16', 600, 20000), D('2026-01-17', 0, 10010, 30000, {mwh: null})]);
+    assert.deepEqual(JSON.parse(JSON.stringify(m.P.map(x => x.map(y => y.D)))), [['2026-01-10', '2026-01-13'], ['2026-01-11', '2026-01-12']]);
+    assert.deepEqual([m.armed, m.usable, m.short], [3, 3, 1]);
+    // no real difference: none is reported on 40 made-up records but for the one in twenty a 95% range allows; a real one is
+    const say = (seed, more) => T.watchDiff(T.watchPairs(watchDays(seed, more)).P, x => x.mwh).clear, seeds = Array.from({length: 40}, (_, i) => i + 1);
+    assert.ok(seeds.filter(s => say(s, 0)).length <= 4); assert.ok(seeds.slice(0, 10).every(s => say(s, .5) === 1)); assert.ok(seeds.slice(0, 10).every(s => say(s, -.5) === -1));
+    assert.equal(say(7, 0), 0);
+    // the page says the same, with the days, their wind and demand, the average and the spread
+    await until(() => $('#wchTab')); const t = text($('#evWatch')), n = T.watchPairs(T.WCH.X.days).P.length;
+    assert.match(t, /Wind turned down in Scotland: no clear difference\./); assert.match(t, /Paid to turn down in Scotland: no clear difference\./);
+    assert.match(text($('#wchTab')), new RegExp(`Days${n}${n}Wind forecast the day before[\\d.]+ GW \\([\\d.]+ to [\\d.]+ GW\\)`)); assert.match(text($('#wchTab')), /Demand[\d.]+ GW.*Average.*Middle day.*Middle half of the days.*Half-hours NESO forecast the boundary/);
+    assert.match(t, /This doesn't show what the service did: NESO chooses the days/); assert.match(t, /What the data can't show.*Whether the service caused any difference\./); assert.match(t, /Matched on the boundary as well|too few to compare/);
+    assert.match(t, /203 times a unit was armed .* at a cost of £2\.5\dm/); assert.match(text($('#evBody')), /Flagged recordsIntertrip service/);
+    assert.doesNotMatch(t, /NaN|undefined|Infinity|because of the service|thanks to/);
+    // the chart has a dot for every day of every pair, and the CSV every pair
+    const c = $('#cWatch'); sized(c); T.MDRAW.cWatch(); assert.equal(c.querySelectorAll('.sdot').length, 2 * n); assert.equal(c.querySelectorAll('.sdot[data-c=b]').length, n);
+    $('[data-wch=csv]').click(); const f = await blobText(); assert.equal(f.split('\r\n').filter(l => /^\d+,/.test(l)).length, 2 * n); assert.match(f, /^pair,group,date,minutes_armed/); assert.match(f, /# Limit: this can't show/); assert.match(f, /NESO/);
+    assert.deepEqual(errors, []);
+  } finally { p.w.close(); }
+  // a real difference in the record is said, still without a cause; too few pairs, a record still being filled in and a missing file show no comparison
+  const part = file(watchDays(7)); part.days = part.days.map((d, i) => i < 600 ? d : [...d.slice(0, 4), null, null, null, null, d[8]]);
+  for (const [f, re] of [[file(watchDays(7, .5)), /Wind turned down in Scotland: more on the days with units armed\./], [file(watchDays(7, 0, 90)), /No comparison is shown: only \d+ of the \d+ days have a similar day/], [part, /No comparison is shown: 100 of the 700 days have a figure missing/], [{v: 0}, /The days with units armed did not load: /]]) {
+    now = f; p = await openPage(opts);
+    try { await p.until(() => p.T.WCH.X || p.T.WCH.err); await p.until(() => re.test(p.text(p.$('#evWatch')))); assert.equal(!!p.$('#wchTab'), /more on/.test(re.source)); assert.deepEqual(p.errors, []); } finally { p.w.close(); }
+  }
+});
+
 test('findings: six parts from the daily record, and a report, a CSV and a link that agree with the page', async () => {
   const S = await import('../scripts/snapshot-daily.mjs'), days = fndDays(), F = S.findingsFile(days, '2026-12-21T07:45Z');
   const O = S.ownersFile(days.map(d => ({...d, trd: 0})), '2026-12-21T07:45Z');
