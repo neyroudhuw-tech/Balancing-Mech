@@ -146,7 +146,7 @@ export function rss(idx) {
 // the dashboard's link preview: the day a link opens on (?date=), else the latest day
 export function withPreview(html, x) {
   if (!x) return html;
-  const t = `${dayWords(x.D)}: ${fmtM(x.total)} to balance Great Britain's grid`, d = `NESO paid ${fmtM(x.off)} to turn plant up${x.top ? `, most to ${x.top.n}` : ''}, and ${fmtM(x.down)} to turn plant down in Scotland. ConstraintIQ: who got paid to balance the grid.`;
+  const t = `${dayWords(x.D)}: ${fmtM(x.total)} to balance Great Britain's grid`, d = `NESO paid ${fmtM(x.off)} to turn plant up${x.top ? `, most to ${x.top.n}` : ''}, and ${fmtM(x.down)} to turn plant down in Scotland. ConstraintIQ: where Britain's grid is constrained, what it costs and who is paid.`;
   return html.replace(/(<meta property="og:title" content=")[^"]*"/, `$1${esc(t)}"`).replace(/(<meta property="og:description" content=")[^"]*"/, `$1${esc(d)}"`)
     .replace(/(<meta property="og:image" content=")[^"]*"/, `$1${SITE}/og/day/${x.D}.png"`);
 }

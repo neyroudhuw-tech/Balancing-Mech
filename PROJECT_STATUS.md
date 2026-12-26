@@ -974,3 +974,15 @@ the owner: the GitHub and Cloudflare switches, and electron-builder's next major
 
 - A two-minute narrated film near the top of the Pro page shows how ConstraintIQ Pro will work: the forecast by region and 3-hour block, how it did in a past test and where it missed, what it would do for a battery, a flexible site and maintenance planning, the £30m warning, and what it can't tell you. Captions and the full text come with it.
 - Every figure in it is already on the Pro page. It gives no prices, because they aren't settled. The narration is a computer voice and the music was made for it.
+
+## Easier to adopt: the first four changes (26 December 2026)
+
+From an outside review of the site, ranked and approved by the owner. Not live until the pull request is merged.
+
+- **Winter by default.** What needs fixing and Where to build open on this winter so far instead of the latest single day, with the day a press away (kept in links as `basis=day`). Each headline figure gives its dates and says whether it is a total, a daily average or money per MW over the period.
+- **Findings first.** What needs fixing starts with its six findings. The flagged records follow, five at first, then "Show all"; none was removed and the CSV still has them all.
+- **Home.** Four routes by who is reading. The settlement date and flag controls no longer show there. The "Live grid" link in the day's card can be read. If the day doesn't load, the card says so and offers to try again.
+- **Wider wording.** The title, description, link preview and preview image describe constraints, costs and opportunities, not only who got paid. The page as sent now holds Home's headline and routes; before, anything that didn't run the script read the Command Centre's.
+- The Where to build brief now covers the winter by default, and loading its battery replay takes about two minutes, so a button saves it without the battery.
+- Checked in Chromium at desktop and phone sizes, light and dark, with live data for 1 October to 25 December 2026; axe found nothing on the three pages. Not checked: a real phone or the Windows app. The Windows app has no saved winter file, so there the two pages open on days already loaded, or on the latest day, as before.
+- Findings 3 (batteries and gas) and 4 (high prices) still cover one day, and say so.

@@ -300,7 +300,11 @@ const runOwners = async (p, a, b) => {
 };
 
 test('the page is ConstraintIQ, with a link preview card and web wording', async () => {
-  assert.match(html, /<title>ConstraintIQ<\/title>/);
+  assert.match(html, /<title>ConstraintIQ \| GB Electricity Constraints, Balancing Costs and Opportunities<\/title>/);
+  const desc = html.match(/<meta name="description" content="([^"]+)"/)[1];
+  assert.match(desc, /constraints, balancing costs, generation, battery opportunities/);
+  assert.ok(html.includes(`<meta property="og:description" content="${desc}">`), 'the link preview says the same');
+  assert.doesNotMatch(html.slice(0, html.indexOf('<body')), /who got paid/i, 'wider than who got paid');
   for (const k of ['og:title', 'og:description', 'og:url', 'og:image']) assert.match(html, new RegExp(`<meta property="${k}" content="[^"]+">`), k);
   assert.match(html, /<meta property="og:image" content="https:\/\/constraintiq\.uk\/og\.png">/);
   const png = readFileSync(new URL('../app/og.png', import.meta.url));
@@ -506,7 +510,7 @@ test('home: a first visit opens on what the site does and the day as five questi
   assert.equal($('#pgHome').hidden, false); assert.equal($('#pgData').hidden, true);
   // the Command Centre's grid layout must not show the dashboard on another page
   assert.ok([...w.document.querySelectorAll('style')].some(s => s.textContent.includes('#pgData[hidden]{display:none!important}')));
-  assert.equal(w.document.title, 'ConstraintIQ: GB electricity constraint intelligence');
+  assert.equal(w.document.title, 'ConstraintIQ | GB Electricity Constraints, Balancing Costs and Opportunities');
   assert.match(text($('#pgHome h1')), /where Britain's grid is constrained, who is paid to fix it/);
   assert.equal([...w.document.querySelectorAll('h1')].filter(h => !h.closest('[hidden]')).length, 1);
   const qs = [...w.document.querySelectorAll('#homeBody .hmq .q')].map(x => text(x));
@@ -525,7 +529,7 @@ test('home: a first visit opens on what the site does and the day as five questi
   await new Promise(r => setTimeout(r, 0));
   assert.match(w.__copied, /^ConstraintIQ: the daily brief.*\nWhat happened: /s);
   assert.match(w.__copied, /Source: ConstraintIQ/);
-  // every page under the three ways in, and each card's heading, has its own icon from the page's sprite, hidden from screen readers
+  // every page listed by subject, and each card's heading, has its own icon from the page's sprite, hidden from screen readers
   const li = [...w.document.querySelectorAll('#homeBody .hmways li button')], ic = [...w.document.querySelectorAll('#homeBody .hmways .hmi')];
   assert.equal(li.length, 12); assert.equal(ic.length, 15);
   assert.ok(li.every(b => b.querySelector('.hmi') && text(b)), 'an icon beside the words, never instead of them');
@@ -533,15 +537,26 @@ test('home: a first visit opens on what the site does and the day as five questi
   assert.equal(new Set(ids).size, 15, 'no icon used twice'); assert.ok(ids.every(h => $(h)), 'and each is drawn');
   assert.ok(ic.every(i => i.getAttribute('aria-hidden') === 'true'));
   assert.doesNotMatch(text($('#homeBody .hmways')), /–|\)\)/, 'no empty figure or doubled brackets');
-  // the three ways in go to their pages, and back to Home from the menu
-  $('#homeBody [data-hmgo=batteries]').click();
+  // four routes by who is reading, as links that open the same page in a new tab
+  const roles = [...w.document.querySelectorAll('#hmRoutes article')], to = roles.map(a => [...a.querySelectorAll('a')].map(x => x.dataset.hmgo));
+  assert.deepEqual(roles.map(a => text(a.querySelector('.kick'))), ['Battery and site developers', 'Policy and regulation', 'Traders and analysts', 'Councils and households']);
+  assert.deepEqual(to, [['siting', 'batteries'], ['evidence', 'cost'], ['overview', 'forecasts', 'data'], ['area', 'guide']]);
+  const menu = new Set([...w.document.querySelectorAll('#side [data-key]')].map(a => a.dataset.key));
+  for (const a of w.document.querySelectorAll('#hmRoutes a')) { const q = new URLSearchParams(a.getAttribute('href').slice(1)); assert.ok(a.dataset.hmgo === 'cost' ? q.get('tab') === 'cost' : q.get('p') === a.dataset.hmgo && menu.has(q.get('p')), a.textContent); }
+  // the day's controls belong to the pages that use them
+  assert.ok(w.document.body.classList.contains('nodate'));
+  $('#hmRoutes [data-hmgo=cost]').dispatchEvent(new w.MouseEvent('click', {bubbles: true, cancelable: true}));
+  assert.equal(T.PAGE(), 'data'); assert.equal(T.DVIEW(), 'overview'); assert.ok(!w.document.body.classList.contains('nodate'));
+  $('#side a[data-key=home]').click();
+  // the main pages by subject, and back to Home from the menu
+  $('#homeBody .hmways [data-hmgo=batteries]').click();
   assert.equal(T.PAGE(), 'battrev');
   $('#side a[data-key=home]').click();
   assert.equal(T.PAGE(), 'home');
   $('#homeBody [data-hmgo=queue]').click();
   assert.equal(T.PAGE(), 'siting');
   $('#side a[data-key=home]').click();
-  $('#homeBody [data-hmgo=overview]').click();
+  $('#homeBody .hmways [data-hmgo=overview]').click();
   assert.equal(T.PAGE(), 'data'); assert.equal(T.DVIEW(), 'overview');
   // every plain visit opens on Home, whatever page was open last time; a link with a date opens the dashboard
   for (const [url, last] of [['https://example.test/', 'guide'], ['https://example.test/', 'data'], ['https://example.test/?utm_source=x', 'battrev']]) {
@@ -2330,7 +2345,7 @@ test('where to build: turn-down and turn-up by region beside the storage there, 
   $('#side [data-pg=siting]').click();
   assert.equal($('#pgSiting').hidden, false);
   const body = text($('#sitBody'));
-  assert.match(body, /From the loaded day/);
+  assert.match(body, /Figures for one day/);
   assert.match(body, /Storage: where the turn-down money is/);
   const X = T.siting(T.sitSource());
   assert.equal(X.src.kind, 'day');
@@ -2878,12 +2893,13 @@ test('the top bar: the day behind a button on narrow screens, no day controls wh
   assert.match($('#dayBtnT').textContent, new RegExp('^' + +D.slice(8) + ' '));
   assert.doesNotMatch(text($('#statusText')), /by stack|\ds\./); assert.match(text($('#statusText')), /^Loaded /);
   assert.match(T.dayRec(T.MODEL()).lim, /Check: offers come to £.* from the acceptance stack and £.* from the cashflows/);
-  assert.equal(open(), false);
+  assert.ok(w.document.body.classList.contains('nodate'), 'none on Home');
+  $('#side a[data-key=overview]').click(); assert.equal(open(), false);
   b.click(); assert.equal(open(), true); assert.equal(w.document.activeElement, $('#date'));
   f.dispatchEvent(new w.KeyboardEvent('keydown', {key: 'Escape', bubbles: true})); assert.equal(open(), false);   // focus goes back to the button (checked in Chromium: jsdom has no narrow screen)
   b.click(); $('#go').click(); assert.equal(open(), false, 'Load day closes them'); await until(() => !$('#go').disabled, 3000);
   const off = [...w.document.querySelectorAll('#side a[data-key]')].map(a => a.dataset.key).filter(k => { b.click(); $(`#side a[data-key="${k}"]`).click(); assert.equal(open(), false, k); return w.document.body.classList.contains('nodate'); });
-  assert.deepEqual(off.sort(), ['about', 'admin', 'alerts', 'batteries', 'compare', 'europe', 'gaslink', 'owners', 'pro']);
+  assert.deepEqual(off.sort(), ['about', 'admin', 'alerts', 'batteries', 'compare', 'europe', 'gaslink', 'home', 'owners', 'pro']);
   assert.deepEqual(errors, []);
   w.close();
 });
@@ -3213,14 +3229,18 @@ test('evidence page: each finding with a number, what it points to and what the 
   assert.equal($('#pgEvidence').hidden, false);
   assert.equal($('#side [data-pg=evidence]').getAttribute('aria-current'), 'page');
   const t = text($('#evBody'));
-  assert.match(t, /1\. Constraints are the largest balancing cost ?Constraints cost £36\.5m in the 12 months to Mon, 23 Nov 2026: 87% of all balancing costs/);
+  assert.match(t, /1\. Constraints are the largest balancing cost ?[^·]*to Mon, 23 Nov 2026 · total cost over 12 months, as NESO publishes it ?Constraints cost £36\.5m in the 12 months to Mon, 23 Nov 2026: 87% of all balancing costs/);
   assert.match(t, /Lines running full \(thermal constraints\) were 90%/);
-  assert.match(t, /2\. Paying the north to turn down and the south to turn up ?On .*, NESO paid no unit in Scotland to turn down, and £[\d.]+[km]? to stations in England and Wales to turn up/);
+  assert.match(t, /2\. Paying the north to turn down and the south to turn up ?.* · total paid on one day, indicative settlement ?On .*, NESO paid no unit in Scotland to turn down, and £[\d.]+[km]? to stations in England and Wales to turn up/);
   // the fake day has no stack volumes or market index, so findings 3 and 4 are left out rather than shown empty
   assert.doesNotMatch(t, /3\. |4\. High prices/);
   assert.match(t, /5\. What it means for a household/);
-  assert.match(t, /6\. What would help, and where ?Over .*, NESO paid £0 to turn plant down, and £[\d.]+[km]? to turn plant up.*Reinforce the grid.*Batteries and storage.*Plant and demand that would gain/);
-  assert.equal(w.document.querySelectorAll('#evBody .evcard').length, 7, 'the Gate 2 briefing, the market checks and five findings');
+  assert.match(t, /6\. What would help, and where ?.* · total paid on one day, indicative settlement ?On .*, NESO paid £0 to turn plant down, and £[\d.]+[km]? to turn plant up.*Reinforce the grid.*Batteries and storage.*Plant and demand that would gain/);
+  assert.equal(w.document.querySelectorAll('#evBody .evcard').length, 7, 'four findings, what the data can\'t settle, the market checks and the Gate 2 briefing');
+  // the findings come before the records behind them, and the buttons at the top name only what is there
+  const order = [...w.document.querySelectorAll('#evBody .evcard[id]')].map(x => x.id);
+  assert.deepEqual(order, ['ev1', 'ev2', 'ev5', 'ev6', 'evChk', 'evG2']);
+  assert.deepEqual([...w.document.querySelectorAll('#evBody [data-evjump]')].map(b => b.dataset.evjump).sort(), [...order].sort());
   assert.match(text($('#evG2')), /constraints at £36\.5m in the 12 months to Mon, 23 Nov 2026, 87% of all balancing costs/, 'the briefing works the cost out from NESO\'s data');
   for (const c of w.document.querySelectorAll('#evBody .evcard:not(#evG2):not(#evChk)')) if (!/can't settle/.test(text(c))) assert.match(text(c), /What it points to.*What the data can't show/s);
   assert.ok(w.document.querySelectorAll('#evMon .pbars .l').length >= 12, 'constraint cost by month');
@@ -3242,6 +3262,10 @@ test('evidence page: market checks say what was flagged against what, with thres
   assert.doesNotMatch(text($('#evChk')), /SSE took/);
   $('#evChk [data-mchk=reset]').click();
   assert.equal(T.MCHK.conc, 0.3); assert.match(text($('#evChk')), /SSE took/);
+  // five records at first, the rest a press away; each record's explanation goes with it
+  const recs = () => [...w.document.querySelectorAll('#mchkTab tbody tr:not(.mchkwhy)')], shown = () => recs().filter(x => !x.hidden).length;
+  if (recs().length > 5) { assert.equal(shown(), 5); assert.equal(w.document.querySelectorAll('#mchkTab .mchkwhy:not([hidden])').length, 5); $('#evChk [data-more=mchk]').click(); assert.equal(shown(), recs().length); }
+  assert.match(text($('#evChk')), new RegExp(`${recs().length} records? on `));
   // every other check, on the loaded day changed by hand and seven made-up days before it
   const M = T.MODEL(), seab = M.stations.find(r => r.key === 'SEAB');
   const days = Array.from({length: 7}, (_, i) => ({D: T.shift(M.D, -7 + i), st: {SEAB: [0, 0, 0], MOWEO: [0, 2e5, 0]}}));
@@ -6602,6 +6626,72 @@ test('shorter pages: tables open on their first rows, long parts are folded, and
   for (const j of J) { assert.ok(D.getElementById(j.dataset.sitjump), j.dataset.sitjump); j.click(); assert.equal(D.activeElement.id, j.dataset.sitjump); }
 });
 
+test('home: the page as sent, before any script, is Home: its headline, its routes and no day controls', async () => {
+  const body = html.slice(html.indexOf('<body')), home = body.indexOf('<main id="pgHome">'), data = body.indexOf('<div id="pgData"');
+  assert.match(body, /^<body class="nodate">/);
+  assert.ok(home > 0 && home < data, 'Home comes first');
+  assert.match(body.slice(data, data + 90), / hidden>/, 'and the Command Centre is hidden');
+  const own = body.slice(home, body.indexOf('</main>', home));
+  assert.match(own, /<h1>See where Britain's grid is constrained/); assert.match(own, /Public energy data is available from dozens of sources/);
+  for (const k of ['siting', 'evidence', 'overview', 'area']) assert.ok(own.includes(`href="?p=${k}"`), k);
+  // a link to another page does not show Home first
+  const head = html.match(/<script>(try\{const t=[\s\S]*?)<\/script>/)[1];
+  const deep = search => { const c = new Set(); new Function('localStorage', 'location', 'document', head)({getItem: () => null}, {search}, {documentElement: {dataset: {}, classList: {add: x => c.add(x)}}}); return c.has('deep'); };
+  assert.deepEqual(['', '?p=home', '?utm_source=x', '?p=siting', '?date=2026-12-01', '?tab=cost'].map(deep), [false, false, false, true, true, true]);
+  const {w, T, $} = await openPage({url: 'https://example.test/?p=siting'});
+  assert.equal(T.PAGE(), 'siting'); assert.ok(!w.document.documentElement.classList.contains('deep')); assert.equal($('#pgHome').hidden, true);
+});
+
+test('home: a day that does not load says why, with a way to try again', async () => {
+  let down = true;
+  const {$, T, text, until} = await openPage({url: 'https://example.test/', status: () => down ? 503 : 200});
+  assert.equal(T.PAGE(), 'home'); assert.equal(T.MODEL(), null);
+  assert.match(text($('#homeBody .hmday')), /\d{4} did not load: .+Try again$/); assert.match(text($('#hmBrief')), /which did not load/);
+  down = false; $('#homeBody [data-hmact=retry]').click();
+  assert.match(text($('#homeBody .hmday')), /Loading the latest day/);
+  await until(() => T.MODEL()); assert.match(text($('#homeBody .hmday')), /to balance the grid/); assert.doesNotMatch(text($('#homeBody .hmday')), /did not load: /);
+});
+
+test('winter by default: What needs fixing and Where to build open on the saved winter, with one day as a choice that links keep', async () => {
+  const S = await import('../scripts/snapshot-daily.mjs');
+  const light = D => ({D, off: 3e6, bid: 2e6, trd: 0, st: [{k: 'SEAB', l: 'Seabank Power Limited', off: 3e6, bid: 0}, {k: 'MOWEO', l: 'Moray', off: 0, bid: 2e6}]});
+  const O = S.ownersFile(['2026-12-01', '2026-12-02', '2026-12-03'].map(light), '2026-12-04T07:45Z'), open = u => u.endsWith('/data/owners.json') ? O : undefined;
+  const p = await openPage({url: 'https://constraintiq.uk/', saved: true, open}), {$, w, T, text, until, errors} = p;
+  $('#oFrom').value = '2026-10-01'; $('#side a[data-key=siting]').click();
+  assert.match(text($('#sitBody')), /Getting this winter so far/, 'the day is not drawn first and swapped');
+  await until(() => T.getOWN());
+  await until(() => T.MODEL() && $('#sitBody [data-perv]'));
+  const tog = () => [...w.document.querySelectorAll('main:not([hidden]) [data-perv]')].map(b => [text(b), b.getAttribute('aria-pressed')]);
+  assert.match(tog()[0][0], /^Winter 2026\/27 to date: 1 Oct to 3 Dec$/); assert.equal(tog()[0][1], 'true'); assert.match(tog()[1][0], /^One day: /);
+  // the headline figures give their dates and what they are
+  assert.match(text($('#sitBody')), /Figures for Thu, 1 Oct 2026 to Thu, 3 Dec 2026: 3 days \(61 more days have no complete figures\)/);
+  assert.match(text($('#sitBody .keys')), /Paid to turn down£6\.00mTotal over 3 days, £2\.00m a day on average\. 100% in Scotland/);
+  assert.match(text($('#sitBody')), /turn-down money per MW built or being built, added up over the 3 days/);
+  // What needs fixing takes the same period; its one-day findings say so
+  $('#side a[data-key=evidence]').click();
+  assert.match(text($('#ev2')), /1 Oct 2026 to .*3 Dec 2026 · total paid over 3 days \(61 more days have no complete figures\), indicative settlement ?From .*, NESO paid £6\.00m to stations in Scotland to turn down, and £\d[^ ]* to stations in England and Wales to turn up\. On the latest day loaded/);
+  assert.match(text($('#ev6')), /100% of it to stations in Scotland/);
+  // one day, on both pages, and in the link
+  $('#evBody [data-perv=day]').click();
+  assert.equal(new URL(w.location.href).searchParams.get('basis'), 'day');
+  assert.match(text($('#ev2')), /total paid on one day/); assert.match(text($('#ev6')), /One day is not a trend/);
+  $('#side a[data-key=siting]').click();
+  assert.match(text($('#sitBody')), /Figures for one day/); assert.match(text($('#sitBody .keys')), /Total for the day/); assert.equal(tog()[1][1], 'true');
+  assert.equal(T.sitSource().kind, 'day');
+  $('#side a[data-key=area]').click(); assert.equal(T.sitSource().kind, 'period', 'the choice is these two pages\' own');
+  $('#side a[data-key=siting]').click(); $('#sitBody [data-perv=period]').click();
+  assert.equal(new URL(w.location.href).searchParams.get('basis'), null); assert.equal(T.sitSource().kind, 'period');
+  assert.deepEqual(errors, []);
+  // a link to the one day opens on it
+  const q = await openPage({url: 'https://constraintiq.uk/?p=home&basis=day', saved: true, open});
+  q.$('#oFrom').value = '2026-10-01'; q.$('#side a[data-key=evidence]').click();
+  await q.until(() => q.T.getOWN() && q.T.MODEL() && q.$('#evBody [data-perv]'));
+  assert.equal(q.$('#evBody [data-perv=day]').getAttribute('aria-pressed'), 'true');
+  // no saved winter: the day, as before
+  const n = await openPage({url: 'https://constraintiq.uk/?p=siting', saved: true, open: u => /owners\.json$/.test(u) ? {v: 0} : undefined});
+  await n.until(() => /Figures for one day/.test(n.$('#sitBody').textContent)); assert.equal(n.$('#sitBody [data-perv]'), null);
+});
+
 test('films: the welcome film on Home waits to be pressed, keeps playing through a redraw and pauses on leaving', async () => {
   const {stat} = await import('node:fs/promises');
   const {w, $, T} = await openPage({url: 'https://example.test/?p=home'});
@@ -6611,7 +6701,7 @@ test('films: the welcome film on Home waits to be pressed, keeps playing through
   const v = $('#hmFilm video'); assert.equal(v.getAttribute('src'), 'films/welcome.mp4'); assert.ok(v.hasAttribute('playsinline') && v.hasAttribute('controls') && !v.hasAttribute('muted'));
   T.renderHome(); T.renderHome();
   assert.equal($('#hmFilm video'), v, 'the same player after a redraw');
-  const ids = [...$('#homeBody').children].map(x => x.id); assert.equal(ids.indexOf('hmFilm'), 1, 'under the opening'); assert.equal(ids.indexOf('hmBrief'), 2); assert.equal(ids.filter(Boolean).length, new Set(ids.filter(Boolean)).size);
+  const ids = [...$('#homeBody').children].map(x => x.id); assert.equal(ids.indexOf('hmRoutes'), 1, 'the routes under the opening'); assert.equal(ids.indexOf('hmFilm'), 2); assert.equal(ids.indexOf('hmBrief'), 3); assert.equal(ids.filter(Boolean).length, new Set(ids.filter(Boolean)).size);
   let paused = 0; Object.defineProperty(v, 'paused', {get: () => false}); v.pause = () => paused++;
   w.document.querySelector('#side a[data-key="overview"]').click(); assert.equal(paused, 1);
 });
