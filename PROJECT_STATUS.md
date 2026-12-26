@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 26 December 2026, after task 6 of the second adoption package.
+Last updated: 26 December 2026, after task 11 of the second adoption package.
 
 ## Current position
 
@@ -1049,9 +1049,7 @@ Task 5 of the second adoption package, approved by the owner. Live since 26 Dece
 
 ## What needs fixing: a daily record, six parts and a report (26 December 2026)
 
-Tasks 8, 9 and 10 of the second adoption package, approved by the owner. Not live until its pull request is merged and
-the daily job has run once, which writes the record the page reads. Until then the page works as it did, on the period
-and the loaded day, and says the record did not load.
+Tasks 8, 9 and 10 of the second adoption package, approved by the owner. Live since 26 December 2026 (PR 98).
 
 - **A daily record** (`/data/findings.json`): for each saved day since 1 October 2026, the money by region, gas against
   batteries, the stations over the price rule, and whether each finding held. On the 86 days to 25 December 2026:
@@ -1068,3 +1066,27 @@ and the loaded day, and says the record did not load.
   still leads to each part, and the first finding still starts on the first screen.
 - Not checked: a real phone, the Windows app. The Windows app and copies elsewhere have no daily record, so How often is
   left out there and says so.
+
+## Forecasts with a tested range (26 December 2026)
+
+Task 11 of the second adoption package, approved by the owner. Not live until its pull request is merged and the daily
+job has run once (about six minutes longer than usual). Until then the forecasts are shown without ranges, and the page
+says so.
+
+- **48h forecasts shades an 80% range** around NESO's demand forecast and Elexon's wind and solar forecasts, worked out
+  from how far the same forecasts missed over the last 60 days at the same number of hours ahead. Tomorrow's peak shows
+  its range too.
+- **Every range is tested on days not used to set it**, on forecasts published four times a day from 15 October 2022 to
+  23 December 2026. The page gives the share that held, the average width and the number of half-hours, by time of day,
+  hours ahead, season and size, with a CSV.
+- **What held** (the target was 75% to 85%): demand 78.4% overall, 78 to 79% in every three-hour block and 77 to 80% in
+  every season; wind 78.4%, 78 to 79% at every lead time; solar 77.2%.
+- **What did not, so no range is shown**: wind forecasts of 20 GW or more (69.7%), solar in winter (74.4%), and demand
+  from 09:00 to 15:00 a day and a half ahead (71 to 73%). The page names the test that failed.
+- **Christmas and bank holidays** held only 67% with ordinary ranges, so they use the misses of earlier holidays, which
+  held 78%.
+- **Found on the way**: NESO's record of its own day-ahead forecasts no longer matches what Elexon published since
+  18 December 2026. The ranges use Elexon's archive. "NESO, corrected" still learns from that record; not yet looked at.
+- ConstraintIQ's own demand forecast has no range yet: its record starts on 10 December 2026.
+- No page address, download name or saved item changed.
+- Not checked: a real phone, the Windows app.

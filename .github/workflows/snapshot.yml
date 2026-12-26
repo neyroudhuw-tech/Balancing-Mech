@@ -54,6 +54,11 @@ jobs:
       - name: Power and gas prices
         continue-on-error: true
         run: node scripts/gaslink-daily.mjs snap/gaslink.csv
+      # the tested ranges on the 48h forecasts page; the first run reads four years of forecasts (about six minutes)
+      - name: Forecast ranges
+        continue-on-error: true
+        timeout-minutes: 20
+        run: node scripts/ranges-daily.mjs snap/ranges.json snap/ranges-state.json
       - name: Replace the snapshots branch
         run: |
           cd snap
