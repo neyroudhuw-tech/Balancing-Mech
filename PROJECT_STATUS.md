@@ -1113,8 +1113,8 @@ Task 12 of the second adoption package, the last, approved by the owner. Live si
 
 ## Five changes from the full review (27 December 2026)
 
-Approved by the owner on 27 December. Not live until the pull request is merged and the daily job has run once (the plain
-pages and the example report say little or "being made" until then).
+Approved by the owner on 27 December. Live since 27 December 2026 (PR 101), and checked on the live site at desktop and phone
+size; not on a real phone or in the Windows app.
 
 - **Five main pages can be found and read without the page's script**: Where to build, What needs fixing, Battery revenue,
   How we check figures and Pro each have a title, description, preview and plain address of their own, with the page's own
