@@ -1,4 +1,4 @@
-// The live grid map (app/grid-map.html, a test page): its files, its clock and its sums.
+// The live grid map (app/grid-map.html, /grid-map): its files, its clock and its sums.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -10,14 +10,16 @@ const data = JSON.parse(read('app/grid-map.json'));
 const part = js.slice(js.indexOf('const HALF='), js.indexOf('const lastGen='));
 const T = new Function('DATA', part + '\nreturn {lon, mid0, spOf, shift, moves, plans, keyOf, HALF}')(data);
 
-test('grid map: kept out of search, runs only its own script, reads only Elexon and NESO', () => {
-  assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
+test('grid map: linked from the Live grid, runs only its own script, reads only Elexon and NESO', () => {
+  assert.doesNotMatch(html, /noindex|\(test\)/);
+  assert.match(html, /© Elexon Limited copyright and database right/);
+  assert.match(html, /Supported by National Energy SO Open Data/);
   assert.match(html, /script-src 'self';/);
   assert.match(html, /connect-src 'self' https:\/\/data\.elexon\.co\.uk https:\/\/api\.neso\.energy;/);
   assert.equal((html.match(/<script/g) || []).length, 1);
   assert.doesNotMatch(html, /\son\w+=/);
   assert.match(html, /© OpenStreetMap contributors/);
-  assert.doesNotMatch(site, /grid-map/);
+  assert.match(site, /<p class="small" id="gridMapLnk"><a href="\/grid-map">/);
 });
 
 test('grid map: the lines, boundaries and stations are there', () => {

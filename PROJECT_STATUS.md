@@ -1167,13 +1167,14 @@ showed the message for nearly 7 seconds.
   computer as the page opened, because its day controls arrived late. They are now in place before the page is first drawn.
 - Not checked: a real phone, the Windows app.
 
-## Live grid map (test page, 27 December 2026)
+## Full-screen grid map (27 December 2026)
 
-A dark, full-screen map of the GB grid with the real routes of the transmission lines, on a test branch only: nothing on the
-live site links to it or has changed.
+A dark, full-screen map of the GB grid with the real routes of the transmission lines, at
+constraintiq.uk/grid-map and linked from the Live grid page. Tried first on a test link, then approved by the owner. The Live
+grid page keeps everything it had.
 
 - `app/grid-map.html`, `grid-map.js` and `grid-map.json`. It reads Elexon and NESO directly every 5 minutes, and replays the
   last 24 hours or any day since 2019. A feed that fails is named and its figures say so, never zero.
 - Lines take a colour only at a boundary NESO has published a forecast for. Nobody publishes live flow on each line.
 - NESO published no boundary forecasts for 26 to 28 December 2026, so the page says "No forecast published".
-- Not checked: a real phone, Safari, the Windows app. Not decided: whether it becomes the Live grid page.
+- Not checked: a real phone, Safari, the Windows app.

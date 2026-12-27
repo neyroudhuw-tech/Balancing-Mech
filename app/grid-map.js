@@ -1,4 +1,4 @@
-// The live grid map (test page): dark, full-screen, with the real routes of GB's transmission lines.
+// The live grid map (constraintiq.uk/grid-map): dark, full-screen, with the real routes of GB's transmission lines.
 // Shapes, lines and stations: grid-map.json. Everything else is read live from Elexon and NESO.
 (async()=>{
 'use strict';
@@ -160,6 +160,7 @@ async function freq(){if(!cur?.live||busy)return;const n=Date.now();try{const F=
 function stop(){playing=false;clearTimeout(nextT);$('play').textContent='Play'}
 async function step(){if(!playing)return;const end=RNG.S.length-1;if(pos>=end){stop();return}if(pos+2<=end&&!(RNG.live&&pos+2===end))load(RNG.S[pos+2],false).catch(()=>{});const t=Date.now();await go(pos+1,true);if(playing)nextT=setTimeout(step,Math.max(150,900-(Date.now()-t)))}
 function start(){
+ $('yr').textContent=lon(Date.now()).d.slice(0,4);
  $('sp').oninput=e=>{stop();go(+e.target.value)};
  $('play').onclick=async()=>{if(playing){stop();return}playing=true;$('play').textContent='Pause';if(pos>=RNG.S.length-1)await go(0,true);step()};
  $('go').onclick=()=>RNG.live?(stop(),go(RNG.S.length-1,true)):setRange('');

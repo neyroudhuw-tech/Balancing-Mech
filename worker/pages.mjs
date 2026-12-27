@@ -155,7 +155,7 @@ ${tbl(m.price, r => `<td class="n"><b>£${fmtN(r.price)}</b></td><td class="n hi
 
 export function sitemap(idx, stations) {
   const u = (p, d) => `<url><loc>${esc(SITE + p)}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`;
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${u('/', idx[0]?.D)}${[...Object.values(PLAIN_PAGES), EXAMPLE].map(p => u(p, idx[0]?.D)).join('')}${u('/league', idx[0]?.D)}${idx.map(x => u('/day/' + x.D, x.made?.slice(0, 10))).join('')}${stations.map(s => u(stHref(s.k), s.last)).join('')}</urlset>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${u('/', idx[0]?.D)}${[...Object.values(PLAIN_PAGES), EXAMPLE].map(p => u(p, idx[0]?.D)).join('')}${u('/league', idx[0]?.D)}${u('/grid-map')}${idx.map(x => u('/day/' + x.D, x.made?.slice(0, 10))).join('')}${stations.map(s => u(stHref(s.k), s.last)).join('')}</urlset>`;
 }
 export function rss(idx) {
   const item = x => `<item><title>${esc(`${dayWords(x.D)}: ${fmtM(x.total)} to balance the grid`)}</title><link>${SITE}/day/${x.D}</link><guid>${SITE}/day/${x.D}</guid><pubDate>${new Date(x.made || x.D).toUTCString()}</pubDate><description>${esc(`NESO paid ${fmtM(x.off)} to turn plant up${x.top ? `, most to ${x.top.n} (${fmtM(x.top.off)})` : ''}, and ${fmtM(x.down)} to turn plant down in Scotland.${x.brief ? ` ${x.brief.h}: ${x.brief.fig}.` : ''} Indicative settlement.`)}</description></item>`;

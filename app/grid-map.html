@@ -1,6 +1,8 @@
 <!DOCTYPE html>
-<html lang="en-GB"><head><meta charset="utf-8"><title>Live grid map (test): ConstraintIQ</title>
-<meta name="robots" content="noindex, nofollow">
+<html lang="en-GB"><head><meta charset="utf-8"><title>GB grid map, live: ConstraintIQ</title>
+<meta name="description" content="Great Britain's power grid live on one map: the real routes of the transmission lines, power stations, links to other countries, frequency and NESO's instructions, with replay of any day since 2019.">
+<link rel="canonical" href="https://constraintiq.uk/grid-map">
+<meta property="og:title" content="GB grid map, live"><meta property="og:description" content="Great Britain's power grid live on one map: the real routes of the transmission lines, power stations, links to other countries, frequency and NESO's instructions, with replay of any day since 2019."><meta property="og:url" content="https://constraintiq.uk/grid-map"><meta property="og:image" content="https://constraintiq.uk/og.png"><meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://data.elexon.co.uk https://api.neso.energy; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -11,7 +13,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Inter,system-ui,sans-serif;display:grid;grid-template:52px minmax(0,1fr)/344px minmax(0,1fr);overflow:hidden}
 h1,h2,h3{margin:0;font-family:"Space Grotesk",Inter,sans-serif}b,.n{font-variant-numeric:tabular-nums}
 header{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 14px;background:var(--pan);border-bottom:1px solid var(--line)}
-h1{flex:none;font-size:18px;white-space:nowrap}h1 span{color:var(--green)}#pv{color:var(--near);border:1px solid #6d561f;border-radius:6px;padding:3px 9px;white-space:nowrap}
+h1{flex:none;font-size:18px;white-space:nowrap}h1 span{color:var(--green)}h1 a{color:inherit;text-decoration:none}a{color:var(--green)}a:focus-visible{outline:2px solid var(--green);outline-offset:2px}#pv{color:var(--near);border:1px solid #6d561f;border-radius:6px;padding:3px 9px;white-space:nowrap}
 .seg{display:flex;margin-left:auto;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:3px;flex:none}
 button{font:600 13px Inter,sans-serif;color:var(--ink);background:var(--raise);border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 13px;cursor:pointer}
 .seg button{background:none;border:0;color:var(--ink2);min-height:32px;border-radius:6px}.seg button[aria-pressed=true]{background:var(--green);color:#04140d}
@@ -39,15 +41,15 @@ main{grid-column:2;grid-row:2;position:relative;overflow:hidden}#map{position:ab
 #when{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#when button{min-height:36px}#go[hidden]{display:none}input[type=date]{background:var(--raise);color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 8px;font:16px Inter,sans-serif}#lab{white-space:nowrap}
 @media(max-width:999px){#lab{display:none}#when button,input[type=date]{min-height:44px}}
 </style></head><body>
-<header><h1><span>Constraint</span>IQ grid map</h1><div id="pv" role="status">Loading the live grid…</div><div class="seg" id="seg" role="group" aria-label="What the map shows"><button data-v="volt" aria-pressed="true">Voltage</button><button data-v="bnd" aria-pressed="false">Boundaries</button><button data-v="gen" aria-pressed="false">Generation</button></div></header>
+<header><h1><a href="/?p=live" aria-label="Back to the Live grid on ConstraintIQ">‹ <span>Constraint</span>IQ</a> grid map</h1><div id="pv" role="status">Loading the live grid…</div><div class="seg" id="seg" role="group" aria-label="What the map shows"><button data-v="volt" aria-pressed="true">Voltage</button><button data-v="bnd" aria-pressed="false">Boundaries</button><button data-v="gen" aria-pressed="false">Generation</button></div></header>
 <main><canvas id="map" tabindex="0" role="img" aria-label="Map of Great Britain's transmission lines, power stations, interconnectors and grid boundaries"></canvas>
 <details class="box" id="key" open><summary>Key</summary><div id="keyb"></div></details>
 <section class="box" id="card" aria-live="polite"></section>
-<div id="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zr" aria-label="Show all of Great Britain">GB</button></div>
+<div id="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zr" aria-label="GB: show all of Great Britain">GB</button></div>
 <section class="box" id="time"><div id="bar"><button id="play">Play</button><div id="when"><div id="clock"></div><span id="lab"></span><button id="go" hidden>Back to live</button><input type="date" id="day" aria-label="Replay an earlier day"></div><div id="cr">© OpenStreetMap contributors · Natural Earth · Elexon BMRS · NESO</div></div><canvas id="chart" aria-hidden="true"></canvas><input type="range" id="sp" min="0" max="47" aria-label="Half-hour of the day"></section></main>
 <aside><p id="msg" role="status"></p><section><div class="h"><h2>Frequency</h2><span>Normal range 49.80 to 50.20</span></div><div id="hz"></div><canvas id="fq" aria-hidden="true"></canvas></section>
 <section><div class="h"><h2>Boundaries</h2><span>Forecast flow against limit</span></div><div id="bnd"></div><p class="note">NESO's day-ahead forecast, before balancing actions. The white mark is 100% of the limit.</p></section>
 <section><div class="h"><h2>Interconnectors</h2><span id="net"></span></div><div id="ics"></div></section>
 <section><div class="h"><h2>Generation and imports</h2><b id="tot" style="color:var(--ink)"></b></div><div id="st"></div><div id="mix"></div><p class="note">Metered on the transmission system, so rooftop and most local solar is not included.</p></section>
-<section><div class="h" style="margin:0"><h2>NESO's instructions</h2></div><div id="mv"></div></section></aside>
+<section><div class="h" style="margin:0"><h2>NESO's instructions</h2></div><div id="mv"></div></section><section class="note" style="margin:0"><p style="margin:0 0 8px">Contains BMRS data © Elexon Limited copyright and database right <span id="yr">2026</span> (<a href="https://www.elexon.co.uk/bsc/operations-settlement/bsc-central-services/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/">licence</a>). Supported by National Energy SO Open Data. Line routes: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (ODbL). Coastline: Natural Earth.</p><p style="margin:0"><a href="/?p=live">Live grid</a> · <a href="/?p=about">About, sources and terms</a></p></section></aside><noscript>This map needs a browser that runs its script. <a href="/">ConstraintIQ's home page</a></noscript>
 <script src="grid-map.js"></script></body></html>
