@@ -179,7 +179,7 @@ export async function pages(req, env) {
   // this winter by station and the last 30 days by battery, already added up, for League tables and Battery revenue
   // how often each finding held, and what the dashboard opens on: a day's source rows, the last month's day totals and the unit list
   // (and the winter as it stood on a day, for a site report's link: owners/<date>)
-  const sv = p.match(/^\/data\/(owners\/\d{4}-\d\d-\d\d|owners|batteries|findings|light|ref|day\/(\d{4}-\d\d-\d\d))\.json$/);
+  const sv = p.match(/^\/data\/(owners\/\d{4}-\d\d-\d\d|owners|batteries|skips|findings|light|ref|day\/(\d{4}-\d\d-\d\d))\.json$/);
   if (sv) {
     const r = await snap(env, sv[2] ? `/full/${sv[2]}.json` : `/${sv[1]}.json`, 'raw');
     return new Response(r ? r.body : 'null', {status: r ? 200 : 404, headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': `public, max-age=${r ? 600 : 30}`}});

@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 27 December 2026, after four changes from the change review.
+Last updated: 27 December 2026, after battery skip rates.
 
 ## Current position
 
@@ -43,6 +43,16 @@ Last updated: 27 December 2026, after four changes from the change review.
 | WP-033 Performance and Accessibility | Complete on the branch; awaiting merge (docs/PERFORMANCE_AND_ACCESSIBILITY.md) |
 
 ## Completed tasks
+
+### Battery skip rates (27 December 2026)
+
+- Battery revenue shows how often NESO skipped batteries that were cheap enough to use, turning up and down, beside gas,
+  by month since December 2024 and by battery, from NESO's skip rates (stage 5, post system action). New data product.
+- Checked against NESO's files: 27 November to 26 December 2026, 93,378 of 184,195 MWh turning up (51%) and 64,742 of
+  132,070 MWh turning down (49%); Thurrock 65% and 56%.
+- Known limits: NESO's method ignores a battery's charge and the reserve it holds; 87 battery units (31,377 MWh skipped)
+  are not in the battery list, so they count in the Great Britain figures only.
+- Next: NESO's skips behind constraints, by boundary; then local grid headroom on Where to build.
 
 ### Small print (26 December 2026)
 
