@@ -48,6 +48,7 @@ refused with 403, so one query per year).
 | Day-ahead constraint flows and limits, resource `38a18ec1-9e40-465d-93fb-301e80fd1352` (`BOUND_RES`) | Boundary flow and limit (live map, daily brief) | `loadLive`, `bndSql`/`bndDay` |
 | `daily-balancing-costs-balancing-services-use-of-system` | Daily balancing cost by category | `loadCosts` |
 | `constraint-breakdown` | Constraint cost breakdown | `loadCosts` |
+| 24-month constraint cost forecast `28b85d3f-a1cc-4bb9-80af-600f2cca266a` and limits `3c359e33-3dac-4bdd-87d1-efbf4cbc2f07` | What NESO expects constraints to cost (Where to build) | `loadC24` |
 | `bsuos-fixed-tariffs` | BSUoS tariffs, early warning gauge | `loadCosts` |
 | Day Ahead Half Hourly Demand Forecast Performance, `08e41551-80f8-4e28-a416-ea473a695db9` | NESO's 09:30 forecast record (NESO, corrected) | `loadNesoHist` |
 | `embedded-wind-and-solar-forecasts` (archives) and current `db6c038f-98af-4570-ab60-24d71ebd0ae5` (`EMB_NOW`) | Embedded solar and wind forecasts (demand model v4/v5) | `loadEmb` |

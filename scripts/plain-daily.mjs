@@ -23,7 +23,7 @@ const ORIGIN = 'https://constraintiq.uk', RAW = /^https:\/\/raw\.githubuserconte
 // whose words are the content (asText)
 const KEEP_DAYS = 3;
 export const PAGES = {
-  siting: {el: '#pgSiting', must: '#sitRegT table', drop: '.scrbox,.sbxcall,p:has([data-ex])', cut: ['#sitMapH', '#simSec', '#sitCurt']},
+  siting: {el: '#pgSiting', must: '#sitRegT table', should: ['#c24T table'], drop: '.scrbox,.sbxcall,p:has([data-ex])', cut: ['#sitMapH', '#simSec', '#sitCurt']},
   batteries: {el: '#pgBattRev', must: '#brStreams table', should: ['#brSkipT table'], cut: ['#brCmp', 'Revenue over time'], keys: [0, 3, 4]},
   checks: {el: '#pgChecks', must: '#ckHand', asText: '#ckEst button'},
   pro: {el: '#pgPro', must: '#pvExBody .excards', drop: '#pvFilm'},
@@ -148,7 +148,7 @@ async function main(folder, only) {
   const local = p => { const f = join(folder, p); return existsSync(f) ? new Response(readFileSync(f), {headers: {'content-type': 'application/json'}}) : new Response('null', {status: 404}); };
   const vc = new VirtualConsole();
   vc.on('error', m => process.stderr.write('page: ' + String(m).slice(0, 200) + '\n'));
-  const T = {noProxy: true, costs: true, watch: true, skips: true};
+  const T = {noProxy: true, costs: true, watch: true, c24: true, skips: true};
   const dom = new JSDOM(html, {url: `${ORIGIN}/?p=${list[0]}`, runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc, beforeParse(w) {
     w.__bmwTest = T;
     w.ResizeObserver = class { observe() {} disconnect() {} };

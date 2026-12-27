@@ -18,6 +18,8 @@ import {bngToLatLon} from '../scripts/build-batteries.mjs';
 import {pipelineRows} from '../scripts/build-pipeline.mjs';
 import {sync as syncTec} from '../scripts/sync-tec.mjs';
 import {queueRows, techOf, windowOf} from '../scripts/build-tec.mjs';
+import {sync as syncPlans} from '../scripts/sync-plans.mjs';
+import {planRows, areaName, MEASURES} from '../scripts/build-plans.mjs';
 import {mergeChanges} from '../scripts/admin-write.mjs';
 
 const html = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
@@ -200,7 +202,7 @@ async function openPage(opts = {}) {
   virtualConsole.on('error', m => logs.push(String(m)));
   virtualConsole.on('jsdomError', e => errors.push(e.message));
   const dom = new JSDOM(opts.html || html, {url: opts.url || 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(w) {
-    w.__bmwTest = {saved: !!opts.saved, timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, f48: !!opts.f48, ranges: !!opts.ranges, watch: !!opts.watch, chk: !!opts.chk, skips: !!opts.skips, demDays: opts.demDays, demFc: opts.demFc};
+    w.__bmwTest = {saved: !!opts.saved, timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, f48: !!opts.f48, ranges: !!opts.ranges, watch: !!opts.watch, chk: !!opts.chk, c24: !!opts.c24, skips: !!opts.skips, demDays: opts.demDays, demFc: opts.demFc};
     if (opts.bmw) w.bmw = opts.bmw(w);
     w.ResizeObserver = class { observe() {} disconnect() {} };
     // WebCrypto and text encoding, as browsers have them (Pro keys are checked with Ed25519)
@@ -270,6 +272,15 @@ async function openPage(opts = {}) {
             const t = `${D}T${String(i >> 1).padStart(2, '0')}:${i % 2 ? '30' : '00'}:00`;
             records.push({bg: 'SCOTEX', bt: t, bl: 5000, bf: String(i < 24 ? 5600 : 3000)}, {bg: 'FLOWSTH', bt: t, bl: 10000, bf: '4000'});
           }
+          return Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result: {records}})});
+        }
+        // NESO's 24-month forecasts: two runs, £100m a month in the first and £110m in the second, and a dip in one week's limit
+        if (opts.c24 && /resource_id=(28b85d3f|3c359e33)/.test(url)) {
+          const lim = url.includes('3c359e33');
+          if (opts.c24 === 'fail' || (opts.c24 === 'nolim' && lim)) return Promise.resolve({ok: false, status: 503, json: async () => ({})});
+          const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], nm = i => `${M[i % 12]}-${26 + Math.floor(i / 12)}`;
+          const records = lim ? Array.from({length: 53}, (_, i) => ({YEAR: String(i ? 2027 : 2026), 'Week No': String(i || 53), SCOTEX: i === 20 ? 3300 : 5000, SEIMPPR2: 6000, FLOWSTH: ''}))
+            : [[9, 100], [10, 110]].flatMap(([run, c]) => Array.from({length: 24}, (_, i) => ({'Model Month': nm(run), 'Forecast Month': nm(run + 1 + i), 'Forecast Constraint Cost': String(i === 11 ? c * 2 : c), 'Forecast Constraint Volume': '-500'})));
           return Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result: {records}})});
         }
         const fc = opts.costs && !opts.costsFail && fakeCosts(url);
@@ -3040,6 +3051,74 @@ test('where to build: the wind farms turned down most, with their volumes and a 
   assert.ok($('#sitBody [data-cardimg="#sitRegT"]'), 'the region table can be copied too');
   assert.deepEqual(errors, []);
   w.close();
+});
+
+test('local plans: the page matches data/local-plans.csv, and the plan\'s building blocks are added up by area', () => {
+  const r = syncPlans();
+  assert.equal(r.changed, false, 'run npm run plans:sync');
+  assert.deepEqual(r.problems, []);
+  assert.equal(r.n, 231);
+  assert.deepEqual(Object.keys(MEASURES), ['batt', 'solar', 'wind', 'ev', 'hp']);
+  assert.equal(typeof planRows, 'function'); assert.ok(areaName('Errochty'));
+});
+
+test('local plans: the map, the areas, the projects beside them, the link and what the page says they are', async () => {
+  const text = e => e.textContent.replace(/\s+/g, ' ').trim();
+  const {w, T, $, errors} = await openPage({url: 'https://constraintiq.uk/?p=siting&view=plan&measure=solar&year=2035&local=_P'});
+  await until(() => T.MODEL() && $('#planTbl'));
+  const pressed = () => [...w.document.querySelectorAll('#planCtl [aria-pressed=true]')].map(text), q = () => new URL(w.location.href).searchParams;
+  assert.deepEqual(pressed(), ['Solar', 'By 2035']); assert.equal($('#planG').value, '_P');
+  const all = T.planAreas(); assert.equal(all.length, 231); assert.equal(w.document.querySelectorAll('#planMap path[data-tip]').length, 231);
+  // regions add up to Great Britain, and each area's own middle finds a place in the plan
+  const gb = T.planScope(''), regs = [...new Set(all.map(a => a.g))]; assert.equal(regs.length, 14);
+  for (let i = 0; i < 5; i++) assert.ok(Math.abs(regs.reduce((t, g) => t + T.planScope(g).v[i][1], 0) - gb.v[i][1]) < 1e-3);
+  assert.equal(T.planAt(57.54, -2.95).g, '_P'); assert.equal(T.planAt(50, -20), null, 'far out at sea is no area');
+  // choosing an area: it is named, remembered, in the link, and brings its region
+  $('#planTbl [data-plid]').click(); const a = all.find(x => x.id === T.PLN.a);
+  assert.equal(a.g, '_P'); assert.match(text($('#planSide h3')), new RegExp('^' + a.name)); assert.equal(q().get('local'), a.id); assert.equal(q().get('view'), 'plan');
+  assert.equal(JSON.parse(w.localStorage.getItem('bmw_plan')).a, a.id);
+  $('#planCtl [data-plm=ev]').click(); assert.deepEqual(pressed(), ['Electric cars and vans', 'By 2035']); assert.equal(T.planPoints().length, 1, 'no planning database for cars');
+  $('#planG').value = ''; $('#planG').dispatchEvent(new w.Event('change', {bubbles: true})); assert.equal(T.PLN.a, ''); assert.equal(q().get('local'), null);
+  // what it is, and what it leaves out
+  const body = text($('#sitBody')); assert.match(body, /a pathway for networks to plan by, not a prediction/i); assert.match(body, /connected straight to the transmission network/);
+  // the queue's chips take the link over
+  $('#sitBody [data-g2t=batt]').click(); assert.equal(q().get('view'), 'gate2');
+  // the region screen and the site report carry it
+  assert.match(text($('#scrOut')), /What's planned on local networks here/);
+  assert.deepEqual(errors, []);
+  w.close();
+});
+
+test('local plans: a link with a made-up area or measure is ignored', async () => {
+  const {w, T, $, errors} = await openPage({url: 'https://constraintiq.uk/?p=siting&view=plan&measure=coal&year=1999&local=%3Cb%3E'});
+  await until(() => T.MODEL() && $('#planTbl'));
+  assert.deepEqual({...T.PLN}, {m: 'batt', y: 2030, g: '', a: '', on: true}); assert.deepEqual(errors, []);
+  w.close();
+});
+
+test('NESO 24-month forecast: units, runs, weeks and what it is set beside', async () => {
+  const text = e => e.textContent.replace(/\s+/g, ' ').trim();
+  const {w, T, $, errors} = await openPage({url: 'https://constraintiq.uk/?p=siting&view=forecast', c24: true, costs: true});
+  await until(() => T.MODEL() && T.C24.runs && T.C24.lim && $('#c24LT'));
+  assert.equal(T.wkStart(2026, 53), '2026-12-28'); assert.equal(T.wkStart(2027, 1), '2027-01-04'); assert.equal(T.mKey('Jan-27'), '2027-01'); assert.equal(T.mKey('Foo-27'), '');
+  const X = T.c24Facts(); assert.equal(X.run, '2026-11'); assert.equal(X.prev, '2026-10'); assert.equal(X.F['2027-01'].cost, 110e6); assert.equal(X.F['2027-01'].vol, 500e3);
+  assert.equal(X.first, 110e6 * 13, '£m, with one month at twice the rest'); assert.equal(X.same.length, 23);
+  const b = text($('#c24Body')); assert.match(b, /NESO expects constraints to cost £1\.43bn across Great Britain over the 12 months from December 2026 to November 2027/); assert.match(b, /3,300 MW/);
+  assert.match(b, /North to the Midlands.*Not published/s, 'a boundary with no limit is not zero');
+  assert.match(text($('#sitBody')), /NESO does not split it by region or boundary/);
+  $('#c24Body [data-c24b=SEIMPPR23]').click(); assert.match(text($('#c24Body [aria-pressed=true]')), /Into SE/);
+  assert.deepEqual(errors, []);
+  w.close();
+});
+
+test('NESO 24-month forecast: a part that does not load is named, and the other still shows', async () => {
+  const text = e => e.textContent.replace(/\s+/g, ' ').trim();
+  const a = await openPage({url: 'https://constraintiq.uk/?p=siting', c24: 'nolim'});
+  await until(() => a.T.MODEL() && a.T.C24.runs && a.T.C24.limErr && a.$('#c24Body .err'));
+  assert.match(text(a.$('#c24Body')), /NESO expects constraints to cost/); assert.match(text(a.$('#c24Body .err')), /boundary limits did not load/); a.w.close();
+  const f = await openPage({url: 'https://constraintiq.uk/?p=siting', c24: 'fail'});
+  await until(() => f.T.MODEL() && f.T.C24.err && f.T.C24.limErr && f.$('#c24Body .err'));
+  assert.match(text(f.$('#c24Body')), /cost forecast did not load.*boundary limits did not load/s); assert.doesNotMatch(text(f.$('#c24Body')), /£0/); f.w.close();
 });
 
 test('the connection queue in the page matches data/tec-queue.csv, and register rows are added up by area, technology and date', () => {
@@ -7178,7 +7257,7 @@ test('shorter pages: tables open on their first rows, long parts are folded, and
   // Where to build: the full assessment is folded, and the contents row leads to parts that exist
   D.querySelector('#side a[data-key="siting"]').click();
   assert.equal($('[data-fold=asm]').open, false); assert.ok($('[data-fold=asm] #asmH'));
-  const J = [...D.querySelectorAll('[data-sitjump]')]; assert.equal(J.length, 7);
+  const J = [...D.querySelectorAll('[data-sitjump]')]; assert.equal(J.length, 9);
   for (const j of J) { assert.ok(D.getElementById(j.dataset.sitjump), j.dataset.sitjump); j.click(); assert.equal(D.activeElement.id, j.dataset.sitjump); }
 });
 

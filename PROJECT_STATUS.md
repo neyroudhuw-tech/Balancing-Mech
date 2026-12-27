@@ -54,6 +54,12 @@ Last updated: 27 December 2026, after battery skip rates.
   are not in the battery list, so they count in the Great Britain figures only.
 - Next: NESO's skips behind constraints, by boundary; then local grid headroom on Where to build.
 
+### Local plans and NESO's 24-month forecast (27 December 2026)
+
+- Where to build has two new parts: what NESO's first regional energy plan has on local networks in 231 areas, beside the projects in planning there, and NESO's own two-year forecast of constraint costs and weekly boundary limits.
+- The site report, the region screen, three data products and the data catalogue carry them.
+- Outstanding: NESO gives no regional split of its cost forecast; headroom at local substations is still not in the data; the plan is replaced when NESO publishes its full regional plans (due by the end of 2028).
+
 ### Small print (26 December 2026)
 
 - Cut about 25 notes on how the page downloads, saves or avoids fetching data, how to zoom a map, and repeated descriptions. The welcome film's note is now "Figures to 24 December 2026, may be revised."
