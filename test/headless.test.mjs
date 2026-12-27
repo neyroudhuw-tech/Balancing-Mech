@@ -7328,7 +7328,7 @@ test('contact: every email link goes to the address for its purpose, with a subj
   for (const [to, sub] of all) {
     assert.match(to, /^(corrections|enquiries)@constraintiq\.uk$/);
     // corrections are about figures and owners; Pro, access and anything else go to enquiries, and say what they are about
-    if (to.startsWith('enquiries')) assert.match(sub, /^ConstraintIQ( Pro)?: (enquiry|early access|register interest)$/);
+    if (to.startsWith('enquiries')) assert.match(sub, /^ConstraintIQ( Pro)?: (enquiry|early access|register interest|ask for a demo)$/);
     else assert.ok(!sub || /^(Ownership correction: |ConstraintIQ: a correction$)/.test(sub), sub);
   }
   assert.match([...seen.home].join(), /enquiries@constraintiq\.uk\|ConstraintIQ Pro: early access/); assert.match([...seen.pro].join(), /enquiries@constraintiq\.uk\|ConstraintIQ Pro: register interest/);
