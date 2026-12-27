@@ -21,6 +21,7 @@ The website is **ConstraintIQ** (constraintiq.uk; called BM Winners until Decemb
 - `data/batteries.csv`: one row per battery station (from Elexon's unit list) with proposed links to REPD and the TEC register; see Batteries. Built by `scripts/build-batteries.mjs`; `data/batteries-review.csv` holds verdicts on single links; `data/batteries-meta.json` the register editions; `data/batteries-SOURCES.txt` the licences.
 - `data/battery-pipeline.csv`: every GB battery project in REPD that is operating, under construction, consented or in planning, with its site (`data/pipeline-meta.json` the edition). Built by `scripts/build-pipeline.mjs`; never hand-edit it. `scripts/sync-pipeline.mjs` writes `PIPE` between `PIPELINE:BEGIN` and `PIPELINE:END`. See Where to build.
 - `data/area-projects.csv`: every renewable and storage project in REPD of 1 MW or more (and every battery) that is operating, under construction, consented or in planning, with the council its site is in (from `data/shapes.json`) and the planning authority that decided it (`data/areas-meta.json` the edition). Built by `scripts/build-areas.mjs`; never hand-edit it. `scripts/sync-areas.mjs` writes `AREA` between `AREAS:BEGIN` and `AREAS:END`. See Your area.
+- `data/local-plans.csv`, `data/local-plans-shapes.json`: NESO's transitional regional plan (tRESP, 30 January 2026) for 231 local grid areas: batteries, solar, onshore wind, electric cars and vans and heat pumps at 2025, 2030, 2035 and 2050 (`data/local-plans-meta.json` the edition). Built by `scripts/build-plans.mjs`; never hand-edit them. `scripts/sync-plans.mjs` writes `PLANS` between `PLANS:BEGIN` and `PLANS:END`. See Where to build, Local plans.
 - `scripts/sync-batteries.mjs`: writes `BATT` and `BATT_META` between `BATTERIES:BEGIN` and `BATTERIES:END`, with only links marked `reviewed` or `confident`.
 - `scripts/build-map.mjs`: writes the GB outline (`GB`: projected SVG paths, projection constants and the maps' wider frame `fx`, `fw`; `near` is the neighbouring land in the frame: Ireland, the Isle of Man, France, the Low Countries, Germany, Norway, the Channel Islands, clipped to it) between `MAP:BEGIN` and `MAP:END`, from Natural Earth's 1:50m map units GeoJSON. You only need to run it if the outline or the map's extent changes.
 - `app/grid-map.html`, `.js`, `.json`: the full-screen grid map (`/grid-map`, December 2026), linked from the Live grid page (`#gridMapLnk`), which stays as it was. Its own CSP and script file, so `npm run csp` doesn't cover it. A dark canvas map with real line routes (Overture Maps, OpenStreetMap data under ODbL: keep the credit on the page), live from Elexon and NESO, with replay. `moves` must match the Live grid's `liveUnits` (tested in `test/gridmap.test.mjs`). `scripts/grid-map-stations.py` refreshes its stations and boundaries after `locations.csv`, `owners.csv`, `batteries.csv` or `config.json` change.
@@ -63,6 +64,8 @@ npm run areas         # re-download REPD and rebuild data/area-projects.csv (eac
 npm run areas:sync
 npm run shapes        # re-download NESO's grid regions and ONS's council boundaries (when they change), then:
 npm run shapes:sync
+npm run plans         # re-download NESO's regional plan and rebuild data/local-plans* (when NESO publishes a new one), then:
+npm run plans:sync
 npm run europe-map -- <ne_50m_admin_0_map_units.geojson>   # only if the Europe outline changes
 npm run eu-owners    # after editing data/eu-owners.csv
 npm run pricecap -- <default-tariff-cap-level.xlsx> <url>   # after each Ofgem cap announcement
@@ -525,6 +528,14 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - "Download the brief (HTML)" (`sitReport`: inline styles, no scripts; over a long period the battery takes a couple of minutes to load, so `#sitSkip` saves the brief without it; runs the chosen battery in the two regions with the most wind turned down, plus the one chosen on the page, loading their turn-down first: `sitBrief`, `briefRegions`, `simEnsure`, `simBriefHtml`). Products `siting` (group period, `need: 'sit'`) and `pipeline` (Reference, `need: 'pipe'`, always available).
 - **Keep it current:** REPD is quarterly; run `npm run pipeline` and `npm run pipeline:sync` with each edition (and `npm run batteries` for the links).
 - On real data (1 Oct to 7 Dec 2026): £79.5m paid to turn down, 98% in Scotland (97% of that to wind); North Scotland £37k per MW of storage built or building against South Scotland's £5k; £1.17bn paid to turn up in England and Wales, 91% to gas.
+
+### Local plans and NESO's 24-month forecast (December 2026)
+
+- **What's planned in each area** (`#sitPlan`, `planHtml`, `planDraw`, `PLN` remembered as `bmw_plan`, map state `PMAP`): NESO's tRESP by local grid area on a map and in tables, beside REPD's projects sited there (`planProjects`; `planAt` puts a point in the smallest area holding it, or the nearest within about 6 map units). In links `view=plan&measure=&year=&local=` (a region code or an area's id); the last of this and the queue's chips to be used owns `view`. A choice redraws the section only.
+- The plan is **a pathway, not a prediction**: say so wherever a figure from it appears. It covers local (distribution) networks only, so never subtract REPD (which has transmission projects too) from it. Years are the end of March; 2025 is what was connected. One pathway to 2035, three to 2050 (shown as a range). Vehicle-to-grid is left out of batteries (the source has it below zero).
+- It is also in Screen a region, part 7 of the assessment and the site report (after its one-page summary).
+- **What NESO expects constraints to cost** (`#sitC24`, `C24`, `loadC24`, `c24Facts`, `c24Points`; `view=forecast`; tests `openPage({c24: true})`): fetched live, both files from the NESO data portal. Cost is £m and volume GWh, for Great Britain only: never split it by region. The file keeps every run, so `back` sets each month-ahead forecast beside NESO's thermal and voltage cost (`c24Real`, only once every day of the month is published); close in scope, not the same. Limits are by ISO week (`wkStart`); `C24_B` maps a boundary whose name differs there (`SEIMPPR2`).
+- Products `localplans`, `c24`, `lim24`; datasets `resp`, `neso-c24`, `neso-lim24`; calculations `plan-add`, `c24-back`.
 
 ## The Gate 2 Phase 2 pause (December 2026)
 

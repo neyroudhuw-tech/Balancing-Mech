@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 27 December 2026, after four changes from the change review.
+Last updated: 27 December 2026, after local plans and NESO's 24-month forecast.
 
 ## Current position
 
@@ -43,6 +43,12 @@ Last updated: 27 December 2026, after four changes from the change review.
 | WP-033 Performance and Accessibility | Complete on the branch; awaiting merge (docs/PERFORMANCE_AND_ACCESSIBILITY.md) |
 
 ## Completed tasks
+
+### Local plans and NESO's 24-month forecast (27 December 2026)
+
+- Where to build has two new parts: what NESO's first regional energy plan has on local networks in 231 areas, beside the projects in planning there, and NESO's own two-year forecast of constraint costs and weekly boundary limits.
+- The site report, the region screen, three data products and the data catalogue carry them.
+- Outstanding: NESO gives no regional split of its cost forecast; headroom at local substations is still not in the data; the plan is replaced when NESO publishes its full regional plans (due by the end of 2028).
 
 ### Small print (26 December 2026)
 
