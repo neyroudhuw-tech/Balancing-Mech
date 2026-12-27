@@ -561,7 +561,7 @@ test('home: a first visit opens on what the site does and the day as five questi
   assert.equal([...w.document.querySelectorAll('h1')].filter(h => !h.closest('[hidden]')).length, 1);
   const qs = [...w.document.querySelectorAll('#homeBody .hmq .q')].map(x => text(x));
   assert.deepEqual(qs, ['What happened', 'What lined up', 'Who was paid', 'Where', "What's next"]);
-  assert.match(text($('#homeBody .hmq')), /paid to turn plant up; .*stations took/);
+  assert.match(text($('#homeBody .hmq')), /paid to turn plant up across Great Britain; .*stations took/);
   assert.doesNotMatch(text($('#homeBody .hmq')), /–/);
   assert.doesNotMatch(text($('#homeBody')), /skip/i);
   assert.match(text($('#homeBody .hmday')), /to balance the grid/);
@@ -760,7 +760,7 @@ test('command centre: the dashboard’s first view, with a brief, four figures, 
   const secs = [...w.document.querySelectorAll('#pgData > section.band')].map(e => e.id);
   assert.ok(secs.indexOf('moneySec') < secs.indexOf('sysSec') && secs.indexOf('sysSec') < secs.indexOf('tarSec'));
   const brief = $('#ccBrief').textContent;
-  assert.match(brief, /^Balancing Mechanism and trades £[\d.]+m on /); assert.match(brief, /flagged as system actions|System-flagged/); assert.match(brief, /16:00 to 19:00/);
+  assert.match(brief, /^Balancing Mechanism and trades £[\d.]+m across Great Britain on /); assert.match(brief, /flagged as system actions|System-flagged/); assert.match(brief, /16:00 to 19:00/);
   assert.doesNotMatch(brief, /skip/i);
   assert.equal(w.document.querySelectorAll('#ccKpis .kpi').length, 4);
   assert.equal(w.document.querySelectorAll('#ccPills [data-ccj]').length, 3);
@@ -2851,6 +2851,58 @@ test('example site report: a real report for one place, opened from Where to bui
   assert.deepEqual(errors, []);
 });
 
+test('site report: a one-page summary first, the status of each figure, the edition, and a link that opens the same place and dates', async () => {
+  const S = await import('../scripts/snapshot-daily.mjs');
+  const light = D => ({D, off: 3e6, bid: 2e6, trd: 0, st: [{k: 'SEAB', l: 'Seabank Power Limited', off: 3e6, bid: 0}, {k: 'MOWEO', l: 'Moray', off: 0, bid: 2e6}]}), days = ['2026-10-01', '2026-10-02', '2026-10-03', '2026-10-04'].map(light);
+  const now = S.ownersFile(days, '2026-10-05T07:45Z'), by = S.ownersByDay(days, '2026-10-05T07:45Z'), asked = [];
+  const open = u => { const m = u.match(/\/data\/owners(?:\/(\d{4}-\d\d-\d\d))?\.json$/); if (!m) return undefined; asked.push(m[1] || 'now'); return m[1] ? by[m[1]] || {v: 0} : now; };
+  const {$, w, T, text, blobText, until, errors} = await openPage({url: 'https://constraintiq.uk/', saved: true, open, battrev: true});
+  $('#oFrom').value = '2026-10-01'; $('#side a[data-key=siting]').click(); await until(() => T.getOWN() && $('#sitScr'));
+  $('#scrForm input').value = '55.6, -3.8'; $('#scrForm').dispatchEvent(new w.Event('submit', {bubbles: true, cancelable: true}));
+  await until(() => T.getSCRP());
+  // the address carries the place and dates, and so does the report
+  const q = new URL(w.location.href).searchParams; assert.deepEqual(['p', 'region', 'place'].map(k => q.get(k)), ['siting', '_N', '55.6,-3.8']);
+  w.__lastBlob = null; $('#scrOut [data-scr=report]:not([data-fmt])').click(); await until(() => w.__lastBlob, 20000);
+  const html = await blobText(), doc = new w.DOMParser().parseFromString(html, 'text/html');
+  assert.deepEqual(jMissing(T, html), []); assert.doesNotMatch(html, /<script|<!--facts|NaN|undefined|Infinity/);
+  const sum = doc.querySelector('.sum'), heads = [...doc.querySelectorAll('h2,.cq-meta')].map(x => x.matches('h2') ? text(x) : 'facts');
+  assert.equal(heads[0], 'Summary'); assert.equal(heads[1], 'facts', 'the facts box follows the summary');
+  for (const h of ['What stands out', 'What to weigh against it', 'What this report can’t tell you']) assert.ok([...sum.querySelectorAll('h3')].some(x => text(x).replace("'", '’') === h), h);
+  // money for the region says it is the region's, beside the total for Great Britain, and what is built is apart from what is only planned
+  assert.match(text(sum), /Paid to turn down, South Scotland/); assert.match(text(sum), /NESO paid £8\.00m to turn plant down in South Scotland, 100% of the £8\.00m it paid across Great Britain/);
+  assert.match(text(sum), /Storage operating or being built/); assert.match(text(sum), /Storage consented, not being built yet/); assert.match(text(sum), /INDICATIVE/); assert.match(text(sum), /ACTUAL/);
+  assert.doesNotMatch(text(sum), /because|caused by|will earn/);
+  assert.match(text(doc.querySelector('.cq-meta')), /1 Oct 2026 to .*4 Oct 2026.*Method as of .*\d+ \w+ 2026/);
+  const link = [...doc.querySelectorAll('.cq-meta a')].at(-1).getAttribute('href');
+  assert.equal(link, 'https://constraintiq.uk/?p=siting&region=_N&place=55.6,-3.8&from=2026-10-01&to=2026-10-04');
+  assert.deepEqual(errors, []);
+  // the link opens there; with an earlier last day it opens on the winter as it stood then, and says so
+  const o = await openPage({url: link.replace('to=2026-10-04', 'to=2026-10-02'), saved: true, open, battrev: true}); o.$('#oFrom').value = '2026-10-01';
+  await o.until(() => o.T.getOWN() && o.T.getSCRP() && o.$('#sitDates'));
+  assert.equal(o.T.getOWN().b, '2026-10-02'); assert.ok(asked.includes('2026-10-02')); assert.equal(o.$('#scrSel').value, '_N');
+  assert.match(o.text(o.$('#sitDates')), /These are the dates in the link you opened: .*1 Oct 2026 to .*2 Oct 2026/); assert.equal(o.w.document.querySelectorAll('#sitDates').length, 1);
+  assert.equal(new URL(o.w.location.href).searchParams.get('to'), '2026-10-02');
+  o.$('[data-sitd=latest]').click(); await o.until(() => o.T.getOWN()?.b === '2026-10-04'); assert.equal(o.$('#sitDates'), null); assert.deepEqual(o.errors, []);
+  // dates nothing is saved for: the latest figures, saying so; a postcode in a link is ignored
+  const x = await openPage({url: 'https://constraintiq.uk/?p=siting&region=_L&place=AB55%205XX&from=2026-08-01&to=2026-08-20', saved: true, open}); x.$('#oFrom').value = '2026-10-01';
+  await x.until(() => x.T.getOWN() && x.$('#sitDates')); assert.match(x.text(x.$('#sitDates')), /The link you opened is for .*1 Aug 2026 to .*20 Aug 2026\. The figures here are for .*1 Oct 2026 to .*4 Oct 2026 instead\. ?Add up the link's dates/);
+  assert.equal(x.T.getSCRP(), null); assert.equal(x.$('#scrSel').value, '_L'); assert.deepEqual(x.errors, []);
+});
+
+test('findings: better or worse only where no single day decides it', async () => {
+  const {T} = await openPage(), avg = L => L.reduce((a, d) => a + d.v, 0) / L.length, m = {f: avg}, L = (v, n = 30, x) => Array.from({length: n}, (_, i) => ({v: i || x == null ? v : x})), say = (now, was, ms = [m]) => T.evDir(ms, now, was);
+  assert.equal(say(L(80), L(100)), 'better'); assert.equal(say(L(120), L(100)), 'worse'); assert.equal(say(L(120), L(100), [{f: avg, up: true}]), 'better', 'more can be the good way');
+  assert.equal(say(L(95), L(100)), 'same'); assert.equal(say(L(109), L(100)), 'same');
+  // one dear day, in either period
+  assert.equal(say(L(100, 30, 2000), L(100)), 'one'); assert.equal(say(L(100), L(100, 30, 2000)), 'one'); assert.equal(say(L(150, 30, 2000), L(100)), 'worse', 'worse without it as well');
+  // two measures that disagree, one that hardly moves, and too few days of something rare
+  const k = {f: K => K.reduce((a, d) => a + (d.w || 0), 0) / K.length}, two = (v, z) => Array.from({length: 30}, () => ({v, w: z}));
+  assert.equal(say(two(80, 5), two(100, 4), [m, k]), 'mixed'); assert.equal(say(two(80, 4), two(100, 4), [m, k]), 'better');
+  const rare = n => Array.from({length: 30}, (_, i) => ({v: i < n ? 1 : 0})), h = {f: avg, n: K => K.filter(d => d.v).length};
+  assert.equal(say(rare(3), rare(1), [h]), 'few'); assert.equal(say(rare(9), rare(3), [h]), 'worse');
+  assert.equal(say(L(NaN), L(1)), 'few'); assert.equal(say(L(0), L(0)), 'same'); assert.equal(say(L(5), L(0)), 'worse');
+});
+
 test('where to build: the site report always has battery revenue, and saved places show what has changed', async () => {
   const {$, w, T, text, blobText, until, errors} = await openPage({battrev: true});
   $('#side [data-pg=siting]').click();
@@ -3339,7 +3391,7 @@ test('balancing costs and your bill: 12 months from NESO, per home, constraints 
   await p.until(() => /balancing the grid cost/.test(text($('#costBody'))));
   const sum = text($('#costBody .sumline'));
   // 365 days × £115k; constraints £100k a day; demand 800,000 MWh a day
-  assert.match(sum, /balancing the grid cost £42\.0m, of which constraints, as NESO categorises them, were £36\.5m \(87%\)/);
+  assert.match(sum, /balancing the grid cost £42\.0m across Great Britain, of which constraints, as NESO categorises them, were £36\.5m \(87%\)/);
   assert.match(sum, /that is £0\.14 per MWh, or about £0 a year for a home using 2,500 kWh/);
   assert.match(text($('#costBody')), /Since Thu, 1 Oct 2026, when the current fixed rate of £12\.49\/MWh began/, 'the final rate wins over the draft');
   assert.match(text($('#costBody')), /below the rate/);
@@ -3377,14 +3429,14 @@ test('evidence page: each finding in the same six parts, with what the data cann
   assert.equal($('#pgEvidence').hidden, false);
   assert.equal($('#side [data-pg=evidence]').getAttribute('aria-current'), 'page');
   const t = text($('#evBody'));
-  assert.match(t, /1\. Constraints are the largest balancing cost ?[^·]*to Mon, 23 Nov 2026 · total cost over 12 months, as NESO publishes it ?What was observedConstraints cost £36\.5m in the 12 months to Mon, 23 Nov 2026: 87% of all balancing costs/);
+  assert.match(t, /1\. Constraints are the largest balancing cost ?[^·]*to Mon, 23 Nov 2026 · total cost over 12 months, as NESO publishes it ?Little change ?The last 30 days published against the same 30 a year earlier ?What was observedConstraints cost £36\.5m across Great Britain in the 12 months to Mon, 23 Nov 2026: 87% of all balancing costs/);
   assert.match(t, /Lines running full \(thermal constraints\) were 90%/);
   assert.match(t, /Constraints were the largest of NESO's six cost categories on 365 of 365 days\./);
   assert.match(t, /2\. Paying the north to turn down and the south to turn up ?.* · total paid on one day, indicative settlement ?What was observedOn .*, NESO paid no unit in Scotland to turn down, and £[\d.]+[km]? to stations in England and Wales to turn up/);
   // the fake day has no stack volumes or market index, so findings 3 and 4 are left out rather than shown empty
   assert.doesNotMatch(t, /3\. |4\. High prices/);
   assert.match(t, /5\. What it means for a household/);
-  assert.match(t, /6\. What would help, and where ?.* · total paid on one day, indicative settlement ?What was observedOn .*, NESO paid £0 to turn plant down, and £[\d.]+[km]? to turn plant up.*Reinforce the grid.*Batteries and storage.*Plant and demand that would gain/);
+  assert.match(t, /6\. What would help, and where ?.* · total paid on one day, indicative settlement ?What was observedOn .*, NESO paid £0 to turn plant down across Great Britain, and £[\d.]+[km]? to turn plant up.*Reinforce the grid.*Batteries and storage.*Plant and demand that would gain/);
   assert.equal(w.document.querySelectorAll('#evBody .evcard').length, 9, 'four findings, what the data can\'t settle, the download, the market checks, the intertrip service and the Gate 2 briefing');
   // the findings come before the records behind them, and the buttons at the top name only what is there
   const order = [...w.document.querySelectorAll('#evBody .evcard[id]')].map(x => x.id);
@@ -5788,8 +5840,8 @@ test('battery revenue: the Balancing Mechanism, response and reserve and a whole
     assert.equal(counts.pn, 2 * Math.ceil(Object.values(T.BATT).reduce((a, b) => a + b.u.length, 0) / 40));
     // the page: key figures, findings, the table, groups, units outside the list, caveats
     const body = text($('#brRes'));
-    assert.match(body, /Fleet, per MW a year/);
-    assert.match(body, /1 batteries with .* earned £111k over 2 days/);
+    assert.match(body, /Great Britain fleet, per MW a year/);
+    assert.match(body, /1 batteries across Great Britain with .* earned £111k over 2 days/);
     assert.match(body, /27% came from the Balancing Mechanism, 1% came from response and reserve, 72% came from wholesale trading \(estimated\)/);
     assert.match(body, /AG-XYZ01Aggregator Ltd£400/);
     assert.match(body, /Cashflow is not profit/);
@@ -6022,6 +6074,13 @@ test('pro: coming soon, with nothing to buy, and a watchlist of three stations',
   assert.equal($$('#proBody .pvsvg rect').length, 48); assert.equal($$('#proBody .pvsvg .pva').length, 48);
   assert.equal($$('#proBody .pvgrid tbody tr').length, 8); assert.equal($$('#proBody .pvgrid tbody td').length, 144);
   assert.match(t, /14 of the 16 days/); assert.doesNotMatch(t, /[4-9] days ahead|FlexMap/);
+  // the tests: how many calls are behind each percentage, first, and when they were less reliable
+  const tab = $$('#pvAcc tr').map(x => [...x.children].map(p.text));
+  assert.deepEqual(tab[0].slice(0, 2), ['Ahead', 'High-chance calls that came true']);
+  assert.deepEqual(tab.slice(1).map(x => [x[0], x[1], x[4]]), [['1 day', '576 of 599 (96%)', '576 of 684 (84%)'], ['2 days', '546 of 591 (92%)', '546 of 684 (80%)'], ['3 days', '542 of 605 (90%)', '542 of 684 (79%)']]);
+  assert.match(t, /168 days, 1 July to 15 December 2026: 1,344 blocks/); assert.match(t, /118 of 132 came true in July and August \(89%\), and 458 of 467 from September \(98%\)/);
+  assert.equal(118 + 458, 576); assert.equal(132 + 467, 599); assert.equal(168 * 8, 1344);
+  assert.match(t, /raised on 25 of the 168 days\. It was right on 14 and wrong on 11, and it missed 2 of the 16 days/); assert.match(t, /A tested range around each figure/);
   // prices are marked as indicative, and interest goes to the visitor's own email app: no form, no field
   assert.match(t, /These prices are indicative/); assert.match(t, /£95 a month/); assert.match(t, /£4,800 a year/); assert.doesNotMatch(t, /About £/);
   assert.match(p.$('#proBody a.pvbtn').getAttribute('href'), /^mailto:enquiries@constraintiq\.uk\?subject=ConstraintIQ%20Pro%3A%20register%20interest/);
@@ -7101,7 +7160,7 @@ test('winter by default: What needs fixing and Where to build open on the saved 
   assert.match(tog()[0][0], /^Winter 2026\/27 to date: 1 Oct to 3 Dec$/); assert.equal(tog()[0][1], 'true'); assert.match(tog()[1][0], /^One day: /);
   // the headline figures give their dates and what they are
   assert.match(text($('#sitBody')), /Figures for Thu, 1 Oct 2026 to Thu, 3 Dec 2026: 3 days \(61 more days have no complete figures\)/);
-  assert.match(text($('#sitBody .keys')), /Paid to turn down INDICATIVE£6\.00mTotal over 3 days, £2\.00m a day on average\. 100% in Scotland/);
+  assert.match(text($('#sitBody .keys')), /Paid to turn down, Great Britain INDICATIVE£6\.00mTotal over 3 days, £2\.00m a day on average\. 100% in Scotland/);
   assert.match(text($('#sitBody')), /turn-down money per MW built or being built, added up over the 3 days/);
   // What needs fixing takes the same period; its one-day findings say so
   $('#side a[data-key=evidence]').click();
@@ -7209,11 +7268,16 @@ test('findings: six parts from the daily record, and a report, a CSV and a link 
   const nov = text(all('#ev2 .fmon tbody tr')[1]); assert.match(nov, /^Nov\d+ of 29£/);
   // findings 3 and 4 cover the winter, and 4 keeps its own fixed limit whatever the page's threshold is
   assert.match(text($('#ev3 .evper')), /1 Oct 2026 to .*20 Dec 2026 · MWh accepted over 79 days/);
-  assert.match(text($('#ev4 .big')), /On 3 of 79 days, at least one station was paid an average of 5× the market price or more for turning up: £15\.0m in all/);
+  assert.match(text($('#ev4 .big')), /On 3 of 79 days, at least one station in Great Britain was paid an average of 5× the market price or more for turning up: £15\.0m in all/);
   assert.match(text($('#ev4 .evp-where')), /1 station\. Paid most: .*Seabank.* \(£15\.0m\)/);
   // improvement is a number from the record: the last 30 days against the 30 before
   assert.match(text($('#ev3 .evp-better')), /21 Nov to 20 Dec 2026, against 22 Oct to 20 Nov 2026.*Batteries' share: 10\.0%, against 5\.3%/);
   assert.match(text($('#ev1 .evp-better')), /against a year earlier/);
+  // each finding with a trend says which way it went, with what it is compared with, and the CSV has the same word
+  const lab = T.evCsvRows().filter(r => r[3] === 'Label'); assert.ok(lab.length >= 5);
+  for (const r of lab) { assert.equal(text($(`#ev${r[0]} .evc`)), r[4], 'finding ' + r[0]); assert.match(text($(`#ev${r[0]} .evdir`)), /The last 30 days (against the 30 before|published against the same 30 a year earlier)/); }
+  assert.equal(text($('#ev3 .evc')), 'Better'); assert.equal(text($('#ev4 .evc')), 'Too few days to say');
+  assert.match(text($('#ev2 .evp-cost')), /Across Great Britain, all turn-down came to £/); assert.match(text($('#ev6 .big')), /to turn plant down across Great Britain/);
   // the CSV: every number the page words, and the same text once formatted
   $('[data-evdl=csv]').click(); const csv = await blobText(), rows = T.evCsvRows();
   assert.equal(rows[0].join(), 'finding,title,part,measure,value,unit,from,to,note'); assert.ok(rows.length > 60);

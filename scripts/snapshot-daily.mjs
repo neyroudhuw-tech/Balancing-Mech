@@ -2,7 +2,7 @@
 // each day the way the dashboard does, and saves the page's own figures for it (daySnap) as days/<date>.json in the
 // given folder. Then it adds them up into index.json (one line per day), league.json (this winter and this month)
 // and stations/<key>.json, saves each day's battery figures (batt/<date>.json) and what League tables and Battery
-// revenue open on (owners.json, batteries.json) and how often each finding held (findings.json), and draws a link preview card per day (og/<date>.png) with headless Chrome or Edge.
+// revenue open on (owners.json, and as it stood on each day in owners/; batteries.json) and how often each finding held (findings.json), and draws a link preview card per day (og/<date>.png) with headless Chrome or Edge.
 // It also saves what the dashboard opens on without asking Elexon: each day's source rows (full/<date>.json, the
 // page's own packDay), the last LIGHT_DAYS days' totals (light/<date>.json, together in light.json) and the unit list
 // (ref.json).
@@ -106,6 +106,11 @@ export function ownersFile(days, made = new Date().toISOString().slice(0, 16) + 
   }
   F.st = Object.values(st);
   return F;
+}
+// the same as it stood at the end of each saved day (owners/<date>.json), so a site report's link opens on the dates it was
+// made on: {date: file}. A day Elexon has revised since is added up as it is now.
+export function ownersByDay(days, made) {
+  return Object.fromEntries(days.map(d => [d.D, ownersFile(days.filter(x => x.D <= d.D), made)]).filter(([D, f]) => f?.b === D));
 }
 // the last BATT_DAYS days of battery figures up to the latest saved, for Battery revenue to open on (page: brFromSaved)
 export function batteriesFile(days, made = new Date().toISOString().slice(0, 16) + 'Z') {
@@ -318,6 +323,8 @@ async function main(folder, asked) {
   const fF = findingsFile(days); if (fF) writeFileSync(join(folder, 'findings.json'), JSON.stringify(fF));
   const oF = ownersFile(days), bF = batteriesFile(bHave().map(D => JSON.parse(readFileSync(join(bd, D + '.json'), 'utf8'))));
   if (oF) writeFileSync(join(folder, 'owners.json'), JSON.stringify(oF));
+  const wd = join(folder, 'owners'); rmSync(wd, {recursive: true, force: true}); mkdirSync(wd, {recursive: true});
+  for (const [D, f] of Object.entries(ownersByDay(days))) writeFileSync(join(wd, D + '.json'), JSON.stringify(f));
   if (bF) writeFileSync(join(folder, 'batteries.json'), JSON.stringify(bF));
   rmSync(sd, {recursive: true, force: true}); mkdirSync(sd, {recursive: true});
   for (const x of A.each) if (x.win.off || x.win.bid || x.days.length) writeFileSync(join(sd, safeKey(x.k) + '.json'), JSON.stringify(x));
