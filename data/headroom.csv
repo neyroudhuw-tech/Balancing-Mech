@@ -1,0 +1,1651 @@
+id,name,region,type,kv,lat,lon,gsp,gen_mw,gen_status,gen_why,dem_mva,dem_status,dem_why
+_F-p-acklam,Acklam,_F,p,11,54.5478,-1.2463,Norton,0,n,uvt,0,n,u
+_F-p-amberton-road,Amberton Road,_F,p,11,54.6966,-1.2141,Hartmoor,0,n,uvt,2,l,u
+_F-b-annfield,Annfield,_F,b,66,54.8502,-1.7321,Stella South,0,n,sft,0,n,uf
+_F-p-annfield-66-20kv,Annfield 66/20kV,_F,p,20,54.8502,-1.7321,Stella South,0,n,ufvt,0,n,uf
+_F-p-ashington,Ashington,_F,p,11,55.1717,-1.5695,Blyth 66kV,0,n,ufvt,0,n,uf
+_F-p-aycliffe-forrest,Aycliffe Forrest,_F,p,11,54.5869,-1.5661,Norton,0,n,ut,0,n,u
+_F-p-aycliffe-industrial,Aycliffe Industrial,_F,p,11,54.6114,-1.5652,Norton,0,n,uvt,0,n,u
+_F-p-barden-friar,Barden Friar,_F,p,20,54.3377,-1.7946,Norton,0,n,ut,0,n,u
+_F-b-barrack-road,Barrack Road,_F,b,33,54.9749,-1.6246,Stella North,0,n,st,36.5,r,
+_F-p-bedale,Bedale,_F,p,11,54.2902,-1.5905,Norton,0,n,ut,0,n,u
+_F-p-belmont,Belmont,_F,p,11,54.7834,-1.5371,Spennymoor GSP,0,n,ufvt,5.7,n,f
+_F-p-bensham,Bensham,_F,p,11,54.9522,-1.622,Stella North,0,n,ufvt,2.8,n,f
+_F-p-benton-square,Benton Square,_F,p,11,55.022,-1.5373,Blyth 66kV,0,n,uvt,0,n,u
+_F-p-benwell,Benwell,_F,p,11,54.9724,-1.6615,Stella North,0,n,uvt,11,r,
+_F-p-billingham-marsh-house,Billingham Marsh House,_F,p,11,54.616,-1.2839,Norton,0,n,ufvt,0,n,uf
+_F-p-billy-mill,Billy Mill,_F,p,11,55.0155,-1.4749,Tynemouth,27.6,n,uvt,6,r,
+_F-p-birtley-grove-66-11kv,Birtley Grove 66/11kV,_F,p,11,54.901,-1.5845,Stella South,0,n,ufvt,0,n,uf
+_F-p-birtley-grove-66-20kv,Birtley Grove 66/20kV,_F,p,20,54.901,-1.5845,Stella South,0,n,ufvt,0,n,uf
+_F-p-blaydon-burn,Blaydon Burn,_F,p,11,54.9628,-1.7266,Stella North,0,n,ufvt,8.3,l,f
+_F-b-blucher,Blucher,_F,b,33,54.9886,-1.7241,Stella North,0,n,st,41.9,l,u
+_F-p-blucher-33-11kv,Blucher 33/11kV,_F,p,11,54.9886,-1.7241,Stella North,0,n,uvt,8.2,r,
+_F-g-blyth-132kv,Blyth 132kV,_F,g,132,55.1414,-1.5267,,0,n,sft,48.3,l,f
+_F-g-blyth-66kv,Blyth 66kV,_F,g,66,55.1414,-1.5267,,0,n,st,0,n,s
+_F-p-boldon-downhill,Boldon Downhill,_F,p,20,54.938,-1.4517,West Boldon,26.3,l,ufvt,17.4,l,f
+_F-p-boroughbridge-roecliffe-industrial,Boroughbridge/Roecliffe Industrial,_F,p,11,54.0871,-1.414,Knaresborough,0,n,uvt,5,r,
+_F-b-bowesfield,Bowesfield,_F,b,33,54.552,-1.3182,Norton,0,n,st,0,n,u
+_F-p-bowesfield-33-11kv,Bowesfield 33/11kV,_F,p,11,54.552,-1.3182,Norton,0,n,uft,0,n,uf
+_F-p-bowesfield-66-11kv,Bowesfield 66/11kV,_F,p,11,54.552,-1.3182,Norton,0,n,uvt,0,n,u
+_F-p-brancepeth,Brancepeth,_F,p,20,54.7198,-1.708,Spennymoor GSP,0,n,ut,13.3,r,
+_F-p-breamish-street,Breamish Street,_F,p,11,54.9726,-1.5959,West Boldon,20.7,l,ufvt,8.4,l,f
+_F-p-brenda-trading,Brenda Trading,_F,p,11,54.6655,-1.2128,Hartmoor,0,n,uvt,2,l,u
+_F-p-campleshon-road,Campleshon Road,_F,p,11,53.9434,-1.0886,Osbaldwick,0,n,uvt,7.3,r,
+_F-p-carley-hill,Carley Hill,_F,p,11,54.9277,-1.3965,West Boldon,28.8,l,ufvt,7.9,l,f
+_F-p-carlin-how-t3-t4,Carlin How T3 T4,_F,p,11,54.5622,-0.91,Lackenby,0,n,uvt,8.4,r,
+_F-p-carr-hill,Carr Hill,_F,p,11,54.9441,-1.5811,West Boldon,26.8,l,ufvt,4.6,l,f
+_F-p-catterick-camp,Catterick Camp,_F,p,11,54.3748,-1.7295,Norton,0,n,uvt,0,n,u
+_F-b-chirton-grange,Chirton Grange,_F,b,33,55.0257,-1.4781,Tynemouth,92.2,l,t,23.9,r,
+_F-p-close,Close,_F,p,11,54.9654,-1.6147,Stella North,0,n,uvt,8.6,r,
+_F-b-coalburns,Coalburns,_F,b,66,54.9391,-1.8113,Stella South,0,n,sft,0,n,uf
+_F-p-coneythorpe,Coneythorpe,_F,p,11,54.0303,-1.4064,Knaresborough,0,n,uvt,6.4,r,
+_F-p-consett,Consett,_F,p,20,54.8545,-1.8194,Stella South,0,n,uft,0,n,uf
+_F-p-corporation-street,Corporation Street,_F,p,11,54.9733,-1.6225,Stella North,0,n,uvt,11.5,r,
+_F-p-cowton,Cowton,_F,p,11,54.4305,-1.5049,Norton,0,n,ut,0,n,u
+_F-p-cramlington-t1-t3,Cramlington T1 T3,_F,p,11,55.0919,-1.6056,Blyth 66kV,0,n,ufvt,0,n,uf
+_F-p-cramlington-t2-t4,Cramlington T2 T4,_F,p,11,55.0919,-1.6056,Blyth 66kV,0,n,uvt,0,n,u
+_F-p-darley,Darley,_F,p,11,54.0323,-1.6785,Knaresborough,0,n,uvt,4.4,r,
+_F-p-darlington-132-6kv-direct,Darlington 132/6kV Direct,_F,p,6,54.5276,-1.5467,Norton,0,n,ufvt,0,n,uf
+_F-p-darlington-33-11kv,Darlington 33/11kV,_F,p,11,54.5276,-1.5467,Norton,0,n,uvt,0,n,u
+_F-b-darlington-central,Darlington Central,_F,b,33,54.526,-1.5402,Norton,0,n,st,0,n,u
+_F-p-darlington-central-33-11kv,Darlington Central 33/11kV,_F,p,11,54.526,-1.5402,Norton,0,n,uvt,0,n,u
+_F-p-darlington-east,Darlington East,_F,p,11,54.5193,-1.5179,Norton,0,n,uvt,0,n,u
+_F-b-darlington-north,Darlington North,_F,b,33,54.5558,-1.5614,Norton,0,n,st,0,n,u
+_F-p-darlington-west,Darlington West,_F,p,11,54.5297,-1.5886,Norton,0,n,uvt,0,n,u
+_F-p-denwick,Denwick,_F,p,20,55.4407,-1.6695,Blyth 132kV,0,n,ufvt,8.2,l,f
+_F-b-dunston,Dunston,_F,b,66,54.9599,-1.6609,Stella North,0,n,st,41.9,l,u
+_F-p-dunston-66-11kv,Dunston 66/11kV,_F,p,11,54.9599,-1.6609,Stella North,0,n,uvt,11,r,
+_F-p-dunston-66-20kv,Dunston 66/20kV,_F,p,20,54.9599,-1.6609,Stella North,0,n,uvt,13.9,r,
+_F-p-durham-east,Durham East,_F,p,11,54.781,-1.5764,Spennymoor GSP,0,n,uvt,6.3,r,
+_F-p-eastfield,Eastfield,_F,p,11,54.237,-0.3995,Osbaldwick,0,n,uft,2.6,n,f
+_F-p-eastgate-cement,Eastgate Cement,_F,p,20,54.742,-2.0802,Spennymoor GSP,0,n,uvt,17.3,r,
+_F-p-educational-precinct,Educational Precinct,_F,p,11,54.9793,-1.6082,Stella North,0,n,uvt,5.3,r,
+_F-p-elvington,Elvington,_F,p,11,53.9244,-0.9489,Osbaldwick,0,n,uvt,9,r,
+_F-p-faraday-street,Faraday Street,_F,p,11,54.5693,-1.2487,Norton,0,n,uvt,0,n,u
+_F-p-fawdon-seaton-burn,Fawdon/Seaton Burn,_F,p,20,55.0148,-1.6669,Blyth 66kV,0,n,uvt,0,n,u
+_F-p-fishburn,Fishburn,_F,p,20,54.6947,-1.4348,Spennymoor GSP,0,n,uvt,12.4,r,
+_F-b-flatworth,Flatworth,_F,b,33,55.0015,-1.4815,Tynemouth,0,n,st,8.1,r,
+_F-p-flatworth-central,Flatworth Central,_F,p,11,55.0013,-1.4805,Tynemouth,0,n,ut,8.1,l,u
+_F-p-foss-islands,Foss Islands,_F,p,11,53.9613,-1.0724,Osbaldwick,0,n,ut,5.9,r,
+_F-p-fossway-33-11kv,Fossway 33/11kV,_F,p,11,54.9798,-1.5647,Tynemouth,15.6,l,ut,5.6,r,
+_F-g-fourstones-20kv,Fourstones 20kV,_F,g,20,55.012,-2.165,,40,l,t,18.6,r,
+_F-g-fourstones-33kv,Fourstones 33kV,_F,g,33,55.012,-2.165,,0,n,st,51,r,
+_F-p-fylands-bridge,Fylands Bridge,_F,p,11,54.6418,-1.6805,Spennymoor GSP,0,n,uvt,3.6,r,
+_F-p-gale-lane,Gale Lane,_F,p,11,53.9492,-1.1269,Poppleton,0,n,ut,13.8,r,
+_F-p-garwood-street,Garwood Street,_F,p,11,54.9863,-1.4432,South Shields,36.3,n,f,17.8,n,f
+_F-p-gateshead-central,Gateshead Central,_F,p,11,54.9603,-1.601,Stella North,0,n,ufvt,10,l,f
+_F-p-gateshead-east,Gateshead East,_F,p,11,54.9657,-1.5846,West Boldon,35,l,uft,25.2,l,f
+_F-b-gosforth,Gosforth,_F,b,33,55.0097,-1.6054,Tynemouth,111.4,l,t,35.5,r,
+_F-p-gosforth-33-11kv,Gosforth 33/11kV,_F,p,11,55.0097,-1.6054,Tynemouth,38,l,uvt,16,r,
+_F-p-grangetown,Grangetown,_F,p,11,54.5816,-1.1497,Lackenby,0,n,uvt,7.3,r,
+_F-p-greatham-direct,Greatham Direct,_F,p,11,54.6279,-1.2075,Saltholme,0,n,uvt,11.8,l,u
+_F-p-guisborough-t1-t2,Guisborough T1 T2,_F,p,11,54.5425,-1.0568,Lackenby,0,n,uvt,9.1,r,
+_F-p-harlow-green,Harlow Green,_F,p,11,54.9305,-1.5925,West Boldon,13.1,l,ufvt,1.8,l,f
+_F-p-harmire-bridge,Harmire Bridge,_F,p,20,54.5537,-1.9162,Spennymoor GSP,0,n,uvt,14.4,r,
+_F-p-harraton-direct,Harraton Direct,_F,p,11,54.8842,-1.5403,Stella South,0,n,uft,0,n,uf
+_F-p-harrogate-132-11kv-direct,Harrogate 132/11kV Direct,_F,p,11,54.0011,-1.554,Knaresborough,0,n,ut,3,l,u
+_F-b-harrogate-132-33kv,Harrogate 132/33kV,_F,b,33,54.0011,-1.554,Knaresborough,0,n,st,67.8,r,
+_F-p-harrogate-west,Harrogate West,_F,p,11,53.9881,-1.5634,Knaresborough,0,n,ut,18.8,r,
+_F-g-hartmoor,Hartmoor,_F,g,66,54.7022,-1.291,,0,n,st,22,r,
+_F-p-hartmoor-66-20kv,Hartmoor 66/20kV,_F,p,20,54.7022,-1.291,Hartmoor,0,n,uvt,2,l,u
+_F-p-hawthorn-pit,Hawthorn Pit,_F,p,20,54.8062,-1.3978,Hawthorn Pit Grid,0,n,uvt,3.3,r,
+_F-g-hawthorn-pit-grid,Hawthorn Pit Grid,_F,g,66,54.8062,-1.4016,,0,n,st,103.4,r,
+_F-p-haxby-road-t2-t3,Haxby Road T2 T3,_F,p,11,53.9767,-1.0754,Osbaldwick,0,n,uvt,3.7,r,
+_F-p-hebburn,Hebburn,_F,p,5.75,54.9775,-1.5192,West Boldon,7.1,n,ufvt,8.4,n,f
+_F-p-hebburn-west,Hebburn West,_F,p,11,54.9719,-1.5252,West Boldon,0.8,l,uft,21.2,l,f
+_F-p-hedworth,Hedworth,_F,p,11,54.9588,-1.4872,West Boldon,0,n,ufvt,14.5,l,f
+_F-p-heighington,Heighington,_F,p,11,54.5927,-1.58,Norton,0,n,uft,0,n,uf
+_F-p-hexham,Hexham,_F,p,20,54.9774,-2.093,Stella South,0,n,ufvt,0,n,uf
+_F-p-high-barmston,High Barmston,_F,p,11,54.8959,-1.4928,West Boldon,25.4,l,ufvt,0,n,sf
+_F-p-high-flatts,High Flatts,_F,p,11,54.8644,-1.5904,Spennymoor GSP,0,n,uvt,8.4,r,
+_F-p-houghton,Houghton,_F,p,11,54.8462,-1.4858,Hawthorn Pit Grid,0,n,uvt,7.3,r,
+_F-p-howdon,Howdon,_F,p,11,54.991,-1.4818,Tynemouth,0,n,uvt,8.1,l,u
+_F-p-huntington-new-lane,Huntington New Lane,_F,p,11,53.9793,-1.0556,Osbaldwick,0,n,ut,5.5,r,
+_F-b-husthwaite,Husthwaite,_F,b,33,54.1572,-1.2272,Knaresborough,0,n,st,21.8,r,
+_F-p-husthwaite-33-11kv,Husthwaite 33/11kV,_F,p,11,54.1572,-1.2272,Knaresborough,0,n,ut,2.5,r,
+_F-p-jarrow,Jarrow,_F,p,11,54.9803,-1.5,South Shields,25.3,n,fv,19.5,n,f
+_F-p-kenton,Kenton,_F,p,11,55.0025,-1.6534,Stella North,0,n,ut,10.5,r,
+_F-p-kielder,Kielder,_F,p,20,55.1756,-2.4621,,4,n,v,,G,
+_F-p-killingworth,Killingworth,_F,p,11,55.0339,-1.5799,Tynemouth,15.1,n,uvt,6.8,r,
+_F-p-kirbymoorside,Kirbymoorside,_F,p,11,54.2525,-0.9346,Osbaldwick,0,n,uvt,12.3,l,u
+_F-g-knaresborough,Knaresborough,_F,g,132,54.0316,-1.4884,,0,n,st,93.9,r,
+_F-g-lackenby,Lackenby,_F,g,66,54.5677,-1.1325,,0,n,st,103.7,r,
+_F-p-leam-central,Leam Central,_F,p,20,54.9377,-1.5522,West Boldon,8,l,ufvt,7.3,l,f
+_F-b-leeming-bar-skeeby,Leeming Bar/Skeeby,_F,b,33,54.3277,-1.5587,Norton,0,n,st,0,n,u
+_F-b-linton,Linton,_F,b,66,55.2282,-1.6063,Blyth 132kV,0,n,sft,23.3,l,f
+_F-p-linton-66-20kv,Linton 66/20kV,_F,p,20,55.2282,-1.6063,Blyth 132kV,0,n,ufvt,20,l,f
+_F-p-longbenton,Longbenton,_F,p,11,55.0071,-1.5911,Tynemouth,27,n,uvt,7.2,r,
+_F-p-low-spennymoor,Low Spennymoor,_F,p,11,54.6968,-1.5909,Spennymoor GSP,0,n,uvt,14.9,r,
+_F-p-lynemouth,Lynemouth,_F,p,20,55.2055,-1.5346,Blyth 132kV,0,n,ufvt,23.3,l,uf
+_F-p-maddison-street,Maddison Street,_F,p,11,55.1281,-1.5143,Blyth 66kV,0,n,ut,0,n,u
+_F-p-malleable,Malleable,_F,p,11,54.5717,-1.2894,Norton,0,n,ufvt,0,n,uf
+_F-p-malton,Malton,_F,p,11,54.1419,-0.7968,Osbaldwick,0,n,uvt,11.5,r,
+_F-b-malton-grid,Malton Grid,_F,b,66,54.1505,-0.7809,Osbaldwick,0,n,st,12.3,r,
+_F-p-meadowfield,Meadowfield,_F,p,11,54.7456,-1.6115,Spennymoor GSP,0,n,uvt,14.9,r,
+_F-b-melrosegate,Melrosegate,_F,b,33,53.9592,-1.0597,Osbaldwick,0,n,st,53.8,r,
+_F-p-melrosegate-33-11kv,Melrosegate 33/11kV,_F,p,11,53.9592,-1.0597,Osbaldwick,0,n,ut,22.8,r,
+_F-p-millbank-lane,Millbank Lane,_F,p,11,54.5398,-1.2982,Norton,0,n,ufvt,0,n,uf
+_F-p-monkseaton,Monkseaton,_F,p,11,55.0426,-1.4702,Tynemouth,24.8,n,uvt,0.9,r,
+_F-p-moor-monkton-pumps,Moor Monkton Pumps,_F,p,11,54.0108,-1.1982,Poppleton,0,n,uvt,3.3,r,
+_F-p-morpeth,Morpeth,_F,p,20,55.1629,-1.673,Blyth 66kV,0,n,uvt,0,n,u
+_F-p-mount-road,Mount Road,_F,p,11,54.8962,-1.4026,Offerton,26.4,n,ufvt,3,n,f
+_F-p-newburn-haugh-direct,Newburn Haugh Direct,_F,p,11,54.9724,-1.7174,Stella North,0,n,ut,31,l,u
+_F-p-newby,Newby,_F,p,11,54.289,-0.4333,Osbaldwick,0,n,ut,10.7,r,
+_F-p-newcastle-airport,Newcastle Airport,_F,p,11,55.035,-1.7101,Stella North,0,n,uvt,11.5,r,
+_F-p-newton-aycliffe-south,Newton Aycliffe South,_F,p,11,54.6102,-1.5848,Norton,0,n,ufvt,0,n,uf
+_F-p-north-street,North Street,_F,p,11,54.2842,-0.4011,Osbaldwick,0,n,ut,13.9,r,
+_F-b-north-tees,North Tees,_F,b,66,54.5898,-1.2604,Norton,0,n,st,0,n,u
+_F-p-north-tees-t1-t2,North Tees T1 T2,_F,p,11,54.5898,-1.2604,Norton,0,n,uvt,0,n,u
+_F-p-north-tees-t3-t4,North Tees T3 T4,_F,p,11,54.5898,-1.2604,Norton,0,n,ufvt,0,n,uf
+_F-p-northallerton,Northallerton,_F,p,11,54.347,-1.4794,Norton,0,n,uvt,0,n,u
+_F-g-norton,Norton,_F,g,132,54.5923,-1.3627,,0,n,st,0,n,s
+_F-p-norton-132-11kv-direct,Norton 132/11kV Direct,_F,p,11,54.5923,-1.3627,Norton,0,n,uvt,0,n,u
+_F-p-oatlands,Oatlands,_F,p,11,53.9768,-1.5313,Knaresborough,0,n,uvt,13.4,r,
+_F-g-offerton,Offerton,_F,g,33,54.8825,-1.4568,,67.1,n,ft,74.6,n,f
+_F-p-offerton-33-11kv,Offerton 33/11kV,_F,p,11,54.8825,-1.4568,Offerton,37.5,n,ufvt,15.4,n,f
+_F-g-osbaldwick,Osbaldwick,_F,g,132,53.9563,-1.0245,,0,n,st,205.6,r,
+_F-p-pallion-trading,Pallion Trading,_F,p,11,54.9093,-1.4232,Offerton,12.9,n,ufvt,8.1,n,f
+_F-p-peterlee-industrial,Peterlee Industrial,_F,p,11,54.7727,-1.3587,Hawthorn Pit Grid,0,n,uvt,12.7,r,
+_F-p-peterlee-west,Peterlee West,_F,p,11,54.7571,-1.3717,Hartmoor,0,n,uvt,2,l,u
+_F-p-pilgrim,Pilgrim,_F,p,11,54.9717,-1.6091,Stella North,0,n,ufvt,15.4,n,f
+_F-g-poppleton,Poppleton,_F,g,33,53.9746,-1.1318,,0,n,st,66.8,r,
+_F-b-potter-house,Potter House,_F,b,66,54.7996,-1.5918,Spennymoor GSP,0,n,st,19.8,r,
+_F-p-potter-house-t1-t3,Potter House T1 T3,_F,p,20,54.7996,-1.5918,Spennymoor GSP,0,n,uvt,8.8,r,
+_F-p-potter-house-t4-t5,Potter House T4 T5,_F,p,11,54.7996,-1.5918,Spennymoor GSP,0,n,uft,19.8,l,uf
+_F-p-prissick,Prissick,_F,p,11,54.542,-1.2106,Lackenby,0,n,ufvt,2.3,l,f
+_F-p-ravenscar,Ravenscar,_F,p,11,54.3947,-0.4876,Osbaldwick,0,n,uvt,6.5,r,
+_F-b-ravensworth,Ravensworth,_F,b,66,54.9091,-1.5952,Stella South,0,n,sft,0,n,uf
+_F-p-rawcliffe-lane,Rawcliffe Lane,_F,p,11,53.9797,-1.1065,Osbaldwick,0,n,ufvt,4.6,l,f
+_F-p-redcar,Redcar,_F,p,11,54.6,-1.0622,Lackenby,0,n,ufvt,12.7,n,f
+_F-p-reservoir,Reservoir,_F,p,20,55.1343,-1.5914,Blyth 66kV,0,n,uvt,0,n,u
+_F-p-richmond-t1,Richmond T1,_F,p,11,54.4111,-1.7211,Norton,0,n,uvt,0,n,u
+_F-p-richmond-t2,Richmond T2,_F,p,11,54.4111,-1.7211,Norton,0,n,uvt,0,n,u
+_F-p-ripon,Ripon,_F,p,11,54.1331,-1.5213,Knaresborough,0,n,uvt,1.2,r,
+_F-p-rise-carr,Rise Carr,_F,p,6,54.5463,-1.5592,Norton,0,n,uvt,0,n,u
+_F-p-romanby,Romanby,_F,p,11,54.3268,-1.4529,Norton,0,n,ut,0,n,u
+_F-p-rudby,Rudby,_F,p,11,54.4625,-1.2741,Norton,0,n,ut,0,n,u
+_F-g-saltholme,Saltholme,_F,g,132,54.6057,-1.2386,,0,n,st,53.3,r,
+_F-p-scarborough-33-11kv,Scarborough 33/11kV,_F,p,11,54.2714,-0.4181,Osbaldwick,0,n,ut,13.4,r,
+_F-b-scarborough-grid,Scarborough Grid,_F,b,33,54.2648,-0.4144,Osbaldwick,0,n,st,30.2,r,
+_F-b-seal-sands,Seal Sands,_F,b,66,54.607,-1.2018,Saltholme,0,n,st,53.3,l,u
+_F-p-seaton-burn-t1,Seaton Burn T1,_F,p,20,55.0632,-1.6324,Blyth 66kV,0,n,uvt,0,n,u
+_F-p-seghill,Seghill,_F,p,11,55.0655,-1.5354,Blyth 66kV,0,n,uvt,0,n,u
+_F-p-sessay-bridge-sowerby,Sessay Bridge/Sowerby,_F,p,11,54.1741,-1.3193,Knaresborough,0,n,uvt,14.6,r,
+_F-p-severus-hill,Severus Hill,_F,p,11,53.9595,-1.1183,Poppleton,0,n,ut,11,r,
+_F-p-sheriff-hutton,Sheriff Hutton,_F,p,11,54.0946,-1.0357,Osbaldwick,0,n,uvt,12.3,l,u
+_F-p-shotton,Shotton,_F,p,11,54.7654,-1.3558,Hawthorn Pit Grid,0,n,uvt,11.1,r,
+_F-p-simonside,Simonside,_F,p,11,54.9735,-1.4641,South Shields,15,n,fv,12.6,n,f
+_F-p-skeldergate,Skeldergate,_F,p,11,53.9555,-1.0846,Poppleton,0,n,uft,17.3,l,f
+_F-p-skerneside,Skerneside,_F,p,20,54.6095,-1.5326,Spennymoor GSP,0,n,uvt,14.7,r,
+_F-g-south-shields,South Shields,_F,g,33,54.9733,-1.4499,,54.5,n,f,34.4,n,f
+_F-p-spadeadam-20kv,Spadeadam 20kV,_F,p,20,55.0261,-2.6066,,8,r,,,G,
+_F-p-spencerbeck,Spencerbeck,_F,p,11,54.572,-1.1891,Lackenby,0,n,uvt,14.5,r,
+_F-b-spennymoor-132-66kv,Spennymoor 132/66kV,_F,b,66,54.7048,-1.5543,Spennymoor GSP,0,n,st,81.2,r,
+_F-p-spennymoor-66-20kv,Spennymoor 66/20kV,_F,p,20,54.7064,-1.5567,Spennymoor GSP,0,n,uvt,12.8,r,
+_F-g-spennymoor-gsp,Spennymoor GSP,_F,g,132,54.7064,-1.5567,,0,n,st,126.1,r,
+_F-p-starbeck,Starbeck,_F,p,11,53.9971,-1.4986,Knaresborough,0,n,uvt,0,n,s
+_F-g-stella-north,Stella North,_F,g,132,54.9778,-1.7244,,0,n,st,41.9,r,
+_F-g-stella-south,Stella South,_F,g,132,54.9744,-1.7326,,0,n,sft,0,n,sf
+_F-p-stokesley,Stokesley,_F,p,11,54.4766,-1.1877,Norton,0,n,uvt,0,n,u
+_F-p-stoney-cut,Stoney Cut,_F,p,20,54.8156,-1.3584,Hawthorn Pit Grid,0,n,uvt,12.7,r,
+_F-p-sunderland-t1-t2,Sunderland T1 T2,_F,p,11,54.9116,-1.3935,West Boldon,23.9,l,ufvt,2.9,l,f
+_F-p-sunderland-t5-t6,Sunderland T5 T6,_F,p,11,54.9116,-1.3935,West Boldon,30.6,l,uft,27.2,l,f
+_F-p-tanfield,Tanfield,_F,p,11,54.886,-1.7018,Stella South,0,n,ufvt,0,n,uf
+_F-p-team-valley,Team Valley,_F,p,20,54.9271,-1.6185,Stella South,0,n,ufvt,0,n,uf
+_F-p-tees-industrial-t1-t2,Tees Industrial T1 T2,_F,p,11,54.6088,-1.1725,Saltholme,0,n,ufvt,6.7,n,f
+_F-p-temple-park,Temple Park,_F,p,11,54.9626,-1.4196,West Boldon,26.5,l,ufvt,13.3,l,f
+_F-p-thirsk,Thirsk,_F,p,11,54.2302,-1.3891,Norton,0,n,uvt,0,n,u
+_F-p-thornton-dale,Thornton Dale,_F,p,11,54.231,-0.7423,Osbaldwick,0,n,uvt,7.7,r,
+_F-b-toronto,Toronto,_F,b,66,54.6735,-1.7026,Spennymoor GSP,0,n,st,55.6,r,
+_F-p-toronto-66-20kv,Toronto 66/20kV,_F,p,20,54.6735,-1.7026,Spennymoor GSP,0,n,ut,25,r,
+_F-p-tunstall,Tunstall,_F,p,11,54.873,-1.3936,Hawthorn Pit Grid,0,n,ufvt,10.9,n,f
+_F-g-tynemouth,Tynemouth,_F,g,132,55.0247,-1.4993,,111.4,l,t,68.1,r,
+_F-p-tynemouth-central,Tynemouth Central,_F,p,11,55.0127,-1.4342,Tynemouth,25.7,n,uvt,11.6,r,
+_F-p-university,University,_F,p,11,54.9817,-1.6175,Stella North,0,n,ufvt,9.9,n,f
+_F-p-urlay-nook,Urlay Nook,_F,p,11,54.5242,-1.3784,Norton,0,n,uft,0,n,uf
+_F-p-usworth,Usworth,_F,p,11,54.9163,-1.4969,West Boldon,23.9,l,ufvt,6.9,l,f
+_F-p-walker,Walker,_F,p,11,54.9763,-1.5382,West Boldon,15.4,l,ufvt,9.1,l,f
+_F-p-wansbeck,Wansbeck,_F,p,11,55.1565,-1.5456,Blyth 66kV,0,n,ufvt,0,n,uf
+_F-p-wardley,Wardley,_F,p,5.75,54.9588,-1.5302,West Boldon,20.8,n,ufvt,11.5,n,f
+_F-p-warkworth,Warkworth,_F,p,20,55.3462,-1.6573,Blyth 132kV,0,n,ufvt,15.4,l,f
+_F-p-wensleydale,Wensleydale,_F,p,11,54.308,-1.8505,Norton,0,n,uvt,0,n,u
+_F-g-west-boldon,West Boldon,_F,g,66,54.9401,-1.4715,,123.9,l,ft,103,l,f
+_F-p-west-hartford,West Hartford,_F,p,11,55.1064,-1.5966,Blyth 66kV,0,n,uvt,0,n,u
+_F-p-west-southwick,West Southwick,_F,p,11,54.9212,-1.4158,West Boldon,35,l,ufvt,18,l,f
+_F-p-west-wylam,West Wylam,_F,p,20,54.9649,-1.8385,Stella South,0,n,ufvt,0,n,uf
+_F-p-westerhope,Westerhope,_F,p,11,55.0007,-1.6952,Stella North,0,n,uvt,10.6,r,
+_F-p-westoe,Westoe,_F,p,11,54.9964,-1.4193,South Shields,15.2,n,fv,11.5,n,f
+_F-p-whitby-t1,Whitby T1,_F,p,11,54.478,-0.6126,Osbaldwick,0,n,uvt,13,r,
+_F-p-whitby-t2,Whitby T2,_F,p,11,54.478,-0.6126,Osbaldwick,0,n,uvt,12.3,l,u
+_F-p-whitby-west-t1,Whitby West T1,_F,p,11,54.4801,-0.6352,Osbaldwick,0,n,uvt,14.3,r,
+_F-p-whitby-west-t2,Whitby West T2,_F,p,11,54.4801,-0.6352,Osbaldwick,0,n,uvt,12.3,l,u
+_F-p-willington,Willington,_F,p,11,55.0029,-1.512,Tynemouth,0,n,uvt,8.1,l,u
+_F-p-wormald-green-132-11kv-direct,Wormald Green 132/11kV Direct,_F,p,11,54.0749,-1.5226,Knaresborough,0,n,ut,28,l,u
+_F-b-wormald-green-132-33kv,Wormald Green 132/33kV,_F,b,33,54.0749,-1.5226,Knaresborough,0,n,st,18.7,r,
+_F-p-wynyard,Wynyard,_F,p,11,54.6396,-1.317,Hartmoor,0,n,uvt,2,l,u
+_F-p-yedingham,Yedingham,_F,p,11,54.1908,-0.6237,Osbaldwick,0,n,uvt,6.1,r,
+_F-p-york-university,York University,_F,p,11,53.9492,-1.0442,Osbaldwick,0,n,uft,12.5,l,f
+_H-b-portsmouth,_Portsmouth,_H,b,33,50.7933,-1.1018,Lovedean GSP,0,n,u,32.7,l,u
+_H-b-acton-lane,Acton Lane,_H,b,22,51.5343,-0.2597,Willesden GSP,,G,,,n,u
+_H-p-alderney,Alderney,_H,p,11,50.7559,-1.9408,Mannington GSP,0,n,u,0,n,su
+_H-b-aldershot,Aldershot,_H,b,33,51.2317,-0.7708,Fleet-Bramley GSP,178.1,r,,91.3,l,su
+_H-p-aldershot,Aldershot,_H,p,11,51.2322,-0.77,Fleet-Bramley GSP,20.4,r,,5.9,l,u
+_H-p-alderton,Alderton,_H,p,11,51.5552,-2.2234,Melksham GSP,0,n,u,0.8,l,u
+_H-p-alresford,Alresford,_H,p,11,51.0888,-1.1492,Fleet-Bramley GSP,0,n,u,0,n,su
+_H-b-alton,Alton,_H,b,33,51.1526,-0.9615,Fleet-Bramley GSP,0,n,s,19.1,l,u
+_H-p-alton-local,Alton Local,_H,p,11,51.1511,-0.9658,Fleet-Bramley GSP,0,n,u,6.5,l,u
+_H-g-amersham-gsp,Amersham GSP,_H,g,132,51.6652,-0.6557,,,n,s,,n,s
+_H-b-amesbury,Amesbury,_H,b,33,51.1835,-1.7747,Bramley (Ames-That) GSP,0,n,su,64.2,l,u
+_H-b-andover,Andover,_H,b,33,51.2175,-1.4955,Melksham GSP,0,n,su,24.4,l,u
+_H-p-andover,Andover,_H,p,11,51.2179,-1.4968,Melksham GSP,0,n,u,20.7,l,u
+_H-p-andover-east,Andover East,_H,p,11,51.2158,-1.458,Melksham GSP,0,n,u,6.1,l,u
+_H-p-andover-town,Andover Town,_H,p,11,51.2038,-1.4831,Melksham GSP,0,n,u,5.7,l,u
+_H-p-arborfield,Arborfield,_H,p,11,51.3859,-0.91,Fleet-Bramley GSP,25.5,r,,5.8,l,u
+_H-p-argyle-road,Argyle Road,_H,p,11,50.7845,-0.6794,Lovedean GSP,0,n,u,12.4,l,u
+_H-p-arncott,Arncott,_H,p,11,51.8581,-1.1196,Cowley GSP,14.4,l,uf,4.1,l,u
+_H-b-arnewood,Arnewood,_H,b,33,50.7746,-1.6313,Mannington GSP,0,n,uf,19.4,l,u
+_H-p-ascot,Ascot,_H,p,11,51.4113,-0.6841,Fleet-Bramley GSP,35,r,,16.4,l,u
+_H-p-ashling-road,Ashling Road,_H,p,11,50.854,-0.8068,Lovedean GSP,0,n,u,0,n,su
+_H-p-ashton-park,Ashton Park,_H,p,11,51.3186,-2.1859,Melksham GSP,0,n,u,2.4,l,su
+_H-g-axminster-gsp,Axminster GSP,_H,g,132,50.7868,-2.9216,,,n,s,,A,s
+_H-p-bagshot,Bagshot,_H,p,11,51.3635,-0.6926,Fleet-Bramley GSP,28.6,r,,8.1,l,u
+_H-p-ball-hill,Ball Hill,_H,p,11,51.3658,-1.3921,Bramley (Ames-That) GSP,0,n,u,9.3,l,u
+_H-p-barton-stacey,Barton Stacey,_H,p,11,51.1822,-1.3994,Melksham GSP,0,n,su,5.7,l,u
+_H-p-basingstoke,Basingstoke,_H,p,11,51.2698,-1.0674,Bramley (Basi) GSP,0,n,u,9.2,l,u
+_H-b-basingstoke-t1a-t2a,Basingstoke T1A & T2A,_H,b,32,51.2698,-1.0678,Bramley (Basi) GSP,0,n,u,13.3,l,u
+_H-b-basingstoke-t1b-t2b,Basingstoke T1B & T2B,_H,b,33,51.2698,-1.0678,Bramley (Basi) GSP,0,n,u,13.3,l,u
+_H-b-basingstoke-t3-t4,Basingstoke T3 & T4,_H,b,33,51.2698,-1.0678,Bramley (Basi) GSP,0,n,u,13.3,l,u
+_H-p-bassett,Bassett,_H,p,11,50.9415,-1.4008,Nursling GSP,0,n,uf,5.8,l,u
+_H-p-bath-road-east,Bath Road East,_H,p,11,51.4804,-0.4304,North Hyde GSP,13,r,,0,n,su
+_H-p-bath-road-west,Bath Road West,_H,p,11,51.4804,-0.4776,Iver 132kV GSP,31.2,r,,0,n,u
+_H-p-beaconsfield-end-busbars,Beaconsfield (End Busbars),_H,p,6.6,51.6116,-0.6485,Iver 132kV GSP,6.4,r,,0,n,u
+_H-p-beaconsfield-middle-busbars,Beaconsfield (Middle Busbars),_H,p,6.6,51.6118,-0.6485,Iver 132kV GSP,13.4,r,,0,n,su
+_H-p-beenham,Beenham,_H,p,11,51.4173,-1.1644,Bramley (Ames-That) GSP,0,n,u,4.9,l,u
+_H-p-bemerton,Bemerton,_H,p,11,51.0803,-1.836,Mannington GSP,0,n,uf,18.1,l,u
+_H-p-berinsfield,Berinsfield,_H,p,11,51.655,-1.1575,Cowley GSP,0,n,u,9.9,l,u
+_H-p-bevois-valley,Bevois Valley,_H,p,6.6,50.9166,-1.3947,Nursling GSP,0,n,u,5.6,l,u
+_H-p-bicester,Bicester,_H,p,11,51.8934,-1.153,East Claydon GSP,0,n,u,8.4,l,u
+_H-b-bicester-north,Bicester North,_H,b,33,51.909,-1.1333,East Claydon GSP,0,n,su,0,n,su
+_H-p-bicester-north,Bicester North,_H,p,11,51.9092,-1.1339,East Claydon GSP,0,n,u,0,n,su
+_H-p-billingshurst,Billingshurst,_H,p,11,51.026,-0.457,Lovedean GSP,0,n,u,2.4,l,u
+_H-p-bilsham,Bilsham,_H,p,11,50.8057,-0.6196,Lovedean GSP,0,n,su,0,n,su
+_H-p-binstead,Binstead,_H,p,11,50.7195,-1.2023,Fawley GSP,0,n,u,8.4,l,u
+_H-p-birdham,Birdham,_H,p,11,50.7886,-0.8386,Lovedean GSP,0,n,u,1.7,l,u
+_H-p-bishops-waltham,Bishops Waltham,_H,p,11,50.9468,-1.1944,Botley Wood GSP,0,n,u,5,l,u
+_H-p-bishopstoke,Bishopstoke,_H,p,11,50.9638,-1.3398,Nursling GSP,0,n,uf,6.2,l,u
+_H-p-bitterne,Bitterne,_H,p,11,50.9154,-1.3596,Botley Wood GSP,0,n,u,3,l,u
+_H-p-black-bourton,Black Bourton,_H,p,11,51.7324,-1.5909,Minety GSP,0,n,u,7.9,l,u
+_H-p-blandford,Blandford,_H,p,11,50.8492,-2.1603,Mannington GSP,0,n,u,13.7,l,u
+_H-p-bleddington,Bleddington,_H,p,11,51.9012,-1.6287,Cowley GSP,0,n,u,0,n,su
+_H-p-bordon,Bordon,_H,p,11,51.1108,-0.8263,Fleet-Bramley GSP,0,n,u,3,l,u
+_H-p-boscombe-down,Boscombe Down,_H,p,11,51.1684,-1.7556,Bramley (Ames-That) GSP,0,n,u,9.7,l,u
+_H-p-boscombe-east,Boscombe East,_H,p,11,50.7315,-1.8365,Mannington GSP,0,n,u,6,l,u
+_H-p-boston-manor-road,Boston Manor Road,_H,p,11,51.4897,-0.3156,Ealing GSP,49.8,l,uf,2.9,l,su
+_H-b-botley-wood,Botley Wood,_H,b,33,50.8848,-1.2327,Botley Wood GSP,0,n,su,75,l,u
+_H-g-botley-wood-gsp,Botley Wood GSP,_H,g,132,50.8847,-1.2327,,,n,s,,A,s
+_H-p-bourne-valley,Bourne Valley,_H,p,11,50.7313,-1.9134,Mannington GSP,0,n,u,5,l,u
+_H-b-bournemouth,Bournemouth,_H,b,33,50.7315,-1.9126,Mannington GSP,0,n,u,36,l,su
+_H-p-bourton,Bourton,_H,p,11,51.0712,-2.3245,Mannington GSP,0,n,u,3.1,l,u
+_H-p-bovington,Bovington,_H,p,11,50.6899,-2.2288,Mannington GSP,0,n,u,4.5,l,u
+_H-p-bowerdean,Bowerdean,_H,p,11,51.6369,-0.7339,Amersham GSP,0,n,u,0,n,u
+_H-b-bracknell,Bracknell,_H,b,33,51.4173,-0.7643,Fleet-Bramley GSP,179.4,r,,51.7,l,su
+_H-p-bracknell,Bracknell,_H,p,11,51.4171,-0.7636,Fleet-Bramley GSP,85.2,r,,31.2,l,u
+_H-p-bradford-on-avon,Bradford-On-Avon,_H,p,11,51.3438,-2.2704,Melksham GSP,0,n,u,8.6,l,u
+_H-g-bramley-ames-that-gsp,Bramley (Ames-That) GSP,_H,g,132,51.3374,-1.0765,,,n,s,,A,s
+_H-g-bramley-basi-gsp,Bramley (Basi) GSP,_H,g,132,51.3374,-1.0765,,,n,s,,n,s
+_H-p-bramley-green,Bramley Green,_H,p,11,51.3217,-1.0337,Bramley (Basi) GSP,0,n,u,10.5,l,u
+_H-p-brandon-road,Brandon Road,_H,p,11,50.784,-1.0834,Lovedean GSP,0,n,u,13.1,l,u
+_H-p-braywick-road,Braywick Road,_H,p,11,51.5185,-0.7203,Fleet-Bramley GSP,36.1,r,,10.5,l,u
+_H-p-brentford,Brentford,_H,p,11,51.4912,-0.3066,Ealing GSP,37,l,uf,4.8,l,u
+_H-p-bridge-road,Bridge Road,_H,p,11,51.469,-0.349,Ealing GSP,89.8,l,uf,23.9,l,u
+_H-p-brockhampton,Brockhampton,_H,p,11,50.8476,-0.9947,Lovedean GSP,0,n,uf,12.3,l,u
+_H-p-brockhurst,Brockhurst,_H,p,11,50.8151,-1.1585,Lovedean GSP,0,n,u,10.8,l,u
+_H-p-bromham,Bromham,_H,p,11,51.393,-2.0205,Melksham GSP,0,n,u,2.5,l,u
+_H-p-brook-street,Brook Street,_H,p,11,51.2657,-1.0915,Bramley (Basi) GSP,0,n,u,13.3,l,u
+_H-p-bruton,Bruton,_H,p,11,51.1148,-2.4429,Melksham GSP,0,n,u,1.6,l,u
+_H-p-burford,Burford,_H,p,11,51.8108,-1.629,Cowley GSP,0,n,u,5.3,l,u
+_H-b-burghfield-main,Burghfield (Main),_H,b,33,51.4295,-1.0028,Fleet-Bramley GSP,107.7,r,,58.2,l,u
+_H-b-burghfield-reserve,Burghfield (Reserve),_H,b,33,51.4295,-1.0026,Fleet-Bramley GSP,0,n,s,85,l,u
+_H-p-bushey,Bushey,_H,p,11,50.6515,-2.0343,Mannington GSP,0,n,u,4,l,u
+_H-p-butts-ash,Butts Ash,_H,p,11,50.85,-1.4059,Fawley GSP,26.9,r,,8.9,l,u
+_H-p-calne,Calne,_H,p,11,51.4515,-1.9939,Melksham GSP,0,n,u,3.1,l,u
+_H-p-camberley,Camberley,_H,p,11,51.3276,-0.7587,Fleet-Bramley GSP,80.7,r,,23.3,l,u
+_H-b-camberley-main,Camberley (Main),_H,b,33,51.3279,-0.7595,Fleet-Bramley GSP,125.8,r,,14.8,l,u
+_H-b-camberley-reserve,Camberley (Reserve),_H,b,33,51.3279,-0.7595,Fleet-Bramley GSP,105.8,r,,29.9,l,u
+_H-p-canal-bank-11kv,Canal Bank 11kV,_H,p,11,51.5337,-0.2579,Willesden GSP,70.5,r,,0,n,u
+_H-p-canal-bank-6-6kv,Canal Bank 6.6kV,_H,p,6.6,51.5337,-0.258,Willesden GSP,11.2,r,,0,n,u
+_H-p-carterton,Carterton,_H,p,11,51.7684,-1.5919,Cowley GSP,0,n,u,11.9,l,u
+_H-p-castle-cary,Castle Cary,_H,p,11,51.0776,-2.5076,Axminster GSP,0,n,u,7.6,l,u
+_H-p-causeway,Causeway,_H,p,11,51.4348,-0.523,Laleham GSP,26.7,r,,25.4,l,u
+_H-p-caversham,Caversham,_H,p,11,51.4762,-0.9717,Fleet-Bramley GSP,29.8,r,,17,l,u
+_H-p-central,Central,_H,p,11,50.7269,-1.8555,Mannington GSP,0,n,u,4.6,l,u
+_H-p-central-bridge-kv,Central Bridge kV,_H,p,11,50.8992,-1.3957,Nursling GSP,0,n,u,22,l,u
+_H-p-cerne-abbas,Cerne Abbas,_H,p,11,50.8079,-2.4819,Chickerell GSP,0,n,u,1.5,l,u
+_H-b-chalvey,Chalvey,_H,b,33,51.505,-0.6086,Iver 132kV GSP,99.3,r,,0,n,u
+_H-p-chalvey,Chalvey,_H,p,11,51.505,-0.6086,Iver 132kV GSP,84,r,,0,n,u
+_H-p-chandlersford,Chandlersford,_H,p,11,50.9917,-1.3817,Nursling GSP,0,n,uf,8.8,l,u
+_H-p-chapel,Chapel,_H,p,6.6,50.9057,-1.392,Nursling GSP,0,n,u,3.2,l,u
+_H-p-charlbury,Charlbury,_H,p,11,51.8628,-1.4781,Cowley GSP,0,n,u,7.9,l,u
+_H-p-charminster,Charminster,_H,p,11,50.7374,-2.4646,Chickerell GSP,0,n,u,5.2,l,u
+_H-b-chichester,Chichester,_H,b,33,50.8589,-0.6902,Lovedean GSP,0,n,su,0,n,su
+_H-p-chichester,Chichester,_H,p,11,50.859,-0.6914,Lovedean GSP,0,n,u,0,n,su
+_H-b-chickerell,Chickerell,_H,b,33,50.6233,-2.4894,Chickerell GSP,0,n,s,22.7,l,u
+_H-p-chickerell,Chickerell,_H,p,11,50.6233,-2.4894,Chickerell GSP,0,n,u,6.8,l,u
+_H-g-chickerell-gsp,Chickerell GSP,_H,g,132,50.623,-2.4888,,,G,,,G,
+_H-p-chilton-cantello,Chilton Cantello,_H,p,11,50.9924,-2.6011,Axminster GSP,0,n,u,2.3,l,u
+_H-p-chineham,Chineham,_H,p,11,51.2977,-1.0676,Bramley (Basi) GSP,0,n,u,13.3,l,u
+_H-b-chippenham,Chippenham,_H,b,33,51.4674,-2.1075,Melksham GSP,0,n,su,0,n,su
+_H-p-chipping-norton,Chipping Norton,_H,p,11,51.9388,-1.5449,Cowley GSP,0,n,u,0.9,l,su
+_H-p-chisbridge,Chisbridge,_H,p,11,51.5955,-0.8432,Cowley GSP,10.2,r,,3.8,l,u
+_H-p-chisledon,Chisledon,_H,p,11,51.518,-1.7291,Minety GSP,0,n,u,10.7,l,u
+_H-p-chobham,Chobham,_H,p,11,51.3598,-0.6057,Fleet-Bramley GSP,14.7,r,,1.6,l,u
+_H-p-cholsey,Cholsey,_H,p,11,51.5581,-1.1616,Cowley GSP,0,n,u,8.2,l,u
+_H-b-christchurch,Christchurch,_H,b,33,50.7379,-1.7787,Mannington GSP,0,n,su,51,l,u
+_H-p-christchurch,Christchurch,_H,p,11,50.7377,-1.7789,Mannington GSP,0,n,u,5.5,l,u
+_H-p-church-road,Church Road,_H,p,11,51.4344,-0.4647,Laleham GSP,15.6,r,,4,l,u
+_H-b-cippenham,Cippenham,_H,b,33,51.5074,-0.6143,Iver 132kV GSP,110.4,r,,0,n,u
+_H-b-cirencester,Cirencester,_H,b,33,51.702,-1.9623,Minety GSP,0,n,su,51.5,l,u
+_H-p-cirencester-town,Cirencester Town,_H,p,11,51.7062,-1.9614,Minety GSP,0,n,u,0,n,su
+_H-p-clarence-road,Clarence Road,_H,p,11,51.4807,-0.6239,Iver 132kV GSP,56.9,r,,0,n,u
+_H-p-cocklebury,Cocklebury,_H,p,11,51.4639,-2.1101,Melksham GSP,0,n,u,16.4,l,u
+_H-p-codford,Codford,_H,p,11,51.1553,-2.039,Melksham GSP,0,n,u,1.4,l,u
+_H-p-cokes-lane,Cokes Lane,_H,p,6.6,51.6674,-0.5664,Iver 132kV GSP,14.2,n,f,0,n,u
+_H-p-college-park,College Park,_H,p,11,50.82,-1.0659,Lovedean GSP,0,n,u,4.9,l,u
+_H-p-copley-dene,Copley Dene,_H,p,11,51.5139,-0.3089,Ealing GSP,47.1,l,uf,8.4,l,u
+_H-p-cordwallis,Cordwallis,_H,p,11,51.5287,-0.7287,Fleet-Bramley GSP,33.7,r,,6,l,u
+_H-p-corfe-mullen,Corfe Mullen,_H,p,11,50.7642,-2.0215,Mannington GSP,0,n,u,16.7,l,u
+_H-p-corsham,Corsham,_H,p,11,51.4251,-2.1917,Melksham GSP,0,n,u,2.8,l,u
+_H-p-cottisford,Cottisford,_H,p,11,51.9755,-1.1422,East Claydon GSP,0,n,u,0,n,su
+_H-p-courages,Courages,_H,p,11,51.4207,-0.9805,Fleet-Bramley GSP,29.5,r,,7.8,l,u
+_H-p-cove,Cove,_H,p,11,51.2962,-0.7763,Fleet-Bramley GSP,23.9,r,,13.4,l,u
+_H-b-cowes,Cowes,_H,b,33,50.7457,-1.2853,Fawley GSP,4.9,r,,16.8,l,u
+_H-p-cowes,Cowes,_H,p,11,50.7464,-1.2851,Fawley GSP,4.9,r,,6.8,l,u
+_H-g-cowley-gsp,Cowley GSP,_H,g,132,51.7102,-1.1906,,,G,,,A,s
+_H-p-cowley-local,Cowley Local,_H,p,11,51.7236,-1.189,Cowley GSP,27.4,r,,5.6,l,su
+_H-b-cowley-local-main,Cowley Local (Main),_H,b,33,51.7236,-1.189,Cowley GSP,68.4,r,,0.1,n,su
+_H-b-cowley-local-reserve,Cowley Local (Reserve),_H,b,33,51.7236,-1.189,Cowley GSP,0,n,s,66.2,l,u
+_H-b-coxmoor-wood,Coxmoor Wood,_H,b,33,51.2512,-0.8791,Fleet-Bramley GSP,30.5,r,,37.1,l,u
+_H-p-coxmoor-wood,Coxmoor Wood,_H,p,11,51.2508,-0.8798,Fleet-Bramley GSP,13.9,r,,0,n,su
+_H-p-creekmoor,Creekmoor,_H,p,11,50.7467,-1.9935,Mannington GSP,0,n,u,15.9,l,u
+_H-p-cricklade,Cricklade,_H,p,11,51.6382,-1.8656,Minety GSP,0,n,u,4.9,l,u
+_H-p-crockerton,Crockerton,_H,p,11,51.1894,-2.1769,Melksham GSP,0,n,u,0,n,su
+_H-p-crookham-church,Crookham (Church),_H,p,11,51.2739,-0.8301,Fleet-Bramley GSP,30.3,r,,19.4,l,u
+_H-p-crowthorn,Crowthorn,_H,p,11,51.372,-0.7879,Fleet-Bramley GSP,28.9,r,,6.5,l,u
+_H-p-culham,Culham,_H,p,11,51.6622,-1.2351,Cowley GSP,17.3,r,,0,n,su
+_H-p-dean-gardens,Dean Gardens,_H,p,11,51.5102,-0.322,Ealing GSP,8.6,l,uf,1,l,u
+_H-p-deddington,Deddington,_H,p,11,51.9694,-1.3212,Cowley GSP,0,n,u,0,n,su
+_H-b-denham,Denham,_H,b,22,51.5782,-0.5325,Iver 132kV GSP,34.2,r,,0,n,u
+_H-p-denham-avenue,Denham Avenue,_H,p,6.6,51.5686,-0.5043,Iver 132kV GSP,13.5,r,,0,n,su
+_H-p-devizes,Devizes,_H,p,11,51.348,-1.9999,Melksham GSP,0,n,u,0,n,su
+_H-p-dorcan-south,Dorcan South,_H,p,11,51.5504,-1.7232,Minety GSP,0,n,u,10.2,l,u
+_H-p-dorchester-town,Dorchester Town,_H,p,11,50.7124,-2.4388,Chickerell GSP,0,n,u,5.2,l,u
+_H-p-down-grange,Down Grange,_H,p,11,51.248,-1.1188,Bramley (Basi) GSP,0,n,u,11.2,l,u
+_H-p-drakes-way,Drakes Way,_H,p,11,51.5694,-1.7576,Minety GSP,0,n,u,8,l,u
+_H-b-drayton,Drayton,_H,b,33,51.6312,-1.3269,Cowley GSP,0,n,s,56.3,l,su
+_H-p-dunbridge,Dunbridge,_H,p,11,51.0347,-1.5519,Nursling GSP,0,n,u,1.3,l,u
+_H-b-ealing,Ealing,_H,b,22,51.5018,-0.296,Ealing GSP,95.2,n,uf,42,l,u
+_H-p-ealing,Ealing,_H,p,11,51.5018,-0.296,Ealing GSP,45.5,l,uf,0,n,su
+_H-g-ealing-gsp,Ealing GSP,_H,g,66,51.5018,-0.296,,,A,f,,G,
+_H-b-east-bedfont,East Bedfont,_H,b,22,51.4529,-0.4414,Laleham GSP,26.7,r,,12.8,l,u
+_H-p-east-bedfont,East Bedfont,_H,p,11,51.4529,-0.4413,Laleham GSP,26.3,r,,0,n,su
+_H-g-east-claydon-gsp,East Claydon GSP,_H,g,132,51.9267,-0.9093,,,n,s,,A,s
+_H-p-east-howe,East Howe,_H,p,11,50.7556,-1.9051,Mannington GSP,0,n,u,0,n,su
+_H-p-easterton,Easterton,_H,p,11,51.2917,-1.9789,Melksham GSP,0,n,u,5.4,l,u
+_H-p-easthampstead,Easthampstead,_H,p,11,51.3972,-0.7631,Fleet-Bramley GSP,32.2,r,,10.5,l,u
+_H-p-eastleigh-north,Eastleigh North,_H,p,11,50.9683,-1.3545,Nursling GSP,0,n,uf,7.7,l,u
+_H-p-eastney,Eastney,_H,p,11,50.7871,-1.06,Lovedean GSP,0,n,u,14.6,l,u
+_H-p-egham,Egham,_H,p,11,51.4326,-0.548,Laleham GSP,26.7,r,,4.1,l,u
+_H-p-electric-house,Electric House,_H,p,11,50.722,-1.8773,Mannington GSP,0,n,u,8.4,l,u
+_H-p-elms-road,Elms Road,_H,p,11,51.41,-0.8359,Fleet-Bramley GSP,26.8,r,,2.7,l,u
+_H-p-emsworth,Emsworth,_H,p,11,50.847,-0.938,Lovedean GSP,0,n,u,0,n,su
+_H-p-enford,Enford,_H,p,11,51.2644,-1.8046,Bramley (Ames-That) GSP,0,n,u,7,l,u
+_H-p-eynsham,Eynsham,_H,p,11,51.7895,-1.3891,Cowley GSP,0,n,u,6.4,l,u
+_H-p-fairford,Fairford,_H,p,11,51.7036,-1.7928,Minety GSP,0,n,u,4.6,l,u
+_H-b-fareham-main,Fareham (Main),_H,b,33,50.8331,-1.1986,Lovedean GSP,0,n,su,0,n,su
+_H-b-fareham-reserve,Fareham (Reserve),_H,b,33,50.8331,-1.1986,Lovedean GSP,0,n,su,16.7,l,u
+_H-p-faringdon,Faringdon,_H,p,11,51.6524,-1.5848,Minety GSP,0,n,u,0,n,su
+_H-p-farlington,Farlington,_H,p,11,50.8392,-1.0442,Lovedean GSP,0,n,u,12.2,l,u
+_H-p-farnborough,Farnborough,_H,p,11,51.2777,-0.734,Fleet-Bramley GSP,30.9,r,,9.5,l,u
+_H-p-farnborough-airfield,Farnborough Airfield,_H,p,11,51.2827,-0.7706,Fleet-Bramley GSP,38.3,r,,26.7,l,u
+_H-p-farnham,Farnham,_H,p,11,51.2179,-0.7913,Fleet-Bramley GSP,28.6,r,,3.9,l,u
+_H-p-farnham-royal,Farnham Royal,_H,p,11,51.5364,-0.6231,Iver 132kV GSP,52.1,r,,0,n,u
+_H-g-fawley-gsp,Fawley GSP,_H,g,132,50.8207,-1.3307,,,G,,,G,
+_H-p-feltham,Feltham,_H,p,6.6,51.4435,-0.4096,Laleham GSP,26.7,r,,8.5,l,u
+_H-p-ferndown,Ferndown,_H,p,11,50.8057,-1.9078,Mannington GSP,0,n,uf,19.7,l,u
+_H-b-fernhurst,Fernhurst,_H,b,33,51.0479,-0.7671,Fleet-Bramley GSP,52.6,r,,21.2,l,u
+_H-p-five-oaks,Five Oaks,_H,p,11,51.0502,-0.4228,Fleet-Bramley GSP,13.8,r,,3,l,u
+_H-p-flackwell-heath,Flackwell Heath,_H,p,11,51.5954,-0.6925,Amersham GSP,0,n,u,0,n,u
+_H-g-fleet-bramley-gsp,Fleet-Bramley GSP,_H,g,132,51.2499,-0.8815,,,G,,,A,s
+_H-p-fletchwood,Fletchwood,_H,p,11,50.9078,-1.5206,Nursling GSP,0,n,uf,12.5,l,u
+_H-p-fordingbridge,Fordingbridge,_H,p,11,50.939,-1.8011,Mannington GSP,0,n,u,5,l,u
+_H-b-fort-widley,Fort Widley,_H,b,33,50.8649,-1.0653,Lovedean GSP,0,n,u,39.2,l,u
+_H-p-fratton-park,Fratton Park,_H,p,11,50.7974,-1.0629,Lovedean GSP,0,n,u,0,n,su
+_H-p-frenchay-road,Frenchay Road,_H,p,11,51.7707,-1.2706,Cowley GSP,17.6,r,,7.3,l,u
+_H-p-freshwater,Freshwater,_H,p,11,50.6813,-1.5155,Fawley GSP,4.9,r,,7.8,l,u
+_H-p-frimley,Frimley,_H,p,11,51.3138,-0.7424,Fleet-Bramley GSP,33.3,r,,0,n,su
+_H-b-frome,Frome,_H,b,33,51.231,-2.305,Melksham GSP,0,n,u,24.4,l,u
+_H-p-frome,Frome,_H,p,11,51.2312,-2.3043,Melksham GSP,0,n,u,15,l,u
+_H-p-fryers-lane,Fryers Lane,_H,p,11,51.6373,-0.7741,Cowley GSP,23.8,l,f,11.4,l,u
+_H-p-fulscot,Fulscot,_H,p,11,51.6018,-1.2158,Cowley GSP,0,n,u,10.6,l,u
+_H-p-fyfield,Fyfield,_H,p,11,51.6931,-1.3901,Cowley GSP,0,n,u,0.8,l,su
+_H-p-gable-head,Gable Head,_H,p,11,50.7942,-0.9769,Lovedean GSP,0,n,u,16.3,l,u
+_H-p-galileo,Galileo,_H,p,11,51.5524,-1.8486,Minety GSP,0,n,u,27.7,l,u
+_H-p-gamble-road,Gamble Road,_H,p,11,50.8119,-1.082,Lovedean GSP,0,n,u,3.1,l,u
+_H-p-gerrards-cross,Gerrards Cross,_H,p,6.6,51.5817,-0.5586,Iver 132kV GSP,15.5,r,,0,n,su
+_H-p-gillingham,Gillingham,_H,p,11,51.0309,-2.2839,Mannington GSP,0,n,u,26.9,l,u
+_H-p-godalming,Godalming,_H,p,11,51.1904,-0.617,Fleet-Bramley GSP,35.7,r,,9.2,l,u
+_H-p-goldsmiths,Goldsmiths,_H,p,6.6,51.5128,-0.2564,Willesden GSP,14.2,n,f,0,n,u
+_H-p-gordon-road,Gordon Road,_H,p,11,51.0672,-1.3132,Nursling GSP,0,n,u,7,l,u
+_H-p-goring,Goring,_H,p,11,51.5417,-1.1318,Fleet-Bramley GSP,0,n,u,6.9,l,u
+_H-p-grassingham-road,Grassingham Road,_H,p,6.6,51.6088,-0.5549,Iver 132kV GSP,19.2,r,,0,n,su
+_H-p-green-park,Green Park,_H,p,11,51.4247,-1.0007,Fleet-Bramley GSP,39.8,r,,2.8,l,su
+_H-p-greenford,Greenford,_H,p,11,51.5414,-0.3476,Willesden GSP,75.9,r,,0,n,su
+_H-p-greetham-street,Greetham Street,_H,p,11,50.7976,-1.0869,Lovedean GSP,0,n,u,15.7,l,u
+_H-p-grove,Grove,_H,p,11,51.604,-1.4308,Cowley GSP,0,n,u,0,n,su
+_H-p-gussage-st-michael,Gussage St Michael,_H,p,11,50.9022,-2.0207,Mannington GSP,0,n,u,1.9,l,u
+_H-p-hamble,Hamble,_H,p,11,50.8767,-1.3281,Botley Wood GSP,0,n,u,12,l,u
+_H-b-hamworthy,Hamworthy,_H,b,33,50.7167,-1.9985,Mannington GSP,0,n,uf,43.6,l,u
+_H-p-hamworthy,Hamworthy,_H,p,11,50.7168,-1.9999,Mannington GSP,0,n,uf,6.2,l,u
+_H-p-harefield,Harefield,_H,p,6.6,51.6103,-0.4995,Iver 132kV GSP,14.2,r,,0,n,u
+_H-p-harestock,Harestock,_H,p,11,51.0792,-1.346,Nursling GSP,0,n,u,5.3,l,u
+_H-p-harvard-lane,Harvard Lane,_H,p,11,51.4885,-0.2727,Ealing GSP,32.1,l,uf,1.9,l,su
+_H-p-harwell,Harwell,_H,p,11,51.5796,-1.3174,Cowley GSP,38.8,r,,26.6,l,u
+_H-p-haslemere,Haslemere,_H,p,11,51.0778,-0.7266,Fleet-Bramley GSP,30,r,,9.9,l,u
+_H-p-haslingbourne,Haslingbourne,_H,p,11,50.9735,-0.6029,Fleet-Bramley GSP,15,r,,6.2,l,u
+_H-b-havant,Havant,_H,b,33,50.8467,-0.9982,Lovedean GSP,0,n,u,10.2,l,su
+_H-p-hawkeridge,Hawkeridge,_H,p,11,51.2762,-2.196,Melksham GSP,0,n,u,2.5,l,u
+_H-p-hawley,Hawley,_H,p,11,51.3118,-0.7679,Fleet-Bramley GSP,29.8,r,,15.7,l,u
+_H-p-hayes,Hayes,_H,p,11,51.5042,-0.4235,North Hyde GSP,74.2,r,,0.4,n,su
+_H-b-headington,Headington,_H,b,33,51.7693,-1.2123,Cowley GSP,27.9,n,f,17.3,l,u
+_H-p-headington,Headington,_H,p,11,51.7688,-1.2125,Cowley GSP,27.9,l,uf,16,l,u
+_H-p-hedge-end,Hedge End,_H,p,11,50.9385,-1.3035,Nursling GSP,0,n,uf,0,n,su
+_H-p-henley,Henley,_H,p,11,51.5356,-0.9046,Fleet-Bramley GSP,28.9,r,,4.6,l,u
+_H-p-henstridge,Henstridge,_H,p,11,50.9721,-2.3905,Axminster GSP,0,n,u,13.7,l,u
+_H-p-herriard,Herriard,_H,p,11,51.2001,-1.0457,Fleet-Bramley GSP,0,n,u,4.3,l,u
+_H-b-high-wycombe,High Wycombe,_H,b,33,51.6222,-0.7768,Cowley GSP,104.7,r,,10.4,l,su
+_H-p-high-wycombe,High Wycombe,_H,p,11,51.6223,-0.7774,Cowley GSP,34.3,r,,1.3,n,su
+_H-p-high-wycombe-town,High Wycombe Town,_H,p,11,51.629,-0.7545,Cowley GSP,50.7,r,,18.4,l,u
+_H-p-hillingdon,Hillingdon,_H,p,11,51.5341,-0.452,Iver 66kV GSP,47.1,r,,7.5,l,u
+_H-p-hilsea,Hilsea,_H,p,11,50.83,-1.0586,Lovedean GSP,0,n,u,10.7,l,u
+_H-p-hincheslea,Hincheslea,_H,p,11,50.8029,-1.6068,Mannington GSP,0,n,uf,7.3,l,u
+_H-p-hindhead,Hindhead,_H,p,11,51.1208,-0.735,Fleet-Bramley GSP,24.8,r,,8,l,u
+_H-p-hinton-martell,Hinton Martell,_H,p,11,50.8538,-1.9914,Mannington GSP,0,n,u,1.6,l,u
+_H-p-hitches-lane,Hitches Lane,_H,p,11,51.2865,-0.862,Fleet-Bramley GSP,30.5,r,,10.1,l,u
+_H-p-hoeford,Hoeford,_H,p,11,50.8365,-1.1798,Lovedean GSP,0,n,u,0.2,n,su
+_H-p-holes-bay,Holes Bay,_H,p,11,50.7272,-1.9911,Mannington GSP,0,n,u,4.4,l,u
+_H-p-holwell,Holwell,_H,p,11,51.2002,-2.3994,Melksham GSP,0,n,u,2.9,l,u
+_H-p-homington,Homington,_H,p,11,51.0336,-1.8339,Mannington GSP,0,n,uf,9.8,l,u
+_H-p-hook,Hook,_H,p,11,51.2785,-0.9605,Fleet-Bramley GSP,30.5,r,,7.9,l,u
+_H-p-hope-and-anchor,Hope And Anchor,_H,p,6.6,51.4363,-0.3799,Laleham GSP,1.4,r,,4.2,l,u
+_H-p-horndean,Horndean,_H,p,11,50.9104,-1.0019,Lovedean GSP,0,n,u,3.4,l,u
+_H-p-houghton,Houghton,_H,p,11,51.084,-1.5191,Nursling GSP,0,n,u,8.2,l,u
+_H-p-houndmills,Houndmills,_H,p,11,51.2717,-1.1099,Bramley (Basi) GSP,0,n,u,0,n,su
+_H-p-hungerford,Hungerford,_H,p,11,51.4186,-1.5115,Bramley (Ames-That) GSP,0,n,u,6.1,l,u
+_H-b-hunston,Hunston,_H,b,33,50.8166,-0.7669,Lovedean GSP,0,n,u,26.9,l,u
+_H-p-hunston,Hunston,_H,p,11,50.8167,-0.7671,Lovedean GSP,0,n,u,7,l,u
+_H-p-hurstbourne-tarrant,Hurstbourne Tarrant,_H,p,11,51.2701,-1.4368,Melksham GSP,0,n,u,1.1,l,u
+_H-p-ironbridge,Ironbridge,_H,p,11,51.5089,-0.3555,Ealing GSP,46,l,uf,2.4,l,su
+_H-g-iver-132kv-gsp,Iver 132kV GSP,_H,g,132,51.5418,-0.4977,,,G,,,n,s
+_H-g-iver-66kv-gsp,Iver 66kV GSP,_H,g,66,51.5418,-0.4977,,,G,,,G,
+_H-p-jays-close,Jays Close,_H,p,11,51.2466,-1.098,Bramley (Basi) GSP,0,n,u,6,l,u
+_H-p-kemble-raf,Kemble Raf,_H,p,11,51.6626,-2.0582,Minety GSP,0,n,u,0.2,l,u
+_H-p-kennington,Kennington,_H,p,11,51.7061,-1.2361,Cowley GSP,0,n,u,1.2,l,u
+_H-p-kentwood-hill,Kentwood Hill,_H,p,11,51.4614,-1.0355,Fleet-Bramley GSP,27.9,r,,5.3,l,u
+_H-p-kiddington,Kiddington,_H,p,11,51.9156,-1.371,Cowley GSP,0,n,u,4.4,l,u
+_H-p-kidmore-end,Kidmore End,_H,p,11,51.4985,-0.9937,Fleet-Bramley GSP,23.7,r,,5.9,l,u
+_H-p-kings-ride,Kings Ride,_H,p,11,51.3461,-0.7443,Fleet-Bramley GSP,26,r,,9.7,l,u
+_H-p-kingsclere,Kingsclere,_H,p,11,51.331,-1.2553,Bramley (Ames-That) GSP,0,n,u,4.6,l,u
+_H-p-kintbury,Kintbury,_H,p,11,51.4021,-1.4601,Bramley (Ames-That) GSP,0,n,u,4.6,l,u
+_H-p-knowl-hill,Knowl Hill,_H,p,11,51.5048,-0.8077,Fleet-Bramley GSP,7.3,r,,4.7,l,u
+_H-p-laburnam-road,Laburnam Road,_H,p,11,51.247,-0.769,Fleet-Bramley GSP,40.2,r,,4.5,l,u
+_H-g-laleham-gsp,Laleham GSP,_H,g,132,51.4246,-0.4693,,,n,s,,A,s
+_H-p-lambourn,Lambourn,_H,p,11,51.5019,-1.5219,Bramley (Ames-That) GSP,0,n,u,1.9,l,u
+_H-b-langley,Langley,_H,b,33,50.8102,-1.3601,Fawley GSP,40.4,r,,31,l,u
+_H-p-langley,Langley,_H,p,11,50.8106,-1.3604,Fawley GSP,6.4,r,,0,n,su
+_H-p-langley-court,Langley Court,_H,p,11,51.0552,-0.8479,Fleet-Bramley GSP,24.2,r,,8,l,u
+_H-p-larkhill,Larkhill,_H,p,11,50.9498,-2.6608,Axminster GSP,0,n,u,14.2,l,u
+_H-p-leafield,Leafield,_H,p,11,51.8352,-1.5619,Cowley GSP,0,n,u,1.4,l,u
+_H-p-leamington-park,Leamington Park,_H,p,6.6,51.5199,-0.2641,Willesden GSP,18.1,r,,0,n,su
+_H-p-lechlade,Lechlade,_H,p,11,51.7028,-1.682,Minety GSP,0,n,u,4.3,l,u
+_H-p-leckhampstead,Leckhampstead,_H,p,11,51.496,-1.3681,Bramley (Ames-That) GSP,0,n,u,4.6,l,u
+_H-p-lee-on-solent,Lee-On-Solent,_H,p,11,50.7994,-1.1946,Lovedean GSP,0,n,u,2.4,l,u
+_H-p-leigh-park,Leigh Park,_H,p,11,50.8659,-0.9762,Lovedean GSP,0,n,u,13.8,l,u
+_H-p-little-hungerford,Little Hungerford,_H,p,11,51.4422,-0.9169,Fleet-Bramley GSP,39.3,r,,5.6,l,u
+_H-p-little-marlow,Little Marlow,_H,p,11,51.5824,-0.7597,Cowley GSP,29.6,r,,3.6,l,u
+_H-b-longford,Longford,_H,b,33,51.4802,-0.5051,Iver 132kV GSP,58.7,r,,0,n,u
+_H-p-lordshill,Lordshill,_H,p,11,50.9426,-1.4499,Nursling GSP,0,n,uf,11.2,l,u
+_H-b-loudwater,Loudwater,_H,b,33,51.6128,-0.6923,Amersham GSP,0,n,u,0,n,u
+_H-p-love-lane,Love Lane,_H,p,11,51.4135,-1.3208,Bramley (Ames-That) GSP,0,n,u,12.4,l,u
+_H-g-lovedean-gsp,Lovedean GSP,_H,g,132,50.917,-1.0403,,,n,s,,A,s
+_H-p-lovelace-road,Lovelace Road,_H,p,11,51.7898,-1.2708,Cowley GSP,0,n,u,0,n,su
+_H-p-lymington,Lymington,_H,p,11,50.7704,-1.5515,Mannington GSP,0,n,uf,10.9,l,u
+_H-p-lyneham,Lyneham,_H,p,11,51.5232,-2.0108,Melksham GSP,0,n,u,3.3,l,u
+_H-b-lytchett,Lytchett,_H,b,33,50.7475,-2.0326,Mannington GSP,0,n,su,56.8,l,u
+_H-p-m-v-e-e,M V E E,_H,p,11,51.3841,-0.5914,Fleet-Bramley GSP,23.6,r,,20.5,l,u
+_H-p-maiden-newton,Maiden Newton,_H,p,11,50.7779,-2.5809,Chickerell GSP,0,n,u,6.6,l,u
+_H-b-maidenhead,Maidenhead,_H,b,33,51.5112,-0.7536,Fleet-Bramley GSP,95.4,r,,26.5,l,u
+_H-p-maidenhead,Maidenhead,_H,p,11,51.5105,-0.7552,Fleet-Bramley GSP,45.4,r,,9.6,l,u
+_H-p-malmesbury,Malmesbury,_H,p,11,51.5862,-2.1127,Melksham GSP,0,n,u,2.1,l,u
+_H-p-manchester-road,Manchester Road,_H,p,11,51.5648,-1.7813,Minety GSP,0,n,uf,19.6,l,u
+_H-b-mannington,Mannington,_H,b,33,50.8465,-1.8945,Mannington GSP,0,n,u,63.5,l,u
+_H-p-mannington,Mannington,_H,p,11,50.8468,-1.8935,Mannington GSP,0,n,u,5.1,l,u
+_H-g-mannington-gsp,Mannington GSP,_H,g,132,50.8465,-1.8946,,,n,s,,G,
+_H-p-market,Market,_H,p,11,50.8357,-0.7733,Lovedean GSP,0,n,u,9.6,l,u
+_H-p-marlborough-south,Marlborough South,_H,p,11,51.4131,-1.724,Melksham GSP,0,n,u,2.3,l,u
+_H-p-maybush,Maybush,_H,p,11,50.9325,-1.4546,Nursling GSP,0,n,uf,0.3,n,su
+_H-p-mel-marchwood-pss,Mel Marchwood_Pss,_H,p,11,50.8972,-1.4435,Nursling GSP,0,n,su,16.3,l,u
+_H-g-melksham-gsp,Melksham GSP,_H,g,132,51.3919,-2.1504,,,n,s,,n,s
+_H-p-melksham-town,Melksham Town,_H,p,11,51.3758,-2.1426,Melksham GSP,0,n,u,8.3,l,u
+_H-p-meyrick-road,Meyrick Road,_H,p,11,50.8534,-0.9949,Lovedean GSP,0,n,u,3.9,l,u
+_H-p-middle-wallop,Middle Wallop,_H,p,11,51.1598,-1.5583,Melksham GSP,0,n,u,1.6,l,u
+_H-p-midhurst,Midhurst,_H,p,11,50.9687,-0.7463,Fleet-Bramley GSP,27.4,r,,15.3,l,u
+_H-p-milborne-port,Milborne Port,_H,p,11,50.9762,-2.4582,Axminster GSP,0,n,u,2.8,l,u
+_H-p-milford,Milford,_H,p,11,51.1786,-0.6463,Fleet-Bramley GSP,26.4,r,,9.8,l,u
+_H-p-milford-on-sea,Milford-On-Sea,_H,p,11,50.7391,-1.601,Mannington GSP,0,n,uf,14.3,l,u
+_H-p-mill-lane-ringwood,Mill Lane Ringwood,_H,p,11,50.85,-1.7927,Mannington GSP,0,n,u,6.8,l,u
+_H-p-milton,Milton,_H,p,11,51.6251,-1.2792,Cowley GSP,0,n,uf,0,n,su
+_H-p-minchington,Minchington,_H,p,11,50.9301,-2.056,Mannington GSP,0,n,u,2.7,l,u
+_H-g-minety-gsp,Minety GSP,_H,g,132,51.6075,-2.0013,,,n,s,,A,s
+_H-p-minety-village,Minety Village,_H,p,11,51.6262,-1.9776,Minety GSP,0,n,u,10.4,l,u
+_H-p-mortimer,Mortimer,_H,p,11,51.3726,-1.1073,Fleet-Bramley GSP,0,n,u,5,l,u
+_H-p-netherhampton,Netherhampton,_H,p,11,51.0611,-1.8233,Mannington GSP,0,n,uf,3.9,l,u
+_H-b-netley-common,Netley Common,_H,b,33,50.9055,-1.325,Botley Wood GSP,0,n,u,3.2,n,su
+_H-p-netley-common,Netley Common,_H,p,11,50.9057,-1.3242,Botley Wood GSP,0,n,u,0,n,su
+_H-p-new-milton,New Milton,_H,p,11,50.7536,-1.6746,Mannington GSP,0,n,uf,11.2,l,u
+_H-p-newport,Newport,_H,p,11,50.7034,-1.2923,Fawley GSP,0,n,uf,1.8,l,su
+_H-p-normandy,Normandy,_H,p,11,51.2676,-0.6652,Fleet-Bramley GSP,6.9,r,,4.4,l,u
+_H-b-norrington,Norrington,_H,b,33,51.3838,-2.1699,Melksham GSP,0,n,su,0,n,su
+_H-p-north-baddesley,North Baddesley,_H,p,11,50.9833,-1.4589,Nursling GSP,0,n,uf,9.7,l,u
+_H-p-north-fareham,North Fareham,_H,p,11,50.8636,-1.1996,Lovedean GSP,0,n,u,0,n,su
+_H-p-north-feltham,North Feltham,_H,p,11,51.462,-0.4038,Laleham GSP,26.7,r,,1.4,l,su
+_H-p-north-hinksey,North Hinksey,_H,p,11,51.7362,-1.297,Cowley GSP,9.1,r,,1.4,l,u
+_H-b-north-hyde,North Hyde,_H,b,22,51.4992,-0.4114,North Hyde GSP,95.6,r,,34.6,l,u
+_H-p-north-hyde,North Hyde,_H,p,11,51.4992,-0.4114,North Hyde GSP,99.4,r,,24.9,l,u
+_H-g-north-hyde-gsp,North Hyde GSP,_H,g,66,51.4992,-0.4115,,,G,,,A,s
+_H-p-northleach,Northleach,_H,p,11,51.8268,-1.8482,Minety GSP,0,n,u,6.5,l,u
+_H-p-northolt,Northolt,_H,p,11,51.537,-0.393,Iver 66kV GSP,48.2,n,f,0.2,n,su
+_H-p-northumberland-avenue,Northumberland Avenue,_H,p,11,51.4342,-0.9626,Fleet-Bramley GSP,23.9,r,,3.5,l,u
+_H-p-nuffield,Nuffield,_H,p,11,51.5758,-1.0154,Cowley GSP,8.4,r,,2,l,u
+_H-g-nursling-gsp,Nursling GSP,_H,g,132,50.9409,-1.488,,,n,s,,A,s
+_H-p-oakridge,Oakridge,_H,p,11,51.2786,-1.091,Bramley (Basi) GSP,0,n,u,13.3,l,u
+_H-p-old-road,Old Road,_H,p,11,51.7538,-1.2007,Cowley GSP,27.9,l,uf,11.7,l,u
+_H-p-overton,Overton,_H,p,11,51.255,-1.2554,Bramley (Basi) GSP,0,n,u,12.7,l,u
+_H-b-oxford,Oxford,_H,b,33,51.7503,-1.2763,Cowley GSP,36.1,r,,0,n,su
+_H-p-oxford,Oxford,_H,p,11,51.7496,-1.275,Cowley GSP,33.1,r,,0,n,su
+_H-p-padworth,Padworth,_H,p,11,51.3901,-1.1068,Fleet-Bramley GSP,0,n,u,1.6,l,u
+_H-p-pangbourne,Pangbourne,_H,p,11,51.4808,-1.0948,Fleet-Bramley GSP,0,n,u,14.8,l,u
+_H-p-park-gate,Park Gate,_H,p,11,50.8716,-1.2713,Botley Wood GSP,0,n,u,15.9,l,u
+_H-p-park-house,Park House,_H,p,11,51.1928,-1.6703,Bramley (Ames-That) GSP,0,n,u,3.6,l,u
+_H-p-park-north,Park North,_H,p,11,51.5595,-1.741,Minety GSP,0,n,u,11.6,l,u
+_H-p-park-royal,Park Royal,_H,p,6.6,51.5261,-0.2696,Willesden GSP,14,n,f,0,n,u
+_H-p-parkstone-north,Parkstone North,_H,p,11,50.7297,-1.9557,Mannington GSP,0,n,uf,5.1,l,u
+_H-p-parkstone-south,Parkstone South,_H,p,11,50.7082,-1.9339,Mannington GSP,0,n,u,16,l,u
+_H-p-peacock-farm,Peacock Farm,_H,p,11,51.4111,-0.7825,Fleet-Bramley GSP,16.7,r,,5.7,l,u
+_H-p-perivale,Perivale,_H,p,11,51.5332,-0.3067,Willesden GSP,45.3,r,,0,n,su
+_H-p-petersfield,Petersfield,_H,p,11,51.0054,-0.9442,Fleet-Bramley GSP,32.1,r,,4.4,l,u
+_H-p-petersfield-avenue,Petersfield Avenue,_H,p,11,51.513,-0.5876,Iver 132kV GSP,55.3,r,,0,n,u
+_H-p-petersfinger,Petersfinger,_H,p,11,51.0631,-1.7786,Mannington GSP,0,n,uf,5.3,l,u
+_H-p-pewsey,Pewsey,_H,p,11,51.3322,-1.7902,Bramley (Ames-That) GSP,0,n,u,4.8,l,u
+_H-p-piddletrenthide,Piddletrenthide,_H,p,11,50.7971,-2.4246,Chickerell GSP,0,n,u,3.7,l,u
+_H-p-plaistow,Plaistow,_H,p,11,51.0569,-0.545,Fleet-Bramley GSP,9.4,r,,0,n,su
+_H-p-plessey-swindon,Plessey Swindon,_H,p,11,51.5791,-1.765,Minety GSP,0,n,u,,,
+_H-p-plessey-titchfield,Plessey Titchfield,_H,p,11,50.8594,-1.2428,Lovedean GSP,0,n,u,18.4,l,u
+_H-p-poole-hill-street,Poole (Hill Street),_H,p,11,50.715,-1.9859,Mannington GSP,0,n,uf,11.3,l,u
+_H-p-portchester,Portchester,_H,p,11,50.8464,-1.1201,Lovedean GSP,0,n,u,14.7,l,u
+_H-p-portland,Portland,_H,p,11,50.5644,-2.4488,Chickerell GSP,0,n,u,3.9,l,u
+_H-p-portsmouth,Portsmouth,_H,p,11,50.7933,-1.1018,Lovedean GSP,0,n,u,23.5,l,u
+_H-p-portway,Portway,_H,p,11,51.2122,-1.5089,Melksham GSP,0,n,u,10.7,l,u
+_H-p-poyle,Poyle,_H,p,11,51.4695,-0.5124,Iver 132kV GSP,33.1,r,,0,n,su
+_H-p-pressed-steel-swindon,Pressed Steel Swindon,_H,p,11,51.5759,-1.7566,Minety GSP,0,n,u,0,n,su
+_H-p-preston-candover,Preston Candover,_H,p,11,51.1662,-1.1307,Fleet-Bramley GSP,16.4,r,,3.5,l,u
+_H-p-puddletown,Puddletown,_H,p,11,50.7544,-2.3667,Chickerell GSP,0,n,u,5.9,l,u
+_H-p-pulham,Pulham,_H,p,11,50.8838,-2.4054,Axminster GSP,0,n,u,6.3,l,u
+_H-p-purbrook,Purbrook,_H,p,11,50.866,-1.0486,Lovedean GSP,0,n,u,7.1,l,u
+_H-b-pyestock,Pyestock,_H,b,33,51.2841,-0.8121,Fleet-Bramley GSP,71.4,r,,23.7,l,u
+_H-p-pyestock,Pyestock,_H,p,11,51.2841,-0.8121,Fleet-Bramley GSP,23.2,r,,14.4,l,u
+_H-p-quarry-road,Quarry Road,_H,p,11,51.5491,-1.7803,Minety GSP,0,n,uf,13.7,l,u
+_H-p-queensmead,Queensmead,_H,p,11,51.2936,-0.7528,Fleet-Bramley GSP,15.4,r,,3.9,l,u
+_H-p-ramsbury,Ramsbury,_H,p,11,51.4473,-1.6074,Melksham GSP,0,n,u,4.1,l,u
+_H-p-ratfyn,Ratfyn,_H,p,11,51.1818,-1.7694,Bramley (Ames-That) GSP,0,n,u,12.2,l,u
+_H-b-reading,Reading,_H,b,33,51.4588,-0.927,Fleet-Bramley GSP,85.5,r,,59.3,l,su
+_H-p-reading,Reading,_H,p,11,51.4582,-0.9278,Fleet-Bramley GSP,47.4,r,,4.7,l,u
+_H-b-reading-town,Reading Town,_H,b,33,51.4615,-0.9711,Fleet-Bramley GSP,97.6,r,,54.5,l,u
+_H-p-reading-town,Reading Town,_H,p,11,51.4616,-0.9716,Fleet-Bramley GSP,97.6,r,,22.4,l,u
+_H-b-redhill,Redhill,_H,b,33,50.765,-1.8797,Mannington GSP,0,n,su,46.1,l,u
+_H-p-redhill,Redhill,_H,p,11,50.7649,-1.8807,Mannington GSP,0,n,u,12.2,l,u
+_H-p-redlands,Redlands,_H,p,11,50.6396,-2.4662,Chickerell GSP,0,n,u,4.6,l,u
+_H-p-redlynch,Redlynch,_H,p,11,50.9843,-1.7297,Mannington GSP,0,n,uf,7.4,l,u
+_H-p-regents-park,Regents Park,_H,p,11,50.9156,-1.4428,Nursling GSP,0,n,u,9.7,l,u
+_H-p-rissington,Rissington,_H,p,11,51.8743,-1.7222,Cowley GSP,0,n,u,2,l,u
+_H-p-riverside,Riverside,_H,p,11,51.4017,-1.3136,Bramley (Ames-That) GSP,0,n,u,6.5,l,u
+_H-p-rockbourne,Rockbourne,_H,p,11,50.9596,-1.836,Mannington GSP,0,n,u,3,l,u
+_H-p-romsey,Romsey,_H,p,11,50.9883,-1.4872,Nursling GSP,0,n,uf,3.1,l,u
+_H-p-rose-green,Rose Green,_H,p,11,50.7866,-0.725,Lovedean GSP,0,n,u,10.7,l,u
+_H-p-rose-hill,Rose Hill,_H,p,11,51.7234,-1.2249,Cowley GSP,23.6,r,,0,n,su
+_H-p-rowden,Rowden,_H,p,11,51.4524,-2.1337,Melksham GSP,0,n,u,6.3,l,u
+_H-p-rowner-park,Rowner Park,_H,p,11,50.8037,-1.178,Lovedean GSP,0,n,u,19.3,l,u
+_H-b-rownhams,Rownhams,_H,b,33,50.9499,-1.4723,Nursling GSP,0,n,suf,0.1,n,su
+_H-p-ryde,Ryde,_H,p,11,50.7243,-1.1577,Fawley GSP,0,n,u,8.8,l,u
+_H-b-salisbury,Salisbury,_H,b,33,51.0818,-1.8436,Mannington GSP,0,n,suf,55.3,l,u
+_H-p-salisbury-central,Salisbury Central,_H,p,11,51.0735,-1.7985,Mannington GSP,0,n,uf,13.7,l,u
+_H-p-sandhurst,Sandhurst,_H,p,11,51.3413,-0.8012,Fleet-Bramley GSP,33,r,,6.6,l,u
+_H-p-sandown,Sandown,_H,p,11,50.6621,-1.1542,Fawley GSP,0,n,u,3,l,u
+_H-p-selsey,Selsey,_H,p,11,50.7419,-0.7872,Lovedean GSP,0,n,u,6.4,l,u
+_H-b-shaftesbury,Shaftesbury,_H,b,33,51.0133,-2.2089,Mannington GSP,0,n,su,27.2,l,u
+_H-p-shaftesbury,Shaftesbury,_H,p,11,51.0091,-2.2066,Mannington GSP,0,n,u,12.3,l,u
+_H-p-shalfleet,Shalfleet,_H,p,11,50.696,-1.4233,Fawley GSP,0,n,u,7.8,l,u
+_H-p-shanklin,Shanklin,_H,p,11,50.634,-1.1839,Fawley GSP,4.9,r,,15.1,l,u
+_H-p-sherborne,Sherborne,_H,p,11,50.9618,-2.5143,Axminster GSP,0,n,u,5.4,l,u
+_H-p-shipton-oliffe,Shipton Oliffe,_H,p,11,51.8705,-1.945,Minety GSP,0,n,u,1.1,l,u
+_H-p-shirley,Shirley,_H,p,11,50.9224,-1.4325,Nursling GSP,0,n,u,7.5,l,u
+_H-p-shrivenham,Shrivenham,_H,p,11,51.5895,-1.6581,Minety GSP,0,n,u,8.1,l,u
+_H-p-shroton,Shroton,_H,p,11,50.9222,-2.2097,Mannington GSP,0,n,u,13.3,l,u
+_H-p-sidney-road,Sidney Road,_H,p,11,51.4353,-0.5038,Laleham GSP,26.7,r,,7.7,l,u
+_H-p-silkstead,Silkstead,_H,p,11,51.0187,-1.3658,Nursling GSP,0,n,uf,3.3,l,u
+_H-p-silver-street,Silver Street,_H,p,11,51.4498,-0.9659,Fleet-Bramley GSP,29.2,r,,8,l,u
+_H-b-slough,Slough,_H,b,33,51.5266,-0.6237,Iver 132kV GSP,167.2,r,,0,n,su
+_H-p-somerford,Somerford,_H,p,11,50.7416,-1.7426,Mannington GSP,0,n,u,7.3,l,u
+_H-p-south-bersted,South Bersted,_H,p,11,50.7983,-0.6672,Lovedean GSP,0,n,u,4.6,l,u
+_H-b-southampton-main,Southampton (Main),_H,b,33,50.906,-1.4122,Nursling GSP,0,n,u,22.2,l,u
+_H-b-southampton-reserve,Southampton (Reserve),_H,b,33,50.906,-1.4122,Nursling GSP,0,n,u,0,n,su
+_H-p-southbourne,Southbourne,_H,p,11,50.7281,-1.8092,Mannington GSP,0,n,u,1.8,l,su
+_H-p-southcote,Southcote,_H,p,11,51.4368,-1.0202,Fleet-Bramley GSP,0,n,u,7.6,l,u
+_H-p-southfield-road,Southfield Road,_H,p,11,51.5038,-0.2648,Ealing GSP,49.3,l,uf,0,n,su
+_H-p-sparkford,Sparkford,_H,p,11,51.0275,-2.5608,Axminster GSP,0,n,u,1.5,l,u
+_H-p-spring-quarry-west-spqw,Spring Quarry West-Spqw,_H,p,11,51.4173,-2.2262,Melksham GSP,0,n,u,19,l,u
+_H-p-springfield-road,Springfield Road,_H,p,6.6,51.5135,-0.3959,North Hyde GSP,27.4,r,,11.6,l,u
+_H-p-st-cross,St Cross,_H,p,11,51.0508,-1.3268,Nursling GSP,0,n,u,11.5,l,u
+_H-p-st-ebbes,St Ebbes,_H,p,11,51.748,-1.2589,Cowley GSP,32.4,r,,9.1,l,u
+_H-p-st-johns,St Johns,_H,p,11,51.3944,-1.3242,Bramley (Ames-That) GSP,0,n,u,2.9,l,u
+_H-b-staines,Staines,_H,b,33,51.4386,-0.4967,Laleham GSP,26.7,r,,57.2,l,u
+_H-p-standlake,Standlake,_H,p,11,51.7185,-1.438,Cowley GSP,0,n,u,0,n,su
+_H-p-stanton-fitzwarren,Stanton Fitzwarren,_H,p,11,51.6174,-1.7474,Minety GSP,0,n,u,6.6,l,u
+_H-p-stanwell,Stanwell,_H,p,11,51.444,-0.4761,Laleham GSP,24.6,n,f,4.3,l,u
+_H-p-stapleford,Stapleford,_H,p,11,51.1329,-1.9032,Mannington GSP,0,n,uf,8.6,l,u
+_H-p-stokenchurch,Stokenchurch,_H,p,11,51.6427,-0.8868,Cowley GSP,9.8,r,,0,n,su
+_H-p-stratton,Stratton,_H,p,11,51.5981,-1.756,Minety GSP,0,n,u,0,n,su
+_H-b-stratton-main,Stratton (Main),_H,b,33,51.5973,-1.7556,Minety GSP,0,n,su,64.4,l,u
+_H-b-stratton-reserve,Stratton (Reserve),_H,b,33,51.5973,-1.7556,Minety GSP,0,n,su,0,n,su
+_H-p-sunbury-cross,Sunbury Cross,_H,p,11,51.4183,-0.4187,Laleham GSP,26.7,r,,8.1,l,u
+_H-p-sunninghill,Sunninghill,_H,p,6.6,51.3997,-0.6536,Fleet-Bramley GSP,25,r,,11.8,l,u
+_H-p-sutton-benger,Sutton Benger,_H,p,11,51.5193,-2.0966,Melksham GSP,0,n,u,0,n,su
+_H-p-sutton-lane,Sutton Lane,_H,p,11,51.4971,-0.5294,Iver 132kV GSP,22.4,r,,0,n,u
+_H-p-swanage,Swanage,_H,p,11,50.6134,-1.973,Mannington GSP,0,n,u,3.5,l,u
+_H-b-swindon,Swindon,_H,b,33,51.5823,-1.8218,Minety GSP,0,n,suf,39.2,l,u
+_H-p-swindon,Swindon,_H,p,11,51.5814,-1.8217,Minety GSP,0,n,uf,15.9,l,u
+_H-p-tadley,Tadley,_H,p,11,51.3606,-1.1719,Bramley (Ames-That) GSP,0,n,u,13.4,l,u
+_H-p-taplow,Taplow,_H,p,11,51.5226,-0.6794,Iver 132kV GSP,31.9,r,,0,n,u
+_H-p-tarrant-rushton,Tarrant Rushton,_H,p,11,50.8652,-2.0794,Mannington GSP,0,n,u,5.1,l,u
+_H-p-teffont,Teffont,_H,p,11,51.0783,-2.0037,Mannington GSP,0,n,uf,3.2,l,u
+_H-p-temple-farm,Temple Farm,_H,p,11,51.5475,-0.7874,Fleet-Bramley GSP,5,r,,1.1,l,u
+_H-p-tetbury,Tetbury,_H,p,11,51.6397,-2.1501,Melksham GSP,0,n,u,2.5,l,u
+_H-b-thatcham,Thatcham,_H,b,33,51.3945,-1.2421,Bramley (Ames-That) GSP,0,n,u,28.3,l,su
+_H-p-thatcham,Thatcham,_H,p,11,51.3948,-1.2431,Bramley (Ames-That) GSP,0,n,u,2.1,l,su
+_H-p-the-green,The Green,_H,p,6.6,51.5033,-0.3818,North Hyde GSP,15.1,r,,0.4,n,su
+_H-p-the-mall,The Mall,_H,p,11,51.4541,-0.975,Fleet-Bramley GSP,35.3,r,,10.9,l,u
+_H-p-theale,Theale,_H,p,11,51.4344,-1.0698,Fleet-Bramley GSP,0,n,u,12.9,l,u
+_H-p-thruxton,Thruxton,_H,p,11,51.2095,-1.5843,Melksham GSP,0,n,u,3.1,l,u
+_H-p-tidworth,Tidworth,_H,p,11,51.245,-1.6563,Melksham GSP,0,n,u,7.1,l,u
+_H-p-tisbury,Tisbury,_H,p,11,51.0614,-2.095,Mannington GSP,0,n,u,4.9,l,u
+_H-p-titchfield,Titchfield,_H,p,11,50.8483,-1.2328,Lovedean GSP,0,n,u,10.2,l,u
+_H-p-tongham,Tongham,_H,p,11,51.2377,-0.7364,Fleet-Bramley GSP,32.8,r,,14.5,l,u
+_H-b-toothill,Toothill,_H,b,33,51.5542,-1.8111,Minety GSP,0,n,su,49,l,u
+_H-p-toothill,Toothill,_H,p,11,51.5546,-1.8108,Minety GSP,0,n,u,14.1,l,u
+_H-p-totton,Totton,_H,p,11,50.9192,-1.4916,Nursling GSP,0,n,uf,6.2,l,u
+_H-p-townhill-park,Townhill Park,_H,p,11,50.9307,-1.3588,Botley Wood GSP,0,n,u,12.3,l,u
+_H-p-trading-estate,Trading Estate,_H,p,11,51.5715,-1.8068,Minety GSP,0,n,uf,9.4,l,u
+_H-p-trash-green,Trash Green,_H,p,11,51.4139,-1.0487,Fleet-Bramley GSP,0,n,u,1.9,l,u
+_H-p-trowbridge-town,Trowbridge Town,_H,p,11,51.3212,-2.2214,Melksham GSP,0,n,u,12.7,l,u
+_H-p-twyford,Twyford,_H,p,11,51.4806,-0.872,Fleet-Bramley GSP,16.6,r,,1.5,l,u
+_H-p-union-street,Union Street,_H,p,11,51.7489,-1.2356,Cowley GSP,29.6,r,,10.1,l,u
+_H-p-university-parks,University Parks,_H,p,11,51.7598,-1.2556,Cowley GSP,36.1,r,,18.7,l,u
+_H-p-upper-heyford,Upper Heyford,_H,p,11,51.9271,-1.2488,East Claydon GSP,0,n,u,3.2,l,u
+_H-b-upton,Upton,_H,b,22,51.505,-0.5485,Iver 132kV GSP,66.1,r,,0,n,u
+_H-p-upton,Upton,_H,p,11,51.5049,-0.5491,Iver 132kV GSP,31.6,r,,0,n,su
+_H-p-uxbridge,Uxbridge,_H,p,11,51.5405,-0.4876,Iver 66kV GSP,68.3,r,,5.4,l,su
+_H-b-velmore-bsp,Velmore BSP,_H,b,33,50.9708,-1.391,Nursling GSP,0,n,uf,0,n,su
+_H-p-velmore-bsp,Velmore BSP,_H,p,11,50.9707,-1.3899,Nursling GSP,0,n,uf,4.2,l,u
+_H-p-ventnor,Ventnor,_H,p,11,50.5977,-1.208,Fawley GSP,0,n,u,6.8,l,u
+_H-p-verwood,Verwood,_H,p,11,50.8915,-1.8917,Mannington GSP,0,n,u,3.3,l,u
+_H-p-vicarage-farm-road,Vicarage Farm Road,_H,p,11,51.4757,-0.3836,North Hyde GSP,47.5,n,f,0,n,su
+_H-p-volt-avenue,Volt Avenue,_H,p,11,51.5328,-0.2565,Willesden GSP,82.9,r,,0,n,u
+_H-p-wallingford,Wallingford,_H,p,11,51.601,-1.1373,Cowley GSP,0,n,u,3.1,l,u
+_H-p-wantage,Wantage,_H,p,11,51.5921,-1.4054,Cowley GSP,0,n,u,11.3,l,u
+_H-b-wareham,Wareham,_H,b,33,50.6956,-2.121,Mannington GSP,0,n,su,8.1,l,u
+_H-p-wareham-town,Wareham Town,_H,p,11,50.6868,-2.1141,Mannington GSP,0,n,u,3.9,l,u
+_H-p-warfield,Warfield,_H,p,11,51.4348,-0.7504,Fleet-Bramley GSP,33.9,r,,6.9,l,u
+_H-p-warminster,Warminster,_H,p,11,51.2,-2.217,Melksham GSP,0,n,u,2.3,l,u
+_H-p-waterlooville,Waterlooville,_H,p,11,50.879,-1.035,Lovedean GSP,0,n,u,16.8,l,u
+_H-p-watlington,Watlington,_H,p,11,51.6431,-1.0027,Cowley GSP,9.4,r,,2.9,l,u
+_H-p-well-end,Well End,_H,p,11,51.5835,-0.7239,Amersham GSP,0,n,u,0,n,u
+_H-p-wesley-avenue,Wesley Avenue,_H,p,11,51.5326,-0.2576,Willesden GSP,68.2,r,,0,n,u
+_H-p-west-end,West End,_H,p,11,50.852,-1.1886,Lovedean GSP,0,n,u,11.8,l,u
+_H-b-west-grafton,West Grafton,_H,b,33,51.3315,-1.6526,Melksham GSP,0,n,u,23.3,l,u
+_H-p-west-grafton-village,West Grafton Village,_H,p,11,51.3411,-1.6477,Melksham GSP,0,n,u,4.8,l,u
+_H-p-west-hendford,West Hendford,_H,p,11,50.9367,-2.6418,Axminster GSP,0,n,u,18.6,l,u
+_H-p-west-stour,West Stour,_H,p,11,50.9973,-2.3192,Mannington GSP,0,n,u,2.6,l,u
+_H-p-westbourne,Westbourne,_H,p,11,50.7229,-1.8931,Mannington GSP,0,n,u,14.5,l,u
+_H-p-westbury,Westbury,_H,p,11,51.2628,-2.1783,Melksham GSP,0,n,u,15.2,l,u
+_H-p-western-esplanade,Western Esplanade,_H,p,11,50.9061,-1.4095,Nursling GSP,0,n,u,28,l,u
+_H-p-weston,Weston,_H,p,11,50.8869,-1.3587,Botley Wood GSP,0,n,u,14.4,l,u
+_H-p-weymouth,Weymouth,_H,p,11,50.6107,-2.4615,Chickerell GSP,0,n,u,14.5,l,u
+_H-p-wheatley,Wheatley,_H,p,11,51.7438,-1.1211,Cowley GSP,17.8,l,uf,11.7,l,u
+_H-p-whitchurch,Whitchurch,_H,p,11,51.2335,-1.3436,Melksham GSP,0,n,u,1.2,l,u
+_H-p-whiteley,Whiteley,_H,p,11,50.8762,-1.249,Botley Wood GSP,0,n,u,0,n,su
+_H-p-whiteway,Whiteway,_H,p,11,51.7262,-1.9713,Minety GSP,0,n,u,18.9,l,u
+_H-p-whitley-wood,Whitley Wood,_H,p,11,51.4213,-0.9542,Fleet-Bramley GSP,31,r,,13.8,l,u
+_H-g-willesden-gsp,Willesden GSP,_H,g,66,51.5349,-0.2571,,,G,,,n,s
+_H-p-wilson-road,Wilson Road,_H,p,11,51.4545,-1.005,Fleet-Bramley GSP,31.6,r,,12.9,l,u
+_H-p-wimborne,Wimborne,_H,p,11,50.7995,-1.9728,Mannington GSP,0,n,u,3.3,l,u
+_H-p-wimborne-st-giles,Wimborne St Giles,_H,p,11,50.9136,-1.9583,Mannington GSP,0,n,u,0.5,l,u
+_H-p-wincanton,Wincanton,_H,p,11,51.0488,-2.411,Mannington GSP,0,n,u,1,l,su
+_H-b-winchester,Winchester,_H,b,33,51.0376,-1.3601,Nursling GSP,0,n,su,18,l,u
+_H-p-windrush-park,Windrush Park,_H,p,11,51.7855,-1.5177,Cowley GSP,0,n,u,15.6,l,u
+_H-p-winfrith-heath,Winfrith Heath,_H,p,11,50.6782,-2.2738,Mannington GSP,0,n,su,9.1,l,u
+_H-p-winsmore-lane,Winsmore Lane,_H,p,11,51.6694,-1.2854,Cowley GSP,0,n,u,8.9,l,u
+_H-p-winterbourne-kingston,Winterbourne Kingston,_H,p,11,50.7826,-2.2194,Mannington GSP,0,n,u,2.5,l,u
+_H-p-winton,Winton,_H,p,11,50.7439,-1.8689,Mannington GSP,0,n,u,6.6,l,u
+_H-b-witney,Witney,_H,b,33,51.7721,-1.4852,Cowley GSP,0,n,s,22.9,l,u
+_H-p-witney-town,Witney Town,_H,p,11,51.7841,-1.4818,Cowley GSP,0,n,u,8.5,l,u
+_H-b-wokingham,Wokingham,_H,b,33,51.4024,-0.8572,Fleet-Bramley GSP,102.3,r,,83,l,u
+_H-p-wokingham,Wokingham,_H,p,11,51.4024,-0.8572,Fleet-Bramley GSP,30.2,r,,17.6,l,u
+_H-p-woodcote,Woodcote,_H,p,11,51.5299,-1.0727,Fleet-Bramley GSP,0,n,u,0.8,l,u
+_H-p-woodmill-lane,Woodmill Lane,_H,p,6.6,50.937,-1.379,Nursling GSP,0,n,u,13.5,l,u
+_H-p-woodstock,Woodstock,_H,p,11,51.854,-1.351,Cowley GSP,0,n,u,6.1,l,u
+_H-p-woolston,Woolston,_H,p,11,50.899,-1.3736,Botley Wood GSP,0,n,u,19.3,l,u
+_H-p-wootton-bassett,Wootton Bassett,_H,p,11,51.529,-1.892,Minety GSP,0,n,uf,2.2,l,u
+_H-b-wootton-common,Wootton Common,_H,b,33,50.71,-1.2538,Fawley GSP,0,n,s,37.2,l,u
+_H-p-wootton-road,Wootton Road,_H,p,11,51.681,-1.2892,Cowley GSP,15.7,r,,0,n,su
+_H-p-wrecclesham,Wrecclesham,_H,p,11,51.1921,-0.8266,Fleet-Bramley GSP,30.5,r,,16.8,l,u
+_H-p-wroughton,Wroughton,_H,p,11,51.5323,-1.7931,Minety GSP,0,n,u,13.7,l,u
+_H-p-wycombe-marsh,Wycombe Marsh,_H,p,11,51.6185,-0.7219,Amersham GSP,0,n,u,0,n,u
+_H-b-wymering,Wymering,_H,b,33,50.8451,-1.079,Lovedean GSP,0,n,u,100.2,l,su
+_H-p-wymering,Wymering,_H,p,11,50.8443,-1.0785,Lovedean GSP,0,n,u,15.2,l,u
+_H-b-yarnton,Yarnton,_H,b,33,51.8052,-1.3007,Cowley GSP,0,n,s,0,n,su
+_H-p-yarnton,Yarnton,_H,p,11,51.8055,-1.3012,Cowley GSP,0,n,u,0,n,su
+_H-p-yattendon,Yattendon,_H,p,11,51.4652,-1.2284,Bramley (Ames-That) GSP,0,n,u,4.1,l,u
+_H-p-yatton-keynell,Yatton Keynell,_H,p,11,51.4808,-2.1843,Melksham GSP,0,n,u,0,n,su
+_H-b-yeovil,Yeovil,_H,b,33,50.9499,-2.6052,Axminster GSP,0,n,su,56.7,l,su
+_H-p-yeovil,Yeovil,_H,p,11,50.9494,-2.6037,Axminster GSP,0,n,u,8.6,l,u
+_H-p-yetminster,Yetminster,_H,p,11,50.89,-2.5659,Axminster GSP,0,n,u,7.9,l,u
+_H-p-yiewsley,Yiewsley,_H,p,11,51.5177,-0.4789,Iver 66kV GSP,71.1,r,,19.6,l,u
+_H-p-zetland-road,Zetland Road,_H,p,11,50.7968,-1.1416,Lovedean GSP,0,n,u,7,l,u
+_M-p-abbey-road,Abbey Road,_M,p,11,53.8282,-1.6284,Kirkstall B,2,l,ut,14.1,r,
+_M-p-airedale-road,Airedale Road,_M,p,11,53.8701,-1.8889,Bradford West,14,l,uft,12,l,f
+_M-p-aldham,Aldham,_M,p,11,53.5335,-1.417,West Melton Section 3,0,n,uft,12.8,n,f
+_M-p-alfred-gelder-street,Alfred Gelder Street,_M,p,11,53.7449,-0.3318,Creyke Beck,0,n,ut,7.5,r,
+_M-p-allerton-hill-t1,Allerton Hill T1,_M,p,11,53.8307,-1.5391,Skelton Grange,2,n,uft,0,n,uf
+_M-p-allerton-hill-t2,Allerton Hill T2,_M,p,11,53.8307,-1.5391,Skelton Grange,0.6,n,uft,0,n,uf
+_M-p-alverthorpe-road,Alverthorpe Road,_M,p,11,53.6826,-1.5199,Skelton Grange,25.9,l,ut,0,n,u
+_M-p-armouries-drive,Armouries Drive,_M,p,11,53.7907,-1.53,Skelton Grange,29.1,l,ut,0,n,u
+_M-p-armthorpe,Armthorpe,_M,p,11,53.5396,-1.044,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-p-arundel-street,Arundel Street,_M,p,11,53.3757,-1.4701,Sheffield City,5.2,n,f,7.7,n,f
+_M-p-askern,Askern,_M,p,11,53.6189,-1.1596,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-b-attercliffe,Attercliffe,_M,b,33,53.3909,-1.4273,West Melton / Thorpe Marsh,0,n,sft,0,n,uf
+_M-p-audby-lane,Audby Lane,_M,p,11,53.933,-1.3793,Ferrybridge B,0,n,uft,0,n,sf
+_M-p-austerfield,Austerfield,_M,p,11,53.4591,-1.004,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-p-bailiff-bridge,Bailiff Bridge,_M,p,11,53.7213,-1.7781,Elland,2,l,ut,15.5,r,
+_M-p-balby,Balby,_M,p,11,53.505,-1.1333,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-p-balme-street,Balme Street,_M,p,11,53.7974,-1.7489,Bradford West,3.1,l,uft,0,n,uf
+_M-p-barnburgh,Barnburgh,_M,p,11,53.5295,-1.2886,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-p-barnoldswick,Barnoldswick,_M,p,11,53.9241,-2.1835,Bradford West,17.3,n,uft,8.3,n,f
+_M-p-barnsley,Barnsley,_M,p,11,53.5543,-1.4762,West Melton Section 3,3.6,n,uft,6.8,n,f
+_M-p-barnsley-road,Barnsley Road,_M,p,11,53.4111,-1.4537,Pitsmoor 3/4,4.7,n,uft,22.2,n,f
+_M-p-barrow,Barrow,_M,p,11,53.6796,-0.3621,Grimsby West,0,n,ut,0,n,u
+_M-b-barugh-132-66kv,Barugh 132/66kV,_M,b,66,53.5732,-1.5198,West Melton Section 3,14.1,n,ft,27.1,n,f
+_M-p-barugh-66-11kv,Barugh 66/11kV,_M,p,11,53.5729,-1.5186,West Melton Section 3,14.1,n,uft,11.3,n,f
+_M-p-barwick,Barwick,_M,p,11,53.8175,-1.4346,Ferrybridge B,0,n,uft,10.4,l,f
+_M-p-baslow-road,Baslow Road,_M,p,11,53.3205,-1.5237,Jordanthorpe,2.2,n,f,13.9,n,f
+_M-p-batley,Batley,_M,p,11,53.707,-1.6271,Elland,5.1,l,ut,4.1,r,
+_M-p-beal,Beal,_M,p,11,53.7071,-1.2098,Ferrybridge B,0,n,uft,0,n,sf
+_M-b-beeston-royds-132-33kv,Beeston Royds 132/33kV,_M,b,33,53.7759,-1.584,Kirkstall B,216.8,l,t,132.5,r,
+_M-p-beeston-royds-33-11kv,Beeston Royds 33/11kV,_M,p,11,53.7764,-1.5842,Kirkstall B,12.9,l,uft,17.9,l,f
+_M-p-beeston-royds-6-7,Beeston Royds 6/7,_M,p,11,53.7762,-1.5835,Kirkstall B,32.7,l,ut,5.7,r,
+_M-p-beighton,Beighton,_M,p,11,53.3571,-1.3269,Thurcroft,0,n,ut,3.4,r,
+_M-p-bellhouse-road,Bellhouse Road,_M,p,11,53.4262,-1.4438,Pitsmoor 3/4,3.3,n,uft,11.6,n,f
+_M-p-belmont-avenue,Belmont Avenue,_M,p,11,53.5112,-1.1393,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-p-belmont-covert,Belmont Covert,_M,p,11,53.3382,-0.1606,Keadby,0,n,uft,0,n,uf
+_M-p-belthorpe-lane,Belthorpe Lane,_M,p,11,53.9815,-0.7917,Creyke Beck,0,n,uft,4.3,n,f
+_M-p-bentley,Bentley,_M,p,11,53.5586,-1.1417,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-b-beverley-132-33kv,Beverley 132/33kV,_M,b,33,53.821,-0.4157,Creyke Beck,0,n,sft,23.4,n,f
+_M-p-billet-lane,Billet Lane,_M,p,11,53.6164,-0.6654,Keadby,0,n,uft,0,n,uf
+_M-p-binbrook,Binbrook,_M,p,11,53.4198,-0.1763,Keadby,0,n,uft,0,n,uf
+_M-b-bingley-132-33kv,Bingley 132/33kV,_M,b,33,53.8531,-1.8408,Bradford West,14,l,ft,65.1,l,f
+_M-p-bingley-33-11kv,Bingley 33/11kV,_M,p,11,53.8529,-1.8409,Bradford West,14,l,uft,10.6,l,f
+_M-p-birkby,Birkby,_M,p,11,53.6556,-1.7912,Skelton Grange,3.2,l,ut,0,n,u
+_M-p-blackburn-meadows-33-11kv,Blackburn Meadows 33/11kV,_M,p,11,53.4189,-1.4063,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-b-blackburn-meadows-b,Blackburn Meadows B,_M,b,33,53.4188,-1.4023,West Melton / Thorpe Marsh,0,n,sft,0,n,uf
+_M-p-blue-boy-street,Blue Boy Street,_M,p,11,53.387,-1.4754,Neepsend,0,n,uft,3.3,l,uf
+_M-b-blyton,Blyton,_M,b,33,53.4354,-0.7137,Keadby,0,n,sft,0,n,uf
+_M-p-boc-brinsworth,BOC Brinsworth,_M,p,11,53.4112,-1.3863,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-p-bolton-road,Bolton Road,_M,p,11,53.9167,-1.9338,Bradford West,16,n,uft,7.8,n,f
+_M-p-bottesford,Bottesford,_M,p,11,53.5604,-0.6376,Keadby,0,n,uft,0,n,uf
+_M-b-bradford,Bradford,_M,b,33,53.8025,-1.7528,Bradford West,46.7,l,ft,0,n,sf
+_M-g-bradford-west,Bradford West,_M,g,132,53.81,-1.8664,,46.7,l,ft,278.9,l,f
+_M-b-bramham,Bramham,_M,b,33,53.8716,-1.3271,Ferrybridge B,0,n,sft,27.2,l,uf
+_M-p-bramhope,Bramhope,_M,p,11,53.8825,-1.6252,Bradford West,0.9,l,uft,3.1,l,f
+_M-p-bramley,Bramley,_M,p,11,53.8067,-1.6243,Kirkstall B,25.8,l,ut,10.5,r,
+_M-b-bransholme,Bransholme,_M,b,33,53.7897,-0.3053,Creyke Beck,0,n,st,68.7,r,
+_M-p-brett-street,Brett Street,_M,p,11,54.0891,-0.2044,Creyke Beck,0,n,uft,5.1,n,f
+_M-p-bridges-road,Bridges Road,_M,p,11,53.5716,-0.6684,Keadby,0,n,uft,0,n,uf
+_M-b-brighouse-132-33kv,Brighouse 132/33kV,_M,b,33,53.6991,-1.7679,Elland,90.8,l,t,46.8,r,
+_M-p-brighouse-33-11kv,Brighouse 33/11kV,_M,p,11,53.6997,-1.7677,Elland,13.3,l,ut,5,r,
+_M-p-brodsworth,Brodsworth,_M,p,11,53.5653,-1.2105,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-p-brookfield-street,Brookfield Street,_M,p,11,53.7871,-1.5326,Skelton Grange,2.8,l,ut,0,n,u
+_M-p-btp,BTP,_M,p,11,53.5819,-0.1078,Grimsby West,0,n,uft,0,n,uf
+_M-p-burley-street,Burley Street,_M,p,11,53.8009,-1.5626,Kirkstall B,40,l,ut,10.9,r,
+_M-p-burmantofts,Burmantofts,_M,p,11,53.8025,-1.5285,Skelton Grange,26.3,l,uft,0,n,uf
+_M-p-burnleyville,Burnleyville,_M,p,11,53.7321,-1.6891,Skelton Grange,3,l,ut,0,n,u
+_M-p-burton-pidsea,Burton Pidsea,_M,p,11,53.7737,-0.0956,Creyke Beck,0,n,uft,5.1,n,f
+_M-p-burton-road,Burton Road,_M,p,11,53.5708,-1.4391,West Melton Section 3,29.6,n,uft,8.1,n,f
+_M-p-buslingthorpe-green,Buslingthorpe Green,_M,p,11,53.8138,-1.5436,Skelton Grange,13.7,l,ut,0,n,u
+_M-p-butterwick,Butterwick,_M,p,11,54.1316,-0.4894,Creyke Beck,0,n,uft,1.4,n,f
+_M-p-caistor,Caistor,_M,p,11,53.4995,-0.3211,Keadby,0,n,uft,0,n,uf
+_M-p-calder-wharf,Calder Wharf,_M,p,11,53.6795,-1.655,Elland,26.2,n,uft,9.7,n,f
+_M-g-camblesforth,Camblesforth,_M,g,66,53.7294,-1.0009,,0,n,st,157.8,r,
+_M-p-carlton-hill,Carlton Hill,_M,p,11,53.8057,-1.5451,Skelton Grange,27.1,l,ut,0,n,u
+_M-p-carr-lane,Carr Lane,_M,p,11,53.7139,-1.3409,Ferrybridge B,0,n,uft,4.1,l,f
+_M-p-chelker-reservoir,Chelker Reservoir,_M,p,11,53.9579,-1.9082,Bradford West,0.9,n,uft,4.1,n,f
+_M-p-chevin-end,Chevin End,_M,p,11,53.8914,-1.7197,Bradford West,31.5,l,uft,21.9,l,f
+_M-p-clarence-road,Clarence Road,_M,p,11,53.793,-1.5348,Skelton Grange,26.5,l,ut,0,n,u
+_M-p-clarendon-road,Clarendon Road,_M,p,11,53.806,-1.5596,Kirkstall B,2.7,l,uvt,13.4,r,
+_M-p-clarendon-street,Clarendon Street,_M,p,11,53.7458,-0.3532,Creyke Beck,0,n,uft,9.6,l,f
+_M-p-claywheels-lane,Claywheels Lane,_M,p,11,53.4175,-1.5029,Neepsend,28.6,l,uft,3.3,l,uf
+_M-p-clough-lane,Clough Lane,_M,p,11,53.6548,-0.2477,Grimsby West,0,n,ut,0,n,u
+_M-p-commonside-lane,Commonside Lane,_M,p,11,53.6785,-1.3768,Ferrybridge B,0,n,uft,2.3,l,f
+_M-p-convamore-road,Convamore Road,_M,p,11,53.5578,-0.0693,Grimsby West,0,n,ut,0,n,u
+_M-p-conyard-road,Conyard Road,_M,p,11,53.5631,-0.0369,Grimsby West,0,n,ut,0,n,u
+_M-p-cornwall-street-direct,Cornwall Street Direct,_M,p,11,53.7563,-0.3268,Creyke Beck,0,n,ut,17,l,u
+_M-p-corringham-road,Corringham Road,_M,p,11,53.4055,-0.7577,Keadby,0,n,uft,0,n,uf
+_M-p-costhorpe,Costhorpe,_M,p,11,53.3697,-1.1267,Thurcroft,0,n,ut,3.1,r,
+_M-p-county-road-north,County Road North,_M,p,11,53.7572,-0.3931,Creyke Beck,0,n,ut,6.6,r,
+_M-p-cracoe,Cracoe,_M,p,11,54.0468,-2.0287,Bradford West,0.8,n,uft,6.5,n,f
+_M-g-creyke-beck,Creyke Beck,_M,g,132,53.8012,-0.4138,,0,n,st,316,r,
+_M-p-crookesmoor-road,Crookesmoor Road,_M,p,11,53.387,-1.4904,Neepsend,2.1,l,uft,3.3,l,uf
+_M-p-crosshills,Crosshills,_M,p,11,53.8959,-1.9786,Bradford West,2.7,n,uft,3.5,n,f
+_M-p-crowle,Crowle,_M,p,11,53.6062,-0.8256,Camblesforth,0,n,ut,0,n,s
+_M-p-crown-street,Crown Street,_M,p,11,53.7975,-1.7684,Bradford West,1.2,l,uft,3.2,l,f
+_M-p-dalton,Dalton,_M,p,11,53.6539,-1.7496,Skelton Grange,3.7,l,ut,0,n,u
+_M-p-darnall,Darnall,_M,p,11,53.3854,-1.4106,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-p-dearne-road,Dearne Road,_M,p,11,53.5113,-1.3301,West Melton Section 3,0,n,uft,14,n,f
+_M-p-deighton,Deighton,_M,p,11,53.6725,-1.7473,Elland,26.8,l,ut,4.5,r,
+_M-p-denby-dale-road,Denby Dale Road,_M,p,11,53.6643,-1.5083,West Melton Section 3,2.4,n,uft,14.2,n,f
+_M-p-denby-grange,Denby Grange,_M,p,11,53.6333,-1.5941,Elland,0.7,l,ut,5,r,
+_M-p-denholme,Denholme,_M,p,11,53.8049,-1.8974,Bradford West,7,l,uft,2.1,l,f
+_M-p-dinnington,Dinnington,_M,p,11,53.3753,-1.2218,Thurcroft,0,n,uvt,15.4,r,
+_M-b-doncaster-b-thorpe-marsh,Doncaster B/Thorpe Marsh,_M,b,66,53.5262,-1.1471,West Melton / Thorpe Marsh,0,n,sft,0,n,uf
+_M-b-doncaster-central,Doncaster Central,_M,b,33,53.5261,-1.1388,West Melton / Thorpe Marsh,0,n,sft,0,n,uf
+_M-p-doughty-road,Doughty Road,_M,p,11,53.5626,-0.0824,Grimsby West,0,n,ut,0,n,u
+_M-p-dowker-street,Dowker Street,_M,p,11,53.6409,-1.8248,Elland,1.9,l,ut,14.8,r,
+_M-g-drax,Drax,_M,g,132,53.7325,-0.9927,,0,n,st,204.1,r,
+_M-p-drax-primary,Drax Primary,_M,p,11,53.7297,-1.0021,Camblesforth,0,n,ut,4.4,r,
+_M-p-driffield,Driffield,_M,p,11,53.9994,-0.4165,Creyke Beck,0,n,uft,7,n,f
+_M-b-driffield-beverley-group,Driffield/Beverley Group,_M,b,66,53.9993,-0.4172,Creyke Beck,0,n,sft,46.6,n,f
+_M-p-dronfield,Dronfield,_M,p,11,53.3004,-1.4647,Jordanthorpe,3.2,n,f,13.3,n,f
+_M-p-dudley-hill,Dudley Hill,_M,p,11,53.7748,-1.7273,Skelton Grange,34.8,l,ut,0,n,u
+_M-p-dunkeswick,Dunkeswick,_M,p,11,53.9185,-1.5337,Ferrybridge B,0,n,uft,2.2,l,f
+_M-p-durkar-low-lane,Durkar Low Lane,_M,p,11,53.6484,-1.5118,West Melton Section 3,28.1,n,uft,7.5,n,f
+_M-p-easington,Easington,_M,p,11,53.6606,0.1155,Saltend North,0,n,ufvt,0,n,uf
+_M-p-eastfield-road,Eastfield Road,_M,p,11,53.641,-0.2582,Grimsby West,0,n,ut,0,n,u
+_M-p-ecclesfield,Ecclesfield,_M,p,11,53.4446,-1.4521,West Melton Section 3,0,n,uft,8.1,n,f
+_M-p-edlington,Edlington,_M,p,11,53.4846,-1.183,Thurcroft,0,n,ut,10.6,r,
+_M-p-eggborough,Eggborough,_M,p,11,53.705,-1.1228,Ferrybridge A,0,n,ut,0,n,u
+_M-p-elgar-road,Elgar Road,_M,p,11,53.7353,-0.4175,Creyke Beck,0,n,ut,6.9,r,
+_M-g-elland,Elland,_M,g,132,53.6949,-1.8229,,291.8,l,t,273.3,r,
+_M-p-elland-33-11kv,Elland 33/11kV,_M,p,11,53.685,-1.8304,Elland,22.1,n,ufvt,2.6,n,f
+_M-p-ellifoot-lane,Ellifoot Lane,_M,p,11,53.7386,-0.1396,Saltend North,0,n,ut,0,n,u
+_M-p-ellin-street-1-3,Ellin Street 1/3,_M,p,11,53.3736,-1.4748,Sheffield City,5.4,n,f,23.8,n,f
+_M-p-ellin-street-2,Ellin Street 2,_M,p,11,53.3736,-1.4748,Sheffield City,2,n,f,28.2,n,uf
+_M-p-elmhirst-lane-1,Elmhirst Lane 1,_M,p,11,53.5471,-1.5384,West Melton Section 3,14.1,n,uft,21,n,f
+_M-p-elmhirst-lane-2,Elmhirst Lane 2,_M,p,11,53.5471,-1.5384,West Melton Section 3,25.5,n,uft,16.2,n,f
+_M-p-elsecar,Elsecar,_M,p,11,53.4965,-1.4131,West Melton Section 3,0,n,uft,13.5,n,f
+_M-p-endike-lane,Endike Lane,_M,p,11,53.7797,-0.3893,Creyke Beck,0,n,uft,11.4,n,f
+_M-p-epworth,Epworth,_M,p,11,53.5287,-0.829,Keadby,0,n,uft,0,n,uf
+_M-p-farnley-crescent,Farnley Crescent,_M,p,11,53.7904,-1.6155,Kirkstall B,2.7,l,ut,12.5,r,
+_M-b-featherstone,Featherstone,_M,b,33,53.6861,-1.3845,Ferrybridge B,0,n,sft,27.2,l,uf
+_M-p-fenton-lane,Fenton Lane,_M,p,11,53.8038,-1.2289,Ferrybridge B,0,n,uft,13.6,l,f
+_M-g-ferrybridge-a,Ferrybridge A,_M,g,66,53.7189,-1.2708,,0,n,st,0,n,s
+_M-p-ferrybridge-a-11kv,Ferrybridge A 11kV,_M,p,11,53.7189,-1.2708,Ferrybridge A,0,n,uft,0,n,uf
+_M-g-ferrybridge-b,Ferrybridge B,_M,g,132,53.7189,-1.2708,,0,n,sft,27.2,l,f
+_M-p-fir-tree-lane,Fir Tree Lane,_M,p,11,53.8492,-1.5359,Kirkstall B,4.5,l,ut,7,r,
+_M-p-first-avenue,First Avenue,_M,p,11,53.7815,-0.3595,Creyke Beck,0,n,uft,5,n,f
+_M-p-firth-brown,Firth Brown,_M,p,11,53.5937,-0.6166,Keadby,0,n,uft,0,n,uf
+_M-p-fish-dam-lane,Fish Dam Lane,_M,p,11,53.5818,-1.4405,West Melton Section 3,2.9,n,uft,14.2,n,f
+_M-p-flixborough,Flixborough,_M,p,11,53.6187,-0.695,Keadby,0,n,uft,0,n,uf
+_M-p-folly-hall,Folly Hall,_M,p,11,53.6384,-1.7883,Skelton Grange,2,l,ut,0,n,u
+_M-p-four-lane-ends,Four Lane Ends,_M,p,11,53.8001,-1.7959,Bradford West,2.6,l,uft,10.3,l,f
+_M-p-foxhills,Foxhills,_M,p,11,53.6126,-0.6642,Keadby,0,n,uft,0,n,uf
+_M-p-fullerton-road,Fullerton Road,_M,p,11,53.4162,-1.3668,Templeborough 275/33kV,0.8,l,ut,14.6,r,
+_M-p-furness-avenue,Furness Avenue,_M,p,11,53.7493,-1.8956,Bradford West,2.5,l,uft,11.6,l,f
+_M-p-gaisby-lane,Gaisby Lane,_M,p,11,53.8198,-1.7642,Bradford West,3.7,l,uft,0,n,uf
+_M-p-gibraltar-road,Gibraltar Road,_M,p,11,53.7214,-1.8912,Bradford West,0.5,l,uft,7.8,l,f
+_M-p-gibson-lane,Gibson Lane,_M,p,11,53.7212,-0.5325,Creyke Beck,0,n,ut,0.8,r,
+_M-p-gildersome,Gildersome,_M,p,11,53.7505,-1.6353,Kirkstall B,3.3,l,ut,11.1,r,
+_M-b-girlington,Girlington,_M,b,33,53.7957,-1.79,Bradford West,46.7,l,ft,62.2,l,f
+_M-p-gleadless-valley,Gleadless Valley,_M,p,11,53.3469,-1.4436,Norton Lees,2.3,n,f,15.4,n,f
+_M-p-goole,Goole,_M,p,11,53.7009,-0.8865,Camblesforth,0,n,uft,7,l,f
+_M-p-grainthorpe,Grainthorpe,_M,p,11,53.4427,0.0951,Keadby,0,n,ufvt,0,n,uf
+_M-p-great-coates,Great Coates,_M,p,11,53.575,-0.1284,Grimsby West,0,n,uft,0,n,uf
+_M-p-greenhill,Greenhill,_M,p,11,53.3253,-1.4848,Jordanthorpe,1.3,n,f,4,n,f
+_M-p-greyfriars-rd,Greyfriars Rd,_M,p,11,53.5262,-1.138,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-p-greyfriars-road-3-4,Greyfriars Road 3/4,_M,p,11,53.5261,-1.1391,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-p-grimethorpe,Grimethorpe,_M,p,11,53.5708,-1.3819,Ferrybridge A,0,n,ut,0,n,u
+_M-p-grimsby-docks,Grimsby Docks,_M,p,6.6,53.5761,-0.0756,Grimsby West,0,n,uft,0,n,uf
+_M-g-grimsby-west,Grimsby West,_M,g,132,53.566,-0.1512,,0,n,st,0,n,s
+_M-p-grove-street,Grove Street,_M,p,11,53.6433,-1.7874,Elland,13.4,l,ut,12.5,r,
+_M-p-guardian-glass,Guardian Glass,_M,p,11,53.6936,-0.9074,Camblesforth,0,n,ut,18.4,r,
+_M-p-hackenthorpe,Hackenthorpe,_M,p,11,53.3506,-1.3844,Thurcroft,0,n,uft,12.3,l,f
+_M-b-halifax-132-33kv,Halifax 132/33kV,_M,b,33,53.7261,-1.8576,Elland,9.3,l,t,43.3,r,
+_M-p-halifax-33-11kv,Halifax 33/11kV,_M,p,11,53.7265,-1.8579,Elland,9.3,l,ut,21.3,r,
+_M-p-hallam-street,Hallam Street,_M,p,11,53.8731,-1.713,Bradford West,1.2,l,uft,14.6,l,f
+_M-p-harden,Harden,_M,p,11,53.834,-1.8677,Bradford West,4.3,l,uft,4.1,l,f
+_M-p-harpswell,Harpswell,_M,p,11,53.4012,-0.6086,Keadby,0,n,uft,0,n,uf
+_M-p-harworth,Harworth,_M,p,11,53.4162,-1.0637,Thurcroft,0,n,ut,13.1,r,
+_M-p-haworth-1,Haworth 1,_M,p,11,53.8383,-1.9388,Bradford West,14,l,uft,24.8,l,f
+_M-p-haworth-2,Haworth 2,_M,p,11,53.8383,-1.9388,Bradford West,30.3,n,uft,26.2,n,f
+_M-p-haxey,Haxey,_M,p,11,53.4854,-0.8129,Keadby,0,n,uft,0,n,uf
+_M-p-hayton,Hayton,_M,p,11,53.9083,-0.7644,Creyke Beck,0,n,uft,0.3,n,f
+_M-p-hazlehead,Hazlehead,_M,p,11,53.5404,-1.7342,Elland,15.8,l,ut,17.3,r,
+_M-p-hebden-bridge,Hebden Bridge,_M,p,11,53.7397,-2.0297,Elland,8,n,uft,5,n,f
+_M-b-heckmondwike,Heckmondwike,_M,b,33,53.7114,-1.6803,Skelton Grange,71,l,t,0,n,u
+_M-p-hedley-chase,Hedley Chase,_M,p,11,53.7955,-1.5711,Kirkstall B,13.5,l,ut,17.1,r,
+_M-p-hedon-road,Hedon Road,_M,p,11,53.7441,-0.2449,Saltend North,0,n,ut,0,n,u
+_M-p-hemsworth,Hemsworth,_M,p,11,53.6355,-1.3705,Ferrybridge A,0,n,ut,0,n,u
+_M-p-hessle-road-1,Hessle Road 1,_M,p,11,53.729,-0.396,Creyke Beck,0,n,ut,19.7,r,
+_M-p-hessle-road-2,Hessle Road 2,_M,p,11,53.729,-0.396,Creyke Beck,0,n,ut,17.2,r,
+_M-p-hibaldstow,Hibaldstow,_M,p,11,53.4875,-0.584,Keadby,0,n,uft,0,n,uf
+_M-p-hickleton,Hickleton,_M,p,11,53.5439,-1.2989,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-p-hillcrest,Hillcrest,_M,p,11,53.8175,-1.515,Skelton Grange,4,l,uft,0,n,uf
+_M-p-holbeck,Holbeck,_M,p,11,53.787,-1.5498,Skelton Grange,4.1,l,ut,0,n,u
+_M-p-holderness,Holderness,_M,p,11,53.774,-0.2659,Creyke Beck,0,n,ut,11.6,r,
+_M-p-holme-upon-spalding-moor,Holme Upon Spalding Moor,_M,p,11,53.8014,-0.796,Creyke Beck,0,n,ufvt,2.5,n,f
+_M-b-holmfield,Holmfield,_M,b,33,53.7507,-1.8753,Bradford West,46.7,l,ft,61.5,l,f
+_M-p-honley,Honley,_M,p,11,53.6037,-1.8017,Elland,26.3,l,ut,13.3,r,
+_M-p-hope,Hope,_M,p,11,53.3394,-1.7531,West Melton Section 3,1.7,n,uft,18.4,n,f
+_M-p-horbury,Horbury,_M,p,11,53.6645,-1.5676,Elland,25.4,l,ut,11.7,r,
+_M-p-houghton-main,Houghton Main,_M,p,11,53.5471,-1.364,West Melton Section 3,0,n,uft,9,n,f
+_M-b-hull-east-132-33kv,Hull East 132/33kV,_M,b,33,53.7488,-0.2544,Saltend North,0,n,st,0,n,u
+_M-p-hull-east-33-11kv,Hull East 33/11kV,_M,p,11,53.7487,-0.2549,Saltend North,0,n,ut,0,n,u
+_M-b-hull-south,Hull South,_M,b,33,53.7331,-0.3789,Creyke Beck,0,n,st,43.1,r,
+_M-b-hull-west,Hull West,_M,b,33,53.723,-0.463,Creyke Beck,0,n,st,38.4,r,
+_M-p-humber-road,Humber Road,_M,p,11,53.6334,-0.2151,Grimsby West,0,n,ut,0,n,u
+_M-b-humberston,Humberston,_M,b,33,53.536,-0.0489,Grimsby West,0,n,st,0,n,u
+_M-p-hunmanby,Hunmanby,_M,p,11,54.1887,-0.3264,Creyke Beck,0,n,uft,16.8,n,f
+_M-b-hunningley,Hunningley,_M,b,33,53.5484,-1.4495,West Melton Section 3,117.2,n,ft,83.7,n,f
+_M-b-hunshelf,Hunshelf,_M,b,66,53.4962,-1.6054,West Melton Section 3,82.9,n,ft,84.2,n,f
+_M-p-ici-fibres,ICI Fibres,_M,p,11,53.5383,-1.1217,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-p-idle,Idle,_M,p,11,53.8258,-1.7346,Bradford West,3,l,uft,0,n,uf
+_M-p-ilkley,Ilkley,_M,p,11,53.9269,-1.8355,Bradford West,24.2,n,uft,11,n,f
+_M-b-immingham,Immingham,_M,b,33,53.615,-0.1924,Grimsby West,0,n,st,0,n,u
+_M-p-ings-lane,Ings Lane,_M,p,11,53.9563,-2.035,Bradford West,1.9,n,uft,1.3,n,f
+_M-p-iveson-house,Iveson House,_M,p,11,53.84,-1.6102,Kirkstall B,26.1,l,ut,10.8,r,
+_M-p-jarratt-street,Jarratt Street,_M,p,11,53.5178,-1.1307,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-g-jordanthorpe,Jordanthorpe,_M,g,33,53.3303,-1.4597,,17,n,f,63.8,n,f
+_M-g-keadby,Keadby,_M,g,132,53.5973,-0.7501,,0,n,sft,0,n,sf
+_M-p-keddington-road,Keddington Road,_M,p,11,53.3772,0.015,Keadby,0,n,uft,0,n,uf
+_M-p-keighley-direct,Keighley Direct,_M,p,11,53.8649,-1.906,Bradford West,40.4,l,uft,18.7,l,uf
+_M-p-kenmore-road,Kenmore Road,_M,p,11,53.7173,-1.5208,Skelton Grange,27.2,l,ut,0,n,u
+_M-p-killinghall-road,Killinghall Road,_M,p,11,53.7968,-1.719,Bradford West,0,n,uft,0,n,uf
+_M-p-kilnhurst,Kilnhurst,_M,p,11,53.4678,-1.3169,West Melton Section 3,0,n,uft,13.7,n,f
+_M-p-king-george-dock,King George Dock,_M,p,11,53.7475,-0.2786,Saltend North,0,n,ut,0,n,u
+_M-p-kirk-drive,Kirk Drive,_M,p,11,53.8525,-1.7625,Bradford West,2.1,l,uft,12.1,l,f
+_M-p-kirk-sandall,Kirk Sandall,_M,p,11,53.5588,-1.076,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-p-kirkburn,Kirkburn,_M,p,11,53.978,-0.5149,Creyke Beck,0,n,uft,0.8,n,f
+_M-b-kirkhaw-lane,Kirkhaw Lane,_M,b,33,53.7198,-1.277,Ferrybridge B,0,n,sft,27.2,l,uf
+_M-g-kirkstall-b,Kirkstall B,_M,g,132,53.8056,-1.597,,455.7,l,t,233.9,r,
+_M-b-kirkstall-c-2-5,Kirkstall C 2/5,_M,b,33,53.8067,-1.5891,Kirkstall B,129.2,l,t,62.2,r,
+_M-b-kirkstall-c-ring-road-horsforth,Kirkstall C/Ring Road Horsforth,_M,b,33,53.8066,-1.5902,Kirkstall B,127.2,l,t,36.6,r,
+_M-p-kiveton-park,Kiveton Park,_M,p,11,53.3346,-1.2599,Thurcroft,0,n,ut,6.3,r,
+_M-p-knostrop,Knostrop,_M,p,11,53.7819,-1.4955,Skelton Grange,10.5,l,uft,0,n,uf
+_M-p-lea-road,Lea Road,_M,p,11,53.3908,-0.7743,Keadby,0,n,uft,0,n,uf
+_M-p-leasowe-road,Leasowe Road,_M,p,11,53.7724,-1.5247,Skelton Grange,14.6,l,ut,0,n,u
+_M-p-ledston,Ledston,_M,p,11,53.7496,-1.3555,Ferrybridge A,0,n,ut,0,n,u
+_M-b-leeds-east,Leeds East,_M,b,33,53.8017,-1.5095,Skelton Grange,113.8,l,ft,0,n,uf
+_M-b-leeds-north,Leeds North,_M,b,33,53.8139,-1.5421,Skelton Grange,84.3,l,t,0,n,u
+_M-p-leeds-road,Leeds Road,_M,p,11,53.9026,-1.4241,Ferrybridge B,0,n,uft,0.9,l,f
+_M-p-legrams-mill-lane,Legrams Mill Lane,_M,p,11,53.7893,-1.7876,Bradford West,25.7,l,uft,13.3,l,f
+_M-p-leylands-road,Leylands Road,_M,p,11,53.803,-1.5348,Skelton Grange,15.8,l,ut,0,n,u
+_M-b-lindley,Lindley,_M,b,33,53.6549,-1.8279,Elland,134.3,l,t,48.2,r,
+_M-p-liversedge,Liversedge,_M,p,11,53.708,-1.6942,Skelton Grange,2.2,l,ut,0,n,u
+_M-p-louth,Louth,_M,p,11,53.3821,-0.0121,Keadby,0,n,uft,0,n,uf
+_M-p-low-moor,Low Moor,_M,p,11,53.7549,-1.7623,Skelton Grange,8.1,l,ut,0,n,u
+_M-b-low-road,Low Road,_M,b,33,53.7803,-1.5233,Skelton Grange,29.1,l,t,0,n,u
+_M-p-lowfields,Lowfields,_M,p,11,53.6916,-1.8307,Elland,18.1,l,ut,8.3,r,
+_M-p-loxley-road,Loxley Road,_M,p,11,53.4106,-1.5649,Neepsend,0.3,l,uft,3.3,l,uf
+_M-b-mallard-way,Mallard Way,_M,b,33,53.5006,-1.1141,West Melton / Thorpe Marsh,0,n,sft,0,n,uf
+_M-p-manchester-road,Manchester Road,_M,p,11,53.7893,-1.7546,Bradford West,3.1,l,uft,0,n,uf
+_M-p-mansfield-road-1,Mansfield Road 1,_M,p,11,53.3547,-1.4088,Sheffield City,2.8,n,f,5.3,n,f
+_M-p-mansfield-road-2,Mansfield Road 2,_M,p,11,53.3547,-1.4088,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-p-markham-gates,Markham Gates,_M,p,11,53.5366,-1.0733,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-p-marmion-road,Marmion Road,_M,p,11,53.3624,-1.5074,Norton Lees,3.1,n,f,9.4,n,f
+_M-p-marsden-road,Marsden Road,_M,p,11,53.5745,-0.0565,Grimsby West,0,n,ut,0,n,u
+_M-p-martongate,Martongate,_M,p,11,54.1036,-0.182,Creyke Beck,0,n,uft,2.1,n,f
+_M-p-meltham,Meltham,_M,p,11,53.5958,-1.8383,Elland,1,l,ut,15.7,r,
+_M-b-menston,Menston,_M,b,33,53.8855,-1.7269,Bradford West,46.7,l,ft,67,l,f
+_M-p-mexborough-1-2,Mexborough 1_2,_M,p,11,53.4937,-1.2643,Thurcroft,0,n,uft,4.6,l,f
+_M-p-middleton-town-street,Middleton Town Street,_M,p,11,53.7515,-1.5454,Kirkstall B,25.9,l,ut,4,r,
+_M-p-millhouses,Millhouses,_M,p,11,53.3458,-1.4954,Jordanthorpe,2.1,n,f,16.9,n,f
+_M-p-millroyd-street,Millroyd Street,_M,p,11,53.7003,-1.7799,Elland,19.8,l,ut,3.4,r,
+_M-p-milton-place,Milton Place,_M,p,11,53.6851,-1.5795,Skelton Grange,26.7,l,ut,0,n,u
+_M-p-mirfield,Mirfield,_M,p,11,53.6704,-1.6918,Elland,26,l,ut,6.2,r,
+_M-p-monckton,Monckton,_M,p,11,53.6085,-1.4324,Ferrybridge A,0,n,uft,0,n,uf
+_M-p-moor-road,Moor Road,_M,p,11,53.8279,-1.5818,Skelton Grange,24.7,l,ut,0,n,u
+_M-p-moorside-road,Moorside Road,_M,p,11,53.8142,-1.7221,Bradford West,26.7,l,uft,0,n,uf
+_M-p-morley,Morley,_M,p,11,53.7436,-1.6048,Kirkstall B,25.7,l,ut,9,r,
+_M-b-moss-road,Moss Road,_M,b,33,53.5631,-0.0807,Grimsby West,0,n,st,0,n,u
+_M-p-mount-street,Mount Street,_M,p,11,53.7885,-1.7291,Bradford West,24.6,l,uft,0,n,uf
+_M-p-mytholmroyd,Mytholmroyd,_M,p,11,53.7347,-1.9979,Elland,16.4,n,uft,8.9,n,f
+_M-p-nab-lane,Nab Lane,_M,p,11,53.7383,-1.6435,Skelton Grange,14.6,l,ut,0,n,u
+_M-p-nabwood,Nabwood,_M,p,11,53.8339,-1.8119,Bradford West,14,l,uft,13.2,l,f
+_M-p-national-avenue,National Avenue,_M,p,11,53.7551,-0.3832,Creyke Beck,0,n,ut,17.4,r,
+_M-g-neepsend,Neepsend,_M,g,33,53.4036,-1.4866,,116.3,l,ft,3.3,l,f
+_M-p-new-droppingwell-road,New Droppingwell Road,_M,p,11,53.4293,-1.4167,Wincobank,26.8,n,f,15.5,n,f
+_M-p-new-orchard-lane,New Orchard Lane,_M,p,11,53.4022,-1.2538,Thurcroft,0,n,uft,11.8,l,f
+_M-p-newhall-road,Newhall Road,_M,p,11,53.4004,-1.4375,Pitsmoor 3/4,2.9,n,uft,12.1,n,fv
+_M-p-newport-1,Newport 1,_M,p,11,53.7659,-0.697,Creyke Beck,0,n,ut,10.4,r,
+_M-p-newport-2,Newport 2,_M,p,11,53.7659,-0.697,Drax,0,n,uvt,20,r,
+_M-p-ninelands-lane,Ninelands Lane,_M,p,11,53.7929,-1.3763,Ferrybridge B,0,n,uft,9.6,l,f
+_M-p-norfolk-park,Norfolk Park,_M,p,11,53.3661,-1.4485,Norton Lees,2.3,n,f,15.4,n,f
+_M-p-normanby,Normanby,_M,p,11,53.3812,-0.4577,Keadby,0,n,uft,0,n,uf
+_M-p-normanton,Normanton,_M,p,11,53.6951,-1.4284,Ferrybridge B,0,n,uft,4.1,l,f
+_M-p-north-avenue,North Avenue,_M,p,11,53.9089,-1.689,Bradford West,26.4,l,uft,12.9,l,f
+_M-p-north-thoresby,North Thoresby,_M,p,11,53.4544,-0.073,Keadby,0,n,uft,0,n,uf
+_M-g-norton-lees,Norton Lees,_M,g,33,53.3486,-1.4716,,134.9,n,f,51.6,n,f
+_M-p-norwood,Norwood,_M,p,11,53.8507,-0.4248,Creyke Beck,0,n,uft,6.8,n,f
+_M-p-oakes-road,Oakes Road,_M,p,11,53.6543,-1.8246,Elland,3.3,l,ut,12.1,r,
+_M-p-oakwood-lane,Oakwood Lane,_M,p,11,53.816,-1.4903,Ferrybridge B,0,n,uft,15.2,l,f
+_M-p-odsal,Odsal,_M,p,11,53.7639,-1.7627,Skelton Grange,3.6,l,ut,0,n,u
+_M-p-olympia-mills,Olympia Mills,_M,p,11,53.7856,-1.0517,Drax,0,n,uvt,13.4,r,
+_M-p-orgreave,Orgreave,_M,p,11,53.3777,-1.3723,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-b-osgodby-3-4,Osgodby 3/4,_M,b,33,53.7879,-1.0311,Drax,0,n,st,62.6,r,
+_M-p-ottringham-road,Ottringham Road,_M,p,11,53.71,-0.0996,Saltend North,0,n,uvt,0,n,u
+_M-p-outwood,Outwood,_M,p,11,53.718,-1.511,Skelton Grange,3.6,l,ut,0,n,u
+_M-p-park-hill,Park Hill,_M,p,11,53.3819,-1.4589,Sheffield City,3.3,n,f,13.3,n,f
+_M-p-park-road,Park Road,_M,p,11,53.6847,-1.6323,Elland,1.2,l,uft,6.5,l,f
+_M-p-park-street-direct,Park Street Direct,_M,p,11,53.4326,-1.3739,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-p-pasture-road-south,Pasture Road South,_M,p,11,53.6882,-0.4227,Keadby,0,n,uft,0,n,uf
+_M-p-patrington-road,Patrington Road,_M,p,11,53.6989,-0.069,Saltend North,0,n,uvt,0,n,u
+_M-p-penistone,Penistone,_M,p,11,53.5217,-1.6166,West Melton Section 3,20.2,n,uft,13.5,n,f
+_M-p-penistone-road,Penistone Road,_M,p,11,53.3971,-1.4884,Neepsend,1.6,l,uft,3.3,l,uf
+_M-g-pitsmoor-3-4,Pitsmoor 3/4,_M,g,33,53.401,-1.4445,,10.7,n,ft,72.4,n,f
+_M-p-plangeo,Plangeo,_M,p,11,53.74,-0.376,Creyke Beck,0,n,ut,10.4,r,
+_M-p-pollington,Pollington,_M,p,11,53.6808,-1.0601,Ferrybridge B,0,n,uft,4.1,l,f
+_M-p-pontefract-lane-1-2,Pontefract Lane 1/2,_M,p,11,53.7875,-1.5099,Skelton Grange,1.6,l,uft,0,n,uf
+_M-p-pool,Pool,_M,p,11,53.9025,-1.6442,Bradford West,25.1,l,uft,15.2,l,f
+_M-p-prince-of-wales,Prince of Wales,_M,p,11,53.6985,-1.3192,Ferrybridge B,0,n,uft,3.6,l,f
+_M-p-prospect-road,Prospect Road,_M,p,11,53.6477,-1.8398,Elland,2.2,l,ut,11.4,r,
+_M-p-queens-road,Queens Road,_M,p,11,53.6218,-0.1769,Grimsby West,0,n,ut,0,n,u
+_M-p-queensbury,Queensbury,_M,p,11,53.761,-1.829,Bradford West,26.7,l,uft,10.3,l,f
+_M-p-rawcliffe,Rawcliffe,_M,p,11,53.6825,-0.9445,Camblesforth,0,n,uvt,3.3,r,
+_M-p-rawdon,Rawdon,_M,p,11,53.859,-1.6913,Skelton Grange,25.9,l,ut,0,n,u
+_M-p-rawmarsh-road-1-2-direct,Rawmarsh Road 1_2 Direct,_M,p,11,53.4363,-1.3564,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-p-rawmarsh-road-3-4-direct,Rawmarsh Road 3_4 Direct,_M,p,11,53.4363,-1.3564,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-p-rawson-road,Rawson Road,_M,p,11,53.7966,-1.7586,Bradford West,2.2,l,uft,12.9,l,f
+_M-p-rawson-spring-road,Rawson Spring Road,_M,p,11,53.4114,-1.4953,Neepsend,3.4,l,uft,3.3,l,uf
+_M-p-revill-lane,Revill Lane,_M,p,11,53.3591,-1.3686,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-p-rockware,Rockware,_M,p,11,53.5545,-1.0867,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-b-rodley,Rodley,_M,b,33,53.8216,-1.665,Skelton Grange,135.2,l,t,0,n,u
+_M-p-rodley-lane,Rodley Lane,_M,p,11,53.8242,-1.6659,Skelton Grange,3.1,l,ut,0,n,u
+_M-p-roman-avenue,Roman Avenue,_M,p,11,53.8472,-1.5083,Ferrybridge B,0,n,uft,11.7,l,f
+_M-p-royds-lane,Royds Lane,_M,p,11,53.7464,-1.4753,Skelton Grange,2.5,l,ut,0,n,u
+_M-b-saint-andrews-road-132-33kv,Saint Andrews Road 132/33kV,_M,b,33,53.6511,-1.7724,Skelton Grange,70,l,t,0,n,u
+_M-p-saint-andrews-road-33-11kv,Saint Andrews Road 33/11kV,_M,p,11,53.6507,-1.7732,Skelton Grange,14,l,ut,0,n,u
+_M-p-saint-street,Saint Street,_M,p,11,53.7805,-1.7869,Bradford West,13.5,l,uft,16.1,l,f
+_M-b-saltend-132-33kv,Saltend 132/33kV,_M,b,33,53.743,-0.238,Saltend North,0,n,st,0,n,u
+_M-g-saltend-north,Saltend North,_M,g,132,53.7426,-0.238,,0,n,st,0,n,s
+_M-p-salterforth,Salterforth,_M,p,11,53.9088,-2.1646,Bradford West,25.6,n,uft,12.4,n,f
+_M-p-salterhebble,Salterhebble,_M,p,11,53.6963,-1.8563,Elland,3.7,n,uft,0.8,n,f
+_M-p-saltshouse-road,Saltshouse Road,_M,p,11,53.7787,-0.2947,Creyke Beck,0,n,ut,11.7,r,
+_M-p-sandhill-lane,Sandhill Lane,_M,p,11,53.9179,-0.8987,Creyke Beck,0,n,uft,4.7,n,f
+_M-b-santon,Santon,_M,b,33,53.5961,-0.5948,Keadby,0,n,sft,0,n,uf
+_M-p-saxon-road,Saxon Road,_M,p,11,53.3594,-1.4765,Norton Lees,2.7,n,f,12.7,n,f
+_M-p-scartho,Scartho,_M,p,11,53.5349,-0.0995,Grimsby West,0,n,ut,0,n,u
+_M-p-scholes,Scholes,_M,p,11,53.5629,-1.7575,Elland,22.4,l,ut,14.9,r,
+_M-p-scissett,Scissett,_M,p,11,53.589,-1.6224,West Melton Section 3,2.1,n,uft,7.4,n,f
+_M-p-sculcoates-a-direct,Sculcoates A Direct,_M,p,11,53.7627,-0.3445,Creyke Beck,0,n,ut,11.1,l,u
+_M-b-scunthorpe-north,Scunthorpe North,_M,b,33,53.6024,-0.6514,Keadby,0,n,sft,0,n,uf
+_M-b-scunthorpe-south,Scunthorpe South,_M,b,33,53.5753,-0.6227,Keadby,0,n,sft,0,n,uf
+_M-p-seacroft,Seacroft,_M,p,11,53.827,-1.463,Ferrybridge B,0,n,uft,11.8,l,f
+_M-p-seaton,Seaton,_M,p,11,53.9053,-0.2211,Creyke Beck,0,n,uft,2.9,n,f
+_M-p-selby,Selby,_M,p,11,53.769,-1.064,Drax,0,n,ut,5.5,r,
+_M-p-selby-road,Selby Road,_M,p,11,53.7963,-1.4667,Skelton Grange,26.3,l,uft,0,n,uf
+_M-p-sharlston,Sharlston,_M,p,11,53.6742,-1.4231,Ferrybridge B,0,n,uft,9.3,l,f
+_M-g-sheffield-city,Sheffield City,_M,g,33,53.3748,-1.4786,,147.4,n,f,34.2,n,f
+_M-p-shepcote-tinsley,Shepcote Tinsley,_M,p,11,53.4029,-1.4067,Wincobank,30.4,n,f,23.8,n,f
+_M-p-sherburn,Sherburn,_M,p,11,53.7926,-1.2203,Ferrybridge B,0,n,ufvt,9.9,l,f
+_M-p-shipley,Shipley,_M,p,11,53.8378,-1.7663,Bradford West,25.3,l,uft,0,n,uf
+_M-p-shirland-lane,Shirland Lane,_M,p,11,53.3907,-1.4237,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-b-silsden,Silsden,_M,b,33,53.9092,-1.9236,Bradford West,46.7,n,ft,29.7,n,f
+_M-p-silver-street,Silver Street,_M,p,11,53.3845,-1.472,Sheffield City,2.3,n,f,15.9,n,f
+_M-p-silverwood,Silverwood,_M,p,11,53.4407,-1.2796,Thurcroft,0,n,ut,9.5,r,
+_M-g-skelton-grange,Skelton Grange,_M,g,132,53.7785,-1.4939,,143,l,t,0,n,s
+_M-p-skillings-lane,Skillings Lane,_M,p,11,53.7252,-0.5741,Creyke Beck,0,n,ut,7.5,r,
+_M-p-skipton,Skipton,_M,p,11,53.9574,-2.0033,Bradford West,21.8,n,uft,5.8,n,f
+_M-p-slaithwaite,Slaithwaite,_M,p,11,53.6143,-1.9034,Elland,3,l,ut,14.8,r,
+_M-p-sledmere-garth,Sledmere Garth,_M,p,11,53.8259,-1.4474,Ferrybridge B,0,n,uft,18.1,l,f
+_M-p-smith-street,Smith Street,_M,p,11,53.7319,-1.3386,Ferrybridge B,0,n,uft,10.7,l,f
+_M-p-smithy-green,Smithy Green,_M,p,11,53.5734,-1.4743,West Melton Section 3,1.1,n,uft,3.2,n,f
+_M-p-snaithing-park-road,Snaithing Park Road,_M,p,11,53.3724,-1.5331,Norton Lees,3.7,n,f,10.5,n,f
+_M-p-snelsins-lane,Snelsins Lane,_M,p,11,53.7319,-1.7219,Elland,0,n,ut,13.2,r,
+_M-p-south-elmsall,South Elmsall,_M,p,11,53.5843,-1.2823,Ferrybridge A,0,n,ut,0,n,u
+_M-p-south-ferriby,South Ferriby,_M,p,11,53.6713,-0.5318,Keadby,0,n,uft,0,n,uf
+_M-p-south-kirkby,South Kirkby,_M,p,11,53.601,-1.3329,Ferrybridge A,0,n,ut,0,n,u
+_M-p-south-reston,South Reston,_M,p,11,53.3231,0.1129,Keadby,0,n,uft,0,n,uf
+_M-p-south-street,South Street,_M,p,11,53.8581,-1.9128,Bradford West,13.4,l,uft,14.2,l,f
+_M-p-southgate,Southgate,_M,p,11,53.8618,-0.6613,Creyke Beck,0,n,ufvt,2.3,n,f
+_M-p-southwood-road,Southwood Road,_M,p,11,53.7765,-0.4256,Creyke Beck,0,n,uft,9.5,n,f
+_M-b-sowerby-bridge-132-33kv,Sowerby Bridge 132/33kV,_M,b,33,53.7089,-1.9244,Elland,100.6,n,ft,45.5,n,f
+_M-p-sowerby-bridge-33-11kv,Sowerby Bridge 33/11kV,_M,p,11,53.7086,-1.9234,Elland,23.7,n,uft,7.6,n,f
+_M-p-spark-mill-lane,Spark Mill Lane,_M,p,11,53.8369,-0.4173,Creyke Beck,0,n,uft,7.3,n,f
+_M-p-spenborough,Spenborough,_M,p,11,53.7219,-1.7056,Elland,33.1,l,ut,18.3,r,
+_M-p-spring-mill-street,Spring Mill Street,_M,p,11,53.7828,-1.7531,Skelton Grange,2.1,l,ut,0,n,u
+_M-p-stainforth,Stainforth,_M,p,11,53.5946,-1.0196,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-p-stairfoot,Stairfoot,_M,p,11,53.5503,-1.4405,West Melton Section 3,3.1,n,uft,11.9,n,f
+_M-p-stanley-street,Stanley Street,_M,p,11,53.3883,-1.4652,Pitsmoor 3/4,3.9,n,uft,12.5,n,f
+_M-p-stannington-road,Stannington Road,_M,p,11,53.3985,-1.5127,Neepsend,2.9,l,uft,3.3,l,uf
+_M-p-station-road,Station Road,_M,p,11,53.5893,-0.642,Keadby,0,n,uft,0,n,uf
+_M-b-staygate,Staygate,_M,b,33,53.7668,-1.7499,Skelton Grange,143,l,t,0,n,u
+_M-p-stevenson-road,Stevenson Road,_M,p,11,53.395,-1.4369,Pitsmoor 3/4,0.5,n,uft,9.2,n,fv
+_M-p-stoke-street,Stoke Street,_M,p,11,53.3909,-1.4397,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-p-stourton-132-11kv-direct,Stourton 132/11kV Direct,_M,p,11,53.7652,-1.4948,Skelton Grange,14.9,l,ut,0,n,u
+_M-p-stourton-33-11kv,Stourton 33/11kV,_M,p,11,53.7652,-1.4957,Skelton Grange,11.9,l,ut,0,n,u
+_M-p-stow,Stow,_M,p,11,53.3227,-0.6944,Keadby,0,n,uft,0,n,uf
+_M-p-swan-bank-lane,Swan Bank Lane,_M,p,11,53.7171,-1.8518,Elland,3.8,l,ut,13.4,r,
+_M-p-sweet-street,Sweet Street,_M,p,11,53.7889,-1.5561,Skelton Grange,29.1,l,ut,0,n,u
+_M-p-swinnow-moor,Swinnow Moor,_M,p,11,53.8014,-1.6453,Skelton Grange,4,l,ut,0,n,u
+_M-p-tadcaster,Tadcaster,_M,p,11,53.8778,-1.2645,Ferrybridge B,0,n,uft,8.8,l,f
+_M-p-tankersley-park,Tankersley Park,_M,p,11,53.4781,-1.4707,West Melton Section 3,0,n,uft,2.4,n,f
+_M-g-templeborough-275-33kv,Templeborough 275/33kV,_M,g,33,53.4122,-1.3877,,26.5,l,t,68.6,r,
+_M-p-templeborough-33-11kv,Templeborough 33/11kV,_M,p,11,53.4178,-1.3818,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-p-thornbury,Thornbury,_M,p,11,53.7984,-1.7097,Skelton Grange,4.6,l,ut,0,n,u
+_M-p-thorne,Thorne,_M,p,11,53.6333,-0.9343,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-b-thornhill-132kv,Thornhill 132kV,_M,b,33,53.6776,-1.6535,Elland,84.3,l,t,26.5,r,
+_M-p-thornton,Thornton,_M,p,11,53.7925,-1.832,Bradford West,26.1,l,uft,9.9,l,f
+_M-p-thorpe-road,Thorpe Road,_M,p,11,53.7538,-0.8444,Drax,0,n,ut,8.8,r,
+_M-g-thurcroft,Thurcroft,_M,g,66,53.4049,-1.2661,,0,n,st,218.5,r,
+_M-p-tickhill-road,Tickhill Road,_M,p,11,53.4231,-1.162,Thurcroft,0,n,ut,9.1,r,
+_M-p-tingley,Tingley,_M,p,11,53.7318,-1.5739,Skelton Grange,2.4,l,ut,0,n,u
+_M-p-tinsley-park-road,Tinsley Park Road,_M,p,11,53.3989,-1.4173,Wincobank,3,n,f,5.4,n,f
+_M-p-tinsley-wire-industries,Tinsley Wire Industries,_M,p,11,53.4079,-1.4074,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-p-tiverton-road,Tiverton Road,_M,p,11,53.7896,-0.3296,Creyke Beck,0,n,ut,8.5,r,
+_M-p-todmorden,Todmorden,_M,p,11,53.7088,-2.1033,Elland,25.5,n,uft,11.5,n,f
+_M-p-toller-lane,Toller Lane,_M,p,11,53.8104,-1.7911,Bradford West,28.2,l,uft,13.6,l,f
+_M-p-tong-street,Tong Street,_M,p,11,53.7704,-1.72,Skelton Grange,2.8,l,ut,0,n,u
+_M-p-upper-basinghall-street,Upper Basinghall Street,_M,p,11,53.7991,-1.546,Kirkstall B,4.2,l,ut,9.2,r,
+_M-p-varley-street,Varley Street,_M,p,11,53.8039,-1.6678,Skelton Grange,26.7,l,ut,0,n,u
+_M-p-victoria-street,Victoria Street,_M,p,11,53.381,-1.4818,Sheffield City,4.5,n,f,12.4,n,f
+_M-b-wakefield-monckton-road,Wakefield Monckton Road,_M,b,33,53.6662,-1.5102,West Melton Section 3,133,n,ft,64.6,n,f
+_M-b-wakefield-north,Wakefield North,_M,b,33,53.7059,-1.4994,Skelton Grange,107.2,l,t,0,n,u
+_M-p-walesby,Walesby,_M,p,11,53.3954,-0.32,Keadby,0,n,uft,0,n,uf
+_M-p-warren-lane,Warren Lane,_M,p,11,53.8712,-1.3249,Ferrybridge B,0,n,uft,3.9,l,f
+_M-p-wath-upon-dearne,Wath Upon Dearne,_M,p,11,53.5029,-1.3299,West Melton Section 3,0,n,uft,10.5,n,f
+_M-p-waverley-business-park,Waverley Business Park,_M,p,11,53.3846,-1.3783,Wincobank,40.7,n,f,20.5,n,f
+_M-p-wawne-road,Wawne Road,_M,p,11,53.8029,-0.3323,Creyke Beck,0,n,ut,14.4,r,
+_M-p-weeland-road,Weeland Road,_M,p,11,53.7064,-1.2417,Ferrybridge B,0,n,uft,3,n,fv
+_M-p-wellington-street,Wellington Street,_M,p,11,53.7255,-1.3646,Ferrybridge B,0,n,uft,4.9,l,f
+_M-p-wesley-crescent,Wesley Crescent,_M,p,11,53.5469,-0.0318,Grimsby West,0,n,ut,0,n,u
+_M-p-west-docks,West Docks,_M,p,11,53.7305,-0.3749,Creyke Beck,0,n,ut,11.6,r,
+_M-p-west-end-lane,West End Lane,_M,p,11,53.4801,-1.0889,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-b-west-melton,West Melton,_M,b,66,53.5012,-1.3768,West Melton Section 3,0,n,sft,28.4,n,f
+_M-g-west-melton-thorpe-marsh,West Melton / Thorpe Marsh,_M,g,132,53.5012,-1.3788,,0,n,sft,0,n,sf
+_M-g-west-melton-section-3,West Melton Section 3,_M,g,132,53.5012,-1.3788,,185.3,n,ft,118.1,n,f
+_M-p-west-moor-park,West Moor Park,_M,p,11,53.5378,-1.0408,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-p-west-park,West Park,_M,p,11,53.8387,-1.593,Kirkstall B,8.1,l,ut,3.7,r,
+_M-p-westcott-street,Westcott Street,_M,p,11,53.7595,-0.3058,Saltend North,0,n,ut,0,n,u
+_M-p-wheatacre-road,Wheatacre Road,_M,p,11,53.4794,-1.5896,West Melton Section 3,2.2,n,uft,0,n,sf
+_M-p-wheatley-park,Wheatley Park,_M,p,11,53.5405,-1.1127,West Melton / Thorpe Marsh,0,n,uft,0,n,uf
+_M-p-whingate,Whingate,_M,p,11,53.7962,-1.6029,Kirkstall B,24.3,l,ut,15,r,
+_M-b-whinmoor,Whinmoor,_M,b,33,53.8339,-1.4592,Ferrybridge B,0,n,sft,27.2,l,uf
+_M-p-white-lee,White Lee,_M,p,11,53.7151,-1.6611,Skelton Grange,2.7,l,ut,0,n,u
+_M-p-whitehall-road-2-3,Whitehall Road 2/3,_M,p,11,53.7953,-1.5533,Skelton Grange,29.1,l,ut,0,n,u
+_M-p-whitehall-road-4-5,Whitehall Road 4/5,_M,p,11,53.7948,-1.5531,Kirkstall B,20.6,l,ut,11.8,r,
+_M-p-wibsey,Wibsey,_M,p,11,53.769,-1.7848,Skelton Grange,2.7,l,ut,0,n,u
+_M-g-wincobank,Wincobank,_M,g,33,53.4157,-1.4142,,88.5,n,f,73.9,n,f
+_M-p-withernsea,Withernsea,_M,p,11,53.7262,0.029,Saltend North,0,n,uvt,0,n,u
+_M-b-wold-newton,Wold Newton,_M,b,33,53.4789,-0.1695,Keadby,0,n,sft,0,n,uf
+_M-p-woodcock-street,Woodcock Street,_M,p,11,53.6672,-1.4859,West Melton Section 3,3.3,n,uft,8.1,n,f
+_M-p-woodseats,Woodseats,_M,p,11,53.3396,-1.479,Jordanthorpe,2.1,n,f,14.5,n,f
+_M-p-woolley,Woolley,_M,p,11,53.5968,-1.5309,West Melton Section 3,1.6,n,uft,8.7,n,f
+_M-p-worsbrough-park,Worsbrough Park,_M,p,11,53.5175,-1.4617,West Melton Section 3,0,n,uft,10.8,n,f
+_M-p-wrawby,Wrawby,_M,p,11,53.5604,-0.453,Keadby,0,n,uft,0,n,uf
+_M-b-yarborough-road-132-33kv,Yarborough Road 132/33kV,_M,b,33,53.5656,-0.109,Grimsby West,0,n,st,0,n,u
+_M-p-yarborough-road-33-11kv,Yarborough Road 33/11kV,_M,p,11,53.5659,-0.1088,Grimsby West,0,n,ut,0,n,u
+_M-p-yew-green-road,Yew Green Road,_M,p,11,53.6353,-1.8013,Skelton Grange,2.7,l,ut,0,n,u
+_M-p-york-road,York Road,_M,p,11,53.8016,-1.5,Skelton Grange,26.4,l,uft,0,n,uf
+_M-p-york-street,York Street,_M,p,11,53.686,-1.4986,West Melton Section 3,4,n,uft,7.4,n,f
+_M-p-yorkshire-water-hull-road,Yorkshire Water Hull Road,_M,p,11,53.7444,-0.2374,Saltend North,0,n,ut,0,n,u
+_P-p-aberchalder,Aberchalder,_P,p,11,57.0931,-4.744,Fort Augustus,0,n,u,0.1,r,
+_P-p-aberfeldy,Aberfeldy,_P,p,11,56.6176,-3.8774,Tummel Bridge,0,n,u,3.2,r,
+_P-p-aberfoyle,Aberfoyle,_P,p,11,56.1673,-4.3655,Strathleven,0,n,u,3.5,r,
+_P-p-aberlour,Aberlour,_P,p,11,57.452,-3.2546,Keith 2,0,n,u,0,n,suv
+_P-g-abernethy,Abernethy,_P,g,33,56.3398,-3.2941,,,n,s,,G,
+_P-p-abernethy,Abernethy,_P,p,11,56.3398,-3.2942,Abernethy,0,n,u,1.3,r,
+_P-p-aboyne,Aboyne,_P,p,11,57.077,-2.7926,Tarland,0,n,u,0,n,uv
+_P-p-achiltibuie,Achiltibuie,_P,p,11,58.0307,-5.3615,Grudie Bridge,0,n,u,0,n,uv
+_P-p-aigas,Aigas,_P,p,11,57.4287,-4.5772,Beauly,0,n,u,0,n,u
+_P-p-aird,Aird,_P,p,11,57.4611,-7.3525,Ardmore,0,n,u,4.3,r,
+_P-p-airigh-na-brodaig,Airigh-Na-Brodaig,_P,p,11,55.9184,-5.4287,Port Ann,0,n,u,0,n,uv
+_P-g-alness,Alness,_P,g,33,57.7082,-4.2745,,,n,s,,G,
+_P-p-alyth,Alyth,_P,p,11,56.6204,-3.247,Coupar Angus,0,n,u,2.9,r,
+_P-p-annat,Annat,_P,p,11,56.8426,-5.1421,Fort William,6.8,r,,0,n,uv
+_P-g-arbroath,Arbroath,_P,g,33,56.5638,-2.6195,,,n,s,,G,
+_P-p-ardersier,Ardersier,_P,p,11,57.5773,-4.0004,Nairn,0,n,u,0,n,u
+_P-g-ardkinglas,Ardkinglas,_P,g,33,56.2872,-4.9557,,,G,,,G,
+_P-g-ardmore,Ardmore,_P,g,33,57.5545,-6.6453,,,n,s,,G,
+_P-p-arisaig,Arisaig,_P,p,11,56.9119,-5.8363,Fort William,2.6,r,,0,n,uv
+_P-p-ashgrove,Ashgrove,_P,p,11,57.6424,-3.3006,Elgin,0,n,u,2.1,r,
+_P-p-ashludie,Ashludie,_P,p,11,56.4916,-2.8263,Milton Of Craigie,0,n,u,3.7,r,
+_P-p-aultbea,Aultbea,_P,p,11,57.8388,-5.5823,Grudie Bridge,0,n,u,5.5,r,
+_P-p-aviemore,Aviemore,_P,p,11,57.1801,-3.8237,Boat Of Garten,0,n,u,0,n,s
+_P-p-balaldie,Balaldie,_P,p,11,57.7928,-3.9022,Alness,0,n,u,2,r,
+_P-p-balbeggie,Balbeggie,_P,p,11,56.4514,-3.3401,Abernethy,0,n,u,1.6,r,
+_P-p-baldovie,Baldovie,_P,p,11,56.4782,-2.89,Milton Of Craigie,0,n,u,9,r,
+_P-p-ballater,Ballater,_P,p,11,57.061,-3.0315,Tarland,0,n,u,0,n,uv
+_P-p-balliekine,Balliekine,_P,p,11,55.5963,-5.3794,Carradale 1 GSP,0,n,u,0,n,uv
+_P-p-ballindalloch,Ballindalloch,_P,p,11,57.3951,-3.3447,Boat Of Garten,0,n,u,7.2,r,
+_P-p-ballure,Ballure,_P,p,11,55.689,-5.6381,Carradale 1 GSP,0,n,u,0.9,r,
+_P-p-balmedie,Balmedie,_P,p,11,57.2583,-2.0755,Dyce,0,n,u,3.6,r,
+_P-p-balnagask,Balnagask,_P,p,11,57.138,-2.0668,Clayhills,10.4,r,,8.8,r,
+_P-p-banchory,Banchory,_P,p,11,57.0567,-2.5084,Kintore,0,n,u,2.6,r,
+_P-p-barcaldine,Barcaldine,_P,p,11,56.5274,-5.3127,Taynuilt,0,n,su,0,n,uv
+_P-p-barvas,Barvas,_P,p,11,58.3485,-6.5205,Ardmore,0,n,u,0.6,r,
+_P-p-battery-point,Battery Point,_P,p,11,58.2034,-6.3737,Ardmore,0,n,su,23.6,r,
+_P-g-beauly,Beauly,_P,g,33,57.4684,-4.491,,,n,s,,n,s
+_P-g-berryburn,Berryburn,_P,g,33,57.504,-3.5993,,,n,s,,G,
+_P-p-bettyhill,Bettyhill,_P,p,11,58.5237,-4.2208,Dounreay,0,n,u,2.2,r,
+_P-p-bilbohall,Bilbohall,_P,p,11,57.637,-3.3285,Elgin,0,n,u,8.3,r,
+_P-p-blackmount,Blackmount,_P,p,11,56.5338,-4.7647,Rannoch,0.1,r,,0,n,
+_P-p-blackstand,Blackstand,_P,p,11,57.6039,-4.1599,Alness,0,n,u,4.1,r,
+_P-p-blairgowrie,Blairgowrie,_P,p,11,56.5858,-3.3246,Coupar Angus,0,n,u,12.9,r,
+_P-p-blairlinnans,Blairlinnans,_P,p,11,56.0324,-4.558,Strathleven,0,n,u,2.4,r,
+_P-g-boat-of-garten,Boat Of Garten,_P,g,33,57.2536,-3.7319,,,n,s,,G,
+_P-p-boat-of-garten,Boat Of Garten,_P,p,11,57.2536,-3.7319,Boat Of Garten,0,n,u,7.2,r,
+_P-p-boddam,Boddam,_P,p,11,57.4727,-1.7979,Peterhead Shell,7.5,r,,0,n,suv
+_P-p-bonskeid,Bonskeid,_P,p,11,56.7248,-3.7842,Tummel Bridge,0,n,u,2.5,r,
+_P-p-bowmore,Bowmore,_P,p,11,55.7608,-6.2733,Port Ann,0,n,u,0,n,uv
+_P-g-braco-west,Braco West,_P,g,33,56.2622,-3.947,,,n,s,,G,
+_P-p-brae,Brae,_P,p,11,60.4016,-1.3478,Shetland,0,n,u,0,n,uv
+_P-p-brechin,Brechin,_P,p,11,56.7272,-2.639,Bridge Of Dun,0,n,u,3.6,r,
+_P-p-bridge-of-don,Bridge Of Don,_P,p,11,57.1824,-2.0987,Persley,0,n,u,6.3,r,
+_P-g-bridge-of-dun,Bridge Of Dun,_P,g,33,56.7204,-2.5568,,,n,s,,G,
+_P-p-bridge-of-dun,Bridge Of Dun,_P,p,11,56.7204,-2.5568,Bridge Of Dun,0,n,u,1.3,r,
+_P-p-bridge-of-earn,Bridge Of Earn,_P,p,11,56.3443,-3.4035,Abernethy,0,n,u,10.9,r,
+_P-p-bridge-of-gaur,Bridge Of Gaur,_P,p,11,56.6877,-4.4395,Rannoch,1.1,r,,0.7,r,
+_P-g-broadford,Broadford,_P,g,33,57.2482,-5.9361,,,G,,,G,
+_P-p-broadford,Broadford,_P,p,11,57.2482,-5.9361,Broadford,5.4,r,,2.9,r,
+_P-p-brodick,Brodick,_P,p,11,55.5724,-5.1426,Carradale 1 GSP,0,n,u,0,n,uv
+_P-g-brora,Brora,_P,g,33,58.0199,-3.8749,,,n,s,,G,
+_P-p-brora,Brora,_P,p,11,58.0138,-3.8553,Brora,0,n,u,3.8,r,
+_P-p-broughty-ferry,Broughty Ferry,_P,p,11,56.4659,-2.8673,Milton Of Craigie,0,n,u,5.9,r,
+_P-p-bruchag,Bruchag,_P,p,11,55.7712,-5.0087,Dunoon,0,n,u,0,n,uv
+_P-p-buckie,Buckie,_P,p,11,57.6695,-2.9523,Keith 1,0,n,u,0,n,uv
+_P-p-bunarkaig,Bunarkaig,_P,p,11,56.9396,-4.9925,Fort William,0.3,r,,0,n,uv
+_P-p-bunoich,Bunoich,_P,p,11,57.1491,-4.685,Fort Augustus,0,n,u,1.8,r,
+_P-p-burgar-hill,Burgar Hill,_P,p,11,59.1165,-3.1467,Thurso South,0,n,su,0,n,s
+_P-p-burghead,Burghead,_P,p,11,57.7003,-3.467,Elgin,0,n,u,8,r,
+_P-g-burghmuir,Burghmuir,_P,g,33,56.3966,-3.4879,,,n,s,,A,s
+_P-p-burghmuir,Burghmuir,_P,p,11,56.3966,-3.4879,Burghmuir,0,n,u,0,n,s
+_P-p-butterbridge,Butterbridge,_P,p,11,56.2475,-4.9179,Clachan,0.1,r,,0.1,r,
+_P-g-cairnford,Cairnford,_P,g,33,57.452,-2.8498,,,n,s,,G,
+_P-p-callander,Callander,_P,p,11,56.2365,-4.212,Braco West,0,n,u,0,n,uv
+_P-p-callanish,Callanish,_P,p,11,58.2028,-6.7332,Ardmore,0,n,u,0,n,s
+_P-p-calvine,Calvine,_P,p,11,56.7636,-3.9616,Tummel Bridge,0,n,u,1.3,r,
+_P-p-campbeltown,Campbeltown,_P,p,11,55.4272,-5.6127,Carradale 1 GSP,0,n,u,7.3,r,
+_P-p-caputh,Caputh,_P,p,11,56.5456,-3.4771,Coupar Angus,0,n,u,6.3,r,
+_P-p-carnoustie,Carnoustie,_P,p,11,56.5086,-2.7225,Arbroath,0,n,u,6,r,
+_P-g-carradale-1-gsp,Carradale 1 GSP,_P,g,33,55.5901,-5.5028,,,n,s,,G,
+_P-g-carradale-2-gsp,Carradale 2 GSP,_P,g,33,55.5903,-5.5023,,,n,s,,G,
+_P-p-cashlie,Cashlie,_P,p,11,56.5475,-4.4299,Killin,0,n,u,1,r,
+_P-g-cassley,Cassley,_P,g,33,58.1876,-4.7293,,,n,s,,G,
+_P-g-ceannacroc,Ceannacroc,_P,g,11,57.154,-4.9371,,,G,,,G,
+_P-p-chaorach,Chaorach,_P,p,11,56.4148,-4.5075,Killin,0,n,su,0,n,uv
+_P-p-charles-avenue,Charles Avenue,_P,p,11,56.5604,-2.6043,Arbroath,0,n,u,3.6,r,
+_P-g-charleston,Charleston,_P,g,33,56.4746,-3.0452,,,n,s,,G,
+_P-p-charleston,Charleston,_P,p,11,56.4741,-3.0448,Charleston,0,n,u,2.5,r,
+_P-g-clachan,Clachan,_P,g,11,56.2775,-4.9216,,,G,,,G,
+_P-p-clachan,Clachan,_P,p,11,57.5569,-7.3214,Ardmore,0,n,u,5,r,
+_P-p-claonaig,Claonaig,_P,p,11,55.7545,-5.3973,Carradale 1 GSP,0,n,u,0.2,r,
+_P-g-clayhills,Clayhills,_P,g,33,57.1401,-2.0986,,,G,,,G,
+_P-p-clayhills,Clayhills,_P,p,11,57.1405,-2.1,Clayhills,24.1,r,,4.6,r,
+_P-p-coldbackie,Coldbackie,_P,p,11,58.5026,-4.3667,Dounreay,0,n,u,1.7,r,
+_P-p-colintraive,Colintraive,_P,p,11,55.926,-5.1514,Dunoon,0,n,u,0.5,r,
+_P-p-coll,Coll,_P,p,11,58.2775,-6.3083,Ardmore,0,n,u,0.3,r,
+_P-p-commerce-street,Commerce Street,_P,p,11,57.1474,-2.0873,Clayhills,24.8,r,,7.7,r,
+_P-p-comrie,Comrie,_P,p,11,57.5662,-4.6564,Beauly,0,n,u,0,n,u
+_P-p-connel,Connel,_P,p,11,56.4515,-5.3895,Taynuilt,0,n,u,0,n,uv
+_P-p-conon-bridge,Conon Bridge,_P,p,11,57.5662,-4.4258,Beauly,0,n,u,0,n,u
+_P-p-conon-falls,Conon Falls,_P,p,11,57.9436,-4.4129,Beauly,0,n,u,0,n,u
+_P-p-constable-street,Constable Street,_P,p,11,56.4658,-2.9607,Dudhope,0,n,u,11.9,r,
+_P-p-contullich,Contullich,_P,p,11,57.704,-4.2865,Alness,0,n,u,0.1,r,
+_P-p-corran,Corran,_P,p,11,56.7179,-5.2282,Fort William,1,r,,0,n,uv
+_P-p-coshieville,Coshieville,_P,p,11,56.6139,-4.0026,Tummel Bridge,0,n,u,0,n,s
+_P-g-coupar-angus,Coupar Angus,_P,g,33,56.5385,-3.2734,,,n,s,,G,
+_P-p-coupar-angus,Coupar Angus,_P,p,11,56.5384,-3.2735,Coupar Angus,0,n,u,3.2,r,
+_P-g-craigiebuckler,Craigiebuckler,_P,g,33,57.1311,-2.1539,,,n,s,,A,s
+_P-p-craigiebuckler,Craigiebuckler,_P,p,11,57.1315,-2.154,Craigiebuckler,0,n,u,1.5,l,u
+_P-p-craiginches,Craiginches,_P,p,11,57.1277,-2.0894,Redmoss,0,n,u,0.2,n,u
+_P-p-craigton,Craigton,_P,p,11,57.1217,-2.1801,Craigiebuckler,0,n,u,1.5,r,
+_P-p-crieff,Crieff,_P,p,11,56.3775,-3.8536,Braco West,0,n,u,4.6,r,
+_P-p-crinan,Crinan,_P,p,11,56.073,-5.5426,Port Ann,0,n,u,0,n,uv
+_P-p-cromalt,Cromalt,_P,p,11,56.2236,-5.0922,Port Ann,0,n,u,2.1,r,
+_P-p-crosshills,Crosshills,_P,p,11,57.701,-4.259,Alness,0,n,u,4.6,r,
+_P-p-cullen,Cullen,_P,p,11,57.6725,-2.8133,Keith 1,0,n,u,0,n,suv
+_P-p-culloden,Culloden,_P,p,11,57.4814,-4.1492,Inverness,0,n,u,0,n,u
+_P-p-culter,Culter,_P,p,11,57.0987,-2.2656,Craigiebuckler,0,n,u,1.5,l,u
+_P-p-cumming-street,Cumming Street,_P,p,11,57.6501,-3.3162,Elgin,0,n,u,7.2,r,
+_P-p-dalchonzie,Dalchonzie,_P,p,11,56.3728,-4.0404,St Fillans,0,n,u,5,r,
+_P-p-dalcross,Dalcross,_P,p,11,57.5398,-4.0675,Nairn,0,n,u,0,n,u
+_P-g-dallas,Dallas,_P,g,33,57.5568,-3.4203,,,n,s,,G,
+_P-p-dalmally,Dalmally,_P,p,11,56.3985,-4.9905,Taynuilt,0,n,u,1,r,
+_P-p-dalneigh,Dalneigh,_P,p,11,57.4749,-4.2435,Inverness,0,n,u,0,n,su
+_P-p-dalrulzion,Dalrulzion,_P,p,11,56.707,-3.4145,Coupar Angus,0,n,u,0.5,r,
+_P-p-dalwhinnie,Dalwhinnie,_P,p,11,56.9332,-4.2413,Boat Of Garten,0,n,u,0.3,r,
+_P-p-denburn,Denburn,_P,p,11,57.1479,-2.1093,Willowdale,21.4,r,,8.6,r,
+_P-p-dervaig,Dervaig,_P,p,11,56.582,-6.1959,Taynuilt,0,n,su,0,n,uv
+_P-p-dingwall,Dingwall,_P,p,11,57.6034,-4.4457,Beauly,0,n,u,0,n,u
+_P-p-dippen,Dippen,_P,p,11,55.5822,-5.4917,Carradale 1 GSP,0,n,u,0.6,r,
+_P-p-dornoch,Dornoch,_P,p,11,57.8828,-4.03,Brora,0,n,u,0,n,s
+_P-p-douglas-pier,Douglas Pier,_P,p,11,56.1549,-4.9094,Clachan,0.8,r,,0,n,s
+_P-g-dounreay,Dounreay,_P,g,33,58.5761,-3.7537,,,n,s,,G,
+_P-p-drimore,Drimore,_P,p,11,57.3364,-7.3641,Ardmore,0,n,u,1.4,r,
+_P-p-drumnadrochit,Drumnadrochit,_P,p,11,57.3343,-4.4884,Fort Augustus,0,n,u,1.9,r,
+_P-p-drumrunie,Drumrunie,_P,p,11,57.999,-5.1038,Grudie Bridge,0,n,u,0,n,uv
+_P-p-drymen,Drymen,_P,p,11,56.061,-4.4349,Strathleven,0,n,u,3.9,r,
+_P-p-drynoch,Drynoch,_P,p,11,57.2986,-6.2999,Broadford,2.1,r,,0,n,s
+_P-g-dudhope,Dudhope,_P,g,33,56.4632,-2.9783,,,n,s,,G,
+_P-p-dufftown,Dufftown,_P,p,11,57.4427,-3.1335,Keith 2,0,n,u,0.2,n,s
+_P-g-dunbeath,Dunbeath,_P,g,33,58.2656,-3.4344,,,A,s,,G,
+_P-p-dunblane,Dunblane,_P,p,11,56.1908,-3.969,Braco West,0,n,u,0,n,suv
+_P-g-dunoon,Dunoon,_P,g,33,55.9757,-4.9479,,,n,s,,G,
+_P-p-dunoon,Dunoon,_P,p,11,55.9559,-4.9307,Dunoon,0,n,u,0,n,uv
+_P-g-dunvegan,Dunvegan,_P,g,33,57.4327,-6.5396,,,n,s,,G,
+_P-p-dunvegan,Dunvegan,_P,p,11,57.4325,-6.5397,Dunvegan,0,n,u,0,n,uv
+_P-g-dyce,Dyce,_P,g,33,57.2157,-2.19,,,n,s,,G,
+_P-p-dyce-north,Dyce North,_P,p,11,57.205,-2.1822,Dyce,0,n,u,12.9,r,
+_P-p-eday,Eday,_P,p,11,59.1852,-2.7658,Thurso South,0,n,u,0.6,r,
+_P-p-eday-tidal,Eday Tidal,_P,p,11,59.1661,-2.8023,Thurso South,0,n,su,4.7,r,
+_P-p-edzell,Edzell,_P,p,11,56.8247,-2.5996,Fiddes,0,n,u,0,n,uv
+_P-p-edzell-street,Edzell Street,_P,p,11,56.4778,-2.8604,Milton Of Craigie,0,n,u,9,r,
+_P-g-elgin,Elgin,_P,g,33,57.6649,-3.3216,,,n,s,,G,
+_P-p-elgin,Elgin,_P,p,11,57.6649,-3.3215,Elgin,0,n,u,7.3,r,
+_P-p-elliot-depot,Elliot Depot,_P,p,11,56.5539,-2.6157,Arbroath,0,n,u,6.9,r,
+_P-p-ellon,Ellon,_P,p,11,57.3609,-2.0763,Dyce,0,n,u,0,n,suv
+_P-p-eredine,Eredine,_P,p,11,56.2335,-5.2745,Taynuilt,0,n,u,0.1,r,
+_P-p-errogie,Errogie,_P,p,11,57.2734,-4.3787,Inverness,0,n,su,0,n,u
+_P-p-errol,Errol,_P,p,11,56.3933,-3.2456,Abernethy,0,n,u,0.1,n,s
+_P-g-fasnakyle,Fasnakyle,_P,g,33,57.3295,-4.7931,,,n,s,,G,
+_P-p-fasnakyle,Fasnakyle,_P,p,11,57.3295,-4.7931,Fasnakyle,0,n,u,0,n,s
+_P-g-fetteresso,Fetteresso,_P,g,33,56.9644,-2.3473,,,n,s,,G,
+_P-g-fiddes,Fiddes,_P,g,33,56.9246,-2.302,,,n,s,,G,
+_P-p-fincastle,Fincastle,_P,p,11,56.7285,-3.8324,Tummel Bridge,0,n,u,0.1,r,
+_P-p-firth,Firth,_P,p,11,60.4489,-1.2027,Shetland,0,n,u,0,n,uv
+_P-p-flotta,Flotta,_P,p,11,58.8333,-3.1273,Thurso South,0,n,su,1.6,r,
+_P-p-fochabers,Fochabers,_P,p,11,57.6217,-3.1093,Elgin,0,n,u,0,n,uv
+_P-p-forres,Forres,_P,p,11,57.6144,-3.6193,Nairn,0,n,u,0,n,u
+_P-p-forss,Forss,_P,p,11,58.5993,-3.6774,Dounreay,0,n,u,0,n,s
+_P-g-fort-augustus,Fort Augustus,_P,g,33,57.1365,-4.7175,,,n,s,,G,
+_P-g-fort-william,Fort William,_P,g,33,56.8209,-5.0783,,,G,,,G,
+_P-p-forteviot,Forteviot,_P,p,11,56.3455,-3.546,Braco West,0,n,u,3.8,r,
+_P-p-foyers,Foyers,_P,p,11,57.2553,-4.4925,Inverness,0,n,u,0,n,u
+_P-g-fraserburgh,Fraserburgh,_P,g,33,57.6862,-2.0241,,,n,s,,G,
+_P-p-fraserburgh,Fraserburgh,_P,p,11,57.6865,-2.0242,Fraserburgh,0,n,u,18.3,r,
+_P-p-friockheim,Friockheim,_P,p,11,56.6339,-2.6727,Lunanhead,0,n,u,2.4,r,
+_P-p-fyvie,Fyvie,_P,p,11,57.4285,-2.3887,Rothienorman,0,n,u,2.8,r,
+_P-p-gisla,Gisla,_P,p,11,58.1278,-6.8796,Ardmore,0,n,u,0,n,s
+_P-p-glastullich,Glastullich,_P,p,11,57.7618,-4.0436,Alness,0,n,u,0,n,s
+_P-p-gledfield,Gledfield,_P,p,11,57.8846,-4.3818,Shin,0,n,u,1.7,r,
+_P-p-glencoe,Glencoe,_P,p,11,56.6824,-5.0927,Kinlochleven,2.9,r,,1,r,
+_P-p-glendaruel,Glendaruel,_P,p,11,56.0333,-5.2167,Dunoon,0,n,u,0.2,r,
+_P-p-glendevon,Glendevon,_P,p,11,56.2069,-3.612,Abernethy,0,n,u,2.8,r,
+_P-p-glendoe,Glendoe,_P,p,11,57.143,-4.6449,Fort Augustus,0,n,u,1.2,r,
+_P-p-gleneagles,Gleneagles,_P,p,11,56.2843,-3.7536,Braco West,0,n,u,2.1,r,
+_P-p-glenetive,Glenetive,_P,p,11,56.6533,-4.8424,Kinlochleven,0.3,r,,0.3,r,
+_P-g-glenfarclas,Glenfarclas,_P,g,33,57.416,-3.3159,,,n,s,,G,
+_P-p-golspie,Golspie,_P,p,11,57.976,-3.9799,Brora,0,n,u,0.8,r,
+_P-p-goodlyburn,Goodlyburn,_P,p,11,56.4049,-3.4586,Burghmuir,0,n,u,1.7,r,
+_P-p-gourdie,Gourdie,_P,p,11,56.4774,-3.0638,Charleston,0,n,u,1.8,r,
+_P-p-grantown,Grantown,_P,p,11,57.3172,-3.601,Boat Of Garten,0,n,u,8.2,r,
+_P-p-greyfriars,Greyfriars,_P,p,11,57.1545,-2.0954,Willowdale,23.4,r,,10.8,r,
+_P-g-grudie-bridge,Grudie Bridge,_P,g,33,57.6194,-4.8313,,,n,s,,G,
+_P-p-gutcher,Gutcher,_P,p,11,60.6759,-1.0036,Shetland,0,n,u,0,n,uv
+_P-p-halkirk,Halkirk,_P,p,11,58.5035,-3.4904,Thurso South,0,n,u,0,n,s
+_P-p-harbour,Harbour,_P,p,11,56.3825,-3.4276,Abernethy,0,n,u,10.8,r,
+_P-p-harvest-avenue,Harvest Avenue,_P,p,11,57.1964,-2.2171,Dyce,0,n,u,19.5,r,
+_P-p-hastigrow,Hastigrow,_P,p,11,58.5289,-3.2625,Thurso South,0,n,u,0,n,s
+_P-p-hatton,Hatton,_P,p,11,57.4264,-1.8944,Strichen,0,n,u,0,n,uv
+_P-p-haudagain,Haudagain,_P,p,11,57.1723,-2.1435,Persley,0,n,u,10.4,r,
+_P-p-hayton,Hayton,_P,p,11,57.171,-2.1215,Willowdale,20.4,r,,18.7,r,
+_P-p-helmsdale,Helmsdale,_P,p,11,58.1165,-3.6588,Brora,0,n,u,0.4,r,
+_P-p-hilton,Hilton,_P,p,11,57.4602,-4.2132,Inverness,0,n,u,0,n,u
+_P-p-hume-street,Hume Street,_P,p,11,56.5612,-2.5862,Arbroath,0,n,u,6.9,r,
+_P-p-huntly,Huntly,_P,p,11,57.4408,-2.7886,Keith 2,0,n,u,8.1,r,
+_P-p-inchbare,Inchbare,_P,p,11,56.7783,-2.645,Bridge Of Dun,0,n,u,1.5,r,
+_P-p-innellan,Innellan,_P,p,11,55.8954,-4.9582,Dunoon,0,n,u,0,n,uv
+_P-p-insch,Insch,_P,p,11,57.3469,-2.6148,Keith 2,0,n,u,0.6,l,s
+_P-p-inveralmond,Inveralmond,_P,p,11,56.4156,-3.4811,Burghmuir,0,n,u,0,n,s
+_P-p-inveraray,Inveraray,_P,p,11,56.2418,-5.081,Clachan,2.7,r,,2.1,r,
+_P-p-inverarity,Inverarity,_P,p,11,56.5864,-2.9044,Lunanhead,0,n,u,2.1,r,
+_P-p-inverarnie,Inverarnie,_P,p,11,57.3862,-4.1837,Inverness,0,n,u,0,n,u
+_P-p-inverbervie,Inverbervie,_P,p,11,56.8475,-2.2828,Fiddes,0,n,u,0,n,uv
+_P-p-inverbroom,Inverbroom,_P,p,11,57.8144,-5.0674,Grudie Bridge,0,n,u,0.1,r,
+_P-p-invergarry,Invergarry,_P,p,11,57.0685,-4.8079,Fort Augustus,0,n,u,0.9,r,
+_P-p-invergordon,Invergordon,_P,p,11,57.6938,-4.1699,Alness,0,n,u,6.8,r,
+_P-p-inverlochy,Inverlochy,_P,p,11,56.8281,-5.0884,Fort William,13.5,r,,0,n,suv
+_P-p-inverneil,Inverneil,_P,p,11,55.9698,-5.4502,Port Ann,0,n,u,0,n,uv
+_P-g-inverness,Inverness,_P,g,33,57.4538,-4.2467,,,n,s,,n,s
+_P-p-inverness,Inverness,_P,p,11,57.4539,-4.2466,Inverness,0,n,u,0,n,su
+_P-p-inverurie,Inverurie,_P,p,11,57.2852,-2.4053,Kintore,0,n,u,13.4,r,
+_P-p-kalnakil,Kalnakil,_P,p,11,57.5166,-5.8565,Broadford,2.7,r,,2.4,r,
+_P-p-kames,Kames,_P,p,11,55.8911,-5.259,Dunoon,0,n,u,1.7,r,
+_P-p-keith,Keith,_P,p,11,57.5403,-2.9383,Keith 2,0,n,u,6.7,r,
+_P-g-keith-1,Keith 1,_P,g,33,57.5408,-2.9385,,,n,s,,G,
+_P-g-keith-2,Keith 2,_P,g,33,57.5406,-2.9374,,,n,s,,G,
+_P-p-kemnay,Kemnay,_P,p,11,57.2412,-2.446,Kintore,0,n,u,10.8,r,
+_P-p-kenmore,Kenmore,_P,p,11,56.4561,-5.242,Taynuilt,0,n,su,0,n,uv
+_P-p-kepculloch,Kepculloch,_P,p,11,56.0948,-4.3506,Strathleven,0,n,u,1.9,r,
+_P-p-kerrera,Kerrera,_P,p,11,56.3939,-5.5282,Taynuilt,0,n,u,0,n,uv
+_P-p-kerry-falls,Kerry Falls,_P,p,11,57.6851,-5.6434,Grudie Bridge,0,n,u,1.2,r,
+_P-p-kilchrenan,Kilchrenan,_P,p,11,56.3659,-5.183,Taynuilt,0,n,u,0,n,uv
+_P-p-killearn,Killearn,_P,p,11,56.0505,-4.3889,Strathleven,0,n,u,3.8,r,
+_P-g-killin,Killin,_P,g,33,56.4771,-4.3295,,,n,s,,G,
+_P-p-killin-town,Killin Town,_P,p,11,56.4643,-4.3237,Killin,0,n,u,0,n,uv
+_P-p-kilmelford,Kilmelford,_P,p,11,56.2731,-5.4894,Taynuilt,0,n,su,0,n,suv
+_P-p-kilninver,Kilninver,_P,p,11,56.3427,-5.512,Taynuilt,0,n,u,0,n,uv
+_P-p-kiltarlity,Kiltarlity,_P,p,11,57.437,-4.496,Beauly,0,n,u,0,n,u
+_P-p-kincorth,Kincorth,_P,p,11,57.1202,-2.0934,Redmoss,0,n,u,0,n,su
+_P-p-kingseat,Kingseat,_P,p,11,57.2679,-2.175,Dyce,0,n,u,10.4,r,
+_P-p-kingussie,Kingussie,_P,p,11,57.0779,-4.0567,Boat Of Garten,0,n,u,2,r,
+_P-p-kinloch,Kinloch,_P,p,11,56.3722,-6.0103,Taynuilt,0,n,u,0,n,uv
+_P-p-kinloch-rannoch,Kinloch Rannoch,_P,p,11,56.6989,-4.1911,Rannoch,0.5,r,,1.9,r,
+_P-p-kinlochewe,Kinlochewe,_P,p,11,57.608,-5.2871,Grudie Bridge,0,n,u,0.6,r,
+_P-g-kinlochleven,Kinlochleven,_P,g,33,56.7146,-4.9543,,,G,,,G,
+_P-p-kinlochleven,Kinlochleven,_P,p,11,56.7146,-4.9543,Kinlochleven,0.6,r,,2.1,r,
+_P-p-kinlochmoidart,Kinlochmoidart,_P,p,11,56.7841,-5.7439,Fort William,0.1,l,su,0,n,uv
+_P-p-kinloss,Kinloss,_P,p,11,57.6359,-3.5644,Elgin,0,n,u,0,n,u
+_P-g-kintore,Kintore,_P,g,33,57.2186,-2.3815,,,n,s,,G,
+_P-p-kippen,Kippen,_P,p,11,56.1346,-4.1517,Braco West,0,n,u,0,n,uv
+_P-p-kirkwall,Kirkwall,_P,p,11,58.9824,-2.9643,Thurso South,0,n,u,26.6,r,
+_P-p-kishornhill,Kishornhill,_P,p,11,57.4063,-5.5258,Broadford,1.2,r,,1,r,
+_P-p-kyle,Kyle,_P,p,11,57.281,-5.7098,Broadford,5.8,r,,3.1,r,
+_P-g-lairg,Lairg,_P,g,33,58.0306,-4.3928,,,n,s,,G,
+_P-p-lairg,Lairg,_P,p,11,58.0306,-4.3928,Lairg,0,n,u,1.7,r,
+_P-p-latheron,Latheron,_P,p,11,58.284,-3.3672,Mybster 1,0,n,u,0.9,r,
+_P-p-laurencekirk,Laurencekirk,_P,p,11,56.8298,-2.4782,Fiddes,0,n,u,0,n,uv
+_P-p-laxay,Laxay,_P,p,11,58.1058,-6.5269,Ardmore,0,n,u,1.2,r,
+_P-p-leoch,Leoch,_P,p,11,56.5143,-3.0425,Coupar Angus,0,n,su,3.8,r,
+_P-p-lerwick,Lerwick,_P,p,11,60.1657,-1.165,Shetland,0,n,su,4.6,r,
+_P-p-lethen,Lethen,_P,p,11,57.5344,-3.8004,Nairn,0,n,u,0,n,su
+_P-p-letterewe,Letterewe,_P,p,11,57.6731,-5.4637,Grudie Bridge,0,n,su,0.1,r,
+_P-p-lhanbryde,Lhanbryde,_P,p,11,57.6389,-3.2086,Elgin,0,n,u,4.8,r,
+_P-p-limehillocks,Limehillocks,_P,p,11,57.5439,-2.802,Keith 1,0,n,u,0,n,s
+_P-p-loch-carnan,Loch Carnan,_P,p,11,57.3645,-7.2707,Ardmore,0,n,su,20.6,r,
+_P-p-lochaline,Lochaline,_P,p,11,56.5435,-5.7765,Fort William,0.7,r,,0,n,uv
+_P-p-lochcarron,Lochcarron,_P,p,11,57.4191,-5.4664,Grudie Bridge,0,n,u,0,n,s
+_P-p-lochdonhead,Lochdonhead,_P,p,11,56.4445,-5.6861,Taynuilt,0,n,u,0,n,uv
+_P-p-lochearnhead,Lochearnhead,_P,p,11,56.3887,-4.2893,Killin,0,n,su,0,n,uv
+_P-p-lochee,Lochee,_P,p,11,56.4708,-3.0069,Lyndhurst,0,n,u,16.5,r,
+_P-p-lochgilphead,Lochgilphead,_P,p,11,56.0403,-5.4356,Port Ann,0,n,u,0,n,uv
+_P-p-lochgoilhead,Lochgoilhead,_P,p,11,56.1754,-4.8987,Clachan,0,n,su,2.5,r,
+_P-p-lochinver,Lochinver,_P,p,11,58.1479,-5.2383,Grudie Bridge,0,n,u,0,n,uv
+_P-p-lochside,Lochside,_P,p,11,56.6435,-2.896,Lunanhead,0,n,u,7.3,r,
+_P-p-logie-pert,Logie Pert,_P,p,11,56.7703,-2.529,Bridge Of Dun,0,n,u,3.6,r,
+_P-p-longhaugh,Longhaugh,_P,p,11,56.4927,-2.9311,Milton Of Craigie,0,n,u,9,r,
+_P-p-longman-drive,Longman Drive,_P,p,11,57.4916,-4.2182,Inverness,0,n,u,0,n,u
+_P-p-lossiemouth,Lossiemouth,_P,p,11,57.7125,-3.2906,Elgin,0,n,u,9,r,
+_P-p-lower-ollach,Lower Ollach,_P,p,11,57.3554,-6.1375,Broadford,1.1,r,,0,n,s
+_P-p-lubnaig,Lubnaig,_P,p,11,56.2951,-4.3049,Killin,0,n,u,0,n,uv
+_P-g-lunanhead,Lunanhead,_P,g,33,56.6542,-2.8656,,,n,s,,G,
+_P-p-lunanhead,Lunanhead,_P,p,11,56.6544,-2.8654,Lunanhead,0,n,u,7.3,r,
+_P-p-lussagiven,Lussagiven,_P,p,11,56.0156,-5.7967,Port Ann,0,n,u,0,n,uv
+_P-g-lyndhurst,Lyndhurst,_P,g,33,56.4811,-3.0174,,,n,s,,G,
+_P-p-lyndhurst,Lyndhurst,_P,p,11,56.4811,-3.0174,Lyndhurst,0,n,u,5.4,r,
+_P-p-lyness,Lyness,_P,p,11,58.8334,-3.2082,Thurso South,0,n,u,0.4,r,
+_P-p-maaruig,Maaruig,_P,p,11,57.9574,-6.7494,Ardmore,0,n,u,0.2,r,
+_P-p-macalpine-road,Macalpine Road,_P,p,11,56.4912,-3.0079,Lyndhurst,0,n,u,8.5,r,
+_P-g-macduff,Macduff,_P,g,33,57.6641,-2.4984,,,n,s,,G,
+_P-p-macduff,Macduff,_P,p,11,57.6641,-2.4984,Macduff,0,n,u,13.1,r,
+_P-p-machrie,Machrie,_P,p,11,55.5532,-5.3295,Carradale 1 GSP,0,n,u,0,n,uv
+_P-p-mallaig,Mallaig,_P,p,11,56.9859,-5.8263,Fort William,1.4,r,,0,n,uv
+_P-p-marnoch,Marnoch,_P,p,11,57.5655,-2.6376,Keith 1,0,n,su,2.8,r,
+_P-p-marybank,Marybank,_P,p,11,57.5496,-4.5625,Beauly,0,n,u,0,n,u
+_P-p-maryton,Maryton,_P,p,11,56.6655,-2.9935,Lunanhead,0,n,u,7.7,r,
+_P-p-maud,Maud,_P,p,11,57.5175,-2.1264,Strichen,0,n,u,0,n,uv
+_P-p-melvich,Melvich,_P,p,11,58.5522,-3.9169,Dounreay,0,n,u,1.8,r,
+_P-p-menzieshill,Menzieshill,_P,p,11,56.467,-3.0417,Charleston,0,n,u,10.9,r,
+_P-p-methlick,Methlick,_P,p,11,57.4216,-2.2458,Kintore,0,n,u,0,n,uv
+_P-p-mid-yell,Mid Yell,_P,p,11,60.6035,-1.1221,Shetland,0,n,u,0,n,uv
+_P-p-midmar,Midmar,_P,p,11,57.1517,-2.5264,Kintore,0,n,u,3.1,r,
+_P-p-mill-road,Mill Road,_P,p,11,56.71,-2.4701,Bridge Of Dun,0,n,u,4.8,r,
+_P-p-milnathort,Milnathort,_P,p,11,56.23,-3.4226,Abernethy,0,n,u,0,n,s
+_P-g-milton-of-craigie,Milton Of Craigie,_P,g,33,56.4754,-2.9247,,,n,s,,G,
+_P-p-milton-of-craigie,Milton Of Craigie,_P,p,11,56.4754,-2.9247,Milton Of Craigie,0,n,u,9,r,
+_P-p-mintlaw,Mintlaw,_P,p,11,57.5281,-1.9867,Strichen,0,n,u,0,n,uv
+_P-p-montrose-north,Montrose North,_P,p,11,56.7224,-2.4718,Bridge Of Dun,0,n,u,7.2,r,
+_P-p-mossat,Mossat,_P,p,11,57.2667,-2.8726,Tarland,0,n,u,0.3,l,s
+_P-p-mount-pleasant,Mount Pleasant,_P,p,11,58.5897,-3.5033,Thurso South,0,n,u,9.3,r,
+_P-p-muir-of-ord,Muir Of Ord,_P,p,11,57.5032,-4.4479,Beauly,0,n,u,0,n,u
+_P-p-muirend,Muirend,_P,p,11,57.5588,-4.2663,Alness,0,n,u,0.2,l,s
+_P-g-mybster-1,Mybster 1,_P,g,33,58.4463,-3.4244,,,n,s,,G,
+_P-g-mybster-2,Mybster 2,_P,g,33,58.4467,-3.4231,,,n,s,,G,
+_P-g-nairn,Nairn,_P,g,33,57.5767,-3.8483,,,n,s,,n,s
+_P-p-nairn-central,Nairn Central,_P,p,11,57.5829,-3.8665,Nairn,0,n,u,0,n,u
+_P-p-new-pitsligo,New Pitsligo,_P,p,11,57.5836,-2.1935,Strichen,0,n,u,4.4,r,
+_P-p-newton,Newton,_P,p,11,56.1403,-5.1411,Dunoon,0,n,su,0.2,r,
+_P-p-newtonhill,Newtonhill,_P,p,11,57.0339,-2.1633,Redmoss,0,n,u,0,n,su
+_P-p-nigg,Nigg,_P,p,11,57.7016,-4.0238,Alness,0,n,u,0.3,n,s
+_P-p-ninewells,Ninewells,_P,p,11,56.4634,-3.0541,Charleston,0,n,u,6.6,r,
+_P-p-north-hoy,North Hoy,_P,p,11,58.9038,-3.2917,Thurso South,0,n,u,0.1,r,
+_P-p-north-kessock,North Kessock,_P,p,11,57.5062,-4.2547,Beauly,0,n,u,0,n,u
+_P-p-nostie-bridge,Nostie Bridge,_P,p,11,57.2852,-5.5656,Broadford,0.6,r,,2.1,r,
+_P-p-oban,Oban,_P,p,11,56.4075,-5.4759,Taynuilt,0,n,u,0,n,uv
+_P-p-old-craigie-road,Old Craigie Road,_P,p,11,56.4777,-2.9407,Milton Of Craigie,0,n,u,6.9,r,
+_P-p-oldmeldrum,Oldmeldrum,_P,p,11,57.3364,-2.3063,Kintore,0,n,u,0,n,uv
+_P-p-ormlie,Ormlie,_P,p,11,58.5855,-3.5367,Thurso South,0,n,u,10,r,
+_P-g-orrin,Orrin,_P,g,33,57.5538,-4.616,,,G,,,G,
+_P-p-otter-ferry,Otter Ferry,_P,p,11,56.0107,-5.3165,Dunoon,0,n,u,1.5,r,
+_P-p-overgate,Overgate,_P,p,11,56.4597,-2.9747,Dudhope,0,n,u,7.9,r,
+_P-p-overscaig,Overscaig,_P,p,11,58.1881,-4.7281,Cassley,0,n,u,0.2,r,
+_P-p-park,Park,_P,p,11,57.0854,-2.3463,Kintore,0,n,u,4.9,r,
+_P-p-peddieston,Peddieston,_P,p,11,57.6452,-4.1093,Alness,0,n,u,1.6,r,
+_P-g-persley,Persley,_P,g,33,57.1742,-2.1381,,,n,s,,G,
+_P-g-peterhead-grange,Peterhead Grange,_P,g,33,57.5087,-1.8058,,,n,s,,n,s
+_P-p-peterhead-grange,Peterhead Grange,_P,p,11,57.5087,-1.8058,Peterhead Grange,0,n,u,0,n,u
+_P-p-peterhead-north-street,Peterhead North Street,_P,p,11,57.5081,-1.7769,Peterhead Grange,0,n,u,0,n,u
+_P-g-peterhead-shell,Peterhead Shell,_P,g,11,57.4745,-1.8007,,,G,,,G,
+_P-p-pinegrove,Pinegrove,_P,p,11,56.8148,-5.1062,Fort William,12.7,r,,0,n,uv
+_P-p-pitlochry,Pitlochry,_P,p,11,56.7109,-3.7045,Tummel Bridge,0,n,u,0.8,r,
+_P-p-pollachar,Pollachar,_P,p,11,57.1064,-7.3688,Ardmore,0,n,u,1.4,r,
+_P-g-port-ann,Port Ann,_P,g,33,56.0283,-5.3567,,,n,s,,G,
+_P-p-port-askaig,Port Askaig,_P,p,11,55.8434,-6.1216,Port Ann,0,n,u,0,n,uv
+_P-p-port-ellen,Port Ellen,_P,p,11,55.6315,-6.1886,Port Ann,0,n,u,0,n,uv
+_P-p-portree,Portree,_P,p,11,57.4216,-6.1971,Dunvegan,0,n,u,0,n,uv
+_P-p-portsoy,Portsoy,_P,p,11,57.6733,-2.6976,Macduff,0,n,u,0,n,s
+_P-p-queens-lane-north,Queens Lane North,_P,p,11,57.1432,-2.1301,Woodhill,14.2,r,,2.5,r,
+_P-g-quoich,Quoich,_P,g,11,57.0627,-5.1235,,,G,,,G,
+_P-p-rahoy,Rahoy,_P,p,11,56.5782,-5.7526,Fort William,0.7,r,,0,n,uv
+_P-p-raigmore,Raigmore,_P,p,11,57.4733,-4.1956,Inverness,0,n,u,0,n,u
+_P-g-rannoch,Rannoch,_P,g,33,56.6932,-4.4008,,,G,,,G,
+_P-p-redford,Redford,_P,p,11,56.5862,-2.7199,Arbroath,0,n,u,1.8,r,
+_P-p-redgorton,Redgorton,_P,p,11,56.4428,-3.4995,Burghmuir,0,n,u,2,r,
+_P-g-redmoss,Redmoss,_P,g,33,57.1084,-2.0916,,,n,s,,n,s
+_P-p-redmoss,Redmoss,_P,p,11,57.1082,-2.0914,Redmoss,0,n,u,0.2,n,u
+_P-p-rhiconich,Rhiconich,_P,p,11,58.4297,-4.9893,Cassley,0,n,u,2.9,r,
+_P-p-rosebank-street,Rosebank Street,_P,p,11,56.4686,-2.9764,Dudhope,0,n,u,10.2,r,
+_P-p-rothes,Rothes,_P,p,11,57.5316,-3.2057,Keith 2,0,n,u,1.1,r,
+_P-p-rothesay,Rothesay,_P,p,11,55.837,-5.0575,Dunoon,0,n,u,0,n,uv
+_P-g-rothienorman,Rothienorman,_P,g,33,57.41,-2.5159,,,n,s,,G,
+_P-p-rousay,Rousay,_P,p,11,59.1582,-2.9831,Thurso South,0,n,u,1.9,r,
+_P-p-ruthrieston,Ruthrieston,_P,p,11,57.1274,-2.1243,Craigiebuckler,0,n,u,1.5,l,u
+_P-p-salen-acharacle,Salen Acharacle,_P,p,11,56.724,-5.7773,Fort William,2.5,r,,0,n,suv
+_P-p-salen-mull,Salen Mull,_P,p,11,56.5148,-5.9475,Taynuilt,0,n,u,0,n,uv
+_P-p-sanday,Sanday,_P,p,11,59.207,-2.6814,Thurso South,0,n,u,0.5,r,
+_P-p-sandbank,Sandbank,_P,p,11,55.9898,-4.9631,Dunoon,0,n,u,4.2,r,
+_P-p-sandwick,Sandwick,_P,p,11,60.0162,-1.229,Shetland,0,n,u,0,n,suv
+_P-p-scalloway,Scalloway,_P,p,11,60.1392,-1.2565,Shetland,0,n,u,0,n,uv
+_P-p-scammadale,Scammadale,_P,p,11,56.3198,-5.4912,Taynuilt,0,n,u,0,n,
+_P-p-scone,Scone,_P,p,11,56.4139,-3.389,Abernethy,0,n,u,8.3,r,
+_P-p-shapinsay,Shapinsay,_P,p,11,59.0382,-2.9024,Thurso South,0,n,u,2.6,r,
+_P-g-shetland,Shetland,_P,g,11,60.1666,-1.1645,,,n,s,,A,s
+_P-p-shieldaig,Shieldaig,_P,p,11,57.5076,-5.6469,Broadford,1.1,r,,0.8,r,
+_P-g-shin,Shin,_P,g,33,57.9435,-4.4132,,,n,s,,G,
+_P-p-shin,Shin,_P,p,11,57.9435,-4.4132,Shin,0,n,u,2.3,r,
+_P-p-skene,Skene,_P,p,11,57.149,-2.2958,Kintore,0,n,u,14.7,r,
+_P-p-skulamus,Skulamus,_P,p,11,57.2326,-5.8809,Broadford,1.6,r,,0.9,r,
+_P-g-sloy,Sloy,_P,g,11,56.2451,-4.7304,,,G,,,G,
+_P-p-springhill,Springhill,_P,p,11,57.1486,-2.1694,Woodhill,23.9,r,,3.8,r,
+_P-p-st-cyrus,St Cyrus,_P,p,11,56.7811,-2.4126,Bridge Of Dun,0,n,u,4.9,r,
+_P-g-st-fergus,St Fergus,_P,g,11,57.5751,-1.8548,,,n,s,,G,
+_P-g-st-fillans,St Fillans,_P,g,11,56.3955,-4.1236,,,n,s,,G,
+_P-p-st-machar,St Machar,_P,p,11,57.1637,-2.1077,Persley,0,n,u,15.2,r,
+_P-p-st-mary-s,St Mary'S,_P,p,11,58.8966,-2.9221,Thurso South,0,n,su,0.2,n,s
+_P-p-st-nicholas,St Nicholas,_P,p,11,57.1519,-2.1051,Willowdale,17.9,r,,9.9,r,
+_P-p-stockinish,Stockinish,_P,p,11,57.8453,-6.8311,Ardmore,0,n,u,2.1,r,
+_P-p-stonefield,Stonefield,_P,p,11,55.9061,-5.4213,Port Ann,0,n,u,0,n,uv
+_P-p-stonehaven,Stonehaven,_P,p,11,56.9618,-2.2334,Fiddes,0,n,u,9.9,r,
+_P-p-stoneyhill,Stoneyhill,_P,p,11,57.4604,-1.873,Strichen,0,n,su,5.5,r,
+_P-p-stoneywood-t1-t2,Stoneywood (T1 & T2),_P,p,11,57.1904,-2.1789,Persley,0,n,u,13.4,r,
+_P-p-stoneywood-t3,Stoneywood (T3),_P,p,11,57.1906,-2.179,Dyce,0,n,u,10.5,r,
+_P-p-strachur,Strachur,_P,p,11,56.1648,-5.0829,Clachan,0.6,r,,0.3,r,
+_P-p-strathdon,Strathdon,_P,p,11,57.1936,-3.0384,Tarland,0,n,u,2.1,r,
+_P-g-strathleven,Strathleven,_P,g,11,55.9609,-4.5616,,,n,s,,G,
+_P-g-strichen,Strichen,_P,g,33,57.5861,-2.0698,,,n,s,,G,
+_P-p-strichen,Strichen,_P,p,11,57.5863,-2.0702,Strichen,0,n,u,4.2,r,
+_P-p-stromness,Stromness,_P,p,11,58.9744,-3.2892,Thurso South,0,n,u,2.4,r,
+_P-p-stronsay,Stronsay,_P,p,11,59.1285,-2.6211,Thurso South,0,n,u,0.8,r,
+_P-p-strontian,Strontian,_P,p,11,56.6981,-5.5701,Fort William,1.1,r,,0,n,uv
+_P-p-sumburgh,Sumburgh,_P,p,11,59.898,-1.3047,Shetland,0,n,u,0,n,uv
+_P-p-tain,Tain,_P,p,11,57.8062,-4.0618,Alness,0,n,u,5.7,r,
+_P-p-tarbert,Tarbert,_P,p,11,57.8996,-6.8073,Ardmore,0,n,u,2.3,r,
+_P-p-tarbert-jura,Tarbert Jura,_P,p,11,55.9726,-5.8391,Port Ann,0,n,u,0,n,uv
+_P-p-tarbert-loch-fyne,Tarbert Loch Fyne,_P,p,11,55.8618,-5.4212,Port Ann,0,n,u,0,n,uv
+_P-g-tarland,Tarland,_P,g,33,57.1519,-2.7873,,,n,s,,G,
+_P-g-taynuilt,Taynuilt,_P,g,33,56.4301,-5.2141,,,n,s,,G,
+_P-p-taynuilt,Taynuilt,_P,p,11,56.4302,-5.215,Taynuilt,0,n,u,0,n,uv
+_P-p-thimblerow,Thimblerow,_P,p,11,56.3978,-3.4377,Burghmuir,0,n,u,5.9,r,
+_P-g-thurso-south,Thurso South,_P,g,33,58.574,-3.5117,,,n,s,,G,
+_P-p-tiroran-bridge,Tiroran Bridge,_P,p,11,56.3838,-6.0731,Taynuilt,0,n,u,0,n,uv
+_P-p-tomatin,Tomatin,_P,p,11,57.342,-4.0103,Boat Of Garten,0,n,u,0.6,r,
+_P-p-torboll,Torboll,_P,p,11,57.9745,-4.1019,Lairg,0,n,u,0.1,r,
+_P-p-torryburn,Torryburn,_P,p,11,57.2311,-2.3473,Kintore,0,n,u,0,n,uv
+_P-p-tressady,Tressady,_P,p,11,58.0034,-4.1923,Lairg,0,n,u,0.2,r,
+_P-p-tumblin,Tumblin,_P,p,11,60.2631,-1.3993,Shetland,0,n,u,0,n,uv
+_P-g-tummel-bridge,Tummel Bridge,_P,g,11,56.7072,-4.0292,,,n,s,,G,
+_P-p-tummel-bridge,Tummel Bridge,_P,p,11,56.7069,-4.0286,Tummel Bridge,0,n,u,2.3,r,
+_P-p-turriff,Turriff,_P,p,11,57.5417,-2.4626,Macduff,0,n,u,2.8,r,
+_P-p-tyndrum,Tyndrum,_P,p,11,56.4402,-4.7122,Rannoch,1.3,r,,0.5,r,
+_P-p-uig,Uig,_P,p,11,57.5941,-6.3674,Dunvegan,0,n,u,0,n,uv
+_P-p-ullapool,Ullapool,_P,p,11,57.9014,-5.1569,Grudie Bridge,0,n,u,1.1,r,
+_P-p-unst,Unst,_P,p,11,60.7985,-0.8263,Shetland,0,n,u,0,n,uv
+_P-p-voe,Voe,_P,p,11,60.3496,-1.2557,Shetland,0,n,u,0,n,uv
+_P-p-walton,Walton,_P,p,11,56.4612,-2.9916,Dudhope,0,n,u,14.2,r,
+_P-p-waterloo-place,Waterloo Place,_P,p,11,57.4827,-4.2317,Inverness,0,n,u,0,n,u
+_P-p-west-kirkton,West Kirkton,_P,p,11,56.4923,-2.9891,Lyndhurst,0,n,u,14.5,r,
+_P-p-wester-drummond,Wester Drummond,_P,p,11,57.1821,-4.534,Fort Augustus,0,n,u,0.1,r,
+_P-p-westray,Westray,_P,p,11,59.2384,-2.8744,Thurso South,0,n,su,3.3,r,
+_P-p-whitehouse,Whitehouse,_P,p,11,57.2246,-2.6366,Tarland,0,n,u,2.9,r,
+_P-p-whitestripes,Whitestripes,_P,p,11,57.1902,-2.1199,Persley,0,n,u,1.5,r,
+_P-p-whiting-bay,Whiting Bay,_P,p,11,55.4909,-5.1013,Carradale 1 GSP,0,n,u,0,n,uv
+_P-p-wick,Wick,_P,p,11,58.4421,-3.1051,Mybster 1,0,n,u,5.8,r,
+_P-g-willowdale,Willowdale,_P,g,33,57.1538,-2.0972,,,G,,,G,
+_P-g-woodhill,Woodhill,_P,g,33,57.1543,-2.1462,,,G,,,G,
+_P-p-woodhill,Woodhill,_P,p,11,57.1543,-2.1461,Woodhill,23.6,r,,4.9,r,

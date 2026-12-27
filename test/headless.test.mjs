@@ -20,6 +20,8 @@ import {sync as syncTec} from '../scripts/sync-tec.mjs';
 import {queueRows, techOf, windowOf} from '../scripts/build-tec.mjs';
 import {sync as syncPlans} from '../scripts/sync-plans.mjs';
 import {planRows, areaName, MEASURES} from '../scripts/build-plans.mjs';
+import {sync as syncHeadroom} from '../scripts/sync-headroom.mjs';
+import {statusOf, ssenWhy, ssenRows, npgRows, withIds, ecrTotals, cleanName} from '../scripts/build-headroom.mjs';
 import {mergeChanges} from '../scripts/admin-write.mjs';
 
 const html = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
@@ -3087,6 +3089,59 @@ test('local plans: the map, the areas, the projects beside them, the link and wh
   assert.match(text($('#scrOut')), /What's planned on local networks here/);
   assert.deepEqual(errors, []);
   w.close();
+});
+
+test('local headroom: how each company\'s figures are read, and the page matches data/headroom.csv', () => {
+  const r = syncHeadroom(); assert.equal(r.changed, false, 'run npm run headroom:sync'); assert.deepEqual(r.problems, []); assert.ok(r.n > 1500);
+  // nothing available or rated red is none, whatever else is said; a limit anywhere keeps it from being plain room; a rating alone is never room
+  assert.deepEqual([[0, 'Green', ''], [5, 'Red', ''], [5, 'Green', ''], [5, 'Green', 'u'], [5, 'Amber', ''], [null, 'Green', ''], [null, 'Amber', 'u'], [null, 'Red', ''], [null, null, '']].map(a => statusOf(...a)), ['n', 'n', 'r', 'l', 'l', 'G', 'A', 'n', '']);
+  assert.equal(ssenWhy('Substation N-1 Thermal Capacity & Upstream Voltage Constraint'), 'suv'); assert.equal(ssenWhy('Upstream Fault Level Constraint'), 'uf'); assert.equal(ssenWhy(null), '');
+  assert.equal(cleanName('11.0kV_Winsmore\u00a0Lane'), 'Winsmore Lane');
+  const S = {name: '11.0kV_Ratfyn', type: 'Primary', voltages: [33, 11], latitude: 51.18, longitude: -1.77, GSP: 'Bramley GSP', generationAvailableCapacity: 12.34, generationConstraint: 'Green', generationConstraintLimitingFactor: null, demandAvailableCapacity: 0, demandConstraint: 'Red', demandConstraintLimitingFactor: 'Upstream Network Thermal Capacity'};
+  const two = withIds(ssenRows({Substations: [S, S]}, '_H')); assert.equal(two.length, 1, 'listed twice, counted once');
+  assert.equal(two[0].id, '_H-p-ratfyn'); assert.deepEqual([two[0].gen_mw, two[0].gen_status, two[0].dem_mva, two[0].dem_status, two[0].dem_why, two[0].kv], [12.3, 'r', 0, 'n', 'u', 11]);
+  // Northern Powergrid's own green does not cover the network above or the transmission network
+  const N = {psp_name: 'Shipley', typetable: 'Primary', pvoltage: '11.0', genhr: '25.29', demhr: '4', upgenconst: 'GSP Constraint', updemconst: 'No', genconstraint: 'Green', demconstraint: 'Green', gsp_hm_constraint_manual: 'R', gsp_name: 'Bradford West', substation_location: '53.83, -1.76'};
+  const [n] = npgRows([N], () => '_M'); assert.deepEqual([n.gen_status, n.gen_why, n.dem_status, n.dem_why], ['l', 'ut', 'r', '']);
+  assert.equal(npgRows([{...N, genconstraint: 'Red - Fault Level'}], () => '_M')[0].gen_status, 'n');
+  // the register: batteries only, National Grid's rows never read, and one project once
+  const e = {licence_area: 'SP Distribution Ltd', connection_status: 'Accepted to Connect', energy_conversion_technology_1: 'Storage - Electrochemical  (Batteries)', mw1: '50', energy_conversion_technology_2: 'Photovoltaic', mw2: '20', reference: '6187'};
+  const E = ecrTotals([e, e, {...e, reference: '6188', connection_status: 'Connected'}, {...e, reference: '6188'}, {...e, licence_area: 'National Grid Electricity Distribution (South West) Plc'}]);
+  assert.deepEqual(E.T, {_N: {con: 50, conN: 1, acc: 50, accN: 1, noMw: 0}}); assert.equal(E.twice, 2); assert.deepEqual(E.problems, []);
+});
+
+test('local headroom: the map, substations, missing regions, the link, the screen and the report', async () => {
+  const text = e => e.textContent.replace(/\s+/g, ' ').trim();
+  const {w, T, $, errors} = await openPage({url: 'https://constraintiq.uk/?p=siting&view=headroom&measure=gen&local=_P'});
+  await until(() => T.MODEL() && $('#hrReg'));
+  const q = () => new URL(w.location.href).searchParams, pressed = () => text($('#hrCtl [aria-pressed=true]')), A = T.hrAll();
+  assert.equal(pressed(), 'Generation'); assert.equal($('#hrG').value, '_P'); assert.equal(w.document.querySelectorAll('#hrMap .hrd').length, A.filter(s => s.g === '_P').length);
+  // every reading is one of ours, and what is counted as room has a figure above zero both ways
+  for (const m of ['batt', 'gen', 'dem']) for (const s of A) if (['r', 'l'].includes(T.hrFit(s, m))) assert.ok(T.hrSize(s, m) > 0, s.id);
+  assert.deepEqual([...T.hrRegs()].sort(), ['_F', '_H', '_M', '_P']);
+  const c = T.hrCount(A, 'batt'); assert.equal(c.r + c.l + c.n + c[''], A.length);
+  // all 14 regions are listed, and the ten with no figures say so
+  $('#hrCtl [data-hrm=batt]').click(); assert.equal(q().get('measure'), 'batt');
+  const rows = [...w.document.querySelectorAll('#hrReg tbody tr')]; assert.equal(rows.length, 14); assert.equal(rows.filter(r => /Not here yet/.test(text(r))).length, 10);
+  $('#hrReg [data-hrid=_B]').click(); assert.match(text($('#hrSide')), /National Grid's terms don't clearly allow this use/); assert.equal($('#hrTbl'), null);
+  $('#hrReg [data-hrid=_N]').click(); assert.match(text($('#hrSide')), /SP Energy Networks publishes its figures under an open licence, behind a login/); assert.match(text($('#hrSide')), /with an accepted offer/);
+  // a substation: named, in the link, remembered
+  $('#hrReg [data-hrid=_H]').click(); $('#hrTbl [data-hrid]').click(); const s = A.find(x => x.id === T.HRM.s);
+  assert.equal(s.g, '_H'); assert.match(text($('#hrSide h3')), new RegExp('^' + s.name)); assert.equal(q().get('local'), s.id); assert.equal(q().get('view'), 'headroom');
+  assert.equal(JSON.parse(w.localStorage.getItem('bmw_head')).s, s.id);
+  // only one part of the page owns the link
+  $('#planCtl [data-plm=solar]').click(); assert.equal(q().get('view'), 'plan'); $('#hrCtl [data-hrm=dem]').click(); assert.equal(q().get('view'), 'headroom');
+  const body = text($('#sitBody')); assert.match(body, /an indication, not an offer of a connection/i); assert.match(body, /Supported by Northern Powergrid Open Data/); assert.match(body, /CC BY 4\.0/);
+  // assess the substation: the screen says what is near, the substation itself first
+  $('#hrSide [data-hrscr]').click(); assert.match(text($('#scrPlaceNow')), new RegExp(s.name + ' substation'));
+  const near = T.hrAssess('_H', {lat: s.lat, lon: s.lon}); assert.equal(near.near[0].km, 0); assert.ok(near.near.every(x => x.km <= 20)); assert.match(text($('#scrOut')), /Within 20 km, \d+ of the \d+ substations/);
+  assert.equal(T.hrAssess('_B', null).cov, false);
+  assert.deepEqual(errors, []); w.close();
+});
+
+test('local headroom: a link with a made-up place or measure is ignored', async () => {
+  const {w, T, $, errors} = await openPage({url: 'https://constraintiq.uk/?p=siting&view=headroom&measure=coal&local=%3Cb%3E'});
+  await until(() => T.MODEL() && $('#hrReg')); assert.deepEqual({...T.HRM}, {m: 'batt', g: '', s: '', on: true}); assert.deepEqual(errors, []); w.close();
 });
 
 test('local plans: a link with a made-up area or measure is ignored', async () => {
@@ -7257,7 +7312,7 @@ test('shorter pages: tables open on their first rows, long parts are folded, and
   // Where to build: the full assessment is folded, and the contents row leads to parts that exist
   D.querySelector('#side a[data-key="siting"]').click();
   assert.equal($('[data-fold=asm]').open, false); assert.ok($('[data-fold=asm] #asmH'));
-  const J = [...D.querySelectorAll('[data-sitjump]')]; assert.equal(J.length, 9);
+  const J = [...D.querySelectorAll('[data-sitjump]')]; assert.equal(J.length, 10);
   for (const j of J) { assert.ok(D.getElementById(j.dataset.sitjump), j.dataset.sitjump); j.click(); assert.equal(D.activeElement.id, j.dataset.sitjump); }
 });
 

@@ -91,6 +91,7 @@ refused with 403, so one query per year).
 | NESO GB DNO licence areas (`gis-boundaries-for-gb-dno-license-areas`) and ONS LADs (ArcGIS search) | `build-shapes` | `shapes.json` | When boundaries change |
 | Natural Earth 1:50m map units (GitHub) | `build-map`, `build-europe-map` | `MAP`, `EUMAP` blocks | Rarely |
 | Ofgem default tariff cap workbook | `build-pricecap` | `pricecap.csv` | Each cap announcement |
+| SSEN Distribution capacity heat maps (`data-api.ssen.co.uk`), Northern Powergrid heat map table and national Embedded Capacity Register (`northernpowergrid.opendatasoft.com`) | `build-headroom` | `headroom.csv`, `headroom-meta.json` | SSEN each May and November; the others through the year |
 | Power Station Dictionary (MIT) and REPD coordinates | by hand | `locations.csv` | As needed |
 | Ownership research (gem.wiki, company reports) | by hand | `owners.csv`, `eu-owners.csv` | As needed |
 | NESO BSUoS rates and boundary names | by hand / Admin | `config.json` | April and October |
