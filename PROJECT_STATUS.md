@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 26 December 2026, after task 12, the last of the second adoption package.
+Last updated: 27 December 2026, after four changes from the change review.
 
 ## Current position
 
@@ -1132,4 +1132,22 @@ size; not on a real phone or in the Windows app.
 - **Still open**: six stations near an edge count in the region next door, because Elexon's loss factor points there. Two
   matter: Carrington (£38m to turn up this winter, counted in Merseyside and North Wales, sited in the North West) and
   Enfield (£25m, counted in London, sited in Eastern). Moving them would change saved days and rankings by region.
+- Not checked: a real phone, the Windows app.
+
+## Changes from the change review (27 December 2026)
+
+Approved by the owner on 27 December, from a review of the changes made on 26 December. The first is live (PR 103); the other
+four are on the branch, waiting for the owner's yes to screenshots.
+
+- **Home says when NESO published no boundary forecast** instead of reading as if no boundary was near its limit. NESO
+  published none from 26 December 2026.
+- **The site report opens with a one-page summary**: the main figures with the status of each, what stands out, what to weigh
+  against it and what the report can't tell you. What is built is drawn apart from what is only planned. Its link, and the
+  page's own address, open the same region, place and dates; the daily job keeps the winter as it stood on each saved day.
+- **Pro's test results show the counts**: 576 of 599 high-chance calls came true one day ahead (96%), 546 of 591 two days
+  ahead and 542 of 605 three days ahead, with when they were less reliable and how the £30m warning did.
+- **Findings say better or worse**, by a rule: the last 30 days against the 30 before (a year earlier for NESO's costs), at
+  least 10% apart, and still true leaving out any one day.
+- **Totals name their place**: Great Britain, Scotland or the region, where one could be taken for another.
+- No page address, download name or saved item changed.
 - Not checked: a real phone, the Windows app.

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
-import {aggregate, findingsFile, FIND_LOG, FIND_SET, daysToLoad, headline, cardHtml, pageCardHtml, safeKey, winterOf} from '../scripts/snapshot-daily.mjs';
+import {aggregate, findingsFile, ownersByDay, ownersFile, FIND_LOG, FIND_SET, daysToLoad, headline, cardHtml, pageCardHtml, safeKey, winterOf} from '../scripts/snapshot-daily.mjs';
 import {PAGES, plainOf, plainHref, readPage} from '../scripts/plain-daily.mjs';
 import {route} from '../worker/visits.mjs';
 import {dayPage} from '../worker/pages.mjs';
@@ -86,6 +86,14 @@ test('findings record: each day measured by the rules, a missing or unpriced day
   assert.equal(findingsFile([]), null);
 });
 
+test('pages: each saved day has the winter up to it, and the last one is the winter so far', () => {
+  const light = d => ({D: d.D, off: d.off, bid: d.bid, trd: d.trd, st: d.st}), L = DAYS.slice(1).map(light), F = ownersByDay(L, 'T');
+  assert.deepEqual(Object.keys(F), ['2026-12-01', '2026-12-02']);
+  assert.deepEqual(F['2026-12-02'], ownersFile(L, 'T'), 'the latest is the file the pages open on');
+  assert.deepEqual(F['2026-12-01'], ownersFile(L.slice(0, 1), 'T')); assert.equal(F['2026-12-01'].b, '2026-12-01');
+  assert.deepEqual(ownersByDay([], 'T'), {});
+});
+
 test('pages: the preview card escapes names', () => {
   const h = cardHtml(day('2026-12-02', [st('X', '<script>', 'Wind', 9e6, 0)]), 'M0 0L1 1', '');
   assert.ok(!h.includes('<script>'));
@@ -94,7 +102,7 @@ test('pages: the preview card escapes names', () => {
 });
 
 // a fake snapshots branch and the Worker around it
-const A = aggregate(DAYS), files = {'/index.json': A.index, '/league.json': A.league, '/stations.json': A.stations, '/owners.json': {v: 1}, '/findings.json': findingsFile(DAYS, 'T')};
+const A = aggregate(DAYS), files = {'/index.json': A.index, '/league.json': A.league, '/stations.json': A.stations, '/owners.json': {v: 1}, '/owners/2026-12-01.json': {v: 1, b: '2026-12-01'}, '/findings.json': findingsFile(DAYS, 'T')};
 for (const d of DAYS) files[`/days/${d.D}.json`] = d;
 for (const x of A.each) files[`/stations/${safeKey(x.k)}.json`] = x;
 // one of the five plain copies is saved, the others not yet
@@ -175,6 +183,11 @@ test('pages: the latest day, a missing day, stations, the league, sitemap, RSS a
   assert.equal(idx[0].dem, 30000);
   r = await get('/data/owners.json');
   assert.equal(JSON.parse(r.text).v, 1); assert.match(r.res.headers.get('content-type'), /json/); assert.match(r.res.headers.get('cache-control'), /max-age=600/);
+  // the winter as it stood on a day, for a link that carries its dates
+  r = await get('/data/owners/2026-12-01.json');
+  assert.equal(JSON.parse(r.text).b, '2026-12-01'); assert.match(r.res.headers.get('content-type'), /json/);
+  assert.equal((await get('/data/owners/2026-09-20.json')).res.status, 404);
+  for (const f of ['owners/latest', 'owners/..%2Findex', 'owners/2026-12-01x']) assert.notEqual((await get(`/data/${f}.json`)).res.headers.get('cache-control'), 'public, max-age=600', f);
   r = await get('/data/findings.json');
   assert.deepEqual(JSON.parse(r.text).sums.gas, {known: 3, held: 3, run: 3, from: '2026-11-30', to: '2026-12-02'});
   r = await get('/data/batteries.json');
