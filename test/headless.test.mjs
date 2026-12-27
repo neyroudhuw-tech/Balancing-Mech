@@ -4504,7 +4504,7 @@ test('content policy: only the page\'s own scripts run, and the fingerprints are
   const {fingerprint, withFingerprints} = await import('../scripts/sync-csp.mjs');
   const {next, prints} = withFingerprints(html);
   assert.equal(next, html, 'a script in app/index.html changed: run npm run csp, or the page will not work at all');
-  assert.equal(prints.length, 3);
+  assert.equal(prints.length, 4);
   const csp = Object.fromEntries(html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)"/)[1].split(';').map(d => d.trim().split(/\s+/)).map(([k, ...v]) => [k, v]));
   assert.deepEqual(csp['script-src'], prints, 'no unsafe-inline, unsafe-eval or hosts');
   assert.deepEqual(csp['script-src-attr'], ["'none'"]);
@@ -7162,6 +7162,13 @@ test("home: the Worker sends the latest day's card with the page, and it stands 
   const o = await sent({...mark, D: '2026-10-02'}, {status: () => down ? 503 : 200});
   assert.ok(o.w.document.documentElement.classList.contains('dayold'));
   down = false; o.$('#homeBody [data-hmact=retry]').click(); assert.match(o.text(o.$('#homeBody .hmday')), /Loading the latest day/);
+});
+
+test("day controls: a link to a page that uses the day has them before the page's main script, so nothing below moves", () => {
+  // the page as far as its header, which is what a browser first draws
+  const early = q => { const d = new JSDOM(html.slice(0, html.indexOf('<main id="pgHome">')), {url: 'https://example.test/' + q, runScripts: 'dangerously'}).window.document; return d.querySelectorAll('header #form').length + (d.getElementById('dayTpl') ? 0 : 10); };
+  for (const q of ['?p=overview', '?p=siting', '?p=day', '?date=2026-10-01']) assert.equal(early(q), 11, q);
+  for (const q of ['', '?p=home', '?p=owners', '?p=pro']) assert.equal(early(q), 0, q);
 });
 
 test('home: a day that does not load says why, with a way to try again', async () => {

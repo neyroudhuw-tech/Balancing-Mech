@@ -1163,4 +1163,6 @@ showed the message for nearly 7 seconds.
 - **Pro shows its calls in one table**: made, right, false alarms and missed, for the wind forecast and the £30m warning.
 - **The Team plan is defined** (owner's decision): up to five named people, each with their own watchlist, and help by email.
   Shared watchlists are not included. Prices stay indicative and nothing is on sale.
+- Live since 27 December 2026, 10:53. The check afterwards found the Command Centre's header growing by 47 pixels on a
+  computer as the page opened, because its day controls arrived late. They are now in place before the page is first drawn.
 - Not checked: a real phone, the Windows app.

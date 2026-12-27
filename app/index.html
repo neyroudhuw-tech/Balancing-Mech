@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-XOZrcNTWTJY6zUn5uiOYt1EKyS+YHaHAUmRu8pxkUE8=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-+gG66P//kh7SihgOhh/IIRm0eHYlO7mpRUpqR7Ai6Hg='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-XOZrcNTWTJY6zUn5uiOYt1EKyS+YHaHAUmRu8pxkUE8=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-UDLMRuyxJxNnr2ALW6CWfN65QEyRPs37TpkBXCFQvLc=' 'sha256-Ik4r+4QcSlx3huKgZtrwHNK/4QPDWXxhJOJLLPQbMt8='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
 <title>ConstraintIQ | GB Electricity Constraints, Balancing Costs and Opportunities</title>
 <meta name="description" content="Explore Britain&#8217;s electricity constraints, balancing costs, generation, battery opportunities and network intelligence. Independent analysis bringing fragmented energy data together to support better decisions.">
 <meta name="theme-color" content="#0a4a35">
@@ -994,7 +994,7 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
 </aside>
 <div class="content">
 
-<header class="band"><div class="wrap">
+<header class="band" data-nodate="home compare owners batteries gaslink europe alerts about pro admin"><div class="wrap">
   <div class="bar">
     <button type="button" class="ghost menubtn" id="menuBtn" aria-controls="side" aria-expanded="false">Menu</button>
     <button type="button" class="ghost bell" id="alertsBtn" aria-label="Desktop app and morning alert" title="Desktop app and morning alert"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a4 4 0 0 0-4 4v2.5L2.8 11h10.4L12 8.5V6a4 4 0 0 0-4-4zM6.5 12.5a1.5 1.5 0 0 0 3 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
@@ -1008,6 +1008,8 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
       <button class="go" id="go" type="submit">Load day</button>
       <p class="hint" id="thrHint">Marks stations in orange when their average offer price is at least this many times the day's normal wholesale price. 5 means five times.</p>
     </form></template>
+    <!-- a link to a page that uses the day gets its controls now, so the page below does not move when the main script starts -->
+    <script>{const p=new URLSearchParams(location.search).get('p');if(document.documentElement.classList.contains('deep')&&!document.querySelector('[data-nodate]').dataset.nodate.split(' ').includes(p)){const t=document.getElementById('dayTpl');t.replaceWith(t.content)}}</script>
   </div>
   <div class="status" id="status"><div class="prog"><i id="progbar"></i></div><span id="statusText" data-ld="Ready."></span></div>
 </div></header>
@@ -1756,7 +1758,7 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
 {
 document.getElementById('plain')?.remove();   // the Worker's plain copy, for readers without this script
 // the day's controls and the words shown while a day loads are only for this script, so they are not in the page's text until now
-document.getElementById('dayTpl').replaceWith(document.getElementById('dayTpl').content);
+document.getElementById('dayTpl')?.replaceWith(document.getElementById('dayTpl').content);
 for(const e of document.querySelectorAll('[data-ld]'))e.textContent=e.dataset.ld;
 const API='https://data.elexon.co.uk/bmrs/api/v1';
 const $=s=>document.querySelector(s);
@@ -8385,7 +8387,7 @@ function go(key){
 function navOpen(id){for(const h of document.querySelectorAll('#pgTabs button.sidehd')){const on=h.id===id;h.setAttribute('aria-expanded',String(on));document.getElementById(h.getAttribute('aria-controls')).hidden=!on}}
 $('#pgTabs').addEventListener('click',e=>{const h=e.target.closest('button.sidehd');if(h)navOpen(h.getAttribute('aria-expanded')==='true'?'':h.id)});
 // pages that never use the loaded day, so the day's controls are hidden there
-const NODATE=new Set(['home','compare','owners','batteries','gaslink','europe','alerts','about','pro','admin']);
+const NODATE=new Set($('[data-nodate]').dataset.nodate.split(' '));   // listed once, on the page's header
 // one way on at the end of every page: where a reader would most likely go next, and what is there
 const NEXT={home:['overview','The latest settled day at a glance.'],
   overview:['live','What the grid is doing right now, on a map.'],
