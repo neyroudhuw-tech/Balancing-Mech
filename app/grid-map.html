@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><title>GB grid map, live: ConstraintIQ</title>
+<meta name="description" content="Great Britain's power grid live on one map: the real routes of the transmission lines, power stations, links to other countries, frequency and NESO's instructions, with replay of any day since 2019.">
+<link rel="canonical" href="https://constraintiq.uk/grid-map">
+<meta property="og:title" content="GB grid map, live"><meta property="og:description" content="Great Britain's power grid live on one map: the real routes of the transmission lines, power stations, links to other countries, frequency and NESO's instructions, with replay of any day since 2019."><meta property="og:url" content="https://constraintiq.uk/grid-map"><meta property="og:image" content="https://constraintiq.uk/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://data.elexon.co.uk https://api.neso.energy; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Inter;src:url(fonts/inter-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url(fonts/spacegrotesk-latin.woff2) format("woff2");font-weight:300 700;font-display:swap}
+:root{color-scheme:dark;--bg:#0b1013;--pan:#141b1f;--raise:#1d272c;--line:#2a363c;--ink:#eef4f3;--ink2:#a5b3b7;--green:#2fd08a;--ok:#5fb5ad;--near:#f2b134;--over:#ff5d4d;--up:#5aa9ff;--dn:#ff9a4a}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 Inter,system-ui,sans-serif;display:grid;grid-template:52px minmax(0,1fr)/344px minmax(0,1fr);overflow:hidden}
+h1,h2,h3{margin:0;font-family:"Space Grotesk",Inter,sans-serif}b,.n{font-variant-numeric:tabular-nums}
+header{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 14px;background:var(--pan);border-bottom:1px solid var(--line)}
+h1{flex:none;font-size:18px;white-space:nowrap}h1 span{color:var(--green)}h1 a{color:inherit;text-decoration:none}a{color:var(--green)}a:focus-visible{outline:2px solid var(--green);outline-offset:2px}#pv{color:var(--near);border:1px solid #6d561f;border-radius:6px;padding:3px 9px;white-space:nowrap}
+.seg{display:flex;margin-left:auto;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:3px;flex:none}
+button{font:600 13px Inter,sans-serif;color:var(--ink);background:var(--raise);border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 13px;cursor:pointer}
+.seg button{background:none;border:0;color:var(--ink2);min-height:32px;border-radius:6px}.seg button[aria-pressed=true]{background:var(--green);color:#04140d}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+aside{grid-column:1;grid-row:2;overflow:auto;background:var(--pan);border-right:1px solid var(--line)}aside section{padding:15px 18px;border-bottom:1px solid var(--line)}
+.h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px;color:var(--ink2)}h2{font-size:14px;font-weight:600;color:var(--ink)}
+#hz{font:600 32px/1 "Space Grotesk",Inter,sans-serif;color:var(--green)}#hz small{font-size:14px;color:var(--ink2)}
+#fq{display:block;width:100%;height:62px;margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:7px}
+.b,.ic{display:block;width:100%;background:none;border:0;border-radius:0;padding:4px 0;min-height:0;font-weight:500;text-align:left}.b span,.ic span{display:flex;justify-content:space-between;gap:8px}
+em{display:block;position:relative;height:4px;background:#0a0f12;margin-top:4px;border-radius:2px;overflow:hidden}em i{position:absolute;inset:0 auto 0 0;border-radius:2px}em u{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff}
+#st{display:flex;gap:2px;height:12px;margin:8px 0 10px}#st i{border-radius:2px}
+#mix{display:grid;grid-template-columns:1fr 1fr;gap:5px 16px}#mix div{display:flex;gap:7px;align-items:center}#mix i,#key i{width:9px;height:9px;border-radius:2px;flex:none}#mix b{margin-left:auto}
+.note{color:var(--ink2);margin:8px 0 0}
+main{grid-column:2;grid-row:2;position:relative;overflow:hidden}#map{position:absolute;inset:0;width:100%;height:100%;cursor:grab;display:block}#map:active{cursor:grabbing}
+.box{position:absolute;background:var(--pan);border:1px solid var(--line);border-radius:9px;padding:11px 13px}
+#key{top:12px;left:12px;color:var(--ink2)}#keyb>div{display:flex;align-items:center;gap:9px;padding:2px 0}#key s{width:22px;border-top:3px solid}#key summary{color:var(--ink);font-weight:600;cursor:pointer}#key i{width:10px;height:10px;margin:0 6px}
+#zoom{position:absolute;right:12px;bottom:148px;display:grid;gap:6px}#zoom button{width:44px;height:44px;padding:0;font-size:18px}#zr{font-size:13px!important}
+#card{right:12px;top:12px;width:290px;display:none;padding:0}#card.on{display:block}#card h3{font-size:16px;padding-right:32px}#card>div{padding:12px 14px;border-bottom:1px solid var(--line)}#card>p{margin:0;padding:10px 14px;color:var(--ink2)}#card dl{margin:0;padding:10px 14px;display:grid;grid-template-columns:auto 1fr;gap:6px 12px}dt{color:var(--ink2)}dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}#cx{position:absolute;right:8px;top:8px;width:36px;padding:0;font-size:18px}
+#time{left:12px;right:12px;bottom:12px;padding:9px 13px}#bar{display:flex;align-items:center;gap:12px;color:var(--ink2)}#play{background:var(--green);color:#04140d;border:0;min-width:74px}#clock{font:600 22px "Space Grotesk",Inter,sans-serif;color:var(--ink);min-width:66px;font-variant-numeric:tabular-nums}#cr{margin-left:auto;text-align:right}
+#chart{display:block;width:100%;height:44px;margin-top:6px}#sp{width:100%;margin:0;accent-color:var(--green);height:22px;display:block}
+@media(max-width:999px){html,body{height:auto}body{display:block;overflow:auto}header{position:sticky;top:0;z-index:3;height:auto;padding:9px 12px;flex-wrap:wrap;gap:8px}.seg{margin:0;width:100%}.seg button{flex:1;min-height:40px}#map{position:relative;height:calc(100svh - 336px);min-height:300px;touch-action:pan-y}#time{position:static;margin:10px 12px 12px}#zoom{top:12px;bottom:auto}#card{z-index:1}button,.b{min-height:44px}.seg button{min-height:42px}#key summary{padding:10px 0;margin:-8px 0}#cx{width:44px;right:4px;top:4px}#card{scroll-margin:12px}aside{border:0}#key{max-width:210px}main{display:flex;flex-direction:column}#map{flex:none}#card{position:relative;inset:auto;width:auto;margin:10px 12px 0;order:1}#time{order:2}#bar{flex-wrap:wrap}#cr{order:1;width:100%;text-align:left}#chart{margin-top:8px}#pv{padding:2px 9px}}
+@media(max-width:999px) and (max-height:500px){#map{height:calc(100svh - 76px);min-height:240px}header{flex-wrap:nowrap}.seg{width:auto;margin-left:auto}#pv{white-space:normal}}
+#pv.live{color:var(--green);border-color:#21563f}#pv.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:7px}
+#msg{color:var(--near);margin:0;padding:10px 18px;border-bottom:1px solid var(--line)}#msg:empty{display:none}
+#when{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#when button{min-height:36px}#go[hidden]{display:none}input[type=date]{background:var(--raise);color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 8px;font:16px Inter,sans-serif}#lab{white-space:nowrap}
+@media(max-width:999px){#lab{display:none}#when button,input[type=date]{min-height:44px}}
+</style></head><body>
+<header><h1><a href="/?p=live" aria-label="Back to the Live grid on ConstraintIQ">‹ <span>Constraint</span>IQ</a> grid map</h1><div id="pv" role="status">Loading the live grid…</div><div class="seg" id="seg" role="group" aria-label="What the map shows"><button data-v="volt" aria-pressed="true">Voltage</button><button data-v="bnd" aria-pressed="false">Boundaries</button><button data-v="gen" aria-pressed="false">Generation</button></div></header>
+<main><canvas id="map" tabindex="0" role="img" aria-label="Map of Great Britain's transmission lines, power stations, interconnectors and grid boundaries"></canvas>
+<details class="box" id="key" open><summary>Key</summary><div id="keyb"></div></details>
+<section class="box" id="card" aria-live="polite"></section>
+<div id="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zr" aria-label="GB: show all of Great Britain">GB</button></div>
+<section class="box" id="time"><div id="bar"><button id="play">Play</button><div id="when"><div id="clock"></div><span id="lab"></span><button id="go" hidden>Back to live</button><input type="date" id="day" aria-label="Replay an earlier day"></div><div id="cr">© OpenStreetMap contributors · Natural Earth · Elexon BMRS · NESO</div></div><canvas id="chart" aria-hidden="true"></canvas><input type="range" id="sp" min="0" max="47" aria-label="Half-hour of the day"></section></main>
+<aside><p id="msg" role="status"></p><section><div class="h"><h2>Frequency</h2><span>Normal range 49.80 to 50.20</span></div><div id="hz"></div><canvas id="fq" aria-hidden="true"></canvas></section>
+<section><div class="h"><h2>Boundaries</h2><span>Forecast flow against limit</span></div><div id="bnd"></div><p class="note">NESO's day-ahead forecast, before balancing actions. The white mark is 100% of the limit.</p></section>
+<section><div class="h"><h2>Interconnectors</h2><span id="net"></span></div><div id="ics"></div></section>
+<section><div class="h"><h2>Generation and imports</h2><b id="tot" style="color:var(--ink)"></b></div><div id="st"></div><div id="mix"></div><p class="note">Metered on the transmission system, so rooftop and most local solar is not included.</p></section>
+<section><div class="h" style="margin:0"><h2>NESO's instructions</h2></div><div id="mv"></div></section><section class="note" style="margin:0"><p style="margin:0 0 8px">Contains BMRS data © Elexon Limited copyright and database right <span id="yr">2026</span> (<a href="https://www.elexon.co.uk/bsc/operations-settlement/bsc-central-services/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/">licence</a>). Supported by National Energy SO Open Data. Line routes: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (ODbL). Coastline: Natural Earth.</p><p style="margin:0"><a href="/?p=live">Live grid</a> · <a href="/?p=about">About, sources and terms</a></p></section></aside><noscript>This map needs a browser that runs its script. <a href="/">ConstraintIQ's home page</a></noscript>
+<script src="grid-map.js"></script></body></html>
