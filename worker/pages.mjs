@@ -232,15 +232,15 @@ export async function pages(req, env) {
 }
 
 // What the site's own file says about the page a link opens on, for withPage: null when nothing is known, so the file goes
-// out as it is. A day's link carries that day's plain page, and Home the latest day's preview.
+// out as it is. A day's link carries that day's plain page, and Home the latest day's preview and card (home.json).
 export async function pageHead(req, env) {
   const D = new URL(req.url).searchParams.get('date'), k = pageOf(req.url);
   const plain = x => x.head + x.body, get = path => snap(env, path).catch(() => null);
   if (k === 'overview' || k === 'day' || !k) {
-    const idx = await get('/index.json') || [], x = (isDate(D) && idx.find(d => d.D === D)) || idx[0];
+    const [ix, home] = await Promise.all([get('/index.json'), k ? null : get('/home.json')]), idx = ix || [], x = (isDate(D) && idx.find(d => d.D === D)) || idx[0];
     const og = x && {ogTitle: `${dayWords(x.D)}: ${fmtM(x.total)} to balance Great Britain's grid`, image: `${SITE}/og/day/${x.D}.png`,
       ogDesc: `NESO paid ${fmtM(x.off)} to turn plant up${x.top ? `, most to ${x.top.n}` : ''}, and ${fmtM(x.down)} to turn plant down in Scotland. ConstraintIQ: where Britain's grid is constrained, what it costs and who is paid.`};
-    if (!k) return og || null;
+    if (!k) { const day = isDate(home?.D) && home.html ? home : null; return og || day ? {...og, day} : null; }
     const s = x && await get(`/days/${x.D}.json`), P = s && dayParts(s, idx), [, title, desc] = META[k];
     // a link to one saved day is that day's page; without a date it is always the latest day
     return P && D === x.D ? {title: P.title, desc: P.desc, url: SITE + P.path, plain: plain(P), ...og}

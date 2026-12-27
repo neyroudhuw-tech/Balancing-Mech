@@ -46,6 +46,8 @@ export function pageOf(url) {
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // The page's file with its head set to x {title, desc, url, image} and its plain copy x.plain (HTML) first in the body.
 // Only the head is searched, not the whole file, and every value goes in through a function, so a £ or $ in it is kept.
+// x.day {D, html} is Home's card for the latest day, put where the page says it is loading; the page checks the date (hm-day).
+const WAIT = /<div class="hmday hmwait">.*?<\/div>/;
 export function withPage(html, x) {
   const cut = html.search(/<body[^>]*>/); if (cut < 0) return html;
   const tag = html.slice(cut, html.indexOf('>', cut) + 1);
@@ -59,5 +61,10 @@ export function withPage(html, x) {
   attr(/(<meta property="og:image" content=")[^"]*"/, x.image);
   attr(/(<meta property="og:image:alt" content=")[^"]*"/, x.alt);
   attr(/(<link rel="canonical" href=")[^"]*"/, x.url);
-  return head + tag + (x.plain ? `\n<article id="plain">${x.plain}</article>` : '') + html.slice(cut + tag.length);
+  let body = html.slice(cut + tag.length);
+  if (x.day?.html) {
+    const m = WAIT.exec(body);
+    if (m) { body = `${body.slice(0, m.index)}<div class="hmday hmsent">${x.day.html}</div>${body.slice(m.index + m[0].length)}`; attr(/(<meta name="hm-day" content=")[^"]*"/, x.day.D); }
+  }
+  return head + tag + (x.plain ? `\n<article id="plain">${x.plain}</article>` : '') + body;
 }
