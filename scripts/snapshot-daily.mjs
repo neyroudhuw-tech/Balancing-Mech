@@ -330,6 +330,10 @@ async function main(folder, asked) {
   const wd = join(folder, 'owners'); rmSync(wd, {recursive: true, force: true}); mkdirSync(wd, {recursive: true});
   for (const [D, f] of Object.entries(ownersByDay(days))) writeFileSync(join(wd, D + '.json'), JSON.stringify(f));
   if (bF) writeFileSync(join(folder, 'batteries.json'), JSON.stringify(bF));
+  // NESO's skip rates for the same dates (page: skLoad); one that fails leaves the earlier copy, which the page ignores
+  // unless its dates match
+  if (bF) try { const s = await T.skFetch(bF.a, bF.b); if (!s.days.length) throw new Error('no days published'); writeFileSync(join(folder, 'skips.json'), JSON.stringify({v: 1, made: new Date().toISOString().slice(0, 16) + 'Z', ...s})); console.log(`Skip rates saved to ${s.days.at(-1)}`); }
+  catch (e) { warn(`NESO's skip rates not saved (${e.message})`); }
   rmSync(sd, {recursive: true, force: true}); mkdirSync(sd, {recursive: true});
   for (const x of A.each) if (x.win.off || x.win.bid || x.days.length) writeFileSync(join(sd, safeKey(x.k) + '.json'), JSON.stringify(x));
   console.log(`Saved ${n} of ${todo.length} days; ${days.length} days and ${A.stations.length} stations this winter in ${folder}`);

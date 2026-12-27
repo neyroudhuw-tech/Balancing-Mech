@@ -202,7 +202,7 @@ async function openPage(opts = {}) {
   virtualConsole.on('error', m => logs.push(String(m)));
   virtualConsole.on('jsdomError', e => errors.push(e.message));
   const dom = new JSDOM(opts.html || html, {url: opts.url || 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(w) {
-    w.__bmwTest = {saved: !!opts.saved, timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, f48: !!opts.f48, ranges: !!opts.ranges, watch: !!opts.watch, chk: !!opts.chk, c24: !!opts.c24, demDays: opts.demDays, demFc: opts.demFc};
+    w.__bmwTest = {saved: !!opts.saved, timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, f48: !!opts.f48, ranges: !!opts.ranges, watch: !!opts.watch, chk: !!opts.chk, c24: !!opts.c24, skips: !!opts.skips, demDays: opts.demDays, demFc: opts.demFc};
     if (opts.bmw) w.bmw = opts.bmw(w);
     w.ResizeObserver = class { observe() {} disconnect() {} };
     // WebCrypto and text encoding, as browsers have them (Pro keys are checked with Ed25519)
@@ -249,6 +249,20 @@ async function openPage(opts = {}) {
               records.push({u: 'COALB-1', s: 'Response', d: D + 'T00:00:00', v: '100', n: '-20', p: 'Trader', ...(u.includes('"auctionProduct"') ? {pr: 'Dynamic Containment LF'} : {})}, {u: 'COALB-2', s: 'Quick Reserve', d: D, v: 200, p: 'Trader'}, {u: 'AG-XYZ01', s: 'Response', d: D, v: 50, p: 'Aggregator Ltd'});
             return Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result: {records}})});
           }
+        }
+        // NESO's skip rates: Coalburn's battery units, a unit under the same station code that is not the battery, and a unit
+        // outside the list; November 2026 and a year before, and one of the two days asked for ('fail' refuses them)
+        if (opts.skips) {
+          const u = decodeURIComponent(url), ans = result => Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result})});
+          if (/skip-rates|skipped_volume_MWh/.test(u) && opts.skips === 'fail') return Promise.resolve({ok: false, status: 503, json: async () => ({})});
+          if (u.includes('package_show?id=skip-rates')) return ans({resources: [['sk5', 'Stage 5 PSA Skip Rate by Technology'], ['dsf', 'Stage 5 DSF Technology-Specific Skip Rate'], ['skbm', 'Skip Rate - In Merit All Balancing Mechanism - December 2026'], ['sku', 'Skip Rate - In Merit Post System Action - December 2026']].map(([id, name]) => ({id, name, datastore_active: true}))});
+          const rec = (keys, L) => ans({records: L.map(x => Object.fromEntries(keys.map((k, i) => [k, String(x[i])])))});
+          if (u.includes('FROM "sk5"')) {
+            (counts.skips = counts.skips || []).push(u);
+            if (u.includes('date_trunc')) return rec(['m', 'f', 's', 'sk', 'im'], [['2025-11-01', 'BATTERY', 'Offer', 40, 100], ['2025-11-01', 'BATTERY', 'Bid', 30, 100], ['2026-11-01', 'BATTERY', 'Offer', 60, 100], ['2026-11-01', 'BATTERY', 'Bid', 50, 100], ['2026-11-01', 'CCGT', 'Offer', 20, 100]]);
+            return rec(['d', 'f', 's', 'sk', 'im'], [['2026-12-01', 'BATTERY', 'Offer', 700, 1000], ['2026-12-01', 'BATTERY', 'Bid', 50, 200], ['2026-12-01', 'CCGT', 'Offer', 25, 100]]);
+          }
+          if (u.includes('FROM "sku"')) { counts.skips.push(u); return rec(['u', 's', 'sk', 'im'], [['COALB-1', 'Offer', 300, 400], ['COALB-2', 'Offer', 100, 400], ['COALB-1', 'Bid', 50, 200], ['COALB-9', 'Offer', 290, 290], ['AG-XYZ01', 'Offer', 10, 10]]); }
         }
         // NESO's day-ahead boundary forecasts for the loaded day: SCOTEX above its limit in the first 24 half-hours
         if (decodeURIComponent(url).includes(' AS bt')) {
@@ -4661,7 +4675,7 @@ test('regression (WP-031): every menu page opens from the menu with its address,
 
 test('data products: one that has nothing loaded yet opens, says what it needs and links to where to load it', async () => {
   const {$, w, T, text, errors} = await openPage();
-  const page = {gaslink: 'gaslink', battrev: 'battrev', battrevgrp: 'battrev', area: 'area'};
+  const page = {gaslink: 'gaslink', battrev: 'battrev', battrevgrp: 'battrev', skips: 'battrev', area: 'area'};
   for (const p of T.PRODUCTS) {
     T.openProduct(p.id);
     assert.ok(text($('#prodBody')).includes(p.name), `${p.id} opens`);
@@ -7119,6 +7133,50 @@ test('visitors: the public site counts pages opened and used, and no other copy 
     await new Promise(r => setTimeout(r, 30));
     assert.equal(b.sent.length, 0, u);
   }
+});
+
+test('battery skip rates: MWh skipped over MWh in merit, by battery and month, from NESO', async () => {
+  BR_CF = {offer: {'T_COALB-1': 2e4}, bid: {'T_COALB-1': -5e3}};
+  for (const n of [1, 2]) REF.push({elexonBmUnit: `T_COALB-${n}`, nationalGridBmUnit: `COALB-${n}`, bmUnitName: 'Coalburn battery', fuelType: null, leadPartyName: 'Alcemi Storage Developments 4', transmissionLossFactor: 0.98, gspGroupId: '_N', interconnectorId: null, bmUnitType: 'T'});
+  REF.push({elexonBmUnit: 'T_COALB-9', nationalGridBmUnit: 'COALB-9', bmUnitName: 'Coalburn gas', fuelType: 'CCGT', leadPartyName: 'Gas Co', transmissionLossFactor: 0.98, gspGroupId: '_N', interconnectorId: null, bmUnitType: 'T'});
+  try {
+    const {$, w, T, text, until, counts, errors} = await openPage({battrev: true, skips: true});
+    T.showPage('battrev'); await T.loadBr('2026-12-01', '2026-12-02'); await until(() => $('#brSkipT tbody tr'));
+    const X = T.SK.X, c = X.list[0];
+    assert.equal(X.list.length, 1); assert.equal(c.key, 'COALB');
+    assert.deepEqual([c.us, c.um, c.ds, c.dm], [400, 800, 50, 200], 'the battery units alone, added up');
+    assert.equal(c.up, .5, 'MWh over MWh'); assert.equal(c.dn, .25);
+    assert.deepEqual([...X.out.map(o => o.unit)].sort(), ['AG-XYZ01', 'COALB-9'], 'another plant under the same station code is not the battery');
+    assert.deepEqual([...X.days], ['2026-12-01']); assert.deepEqual([...X.missing], ['2026-12-02']);
+    assert.equal(counts.skips.length, 3); assert.ok(counts.skips.every(u => /"stage"=5|FROM "sk5"/.test(u)), 'stage 5 only');
+    const s = text($('#brSkip'));
+    assert.match(s, /Batteries skipped, turning up70%700 of 1,000 MWh.*Gas skipped, turning up25%25 of 100 MWh/);
+    assert.match(s, /In November 2026 batteries' rates were 60% turning up and 50% turning down\. A year earlier they were 40% and 30%/);
+    assert.match(s, /1 of 2 days: NESO has no figures for the rest/); assert.match(s, /ESTIMATED/); assert.match(s, /how much charge a battery had left/);
+    assert.match(s, /A further 300 MWh was skipped at 2 battery units not in the list/); assert.doesNotMatch(s, /NaN|undefined|Infinity/);
+    const d = $('[data-sksel=dir]'); d.value = 'Bid'; d.dispatchEvent(new w.Event('change', {bubbles: true}));
+    assert.equal($('#cSk').dataset.iclabel, 'Share skipped when turning down, by month');
+    // side by side, the asset profile and the data product
+    $('#brRes [data-brcmp=COALB]').click(); assert.match(text($('#brCmp')), /Skipped when cheap enough, turning up50%/);
+    T.openAsset('COALB'); assert.match(text($('#asset')), /Skipped by NESO when cheap enough50% turning up, 25% turning down/); T.closeAsset();
+    const p = T.PRODUCTS.find(x => x.id === 'skips');
+    assert.equal(p.summary.rows()[0].up_skipped_pct, 50); assert.equal(p.detail.rows().length, 12);
+    T.openProduct('skips'); assert.match(text($('#prodBody')), /1 Dec 2026/); assert.doesNotMatch(text($('#prodBody')), /NaN|undefined/);
+    // a period from before NESO's figures begin
+    const old = await T.skFetch('2024-12-01', '2024-12-02'); assert.equal(old.days.length, 0); assert.equal(old.missing.length, 2);
+    assert.deepEqual(errors, []);
+    // the daily job's copy gives the same figures; one for other dates is not used
+    const plain = o => JSON.parse(JSON.stringify(o)), f = plain({v: 1, made: '2026-12-03T12:40Z', ...await T.skFetch('2026-12-01', '2026-12-02')});
+    for (const [saved, asked] of [[f, false], [{...f, a: '2026-11-30'}, true]]) {
+      const q = await openPage({battrev: true, skips: true, saved: true, open: u => /\/data\/skips\.json$/.test(u) ? saved : /\/data\/(owners|batteries)\.json$/.test(u) ? {v: 0} : undefined});
+      q.T.showPage('battrev'); await q.T.loadBr('2026-12-01', '2026-12-02'); await q.until(() => q.T.SK.X);
+      assert.equal(!!q.counts.skips, asked); assert.deepEqual(plain(q.T.SK.X.list), plain(X.list));
+    }
+    // a failure says so and offers another go; the rest of the page stands
+    const z = await openPage({battrev: true, skips: 'fail'});
+    z.T.showPage('battrev'); await z.T.loadBr('2026-12-01', '2026-12-02'); await z.until(() => z.$('[data-skretry]'));
+    assert.match(z.text(z.$('#brSkip')), /NESO's skip rates did not load: .+ Try again/); assert.ok(z.$('#brTbl tbody tr'));
+  } finally { BR_CF = null; REF.splice(-3); }
 });
 
 test('saved results: Battery revenue and League tables open on the daily job\'s figures, the same as a fresh add-up', async () => {

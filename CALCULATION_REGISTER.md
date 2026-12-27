@@ -84,6 +84,7 @@ is not recalculated.
 | Battery revenue page, products `battrev`, `battrevgrp` | `brBuild` | BM net + response and reserve + wholesale estimate; `T.permw` via `perMWyr` |
 | Over time | `brTrend` | Per MW a year for each day, week or month via `perMWyr` |
 | Wholesale estimate | `brWsDay` | PN MWh × APX market index for the half-hour |
+| Battery skip rates | `skFetch`, `skBuild` (`skRate`) | MWh, not money: NESO's MWh skipped ÷ MWh in merit at stage 5, both added up |
 | Response and reserve | `brAnc`, `brAncQ` | MW × clearing price × hours (`BR_SVC`); the below-zero part is kept as `neg` |
 | Asset profile, Insight "What batteries earned", screening | `assetProfile`, `pieceBattery`, `siteAssess` | Read `BR.X` and never recalculate |
 | Dashboard batteries (one day), batteries against gas | `battDay` | The battery's own BM units only (`battOwn`), also where it shares a station key with other plant; other units there count by their own fuel. BM net ÷ export MW for the day, not annualised. Labelled "net per MW" and never called revenue. The lens multiplies it by 365 and says "at this rate" |
