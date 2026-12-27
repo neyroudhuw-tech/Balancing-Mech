@@ -296,6 +296,7 @@ test('plain pages: a page read as plain HTML keeps its words, tables and links, 
   assert.equal(plainHref('?p=siting'), '/where-to-build'); assert.equal(plainHref('?p=siting&ex=1'), '/?p=siting&ex=1'); assert.equal(plainHref('https://a.uk/x'), 'https://a.uk/x');
   assert.equal(plainHref('javascript:alert(1)'), null); assert.equal(plainHref('#part'), null); assert.equal(plainHref(null), null);
   assert.equal(one('<p><a href="javascript:x">go</a> <a href="?p=pro">Pro</a></p>'), '<p>go <a href="/pro">Pro</a></p>');
+  assert.equal(one('<div><a href="?p=pro">Register</a><a href="?p=siting">Ask</a></div>'), '<p><a href="/pro">Register</a> · <a href="/where-to-build">Ask</a></p>', 'two buttons side by side stay apart');
   const r = readPage(el('<h1>Title</h1><p class="lede">Lede.</p><div class="keys"><div class="mfig"><div>Paid</div><div>£1m</div><div>a day</div></div></div><h2>A</h2><p>x</p>'), {}, new Date('2026-12-27T08:00:00Z'));
   assert.deepEqual(r, {v: 1, made: '2026-12-27T08:00Z', h1: 'Title', lede: 'Lede.', keys: [{l: 'Paid', v: '£1m', s: 'a day'}], html: '<section><h2>A</h2>\n<p>x</p></section>'});
   assert.ok(!pageCardHtml({name: 'N', h1: '<script>x', keys: [['£1', 'paid']], path: '/pro'}, 'M0 0', '').includes('<script>'));

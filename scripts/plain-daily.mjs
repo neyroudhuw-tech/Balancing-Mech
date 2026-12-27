@@ -79,8 +79,9 @@ export function plainOf(root, {drop = '', cut = [], asText = ''} = {}) {
     if (t === 'A') { const h = plainHref(n.getAttribute('href')); return h ? `<a href="${esc(h)}">${x}</a>` : x; }
     return INLINE.has(t) ? x : ` ${x} `;
   };
-  // spaces closed up, a label that repeats the word before it left out, and nothing at all where only separators are left
-  const tidy = s => { const x = s.replace(/\s+/g, ' ').replace(/ ([.,;:)])/g, '$1').replace(/(estimate\)?) \(estimated\)/gi, '$1').trim(); return /^[·\s]*$/.test(x) ? '' : x; };
+  // spaces closed up, buttons side by side told apart, a label that repeats the word before it left out, and nothing at all
+  // where only separators are left
+  const tidy = s => { const x = s.replace(/\s+/g, ' ').replace(/<\/a> ?(?=<a )/g, '</a> · ').replace(/ ([.,;:)])/g, '$1').replace(/(estimate\)?) \(estimated\)/gi, '$1').trim(); return /^[·\s]*$/.test(x) ? '' : x; };
   const isInline = n => n.nodeType === 3 || n.nodeType !== 1 || INLINE.has(n.tagName) && ![...n.querySelectorAll('*')].some(e => !INLINE.has(e.tagName));
   const cell = c => {
     const parts = []; let run = '';
