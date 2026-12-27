@@ -3,10 +3,11 @@
 //   /day/                 the latest day          /day/<date>      one day
 //   /station/<key>        one station this winter  /league          the league tables
 //   /where-to-build and the other four plain copies of the site's pages (PLAIN_PAGES in plain.mjs, plain-daily.mjs)
+//   /example-site-report, a real site report for one place (EXAMPLE), made by the same job
 //   /sitemap.xml, /rss.xml, /robots.txt, /og/day/<date>.png and /og/page/<page>.png (link preview cards)
 // and what the site's own file says about the page a link opens on: its title, preview and plain copy (pageHead).
 // The snapshots are fetched from GitHub and cached at the edge for 10 minutes. Nothing here is stored.
-import {META, PLAIN_PAGES, plainKey, pageOf} from './plain.mjs';
+import {EXAMPLE, META, PLAIN_PAGES, plainKey, pageOf} from './plain.mjs';
 const SNAP = 'https://raw.githubusercontent.com/neyroudhuw-tech/Balancing-Mech/snapshots';
 export const SITE = 'https://constraintiq.uk';
 const isDate = d => /^\d{4}-\d\d-\d\d$/.test(d || '');
@@ -126,10 +127,14 @@ export const plainPage = (k, x) => shell(plainParts(k, x));
 export function plainParts(k, x) {
   const [name, title, desc] = META[k], head = `<div class="kick">${esc(name)}</div><h1>${esc(x?.h1 || title)}</h1>${x?.lede ? `<p class="sub">${esc(x.lede)}</p>` : `<p class="sub">${esc(desc)}</p>`}
 ${x?.keys?.length ? `<div class="figs">${x.keys.map(f => `<div class="fig"><b>${esc(f.v)}</b><span>${esc(f.l)}${f.s ? `. ${esc(f.s)}` : ''}</span></div>`).join('')}</div>` : ''}
-<div class="nav"><a class="btn" href="/?p=${k}">Open the ${x ? 'live ' : ''}page${x && k === 'siting' ? ', with its map and controls' : ''}</a>${k === 'siting' ? '<a href="/?p=siting&amp;ex=1">Follow a worked example</a>' : ''}</div>`;
+<div class="nav"><a class="btn" href="/?p=${k}">Open the ${x ? 'live ' : ''}page${x && k === 'siting' ? ', with its map and controls' : ''}</a>${k === 'siting' ? '<a href="/?p=siting&amp;ex=1">Follow a worked example</a>' : ''}${k === 'siting' || k === 'pro' ? `<a href="${EXAMPLE}">See an example site report</a>` : ''}</div>`;
   const body = x ? x.html + `<p class="small muted">Figures saved ${esc(x.made.replace('T', ' ').replace('Z', ' UTC'))}${x.to ? `, with days to ${esc(dayWords(x.to))}` : ''}.</p>` : '';
   return {title: `${title} · ConstraintIQ`, desc, path: PLAIN_PAGES[k], image: x?.card ? `${SITE}/og/page/${k}.png` : undefined, head, body};
 }
+
+// where the example site report goes until the daily job has made one
+const exampleWait = () => shell({title: 'Example site report · ConstraintIQ', desc: 'A real, dated site report for one place in Great Britain, made with the free pages of ConstraintIQ.', path: EXAMPLE,
+  head: '<div class="kick">Where to build</div><h1>The example site report is being made</h1><p class="sub">It is made each day from the latest figures. Please try again soon.</p><div class="nav"><a class="btn" href="/?p=siting">Open Where to build</a></div>', body: ''});
 
 // the league tables
 export const leaguePage = L => shell(leagueParts(L));
@@ -150,7 +155,7 @@ ${tbl(m.price, r => `<td class="n"><b>£${fmtN(r.price)}</b></td><td class="n hi
 
 export function sitemap(idx, stations) {
   const u = (p, d) => `<url><loc>${esc(SITE + p)}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`;
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${u('/', idx[0]?.D)}${Object.values(PLAIN_PAGES).map(p => u(p, idx[0]?.D)).join('')}${u('/league', idx[0]?.D)}${idx.map(x => u('/day/' + x.D, x.made?.slice(0, 10))).join('')}${stations.map(s => u(stHref(s.k), s.last)).join('')}</urlset>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${u('/', idx[0]?.D)}${[...Object.values(PLAIN_PAGES), EXAMPLE].map(p => u(p, idx[0]?.D)).join('')}${u('/league', idx[0]?.D)}${idx.map(x => u('/day/' + x.D, x.made?.slice(0, 10))).join('')}${stations.map(s => u(stHref(s.k), s.last)).join('')}</urlset>`;
 }
 export function rss(idx) {
   const item = x => `<item><title>${esc(`${dayWords(x.D)}: ${fmtM(x.total)} to balance the grid`)}</title><link>${SITE}/day/${x.D}</link><guid>${SITE}/day/${x.D}</guid><pubDate>${new Date(x.made || x.D).toUTCString()}</pubDate><description>${esc(`NESO paid ${fmtM(x.off)} to turn plant up${x.top ? `, most to ${x.top.n} (${fmtM(x.top.off)})` : ''}, and ${fmtM(x.down)} to turn plant down in Scotland.${x.brief ? ` ${x.brief.h}: ${x.brief.fig}.` : ''} Indicative settlement.`)}</description></item>`;
@@ -208,6 +213,10 @@ export async function pages(req, env) {
   if (pk) {
     const x = await snap(env, `/plain/${pk}.json`);
     return csp(page(plainPage(pk, x), 200, x ? {} : {'cache-control': 'public, max-age=30'}));
+  }
+  if (p.replace(/\/$/, '') === EXAMPLE) {
+    const x = await snap(env, '/plain/example.json');
+    return csp(page(x?.html || exampleWait(), 200, x?.html ? {} : {'cache-control': 'public, max-age=30'}));
   }
   if (p === '/league' || p === '/league/') {
     const L = await snap(env, '/league.json');

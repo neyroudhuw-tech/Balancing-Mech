@@ -2793,6 +2793,48 @@ test('where to build: a site assessment in ten parts for a region or a place, sa
   assert.deepEqual(errors, []);
 });
 
+test('where to build: every battery project counts in the grid region its site is in', async () => {
+  const {T, errors} = await openPage(), P = T.pipeProjects();
+  assert.ok(P.length > 2000);
+  for (const p of P) { const g = T.regionShapeAt(p.lat, p.lon); assert.ok(p.g && (!g || p.g === g), `${p.site}: ${p.g}, ${g}`); }
+  // the two that were furthest out: Devilla in Fife and the battery at Carrington
+  assert.equal(P.find(p => p.site.startsWith('Devilla')).g, '_N'); assert.equal(P.find(p => p.site.startsWith('Carrington Power Station')).g, '_G');
+  // Your area's list and this one give the same battery MW for a region
+  const sum = L => Math.round(L.filter(p => p.g === '_P' && (p.s === 'a' || p.s === 'p')).reduce((a, p) => a + p.mw, 0));
+  assert.equal(sum(P), sum(T.areaProjects().filter(p => p.gr === 'batt').map(p => ({...p, g: T.regionAt(p.lat, p.lon)}))));
+  assert.deepEqual(errors, []);
+});
+
+test('example site report: a real report for one place, opened from Where to build and Pro, with a demo by email', async () => {
+  const S = await import('../scripts/snapshot-daily.mjs'), {examplePage, plainHref} = await import('../scripts/plain-daily.mjs');
+  const light = D => ({D, off: 3e6, bid: 2e6, trd: 0, st: [{k: 'SEAB', l: 'Seabank Power Limited', off: 3e6, bid: 0}, {k: 'MOWEO', l: 'Moray', off: 0, bid: 2e6}]});
+  const O = S.ownersFile(['2026-12-01', '2026-12-02', '2026-12-03'].map(light), '2026-12-04T07:45Z'), open = u => u.endsWith('/data/owners.json') ? O : undefined;
+  const {$, T, w, text, until, errors} = await openPage({url: 'https://constraintiq.uk/', saved: true, open, battrev: true});
+  assert.equal(T.exampleReport(), null, 'never from one day, or without battery revenue');
+  $('#oFrom').value = '2026-10-01'; $('#side a[data-key=siting]').click();
+  await until(() => T.getOWN() && $('#sitEx'));
+  const a = $('#sitEx a'); assert.equal(a.getAttribute('href'), '/example-site-report'); assert.equal(plainHref('/example-site-report'), '/example-site-report');
+  assert.equal(T.regionAt(T.EXREP.lat, T.EXREP.lon), '_P', 'the worked example\'s region');
+  const mail = [...w.document.querySelectorAll('#sitScr ~ * a[href^="mailto:"], #sitBody a[href^="mailto:"]')].map(x => x.getAttribute('href'));
+  assert.ok(mail.some(m => m.startsWith('mailto:enquiries@constraintiq.uk?subject=ConstraintIQ%3A%20ask%20for%20a%20demo')));
+  $('#side a[data-key=pro]').click(); await until(() => $('#proBody .hmcta'));
+  assert.deepEqual([...$('#proBody .hmcta').querySelectorAll('a')].map(text), ['Register interest by email', 'Ask for a demo']);
+  assert.ok($('#proBody a[href="/example-site-report"]')); assert.equal($('#proBody form'), null);
+  // the search finds it
+  assert.ok(T.qSearch('example site report').some(g => JSON.stringify(g).includes('Example site report')));
+  // with the period and battery revenue there, the report is made: dated, marked an example, no scripts, every standard part
+  await T.loadBr('2026-12-02', '2026-12-01');
+  if (!T.regScreen(T.siting(T.sitSource()), '_P').rev) Object.assign(T.EXREP, {lat: 55.6, lon: -3.8});   // the test's batteries are in South Scotland
+  const R = T.exampleReport();
+  if (R) {
+    for (const [k, ok] of Object.entries(T.repAudit(R))) assert.ok(ok, k);
+    assert.match(R, /This is an example, not a recommendation/); assert.match(R, /The black ring is the place/); assert.match(R, /1 Oct 2026 to .*3 Dec 2026/);
+    assert.doesNotMatch(R, /<script|NaN|undefined|Infinity|localhost/);
+    const x = examplePage(R, 'A & <b>'); assert.match(x, /<title>Example site report: A &amp; &lt;b&gt; \| ConstraintIQ<\/title>/); assert.match(x, /rel="canonical" href="https:\/\/constraintiq\.uk\/example-site-report"/);
+  } else assert.fail('the example report was not made');
+  assert.deepEqual(errors, []);
+});
+
 test('where to build: the site report always has battery revenue, and saved places show what has changed', async () => {
   const {$, w, T, text, blobText, until, errors} = await openPage({battrev: true});
   $('#side [data-pg=siting]').click();
@@ -3064,7 +3106,7 @@ test('sandbox: batteries, demand and generation replayed through a day, half-hou
   assert.match(text($('#sbxHint')), /Click the map where the battery should go/);
   $('#sbxMap .mapsvg').dispatchEvent(new w.MouseEvent('click', {bubbles: true}));
   assert.equal(T.SBX.assets.length, 1);
-  assert.equal(T.SBX.assets[0].g, '_N', 'placed in the region of the nearest station');
+  assert.equal(T.SBX.assets[0].g, '_N', 'placed in the grid region it was put in');
   assert.ok($('#sbxMap [data-sbxa="0"]'), 'the battery is on the map');
   assert.match(text($('#sbx')), /Battery 1: 50 MW, 2 hours ?South Scotland ?50 MWh ?£3k/);
   assert.equal(JSON.parse(w.localStorage.getItem('bmw_sbx')).a[0].k, 'bat');
@@ -7043,7 +7085,7 @@ test('winter by default: What needs fixing and Where to build open on the saved 
   assert.match(tog()[0][0], /^Winter 2026\/27 to date: 1 Oct to 3 Dec$/); assert.equal(tog()[0][1], 'true'); assert.match(tog()[1][0], /^One day: /);
   // the headline figures give their dates and what they are
   assert.match(text($('#sitBody')), /Figures for Thu, 1 Oct 2026 to Thu, 3 Dec 2026: 3 days \(61 more days have no complete figures\)/);
-  assert.match(text($('#sitBody .keys')), /Paid to turn down£6\.00mTotal over 3 days, £2\.00m a day on average\. 100% in Scotland/);
+  assert.match(text($('#sitBody .keys')), /Paid to turn down INDICATIVE£6\.00mTotal over 3 days, £2\.00m a day on average\. 100% in Scotland/);
   assert.match(text($('#sitBody')), /turn-down money per MW built or being built, added up over the 3 days/);
   // What needs fixing takes the same period; its one-day findings say so
   $('#side a[data-key=evidence]').click();
@@ -7303,4 +7345,37 @@ test('small print: no notes on how the page fetches or saves its data, and the w
   const seen = w.document.body.cloneNode(true);
   seen.querySelectorAll('script, style').forEach(e => e.remove());
   assert.doesNotMatch(seen.textContent, /Nothing downloads|nothing was fetched|not fetched again|about 7 MB/);
+});
+
+test('daily settlement on a phone: the parts after a section\'s main point are folded, and nothing is taken away', async () => {
+  const {$, w, T, text, until, errors} = await openPage({costs: true, tariffs: true, url: 'https://example.test/?p=day'}), D = w.document;
+  await until(() => $('#costBody .pf') && $('#tarBody .pf'), 5000);
+  // every button names a part that is there, and everything a phone folds is in the page and shown on a wider screen
+  const folds = [...D.querySelectorAll('#pgData [data-pf]')];
+  assert.deepEqual(folds.map(b => b.dataset.pf).sort(), ['cost', 'csv', 'mapkey', 'mix', 'payback', 'spi', 'sys', 'tar']);
+  for (const b of folds) {
+    const el = D.getElementById(b.getAttribute('aria-controls')); assert.ok(el?.classList.contains('pf'), b.dataset.pf);
+    assert.match(text(b), /^Show /); assert.equal(b.getAttribute('aria-expanded'), 'false'); assert.equal(b.nextElementSibling, el);
+  }
+  for (const id of ['cIc', 'cPrice', 'cMargin', 'cCi', 'mixTab', 'spiBody', 'mapKey', 'cTarU', 'cTarP']) assert.ok($('#' + id)?.closest('.pf'), id);
+  for (const id of ['wf', 'cols', 'rank', 'map', 'cBatt', 'cMix', 'cWind', 'warns', 'cCost', 'finding']) assert.ok($('#' + id) && !$('#' + id).closest('.pf'), id + ' is not folded');
+  for (const k of ['units', 'stations', 'owners', 'periods', 'trades']) assert.ok(D.querySelector(`#pgData [data-csv="${k}"]`), k + ' download');
+  // only a phone's rules hide them
+  const css = [...D.querySelectorAll('style')].map(s => s.textContent).join('\n'), wide = css.replace(/@media\([^)]*\)\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
+  assert.match(css, /\.pf:not\(\.open\)\{display:none\}/); assert.doesNotMatch(wide, /\.pf:not\(\.open\)\{display:none|\.pr[35]\)?:not\(\.open\)/); assert.match(wide, /\.pfb,\.prb\{display:none\}/);
+  // open one, and it stays open when its section is drawn again
+  const b = D.querySelector('[data-pf=cost]'); b.click();
+  assert.equal(b.getAttribute('aria-expanded'), 'true'); assert.match(text(b), /^Hide why it matters/); assert.ok($('#pf-cost').classList.contains('open'));
+  D.querySelector('[data-crange="30"]').click();
+  assert.ok($('#pf-cost').classList.contains('open')); assert.match(text(D.querySelector('[data-pf=cost]')), /^Hide /);
+  D.querySelector('[data-pf=cost]').click(); assert.ok(!$('#pf-cost').classList.contains('open')); assert.match(text(D.querySelector('[data-pf=cost]')), /^Show /);
+  // a table's button counts the rows there are now, and is not there when they all fit
+  const rows = $('#rank tbody').children.length, m = D.querySelector('[data-prb=rank]');
+  assert.equal(m.hidden, rows <= 5); $('#rank tbody').innerHTML = '<tr><td>x</td></tr>'.repeat(9);
+  await until(() => !m.hidden && text(m) === 'Show all 9', 1000);
+  m.click(); assert.ok($('#rank').classList.contains('open')); assert.equal(text(m), 'Show fewer'); assert.equal(m.getAttribute('aria-expanded'), 'true');
+  $('#rank tbody').innerHTML = '<tr><td>x</td></tr>'; await until(() => m.hidden, 1000);
+  // a note on why has its button after a section is drawn again
+  for (const p of D.querySelectorAll('#pgData p.why')) assert.ok(p.previousElementSibling?.classList.contains('whyt'), p.textContent.slice(0, 60));
+  assert.deepEqual(errors, []);
 });

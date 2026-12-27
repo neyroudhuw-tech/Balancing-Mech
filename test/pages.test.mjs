@@ -247,6 +247,12 @@ test('plain pages: five have an address of their own, in the sitemap and every f
   r = await get('/pro'); assert.match(r.res.headers.get('cache-control'), /max-age=30/);
   r = await get('/og/page/siting.png'); assert.deepEqual(new Uint8Array(await r.res.arrayBuffer()), PNG);
   r = await get('/og/page/pro.png'); assert.equal(await r.res.text(), 'default card');
+  // the example site report: a link to Where to build until it is made, then the report as it is, with the pages' own policy
+  assert.ok(map.includes('<loc>https://constraintiq.uk/example-site-report</loc>')); assert.match((await get('/where-to-build')).text, /<a href="\/example-site-report">/);
+  r = await get('/example-site-report'); assert.equal(r.res.status, 200); assert.match(r.text, /being made/); assert.match(r.res.headers.get('cache-control'), /max-age=30/);
+  files['/plain/example.json'] = {v: 1, html: '<!DOCTYPE html><title>Example</title><h1>Site screen</h1>'};
+  r = await get('/example-site-report/'); assert.match(r.text, /<h1>Site screen<\/h1>/); assert.match(r.res.headers.get('content-security-policy'), /default-src 'none'/); assert.match(r.res.headers.get('cache-control'), /max-age=600/);
+  delete files['/plain/example.json'];
   for (const p of ['/og/page/nothing.png', '/og/page/constructor.png']) assert.notEqual((await get(p)).res.status, 200, p);
 });
 

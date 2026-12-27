@@ -3,6 +3,9 @@
 // just saved in the folder, and writes down what the page says: plain/<page>.json, with a link preview card
 // (og/page/<page>.png). So the words and figures are the page's own, and nothing is written twice.
 //
+// With Where to build it also makes the example site report (plain/example.json, served at /example-site-report): the
+// report that page gives for one place (EXREP in the page), as a file of its own.
+//
 //   node scripts/plain-daily.mjs <folder> [page…]
 //
 // .github/workflows/snapshot.yml runs it after the other files are made. A page that doesn't finish loading keeps its
@@ -10,7 +13,7 @@
 import {readFileSync, writeFileSync, mkdirSync, existsSync} from 'node:fs';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {META, PLAIN_PAGES} from '../worker/plain.mjs';
+import {EXAMPLE, META, PLAIN_PAGES} from '../worker/plain.mjs';
 import {warn, findBrowser, drawCard, pageCardHtml} from './snapshot-daily.mjs';
 
 export const PLAIN_V = 1;
@@ -35,6 +38,7 @@ const words = el => el.textContent.replace(/\s+/g, ' ').trim();
 
 // where a link in the page goes in the plain copy: another plain page where there is one, else the site's own page
 export function plainHref(h) {
+  if (h === EXAMPLE) return h;
   if (/^(https:\/\/|mailto:)/.test(h || '')) return h;
   const q = /^\/?\?/.test(h || '') ? new URLSearchParams(h.slice(h.indexOf('?')).split('#')[0]) : null;
   if (!q) return null;
@@ -128,6 +132,13 @@ export function readPage(el, spec, at = new Date()) {
   return x;
 }
 
+// The example site report as a page: the report as it downloads, with what a search engine and a link preview need.
+export function examplePage(html, place) {
+  const t = `Example site report: ${place} | ConstraintIQ`, d = `A real, dated site report for ${place}: turn-down and turn-up money, batteries built and planned, the connection queue, battery revenue and what the data can't show. Free to make for any place.`;
+  return html.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(t)}</title><meta name="description" content="${esc(d)}"><link rel="canonical" href="${ORIGIN}${EXAMPLE}"><link rel="icon" href="data:,">
+<meta property="og:type" content="article"><meta property="og:title" content="${esc(t)}"><meta property="og:description" content="${esc(d)}"><meta property="og:url" content="${ORIGIN}${EXAMPLE}"><meta property="og:image" content="${ORIGIN}/og/page/siting.png">`);
+}
+
 async function main(folder, only) {
   const {JSDOM, VirtualConsole} = await import('jsdom'), {IDBFactory} = await import('fake-indexeddb');
   const list = only.length ? only : Object.keys(PAGES), out = join(folder, 'plain'), cards = join(folder, 'og', 'page');
@@ -174,6 +185,12 @@ async function main(folder, only) {
     } catch (e) { warn(`${META[k][0]}: its preview card failed (${e.message})`); }
     x.card = existsSync(join(cards, k + '.png'));
     writeFileSync(f, JSON.stringify(x)); n++;
+    if (k === 'siting') {
+      // the report needs the 30 days of battery revenue as well, which this page asks for a moment after it opens
+      let R = null; await until(() => { try { R = T.exampleReport(); } catch (e) { process.stderr.write('example report: ' + e.message + '\n'); } return R; }, 60e3);
+      if (R) { writeFileSync(join(out, 'example.json'), JSON.stringify({v: PLAIN_V, made: x.made, to, html: examplePage(R, T.EXREP.label)})); console.log(`Example site report: ${(R.length / 1024).toFixed(0)} KB`); }
+      else warn(`The example site report was not made: battery revenue did not load${existsSync(join(out, 'example.json')) ? ', so the earlier one was kept' : ''}`);
+    }
     console.log(`${META[k][0]}: ${x.html.replace(/<[^>]*>/g, ' ').split(/\s+/).length} words, ${(x.html.length / 1024).toFixed(0)} KB`);
   }
   console.log(`Saved ${n} of ${list.length} plain pages in ${out}`);

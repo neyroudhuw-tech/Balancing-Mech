@@ -5,6 +5,8 @@
 // Five pages also have a plain address of their own (PLAIN_PAGES), written by scripts/plain-daily.mjs from the page itself,
 // so their words and figures are the site's own. The daily pages and the league tables are in pages.mjs.
 export const PLAIN_PAGES = {siting: '/where-to-build', evidence: '/what-needs-fixing', batteries: '/battery-revenue', checks: '/how-we-check-figures', pro: '/pro'};
+// a real, dated site report for one place, made by the same job, to read before entering anything
+export const EXAMPLE = '/example-site-report';
 export const plainKey = path => Object.keys(PLAIN_PAGES).find(k => PLAIN_PAGES[k] === path.replace(/\/$/, '')) || null;
 
 // by menu key: [name in the menu, title, description]. A new page needs a row (the tests check).
