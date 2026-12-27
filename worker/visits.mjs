@@ -10,7 +10,8 @@
 // Read the counts with `npm run visits` (scripts/visits.mjs). Whether a visitor is a person or a robot, and the pages they
 // open, are counted apart, in visitors.mjs.
 
-import {pages, previewDay, withPreview} from './pages.mjs';
+import {pages, pageHead} from './pages.mjs';
+import {withPage, plainKey} from './plain.mjs';
 import {ranged} from './films.mjs';
 import {usePoint, loadPage, visitPing, visitorsPage} from './visitors.mjs';
 import proxy from '../proxy.js';
@@ -30,7 +31,7 @@ export async function visitPoint(req, salt, now = new Date()) {
 }
 
 // a page load: GET of the page itself that the browser shows as a document (304: it showed the copy it already had)
-const isPage = p => PAGES.has(p) || /^\/(day|station|league)(\/|$)/.test(p);
+const isPage = p => PAGES.has(p) || /^\/(day|station|league)(\/|$)/.test(p) || !!plainKey(p);
 export const isPageLoad = (req, res) => req.method === 'GET' && isPage(new URL(req.url).pathname) && (res.status === 200 || res.status === 304) &&
   (req.headers.get('sec-fetch-dest') === 'document' || /text\/html/.test(req.headers.get('accept') || ''));
 
@@ -64,8 +65,8 @@ export function toHttps(req) {
 // The dashboard, sent again only when it has changed: a browser that already has this version is told so (304) and
 // keeps its copy. The version is the file's tag, and also the time of the deploy (CF_VERSION in wrangler.toml), because
 // Cloudflare removes the tag from a page it adds its bot script to. The time is matched exactly, not as "or later", so
-// going back to an earlier deploy is a change too. Robots always get the whole page: the link preview in it is set to
-// the day (withPreview), which this version leaves out.
+// going back to an earlier deploy is a change too. Robots always get the whole page: its title, preview and plain copy
+// are set to the page the link opens on (withPage), which this version leaves out.
 const weak = t => (t || '').trim().replace(/^W\//, '');
 async function dashboard(req, env) {
   const ask = new Request(req);
@@ -82,8 +83,8 @@ async function dashboard(req, env) {
     await res.body?.cancel();
     return new Response(null, {status: 304, headers: h});
   }
-  const x = await previewDay(req, env);
-  return new Response(x ? withPreview(await res.text(), x) : res.body, {status: 200, headers: h});
+  const x = await pageHead(req, env).catch(e => { console.error('page head:', e); return null; });
+  return new Response(x ? withPage(await res.text(), x) : res.body, {status: 200, headers: h});
 }
 
 // The Worker's fetch: the page and its files come from app/ (env.ASSETS), everything else goes to the proxy.
@@ -103,8 +104,8 @@ export async function route(req, env, ctx, proxyHandle) {
   // the films, in the parts a browser asks for (worker/films.mjs)
   if (env.ASSETS && path.startsWith('/films/')) return secured(await ranged(req, await env.ASSETS.fetch(req)));
   if (env.ASSETS && !path.startsWith('/proxy/')) {
-    // the daily pages (worker/pages.mjs), else the page and its files from app/, with the dashboard's link preview
-    // set to the day it opens on
+    // the plain pages (worker/pages.mjs), else the site's file and the rest of app/, its title, link preview and plain
+    // copy set to the page the link opens on
     const res = await pages(req, env).catch(e => { console.error('pages:', e); return null; }) ||
       await (PAGES.has(path) && req.method === 'GET' ? dashboard(req, env) : env.ASSETS.fetch(req));
     if ((env.VISITS || env.USE) && isPageLoad(req, res)) {

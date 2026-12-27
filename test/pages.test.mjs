@@ -1,9 +1,13 @@
 // The daily pages: the snapshot job's sums (scripts/snapshot-daily.mjs) and the Worker's pages (worker/pages.mjs)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {aggregate, findingsFile, FIND_LOG, FIND_SET, daysToLoad, headline, cardHtml, safeKey, winterOf} from '../scripts/snapshot-daily.mjs';
+import {readFileSync} from 'node:fs';
+import {JSDOM} from 'jsdom';
+import {aggregate, findingsFile, FIND_LOG, FIND_SET, daysToLoad, headline, cardHtml, pageCardHtml, safeKey, winterOf} from '../scripts/snapshot-daily.mjs';
+import {PAGES, plainOf, plainHref, readPage} from '../scripts/plain-daily.mjs';
 import {route} from '../worker/visits.mjs';
-import {dayPage, withPreview} from '../worker/pages.mjs';
+import {dayPage} from '../worker/pages.mjs';
+import {META, PLAIN_PAGES, pageOf, plainKey, withPage} from '../worker/plain.mjs';
 
 const st = (k, n, f, off, bid, extra = {}) => ({k, n, f, r: '_P', o: 'Owner ' + k, l: 'Lead ' + k, off, bid, ov: off / 100, oc: off, bv: Math.abs(bid) / 50, ...extra});
 const day = (D, sts, extra = {}) => ({v: 1, D, made: D + 'T08:00Z', finding: `NESO paid on ${D}`, sub: 'Biggest earner: <Seabank>.', off: sts.reduce((a, s) => a + s.off, 0), bid: sts.reduce((a, s) => a + s.bid, 0),
@@ -93,6 +97,9 @@ test('pages: the preview card escapes names', () => {
 const A = aggregate(DAYS), files = {'/index.json': A.index, '/league.json': A.league, '/stations.json': A.stations, '/owners.json': {v: 1}, '/findings.json': findingsFile(DAYS, 'T')};
 for (const d of DAYS) files[`/days/${d.D}.json`] = d;
 for (const x of A.each) files[`/stations/${safeKey(x.k)}.json`] = x;
+// one of the five plain copies is saved, the others not yet
+files['/plain/siting.json'] = {v: 1, made: '2026-12-03T08:00Z', to: '2026-12-02', h1: 'Where a battery <could> go', lede: 'Region by region.', keys: [{l: 'Paid to turn down', v: '£62.7m', s: 'a year $1'}], card: true, html: '<section><h2>By region</h2><p>North Scotland: £49m.</p></section>'};
+const SITE_FILE = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8').replace(/<body[^]*/, m => m.slice(0, m.indexOf('>') + 1) + '<main>the app</main></body></html>');
 const PNG = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
 async function get(path, h = {}) {
   const real = globalThis.fetch, seen = [];
@@ -101,13 +108,13 @@ async function get(path, h = {}) {
     assert.deepEqual(o?.cf?.cacheTtlByStatus, {'200-299': 600, '404': 30, '500-599': 0}, 'a missing file is kept only briefly');
     if (!u.startsWith('https://snap.test/')) throw new Error('unexpected fetch ' + u);
     const p = u.slice('https://snap.test'.length);
-    if (p === '/og/2026-12-02.png') return new Response(PNG);
+    if (p === '/og/2026-12-02.png' || p === '/og/page/siting.png') return new Response(PNG);
     return files[p] ? new Response(JSON.stringify(files[p])) : new Response('404', {status: 404});
   };
   try {
     const env = {SNAP_URL: 'https://snap.test', ASSETS: {fetch: async req => {
       const p = new URL(req.url).pathname;
-      if (p === '/' || p === '/index.html') return new Response('<!DOCTYPE html><meta property="og:title" content="ConstraintIQ: x"><meta property="og:description" content="d"><meta property="og:image" content="https://constraintiq.uk/og.png">', {headers: {'content-type': 'text/html; charset=utf-8'}});
+      if (p === '/' || p === '/index.html') return new Response(SITE_FILE, {headers: {'content-type': 'text/html'}});
       if (p === '/og.png') return new Response('default card', {headers: {'content-type': 'image/png'}});
       return new Response('missing', {status: 404});
     }}};
@@ -190,7 +197,106 @@ test('pages: preview cards, and the dashboard previews the day it opens on', asy
   assert.match(r.text, /og:title" content="Mon, 30 Nov 2026: £1\.20m/);
   r = await get('/');
   assert.match(r.text, /og\/day\/2026-12-02\.png/, 'the latest day');
-  // nothing saved: the page as it is
-  assert.equal(withPreview('<meta property="og:title" content="x">', null), '<meta property="og:title" content="x">');
   assert.doesNotThrow(() => dayPage(DAYS[0], []));
+});
+
+// the head and plain copy the Worker sends with a link, as a reader that runs no script gets them
+const seen = html => { const d = new JSDOM(html).window.document, c = s => d.querySelector(s)?.getAttribute('content');
+  return {title: d.title, desc: c('meta[name="description"]'), canon: d.querySelector('link[rel=canonical]')?.href, og: c('meta[property="og:title"]'), img: c('meta[property="og:image"]'), url: c('meta[property="og:url"]'), plain: d.querySelector('#plain'), h1: d.querySelector('#plain h1')?.textContent, first: d.body.firstElementChild?.id}; };
+
+test('plain pages: a link to a page says what that page is, with its own words first', async () => {
+  let x = seen((await get('/?p=siting')).text);
+  assert.equal(x.title, 'Where to build battery storage in Great Britain, region by region · ConstraintIQ');
+  assert.equal(x.og, x.title); assert.equal(x.desc, META.siting[2]);
+  assert.equal(x.canon, 'https://constraintiq.uk/where-to-build'); assert.equal(x.url, x.canon);
+  assert.equal(x.img, 'https://constraintiq.uk/og/page/siting.png');
+  assert.equal(x.first, 'plain'); assert.equal(x.h1, 'Where a battery <could> go');
+  assert.match(x.plain.textContent, /£62\.7m.*a year \$1.*North Scotland: £49m/s);
+  // no saved copy yet: the page still says what it is
+  x = seen((await get('/?p=pro')).text);
+  assert.match(x.title, /^ConstraintIQ Pro: /); assert.match(x.plain.textContent, /Coming soon/);
+  // the league tables and a day carry their own plain pages; the old names still work
+  x = seen((await get('/?p=owners')).text);
+  assert.equal(x.canon, 'https://constraintiq.uk/league'); assert.match(x.plain.textContent, /Moray East/);
+  x = seen((await get('/?p=day&date=2026-12-01')).text);
+  assert.equal(x.canon, 'https://constraintiq.uk/day/2026-12-01'); assert.match(x.title, /^Tue, 1 Dec 2026/); assert.match(x.plain.textContent, /Damhead Creek/);
+  x = seen((await get('/?date=2026-11-30')).text);
+  assert.equal(x.canon, 'https://constraintiq.uk/day/2026-11-30'); assert.match(x.img, /day\/2026-11-30\.png$/);
+  x = seen((await get('/?p=battrev')).text); assert.equal(x.canon, 'https://constraintiq.uk/battery-revenue');
+  // a page that needs its script says what it is and what can be read without it
+  x = seen((await get('/?p=europe')).text);
+  assert.equal(x.canon, 'https://constraintiq.uk/?p=europe'); assert.ok(x.plain.querySelector('a[href="/where-to-build"]'));
+  // Home, and a page the site doesn't have, are Home: its own words are in the file, so no copy is added
+  for (const p of ['/', '/?p=home', '/?p=nothing']) { x = seen((await get(p)).text); assert.match(x.title, /^ConstraintIQ \| /, p); assert.equal(x.canon, 'https://constraintiq.uk/', p); assert.equal(x.plain, null, p); assert.match(x.img, /day\/2026-12-02\.png$/, p); }
+});
+
+test('plain pages: five have an address of their own, in the sitemap and every footer', async () => {
+  const map = (await get('/sitemap.xml')).text;
+  for (const [k, p] of Object.entries(PLAIN_PAGES)) {
+    assert.ok(map.includes(`<loc>https://constraintiq.uk${p}</loc>`), p); assert.equal(plainKey(p), k); assert.equal(plainKey(p + '/'), k);
+    const {res, text} = await get(p);
+    assert.equal(res.status, 200, p); assert.match(res.headers.get('content-security-policy'), /default-src 'none'/, p);
+    assert.doesNotMatch(text, /<script(?! type="application\/ld\+json")/, p);
+    const x = seen(text); assert.equal(x.canon, 'https://constraintiq.uk' + p); assert.match(x.title, new RegExp('^' + META[k][1].slice(0, 12).replace(/[?.]/g, '\\$&')), p);
+    assert.ok(text.includes(`href="/?p=${k}"`), 'a way to the live page');
+    for (const q of Object.values(PLAIN_PAGES)) assert.ok(text.includes(`<a href="${q}">`), `${p} links to ${q}`);
+  }
+  // a saved copy: escaped, dated, kept 10 minutes; one not made yet is asked for again soon
+  let r = await get('/where-to-build');
+  assert.match(r.text, /Where a battery &lt;could&gt; go/); assert.match(r.text, /Figures saved 2026-12-03 08:00 UTC, with days to/); assert.match(r.res.headers.get('cache-control'), /max-age=600/);
+  r = await get('/pro'); assert.match(r.res.headers.get('cache-control'), /max-age=30/);
+  r = await get('/og/page/siting.png'); assert.deepEqual(new Uint8Array(await r.res.arrayBuffer()), PNG);
+  r = await get('/og/page/pro.png'); assert.equal(await r.res.text(), 'default card');
+  // the example site report: a link to Where to build until it is made, then the report as it is, with the pages' own policy
+  assert.ok(map.includes('<loc>https://constraintiq.uk/example-site-report</loc>')); assert.match((await get('/where-to-build')).text, /<a href="\/example-site-report">/);
+  r = await get('/example-site-report'); assert.equal(r.res.status, 200); assert.match(r.text, /being made/); assert.match(r.res.headers.get('cache-control'), /max-age=30/);
+  files['/plain/example.json'] = {v: 1, html: '<!DOCTYPE html><title>Example</title><h1>Site screen</h1>'};
+  r = await get('/example-site-report/'); assert.match(r.text, /<h1>Site screen<\/h1>/); assert.match(r.res.headers.get('content-security-policy'), /default-src 'none'/); assert.match(r.res.headers.get('cache-control'), /max-age=600/);
+  delete files['/plain/example.json'];
+  for (const p of ['/og/page/nothing.png', '/og/page/constructor.png']) assert.notEqual((await get(p)).res.status, 200, p);
+});
+
+test('plain pages: every page in the menu has a title and description of its own', () => {
+  const html = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8'), d = new JSDOM(html.replace(/<script[^]*?<\/script>/g, '')).window.document;
+  const keys = [...d.querySelectorAll('#side a[data-key]')].map(a => a.dataset.key).filter(k => k !== 'home' && k !== 'admin');
+  assert.ok(keys.length > 15); assert.deepEqual([...keys].sort(), Object.keys(META).sort(), 'one row per menu page');
+  assert.deepEqual(Object.keys(PAGES).sort(), Object.keys(PLAIN_PAGES).sort());
+  for (const [k, [name, title, desc]] of Object.entries(META)) {
+    assert.equal(name, d.querySelector(`#side a[data-key="${k}"] .nt`).textContent.trim(), `${k}: the menu's own name`);
+    assert.ok(title.length <= 75 && desc.length >= 70 && desc.length <= 220, `${k}: ${title.length}, ${desc.length}`);
+    assert.doesNotMatch(title + desc, /[—]|because/, k);
+  }
+  assert.equal(new Set(Object.values(META).map(m => m[1])).size, Object.keys(META).length); assert.equal(new Set(Object.values(META).map(m => m[2])).size, Object.keys(META).length);
+  // the page's own title is what its script calls Home
+  assert.equal(html.match(/const HOME_TITLE='([^']+)'/)[1], d.title);
+  assert.equal(pageOf('https://x/?p=products'), 'data'); assert.equal(pageOf('https://x/?tab=units'), 'overview'); assert.equal(pageOf('https://x/?p=constructor'), null); assert.equal(pageOf('https://x/?utm=1'), null);
+  // only the head is changed, and a file with no body comes back as it was
+  const h = '<head><title>a</title><meta property="og:title" content="b"></head><body class="x"><p content="b">£1 <title>c</title></p></body>';
+  assert.equal(withPage(h, {title: 'T $& "q"', plain: '<p>$1</p>'}), '<head><title>T $&amp; &quot;q&quot;</title><meta property="og:title" content="T $&amp; &quot;q&quot;"></head><body class="x">\n<article id="plain"><p>$1</p></article><p content="b">£1 <title>c</title></p></body>');
+  assert.equal(withPage('nothing', {title: 'x'}), 'nothing');
+});
+
+test('plain pages: a page read as plain HTML keeps its words, tables and links, and nothing else', () => {
+  const el = h => new JSDOM(`<main>${h}</main>`).window.document.querySelector('main');
+  const one = (h, o) => plainOf(el(h), o).replace(/\n/g, '');
+  assert.equal(one('<h2>A &lt;b&gt;</h2><p>One <b>two</b><script>x()</script><button>Go</button></p>'), '<h2>A &lt;b&gt;</h2><p>One <b>two</b></p>');
+  assert.equal(one('<h2>Gone</h2><svg><text>drawn</text></svg><h2>Kept</h2><p>x</p>'), '<h2>Kept</h2><p>x</p>', 'a heading with nothing under it says nothing');
+  assert.equal(one('<h2>Kept</h2><p>x</p><h2 id="c">Cut</h2><p>y</p><h3>z</h3><p>z</p><h2>Also kept</h2><p>w</p>', {cut: ['#c']}), '<h2>Kept</h2><p>x</p><h2>Also kept</h2><p>w</p>');
+  assert.equal(one('<h2>Over time, a year</h2><p>y</p><h2>Kept</h2><p>w</p>', {cut: ['Over time']}), '<h2>Kept</h2><p>w</p>');
+  // a table: a column of buttons goes, the first rows are said to be the first, a code stands apart from its name
+  const t = one(`<div><table><thead><tr><th>Station</th><th class="num">Money</th><th></th></tr></thead><tbody><tr><td><b>Seabank</b><span class="code">SEAB</span></td><td class="num">£1</td><td><button>See</button></td></tr><tr hidden data-more-of="k"><td>Other</td><td>£2</td><td></td></tr></tbody></table></div><div class="btnrow"><button data-more="k" data-total="2" data-what="stations">Show all</button></div>`);
+  assert.equal(t, '<div class="scroll"><table><thead><tr><th>Station</th><th class="n">Money</th></tr></thead><tbody><tr><td><b>Seabank</b> SEAB</td><td class="n">£1</td></tr></tbody></table></div><p class="muted small">The first 1 of 2 stations; the rest are on the live page.</p>');
+  assert.match(one('<table id="e"><tr><td><button>AGWS</button>, <button>DGWS</button></td></tr></table>', {asText: '#e button'}), /<td>AGWS, DGWS<\/td>/);
+  // numbered headings are not numbered twice, and a label that repeats its word is left out
+  assert.equal(one('<ol><li><h3>1. First</h3><p>x</p></li></ol>'), '<ul><li><h3>1. First</h3><p>x</p></li></ul>');
+  assert.equal(one('<p>Wholesale (estimate) <span class="dq">ESTIMATED</span></p><p>·</p>'), '<p>Wholesale (estimate)</p>');
+  assert.equal(one('<p>£5 <span class="dq">INDICATIVE</span></p>'), '<p>£5 (indicative)</p>');
+  assert.equal(one('<p class="small muted">Loading 30 days…</p><p>x</p>'), '<p>x</p>');
+  // links: to a plain page where there is one, never a script address
+  assert.equal(plainHref('?p=siting'), '/where-to-build'); assert.equal(plainHref('?p=siting&ex=1'), '/?p=siting&ex=1'); assert.equal(plainHref('https://a.uk/x'), 'https://a.uk/x');
+  assert.equal(plainHref('javascript:alert(1)'), null); assert.equal(plainHref('#part'), null); assert.equal(plainHref(null), null);
+  assert.equal(one('<p><a href="javascript:x">go</a> <a href="?p=pro">Pro</a></p>'), '<p>go <a href="/pro">Pro</a></p>');
+  const r = readPage(el('<h1>Title</h1><p class="lede">Lede.</p><div class="keys"><div class="mfig"><div>Paid</div><div>£1m</div><div>a day</div></div></div><h2>A</h2><p>x</p>'), {}, new Date('2026-12-27T08:00:00Z'));
+  assert.deepEqual(r, {v: 1, made: '2026-12-27T08:00Z', h1: 'Title', lede: 'Lede.', keys: [{l: 'Paid', v: '£1m', s: 'a day'}], html: '<section><h2>A</h2>\n<p>x</p></section>'});
+  assert.ok(!pageCardHtml({name: 'N', h1: '<script>x', keys: [['£1', 'paid']], path: '/pro'}, 'M0 0', '').includes('<script>'));
 });

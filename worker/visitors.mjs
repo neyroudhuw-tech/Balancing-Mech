@@ -10,13 +10,15 @@
 // No address, no browser name, no full link, nothing typed or searched for, and nothing kept in the visitor's browser.
 import {CSS, esc, dayWords} from './pages.mjs';
 import {visitorCode, isBot} from './visits.mjs';
+import {META, PLAIN_PAGES, plainKey} from './plain.mjs';
 
 // the pages the site may name (the menu's keys): anything else is refused, so no free text can get into the counts
 export const USE_PAGES = {home: 'Home', overview: 'Command Centre', live: 'Live grid', day: 'Daily settlement', forecasts: '48h forecasts', evidence: 'What needs fixing',
   siting: 'Where to build', batteries: 'Battery revenue', owners: 'League tables', gaslink: 'Gas link', checks: 'How we check figures', europe: 'Europe', insights: 'Insights', compare: 'Compare days',
   area: 'Your area', builder: 'Dashboard builder', alerts: 'Alerts', data: 'Data products', guide: 'Balancing and your bill', about: 'Privacy, terms and sources', pro: 'ConstraintIQ Pro'};
 // the plain pages, which run no script and so can't say they were used
-const PLAIN = {'plain-day': 'Page for one day', 'plain-station': 'Page for one station', 'plain-league': 'League tables (plain page)'};
+const PLAIN = {'plain-day': 'Page for one day', 'plain-station': 'Page for one station', 'plain-league': 'League tables (plain page)',
+  ...Object.fromEntries(Object.keys(PLAIN_PAGES).map(k => ['plain-' + k, META[k][0] + ' (plain page)']))};
 const MAX_BODY = 200;
 
 // Networks that rent out servers. Cloudflare, Akamai and Fastly are left out: Apple's Private Relay sends people through them.
@@ -38,7 +40,7 @@ export async function usePoint(req, salt, event, page, auto = false, now = new D
     doubles: [1, Math.floor(now / 1000)], indexes: [visitor || 'anon']};
 }
 // the page a load is for
-export const loadPage = path => { const m = path.match(/^\/(day|station|league)(\/|$)/); return m ? 'plain-' + m[1] : 'site'; };
+export const loadPage = path => { const m = path.match(/^\/(day|station|league)(\/|$)/); const k = m ? m[1] : plainKey(path); return k ? 'plain-' + k : 'site'; };
 
 // POST /visit {e, p, a}: only from this site's own page, small, and with a page the site has
 export async function visitPing(req, env, limit) {

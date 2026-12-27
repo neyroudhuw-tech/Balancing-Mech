@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-5yUiYI4WLferlUpsNzwcmwLbSKlsJuQJpSTfvPyJ+xM=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-9H/T362cXo2j1NsixNSAWfVtHoX9s7dl4sm26z/9FmA='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-Hg39TIgBypekJwWrNtRR18Q8leJkWP5K/c/DHHlNjZ4=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-NwMmngll+jQ9To8ZDZdmTZ68wGyJFlKEJj8l2Oxwxsc='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
 <title>ConstraintIQ | GB Electricity Constraints, Balancing Costs and Opportunities</title>
 <meta name="description" content="Explore Britain&#8217;s electricity constraints, balancing costs, generation, battery opportunities and network intelligence. Independent analysis bringing fragmented energy data together to support better decisions.">
 <meta name="theme-color" content="#0a4a35">
@@ -17,8 +17,12 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ConstraintIQ: where Britain&#8217;s grid is constrained, what it costs and where the opportunities are, with a map of Great Britain">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://constraintiq.uk/">
 <script>try{const t=localStorage.getItem('bmw_theme');if(t==='dark'||t==='auto')document.documentElement.dataset.theme=t}catch(e){}
-try{const q=new URLSearchParams(location.search),p=q.get('p');if(p?p!=='home':['date','thr','flag','map','st','lens','tab'].some(k=>q.has(k)))document.documentElement.classList.add('deep')}catch(e){}</script>
+try{const q=new URLSearchParams(location.search),p=q.get('p');if(p?p!=='home':['date','thr','flag','map','st','lens','tab'].some(k=>q.has(k)))document.documentElement.classList.add('deep')}catch(e){}
+// The Worker puts a plain copy of the page a link opens on first in the body, for readers that don't run the script below. It
+// is hidden here and taken out when that script starts; if it never starts, the plain copy is what you see.
+document.documentElement.classList.add('js');document.addEventListener('DOMContentLoaded',()=>{if(document.getElementById('plain'))document.documentElement.classList.remove('js','deep')});</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%231d2b36%27/%3E%3Cpath d=%27M9 2 4 9h3l-1 5 5-7H8z%27 fill=%27%23f2b632%27/%3E%3C/svg%3E">
 <style>
 /* Fonts ship with the app (app/fonts, SIL Open Font License), so nothing is fetched from Google and the page
@@ -98,7 +102,7 @@ p,li,dd{overflow-wrap:break-word}ul.notes li,ol.notes li{overflow-wrap:anywhere}
 .why{font-size:13.5px;line-height:1.5;color:var(--ink2);margin:10px 0 0;max-width:62ch}
 .why b{color:var(--ink);font-weight:600}
 .rankctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.rankctl[hidden]{display:none}
-.rankctl input{flex:1 1 260px;max-width:440px}
+.rankctl input{flex:1 1 260px;max-width:440px}.rankctl input[type=checkbox]{flex:none}
 .medal{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-weight:700;font-size:13px;color:var(--bg);background:var(--offer)}
 .medal.m2{background:color-mix(in srgb,var(--offer) 68%,var(--bg))}
 .medal.m3{background:color-mix(in srgb,var(--offer) 40%,var(--bg));color:var(--ink)}
@@ -300,7 +304,7 @@ body.mapmax{overflow:hidden}
 .rg .dn{display:flex;justify-content:flex-end}.rg .dn span{background:var(--bid);border-radius:4px 0 0 4px}
 .rg .up span{background:var(--offer);border-radius:0 4px 4px 0}
 .rg span{display:block;height:22px}
-.rg .hd{font-size:14px;font-weight:600;color:var(--ink2)}
+.rg .hd{height:auto;font-size:14px;font-weight:600;color:var(--ink2)}
 .rg .row{display:contents}
 /* lists */
 ol.mini{list-style:none;margin:0;padding:0}
@@ -348,8 +352,8 @@ body{display:grid;grid-template-columns:248px minmax(0,1fr);align-items:start}
 .dsst{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid currentColor;color:var(--ink2);white-space:nowrap}
 .dsst.ok{color:var(--ok)}.dsst.bad,.dsst.behind{color:var(--crit-ink)}
 .dq{display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.04em;line-height:1.5;padding:0 6px;border-radius:4px;border:1px solid currentColor;color:var(--ink2);white-space:nowrap;vertical-align:1px}
-.hmday .dq{color:#fff;border-color:rgba(255,255,255,.55)}.dq-actual{color:var(--ok)}.dq-indicative{color:var(--link)}.dq-inferred,.dq-unverified{border-style:dashed;color:var(--crit-ink)}
-.dqrec{margin:6px 0}.dqrec>summary{cursor:pointer}.dqrec .pmeta{margin-top:6px}.dqleg td:first-child{white-space:nowrap}
+.hmday .dq,#findDq .dq{color:#fff;border-color:rgba(255,255,255,.55)}.dq-actual{color:var(--ok)}.dq-indicative{color:var(--link)}.dq-inferred,.dq-unverified{border-style:dashed;color:var(--crit-ink)}
+#findDq .dq{vertical-align:middle;letter-spacing:.04em}.dqrec{margin:6px 0}.dqrec>summary{cursor:pointer}.dqrec .pmeta{margin-top:6px}.dqleg td:first-child{white-space:nowrap}
 .calc{border-top:1px solid var(--line);padding:6px 0}.calc h3{margin:8px 0 2px;font-size:15px}.calc.on{outline:2px solid var(--link);outline-offset:4px}
 .apiex{margin:10px 0 16px}.apiex pre,#exCsv{white-space:pre-wrap;word-break:break-all;background:var(--canvas);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;margin:4px 0}
 .pcard{display:flex;flex-direction:column;gap:6px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card);color:inherit;font:inherit;cursor:pointer}
@@ -358,7 +362,7 @@ body{display:grid;grid-template-columns:248px minmax(0,1fr);align-items:start}
 .pcard .cov{font-size:12.5px;color:var(--ink2);margin-top:auto;padding-top:4px}.pcard .cov.ok::before{content:'● ';color:var(--good)}
 .pcard .cov.no::before{content:'○ '}
 .catgrp p{margin:2px 0 0;max-width:72ch}
-.linkbtn{border:0;background:none;padding:0;min-height:0;font-size:14px;font-weight:500;color:var(--link);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.linkbtn{border:0;background:none;padding:0;text-align:left;min-height:0;font-size:14px;font-weight:500;color:var(--link);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .product h1{font-size:clamp(28px,3vw,40px);margin:4px 0 8px}
 .product h2{margin-top:30px}
 .pmeta{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;font-size:14px;margin:16px 0;max-width:110ch}
@@ -488,11 +492,11 @@ pre.adlog{max-height:380px;overflow:auto;font-size:12px;line-height:1.45;backgro
 .guide details p{max-width:75ch;line-height:1.55;margin:6px 0 12px}
 .gloss dt{font-weight:600;margin-top:10px}.gloss dd{margin:2px 0 0;color:var(--ink2)}
 /* the Pro preview */
-.pvbtn{display:inline-flex;align-items:center;padding:0 18px;border-radius:10px;font-weight:600;text-decoration:none}.guide a.pvbtn{color:#06291e}#proBody .hero .lede{color:rgba(255,255,255,.88);margin-top:14px;max-width:62ch}#proBody h2{margin-bottom:10px}#proBody h3{margin-top:26px}#proBody .gcard h3{margin-top:0}#proBody .gcard .gbig{font-size:24px;line-height:1.2;margin:8px 0 10px}#proBody .gcards{margin:14px 0 24px}.guide a.pvbtn.exstart{background:var(--greenD);color:#fff;min-height:44px}#proBody .muted{margin:12px 0}.pvnote{font-size:14px;margin:10px 0 0}
+.pvbtn{display:inline-flex;align-items:center;padding:0 18px;border-radius:10px;font-weight:600;text-decoration:none}.guide a.pvbtn{color:#06291e}.guide a.hmo.pvbtn,#proBody .hero .pvnote a{color:#fff}#proBody .hero .lede{color:rgba(255,255,255,.88);margin-top:14px;max-width:62ch}#proBody h2{margin-bottom:10px}#proBody h3{margin-top:26px}#proBody .gcard h3{margin-top:0}#proBody .gcard .gbig{font-size:24px;line-height:1.2;margin:8px 0 10px}#proBody .gcards{margin:14px 0 24px}.guide a.pvbtn.exstart{background:var(--greenD);color:#fff;min-height:44px}#proBody .muted{margin:12px 0}.pvnote{font-size:14px;margin:10px 0 0}
 .pvsvg{display:block;width:100%;min-width:860px}.pvsvg text{font-size:14px;fill:var(--ink2)}.pvsvg .pvh{fill:var(--ink);font-weight:600;font-size:15px}.pvg{stroke:var(--line)}.pva{stroke:var(--ink);stroke-width:3}
 .legend i.pvk{height:3px;background:var(--ink)}
 .pvgrid{min-width:900px;font-size:14px;border-collapse:collapse}.pvgrid th{text-align:left;white-space:nowrap;font-weight:400;padding:4px 10px 4px 0}.pvgrid thead tr:first-child th{font-weight:600;padding-left:6px}.pvgrid thead tr+tr th+th{text-align:center;padding:4px 0}.pvgrid tbody th{text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)}.pvgrid td{text-align:center;padding:9px 0;color:var(--ink);border:1px solid var(--card)}.pvgrid td.d{border-left:4px solid var(--card)}.pvgrid th.pvs{font-weight:600;padding-top:12px}
-.gsrc li{margin:8px 0;line-height:1.45}.guide a{color:var(--link)}
+.gsrc li{margin:8px 0;line-height:1.45}:where(main,#pgData) a{color:var(--link)}.guide a{color:var(--link)}
 .gbsuos{max-width:80ch}.gbsuos dt{font-weight:600;margin-top:10px}.gbsuos dd{margin:2px 0 0;color:var(--ink2);line-height:1.5}
 .grates tr.on td,.gsplit tr.on td{background:var(--mist)}
 .gassume{margin-top:16px;max-width:85ch}.gassume li{margin:4px 0;line-height:1.45}.gtech{margin-top:14px}
@@ -599,7 +603,7 @@ h1,.h1{letter-spacing:-.025em}h2{letter-spacing:-.015em}
   background:radial-gradient(120% 140% at 100% 0%,rgba(0,214,125,.45) 0%,rgba(0,214,125,0) 55%),linear-gradient(135deg,#06291e 0%,#0a4a35 55%,#00804b 100%)}
 .band.hero .muted,.band.hero .kick{color:rgba(255,255,255,.72)}
 .est{font-style:italic;color:var(--ink2)}
-.scrpick{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.scrform{display:flex;gap:8px;align-items:flex-end}.scrform input{min-width:260px}@media(max-width:640px){.scrform{width:100%}.scrform label{flex:1;min-width:0}.scrform input{min-width:0;width:100%}}.asm{margin-top:18px}.asmh{margin:18px 0 6px;font-size:15px}.asmsrc{margin-top:2px}table.asmt td{vertical-align:top}.scrbox{border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:18px 0;background:var(--mist)}.scrbox h2{margin-top:0}.scrk{margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
+.scrpick{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.scrform{display:flex;gap:8px;align-items:flex-end}.scrform input{min-width:260px}@media(max-width:640px){.scrform{width:100%}.scrform label{flex:1;min-width:0}.scrform input{min-width:0;width:100%}}.cmpnow{color:var(--link)}.cmpch{font-weight:500}.asm{margin-top:18px}.asmh{margin:18px 0 6px;font-size:15px}.asmsrc{margin-top:2px}table.asmt td{vertical-align:top}.scrbox{border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:18px 0;background:var(--mist)}.scrbox h2{margin-top:0}.scrk{margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
 /* Home: the pitch, the day's brief, three ways in */
 .hmtop{display:flex;flex-wrap:wrap;gap:28px 40px;align-items:flex-end}.hmtop>div:first-child{flex:999 1 520px;min-width:0}
 .hmtop h1{font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-size:clamp(30px,3.6vw,48px);line-height:1.1;margin:6px 0 0;max-width:22em}
@@ -674,7 +678,7 @@ h1,.h1{letter-spacing:-.025em}h2{letter-spacing:-.015em}
 .lfigs .lpages button{background:none;border:0;padding:0 2px;min-height:0;color:#fff;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .whyt{display:none;margin:10px 0 0;min-height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--canvas);color:var(--ink2);font-size:12.5px;font-weight:600;cursor:pointer}
 #pgData.lens-dense[data-view=day] .whyt{display:inline-flex;align-items:center;gap:6px}
-#pgData.lens-dense[data-view=day] .why:not(.open){display:none}
+#pgData.lens-dense[data-view=day] .whyt+.why:not(.open){display:none}
 @media(max-width:1000px){.lfigs .figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hero .fig-s,.hero .fig-cmp,#figNote{color:rgba(255,255,255,.78);opacity:1}
 .hero button{color:#fff;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.06)}
@@ -802,6 +806,7 @@ body.rail .theme{flex-direction:column}
 .daystep{display:inline-flex;align-items:flex-end;gap:4px}.daystep>button{min-height:38px;padding:0 10px;font-size:18px}
 /* Command Centre */
 #pgData[hidden]{display:none!important}
+html.js #plain{display:none}html:not(.js) #plain{max-width:1040px;margin:0 auto;padding:24px 16px}html:not(.js) #plain~*{display:none}#plain td,#plain th{text-align:left;padding:4px 10px 4px 0;vertical-align:top}#plain .figs{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;background:none;overflow:visible}#plain .fig{background:var(--card);border:1px solid var(--line);border-radius:12px}#plain .fig b{font-size:22px}#plain .fig span{font-size:13px}
 html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
 #pgData[data-view=overview]{display:grid;grid-auto-flow:row dense;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:clamp(10px,1.2vw,16px)}
 #pgData[data-view=overview]>*{grid-column:1/-1;order:7;min-width:0}
@@ -851,6 +856,14 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
 .cctabs button[aria-selected=true],.cctabs button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .cctabs.sm button{padding:5px 11px;font-size:12.5px}
 #ccTabs{position:sticky;top:0;z-index:5;background:var(--canvas);padding:8px 4px;margin:6px 0 0}
+/* phones: the parts of a long section that come after its main point sit behind a button that names them, tables show their
+   first rows, notes on why are folded and a chart's tools are one sliding row. Wider screens show everything as it is. */
+.pfb,.prb{display:none}
+@media(max-width:640px){.pfb{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;margin:14px 0 0;min-height:44px}.pfb::after{content:"+";font-weight:600}.pfb[aria-expanded=true]::after{content:"−"}.pf:not(.open){display:none}
+.prb:not([hidden]){display:inline-block;margin:8px 0 0}:is(.pr3,.pr5):not(.open) tbody tr:nth-child(n+6),:is(.pr3,.pr5):not(.open)>li:nth-child(n+6),.pr3:not(.open) tbody tr:nth-child(n+4),.pr3:not(.open)>li:nth-child(n+4){display:none}
+#pgData .whyt{display:inline-flex;align-items:center;min-height:36px}#pgData .whyt+.why:not(.open){display:none}
+.icbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.icbar::-webkit-scrollbar{display:none}.icbar>*{flex:none}.icleg,.icshare{flex-wrap:nowrap;margin-left:0}}
+.quad>.pf{display:contents}@media(max-width:640px){.quad>.pf.open{display:grid;gap:inherit}.quad>.pf:not(.open){display:none}}
 @media(max-width:640px){#ccTabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#ccTabs::-webkit-scrollbar{display:none}#ccTabs button{flex:none}}
 [data-more]{margin-bottom:14px}
 .xbadge{display:inline-block;padding:1px 6px;border-radius:6px;background:color-mix(in srgb,var(--offer) 18%,var(--card));color:var(--ink);font-size:11.5px;font-weight:600}
@@ -1052,7 +1065,7 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
 <section class="band hero" id="hero"><div class="wrap">
   <label class="slens" id="slensL"><span class="sl">I'm here for</span><select id="sideLens" aria-label="I'm here for: puts those sections first on this page"></select></label>
   <div class="kick" id="kick">Loading…</div>
-  <h2 class="h1" id="finding">Loading the day…</h2>
+  <h2 class="h1"><span id="finding">Loading the day…</span> <span id="findDq"></span></h2>
   <p class="sub" id="subline"></p>
   <div class="figs" id="figs"></div>
   <p id="figNote" aria-live="polite"></p>
@@ -1086,8 +1099,8 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
     <label class="grow">Search <input type="search" id="spiQ" placeholder="BM unit, station, owner or lead party" autocomplete="off"></label>
     <button type="button" class="ghost" id="spiCsv">Download CSV</button>
   </div>
-  <div id="spiSum"></div>
-  <div id="spiBody"><p class="small muted">Loading the day…</p></div>
+  <div id="spiSum" class="pr5"></div><button type="button" class="ghost prb" data-prb="spiSum" aria-expanded="false" hidden></button>
+  <button type="button" class="ghost pfb" data-pf="spi" aria-controls="pf-spi" aria-expanded="false">Show the units in this half-hour</button><div class="pf" id="pf-spi"><div id="spiBody"><p class="small muted">Loading the day…</p></div></div>
 </div></section>
 
 <section class="band" id="watchSec" data-tab="units" hidden><div class="wrap">
@@ -1113,13 +1126,13 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
     <label class="chk small" title="Of the 12 units paid most to turn up, those paid in half-hours their own plan (physical notification) had them at zero. A zero plan is not proof of anything."><input type="checkbox" id="rankZero">Paid with no plan to run</label>
     <select id="rankSort" aria-label="Sort stations by"><option value="paid">Sort by: paid</option><option value="owner">Sort by: owner</option><option value="x">Sort by: × market</option><option value="price">Sort by: average £/MWh</option><option value="vol">Sort by: MWh</option><option value="name">Sort by: name</option></select>
   </div>
-  <div class="scroll"><table id="rank"></table></div>
-  <div class="btnrow" style="margin-top:12px">
+  <div class="scroll"><table id="rank" class="pr5"></table></div><button type="button" class="ghost prb" data-prb="rank" aria-expanded="false" hidden></button>
+  <button type="button" class="ghost pfb" data-pf="csv" aria-controls="pf-csv" aria-expanded="false">Show the downloads</button><div class="pf" id="pf-csv"><div class="btnrow" style="margin-top:12px">
     <button type="button" class="ghost" data-csv="units">Download all units (CSV)</button>
     <button type="button" class="ghost" data-csv="stations">Download stations (CSV)</button>
     <button type="button" class="ghost" data-csv="owners">Download owners (CSV)</button>
     <button type="button" class="ghost" data-csv="periods">Download half-hours (CSV)</button>
-  </div>
+  </div></div>
 </div></section>
 
 <section class="band" id="mapSec"><div class="wrap"><div class="mapwrap">
@@ -1136,17 +1149,17 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
   <div class="livebar" id="liveBar" aria-live="polite" hidden></div>
   <div class="maplay">
     <div class="mapbox" id="map"></div>
-    <div class="mside"><div class="mkey" id="mapKey"></div><div class="mpanel" id="mapPanel" role="region" aria-label="Station details" aria-live="polite" hidden></div><ol class="mini" id="mapList" role="listbox" aria-label="Biggest on the map: choose one for its details"></ol><p class="small muted" id="mapCov"></p></div>
+    <div class="mside"><button type="button" class="ghost pfb" data-pf="mapkey" aria-controls="pf-mapkey" aria-expanded="false">Show the map's key and filters</button><div class="pf" id="pf-mapkey"><div class="mkey" id="mapKey"></div></div><div class="mpanel" id="mapPanel" role="region" aria-label="Station details" aria-live="polite" hidden></div><ol class="mini pr3" id="mapList" role="listbox" aria-label="Biggest on the map: choose one for its details"></ol><button type="button" class="ghost prb" data-prb="mapList" aria-expanded="false" hidden></button><p class="small muted" id="mapCov"></p></div>
   </div>
 </div></div></section>
 
 <section class="band" id="battSec" data-tab="batteries"><div class="wrap">
   <h2>Batteries</h2>
-  <p class="lede">Grid batteries in the Balancing Mechanism: what NESO paid them, how their turning up compared with gas, and which took most for their size.</p>
+  <p class="lede">Grid batteries in the Balancing Mechanism: what NESO paid them, how their turning up compared with gas, and which took most for their size. This is one part of what they earn: most also trade in the wholesale market and are paid for response and reserve. <a href="?p=batteries" data-hmgo="batteries">Battery revenue</a> adds up all three.</p>
   <p class="sumline" id="battSum"></p>
   <div class="half">
     <div><h3>Turn up by half-hour: batteries vs gas (MWh)</h3><div class="legend"><span><i class="ln" style="background:var(--offer)"></i>Batteries</span><span><i class="ln" style="background:var(--bid)"></i>Gas (CCGT and OCGT)</span></div><div class="fig-box sm" id="cBatt" data-icday="1" data-iclabel="Turn up by half-hour: batteries against gas"></div><p class="why"><b>Why this matters:</b> batteries respond in seconds and burn no fuel, so where they do the turning up instead of gas, balancing should cost less. When gas does most of it while batteries sit idle, the industry calls the batteries "skipped". This chart shows who did the work, not why.</p></div>
-    <div><h3>Most paid for their size</h3><div class="scroll"><table class="sub" id="battRank"></table></div><p class="small muted" id="battNote"></p></div>
+    <div><h3>Most paid for their size</h3><div class="scroll"><table class="sub pr3" id="battRank"></table></div><button type="button" class="ghost prb" data-prb="battRank" aria-expanded="false" hidden></button><p class="small muted" id="battNote"></p></div>
   </div>
 </div></section>
 
@@ -1156,10 +1169,10 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
     <p class="lede">Bid cashflows. Positive means NESO paid the unit to reduce output; negative means the unit paid NESO back.</p>
     <p class="sumline" id="bidSum"></p>
     <div class="half" style="gap:24px">
-      <div><h3>NESO paid them</h3><ol class="mini" id="bidPaid"></ol></div>
-      <div><h3>They paid NESO</h3><ol class="mini" id="bidPaidBack"></ol></div>
+      <div><h3>NESO paid them</h3><ol class="mini pr3" id="bidPaid"></ol><button type="button" class="ghost prb" data-prb="bidPaid" aria-expanded="false" hidden></button></div>
+      <div><h3>They paid NESO</h3><ol class="mini pr3" id="bidPaidBack"></ol><button type="button" class="ghost prb" data-prb="bidPaidBack" aria-expanded="false" hidden></button></div>
     </div>
-    <p class="note"><b>Why would a station pay NESO?</b> When NESO turns a station down, the station buys back power it had already sold. If producing less saves it money, as a gas or biomass station saves fuel, it pays NESO roughly what it saved. If producing less costs it money, as a wind farm can lose subsidy on every unit it doesn't produce, NESO pays it instead. So the same kind of station can be on either side, depending on its costs and its subsidy contract.</p>
+    <button type="button" class="ghost pfb" data-pf="payback" aria-controls="pf-payback" aria-expanded="false">Show why a station would pay NESO</button><div class="pf" id="pf-payback"><p class="note"><b>Why would a station pay NESO?</b> When NESO turns a station down, the station buys back power it had already sold. If producing less saves it money, as a gas or biomass station saves fuel, it pays NESO roughly what it saved. If producing less costs it money, as a wind farm can lose subsidy on every unit it doesn't produce, NESO pays it instead. So the same kind of station can be on either side, depending on its costs and its subsidy contract.</p></div>
   </div>
   <div>
     <h2>North–south pattern</h2>
@@ -1174,28 +1187,29 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
   <button type="button" class="ghost" data-csv="trades">Download trades (CSV)</button></div>
   <div class="half">
     <div><h3>By link</h3><div class="scroll"><table id="links"></table></div></div>
-    <div><h3>By counterparty</h3><div class="scroll"><table id="parties"></table></div></div>
+    <div><h3>By counterparty</h3><div class="scroll"><table id="parties" class="pr3"></table></div><button type="button" class="ghost prb" data-prb="parties" aria-expanded="false" hidden></button></div>
   </div>
 </div></section>
 
 <section class="band" id="holdSec" data-tab="units"><div class="wrap">
   <h2>Running only on NESO's instruction</h2>
   <p class="lede">For the top offer earners: how much of their offer income came in half-hours where their final physical notification was zero, so they had not been scheduled through the market but were available and were turned up in the Balancing Mechanism.</p>
-  <div class="scroll"><table id="hold"></table></div>
+  <div class="scroll"><table id="hold" class="pr3"></table></div><button type="button" class="ghost prb" data-prb="hold" aria-expanded="false" hidden></button>
 </div></section>
 
 <section class="band" id="mixSec" data-tab="system"><div class="wrap">
   <h2>Fuel mix: what kept the lights on</h2>
   <p class="lede" id="mixLede"></p>
-  <ul class="mixpts" id="mixPts"></ul>
+  <ul class="mixpts pr3" id="mixPts"></ul><button type="button" class="ghost prb" data-prb="mixPts" aria-expanded="false" hidden></button>
   <h3>Generation by fuel, each half-hour</h3>
   <div class="legend" id="mixLeg"></div>
   <div class="fig-box" id="cMix" data-icday="1" data-iclabel="Generation by fuel"></div>
   <p class="why"><b>Why this matters:</b> balancing follows the mix. When wind is high, NESO often pays wind farms in Scotland to turn down and gas plants further south to turn up, and its own figures count much of that as constraints: limits on what the network can carry. When gas sets the pace, balancing costs tend to follow the price of gas.</p>
+  <button type="button" class="ghost pfb" data-pf="mix" aria-controls="pf-mix" aria-expanded="false">Show carbon intensity and each fuel's share</button><div class="pf" id="pf-mix">
   <div id="ciWrap"><h3 style="margin-top:22px">Carbon intensity (g CO₂ per kWh)</h3><div class="fig-box sm" id="cCi" data-icday="1" data-iclabel="Carbon intensity"></div></div>
   <h3 style="margin-top:22px">Each fuel's share of the electricity and of balancing</h3>
   <div class="scroll"><table class="sub" id="mixTab"></table></div>
-  <p class="small muted">Generation is Elexon's transmission-metered figure by fuel, plus Elexon's solar estimate. Most solar, and some wind, is on local networks. "Other" includes batteries. Balancing figures are for the whole day, by each unit's registered fuel. Carbon intensity is from the Carbon Intensity API (NESO).</p>
+  <p class="small muted">Generation is Elexon's transmission-metered figure by fuel, plus Elexon's solar estimate. Most solar, and some wind, is on local networks. "Other" includes batteries. Balancing figures are for the whole day, by each unit's registered fuel. Carbon intensity is from the Carbon Intensity API (NESO).</p></div>
 </div></section>
 
 <section class="band" id="sysSec" data-tab="system"><div class="wrap">
@@ -1203,9 +1217,10 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
   <p class="lede" id="ctxLede"></p>
   <div class="quad">
     <div><h3>Wind: day-ahead forecast vs outturn (MW)</h3><div class="legend"><span><i class="ln" style="background:var(--offer)"></i>Outturn</span><span><i class="ln dash" style="color:var(--bid);background:var(--bid)"></i>Forecast</span></div><div class="fig-box sm" id="cWind" data-icday="1" data-iclabel="Wind: forecast against outturn"></div><p class="why"><b>Why this matters:</b> when less wind turns up than forecast, NESO has to turn up other stations at short notice, usually gas, which is expensive. When more turns up, Scottish wind farms are often paid to turn down; NESO's boundary forecasts show how close the lines south are to their limits.</p></div>
+    <button type="button" class="ghost pfb" data-pf="sys" aria-controls="pf-sys" aria-expanded="false">Show interconnectors, the system buy price and the margin</button><div class="pf" id="pf-sys">
     <div><h3>Net interconnector flow (MW, + import)</h3><div class="legend"><span><i class="ln" style="background:var(--trade)"></i>Net flow</span></div><div class="fig-box sm" id="cIc" data-icday="1" data-iclabel="Net interconnector flow"></div><p class="why"><b>Why this matters:</b> importing from Europe is often a cheaper way to fill a gap than starting a gas station here. Below zero, GB is exporting; if that happens when the grid is tight, NESO may pay traders to reduce or reverse the flow (the NESO trades above).</p></div>
-    <div><h3>System buy price vs market index (£/MWh)</h3><div class="legend"><span><i class="ln" style="background:var(--bid)"></i>System buy price</span><span><i class="ln" style="background:var(--offer)"></i>Market index</span></div><div class="fig-box sm" id="cPrice" data-icday="1" data-iclabel="System buy price against market index"></div><p class="why"><b>Why this matters:</b> the system buy price comes from what NESO paid to balance the grid. When it sits well above the market index (the normal wholesale price), balancing that half-hour cost well over the going rate, and suppliers who bought too little for their customers pay that higher price too.</p></div>
-    <div><h3>De-rated margin, latest forecast (MW)</h3><div class="legend"><span><i class="ln" style="background:var(--ink2)"></i>De-rated margin</span></div><div class="fig-box sm" id="cMargin" data-icday="1" data-iclabel="De-rated margin"></div><p class="why"><b>Why this matters:</b> this is the spare capacity NESO expects to have after allowing for breakdowns. The lower it gets, the fewer cheap options NESO has to fill a gap, and if it gets very thin NESO issues the warnings listed below.</p></div>
+    <div><h3>System buy price vs market index (£/MWh)</h3><div class="legend"><span><i class="ln" style="background:var(--bid)"></i>System buy price</span><span><i class="ln" style="background:var(--offer)"></i>Market index</span></div><div class="fig-box sm" id="cPrice" data-icday="1" data-iclabel="System buy price against market index"></div><p class="why"><b>Why this matters:</b> each half-hour has one price for being out of balance, so the system buy price and the system sell price are the same. It comes from what NESO paid to balance the grid: anyone short of power pays it, and anyone with too much is paid it. When it sits well above the market index (the normal wholesale price), balancing that half-hour cost well over the going rate, and so did being short.</p></div>
+    <div><h3>De-rated margin, latest forecast (MW)</h3><div class="legend"><span><i class="ln" style="background:var(--ink2)"></i>De-rated margin</span></div><div class="fig-box sm" id="cMargin" data-icday="1" data-iclabel="De-rated margin"></div><p class="why"><b>Why this matters:</b> this is the spare capacity NESO expects to have after allowing for breakdowns. The lower it gets, the fewer cheap options NESO has to fill a gap, and if it gets very thin NESO issues the warnings listed below.</p></div></div>
   </div>
   <h3 style="margin-top:28px">System warnings published the day before and on the day</h3>
   <div id="warns"></div>
@@ -1441,7 +1456,7 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
     <div class="gcard"><h3>Wind and sun push it down</h3><p>On windy, sunny days fewer gas plants are needed and wholesale prices fall, sometimes below zero. But if the wind is in the wrong place, balancing costs go <b>up</b>. A windy day can make wholesale power cheaper and balancing dearer at the same time.</p></div>
     <div class="gcard"><h3>Cold, still evenings cost most</h3><p>Between about 4pm and 7pm in winter, demand peaks just as solar fades. If the wind is low too, NESO has to take whatever is left, sometimes at many times the market price. The data tab flags stations paid more than five times the market.</p></div>
     <div class="gcard"><h3>Breakdowns and bad forecasts</h3><p>A large plant or cable tripping, or a forecast that is badly out, means NESO buys at short notice, which costs more.</p></div>
-    <div class="gcard"><h3>Getting it wrong is costly</h3><p>A supplier that buys too little power pays the "imbalance price" for the gap, set from what NESO paid to balance that half-hour. That risk is built into every tariff.</p></div>
+    <div class="gcard"><h3>Getting it wrong is costly</h3><p>A supplier that buys too little power pays the "imbalance price" for the gap, set from what NESO paid to balance that half-hour. One that buys too much is paid the same price for what is left over. That risk is built into every tariff.</p></div>
     <div class="gcard"><h3>The price cap smooths it all</h3><p>Ofgem sets the cap every three months from wholesale prices over earlier months. So most bills move months later, in steps. Tariffs that follow half-hourly prices pass on wholesale swings the same day, but not balancing.</p></div>
   </div>
 </div></section>
@@ -1733,6 +1748,7 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
 
 <script>
 {
+document.getElementById('plain')?.remove();   // the Worker's plain copy, for readers without this script
 const API='https://data.elexon.co.uk/bmrs/api/v1';
 const $=s=>document.querySelector(s);
 // The citation on everything that leaves the page: CSVs (a last line starting with #; pandas: comment='#'),
@@ -1785,6 +1801,19 @@ const rowH=(k,i,n)=>i>=n?` data-more-of="${k}"${OPENS.has(k)?'':' hidden'}`:'';
 const moreWords=(k,total,what)=>OPENS.has(k)?'Show fewer':`Show all ${fmtN(total)} ${what}`;
 const moreBtn=(k,n,total,what)=>total>n?`<div class="btnrow"><button type="button" class="ghost" data-more="${k}" data-total="${total}" data-what="${esc(what)}" aria-expanded="${OPENS.has(k)}">${esc(moreWords(k,total,what))}</button></div>`:'';
 const fold=(k,title,html)=>`<details class="fold" data-fold="${k}"${OPENS.has(k)?' open':''}><summary>${esc(title)}</summary>${html}</details>`;
+// On a phone, a part that comes after a section's main point: a button that names it, and the part (CSS: .pf). In the page as
+// sent the same markup is written out; what a redrawn section had open stays open.
+const pfWords=b=>b.textContent.replace(/^(Show|Hide) /,OPENS.has('pf-'+b.dataset.pf)?'Hide ':'Show ');
+const pfold=(k,what,html)=>{const on=OPENS.has('pf-'+k);return `<button type="button" class="ghost pfb" data-pf="${k}" aria-controls="pf-${k}" aria-expanded="${on}">${on?'Hide':'Show'} ${esc(what)}</button><div class="pf${on?' open':''}" id="pf-${k}">${html}</div>`};
+function pfSet(k,on){const b=document.querySelector(`[data-pf="${k}"]`),el=document.getElementById('pf-'+k);if(on)OPENS.add('pf-'+k);else OPENS.delete('pf-'+k);
+  if(b){b.setAttribute('aria-expanded',String(on));b.textContent=pfWords(b)}el?.classList.toggle('open',on)}
+// a table or list whose first rows show on a phone (.pr3, .pr5), with a button after it for the rest; the count follows the table
+const prRows=el=>el.matches('ol,ul')?el.children.length:el.querySelectorAll('tbody tr').length;
+function prDraw(b){const el=document.getElementById(b.dataset.prb);if(!el)return;const n=prRows(el),k=el.matches('.pr3')?3:5,on=el.classList.contains('open'),t=on?'Show fewer':`Show all ${fmtN(n)}`;
+  b.hidden=n<=k;if(b.textContent!==t)b.textContent=t;b.setAttribute('aria-expanded',String(on))}
+for(const b of document.querySelectorAll('[data-prb]')){const el=document.getElementById(b.dataset.prb);b.setAttribute('aria-controls',b.dataset.prb);new MutationObserver(()=>prDraw(b)).observe(el,{childList:true,subtree:true})}
+document.addEventListener('click',e=>{const f=e.target.closest('[data-pf]');if(f)return pfSet(f.dataset.pf,!OPENS.has('pf-'+f.dataset.pf));
+  const b=e.target.closest('[data-prb]');if(b){document.getElementById(b.dataset.prb)?.classList.toggle('open');prDraw(b)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-more]');if(!b)return;const k=b.dataset.more,on=!OPENS.has(k);
   if(on)OPENS.add(k);else OPENS.delete(k);
   for(const t of document.querySelectorAll(`[data-more-of="${k}"]`))t.hidden=!on;
@@ -2646,7 +2675,7 @@ function renderLiveBar(busy){renderPulse();
   const sl=sp=>{const t=londonMid(PLAY.D)+(sp-1)*18e5;return `${hhmm(t)}–${hhmm(t+18e5)}`};
   let h=pl?`<div class="lvtop"><b class="plbadge">Playback, not live</b><span class="muted">${esc(dayLabel(PLAY.D))}, half-hour ${esc(sl(PLAY.sp))} UK time (settlement period ${PLAY.sp} of ${PLAY.n})${PLAY.busy?' · loading…':D?.at?` · generation and interconnectors at ${esc(hhmm(D.at))}`:''}</span><button type="button" id="playLive">Back to live</button></div>
 <div class="plctl" role="group" aria-label="Playback controls"><label class="small">Day <input type="date" id="playDate" value="${esc(PLAY.D)}" max="${esc(londonToday())}" min="2016-01-01"></label><button type="button" class="ghost" id="playPrev" aria-label="Previous half-hour"${PLAY.sp<=1?' disabled':''}>‹</button><button type="button" id="playToggle" aria-pressed="${PLAY.playing}">${PLAY.playing?'Pause':'Play'}</button><button type="button" class="ghost" id="playNext" aria-label="Next half-hour"${PLAY.sp>=PLAY.n?' disabled':''}>›</button><input type="range" id="playSp" min="1" max="${PLAY.n}" value="${PLAY.sp}" aria-label="Settlement half-hour" aria-valuetext="${esc(sl(PLAY.sp))}"><span class="small muted">One step is one settlement half-hour, the finest the acceptances, plans and boundary forecasts share.</span></div>`
-    :`<div class="lvtop"><span class="lvpulse" aria-hidden="true"></span><b>Live</b><span class="muted">${busy?'Updating…':D?`Updated ${esc(hhmm(D.now))}${D.at?` · generation and interconnectors to ${esc(hhmm(D.at))}`:''}${D.boa?` · latest acceptance ${esc(hhmm(D.boa))}`:''} · refreshes every 5 minutes while this tab is open`:'Loading…'}</span><span class="small" id="lvCount" role="timer">${busy?'':LIVE.paused?'Paused':D?`Next refresh in ${liveLeft()}`:''}</span><button type="button" class="ghost" id="livePause" aria-pressed="${LIVE.paused}">${LIVE.paused?'Resume':'Pause'}</button><button type="button" id="liveNow"${busy?' disabled':''}>Refresh now</button><span class="plgo"><label class="small">Play back <input type="date" id="playDate" value="${esc(PLAY.D||shift(londonToday(),-1))}" max="${esc(londonToday())}" min="2016-01-01"></label><button type="button" class="ghost" id="playOpen">Play back this day</button></span></div>`;
+    :`<div class="lvtop"><span class="lvpulse" aria-hidden="true"></span><b>Live</b><span class="muted">${busy?'Updating…':D?`${esc(dayLabel(londonToday()))}, updated ${esc(hhmm(D.now))}${MODEL&&MODEL.D!==londonToday()?`, not ${esc(dayLabel(MODEL.D))}, the day chosen above`:''}${D.at?` · generation and interconnectors to ${esc(hhmm(D.at))}`:''}${D.boa?` · latest acceptance ${esc(hhmm(D.boa))}`:''} · refreshes every 5 minutes while this tab is open`:'Loading…'}</span><span class="small" id="lvCount" role="timer">${busy?'':LIVE.paused?'Paused':D?`Next refresh in ${liveLeft()}`:''}</span><button type="button" class="ghost" id="livePause" aria-pressed="${LIVE.paused}">${LIVE.paused?'Resume':'Pause'}</button><button type="button" id="liveNow"${busy?' disabled':''}>Refresh now</button><span class="plgo"><label class="small">Play back <input type="date" id="playDate" value="${esc(PLAY.D||shift(londonToday(),-1))}" max="${esc(londonToday())}" min="2016-01-01"></label><button type="button" class="ghost" id="playOpen">Play back this day</button></span></div>`;
   if(D&&D.bounds.length){const top=[...D.bounds].sort((a,b)=>b.ratio-a.ratio).slice(0,3);
     h+=`<div class="lvpills" role="group" aria-label="Fullest boundaries"><span class="small muted">${pl?'Fullest boundaries in this half-hour':'Fullest boundaries now'}:</span>${top.map(b=>`<button type="button" class="lvpill b${bcls(b.ratio)}" data-bzoom="${esc(b.g)}" title="Zoom the map to ${esc(b.l)}">${esc(b.short||b.g)}: ${esc(pct(b.ratio))} of limit</button>`).join('')}</div>`}
   let more=`<p class="lvlegend small muted"><span class="lgdot up"></span>Turned up from plan · <span class="lgdot dn"></span>Turned down from plan · teal arrows importing, purple exporting · dashed lines: boundaries, coloured by how full · a dashed circle is a region's units with no mapped site</p>`;
@@ -3326,10 +3355,12 @@ function drawLines(el,rows,series,fmt,zero,o={}){
     s+=`<path d="${d}" fill="none" class="${sr.cls}" stroke-width="2" stroke-linejoin="round" ${sr.dash?'stroke-dasharray="5 4"':''}${sr.col?` style="stroke:var(${sr.col})"`:''}/>`;
   }
   const OV=day&&st.ovl?icOverlay(st.ovl,R,x,y,lo,hi):null;if(OV)s+=OV.svg;
+  let lab=-1e9;   // where the last time label ends: one that would run into it is left out
   const step=iw/Math.max(1,n-1),tip=r=>r.t+'\n'+vis.map(sr=>{const b=sr.band?.(r);return sr.name+': '+(sr.f(r)!=null&&isFinite(sr.f(r))?sr.tipFmt(sr.f(r)):'–')+(b?` (80% range ${sr.tipFmt(b[0])} to ${sr.tipFmt(b[1])})`:'')}).join('\n');
   R.forEach((r,i)=>{
     if(!ic)s+=`<g class="hov"><line class="x" x1="${x(i)}" x2="${x(i)}" y1="${m.t}" y2="${m.t+ih}"/><rect class="hit" x="${x(i)-step/2}" y="${m.t}" width="${step}" height="${ih}" data-tip="${esc(tip(r))}"/></g>`;
-    if(icLab(r,i,n,W,zoomed,12,o.every))s+=`<text class="tick" x="${x(i)}" y="${H-6}" text-anchor="middle">${esc(r.t)}</text>`;
+    const hw=String(r.t).length*3.2;
+    if(icLab(r,i,n,W,zoomed,12,o.every)&&x(i)-hw>lab+6){s+=`<text class="tick" x="${x(i)}" y="${H-6}" text-anchor="middle">${esc(r.t)}</text>`;lab=x(i)+hw}
   });
   if(ic)s+=icMarks(m.t,m.t+ih);
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label||el.getAttribute?.('data-iclabel')||'Chart')}">${s}</svg>${ic?'<div class="icread" hidden></div>':''}`;
@@ -3372,7 +3403,7 @@ function drawBars(el,cats,series,fmt,o={}){
 const JT={
   bz:"Bidding zone: an area with one wholesale electricity price. Most countries are one zone; Norway, Sweden, Denmark and Italy are split into several, and Germany and Luxembourg share one.",
   da:"Day-ahead price: the price for each hour (or quarter-hour) of tomorrow, set in one auction across Europe the day before. It is the main wholesale price in each zone.",
-  imb:"Imbalance: the gap between what everyone said they would produce or use and what they actually did. The system operator fills it in real time and charges those out of balance the imbalance price.",
+  imb:"Imbalance: the gap between what everyone said they would produce or use and what they actually did. The system operator fills it in real time. Those short of power pay the imbalance price for the gap, and those with too much are paid it.",
   cong:"Congestion: when a power line or cross-border link is full, so cheaper power can't reach where it is needed and dearer plant has to run on the other side.",
   permw:"£ per MW: net pay on the day divided by the battery's maximum output, so batteries of different sizes can be compared.",
   use:"Use: MWh accepted, up plus down, divided by the battery's maximum output. Roughly the hours of full power NESO used it for. Not the same as cycles, because how many MWh each battery holds is not published here.",
@@ -3476,11 +3507,12 @@ function renderAll(){
   const ownTop=M.owners.find(o=>o.mapped);
   $('#kick').textContent=dayLabel(M.D)+' · settlement day';
   if(M.cfOff<=0&&!M.trdCost){
-    $('#finding').textContent='No balancing data published for this date yet';
+    $('#finding').textContent='No balancing data published for this date yet';$('#findDq').innerHTML='';
     $('#subline').textContent='Indicative data usually appears the morning after the settlement day.';
     $('#figs').innerHTML='';$('#figNote').textContent='';
   }else{
     $('#finding').textContent=`NESO paid ${fmtM(M.cfOff)} to turn plant up; ${M.stations.length>=8?'eight stations took '+pct(M.top8Share):'the top stations took most of it'}`;
+    $('#findDq').innerHTML=dqTag('indicative',DS_ST['elx-cf'].indicative);
     $('#subline').textContent=`${st?`Biggest earner: ${st.label} (${fmtM(st.off)}, lead party ${st.lead}). `:''}${ownTop?`Largest owner group: ${ownTop.label}, ${fmtM(ownTop.net)} net of bids (${fmtM(ownTop.off)} in offers). `:''}${M.trdOk?`On top of the Balancing Mechanism, ${M.trdCost<0?`NESO's trades brought in ${fmtM(-M.trdCost)} net`:`NESO spent ${fmtM(M.trdCost)} on trades`}${M.trdCost>=0&&M.trdVol>0?` at an average ${fmtP(M.trdCost/M.trdVol)}/MWh`:''}.`:'NESO trade data did not load.'}`;
     // label, jargon note, figure, line under it, comparison key
     const F=[
@@ -3702,12 +3734,13 @@ function renderCosts(){
     <p class="sumline">From ${esc(dayLabel(S.from))} to ${esc(dayLabel(S.to))}, balancing the grid cost <b>${esc(fmtM(S.tot))}</b>, of which constraints, as NESO categorises them, were <b>${esc(fmtM(S.cons))}</b> (${esc(pct(S.consShare))}). Spread over the electricity used, that is ${fmtR(S.perMWh)} per MWh, or about <b>£${esc(isFinite(S.home)?S.home.toFixed(0):'–')} a year</b> for a home using ${esc(fmtN(kwh))} kWh, with VAT on electricity at today's ${esc(vatPct(vatAt(londonToday())))}.</p>
     <div class="mfigs cfigs">${fig('Balancing cost',fmtM(S.tot),`${S.days} days, all balancing services`)}${fig('Per MWh used',fmtR(S.perMWh),'cost ÷ demand')}${fig('A typical home, a year',isFinite(S.home)?'£'+S.home.toFixed(0):'–',`at ${fmtN(kwh)} kWh, VAT ${vatPct(vatAt(londonToday()))}`)}${fig('Constraints',pct(S.consShare),esc(fmtM(S.cons)))}</div>
     <h3>Daily cost, 7-day average</h3><div class="legend"><span><i class="ln" style="background:var(--bid)"></i>All balancing</span><span><i class="ln" style="background:var(--offer)"></i>Constraints</span></div><div class="fig-box sm" id="cCost"></div>
-    <p class="why"><b>Why this matters:</b> constraints are what NESO pays when the network can't carry power from where it is made to where it is used, mostly Scottish wind turned down and stations further south turned up. It is the part of balancing that more transmission capacity would cut.</p>
+    ${pfold('cost','why it matters, and which way the rate on bills is heading',`<p class="why"><b>Why this matters:</b> constraints are what NESO pays when the network can't carry power from where it is made to where it is used, mostly Scottish wind turned down and stations further south turned up. It is the part of balancing that more transmission capacity would cut.</p>
     ${gauge}
-    <p class="small muted">Source: NESO daily balancing costs, constraint breakdown and BSUoS fixed tariffs (NESO data portal); demand from Elexon. NESO publishes these a few days behind, so the latest day here is ${esc(dayLabel(S.to))}.</p>`;
+    <p class="small muted">Source: NESO daily balancing costs, constraint breakdown and BSUoS fixed tariffs (NESO data portal); demand from Elexon. NESO publishes these a few days behind, so the latest day here is ${esc(dayLabel(S.to))}.</p>`)}`;
   const ds=S.ds,avg=(i,f)=>{const w=ds.slice(Math.max(0,i-6),i+1);return w.reduce((a,x)=>a+f(x),0)/w.length};
   const lab=ds.length>120?(x=>x.D.slice(8)==='01'&&+x.D.slice(5,7)%2===1):ds.length>40?(x=>['01','15'].includes(x.D.slice(8))):((x,i)=>i%5===0);
   const rows=ds.map((x,i)=>({sp:lab(x,i)?1:2,t:dayLabel(x.D),all:avg(i,y=>y.tot),con:avg(i,y=>y.c[3])}));
+  wrapWhy();
   mount('cCost',el=>drawLines(el,rows,[{name:'All balancing',f:r=>r.all,cls:'s-bid',tipFmt:fmtM},{name:'Constraints',f:r=>r.con,cls:'s-offer',tipFmt:fmtM}],shortGBP,true));
 }
 document.addEventListener('click',e=>{
@@ -3882,15 +3915,16 @@ function renderTariffs(){
   el.innerHTML=`<div class="pfilters tarctl"><label class="f">Region<select id="tReg">${Object.entries(GSP).sort((a,b)=>a[1].localeCompare(b[1])).map(([k,n])=>opt(k,n,TAR.reg)).join('')}</select></label><label class="f">Payment<select id="tPay">${Object.entries(PAYN).map(([k,n])=>opt(k,n,pay)).join('')}</select></label></div>
     ${e&&g?`<p class="sumline">The price cap from ${esc(dayLabel(e.from))} to ${esc(dayLabel(e.to))} is <b>${fmtPk(e.unit)}</b> per kWh of electricity with a ${fmtPk(e.sc)} daily standing charge, and <b>${fmtPk(g.unit)}</b> per kWh of gas with ${fmtPk(g.sc)} a day (GB average, ${esc(PAYW[pay])}). For a home using ${esc(fmtN(kwh))} kWh of electricity a year that is about <b>£${esc(fmtN(yr(e)))}</b> a year for electricity.${ne&&ng?` From ${esc(dayLabel(next))} it ${ne.unit>=e.unit?'rises':'falls'} to ${fmtPk(ne.unit)} for electricity and ${fmtPk(ng.unit)} for gas: about £${esc(fmtN(Math.abs(yr(ne)-yr(e))))} a year ${yr(ne)>=yr(e)?'more':'less'} for the same home's electricity.`:''}</p>`:'<p class="empty">No price cap figures for today: run npm run pricecap after Ofgem\'s next announcement.</p>'}
     <div class="mfigs cfigs">${e?fig('Electricity, price cap',fmtPk(e.unit)+'/kWh',`${fmtPk(e.sc)} a day standing charge`):''}${g?fig('Gas, price cap',fmtPk(g.unit)+'/kWh',`${fmtPk(g.sc)} a day standing charge`):''}${e?fig('Your electricity a year','£'+fmtN(yr(e)),`at ${fmtN(kwh)} kWh, the guide's figure`):''}${pl?fig('Typical dual-fuel bill','£'+fmtN(pf.bill),`${esc(pf.t)}, at Ofgem's typical use`):''}</div>
-    <p class="small">${flexNote}</p>
+    ${pfold('tar','rates since 2019, what the cap pays for, and Agile Octopus',`<p class="small">${flexNote}</p>
     <h3>Unit rates since the cap began</h3><div class="legend"><span><i class="ln" style="background:var(--bid)"></i>Electricity, price cap</span><span><i class="ln" style="background:var(--offer)"></i>Electricity, Flexible Octopus</span><span><i class="ln" style="background:var(--f-gas)"></i>Gas, price cap</span><span><i class="ln" style="background:var(--trade)"></i>Gas, Flexible Octopus</span></div><div class="fig-box sm" id="cTarU"></div>
     <h3>Standing charges</h3><div class="legend"><span><i class="ln" style="background:var(--bid)"></i>Electricity, price cap</span><span><i class="ln" style="background:var(--offer)"></i>Electricity, Flexible Octopus</span><span><i class="ln" style="background:var(--f-gas)"></i>Gas, price cap</span><span><i class="ln" style="background:var(--trade)"></i>Gas, Flexible Octopus</span></div><div class="fig-box sm" id="cTarS"></div>
     <p class="why"><b>Why this matters:</b> October 2022 to June 2023 is the gas crisis. Households then paid the government's Energy Price Guarantee (34p/kWh for electricity and 10.3p for gas by Direct Debit), not the cap shown here. Flexible Octopus starts in November 2022, with the current version of the tariff.</p>
     <h3>What the cap pays for</h3><div class="legend">${CAPK.map(k=>`<span><i style="background:var(${CAPC[k]})"></i>${esc(CAPN[k])}</span>`).join('')}</div><div class="fig-box sm" id="cTarP"></div>
     ${pl?`<p class="why"><b>Why this matters:</b> in ${esc(pf.t)}, wholesale energy is ${pct(pf.parts.wholesale/pf.bill)} of a typical dual-fuel bill and networks ${pct(pf.parts.network/pf.bill)}. Balancing costs (BSUoS) sit inside networks and are a few per cent of the bill. Each bar is at Ofgem's typical use for its time (3,100 kWh of electricity and 12,000 kWh of gas until December 2025, then 2,700 and 11,500, and 2,500 and 9,500 from July 2026), so bars either side of those dates are not like for like.</p>`:''}
     ${M?`<h3>Agile Octopus on ${esc(dayLabel(M.D))}</h3>${ag}`:''}
-    <p class="small muted">Sources: Ofgem's price cap model (default tariff cap level, ${esc(CAP.src[0]?.match(/files\/(\d{4}-\d\d)/)?.[1]||'')}), GB average before the levelisation allowance, so standing charges are about 1p a day under Ofgem's quoted rates; electricity has no VAT from October 2026 to June 2027, gas includes 5% VAT. Octopus Energy's public tariff data (api.octopus.energy), including VAT. Octopus is the only large supplier that publishes its tariffs openly; other suppliers' prices are not available as data.</p>`;
+    <p class="small muted">Sources: Ofgem's price cap model (default tariff cap level, ${esc(CAP.src[0]?.match(/files\/(\d{4}-\d\d)/)?.[1]||'')}), GB average before the levelisation allowance, so standing charges are about 1p a day under Ofgem's quoted rates; electricity has no VAT from October 2026 to June 2027, gas includes 5% VAT. Octopus Energy's public tariff data (api.octopus.energy), including VAT. Octopus is the only large supplier that publishes its tariffs openly; other suppliers' prices are not available as data.</p>`)}`;
   const R=tarMonths(),pT=v=>fmtPk(v);
+  wrapWhy();
   mount('cTarU',x=>drawLines(x,R,[{name:'Electricity, price cap',f:r=>r.ce,cls:'s-bid',tipFmt:pT},{name:'Electricity, Flexible Octopus',f:r=>r.fe,cls:'s-offer',dash:true,tipFmt:pT},{name:'Gas, price cap',f:r=>r.cg,cls:'s-gas',tipFmt:pT},{name:'Gas, Flexible Octopus',f:r=>r.fg,cls:'s-trade',dash:true,tipFmt:pT}],v=>fmtN(v)+'p',true));
   mount('cTarS',x=>drawLines(x,R,[{name:'Electricity, price cap',f:r=>r.cse,cls:'s-bid',tipFmt:pT},{name:'Electricity, Flexible Octopus',f:r=>r.fse,cls:'s-offer',dash:true,tipFmt:pT},{name:'Gas, price cap',f:r=>r.csg,cls:'s-gas',tipFmt:pT},{name:'Gas, Flexible Octopus',f:r=>r.fsg,cls:'s-trade',dash:true,tipFmt:pT}],v=>fmtN(v)+'p',true));
   mount('cTarP',x=>drawStackBars(x,parts,CAPK,v=>'£'+fmtN(v)));
@@ -4114,7 +4148,7 @@ function renderDemandNow(){
 <ul class="mixpts">${demPoints(X).map(p=>`<li>${p}</li>`).join('')}</ul>
 <div class="legend"><span><i class="ln" style="background:var(--offer)"></i>Actual</span><span><i class="ln dash" style="color:var(--ink2)"></i>Typical (median, same day type, 4 weeks before)</span><span><i class="ln dash" style="color:var(--bid)"></i>NESO day-ahead forecast</span><span><i class="ln" style="background:var(--trade)"></i>Our model</span></div>
 <div class="fig-box sm" id="cDemDay"></div>
-<h3>Profile curves: an average weekday by season</h3>
+${pfold('dem','the seasons, how the forecasts did, and what a miss costs',`<h3>Profile curves: an average weekday by season</h3>
 <p class="small">National demand on weekdays over the last 12 months. Winter adds an evening peak; in summer, rooftop solar (which the grid doesn't see) pulls the middle of the day down.</p>
 <div class="legend">${['Winter','Spring','Summer','Autumn'].filter(s=>S.curves[s]).map(s=>`<span><i class="ln${s==='Spring'||s==='Autumn'?' dash':''}" style="${s==='Spring'||s==='Autumn'?'color':'background'}:var(${DSEAS[s]})"></i>${s} (${S.n[s]} days)</span>`).join('')}</div>
 <div class="fig-box sm" id="cDemSeason"></div>
@@ -4127,7 +4161,7 @@ ${ec.length>=10?`<p>Over ${ec.length} days with both, NESO's daily forecast miss
 <p class="small muted">This shows whether the two go together, not that one causes the other: windy, cold or unsettled days are both harder to forecast and dearer to balance for other reasons, such as constraints. Most of a day's balancing cost is not about demand at all.</p>
 <div class="fig-box sm" id="cDemErr"></div>`:`<p class="small muted">${COSTS.d?'Not enough days with both a forecast and NESO\'s cost yet.':COSTS.busy?'Waiting for NESO\'s balancing costs…':'Needs NESO\'s balancing costs (above) to load.'}</p>`}
 ${DEM.fail.length?`<p class="small err">Did not load: ${esc(DEM.fail.join(', '))}.</p>`:''}
-<p class="small muted">Demand: Elexon initial national demand outturn (INDO), ${esc(dayLabel(DEM.from))} to ${esc(dayLabel(DEM.to))}. Forecast: NESO's national demand forecast (NDF) as published by noon the day before. Weather: Open-Meteo, seven points across Great Britain weighted by population. Our model (v${demVer()}) fits each half-hour of the day separately on temperature${demVer()==='5'?' (and cold snaps)':''}, sunshine${demVer()==='5'?' and the sun\'s height':''}, cloud in daylight, wind, Elexon's solar ${demVer()==='5'?'forecast':'estimate'},${DEM.emb?" NESO's forecasts of rooftop solar and local wind (as published by noon the day before),":''} day type, time of year${demVer()==='5'?', a trend':''} and the demand of recent similar days, counting recent days more${demVer()==='5'?' and the same time of year in earlier years; it is fitted on two years of the weather as forecast a day ahead, and each day is moved by 60% of how far it was out the morning before':''}; it is a simple benchmark, not a replacement for NESO's. NESO, corrected learns from NESO's own record of its day-ahead forecasts (NESO data portal, published about 09:30 the day before) and is applied to the noon forecast.</p>`;
+<p class="small muted">Demand: Elexon initial national demand outturn (INDO), ${esc(dayLabel(DEM.from))} to ${esc(dayLabel(DEM.to))}. Forecast: NESO's national demand forecast (NDF) as published by noon the day before. Weather: Open-Meteo, seven points across Great Britain weighted by population. Our model (v${demVer()}) fits each half-hour of the day separately on temperature${demVer()==='5'?' (and cold snaps)':''}, sunshine${demVer()==='5'?' and the sun\'s height':''}, cloud in daylight, wind, Elexon's solar ${demVer()==='5'?'forecast':'estimate'},${DEM.emb?" NESO's forecasts of rooftop solar and local wind (as published by noon the day before),":''} day type, time of year${demVer()==='5'?', a trend':''} and the demand of recent similar days, counting recent days more${demVer()==='5'?' and the same time of year in earlier years; it is fitted on two years of the weather as forecast a day ahead, and each day is moved by 60% of how far it was out the morning before':''}; it is a simple benchmark, not a replacement for NESO's. NESO, corrected learns from NESO's own record of its day-ahead forecasts (NESO data portal) up to 18 December 2026, and since then from the forecast published through Elexon, as the two no longer match. It is applied to the noon forecast.</p>`)}`;
   const MW=v=>fmtGW(v);
   mount('cDemDay',x=>drawLines(x,X.rows,[{name:'Actual',f:r=>r.a,cls:'s-offer',tipFmt:fmtMWr},{name:'Typical',f:r=>r.typ,cls:'s-ink',dash:true,tipFmt:fmtMWr},{name:'NESO forecast',f:r=>r.f,cls:'s-bid',dash:true,tipFmt:fmtMWr},{name:'Our model',f:r=>r.m,cls:'s-trade',tipFmt:fmtMWr}],MW,false,{peak:true}));
   const srows=[];for(let sp=1;sp<=48;sp++)srows.push({sp,t:spClock(sp),...Object.fromEntries(Object.entries(S.curves).map(([s,c])=>[s,c[sp]]))});
@@ -4230,7 +4264,10 @@ function sunEl(ms){
   return Math.asin(Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(ha))*180/Math.PI;
 }
 // NESO's forecast for a half-hour: for fitting, its own record (09:30 the day before); for a forecast, the noon one if there is one
-const nesoAt=(D,sp,fit)=>fit?(DEM.nh?.[D]?.[sp]||DEM.fc?.[D]?.[sp]):(DEM.fc?.[D]?.[sp]||DEM.nh?.[D]?.[sp]);
+// NESO's record of its forecasts stopped matching the ones Elexon publishes with delivery day 19 December 2026, so from then
+// the published forecast is used (kept for DEM_FC days). Look again in late January 2027.
+const NH_END='2026-12-19',nesoRec=(D,sp)=>D<NH_END?DEM.nh?.[D]?.[sp]:undefined;
+const nesoAt=(D,sp,fit)=>fit?(nesoRec(D,sp)||DEM.fc?.[D]?.[sp]):(DEM.fc?.[D]?.[sp]||nesoRec(D,sp));
 function featX(D,sp,S){const ck=S.key+'|'+D+'|'+sp;if(XC.has(ck))return XC.get(ck);const v=featX0(D,sp,S);XC.set(ck,v);return v}
 function featX0(D,sp,S){
   const wx=S.wx==='fc'?LAB.pwx:DEM.wx;if(!wx)return null;
@@ -4691,7 +4728,7 @@ function accHtml(){
   const lt=[];
   if(W)for(const [lo,hi] of ACC_LEAD){const st=errStats(W.pairs.filter(p=>p.lead>=lo&&p.lead<hi),'share');if(st)lt.push(line(`Wind, ${hi===Infinity?`${lo} hours or more`:`${lo} to ${hi} hours`} ahead`,st,`Elexon's wind forecasts published at ${ACC_PUB.join(', ')} UTC over ${ACC_DAYS} days, against metered wind`))}
   const to=DEM.to,d28=to?accDays(to,28):[];
-  if(DEM.act&&DEM.nh)lt.push(line('Demand, published 09:30 the day before',errStats(dayPairs(DEM.nh,DEM.act,d28),'pct'),"NESO's record of its day-ahead forecast (about 14 to 38 hours ahead), last 28 days, against INDO"));
+  if(DEM.act&&DEM.nh)lt.push(line("Demand, NESO's own record of its day-ahead forecast",errStats(dayPairs(DEM.nh,DEM.act,d28),'pct'),"Last 28 days, against INDO. Since 19 December 2026 this record has not matched the forecast Elexon publishes, which is the next row"));
   if(DEM.act)lt.push(line('Demand, published by noon the day before',errStats(dayPairs(DEM.fc,DEM.act,d28),'pct'),"NESO's day-ahead forecast (about 12 to 36 hours ahead), last 28 days, against INDO"));
   h+=`<h3>By lead time</h3>${lt.length?`<div class="scroll"><table class="instab" id="accLead">${head}<tbody>${lt.join('')}</tbody></table></div>`:`<p class="small muted">${ACC.busy||DEM.busy?'Loading…':'Needs the wind forecasts or the demand data.'}</p>`}`;
   // by technology: Elexon's day-ahead forecast of each against its own estimate of what was generated (the same basis)
@@ -5099,7 +5136,7 @@ function pieceRegions(){
     parts:[{h:'Where the money went, and the storage there',ps:sitPoints(X).map(esc),bars:{rows:top.slice(0,10).map(x=>({l:x.region,v:x.down})),fmt:fmtM,cap:'Paid to turn down, by grid region'},
       table:{head:['Region','Turn-down','Of which wind','Turn-up','Of which gas','Storage built or building','Consented or planned','Turn-down per MW of storage'],rows:rows.map(x=>[esc(x.region),esc(fmtM(x.down)),esc(fmtM(x.windDown)),esc(fmtM(x.up)),esc(fmtM(x.gasUp)),esc(fmtMW(x.o+x.c)),esc(fmtMW(x.a+x.p)),esc(fmtK(x.perMW))]),num:[1,2,3,4,5,6,7]}}],
     cant:SIT_CANT,
-    method:['Turn-down: each station\'s bids NESO paid for, by the grid region of its connection; turn-up: offers. Storage: REPD battery projects by planning status, each placed in the region of the nearest station with a known region. Turn-down per MW is the money over MW operating or under construction: a rough gauge of how much storage is already there to use that energy, not a revenue.'],
+    method:['Turn-down: each station\'s bids NESO paid for, by the grid region of its connection; turn-up: offers. Storage: REPD battery projects by planning status, each placed in the grid region its site is in. Turn-down per MW is the money over MW operating or under construction: a rough gauge of how much storage is already there to use that energy, not a revenue.'],
     inputs:[['Data',src.kind==='period'?`period ${src.what}`:`day ${src.what}`],['REPD edition',PIPE?.ed||'–']],
     file:`constraintiq-regions-${src.kind==='period'?OWN.a+'-to-'+OWN.b:MODEL.D}`};
 }
@@ -5332,11 +5369,10 @@ const SIT_KM=20;
 const kmBetween=(a,b)=>{const dy=(a[0]-b[0])*111.2,dx=(a[1]-b[1])*111.2*Math.cos((a[0]+b[0])/2*Math.PI/180);return Math.hypot(dx,dy)};
 const pipeRow=r=>({id:r[0],site:r[1],op:PIPE.ops[r[2]]||'',mw:r[3],s:r[4],lat:r[5],lon:r[6],co:r[7]});
 let PIPEX=null,PIPEX_K=null;
-// each project with its region: the region of the nearest located station that has one (approximate near the edges)
+// each project with its region: the grid region its site is in (regionAt), as every other project on the site has
 function pipeProjects(){
   const ki=keyInfo(),k=REF?Object.keys(ki).length+'|'+Object.keys(LOC).length:'none';if(PIPEX&&PIPEX_K===k)return PIPEX;
-  const anchors=Object.entries(LOC).filter(([s])=>ki[s]?.reg&&GSP[ki[s].reg]).map(([s,L])=>[L,ki[s].reg]);
-  PIPEX=PIPE.rows.map(r=>{const p=pipeRow(r);let best=Infinity,g=null;for(const [L,rg] of anchors){const d=kmBetween([p.lat,p.lon],L);if(d<best){best=d;g=rg}}p.g=g;return p});
+  PIPEX=PIPE.rows.map(r=>{const p=pipeRow(r);p.g=regionAt(p.lat,p.lon);return p});
   PIPEX_K=k;return PIPEX;
 }
 // Where to build and What needs fixing open on the period (this winter so far, where the daily job has it added up);
@@ -5381,10 +5417,21 @@ function siting(src){
 let SCR=store.get('bmw_scr')||'';
 const SCR_CANT=['A screen, not a forecast: it says where money and projects have been, not what a new project would earn.',
   'Turn-down money is what NESO paid generators to stop, not what storage would earn there; many wind farms bid to pay NESO instead, and their bids often reflect the subsidy they give up.',
-  'Projects and stations take the region of the nearest located station with one, so those near a boundary may sit in the next region.',
+  'A project counts in the grid region its site is in. A station connected to the transmission network counts in the region its loss factor points to, so a few near an edge, such as Carrington and Enfield, count next door.',
   'REPD gives planning status, not connection dates; the connection queue gives the transmission area (North Scotland, South Scotland, or England and Wales), not the region.',
   'Not in the data here: the network reinforcements NESO and the network companies have planned, headroom at local substations, and local planning policy.'];
 const rankTxt=r=>r?`${ordinal(r.i)} of ${r.n} regions`:'';
+// why there is no battery revenue for a region, in words; '' where there is some
+const revNone=S=>S.rev?'':BR.X?`No battery in the Balancing Mechanism here has a figure per MW for ${dayLabel(BR.X.a)} to ${dayLabel(BR.X.b)}.`:'';
+// The report always has battery revenue: the 30 days the daily job saved on constraintiq.uk, else the last 30 days added
+// up from the sources first. false when neither loads, and the report says so.
+async function scrRev(say){
+  if(!BR.X)await brAuto();
+  while(!BR.X&&BR.busy)await sleep(300);
+  if(!BR.X){say('Adding up the last 30 days of battery revenue for the report first, about 15 seconds…');const b=shift(londonToday(),-1);await loadBr(shift(b,-29),b)}
+  return !!BR.X}
+// the screen and the saved places drawn again when battery revenue arrives, leaving what is typed or chosen above them
+function scrFresh(){if(PAGE!=='siting'||!SITX)return;const o=$('#scrOut'),c=$('#scrCmp');if(o)o.innerHTML=scrOut(SITX);if(c)c.innerHTML=cmpHtml()}
 // all 14 regions, those with nothing in the data at zero
 const scrRows=X=>REG_ORDER.filter(g=>GSP[g]).map(g=>X.rows.find(r=>r.g===g)||{g,region:GSP[g],down:0,up:0,gasUp:0,windDown:0,o:0,c:0,a:0,p:0,no:0,nc:0,perMW:NaN});
 function regScreen(X,g){
@@ -5406,7 +5453,7 @@ function scrText(X,S){const x=S.x,mw=v=>fmtN(v)+' MW';
     `Storage operating or under construction: ${mw(x.built)}${S.rBuilt?` (${rankTxt(S.rBuilt)})`:''}; consented or in planning: ${mw(x.pipe)}${S.rPipe?` (${rankTxt(S.rPipe)})`:''}.`,
     `Turn-down per MW of storage built or building: ${isFinite(x.perMW)?fmtM(x.perMW):'no storage built or building'}${S.rPer?` (${rankTxt(S.rPer)})`:''}.`,
     `Batteries in the connection queue, ${S.area}: ${mw(S.q.built)} connected, ${mw(S.q.to2030)} dated by 2030, ${mw(S.q.mid)} dated 2031 to 2035, ${mw(S.q.later)} later.`,
-    S.rev?`Battery revenue here, ${S.rev.per} (${S.rev.n} batteries, ${mw(S.rev.mw)}), per MW a year: Balancing Mechanism ${fmtM(S.rev.bm)} and response and reserve ${fmtM(S.rev.anc)} (measured)${S.rev.ws?`, wholesale ${fmtM(S.rev.wsv)} (estimate)`:''}; ${fmtM(S.rev.all)} in all (the middle battery ${fmtM(S.rev.med)}).`:'Battery revenue: not added up yet.',
+    S.rev?`Battery revenue here, ${S.rev.per} (${S.rev.n} batteries, ${mw(S.rev.mw)}), per MW a year: Balancing Mechanism ${fmtM(S.rev.bm)} and response and reserve ${fmtM(S.rev.anc)} (measured)${S.rev.ws?`, wholesale ${fmtM(S.rev.wsv)} (estimate)`:''}; ${fmtM(S.rev.all)} in all (the middle battery ${fmtM(S.rev.med)}).`:'Battery revenue: '+(revNone(S)||'not added up yet.'),
     '', ...SCR_CANT.map(c=>'- '+c), '', STAMP];
   return L.join('\n')}
 function scrOut(X){
@@ -5422,12 +5469,14 @@ ${key('Turn-down per MW of storage',isFinite(x.perMW)?fmtM(x.perMW):'No storage 
 <p class="small">NESO's TEC register gives the transmission area, not the region: ${esc(mw(S.q.built))} connected, <b>${esc(mw(S.q.to2030))}</b> dated by 2030, <b>${esc(mw(S.q.mid))}</b> dated 2031 to 2035, ${esc(mw(S.q.later))} later. <button type="button" class="linkbtn" data-hmgo="queue">The queue against the constraints</button></p>
 <h3>What batteries here earn</h3>
 ${S.rev?`<p class="small">Over ${esc(S.rev.per)}, the ${S.rev.n} batter${S.rev.n===1?'y':'ies'} here (${esc(mw(S.rev.mw))}), per MW a year: <b>Balancing Mechanism ${esc(fmtM(S.rev.bm))}</b> and <b>response and reserve ${esc(S.rev.anyAnc?fmtM(S.rev.anc):'not loaded')}</b>, both measured from settlement and auction results${S.rev.ws?`; <i>wholesale ${esc(fmtM(S.rev.wsv))}, an estimate</i> from planned output and the market index`:'; wholesale not estimated'}. <b>${esc(fmtM(S.rev.all))} in all</b> (the middle battery ${esc(fmtM(S.rev.med))}). Batteries often pay NESO in the Balancing Mechanism for energy taken in after selling it ahead, so that stream can be below zero on its own.</p>`
+  :revNone(S)?`<p class="small">${esc(revNone(S))}</p>`:BR.opening?'<p class="small muted">Getting the last 30 days…</p>'
   :`<p class="small">Not added up yet: battery revenue takes about 15 seconds for 30 days. <button type="button" class="linkbtn" data-regbr="${esc(S.g)}">Add it up, by region</button></p>`}
 <h3>Stations here</h3>
 <p class="small"><b>Paid most to turn down:</b> ${sts(S.down,'down')}.<br><b>Paid most to turn up:</b> ${sts(S.up,'up')}.</p>
 ${fold('scrtrust','How far to trust it',`<ul class="small muted">${X.src.kind==='day'?'<li><b>One day is a weak basis.</b> Add up a period (a winter is best) for a screen worth acting on.</li>':''}${SCR_CANT.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`)}
 ${(A=>A?fold('asm',`The full assessment, in ${ASM_PARTS.length} parts${A.pt?': '+A.pt.label:''}`,asmHtml(A)):'')(siteAssess(X,SCR,SCRP&&SCRP.g===SCR?SCRP:null))}
-<div class="btnrow"><button type="button" class="go" data-scr="report">Download the screening report (HTML)</button>${pdfBtn('data-scr="report"')}<button type="button" class="ghost" data-scr="save">Save to compare</button><button type="button" class="ghost" data-alnew="region|${esc(S.g)}">Set an alert on this region</button><button type="button" class="ghost" data-regst="${esc(S.g)}">Stations in this region (data)</button><button type="button" class="ghost" data-scr="copy">Copy the screen as text</button><span class="small muted" id="scrMsg" role="status"></span></div>`}
+<div class="btnrow"><button type="button" class="go" data-scr="report">Download the screening report (HTML)</button>${pdfBtn('data-scr="report"')}<button type="button" class="ghost" data-scr="save">Save to compare</button><button type="button" class="ghost" data-alnew="region|${esc(S.g)}">Set an alert on this region</button><button type="button" class="ghost" data-regst="${esc(S.g)}">Stations in this region (data)</button><button type="button" class="ghost" data-scr="copy">Copy the screen as text</button><span class="small muted" id="scrMsg" role="status"></span></div>
+<p class="small">Want help with a site? <a href="${esc(demoMail())}">Ask for a demo by email</a>.</p>`}
 function scrHtml(X){
   if(!X.rows.some(r=>GSP[r.g]))return '';const rows=scrRows(X);
   if(!rows.some(r=>r.g===SCR))SCR=[...rows].sort((a,b)=>b.down-a.down)[0].g;
@@ -5529,13 +5578,13 @@ function siteAssess(X,g,pt){
   const Q=[
     st(long?'full':'partial',long?'High':period?'Medium':'Low',long?`${X.src.days} days of indicative settlement; later settlement runs will move the figures a little.`:period?`Only ${X.src.days} days: add up 28 or more (a winter is best).`:'One day of indicative settlement: add up a period before relying on it.'),
     st(M?.bnd?'full':'partial','Low',`Lines traced by hand from NESO's diagrams, so distances are approximate and not electrical; ${M?.bnd?'tightness is NESO\'s day-ahead forecast for the loaded day only':'NESO\'s forecasts for the loaded day did not load or no day is loaded, so tightness is missing'}.`),
-    st('full','Medium',`REPD planning statuses (${PIPE.ed}) and Elexon's registered battery MW; projects take the region of the nearest located station, so those near an edge may sit in the next region.`),
+    st('full','Medium',`REPD planning statuses (${PIPE.ed}) and Elexon's registered battery MW; each project counts in the grid region its site is in.`),
     st('partial','Medium','REPD covers renewables and storage only (no gas, nuclear or interconnectors); BM stations are counted, not measured in MW, because Elexon gives no capacity.'),
     st('partial','Medium',`NESO's TEC register (${TECQ.ed}) gives the transmission area (${Ar[1]}), not the region, and is reissued about twice a week.`),
     st(plR.length?'full':'partial','Medium',`REPD (${AREA.ed}) is quarterly and lags planning decisions; projects under 1 MW are left out (batteries apart).`),
     st('none','–','Not in the data here: the reinforcements NESO and the network companies have planned, and local substation headroom. See the references.'),
     c8?st(c8.anyAnc?'full':'partial',long&&c8.anyAnc?'Medium':'Low',`From Battery revenue, ${c8.per}; ${c8.n} batter${c8.n===1?'y':'ies'}; ${c8.ws?'wholesale is an estimate':'wholesale not estimated'}${c8.anyAnc?'':'; response and reserve did not load'}.`)
-      :st('none','–','Battery revenue has not been added up for a period yet.')];
+      :st('none','–',revNone(S)||'Battery revenue has not been added up for a period yet.')];
   const have=Q.filter(q=>q.status!=='none').length;
   return {g,region:GSP[g],pt,P,S,X,src:X.src,c1,nb,c3,c4,c5,c6,c8,Q,have,made:new Date().toISOString(),
     basis:`${X.src.what} (${X.src.kind==='period'?X.src.days+' day'+(X.src.days===1?'':'s'):'one day'})`};
@@ -5555,7 +5604,7 @@ function asmFactors(A){const x=A.S.x;return [
   ['Renewables and storage consented or in planning (REPD)',fmtMW(A.c6.a+A.c6.p),rankTxt(A.c6.rank)],
   ['Batteries queued in its transmission area, dated by 2030',fmtMW(A.c5.batt.to2030),A.c5.area+' (the register has no regions)'],
   ['Nearest main boundary',A.nb[0]?`${A.nb[0].short} (${asmKm(A.nb[0].km)})`:'–',A.pt?'from the place':'from the region\'s centre'],
-  ['Battery revenue per MW a year',A.c8?fmtM(A.c8.all):'Not added up',A.c8?A.c8.per:''],
+  ['Battery revenue per MW a year',A.c8?fmtM(A.c8.all):revNone(A.S)?'No battery with a figure':'Not added up',A.c8?A.c8.per:''],
   ['Parts with data',`${A.have} of 8`,'parts 1 to 8']]}
 function asmHtml(A){
   const h=(n,t)=>`<h4 class="asmh">${n}. ${esc(t)}</h4>`,src=t=>`<p class="small muted asmsrc">Source: ${esc(t)}</p>`,x=A.S.x,mw=fmtMW,pl=A.pt;
@@ -5572,7 +5621,7 @@ ${h(5,ASM_PARTS[4])}<div class="scroll"><table class="instab asmt"><thead><tr><t
 ${h(6,ASM_PARTS[5])}<p class="small">In ${esc(A.region)}: <b>${mw(A.c6.a)}</b> consented and <b>${mw(A.c6.p)}</b> in planning across ${fmtN(A.c6.n)} projects${A.c6.rank?` (${esc(rankTxt(A.c6.rank))})`:''}${A.c6.nat?`, ${A.c6.nat} decided by a national body`:''}: ${esc(asmGrp(A.c6.by))}.${pl?` Within ${SIT_KM} km: ${mw(A.c6.nearMW)} across ${A.c6.nearN} project${A.c6.nearN===1?'':'s'}${A.c6.near.length?`, the largest ${A.c6.near.slice(0,5).map(p=>`${esc(p.site)} (${esc(p.tech)}, ${mw(p.mw)}, ${p.s==='a'?'consented':'in planning'})`).join('; ')}`:''}.`:''}</p>${src(`REPD (${AREA.ed})`)}
 ${h(7,ASM_PARTS[6])}<p class="small">Not in the data here. The reinforcements planned for these boundaries, and when they are due, are in NESO's Electricity Ten Year Statement and its network plans (Beyond 2030, Clean Power 2030); local substation headroom is in each distribution network operator's heat maps. See the references in the report.</p>
 ${h(8,ASM_PARTS[7])}${A.c8?`<p class="small">Over ${esc(A.c8.per)}, the ${A.c8.n} batter${A.c8.n===1?'y':'ies'} here earned, per MW a year: Balancing Mechanism ${esc(fmtM(A.c8.bm))}, response and reserve ${esc(A.c8.anyAnc?fmtM(A.c8.anc):'not loaded')}${A.c8.ws?`, wholesale ${esc(fmtM(A.c8.wsv))} (estimate)`:''}; <b>${esc(fmtM(A.c8.all))}</b> in all, the middle battery ${esc(fmtM(A.c8.med))}. What batteries earned, not what a new one would.</p>${src('Elexon cashflows; NESO response and reserve auction results; Elexon PN and market index (wholesale estimate)')}`
-  :`<p class="small">Not added up yet. <button type="button" class="linkbtn" data-regbr="${esc(A.g)}">Add up battery revenue, by region</button></p>`}
+  :revNone(A.S)?`<p class="small">${esc(revNone(A.S))}</p>`:`<p class="small">Not added up yet. <button type="button" class="linkbtn" data-regbr="${esc(A.g)}">Add up battery revenue, by region</button></p>`}
 ${h(9,ASM_PARTS[8])}<p class="small"><b>${A.have} of the 8 data parts</b> have data for this assessment.</p>
 ${h(10,ASM_PARTS[9])}<div class="scroll"><table class="instab asmt asmq"><thead><tr><th>Part</th><th>Completeness</th><th>Confidence</th><th>Why</th></tr></thead><tbody>${cq}</tbody></table></div>
 <h4 class="asmh">How it compares, factor by factor</h4>
@@ -5582,44 +5631,68 @@ ${h(10,ASM_PARTS[9])}<div class="scroll"><table class="instab asmt asmq"><thead>
 // a saved assessment keeps its figures, so the comparison is of what was seen, with its basis
 // a place from a postcode is kept only as its sector, at about 1 km (two decimal places), never the postcode itself
 const pcStore=p=>p&&p.pc?{...p,lat:Math.round(p.lat*100)/100,lon:Math.round(p.lon*100)/100}:p;
-function asmSnap(A){return {id:(A.pt?A.pt.label:A.g)+'|'+A.basis,label:A.pt?`${A.pt.label}, ${A.region}`:A.region,g:A.g,pt:pcStore(A.pt)||null,basis:A.basis,made:A.made,f:asmFactors(A)}}
+// so what is saved is worked out from that rounded point too, or its nearby figures would seem to change on the next visit
+function asmSnap(A){if(A.pt?.pc)A=siteAssess(A.X,A.g,pcStore(A.pt));const kind=A.src.kind;
+  return {v:2,id:(A.pt?A.pt.label:A.g)+'|'+kind,label:A.pt?`${A.pt.label}, ${A.region}`:A.region,g:A.g,pt:A.pt||null,kind,basis:A.basis,made:A.made,f:asmFactors(A)}}
+const cmpKind=c=>c.kind||(/\(one day\)$/.test(c.basis)?'day':'period');
+// A saved place against the same sums now: {basis, f, ch: the factors that differ}. null where the two can't be compared: a
+// day against a period, or a postcode saved before its rounded point was used.
+function cmpNow(c){if(!SITX||cmpKind(c)!==SITX.src.kind||(c.pt?.pc&&!c.v))return null;
+  const A=siteAssess(SITX,c.g,c.pt);if(!A)return null;const f=asmFactors(A),was=new Map(c.f.map(r=>[r[0],r]));
+  const ch=f.filter(r=>{const o=was.get(r[0]);return o&&(o[1]!==r[1]||o[2]!==r[2])&&(BR.X||!/^(Battery revenue|Parts with data)/.test(r[0]))});
+  return {basis:A.basis,f,ch:new Map(ch.map(r=>[r[0],r]))}}
+const cmpDay=c=>dayLabel(new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London'}).format(new Date(c.made)));
 function cmpHtml(){
-  if(!SCRC.length)return `<p class="small muted">Nothing saved yet. "Save to compare" keeps this assessment's figures ${HERE}, so you can set up to ${SCR_CMP_MAX} regions or places side by side.</p>`;
-  const bases=new Set(SCRC.map(c=>c.basis)),labels=SCRC[0].f.map(r=>r[0]);
+  if(!SCRC.length)return `<p class="small muted">Nothing saved yet. "Save to compare" keeps this assessment's figures ${HERE}, so you can set up to ${SCR_CMP_MAX} regions or places side by side and see what has changed when you come back.</p>`;
+  const bases=new Set(SCRC.map(c=>c.basis)),labels=SCRC[0].f.map(r=>r[0]),N=SCRC.map(cmpNow),any=N.some(n=>n?.ch.size),n1=N.find(Boolean);
   return `${bases.size>1?'<p class="small"><b>These were saved on different bases</b> (see each column\'s basis), so they are not like for like.</p>':''}
-<div class="scroll"><table class="instab asmt" id="scrCmpT"><thead><tr><th>Factor</th>${SCRC.map((c,i)=>`<th>${esc(c.label)}<br><span class="small muted">${esc(c.basis)}</span><br><button type="button" class="linkbtn" data-scrdel="${i}" aria-label="Remove ${esc(c.label)}">Remove</button></th>`).join('')}</tr></thead>
-<tbody>${labels.map((l,j)=>`<tr><td>${esc(l)}</td>${SCRC.map(c=>{const r=c.f[j]||['','–',''];return `<td>${esc(r[1])}${r[2]?`<br><span class="small muted">${esc(r[2])}</span>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+${any?`<p class="small"><b>Now</b> is the same sum for ${esc(n1.basis)}. Money paid goes up as days are added, so look at the ranks as well.</p>`:''}
+<div class="scroll"><table class="instab asmt" id="scrCmpT"><thead><tr><th>Factor</th>${SCRC.map((c,i)=>`<th>${esc(c.label)}<br><span class="small muted">Saved ${esc(cmpDay(c))}: ${esc(c.basis)}</span><br><span class="small cmpch">${!N[i]?cmpKind(c)!==SITX?.src.kind?`Saved from ${cmpKind(c)==='day'?'one day':'a period'}, so not compared with now`:'Save it again to see changes':N[i].ch.size?`${N[i].ch.size} of ${labels.length} changed since`:'Nothing has changed since'}</span><br>${N[i]?.ch.size?`<button type="button" class="linkbtn" data-scrupd="${i}" aria-label="Save today's figures for ${esc(c.label)}">Save today's figures</button> · `:''}<button type="button" class="linkbtn" data-scrdel="${i}" aria-label="Remove ${esc(c.label)}">Remove</button></th>`).join('')}</tr></thead>
+<tbody>${labels.map((l,j)=>`<tr><td>${esc(l)}</td>${SCRC.map((c,i)=>{const r=c.f[j]||['','–',''],w=N[i]?.ch.get(l);return `<td>${esc(r[1])}${r[2]?`<br><span class="small muted">${esc(r[2])}</span>`:''}${w?`<br><span class="small cmpnow"><b>Now ${esc(w[1])}</b>${w[2]&&w[2]!==r[2]?`, ${esc(w[2])}`:''}</span>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
 <div class="btnrow"><button type="button" class="ghost" data-scr="cmpcsv">Download the comparison (CSV)</button><button type="button" class="ghost" data-scr="cmpclear">Clear all</button></div>`}
-function cmpRows(){const labels=SCRC[0]?.f.map(r=>r[0])||[];
-  return [['factor',...SCRC.map(c=>c.label)],['basis',...SCRC.map(c=>c.basis)],['saved',...SCRC.map(c=>c.made)],...labels.map((l,j)=>[l,...SCRC.map(c=>(c.f[j]||[])[1]??'')]),...labels.map((l,j)=>[l+' (against the others)',...SCRC.map(c=>(c.f[j]||[])[2]??'')])]}
+function cmpRows(){const labels=SCRC[0]?.f.map(r=>r[0])||[],N=SCRC.map(cmpNow);
+  return [['factor',...SCRC.map(c=>c.label)],['basis',...SCRC.map(c=>c.basis)],['saved',...SCRC.map(c=>c.made)],...labels.map((l,j)=>[l,...SCRC.map(c=>(c.f[j]||[])[1]??'')]),...labels.map((l,j)=>[l+' (against the others)',...SCRC.map(c=>(c.f[j]||[])[2]??'')]),
+    ['now worked out from',...N.map(n=>n?.basis||'')],...labels.map((l,j)=>[l+' (now)',...N.map(n=>n?(n.f.find(r=>r[0]===l)||[])[1]??'':'')])]}
 // the investment screening report: a standalone page, inline styles, no scripts
-function scrReport(A){
+// o: {note: HTML under the headline, link: the address it opens on}
+function scrReport(A,o={}){
   const x=A.S.x,mw=fmtMW,css='body{font:15px/1.5 system-ui,sans-serif;color:#1d2a24;max-width:900px;margin:24px auto;padding:0 18px}h1{font-size:26px}h2{font-size:19px;margin-top:28px;border-bottom:1px solid #d6dfd9;padding-bottom:4px}table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border-bottom:1px solid #e3e9e5;padding:5px 7px;text-align:left;vertical-align:top}td.num,th.num{text-align:right}.m{color:#55645c;font-size:13.5px}svg{display:block;width:100%;max-height:640px;border:1px solid #e3e9e5;border-radius:10px}'+LGC_CSS;
-  const t=(H,R)=>`<table><thead><tr>${H.map((h,i)=>`<th${i?' class="num"':''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr>${r.map((c,i)=>`<td${i?' class="num"':''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-  const q=Object.entries(A.c5.by).map(([k,v])=>[g2tn(k),mw(v.built),mw(v.to2030),mw(v['2031-2035']),mw(v.later)]);
-  return repStd(`<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>Site screen: ${esc(A.pt?A.pt.label:A.region)} | ConstraintIQ</title><style>${css}</style></head><body>
-<h1>Site screen: ${esc(A.pt?A.pt.label:A.region)}</h1>
+  // a column of figures is set to the right, one of words to the left
+  const t=(H,R)=>{const n=H.map((_,i)=>i&&R.every(r=>/^([−–£\d]|$)/.test(String(r[i]??'')))?' class="num"':'');return `<div class="scroll"><table><thead><tr>${H.map((h,i)=>`<th${n[i]}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr>${r.map((c,i)=>`<td${n[i]}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`};
+  const q=Object.entries(A.c5.by).map(([k,v])=>[g2tn(k),v.built,v.to2030,v['2031-2035'],v.later].map((x,i)=>i?fmtN(x):x));
+  // the place asked for, on the map
+  const pin=A.pt?(([x,y])=>`<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="none" stroke="#fff" stroke-width="6"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="none" stroke="#111" stroke-width="3"/><text x="${(x+20).toFixed(1)}" y="${(y-10).toFixed(1)}" font-size="19" font-weight="700" fill="#111" stroke="#fff" stroke-width="5" paint-order="stroke">${esc(A.pt.label)}</text></g>`)(mapXY(A.pt.lat,A.pt.lon)):'';
+  return repStd(`<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Site screen: ${esc(A.pt?A.pt.label:A.region)} | ConstraintIQ</title><style>${css}</style></head><body>
+<h1>Site screen: ${esc(A.pt?A.pt.label:A.region)}</h1>${o.note||''}
 <p><b>A screening aid for research, not a forecast of returns or investment advice.</b> It says where turn-down and turn-up money, assets and projects have been, from public data, with how complete and how reliable each part is.</p>
 <h2>Location</h2><p>${A.pt?`${esc(A.pt.label)}, at ${A.pt.lat.toFixed(4)}, ${A.pt.lon.toFixed(4)} (${esc(A.pt.how)}), in the grid region ${esc(A.region)}.`:`The grid region ${esc(A.region)} (one of the 14 GB DNO licence areas).`} Transmission area: ${esc(A.c5.area)}.</p>
-<h2>Geographic coverage</h2><p>Regional figures cover the whole of ${esc(A.region)}.${A.pt?` Nearby figures cover ${SIT_KM} km around the place.`:''} Money paid to turn down and up: ${esc(A.basis)}. Projects and stations are placed in a region by the shape their site falls in, else the nearest located station's region.</p>
+<h2>Geographic coverage</h2><p>Regional figures cover the whole of ${esc(A.region)}.${A.pt?` Nearby figures cover ${SIT_KM} km around the place.`:''} Money paid to turn down and up: ${esc(A.basis)}. A project counts in the grid region its site is in; a station in the region of its units on Elexon's list.</p>
 <h2>Existing assets</h2>${t(['Asset','Region',A.pt?`Within ${SIT_KM} km`:''].filter(Boolean),[
   ['Storage operating (REPD)',mw(A.c3.o),...(A.pt?[mw(A.c3.near.o)]:[])],['Storage under construction (REPD)',mw(A.c3.c),...(A.pt?[mw(A.c3.near.c)]:[])],
   ['Batteries in the Balancing Mechanism (export MW)',`${mw(A.c3.bmMW)} (${A.c3.bmN})`,...(A.pt?['–']:[])],
   ['Renewables and storage operating (REPD)',mw(A.c4.opRMW),...(A.pt?[mw(A.c4.opNMW)]:[])]])}
 <p class="m">Operating by technology: ${esc(asmGrp(A.c4.opR))}. BM stations by fuel: ${esc(A.c4.fuels.slice(0,8).map(([f,n])=>`${f} ${n}`).join(', ')||'none located')}.</p>
 <h2>Money paid to turn down and up</h2><p>${esc(fmtM(x.down))} paid to turn down in ${esc(A.region)}${A.c1.rDown?` (${esc(rankTxt(A.c1.rDown))})`:''}${isFinite(A.c1.wsh)?`, ${pct(A.c1.wsh)} to wind`:''}; ${esc(fmtM(x.up))} paid to turn up${isFinite(A.c1.gsh)?`, ${pct(A.c1.gsh)} to gas`:''}; turn-down per MW of storage built or building ${isFinite(x.perMW)?esc(fmtM(x.perMW)):'– (none built)'} (not a revenue).${A.pt?` Within ${SIT_KM} km: ${esc(fmtM(A.c1.nDown))} down, ${esc(fmtM(A.c1.nUp))} up.`:''}</p>
-${t(['Boundary','Distance','Half-hours at 95%+','Fullest'],A.nb.map(b=>[b.l,asmKm(b.km),b.n?`${b.tight} of ${b.n}`:'–',isFinite(b.max)?pct(b.max):'–']))}
-<h2>Regional market information</h2><p>${A.c8?`Batteries here over ${esc(A.c8.per)} (${A.c8.n}, ${mw(A.c8.mw)}), per MW a year: Balancing Mechanism ${esc(fmtM(A.c8.bm))}, response and reserve ${esc(A.c8.anyAnc?fmtM(A.c8.anc):'not loaded')}${A.c8.ws?`, wholesale ${esc(fmtM(A.c8.wsv))} (estimate)`:''}; ${esc(fmtM(A.c8.all))} in all (middle battery ${esc(fmtM(A.c8.med))}).`:'Battery revenue was not added up for this report.'}</p>
+${t(['Boundary','Distance','Half-hours at 95%+','Fullest'],A.nb.map(b=>[b.l,asmKm(b.km),b.n?`${b.tight} of ${b.n}`:'–',isFinite(b.max)?pct(b.max):'–']))}${A.nb.some(b=>b.n)?'':`<p class="m">${MODEL?.bnd?`NESO published no forecast for these boundaries for ${esc(dayLabel(MODEL.D))}`:'The boundary forecasts did not load'}, so how full they were expected to be is missing.</p>`}
+<h2>Regional market information</h2><p>${A.c8?`Batteries here over ${esc(A.c8.per)} (${A.c8.n} with a figure, ${mw(A.c8.mw)}), per MW a year: Balancing Mechanism <span style="white-space:nowrap">${esc(fmtM(A.c8.bm))}</span>, response and reserve <span style="white-space:nowrap">${esc(A.c8.anyAnc?fmtM(A.c8.anc):'not loaded')}</span>${A.c8.ws?`, wholesale ${esc(fmtM(A.c8.wsv))} (estimate)`:''}; ${esc(fmtM(A.c8.all))} in all (middle battery ${esc(fmtM(A.c8.med))}).`:esc(revNone(A.S)||'Battery revenue did not load when this report was made, so it is left out.')}</p>
 <h2>Relevant development pipeline</h2><p>Consented ${mw(A.c6.a)} and in planning ${mw(A.c6.p)} in ${esc(A.region)} (${fmtN(A.c6.n)} projects${A.c6.rank?`, ${esc(rankTxt(A.c6.rank))}`:''}): ${esc(asmGrp(A.c6.by))}. Storage consented or planned: ${mw(x.pipe)}.${A.pt?` Within ${SIT_KM} km: ${mw(A.c6.nearMW)} across ${A.c6.nearN} projects.`:''}</p>
 ${A.pt&&A.c6.near.length?t(['Project','Technology','MW','Status'],A.c6.near.map(p=>[p.site,p.tech,fmtN(p.mw),p.s==='a'?'Consented':'In planning'])):''}
-<p>Connection queue, ${esc(A.c5.area)} (transmission area, not the region):</p>${t(['Technology','Connected','Dated by 2030','2031 to 2035','Later'],q)}
-<h2>The map</h2><p class="m">Where the money went on ${esc(A.src.what)}, for context around ${esc(A.pt?A.pt.label:A.region)}. Orange: paid to turn down. Blue: paid to turn up (area proportional to £, one scale). Squares: battery storage by MW, solid operating or under construction, outlined consented. Red dashes: main grid boundaries (approximate). Regions are shaded by what NESO paid to turn plant down there.</p>${(()=>{const lay={rf:true,down:true,up:true,o:true,c:true,a:true,p:false};return sitMapSvg(A.X,lay,SIT_C_REP,{clip:'clipScrR'})+sitLegend(A.X,SIT_C_REP,lay).replace('<div class="mlegend">','<div class="lgc">')})()}
+<p>Connection queue, ${esc(A.c5.area)} (transmission area, not the region):</p>${t(['Technology (MW)','Connected','Dated by 2030','2031 to 2035','Later'],q)}
+<h2>The map</h2><p class="m">Where the money went on ${esc(A.src.what)}, for context around ${esc(A.pt?A.pt.label:A.region)}. Orange: paid to turn down. Blue: paid to turn up (area proportional to £, one scale). Squares: battery storage by MW, solid operating or under construction, outlined consented. Red dashes: main grid boundaries (approximate). Regions are shaded by what NESO paid to turn plant down there.${A.pt?' The black ring is the place.':''}</p>${(()=>{const lay={rf:true,down:true,up:true,o:true,c:true,a:true,p:false};return sitMapSvg(A.X,lay,SIT_C_REP,{clip:'clipScrR'}).replace(/<\/svg>$/,()=>pin+'</svg>')+sitLegend(A.X,SIT_C_REP,lay).replace('<div class="mlegend">','<div class="lgc">')})()}
 <h2>Factors, each on its own</h2><p class="m">No combined score: any weighting would be arbitrary, and none of these is a forecast of returns.</p>${t(['Factor','Value','Against the others'],asmFactors(A))}
-<h2>Known data gaps</h2>${t(['Part','Completeness','Confidence','Why'],A.Q.map((q2,i)=>[`${i+1}. ${ASM_PARTS[i]}`,ASM_ST[q2.status],q2.lvl,q2.why]))}
+<h2>Known data gaps</h2><table><thead><tr><th>Part, and why</th><th>Completeness</th><th>Confidence</th></tr></thead><tbody>${A.Q.map((q2,i)=>`<tr><td><b>${i+1}. ${esc(ASM_PARTS[i])}</b><br><span class="m">${esc(q2.why)}</span></td><td>${esc(ASM_ST[q2.status])}</td><td>${esc(q2.lvl)}</td></tr>`).join('')}</tbody></table>
 <ul>${SCR_CANT.map(c=>`<li>${esc(c)}</li>`).join('')}${A.src.kind==='day'?'<li>One day is a weak basis: add up a period (a winter is best).</li>':''}</ul>
 <h2>Supporting references</h2><ul>${ASM_REFS.map(([l,u])=>`<li>${esc(l)}: ${esc(u)}</li>`).join('')}</ul>
 <h2>Calculation methodology</h2><ul>${ASM_METHOD.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>
-<p class="m">Data editions: REPD ${esc(PIPE.ed)}; ${esc(AREA.ed)}; TEC register ${esc(TECQ.ed)}. Contains BMRS data © Elexon Limited copyright and database right ${new Date(A.made).getFullYear()}. Supported by National Energy SO Open Data. REPD: Department for Energy Security and Net Zero, Open Government Licence v3.0. ${esc(STAMP)} Not affiliated with or endorsed by any data source.</p></body></html>`,{kind:'Investment screening report',title:`Site screen: ${A.pt?A.pt.label:A.region}`,dates:A.src?`${A.src.what} (${A.src.kind==='period'?'the period added up under Owners over a period':'the loaded day'})`:'',filters:[`Region: ${A.region}`,A.pt?`Place: ${A.pt.label}`:'Place: the region as a whole',`Distance for nearby stations: ${SIT_KM} km`],ds:['elx-cf','elx-ref','neso-bound','repd','tec','locs','owners','shapes','neso-eac']})}
+<p class="m">Data editions: ${esc([...new Set([PIPE.ed,AREA.ed,TECQ.ed])].join('; '))}. Contains BMRS data © Elexon Limited copyright and database right ${new Date(A.made).getFullYear()}. Supported by National Energy SO Open Data. REPD: Department for Energy Security and Net Zero, Open Government Licence v3.0. ${esc(STAMP)} Not affiliated with or endorsed by any data source.</p></body></html>`,{kind:'Investment screening report',link:o.link,title:`Site screen: ${A.pt?A.pt.label:A.region}`,dates:A.src?`${A.src.what} (${A.src.kind==='period'?'the period added up under Owners over a period':'the loaded day'})`:'',filters:[`Region: ${A.region}`,A.pt?`Place: ${A.pt.label}`:'Place: the region as a whole',`Distance for nearby stations: ${SIT_KM} km`],ds:['elx-cf','elx-ref','neso-bound','repd','tec','locs','owners','shapes','neso-eac']})}
+// The example site report (/example-site-report): the same report for one place in the worked example's region, made by the
+// daily job (scripts/plain-daily.mjs) on the saved winter and the saved 30 days of battery revenue, so it is real and dated.
+const EXREP={lat:57.54,lon:-2.95,label:'Keith, Moray',how:'the middle of the town, chosen for this example'};
+const exRepHref=()=>(DAYPAGES?'':'https://constraintiq.uk')+'/example-site-report';
+const demoMail=()=>`mailto:${ENQ}?subject=${encodeURIComponent('ConstraintIQ: ask for a demo')}&body=${encodeURIComponent('Hello,\n\nI would like a demo of ConstraintIQ.\n\nThe region or place I am looking at:\nWhat I would like to find out:\nDays and times that suit me:\n')}`;
+function exampleReport(){
+  const src=sitSource();if(!src||src.kind!=='period'||!BR.X)return null;const X=siting(src),A=siteAssess(X,regionAt(EXREP.lat,EXREP.lon),EXREP);if(!A?.c8)return null;
+  return scrReport(A,{link:'https://constraintiq.uk/?p=siting',note:`<p style="border-left:4px solid #007a47;padding:8px 14px;background:#f0f6f2"><b>This is an example, not a recommendation.</b> The place was chosen because it is in the region the site's worked example uses, with batteries, wind farms and planned projects nearby. The figures are real and dated below. <a href="https://constraintiq.uk/?p=siting">Make one for any region or place</a>, free and with no account, or <a href="${esc(demoMail())}">ask for a demo by email</a>.</p>`})}
 const scrA=()=>SITX?siteAssess(SITX,SCR,SCRP&&SCRP.g===SCR?SCRP:null):null;
 document.addEventListener('submit',async e=>{if(e.target.id!=='scrForm')return;e.preventDefault();const inp=$('#scrIn'),msg=$('#scrPMsg'),v=inp.value.trim();
   if(!v){SCRP=null;store.set('bmw_scrp','');renderSiting();return}
@@ -5629,14 +5702,20 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='scrForm')return;e
   const g=regionAt(p.lat,p.lon);if(!g||!GSP[g]){if(msg)msg.textContent='That place is not in one of the 14 grid regions.';return}
   SCRP={...p,g,q:p.pc?p.label.replace('Postcode sector ',''):v};SCR=g;store.set('bmw_scrp',JSON.stringify(pcStore(SCRP)));store.set('bmw_scr',g);OPENS.add('asm');renderSiting();$('#sitScr')?.scrollIntoView?.({block:'start'})});
 document.addEventListener('click',e=>{
+  const u=e.target.closest('[data-scrupd]');if(u&&SITX){const i=+u.dataset.scrupd,o=SCRC[i],A=o&&siteAssess(SITX,o.g,o.pt);if(A){SCRC[i]={...asmSnap(A),label:o.label};scrSaveCmp();const c=$('#scrCmp');if(c){c.innerHTML=cmpHtml();c.querySelectorAll('[data-scrdel]')[i]?.focus()}}return}
   const d=e.target.closest('[data-scrdel]');if(d){SCRC.splice(+d.dataset.scrdel,1);scrSaveCmp();const c=$('#scrCmp');if(c)c.innerHTML=cmpHtml();return}
   const b=e.target.closest('[data-scr]');if(!b||!SITX)return;const k=b.dataset.scr;
   if(k==='clearp'){SCRP=null;store.set('bmw_scrp','');renderSiting();return}
-  if(k==='save'){const A=scrA();if(!A)return;const s=asmSnap(A);SCRC=SCRC.filter(c=>c.id!==s.id);SCRC.push(s);if(SCRC.length>SCR_CMP_MAX)SCRC.shift();scrSaveCmp();
-    const c=$('#scrCmp');if(c)c.innerHTML=cmpHtml();const m=$('#scrMsg');if(m)m.textContent=`Saved: ${SCRC.length} to compare.`;return}
+  if(k==='save'){const A=scrA();if(!A)return;const s=asmSnap(A),m=$('#scrMsg'),at=SCRC.findIndex(c=>c.label===s.label&&cmpKind(c)===s.kind);
+    // a full table never drops one by itself
+    if(at<0&&SCRC.length>=SCR_CMP_MAX){if(m)m.textContent=`${SCR_CMP_MAX} are saved, which is as many as the table holds. Remove one below, then save this one.`;$('#scrCmp')?.scrollIntoView?.({block:'nearest'});return}
+    if(at<0)SCRC.push(s);else SCRC[at]=s;scrSaveCmp();
+    const c=$('#scrCmp');if(c)c.innerHTML=cmpHtml();if(m)m.textContent=at<0?`Saved: ${SCRC.length} of ${SCR_CMP_MAX} to compare.`:'Saved again with the figures as they are now.';return}
   if(k==='cmpclear'){SCRC=[];scrSaveCmp();const c=$('#scrCmp');if(c)c.innerHTML=cmpHtml();return}
   if(k==='cmpcsv'){if(SCRC.length)csv('constraintiq-site-comparison.csv',cmpRows(),{title:'Saved site screens compared',filters:SCRC.map(a=>a.label||a.region||'')});return}
-  if(k==='report'){const A=scrA();if(!A)return;savePage(`constraintiq-site-screen-${(A.pt?A.pt.label:A.region).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}.html`,scrReport(A));return}
+  if(k==='report'){const fmt=REPFMT,say=t=>{const m=$('#scrMsg');if(m)m.textContent=t},go=()=>{const A=scrA();if(!A)return;REPFMT=fmt;savePage(`constraintiq-site-screen-${(A.pt?A.pt.label:A.region).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}.html`,scrReport(A))};
+    if(BR.X)go();else{say('Getting battery revenue for the report…');scrRev(say).catch(e=>{logErr('battery revenue for the site report',e);return false}).then(ok=>{go();say(ok?'':'Battery revenue did not load, so the report leaves it out and says so.')})}
+    return}
 });
 // the findings, generated from the numbers; neutral
 // a £ per MW here is the whole period's money, not a yearly rate
@@ -5739,7 +5818,7 @@ function wireZoom(el,st,paint,onTap,opt={}){
 }
 const SIT_C_PAGE={...MAPC_PAGE,bnd:'var(--crit)',st:'var(--ink)',up:'var(--offer)',down:'var(--bid)'};
 const SIT_C_REP={...MAPC_REP,bnd:'#c0392b',st:'#1d2329',up:'#2f7ed8',down:'#e8743b'};
-const SIT_CANT=['Turn-down money is what NESO paid generators to stop, not what storage would earn. A battery there would be paid to charge in the Balancing Mechanism at its own price, would compete with others, and can only absorb power until it is full: constraints often last days of high wind.','There is no network model here: where storage helps depends on which boundary is full and on connection dates, which the data does not show. Constraints move as new links, such as the Eastern Green Links, open.','REPD lists planning status, not connection offers or finance; many consented projects will not be built. A project\'s region is that of the nearest station with a known region, so near the edges it can be wrong.','Cashflow is not profit, and one period may not be typical: run a full winter, and a year earlier for comparison, before reading much into it.'];
+const SIT_CANT=['Turn-down money is what NESO paid generators to stop, not what storage would earn. A battery there would be paid to charge in the Balancing Mechanism at its own price, would compete with others, and can only absorb power until it is full: constraints often last days of high wind.','There is no network model here: where storage helps depends on which boundary is full and on connection dates, which the data does not show. Constraints move as new links, such as the Eastern Green Links, open.','REPD lists planning status, not connection offers or finance; many consented projects will not be built. A project counts in the grid region its site is in; a few stations near an edge, such as Carrington and Enfield, count in the region next door, because their loss factor points there.','Cashflow is not profit, and one period may not be typical: run a full winter, and a year earlier for comparison, before reading much into it.'];
 function sitRegionTable(X,cls='',links){
   return `<table${cls}><thead><tr><th>Region</th><th class="num">Paid to turn down</th><th class="num">Paid to turn up</th><th class="num">Storage operating</th><th class="num">Under construction</th><th class="num">Consented</th><th class="num">In planning</th><th class="num">Turn-down £ per MW built or building</th>${links?'<th>Go to</th>':''}</tr></thead><tbody>${X.rows.map(x=>`<tr${links?exRow(x.g):''}><td>${esc(x.region)}</td><td class="num">${esc(fmtM(x.down))}</td><td class="num">${esc(fmtM(x.up))}</td><td class="num">${esc(fmtMW(x.o))}</td><td class="num">${esc(fmtMW(x.c))}</td><td class="num">${esc(fmtMW(x.a))}</td><td class="num">${esc(fmtMW(x.p))}</td><td class="num">${x.down>0?esc(fmtK(x.perMW)):'–'}</td>${links?`<td class="small regln"><button type="button" class="linkbtn" data-regbr="${esc(x.g)}" title="Battery revenue, added up by region">Batteries ›</button> <button type="button" class="linkbtn" data-regst="${esc(x.g)}" title="Stations in this region on the loaded day">Stations ›</button></td>`:''}</tr>`).join('')}</tbody></table>`;
 }
@@ -5763,9 +5842,9 @@ function renderSiting(){
   const chip=(k,l,dot)=>`<button type="button" class="pchip" data-sitl="${k}" aria-pressed="${!!lay[k]}">${dot}${esc(l)}</button>`;
   const sqk=(s)=>`<i style="display:inline-block;width:10px;height:10px;${s==='o'||s==='c'?`background:var(--ink);opacity:${s==='o'?.6:.3}`:`border:1px ${s==='p'?'dashed':'solid'} var(--ink)`}"></i>`;
   const tot=s=>X.P.filter(p=>p.s===s).reduce((a,p)=>a+p.mw,0),tot2=v=>X.src.days>1?`Total over ${X.src.days} days, ${fmtM(v/X.src.days)} a day on average`:'Total for the day';
-  el.innerHTML=head+exIn+perTog()+`
-<p class="small">${X.src.kind==='period'?`Figures for <b>${esc(X.src.what)}</b>: ${X.src.days} day${X.src.days===1?'':'s'}${perGap()}.`:`Figures for one day, <b>${esc(X.src.what)}</b>. One day says little${OWN?.stations?.length?'':': add up a period for a fairer picture'}.`} Storage from ${esc(PIPE.ed)}.${X.src.kind==='day'&&!busy&&!OWN?.stations?.length?' <button type="button" class="linkbtn" data-sit="winter">Add up winter to date</button>':''}</p>
-<div class="keys">${[['Paid to turn down',fmtM(X.down),[tot2(X.down),X.scot.down>0&&X.down>0?pct(X.scot.down/X.down)+' in Scotland':''].filter(Boolean).join('. ')],['Paid to turn up, England and Wales',fmtM(X.ew.up),[tot2(X.ew.up),X.ew.up>0?pct(X.ew.gas/X.ew.up)+' to gas':''].filter(Boolean).join('. ')],['Storage in Scotland, built or building',fmtMW(X.scot.o+X.scot.c),`${fmtMW(X.scot.a+X.scot.p)} more consented or planned`],['Storage in GB, built or building',fmtMW(tot('o')+tot('c')),`${fmtMW(tot('a')+tot('p'))} consented or planned`]].map(([l,v,s])=>`<div class="mfig"><div class="fig-l">${esc(l)}</div><div class="mfn">${esc(v)}</div><div class="small muted">${esc(s)}</div></div>`).join('')}</div>
+  el.innerHTML=head+exIn+`<p class="small" id="sitEx" tabindex="-1"><a href="${esc(exRepHref())}">See an example site report ›</a> A real one, for ${esc(EXREP.label)}, to read before you make your own.</p>`+perTog()+`
+<p class="small">${X.src.kind==='period'?`Figures for <b>${esc(X.src.what)}</b>: ${X.src.days} day${X.src.days===1?'':'s'}${perGap()}.`:`Figures for one day, <b>${esc(X.src.what)}</b>. One day says little${OWN?.stations?.length?'':': add up a period for a fairer picture'}.`} Storage from ${esc(PIPE.ed)}. ${CHECKS_LNK}.${X.src.kind==='day'&&!busy&&!OWN?.stations?.length?' <button type="button" class="linkbtn" data-sit="winter">Add up winter to date</button>':''}</p>
+<div class="keys">${[['Paid to turn down',fmtM(X.down),[tot2(X.down),X.scot.down>0&&X.down>0?pct(X.scot.down/X.down)+' in Scotland':''].filter(Boolean).join('. ')],['Paid to turn up, England and Wales',fmtM(X.ew.up),[tot2(X.ew.up),X.ew.up>0?pct(X.ew.gas/X.ew.up)+' to gas':''].filter(Boolean).join('. ')],['Storage in Scotland, built or building',fmtMW(X.scot.o+X.scot.c),`${fmtMW(X.scot.a+X.scot.p)} more consented or planned`],['Storage in GB, built or building',fmtMW(tot('o')+tot('c')),`${fmtMW(tot('a')+tot('p'))} consented or planned`]].map(([l,v,s],i)=>`<div class="mfig"><div class="fig-l">${esc(l)}${i<2?' '+dqTag('indicative',DS_ST['elx-cf'].indicative):''}</div><div class="mfn">${esc(v)}</div><div class="small muted">${esc(s)}</div></div>`).join('')}</div>
 <nav class="sitjump" aria-label="On this page"><b>On this page</b>${SIT_JUMP.map(([id,l])=>`<button type="button" class="ghost" data-sitjump="${id}">${esc(l)}</button>`).join('')}</nav>
 <h2>What the data shows</h2><ul class="sitpts">${pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
 ${scrHtml(X)}
@@ -6071,7 +6150,7 @@ ${sims.length?`<h2>What a battery would have saved</h2><p>A ${SIM.mw} MW battery
 <h2>Stations paid most to turn down</h2>${sitCandTable(X.cands,'down')}
 <h2>Stations paid most to turn up in England and Wales</h2>${sitCandTable(X.upSites,'up')}
 <h2>What the data can't show</h2><ul class="m">${SIT_CANT.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
-<p class="m">Sources: Elexon Insights indicative settlement cashflows (bids NESO paid for, added up day by day per station); Elexon unit list for regions and fuel; DESNZ Renewable Energy Planning Database (OGL v3) for battery projects; NESO network diagrams for boundaries. ${esc(STAMP)}</p></body></html>`,{kind:'Investment brief',title:'Where storage and new supply would meet the constraints',dates:`${X.src.what} (${X.src.kind==='period'?'the period added up under Owners over a period':'the loaded day'})`,filters:[`Map layers: ${['rf','down','up','o','c','a','p'].filter(k=>lay[k]).length} of 7 (regions, turn-down, turn-up, storage operating, building and consented)`,sims.length?`Battery replay: ${SIM.mw} MW, ${SIM.h} hours, ${SIM.mode==='all'?'every wind farm\'s turn-down':'turn-down NESO paid for only'}, in ${andList(sims.map(x=>GSP[x.g]))}`:'No battery replay'],ds:['elx-cf','elx-ref','repd','locs','owners','shapes'],method:['Turn-down is what NESO paid stations to reduce output (positive bid cashflows, added up day by day); turn-up is positive offer cashflows. Each station is placed in a grid region by its GSP group, or for transmission-connected units by the most common GSP group among embedded units with the same loss factor.','Storage is REPD battery projects by planning status, each placed in the region of the nearest located station. Turn-down per MW of storage is turn-down money divided by MW operating or under construction: a rough gauge of how much storage is already there to use that energy, not a revenue.',...(sims.length?['The battery replay charges from the region\'s wind turn-down, dearest first, at up to its power each half-hour until full (88% round trip), and gives energy back in half-hours with no wind turned down in the region. It is a replay, not a network model.']:[])],limits:REP_BM_LIMITS});
+<p class="m">Sources: Elexon Insights indicative settlement cashflows (bids NESO paid for, added up day by day per station); Elexon unit list for regions and fuel; DESNZ Renewable Energy Planning Database (OGL v3) for battery projects; NESO network diagrams for boundaries. ${esc(STAMP)}</p></body></html>`,{kind:'Investment brief',title:'Where storage and new supply would meet the constraints',dates:`${X.src.what} (${X.src.kind==='period'?'the period added up under Owners over a period':'the loaded day'})`,filters:[`Map layers: ${['rf','down','up','o','c','a','p'].filter(k=>lay[k]).length} of 7 (regions, turn-down, turn-up, storage operating, building and consented)`,sims.length?`Battery replay: ${SIM.mw} MW, ${SIM.h} hours, ${SIM.mode==='all'?'every wind farm\'s turn-down':'turn-down NESO paid for only'}, in ${andList(sims.map(x=>GSP[x.g]))}`:'No battery replay'],ds:['elx-cf','elx-ref','repd','locs','owners','shapes'],method:['Turn-down is what NESO paid stations to reduce output (positive bid cashflows, added up day by day); turn-up is positive offer cashflows. Each station is placed in a grid region by its GSP group, or for transmission-connected units by the most common GSP group among embedded units with the same loss factor.','Storage is REPD battery projects by planning status, each placed in the grid region its site is in. Turn-down per MW of storage is turn-down money divided by MW operating or under construction: a rough gauge of how much storage is already there to use that energy, not a revenue.',...(sims.length?['The battery replay charges from the region\'s wind turn-down, dearest first, at up to its power each half-hour until full (88% round trip), and gives energy back in half-hours with no wind turned down in the region. It is a replay, not a network model.']:[])],limits:REP_BM_LIMITS});
 }
 const savePage=(name,html)=>repOut(name,html);
 document.addEventListener('click',e=>{
@@ -6146,7 +6225,7 @@ function area(c){
   const bb={n:Math.max(...P.map(p=>p.lat)),s:Math.min(...P.map(p=>p.lat)),w:Math.min(...P.map(p=>p.lon)),e:Math.max(...P.map(p=>p.lon))};
   const X={c,P:P.slice().sort((a,b)=>b.mw-a.mw),tot,n,G,nat,L,bb,
     rank:{built:arRank(c,t=>t.o+t.c_),pipe:arRank(c,t=>t.a+t.p),of:areaTotals().length}};
-  // the grid: the region each project sits in (nearest located station with a region), and what NESO paid there
+  // the grid: the region each project sits in (regionAt), and what NESO paid there
   {const R={};for(const p of P){const g=REF?regionAt(p.lat,p.lon):regionShapeAt(p.lat,p.lon);if(g)R[g]=(R[g]||0)+p.mw}
     const S=Object.values(R).reduce((a,v)=>a+v,0);X.regions=Object.entries(R).sort((a,b)=>b[1]-a[1]).map(([g])=>g);X.regMW=R;X.regShare=Object.fromEntries(Object.entries(R).map(([g,v])=>[g,S?v/S:0]))}
   X.st=arStations(X);X.cmp=arCompare(c);
@@ -6570,7 +6649,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ---------- sandbox: your own storage, demand or generation, replayed through the loaded day ---------- */
-// Assets placed on the map take their region from the nearest located station with one. Each half-hour of the loaded
+// Assets placed on the map take the grid region they are put in. Each half-hour of the loaded
 // day (from the settlement stack: per unit £ and MWh) they act in the order they were placed:
 //  battery: charges from the wind turned down in its region (dearest first) until full; with no wind turned down there,
 //    it gives energy back at full power in place of the dearest turn-up in England and Wales
@@ -6664,7 +6743,7 @@ function renderSbx(){
   const table=n?`<div class="scroll"><table class="instab"><thead><tr><th>Asset</th><th>Region</th><th class="num">Wind it took from turn-down</th><th class="num">NESO's payments for that turn-down</th><th class="num">Energy given back</th><th class="num">Turn-up it replaced</th><th class="num">That turn-up's cost (above its price)</th></tr></thead><tbody>${R.A.map((a,i)=>`<tr><td>${esc(sbxName(SBX.assets[i],i))}: ${esc(sbxSize(a))}</td><td>${esc(GSP[a.g]||'–')}</td><td class="num">${a.k==='gen'?'–':esc(sbxMWh(a.took))}</td><td class="num">${a.k==='gen'?'–':esc(fmtM(a.pay))}</td><td class="num">${a.k==='bat'?esc(sbxMWh(a.rel)):'–'}</td><td class="num">${a.k==='dem'?'–':esc(sbxMWh(a.upv))}</td><td class="num">${a.k==='dem'?'–':esc(fmtM(a.upSave))}</td></tr>`).join('')}${n>1?`<tr class="tot"><td>All</td><td></td><td class="num">${esc(sbxMWh(tot.took))}</td><td class="num">${esc(fmtM(tot.pay))}</td><td class="num">${esc(sbxMWh(tot.rel))}</td><td class="num">${esc(sbxMWh(tot.upv))}</td><td class="num">${esc(fmtM(tot.upSave))}</td></tr>`:''}</tbody></table></div><p>${esc(sbxText(R,tot))}</p>`:'';
   o.innerHTML=head+`<div class="sbxgrid"><div><div class="mapbox sitmap" id="sbxMap"></div>
 <div class="legend small"><span><i class="dotk" style="background:var(--bid)"></i>Turned down this half-hour</span><span><i class="dotk" style="background:var(--offer)"></i>Turned up (circle area: MWh)</span><span>■ battery (fill: how full) · ◆ demand · ▲ generation</span></div></div>
-<div><p class="small">Choose what to add, then click the map where it should go. Each asset is placed in the region of the nearest station; hover over anything on the map for its details. Then play back the day.</p>
+<div><p class="small">Choose what to add, then click the map where it should go. Each asset takes the grid region you put it in; hover over anything on the map for its details. Then play back the day.</p>
 <div class="pchips" role="group" aria-label="Add to the map">${Object.entries(SBX_K).map(([k,l])=>`<button type="button" class="pchip" data-sbxadd="${k}" aria-pressed="${SBX.adding===k}">+ ${esc(l)}</button>`).join('')}${n?'<button type="button" class="pchip" data-sbx="clear">Remove all</button>':''}</div>
 <p class="small muted" id="sbxHint" role="status">${SBX.adding?`Click the map where the ${esc(SBX_K[SBX.adding].toLowerCase())} should go (Escape to cancel).`:n?'':'Nothing placed yet.'}</p>
 <ul class="sbxas">${assets}</ul>
@@ -6675,7 +6754,7 @@ function renderSbx(){
 <div class="legend"><span><i class="ln" style="background:var(--bid)"></i>Wind turned down${n?' where your assets are':' in GB'}, MWh</span>${n?'<span><i class="ln" style="background:var(--trade)"></i>Taken by your assets</span><span><i class="ln" style="background:var(--offer)"></i>Turn-up they replaced</span>':''}</div><div class="fig-box sm" id="cSbx"></div>
 <details class="small muted"><summary>How it is worked out, and what it leaves out</summary><ul>
 <li>The day is the one loaded on the dashboard, from Elexon's settlement stack: every offer and bid NESO accepted, by unit and half-hour (indicative). Turn-down is wind only: turning gas, hydro or pumped storage down keeps the fuel or water. Turn-up is every accepted offer in England and Wales.</li>
-<li>Each asset sits in the region of the nearest station with a known region, anywhere behind the same boundaries; constraints inside a region are not modelled. Assets act in the order they were placed, so a second battery in the same region only gets what the first left.</li>
+<li>Each asset sits in the grid region it was put in, anywhere behind the same boundaries; constraints inside a region are not modelled. Assets act in the order they were placed, so a second battery in the same region only gets what the first left.</li>
 <li>A battery charges at up to its power (MW × half an hour per half-hour), dearest turn-down first, losing ${pct(1-SIM.eff)} over a full charge and discharge, and starts the day empty. With no wind turned down in its region (a stand-in for the boundary having room) it gives energy back at full power in place of the dearest turn-up in England and Wales.</li>
 <li>Flexible demand uses up to its MW only in half-hours when wind in its region is being turned down. Flexible generation runs only in place of turn-up dearer than its price, and only when no wind in its region is being turned down: then the grid out of the region is full, and more generation there would have to be turned down too.</li>
 <li>"NESO's payments for that turn-down" and the turn-up's cost are what NESO paid others: the pool your asset would compete for at its own price, not its revenue or a saving to bill payers. Not all turn-up is because of constraints; some balances the system as a whole.</li>
@@ -6966,7 +7045,7 @@ ${fold('wchy','Records and cost by year',`<div class="scroll"><table class="inst
   const N=R.near;
   return h+what+rec+`<h4>Beside similar days without units armed</h4><p>${rule} <b>${fmtN(n)}</b> of the ${fmtN(R.armed)} days have one; the other ${fmtN(R.armed-n)} are left out.${R.gaps?` A figure is missing for ${fmtN(R.gaps)} of the ${fmtN(X.days.length)} days.`:''} A difference is called clear only when its 95% range leaves out zero.</p>
 <ul>${R.F.map(x=>line(x,n)).join('')}</ul><p>This doesn't show what the service did: NESO chooses the days, and may choose those when it expects most trouble at the boundary.</p>
-<div class="scroll"><table class="instab" id="wchTab"><thead><tr><th></th><th>Units armed</th><th>Similar days without</th></tr></thead><tbody>${tr('Days',fmtN(n),fmtN(n))}${tr('Wind forecast the day before',mid(R.on,'w'),mid(R.off,'w'))}${tr('Demand',mid(R.on,'d'),mid(R.off,'d'))}${meas(mw)}${meas(gbp)}${grp('Not matched')}${tr('Half-hours NESO forecast the boundary at 95% of its limit or more (from 2023)',tight(R.on),tight(R.off))}</tbody></table></div>
+<div class="scroll"><table class="instab" id="wchTab"><thead><tr><th><span class="vh">Measure</span></th><th>Units armed</th><th>Similar days without</th></tr></thead><tbody>${tr('Days',fmtN(n),fmtN(n))}${tr('Wind forecast the day before',mid(R.on,'w'),mid(R.off,'w'))}${tr('Demand',mid(R.on,'d'),mid(R.off,'d'))}${meas(mw)}${meas(gbp)}${grp('Not matched')}${tr('Half-hours NESO forecast the boundary at 95% of its limit or more (from 2023)',tight(R.on),tight(R.off))}</tbody></table></div>
 <p class="small muted">Wind and demand are averages over the day, with the middle half of the days in brackets.</p>
 <div class="fig-box sm" id="cWatch"></div><p class="legend wchl"><span><i style="background:var(--offer)"></i>Units armed</span><span><i class="r"></i>Similar days without</span></p>
 ${N.F?`<h4>Matched on the boundary as well</h4><p>NESO's forecast of the boundary goes back to 2023. ${fmtN(N.n)} days also have a similar day with about as many half-hours forecast close to the limit (within ${WCH_R.t}).</p><ul>${N.F.map(x=>line(x,N.n)).join('')}</ul>`:`<p class="small muted">Matching on NESO's boundary forecast as well leaves ${N.n} pairs, too few to compare (it takes ${WCH_R.min}).</p>`}
@@ -7163,7 +7242,8 @@ function evFindings(X){
 // one finding's parts, for the page and the report
 const evParts=(f,H='h4')=>`<div class="evseen"><${H}>${EV_PARTS[0][1]}</${H}><p class="big">${f.parts.seen.html}</p></div>
 <div class="evgrid">${EV_PARTS.slice(1).map(([k,l])=>{const p=f.parts[k];return `<div class="evp evp-${k}"><${H}>${l}${p.when?` <span class="evd">${esc(p.when)}</span>`:''}</${H}>${p.none?`<p class="small muted">Left out. ${esc(p.none)}</p>`:p.html}</div>`}).join('')}</div>`;
-const evNote='A change in any of these numbers can come from the wind, demand or prices as much as from anything anyone did.';
+const CHECKS_LNK='<a href="?p=checks" data-hmgo="checks">How we check figures</a>';
+const evNote='A change in any of these numbers can come from the wind, demand or prices as much as from anything anyone did. '+CHECKS_LNK+'.';
 const evSettle='<ul class="small"><li>Network build costs money now to save money later; whether a project is worth it depends on forecasts of demand, wind and prices.</li><li>Every remedy moves costs between groups: generators, suppliers, billpayers in different regions and taxpayers.</li><li>All figures are indicative or as NESO first publishes them, and later settlement runs move them. Cashflow is not profit.</li></ul>';
 // which dates the page is on: a link's, the period added up, or one day
 function evTog(X){
@@ -7408,6 +7488,7 @@ const viewLink=()=>/^https?:$/.test(location.protocol)?location.href:'';
 const REP_STD_CSS=`.cq-brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;background:#0f3d2e;color:#fff;border-radius:10px;padding:12px 16px;margin:0 0 14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cq-brand b{font-size:19px;letter-spacing:.01em}.cq-brand span{font-size:12.5px;opacity:.85}.cq-brand .cq-kind{margin-left:auto;text-transform:uppercase;letter-spacing:.06em;font-size:11.5px}
 .cq-meta{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;font-size:13px;color:#3d4852;border:1px solid #dfe4e8;border-radius:10px;padding:10px 14px;margin:0 0 20px}.cq-meta dt{font-weight:600;color:#5c6670}.cq-meta dd{margin:0;overflow-wrap:anywhere}
 .cq-std{margin-top:34px;border-top:2px solid #0f3d2e;padding-top:6px}.cq-std h2{font-size:19px;margin:22px 0 6px}.cq-std ul{padding-left:20px}.cq-std li{margin:3px 0}.cq-foot{margin-top:24px;color:#5c6670;font-size:12.5px}
+@media screen and (max-width:640px){.scroll{overflow-x:auto}.scroll td:not(.num){min-width:6em}li,p{overflow-wrap:anywhere}}
 @page{size:A4;margin:14mm 12mm}
 @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{max-width:none!important;margin:0!important;padding:0!important;font-size:10.5pt}h1,h2,h3,h4{break-after:avoid;page-break-after:avoid}table,svg,figure,img,.fig,.mfig,.keys,.figs,.cq-meta,.cq-brand{break-inside:avoid;page-break-inside:avoid}tr{break-inside:avoid}thead{display:table-header-group}a{color:inherit;text-decoration:none}.cq-std{break-before:auto}}`;
 function repStd(html,m={}){
@@ -8061,7 +8142,7 @@ async function run(fresh=false){
   RUNERR='';
   store.set('bmw_date',D);store.set('bmw_thr',$('#thr').value);
   $('#go').disabled=true;$('#statusText').textContent=`Loading ${dayLabel(D)}…`;setProg(0);
-  $('#finding').textContent='Loading the day…';{const k=$('#ccKpis');k.innerHTML=Array(4).fill('<div class="kpi skel" aria-hidden="true"><div class="kl"></div><div class="kn"></div><div class="ks"></div></div>').join('');k.setAttribute('aria-busy','true')}$('#kick').textContent=dayLabel(D);$('#subline').textContent='';
+  $('#finding').textContent='Loading the day…';$('#findDq').innerHTML='';{const k=$('#ccKpis');k.innerHTML=Array(4).fill('<div class="kpi skel" aria-hidden="true"><div class="kl"></div><div class="kn"></div><div class="ks"></div></div>').join('');k.setAttribute('aria-busy','true')}$('#kick').textContent=dayLabel(D);$('#subline').textContent='';
   dayBtnSet(D);
   try{
     MODEL=await loadDay(D,setProg,fresh);
@@ -8189,7 +8270,7 @@ const DVIEWS=['overview','day','live','compare','owners'];
 let DVIEW=DVIEWS.includes(store.get('bmw_view'))?store.get('bmw_view'):'overview';
 const URL_PAGE={batteries:'battrev',data:'products'},PAGE_URL={battrev:'batteries',products:'data'};
 // the tab's title follows the page (bookmarks and history name it), from the menu's own words
-const HOME_TITLE=document.title;   // as written in the page's head
+const HOME_TITLE='ConstraintIQ | GB Electricity Constraints, Balancing Costs and Opportunities';   // the <title> above; the Worker changes that one on a link to another page
 function pageTitle(){try{const nk=navKey(),lab=document.querySelector(`#side [data-key="${nk}"] .nt`)?.textContent.trim(),pr=PAGE==='product'&&PRODUCTS.find(x=>x.id===PROD)?.name;
   document.title=nk==='home'||!lab&&!pr?HOME_TITLE:`${pr||lab} · ConstraintIQ`}catch(e){}}
 const navKey=()=>PAGE==='data'?DVIEW:PAGE==='product'?'data':PAGE_URL[PAGE]||PAGE;
@@ -8261,7 +8342,7 @@ function showPage(p){
   filmPause();
   if(PAGE==='insights'){renderFilms();renderInsights();renderSiting();renderArea();if(MODEL)loadCosts()}
   if(PAGE==='forecasts'){loadDemand();loadLab();loadTrack();load48();loadRng();loadAcc();renderForecasts()}
-  if(PAGE==='siting'){ownOpen();renderSiting();renderArea()}
+  if(PAGE==='siting'){ownOpen();renderSiting();renderArea();sleep(1200).then(brAuto)}
   if(PAGE==='area')renderArea();
   if(PAGE==='battrev')renderBr();
   if(PAGE==='pro'){renderPro();ownOpen();Promise.resolve().then(brAuto)}
@@ -8491,7 +8572,7 @@ const PRODUCTS=[
   source:'Elexon settlement stack (/balancing/settlement/stack/all); DISBSAD for NESO trades; system prices and market index from Elexon.',
   notes:['Built from the settlement stack, so it can differ a little from the cashflow totals.','NESO trades are not tied to stations, so they are left out once you filter by region, owner, fuel or lead party.'],
   summary:{grain:'One row per half-hour: the bars in the chart.',fields:()=>[...SPF,fld('offers_gbp','Offers','gbp','Paid to turn units up in this half-hour.'),fld('bids_gbp','Bids','gbp','Turn-down in this half-hour. Negative means units paid NESO.'),fld('trades_gbp','NESO trades','gbp','NESO trades in this half-hour (empty when filtered by station).'),
-    fld('system_buy_price','System buy price','price','The imbalance price suppliers pay when they bought too little.'),fld('market_index','Market index','price','The normal wholesale price for this half-hour.')],
+    fld('system_buy_price','System buy price','price','The one imbalance price for the half-hour (the system sell price is the same): anyone short of power pays it, anyone with too much is paid it.'),fld('market_index','Market index','price','The normal wholesale price for this half-hour.')],
     rows:(p,M)=>{const us=pUnits(p,M),uf=unitFiltered(p);return M.rows.filter(r=>inT(p,r.sp)).map(r=>({sp:r.sp,start:r.t,offers_gbp:us.reduce((a,u)=>a+(u.spOff[r.sp]||0),0),bids_gbp:us.reduce((a,u)=>a+(u.spBid[r.sp]||0),0),trades_gbp:uf?NaN:r.trd,system_buy_price:r.sbp,market_index:r.mid}))}},
   detail:{grain:'One row per unit per half-hour in which it had accepted offers or bids.',fields:[...SPF,...UF,fld('offers_gbp','Offers','gbp','Paid to turn this unit up in this half-hour (volume × price).'),fld('bids_gbp','Bids','gbp','Turn-down for this unit in this half-hour. Negative means it paid NESO.')],
     rows:(p,M)=>{const out=[],T={};M.rows.forEach(r=>T[r.sp]=r.t);for(const u of pUnits(p,M)){const b=uBase(u);for(const sp of new Set([...Object.keys(u.spOff),...Object.keys(u.spBid)].map(Number)))if(inT(p,sp))out.push({sp,start:T[sp]||'',...b,offers_gbp:u.spOff[sp]||0,bids_gbp:u.spBid[sp]||0})}return out.sort((a,b)=>a.sp-b.sp||a.bm_unit.localeCompare(b.bm_unit))}},
@@ -8585,10 +8666,10 @@ const PRODUCTS=[
   draw:(el,S,D)=>drawLines(el,D.map(r=>({sp:r.sp,t:r.start,ic:r.net_flow_mw})),[{name:'Net flow',f:r=>r.ic,cls:'s-trade',tipFmt:v=>fmtN(v)+' MW'}],v=>shortN(v),true)},
 
 {id:'prices',name:'System buy price vs market index',group:'day',anchor:'#cPrice',filters:['date','time'],chart:'svg',
-  about:"The system buy price (the imbalance price, set by what NESO paid to balance) against the market index (the normal wholesale price) in each half-hour.",
+  about:"The system buy price (the one imbalance price, set by what NESO paid to balance) against the market index (the normal wholesale price) in each half-hour.",
   source:'Elexon system prices and market index data (APX).',
   summary:{grain:'One row per measure: average, lowest and highest over the half-hours shown.',fields:STATF,rows:(p,M)=>seriesStats(M.rows.filter(r=>inT(p,r.sp)),[['System buy price','£/MWh',r=>r.sbp],['Market index','£/MWh',r=>r.mid],['Gap (system buy price minus market index)','£/MWh',r=>r.sbp!=null&&r.mid!=null?r.sbp-r.mid:null]])},
-  detail:{grain:'One row per half-hour.',fields:[...SPF,fld('system_buy_price','System buy price','price','The imbalance price suppliers pay when they bought too little.'),fld('market_index','Market index','price','The normal wholesale price.'),fld('gap','Gap','price','System buy price minus market index.')],
+  detail:{grain:'One row per half-hour.',fields:[...SPF,fld('system_buy_price','System buy price','price','The one imbalance price for the half-hour (the system sell price is the same): anyone short of power pays it, anyone with too much is paid it.'),fld('market_index','Market index','price','The normal wholesale price.'),fld('gap','Gap','price','System buy price minus market index.')],
     rows:(p,M)=>M.rows.filter(r=>inT(p,r.sp)).map(r=>({sp:r.sp,start:r.t,system_buy_price:r.sbp??NaN,market_index:r.mid??NaN,gap:r.sbp!=null&&r.mid!=null?r.sbp-r.mid:NaN}))},
   draw:(el,S,D)=>drawLines(el,D.map(r=>({sp:r.sp,t:r.start,sbp:r.system_buy_price,mid:r.market_index})),[{name:'System buy price',f:r=>r.sbp,cls:'s-bid',tipFmt:v=>fmtP(v)},{name:'Market index',f:r=>r.mid,cls:'s-offer',tipFmt:v=>fmtP(v)}],v=>'£'+fmtN(v),true)},
 
@@ -9766,8 +9847,8 @@ const SIT_PRODUCTS=[
 {id:'siting',name:'Where to build: regions and sites',group:'period',host:'#ownRepLinks',need:'sit',filters:[],chart:'html',
   about:'Where NESO paid to turn plant down and up, by region and by station, beside the battery storage operating, being built, consented and in planning in each region and near each station. From the period added up under Owners over a period, otherwise the loaded day.',
   source:`Elexon indicative settlement cashflows; Elexon unit list for regions and fuel; ${PIPE.ed} (DESNZ, Open Government Licence v3.0) for battery projects.`,
-  notes:['Paid to turn down adds up each station\'s bids on the days NESO paid it; it is what NESO paid generators to stop, not what storage would earn.','A battery project\'s region is that of the nearest station with a known region, so it is approximate near the edges.','Pointers from where the money went, not a model of the network; REPD gives planning status, not connection dates, and many consented projects will not be built.'],
-  summary:{grain:'One row per region, north to south.',fields:[fld('region','Region','text','Distribution region (GSP group) of the station\'s grid connection, or of the nearest station for battery projects.'),fld('turn_down_paid_gbp','Paid to turn down','gbp','Bids NESO paid for, added up day by day for each station.'),fld('wind_turn_down_gbp','Of which wind','gbp','Paid to turn down to stations whose units are mostly wind.'),fld('turn_up_gbp','Paid to turn up','gbp','Offer cashflows above zero.'),fld('gas_turn_up_gbp','Of which gas','gbp','Paid to turn up to CCGT and OCGT stations.'),fld('storage_operating_mw','Storage operating','mw','Battery projects REPD lists as operational.'),fld('storage_construction_mw','Storage under construction','mw','Battery projects REPD lists as under construction.'),fld('storage_consented_mw','Storage consented','mw','Battery projects with planning permission, awaiting construction.'),fld('storage_planning_mw','Storage in planning','mw','Battery projects with an application submitted or an appeal lodged.'),fld('turn_down_per_mw_built_gbp','Turn-down £ per MW built or building','gbp','Paid to turn down ÷ storage operating or under construction: a rough gauge of how much storage is already there to use that energy. Not a revenue.')],
+  notes:['Paid to turn down adds up each station\'s bids on the days NESO paid it; it is what NESO paid generators to stop, not what storage would earn.','A battery project\'s region is the grid region its site is in.','Pointers from where the money went, not a model of the network; REPD gives planning status, not connection dates, and many consented projects will not be built.'],
+  summary:{grain:'One row per region, north to south.',fields:[fld('region','Region','text','Distribution region (GSP group) of the station\'s grid connection, or of the site for battery projects.'),fld('turn_down_paid_gbp','Paid to turn down','gbp','Bids NESO paid for, added up day by day for each station.'),fld('wind_turn_down_gbp','Of which wind','gbp','Paid to turn down to stations whose units are mostly wind.'),fld('turn_up_gbp','Paid to turn up','gbp','Offer cashflows above zero.'),fld('gas_turn_up_gbp','Of which gas','gbp','Paid to turn up to CCGT and OCGT stations.'),fld('storage_operating_mw','Storage operating','mw','Battery projects REPD lists as operational.'),fld('storage_construction_mw','Storage under construction','mw','Battery projects REPD lists as under construction.'),fld('storage_consented_mw','Storage consented','mw','Battery projects with planning permission, awaiting construction.'),fld('storage_planning_mw','Storage in planning','mw','Battery projects with an application submitted or an appeal lodged.'),fld('turn_down_per_mw_built_gbp','Turn-down £ per MW built or building','gbp','Paid to turn down ÷ storage operating or under construction: a rough gauge of how much storage is already there to use that energy. Not a revenue.')],
     rows:()=>{const X=siting(sitSource());return X.rows.map(x=>({region:x.region,turn_down_paid_gbp:x.down,wind_turn_down_gbp:x.windDown,turn_up_gbp:x.up,gas_turn_up_gbp:x.gasUp,storage_operating_mw:x.o,storage_construction_mw:x.c,storage_consented_mw:x.a,storage_planning_mw:x.p,turn_down_per_mw_built_gbp:x.perMW}))}},
   detail:{grain:'One row per station with a mapped site that was paid to turn down or up.',fields:[fld('station','Station','text','Station name.'),fld('station_key','Station key','text','Unit code without its number.'),fld('fuel','Fuel','text','The most common fuel of its units.'),fld('region','Region','text','As in the summary.'),fld('lat','Latitude','num','Site latitude.'),fld('lon','Longitude','num','Site longitude.'),fld('turn_down_paid_gbp','Paid to turn down','gbp','Bids NESO paid for, added up day by day.'),fld('turn_up_gbp','Paid to turn up','gbp','Offer cashflows above zero.'),fld('storage_built_within_20km_mw','Storage operating or building within 20 km','mw','Battery projects operational or under construction within 20 km of the site.'),fld('storage_pipeline_within_20km_mw','Storage consented or planned within 20 km','mw','Battery projects consented or in planning within 20 km.')],
     rows:()=>{const X=siting(sitSource());return X.located.filter(c=>c.down>0||c.up>0).map(c=>{const n=storageNear(c.L,X.P);return {station:c.label,station_key:c.key,fuel:FUEL[c.fuel]||c.fuel||'',region:GSP[c.g]||'',lat:c.L[0],lon:c.L[1],turn_down_paid_gbp:c.down,turn_up_gbp:c.up,storage_built_within_20km_mw:n.o+n.c,storage_pipeline_within_20km_mw:n.a+n.p}}).sort((a,b)=>b.turn_down_paid_gbp+b.turn_up_gbp-a.turn_down_paid_gbp-a.turn_up_gbp)}},
@@ -9775,10 +9856,10 @@ const SIT_PRODUCTS=[
 {id:'pipeline',name:'Battery projects: operating and pipeline',group:'ref',anchor:'#battRank',need:'pipe',filters:[],chart:'html',
   about:'Every battery project in Great Britain in the Renewable Energy Planning Database that is operating, under construction, consented or in planning, with its site, operator and size.',
   source:`${PIPE.ed} (DESNZ, Open Government Licence v3.0), built on ${dayLabel(PIPE.built)} by scripts/build-pipeline.mjs.`,
-  notes:['REPD covers projects of 150 kW and over. Refused, withdrawn, abandoned, expired and decommissioned projects are left out, as is Northern Ireland.','Region is that of the nearest station with a known region (needs Elexon\'s unit list), so it is approximate near the edges.','Capacity is power (MW); REPD does not give storage duration (MWh).'],
+  notes:['REPD covers projects of 150 kW and over. Refused, withdrawn, abandoned, expired and decommissioned projects are left out, as is Northern Ireland.','Region is the grid region (DNO licence area) the site is in; a site just off the mapped coast takes the nearest station\'s.','Capacity is power (MW); REPD does not give storage duration (MWh).'],
   summary:{grain:'One row per region and status.',fields:[fld('region','Region','text','Distribution region (GSP group), approximate.'),fld('status','Status','text','Operating, under construction, consented (awaiting construction) or in planning (application submitted or appeal lodged).'),fld('projects','Projects','int','Battery projects.'),fld('mw','Power','mw','Installed capacity, MW.')],
     rows:()=>{const m={};for(const p of pipeProjects()){const k=(p.g||'')+'|'+p.s,x=m[k]||(m[k]={region:GSP[p.g]||'Unknown',status:PIPE_ST[p.s],projects:0,mw:0,_o:REG_ORDER.indexOf(p.g)*4+PIPE_ORDER.indexOf(p.s)});x.projects++;x.mw+=p.mw}return Object.values(m).sort((a,b)=>a._o-b._o).map(({_o,...x})=>x)}},
-  detail:{grain:'One row per battery project.',fields:[fld('repd_id','REPD ID','int','The project\'s reference in the Renewable Energy Planning Database.'),fld('site','Site','text','Site name as REPD gives it.'),fld('operator','Operator or applicant','text','As REPD gives it.'),fld('mw','Power','mw','Installed capacity, MW.'),fld('status','Status','text','As in the summary.'),fld('region','Region','text','Approximate, from the nearest station.'),fld('lat','Latitude','num','Converted from British National Grid.'),fld('lon','Longitude','num','Converted from British National Grid.'),fld('colocated_with','Co-located with','text','REPD ID of the project it shares a site with, if any (often solar or wind).')],
+  detail:{grain:'One row per battery project.',fields:[fld('repd_id','REPD ID','int','The project\'s reference in the Renewable Energy Planning Database.'),fld('site','Site','text','Site name as REPD gives it.'),fld('operator','Operator or applicant','text','As REPD gives it.'),fld('mw','Power','mw','Installed capacity, MW.'),fld('status','Status','text','As in the summary.'),fld('region','Region','text','The grid region the site is in.'),fld('lat','Latitude','num','Converted from British National Grid.'),fld('lon','Longitude','num','Converted from British National Grid.'),fld('colocated_with','Co-located with','text','REPD ID of the project it shares a site with, if any (often solar or wind).')],
     rows:()=>pipeProjects().map(p=>({repd_id:p.id,site:p.site,operator:p.op,mw:p.mw,status:PIPE_ST[p.s],region:GSP[p.g]||'',lat:p.lat,lon:p.lon,colocated_with:p.co?String(p.co):''})).sort((a,b)=>b.mw-a.mw)}},
 {id:'area',name:'Projects by council',group:'ref',anchor:'#battRank',need:'area',filters:[],chart:'html',
   about:'Every renewable and storage project of 1 MW or more (and every battery) in the council chosen on Your area, from operating to in planning, with its technology, size and who decided it.',
@@ -10042,7 +10123,7 @@ function renderPro(){
   const ask=`<a class="hmw pvbtn" href="${esc(proMail())}">Register interest by email</a>`;
   el.innerHTML=`<section class="band hero"><div class="wrap"><div class="kick">ConstraintIQ Pro · coming soon</div><h1>Know where and when the grid will turn power down and up</h1>
 <p class="lede">A forecast for the next three days, by region and 3-hour block, planned for teams running batteries and flexible sites. It is still being tested and is not on sale yet.</p>
-<div class="hmcta">${ask}</div><p class="pvnote">This opens your own email app. The site takes no details and no payment.</p></div></section>
+<div class="hmcta">${ask}<a class="hmo pvbtn" href="${esc(demoMail())}">Ask for a demo</a></div><p class="pvnote">These open your own email app. The site takes no details and no payment.</p><p class="pvnote">Weighing up a site today? <a href="${esc(exRepHref())}">See an example site report</a>, made with the free pages.</p></div></section>
 ${proFilm()}
 <section class="band"><div class="wrap"><h2 id="pvLook" tabindex="-1">A look at the forecast</h2>
 <p class="gprose"><b>Sample from a past test, not a live forecast.</b> It covers 13 to 15 December 2026, using only what was known before each day.</p>
@@ -10054,7 +10135,7 @@ ${proFilm()}
 <div class="scroll"><table class="instab"><thead><tr><th>Scotland, wind turned down</th><th>Average miss</th><th>Simple wind rule’s miss</th><th>High-chance calls that came true</th></tr></thead><tbody>${PRO_ACC.map(([k,m,w,h])=>`<tr><td>${k} day${k>1?'s':''} ahead</td><td><b>${m} MW</b></td><td>${w} MW</td><td>${h}%</td></tr>`).join('')}</tbody></table></div>
 <div class="gprose"><p class="muted">Past tests, 1 July to 15 December 2026. The average block was 1,524 MW. A high-chance call gives 70% or more to over 500 MW, which happened in 51% of all blocks.</p>
 <p>The £30m warning, one day ahead, would have caught 14 of the 16 days that cost that much, and been raised on 11 that didn’t. The £30m line was chosen after seeing those results, so only live days can prove it.</p>
-<h3>What it can’t tell you</h3><ul><li>Whether a particular site will be called, or what it would earn. It forecasts volumes.</li><li>How far past £30m an extreme day will go.</li><li>Much beyond three days, where its lead over a simple wind rule gets small.</li></ul></div></div></section>
+<h3>What it can’t tell you</h3><ul><li>Whether a particular site will be called, or what it would earn. It forecasts volumes.</li><li>How far past £30m an extreme day will go.</li><li>Much beyond three days, where its lead over a simple wind rule gets small.</li></ul><p class="small">For the figures on the free pages, see ${CHECKS_LNK}.</p></div></div></section>
 <section class="band" id="pvEx" aria-labelledby="pvExH"><div class="wrap"><h2 id="pvExH" tabindex="-1">${esc(EX_T)}</h2><div id="pvExBody"></div></div></section>
 <section class="band"><div class="wrap"><h2>What it might cost</h2><p class="gprose">These prices are indicative. They haven’t been settled and may change before Pro opens.</p>
 <div class="gcards"><div class="gcard"><h3>Free</h3><p class="gbig">£0</p><p>Everything free on the site today stays free, with no adverts and no tracking.</p></div>
@@ -10741,7 +10822,7 @@ const DATASETS=[
     tx:'Flow ÷ limit per boundary; 95% or more counts as at its limit for the brief. Lines on the map traced by hand from NESO\'s October 2026 network diagrams.',
     lim:'A forecast of flow before NESO\'s actions, not a measurement. NESO renames groups with outage plans.',m:new RegExp(BOUND_RES),held:()=>MODEL?.bnd?MODEL.D:'',lag:4},
   {id:'neso-ndfperf',kind:'api',n:'Day-ahead demand forecast performance',prov:'NESO data portal',src:`api.neso.energy, resource ${NESO_PERF}`,doc:NESO_DOC,freq:'Daily.',hist:'A year.',fmt:'JSON (CKAN SQL)',lic:NESO_LIC,
-    tx:'NESO\'s 09:30 day-ahead forecasts; learnt from by NESO, corrected.',lim:'Up to 16 December 2026 it matched the forecast Elexon published at 08:45 UTC on the days checked. On 20, 22, 24 and 26 December the two differed.',m:new RegExp(NESO_PERF),held:()=>''},
+    tx:'NESO\'s 09:30 day-ahead forecasts; learnt from by NESO, corrected.',lim:'Up to 18 December 2026 it matched the forecast Elexon published at 08:45 UTC on the days checked. From 19 December the two differ, so NESO, corrected learns from the published forecast from that day.',m:new RegExp(NESO_PERF),held:()=>''},
   {id:'neso-emb',kind:'api',n:'Embedded wind and solar forecasts',prov:'NESO data portal',src:'api.neso.energy, package embedded-wind-and-solar-forecasts (yearly archives and the current resource)',doc:NESO_DOC,freq:'Hourly forecasts.',hist:'Archives back to 2019; the model uses two years.',fmt:'JSON (CKAN SQL)',lic:NESO_LIC,
     tx:'For each half-hour, the latest forecast published by noon the day before.',lim:'One day in 13 months had none.',m:/EMBEDDED_WIND_FORECAST|embedded-wind-and-solar/,held:()=>''},
   {id:'neso-eac',kind:'api',n:'Response and reserve auction results by unit',prov:'NESO data portal',src:'api.neso.energy, package eac-auction-results ("NESO Response-Reserve Results By Unit" resources)',doc:NESO_DOC,freq:'Each auction; results run to the next day.',hist:'Up to 92 days at a time (Battery revenue).',fmt:'JSON (CKAN SQL)',lic:NESO_LIC,
@@ -10861,7 +10942,7 @@ const DS_ST={
   'eu-keyed':{actual:'As each operator reports it.'}};
 const PROD_DQ={battrev:{estimated:'The wholesale stream is an estimate from planned output at the market index.'},battrevgrp:{estimated:'The wholesale stream is an estimate from planned output at the market index.'},
   demand:{forecast:'ConstraintIQ\'s demand model and NESO\'s forecast.'},demfc:{forecast:'ConstraintIQ\'s demand model and NESO\'s forecast.'},
-  siting:{inferred:'Each REPD project\'s region is taken from the nearest located station.'},pipeline:{inferred:'Each project\'s region is taken from the nearest located station.'}};
+  siting:{inferred:'A project just off the mapped coast takes the nearest station\'s region; a transmission-connected station takes the region its loss factor points to.'},pipeline:{inferred:'A project just off the mapped coast takes the nearest station\'s region.'}};
 const dsSt=d=>Object.keys(DS_ST[d.id]||{});
 function prodDq(p){const w={};for(const d of prodDs(p))for(const [k,t] of Object.entries(DS_ST[d.id]||{}))(w[k]||(w[k]=[])).push(`${d.n}: ${t}`);
   for(const [k,t] of Object.entries(PROD_DQ[p.id]||{}))(w[k]||(w[k]=[])).push(t);
@@ -10908,6 +10989,8 @@ const calcsFor=p=>CALCS.filter(c=>c.prods.includes(p.id));
 // changes to the data and how it is worked out, newest first: [date, area, what changed, what was wrong]
 // The last item is there only when the change put a mistake right: How we check figures lists those.
 const DATA_LOG=[
+  ['2026-12-27','Battery projects: the region each counts in','Where to build, its reports and the battery pipeline now count each project in the grid region its site is in, the way Your area already did. In North Scotland, storage built or being built goes from 1,429 MW to 929 MW, and turn-down money per MW of it this winter from £44k to £67k.','Each project took the region of the nearest station instead, which put 242 of 2,128 projects (14.3 GW of 131.3 GW) in the region next door. The largest were a 680 MW battery at Carrington, counted in Merseyside and North Wales, and a 500 MW one at Devilla in Fife, counted in North Scotland.'],
+  ['2026-12-27','NESO, corrected: which forecast it learns from','From 19 December 2026 it learns from the forecast NESO publishes through Elexon, not from NESO\'s own record of its forecasts, because the two stopped matching that day. The accuracy table names the record for what it is.','NESO, corrected went on learning from NESO\'s record after it stopped matching the published forecast. The effect was small: over 19 to 26 December its average miss was 861 MW a half-hour, and learning from the published forecast makes it 859. NESO\'s own forecast missed by 1,082 MW.'],
   ['2026-12-26','An intervention to watch','What needs fixing now sets Scotland\'s turn-down on days NESO had units armed under its intertrip service beside similar days without, matched on forecast wind and demand, since April 2022. It gives the number of days, their wind and demand, and the spread as well as the average, and says when there is no clear difference. It can\'t show that the service caused one. No other figure changed.'],
   ['2026-12-26','Forecasts with a tested range','48h forecasts now shades an 80% range around NESO\'s demand forecast and Elexon\'s wind and solar forecasts, worked out from how far the same forecasts missed over the last 60 days, and says how often ranges made that way have held since 2022. Where they held less than 75% or more than 85% of the time, or there are too few days, no range is shown. The forecasts themselves are as published. No existing calculation changed.'],
   ['2026-12-26','What needs fixing: six parts, a daily record and a report','Every finding now has the same six parts: what was observed, where, how often, what it cost, what might be worth investigating and what would show improvement. How often comes from a daily record worked out from the saved days since 1 October 2026 (/data/findings.json) against rules fixed on 26 December 2026. Findings 3 and 4 now cover the winter where that record loads, instead of one day; finding 4 then uses a fixed five times the market price rather than the reader\'s own threshold. The findings can be downloaded as a report or a CSV. No existing calculation changed.'],
@@ -11379,6 +11462,7 @@ const Q_REPORTS=[['day','The day in balancing (HTML report)','The loaded day as 
   ['period','Owners over a period (HTML report)','A period against a year earlier, owner groups, regions and a map','owners','#ownRepBtn'],
   ['brief','Where to build: the brief (HTML)','Turn-down and turn-up money, storage nearby and a battery replay','siting','[data-sit=report]'],
   ['screen','Site screening report (HTML)','A region or place in ten parts, no combined score','siting','#sitScr'],
+  ['example','Example site report','A real, dated report for one place in North Scotland, to read before making your own','siting','#sitEx'],
   ['committee','Committee brief for a council (HTML)','Projects, planning and turn-down and turn-up money for one council','area','#arIn'],
   ['insight','Insight as a report (HTML)','Any Insights piece with its sources and method','insights','#pgInsights'],
   ['dash','Dashboard report (HTML)','A dashboard\'s tiles, numbers and sources','builder','#pgBuild'],
@@ -11995,7 +12079,9 @@ function brFromSaved(f){
   return brBuild(days,L,BR.ws?W:null,anc,{miss:f.missing,wmiss:[],mmiss:[],ancErr:'',mixed,mb:MB,made:f.made});
 }
 // opening the page shows the last 30 days saved each morning, without a click
-async function brAuto(){
+// one load, shared by whoever asks first: this page, Where to build's screen and its report, Pro
+const brAuto=()=>BR.p||(BR.p=brAuto1());
+async function brAuto1(){
   if(BR.tried||!savedOn())return;BR.tried=true;BR.opening=true;
   try{
     const f=await savedGet('batteries');await loadRef();if(BR.X||BR.busy)return;
@@ -12003,7 +12089,7 @@ async function brAuto(){
     BR.msg=`${dayLabel(f.a)} to ${dayLabel(f.b)}: ${f.days.length} days (${savedWhen(f.made)}).${f.missing.length?` No complete figures for ${f.missing.length} day${f.missing.length===1?'':'s'} (${f.missing.slice(0,3).map(dayLabel).join(', ')}${f.missing.length>3?'…':''}).`:''}`;
     renderInsights();if(PAGE==='product'||PAGE==='products')renderProduct();
   }catch(e){logErr('battery revenue: saved days',e)}
-  finally{BR.opening=false;renderBr();if(WEX.n)renderSiting();renderEx();exScroll()}
+  finally{BR.opening=false;renderBr();if(WEX.n)renderSiting();else scrFresh();renderEx();exScroll()}
 }
 async function loadBr(a,b){
   if(BR.busy||!a||!b)return;if(a>b)[a,b]=[b,a];
@@ -12029,7 +12115,7 @@ async function loadBr(a,b){
     BR.msg=got.length?`${dayLabel(got[0])} to ${dayLabel(got.at(-1))}: ${got.length} day${got.length===1?'':'s'} added up in ${secs}s.${BR.stop?' Stopped early.':''}${capped?` Capped at ${BR_MAX} days.${proNote('br')}`:''}${miss.length?` No Balancing Mechanism figures for ${miss.length} day${miss.length===1?'':'s'} (${miss.slice(0,3).map(dayLabel).join(', ')}${miss.length>3?'…':''}).`:''}${ancErr?` NESO's auction results did not load (${ancErr}), so response and reserve are missing.`:''}${mmiss.length?` Balancing Mechanism figures for batteries that share a station with other plant are missing for ${mmiss.length} day${mmiss.length===1?'':'s'}.`:''}${wmiss.length?` The wholesale estimate is missing for ${wmiss.length} day${wmiss.length===1?'':'s'}.`:''}`
       :`Nothing loaded for ${dayLabel(a)} to ${dayLabel(b)}.`;
   }catch(e){logErr('battery revenue',e);BR.msg='Could not add up battery revenue: '+e.message}
-  finally{BR.busy=false;brProgress();renderBr();renderInsights();if(PAGE==='product'||PAGE==='products')renderProduct()}
+  finally{BR.busy=false;brProgress();renderBr();renderInsights();scrFresh();if(PAGE==='product'||PAGE==='products')renderProduct()}
 }
 function renderBr(){
   if(AP.k)queueMicrotask(()=>{try{renderAsset()}catch(e){logErr('asset profile',e)}});
@@ -12051,6 +12137,7 @@ function renderBr(){
   const G=brGroups(X,BR.by),oth=X.other.reduce((a,o)=>a+o.v,0);
   el.innerHTML=`
 <div class="keys">${keys.map(([l,v,s])=>`<div class="mfig"><div class="fig-l">${esc(l)}</div><div class="mfn">${esc(v)}</div><div class="small muted">${esc(s)}</div></div>`).join('')}</div>
+<p class="small">${CHECKS_LNK}.</p>
 <h2>What the data shows</h2><ul class="sitpts">${brPoints(X).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
 <h2>Where the money came from, stream by stream</h2>
 <div class="scroll" id="brStreams"><table class="instab"><thead><tr><th>Stream</th><th>Basis</th><th class="num">Earned</th><th class="num">Per MW a year</th><th class="num">Share of the total</th></tr></thead><tbody>
@@ -12828,7 +12915,7 @@ const SPEC={
     ['Insights','Five short films made from ConstraintIQ\'s data, silent with on-screen text, each with the date its figures stop, its text written out, what to know and its sources (fixed figures: they do not update with the app). Then written pieces in seven categories (daily market findings, weekly constraint reports, monthly market analysis, battery performance, owner activity, regional opportunities, forecast performance), each in one format: headline, summary, why it matters, supporting evidence, relevant charts, data sources, methodology, what the data can\'t show, related pages and how to reproduce it. Pieces: the loaded day; the last 7 days against the 7 before; the last full month of NESO\'s costs against the month before and a year earlier; 12 months of costs; what batteries earned; owner group rankings; constraints by owner group; where storage could help by region; NESO\'s demand and Elexon\'s wind forecasts. Each can be saved as a standalone report (HTML), copied as text or downloaded as the numbers behind it (CSV).'],
     ['Your area','For council planners: every wind, solar, battery, hydro and bioenergy project of 1 MW or more (and every battery) in a council, by status from operating to in planning (REPD; each in the council whose ONS boundary its site is in), led by a map that shades every council, or NESO\'s 14 grid regions, by the projects that match its filters (technology, stage, size; capacity, number of projects or largest technology), with zoom, reset, a wider view, full screen and a profile of whichever area is chosen, its rank among councils, the grid region it sits in, what NESO paid stations within 10 km to turn down and up, a map and a committee brief.'],
     ['Maps','Every map has sea, neighbouring land and place names, a legend card and hover cards. The station maps and Where to build shade the 14 grid regions (the DNO licence areas NESO publishes) on a stepped scale; Your area shades every council (ONS boundaries). The station maps mark each station with an icon and colour for its type of plant (from Elexon\'s fuel or the battery list; "Type not published" where neither says), with a ring and arrow for turned up or down, and can be filtered by type, extended and opened full screen.'],
-    ['Where to build','For investors and planners: where NESO paid to turn plant down and up, by region and station, beside battery storage operating, under construction, consented and in planning (REPD), on a map with the main grid boundaries. Turn-down money per MW of storage built or building by region, the stations paid most to turn down with the storage within 20 km, the gas plant paid most to turn up, a battery replayed through the period\'s wind turn-down in a chosen region (wind saved, NESO\'s payments for it, other sizes), a sandbox where you place batteries, flexible demand or flexible generation on the map and play back the loaded day half-hour by half-hour (wind taken from turn-down, turn-up replaced), findings, what the data can\'t show, and a brief to download. From the period added up, otherwise the loaded day.'],
+    ['Where to build','For investors and planners: where NESO paid to turn plant down and up, by region and station, beside battery storage operating, under construction, consented and in planning (REPD), on a map with the main grid boundaries. Turn-down money per MW of storage built or building by region, the stations paid most to turn down with the storage within 20 km, the gas plant paid most to turn up, a battery replayed through the period\'s wind turn-down in a chosen region (wind saved, NESO\'s payments for it, other sizes), a sandbox where you place batteries, flexible demand or flexible generation on the map and play back the loaded day half-hour by half-hour (wind taken from turn-down, turn-up replaced), findings, what the data can\'t show, and a brief to download. From the period added up, otherwise the loaded day. An example site report, for one place in North Scotland, can be read before making your own.'],
     ['The wind farms turned down most','On Where to build: the 25 transmission-connected wind farms with the most turn-down money in the period, with Elexon\'s accepted bid volumes for their units day by day (energy turned down, what NESO paid, £ per MWh, share of half-hours with any turned down) and a co-location score (0 to 100: half energy, three tenths how often, a fifth how little NESO paid per MWh), which ranks them against each other only.'],
     ['The pause on new connections (Gate 2 Phase 2)','A news banner on the dashboard (until the end of March 2027, or until hidden) and a briefing card first on the evidence page: what is paused and what isn\'t (from NESO\'s connections reform timeline, 18 December 2026), the 12 months\' constraint cost from NESO\'s data, and links to the wind farms turned down most and to battery revenue.'],
     ['Tables as images','The region table and the wind farms on Where to build, and Battery revenue\'s ranking, can be copied as a PNG with their title, what they cover and the source line, as can the day\'s Where the money went.'],
@@ -12962,7 +13049,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#specBtn'))downloadSp
 document.addEventListener('click',e=>{const b=e.target.closest('[data-goabout]');if(!b)return;showPage('about');const at=b.dataset.goabout;if(at&&at!=='abWho')$('#'+at)?.scrollIntoView?.({block:'start'});else document.documentElement.scrollTop=0});
 // the menu entries, and a link under each chart and table on the dashboard
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pg-go]');if(b){e.preventDefault();EVGO=b.dataset.pgAt||'';showPage(b.dataset.pgGo);if(!EVGO)document.documentElement.scrollTop=0}});
-for(const p of PRODUCTS){const el=$(p.host||p.anchor);if(!el)continue;let host=p.host?el:el.closest('.scroll,.fig-box,.rg,ol,#warns')||el;if(host.nextElementSibling?.classList.contains('why'))host=host.nextElementSibling;host.insertAdjacentHTML('afterend',`<p class="prodlink"><button type="button" class="linkbtn" data-prod="${p.id}">Data product: ${esc(p.name)} ›</button></p>`)}
+for(const p of PRODUCTS){const el=$(p.host||p.anchor);if(!el)continue;let host=p.host?el:el.closest('.scroll,.fig-box,.rg,ol,#warns')||el;if(host.nextElementSibling?.matches('.why,.prb'))host=host.nextElementSibling;host.insertAdjacentHTML('afterend',`<p class="prodlink"><button type="button" class="linkbtn" data-prod="${p.id}">Data product: ${esc(p.name)} ›</button></p>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-prod]');if(b){e.preventDefault();openProduct(b.dataset.prod)}});
 $('#prodBody').addEventListener('click',e=>{
   const v=e.target.closest('[data-pview]');if(v){PVIEW=v.dataset.pview;renderProduct();return}
@@ -13860,7 +13947,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{keyInfo,WCH,WCH_R,watchPairs,watchDiff,watchCsvRows,RNG,rngFor,rngHeld,rngCsvRows,f48Ranges,fmtM,FND,evFindings,evReport,evCsvRows,evMeta,fndSums,evSpan,ckFigure,ckDay,ckBuilt,ckHand,ckEst,ckGaps,LOC_APPROX,OWNER_VIA_LEAD,packDay,openPack,savedDay,savedLight,dayFinal,savedFresh,loadDay,loadRef,renderHome,moreBtn,tableRows,battSave,brFromSaved,renderCC,CCX,CCXO,mxNow,GL,glParse,glSum,glFit,glWind,glNow,glHeadline,glMonths,glBill,loadGas,GL_PLAN,GL_OPTS,FILMS,filmRate,filmSrc,stName,battLight,battKeysOf,PT,ptOf,selectMap,arFiltered,arfWords,arProjects,arRegTotals,arOpen,arMax,arBox,mapBox,mapHome,importAdmin,adDiff,adValidate,adVal,adReview,adMonitor,getADLOG:()=>ADLOG,dsCredits,ELX_CREDIT,DSI,redact,logErr,aiWebKey,fetchRT,jobHealth,jobHtml,ERRLOG,dayStale,getBRIEF:()=>BRIEF_HIST,setBRIEF:(a,st)=>{BRIEF_HIST=a;BRIEF_ST=st},ownTrace,ownHistory,OWNER_LOG,OWNER_ED,OWNER_REF,OWN_LOCAL,unmappedRows,ownMapCsvRows,ownCorrMail,ownEdTxt,DQ,DQ_KEYS,dqTag,dqRec,dqHtml,dqWords,DS_ST,PROD_DQ,prodDq,dsSt,ownDq,ownMapped,ownMapTag,ownHeld,ownMeta,dayRec,costRec,dqLegend,evNorthSouth,loadLight,finDay,upOf,downOf,downUnits,recvOf,accPrice,perMWyr,alRecv,repStd,repAudit,REP_PARTS,REP_BM_LIMITS,csvMeta,madeAt,rsShown,rsWords,RS,arCmpReport,getREPFMT:()=>REPFMT,ALS,AL_TYPES,alCheck,alEval,alClean,alPlan,alDay,getAL:()=>AL,renderAlerts,qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{exampleReport,EXREP,dayLabel,nesoAt,regScreen,keyInfo,WCH,WCH_R,watchPairs,watchDiff,watchCsvRows,RNG,rngFor,rngHeld,rngCsvRows,f48Ranges,fmtM,FND,evFindings,evReport,evCsvRows,evMeta,fndSums,evSpan,ckFigure,ckDay,ckBuilt,ckHand,ckEst,ckGaps,LOC_APPROX,OWNER_VIA_LEAD,packDay,openPack,savedDay,savedLight,dayFinal,savedFresh,loadDay,loadRef,renderHome,moreBtn,tableRows,battSave,brFromSaved,renderCC,CCX,CCXO,mxNow,GL,glParse,glSum,glFit,glWind,glNow,glHeadline,glMonths,glBill,loadGas,GL_PLAN,GL_OPTS,FILMS,filmRate,filmSrc,stName,battLight,battKeysOf,PT,ptOf,selectMap,arFiltered,arfWords,arProjects,arRegTotals,arOpen,arMax,arBox,mapBox,mapHome,importAdmin,adDiff,adValidate,adVal,adReview,adMonitor,getADLOG:()=>ADLOG,dsCredits,ELX_CREDIT,DSI,redact,logErr,aiWebKey,fetchRT,jobHealth,jobHtml,ERRLOG,dayStale,getBRIEF:()=>BRIEF_HIST,setBRIEF:(a,st)=>{BRIEF_HIST=a;BRIEF_ST=st},ownTrace,ownHistory,OWNER_LOG,OWNER_ED,OWNER_REF,OWN_LOCAL,unmappedRows,ownMapCsvRows,ownCorrMail,ownEdTxt,DQ,DQ_KEYS,dqTag,dqRec,dqHtml,dqWords,DS_ST,PROD_DQ,prodDq,dsSt,ownDq,ownMapped,ownMapTag,ownHeld,ownMeta,dayRec,costRec,dqLegend,evNorthSouth,loadLight,finDay,upOf,downOf,downUnits,recvOf,accPrice,perMWyr,alRecv,repStd,repAudit,REP_PARTS,REP_BM_LIMITS,csvMeta,madeAt,rsShown,rsWords,RS,arCmpReport,getREPFMT:()=>REPFMT,ALS,AL_TYPES,alCheck,alEval,alClean,alPlan,alDay,getAL:()=>AL,renderAlerts,qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,redrawCmp:()=>{$('#scrCmp').innerHTML=cmpHtml()},getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>

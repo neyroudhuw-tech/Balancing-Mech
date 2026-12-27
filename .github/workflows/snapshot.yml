@@ -65,6 +65,11 @@ jobs:
         continue-on-error: true
         timeout-minutes: 45
         run: node scripts/intertrip-daily.mjs snap/intertrip.json
+      # the plain copies of five pages, read from the page itself on the files made above, so it comes last
+      - name: Plain pages
+        continue-on-error: true
+        timeout-minutes: 12
+        run: node scripts/plain-daily.mjs snap
       - name: Replace the snapshots branch
         run: |
           cd snap

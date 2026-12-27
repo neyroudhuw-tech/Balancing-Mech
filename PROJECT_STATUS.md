@@ -1091,9 +1091,7 @@ Task 11 of the second adoption package, approved by the owner. Live since 26 Dec
 
 ## An intervention to watch: NESO's intertrip service (26 December 2026)
 
-Task 12 of the second adoption package, the last, approved by the owner. Not live until its pull request is merged and
-the daily job has run once (about 20 minutes longer than usual the first time, a minute or so after that). Until then
-the section says that the days did not load.
+Task 12 of the second adoption package, the last, approved by the owner. Live since 26 December 2026 (PR 100).
 
 - **What needs fixing has a section on NESO's intertrip service**: wind farms in Scotland paid to be ready to switch off
   automatically after a fault, so the boundary to England can carry more before one. NESO's record has 1,060 armings
@@ -1111,4 +1109,27 @@ the section says that the days did not load.
 - **To recheck by 30 September 2027**, when NESO's current contracts end. The same method can watch a grid project, such
   as Eastern Green Link 2, once it opens.
 - No page address, download name or saved item changed.
+- Not checked: a real phone, the Windows app.
+
+## Five changes from the full review (27 December 2026)
+
+Approved by the owner on 27 December. Not live until the pull request is merged and the daily job has run once (the plain
+pages and the example report say little or "being made" until then).
+
+- **Five main pages can be found and read without the page's script**: Where to build, What needs fixing, Battery revenue,
+  How we check figures and Pro each have a title, description, preview and plain address of their own, with the page's own
+  words and figures. Every other page has its own title and description. No `?p=` address changed.
+- **The site report always has battery revenue**, adding it up first if it must. Saved places show what has changed since
+  they were saved, and a seventh is refused with a reason instead of dropping the first.
+- **Small corrections**: the live map gives its own date, links to How we check figures, "indicative" on headline figures,
+  one name for the single imbalance price, and NESO, corrected no longer learns from a NESO record that stopped matching
+  the published forecast on 19 December (861 MW average miss becomes 859).
+- **Daily settlement on a phone** goes from 51 screens to 27, with every row, chart and download still there.
+- **An example site report** for Keith, Moray, opens from Where to build and Pro, with "Ask for a demo" as an email.
+- **A fault found on the way**: battery projects took the region of the nearest station, which put 242 of 2,128 (14.3 GW of
+  131.3 GW) in the region next door. They now count where their site is. North Scotland's storage built or being built goes
+  from 1,429 MW to 929 MW, and turn-down money per MW of it this winter from £44k to £67k.
+- **Still open**: six stations near an edge count in the region next door, because Elexon's loss factor points there. Two
+  matter: Carrington (£38m to turn up this winter, counted in Merseyside and North Wales, sited in the North West) and
+  Enfield (£25m, counted in London, sited in Eastern). Moving them would change saved days and rankings by region.
 - Not checked: a real phone, the Windows app.
