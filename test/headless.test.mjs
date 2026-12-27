@@ -199,7 +199,7 @@ async function openPage(opts = {}) {
   const virtualConsole = new VirtualConsole();
   virtualConsole.on('error', m => logs.push(String(m)));
   virtualConsole.on('jsdomError', e => errors.push(e.message));
-  const dom = new JSDOM(html, {url: opts.url || 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(w) {
+  const dom = new JSDOM(opts.html || html, {url: opts.url || 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(w) {
     w.__bmwTest = {saved: !!opts.saved, timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, f48: !!opts.f48, ranges: !!opts.ranges, watch: !!opts.watch, chk: !!opts.chk, demDays: opts.demDays, demFc: opts.demFc};
     if (opts.bmw) w.bmw = opts.bmw(w);
     w.ResizeObserver = class { observe() {} disconnect() {} };
@@ -6076,13 +6076,16 @@ test('pro: coming soon, with nothing to buy, and a watchlist of three stations',
   assert.match(t, /14 of the 16 days/); assert.doesNotMatch(t, /[4-9] days ahead|FlexMap/);
   // the tests: how many calls are behind each percentage, first, and when they were less reliable
   const tab = $$('#pvAcc tr').map(x => [...x.children].map(p.text));
-  assert.deepEqual(tab[0].slice(0, 2), ['Ahead', 'High-chance calls that came true']);
-  assert.deepEqual(tab.slice(1).map(x => [x[0], x[1], x[4]]), [['1 day', '576 of 599 (96%)', '576 of 684 (84%)'], ['2 days', '546 of 591 (92%)', '546 of 684 (80%)'], ['3 days', '542 of 605 (90%)', '542 of 684 (79%)']]);
-  assert.match(t, /168 days, 1 July to 15 December 2026: 1,344 blocks/); assert.match(t, /118 of 132 came true in July and August \(89%\), and 458 of 467 from September \(98%\)/);
+  assert.deepEqual(tab[0], ['Forecast', 'Calls made', 'Right', 'False alarms', 'Missed']);
+  assert.deepEqual(tab.slice(1).map(x => x.slice(1)), [['599', '576 (96%)', '23', '108 of 684'], ['591', '546 (92%)', '45', '138 of 684'], ['605', '542 (90%)', '63', '142 of 684'], ['25', '14 (56%)', '11', '2 of 16']]);
+  assert.deepEqual(tab.slice(1).map(x => x[0]), ['Wind, 1 day ahead', 'Wind, 2 days ahead', 'Wind, 3 days ahead', '£30m warning, 1 day ahead']); assert.equal(String(p.T.PRO_30), '25,14,16');
+  assert.deepEqual($$('#pvMiss tr').slice(1).map(x => [...x.children].map(p.text)), [['1 day', '380 MW', '583 MW'], ['2 days', '529 MW', '665 MW'], ['3 days', '661 MW', '782 MW']]);
+  assert.match(t, /168 days, 1 July to 15 December 2026: 1,344 blocks, of which 684 \(51%\) were over 500 MW, and 16 days of £30m or more/); assert.match(t, /118 of 132 came true in July and August \(89%\), and 458 of 467 from September \(98%\)/);
   assert.equal(118 + 458, 576); assert.equal(132 + 467, 599); assert.equal(168 * 8, 1344);
-  assert.match(t, /raised on 25 of the 168 days\. It was right on 14 and wrong on 11, and it missed 2 of the 16 days/); assert.match(t, /A tested range around each figure/);
+  assert.match(t, /The £30m line was chosen after seeing those results/); assert.match(t, /A tested range around each figure/);
   // prices are marked as indicative, and interest goes to the visitor's own email app: no form, no field
   assert.match(t, /These prices are indicative/); assert.match(t, /£95 a month/); assert.match(t, /£4,800 a year/); assert.doesNotMatch(t, /About £/);
+  assert.match(t, /Team, up to five people/); assert.match(t, /up to five named people in one organisation, each with their own watchlist.*Shared watchlists are not included/);
   assert.match(p.$('#proBody a.pvbtn').getAttribute('href'), /^mailto:enquiries@constraintiq\.uk\?subject=ConstraintIQ%20Pro%3A%20register%20interest/);
   assert.equal($$('#proBody form, #proBody input, #proBody textarea').length, 0);
   assert.equal(p.w.document.querySelectorAll('[data-pro], a[href*="stripe"], input#proKeyIn').length, 0);
@@ -7135,6 +7138,30 @@ test('home: the page as sent, before any script, is Home: its headline, its rout
   assert.deepEqual(['', '?p=home', '?utm_source=x', '?p=siting', '?date=2026-12-01', '?tab=cost'].map(deep), [false, false, false, true, true, true]);
   const {w, T, $} = await openPage({url: 'https://example.test/?p=siting'});
   assert.equal(T.PAGE(), 'siting'); assert.ok(!w.document.documentElement.classList.contains('deep')); assert.equal($('#pgHome').hidden, true);
+});
+
+test("home: the Worker sends the latest day's card with the page, and it stands until the day itself has loaded", async () => {
+  const {withPage} = await import('../worker/plain.mjs');
+  // what a reader that runs no script gets: no day controls and no loading words, with or without the card
+  const words = h => { const d = new JSDOM(h).window.document; for (const x of d.querySelectorAll('script,style,template')) x.remove(); return d.body.textContent.replace(/\s+/g, ' '); };
+  assert.doesNotMatch(words(html), /Load day|Settlement date|Flag at/); assert.equal((words(html).match(/Loading/g) || []).length, 1, 'only the card, when there is none to send');
+  const p = await openPage({url: 'https://example.test/'}), D = p.T.MODEL().D, card = p.T.homeDay(p.T.MODEL());
+  assert.equal(p.$('#homeBody .hmday').innerHTML, (() => { const e = p.w.document.createElement('div'); e.innerHTML = card; return e.innerHTML; })(), 'the page and the daily job draw the same card');
+  const sent = (day, more = {}) => openPage({url: 'https://example.test/', html: withPage(html, {day}), ...more});
+  const mark = {D, html: '<p>The card for $1 the day</p>'};
+  assert.doesNotMatch(words(withPage(html, {day: mark})), /Loading/); assert.match(words(withPage(html, {day: mark})), /Explore where to build ?The card for \$1 the day/);
+  // the day does not load: the reason takes its place, and trying again shows the card, not a loading message
+  let down = true;
+  const q = await sent(mark, {status: () => down ? 503 : 200});
+  assert.match(q.text(q.$('#homeBody .hmday')), /did not load/); assert.ok(!q.w.document.documentElement.classList.contains('dayold'));
+  down = false; q.$('#homeBody [data-hmact=retry]').click();
+  assert.equal(q.text(q.$('#homeBody .hmday')), 'The card for $1 the day'); assert.ok(!q.$('#homeBody .hmwait'));
+  await q.until(() => q.T.MODEL()); assert.match(q.text(q.$('#homeBody .hmday')), /to balance the grid/);
+  // a kept copy of the page with an earlier day's card waits for the day instead
+  down = true;
+  const o = await sent({...mark, D: '2026-10-02'}, {status: () => down ? 503 : 200});
+  assert.ok(o.w.document.documentElement.classList.contains('dayold'));
+  down = false; o.$('#homeBody [data-hmact=retry]').click(); assert.match(o.text(o.$('#homeBody .hmday')), /Loading the latest day/);
 });
 
 test('home: a day that does not load says why, with a way to try again', async () => {

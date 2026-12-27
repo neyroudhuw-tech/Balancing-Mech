@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-Hg39TIgBypekJwWrNtRR18Q8leJkWP5K/c/DHHlNjZ4=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-G5Ynav9tIJbIsRXkXjkJLbNKN0svE+WxR24vVjdk3YY='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-XOZrcNTWTJY6zUn5uiOYt1EKyS+YHaHAUmRu8pxkUE8=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-+gG66P//kh7SihgOhh/IIRm0eHYlO7mpRUpqR7Ai6Hg='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
 <title>ConstraintIQ | GB Electricity Constraints, Balancing Costs and Opportunities</title>
 <meta name="description" content="Explore Britain&#8217;s electricity constraints, balancing costs, generation, battery opportunities and network intelligence. Independent analysis bringing fragmented energy data together to support better decisions.">
 <meta name="theme-color" content="#0a4a35">
@@ -18,8 +18,12 @@
 <meta property="og:image:alt" content="ConstraintIQ: where Britain&#8217;s grid is constrained, what it costs and where the opportunities are, with a map of Great Britain">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://constraintiq.uk/">
+<!-- the date of the day card the Worker puts in Home; empty when there is none -->
+<meta name="hm-day" content="">
 <script>try{const t=localStorage.getItem('bmw_theme');if(t==='dark'||t==='auto')document.documentElement.dataset.theme=t}catch(e){}
 try{const q=new URLSearchParams(location.search),p=q.get('p');if(p?p!=='home':['date','thr','flag','map','st','lens','tab'].some(k=>q.has(k)))document.documentElement.classList.add('deep')}catch(e){}
+// a card for an earlier day than yesterday (a kept copy of the page) waits for the day itself instead
+try{const d=document.querySelector('meta[name=hm-day]').content;if(d&&Date.now()-Date.parse(d)>=1728e5)document.documentElement.classList.add('dayold')}catch(e){}
 // The Worker puts a plain copy of the page a link opens on first in the body, for readers that don't run the script below. It
 // is hidden here and taken out when that script starts; if it never starts, the plain copy is what you see.
 document.documentElement.classList.add('js');document.addEventListener('DOMContentLoaded',()=>{if(document.getElementById('plain'))document.documentElement.classList.remove('js','deep')});</script>
@@ -611,7 +615,8 @@ h1,.h1{letter-spacing:-.025em}h2{letter-spacing:-.015em}
 .hmcta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.hmcta button,.hmcta a{min-height:44px}
 .hmcta .hmw{background:#fff;color:#06291e;border:0}.hmcta .hmo{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45)}
 .hmday{flex:1 1 300px;min-width:0;background:rgba(3,20,12,.35);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:18px 20px}
-.hmwait{min-height:330px;box-sizing:border-box}
+.hmwait,.dayold .hmsent{min-height:330px;box-sizing:border-box}
+.dayold .hmsent>*{display:none}.dayold .hmsent::before{content:'Loading the latest day…'}
 .hmday .big{font-family:'Space Grotesk',Inter,sans-serif;font-size:44px;font-weight:700;line-height:1;margin:8px 0 4px}
 .hmday .hmlive{background:none;border:0;padding:0;min-height:0;color:#fff;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .hmday dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 0}.hmday dt{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.72)}.hmday dd{margin:2px 0 0;font-weight:700}
@@ -995,15 +1000,16 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
     <button type="button" class="ghost bell" id="alertsBtn" aria-label="Desktop app and morning alert" title="Desktop app and morning alert"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a4 4 0 0 0-4 4v2.5L2.8 11h10.4L12 8.5V6a4 4 0 0 0-4-4zM6.5 12.5a1.5 1.5 0 0 0 3 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
     <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 11h3l2-6 2 8 2-4h3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>ConstraintIQ</b></div>
     <form id="qBox" class="qbox" role="search" aria-label="Site search" autocomplete="off"><label class="vh" for="qIn">Search ConstraintIQ</label><input id="qIn" type="search" placeholder="Search stations, owners, regions, pages (/)" role="combobox" aria-autocomplete="list" aria-controls="qList" aria-expanded="false" aria-describedby="qStat" spellcheck="false" enterkeyhint="go"><ul id="qList" role="listbox" aria-label="Search results" hidden></ul><span id="qStat" class="vh" role="status" aria-live="polite"></span></form>
-    <button type="button" class="ghost daybtn" id="dayBtn" aria-controls="form" aria-expanded="false"><span class="vh">Settlement day and flag: </span><span id="dayBtnT">Day</span></button>
+    <!-- in a template, so a reader that runs no script does not get the controls before the page's own words -->
+    <template id="dayTpl"><button type="button" class="ghost daybtn" id="dayBtn" aria-controls="form" aria-expanded="false"><span class="vh">Settlement day and flag: </span><span id="dayBtnT">Day</span></button>
     <form class="ctrl" id="form">
       <span class="daystep"><button type="button" class="ghost" id="prevDay" aria-label="Previous day" title="Previous day">‹</button><label class="f">Settlement date<input type="date" id="date" required></label><button type="button" class="ghost" id="nextDay" aria-label="Next day" title="Next day">›</button></span>
       <label class="f"><span>Flag at <span class="jt" tabindex="0" data-jt="x">× market</span></span><input type="number" id="thr" min="1" max="50" step="0.5" value="5" aria-describedby="thrHint"></label>
       <button class="go" id="go" type="submit">Load day</button>
       <p class="hint" id="thrHint">Marks stations in orange when their average offer price is at least this many times the day's normal wholesale price. 5 means five times.</p>
-    </form>
+    </form></template>
   </div>
-  <div class="status" id="status"><div class="prog"><i id="progbar"></i></div><span id="statusText">Ready.</span></div>
+  <div class="status" id="status"><div class="prog"><i id="progbar"></i></div><span id="statusText" data-ld="Ready."></span></div>
 </div></header>
 
 <main id="pgHome">
@@ -1046,7 +1052,7 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
   <h1 id="ccH">GB grid balancing intelligence</h1>
   <p class="ccintro">Who NESO paid to balance Great Britain's grid on one settlement day, what it cost, where, and what lined up with it.</p>
   <p class="ccstat" id="ccStatus" aria-live="polite"></p>
-  <p class="ccbrief" id="ccBrief">Loading the day…</p>
+  <p class="ccbrief" id="ccBrief" data-ld="Loading the day…"></p>
   <div class="ccpills" id="ccPills"></div>
 </div></section>
 <section class="band cc" id="ccToday" aria-labelledby="ccTodayH"><div class="wrap">
@@ -1064,8 +1070,8 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
 <nav class="cc cctabs" id="ccTabs" role="tablist" aria-label="Explore the day"><button type="button" role="tab" data-cct="cost">Cost and half-hours</button><button type="button" role="tab" data-cct="units">Units and owners</button><button type="button" role="tab" data-cct="batteries">Batteries and gas</button><button type="button" role="tab" data-cct="bids">Turn-downs and regions</button><button type="button" role="tab" data-cct="trades">Interconnectors and trades</button><button type="button" role="tab" data-cct="system">System, fuel and bills</button></nav>
 <section class="band hero" id="hero"><div class="wrap">
   <label class="slens" id="slensL"><span class="sl">I'm here for</span><select id="sideLens" aria-label="I'm here for: puts those sections first on this page"></select></label>
-  <div class="kick" id="kick">Loading…</div>
-  <h2 class="h1"><span id="finding">Loading the day…</span> <span id="findDq"></span></h2>
+  <div class="kick" id="kick" data-ld="Loading…"></div>
+  <h2 class="h1"><span id="finding" data-ld="Loading the day…"></span> <span id="findDq"></span></h2>
   <p class="sub" id="subline"></p>
   <div class="figs" id="figs"></div>
   <p id="figNote" aria-live="polite"></p>
@@ -1100,7 +1106,7 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
     <button type="button" class="ghost" id="spiCsv">Download CSV</button>
   </div>
   <div id="spiSum" class="pr5"></div><button type="button" class="ghost prb" data-prb="spiSum" aria-expanded="false" hidden></button>
-  <button type="button" class="ghost pfb" data-pf="spi" aria-controls="pf-spi" aria-expanded="false">Show the units in this half-hour</button><div class="pf" id="pf-spi"><div id="spiBody"><p class="small muted">Loading the day…</p></div></div>
+  <button type="button" class="ghost pfb" data-pf="spi" aria-controls="pf-spi" aria-expanded="false">Show the units in this half-hour</button><div class="pf" id="pf-spi"><div id="spiBody"><p class="small muted" data-ld="Loading the day…"></p></div></div>
 </div></section>
 
 <section class="band" id="watchSec" data-tab="units" hidden><div class="wrap">
@@ -1426,7 +1432,7 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
     </form>
     <div class="gday">
       <h3>Your share of one day</h3>
-      <div id="gDay"><p class="muted">Loading the latest day…</p></div>
+      <div id="gDay"><p class="muted" data-ld="Loading the latest day…"></p></div>
     </div>
   </div>
   <div id="gAssume" class="gassume"></div>
@@ -1749,6 +1755,9 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
 <script>
 {
 document.getElementById('plain')?.remove();   // the Worker's plain copy, for readers without this script
+// the day's controls and the words shown while a day loads are only for this script, so they are not in the page's text until now
+document.getElementById('dayTpl').replaceWith(document.getElementById('dayTpl').content);
+for(const e of document.querySelectorAll('[data-ld]'))e.textContent=e.dataset.ld;
 const API='https://data.elexon.co.uk/bmrs/api/v1';
 const $=s=>document.querySelector(s);
 // The citation on everything that leaves the page: CSVs (a last line starting with #; pandas: comment='#'),
@@ -10139,9 +10148,10 @@ const PRO_S={d:['Sun 13 Dec','Mon 14 Dec','Tue 15 Dec'],
     ['South and South West','offer',[796,733,652,470,502,459,474,448,776,736,671,584,697,633,619,575,666,687,587,484,483,491,460,474]]]};
 // how the forecast did in past tests, 1 July to 15 December 2026: days ahead, average miss in Scotland (MW), the same for
 // a simple rule on NESO's wind forecast, and how often a 70%+ chance of over 500 MW came true
-const PRO_ACC=[[1,380,583,599,576],[2,529,665,591,546],[3,661,782,605,542]],PRO_EV=684;
+// PRO_30: the £30m warning over the same days: [days called, right, days that cost that much]
+const PRO_ACC=[[1,380,583,599,576],[2,529,665,591,546],[3,661,782,605,542]],PRO_EV=684,PRO_30=[25,14,16];
 // indicative only: no buyer has been asked to pay them
-const PRO_PRICE=[['Pro, for one person','£95 a month'],['Team','£4,800 a year']];
+const PRO_PRICE=[['Pro, for one person','£95 a month'],['Team, up to five people','£4,800 a year']];
 const proMail=()=>`mailto:${ENQ}?subject=${encodeURIComponent('ConstraintIQ Pro: register interest')}&body=${encodeURIComponent('Hello,\n\nPlease tell me when ConstraintIQ Pro opens.\n\nWhat I would use it for:\nWhat I use now:\nWhether the indicative price seems right:\n')}`;
 function proChart(){
   const X=50,W=39,H=130,x=i=>X+i*W,T=[34,220],top=5000,t=(a,b,s,c='',anc='middle')=>`<text x="${a}" y="${b}" text-anchor="${anc}" class="${c}">${s}</text>`;let o='';
@@ -10217,17 +10227,19 @@ ${proFilm()}
 <h3>By region</h3><p class="muted">Forecast, average GW over each block. Stronger colour means more. The four England and Wales regions are less certain than their total.</p>
 <div class="scroll">${proGrid()}</div></div></section>
 <section class="band"><div class="wrap"><h2>How it has done in tests</h2>
-<p>Wind turned down across Scotland, in blocks of three hours:</p>
-<div class="scroll"><table class="instab" id="pvAcc"><thead><tr><th>Ahead</th><th>High-chance calls that came true</th><th>Average miss</th><th>Simple wind rule’s miss</th><th>Blocks over 500 MW it called</th></tr></thead><tbody>${PRO_ACC.map(([k,m,w,c,h])=>`<tr><td>${k} day${k>1?'s':''}</td><td><b>${h} of ${c}</b> (${pct(h/c)})</td><td><b>${m} MW</b></td><td>${w} MW</td><td>${h} of ${PRO_EV} (${pct(h/PRO_EV)})</td></tr>`).join('')}</tbody></table></div>
-<div class="gprose"><p class="muted">Past tests on 168 days, 1 July to 15 December 2026: 1,344 blocks of three hours. The average block was 1,524 MW. A high-chance call gives 70% or more to over 500 MW, which happened in ${PRO_EV} blocks (51%).</p>
-<p>Calls were less reliable in summer. One day ahead, 118 of 132 came true in July and August (89%), and 458 of 467 from September (98%). Over the 18 months before, January 2025 to June 2026, 94%, 93% and 90% came true at one, two and three days ahead.</p>
-<p>The £30m warning, one day ahead, would have been raised on 25 of the 168 days. It was right on 14 and wrong on 11, and it missed 2 of the 16 days that cost that much. The £30m line was chosen after seeing those results, so only live days can prove it.</p>
-<h3>What it can’t tell you</h3><ul><li>Whether a particular site will be called, or what it would earn. It forecasts volumes.</li><li>How far past £30m an extreme day will go.</li><li>A tested range around each figure. The average miss is how far out it was on average, not a limit.</li><li>Much beyond three days, where its lead over a simple wind rule gets small.</li></ul><p class="small">For the figures on the free pages, see ${CHECKS_LNK}.</p></div></div></section>
+<p>A wind call is a block of three hours given a 70% chance or more of over 500 MW being turned down across Scotland. The £30m warning is for a day that could cost that much nationally. A false alarm didn’t come true. Missed means it happened without a call.</p>
+<div class="scroll"><table class="instab" id="pvAcc"><thead><tr><th>Forecast</th><th>Calls made</th><th>Right</th><th>False alarms</th><th>Missed</th></tr></thead><tbody>${PRO_ACC.map(([k,,,c,h])=>[`Wind, ${k} day${k>1?'s':''} ahead`,c,h,PRO_EV]).concat([['£30m warning, 1 day ahead',...PRO_30]]).map(([n,c,h,ev])=>`<tr><td>${n}</td><td>${c}</td><td><b>${h}</b> (${pct(h/c)})</td><td><b>${c-h}</b></td><td><b>${ev-h}</b> of ${ev}</td></tr>`).join('')}</tbody></table></div>
+<div class="gprose"><p class="muted">Past tests on 168 days, 1 July to 15 December 2026: 1,344 blocks, of which ${PRO_EV} (51%) were over 500 MW, and ${PRO_30[2]} days of £30m or more.</p>
+<p>The £30m line was chosen after seeing those results, so only live days can prove it.</p>
+<p>Wind calls were less reliable in summer. One day ahead, 118 of 132 came true in July and August (89%), and 458 of 467 from September (98%). Over the 18 months before, January 2025 to June 2026, 94%, 93% and 90% came true at one, two and three days ahead.</p></div>
+<h3>How far out it was</h3><p>Average miss on Scottish wind turned down. The average block was 1,524 MW.</p>
+<div class="scroll"><table class="instab" id="pvMiss"><thead><tr><th>Ahead</th><th>This forecast</th><th>A simple wind rule</th></tr></thead><tbody>${PRO_ACC.map(([k,m,w])=>`<tr><td>${k} day${k>1?'s':''}</td><td><b>${m} MW</b></td><td>${w} MW</td></tr>`).join('')}</tbody></table></div>
+<div class="gprose"><h3>What it can’t tell you</h3><ul><li>Whether a particular site will be called, or what it would earn. It forecasts volumes.</li><li>How far past £30m an extreme day will go.</li><li>A tested range around each figure. The average miss is how far out it was on average, not a limit.</li><li>Much beyond three days, where its lead over a simple wind rule gets small.</li></ul><p class="small">For the figures on the free pages, see ${CHECKS_LNK}.</p></div></div></section>
 <section class="band" id="pvEx" aria-labelledby="pvExH"><div class="wrap"><h2 id="pvExH" tabindex="-1">${esc(EX_T)}</h2><div id="pvExBody"></div></div></section>
 <section class="band"><div class="wrap"><h2>What it might cost</h2><p class="gprose">These prices are indicative. They haven’t been settled and may change before Pro opens.</p>
 <div class="gcards"><div class="gcard"><h3>Free</h3><p class="gbig">£0</p><p>Everything free on the site today stays free, with no adverts and no tracking.</p></div>
 <div class="gcard up"><h3>${esc(PRO_PRICE[0][0])}</h3><p class="gbig">${esc(PRO_PRICE[0][1])}</p><p>The forecast, the £30m warning, longer history and every Great Britain download.</p></div>
-<div class="gcard up"><h3>${esc(PRO_PRICE[1][0])}</h3><p class="gbig">${esc(PRO_PRICE[1][1])}</p><p>The same for several people in one organisation. A data feed (API) may follow later.</p></div></div>
+<div class="gcard up"><h3>${esc(PRO_PRICE[1][0])}</h3><p class="gbig">${esc(PRO_PRICE[1][1])}</p><p>Everything in Pro for up to five named people in one organisation, each with their own watchlist, and help by email. Shared watchlists are not included. A data feed (API) may follow later.</p></div></div>
 <div class="scroll"><table class="instab"><thead><tr><th>Feature</th><th>Free</th><th>Pro (planned)</th></tr></thead><tbody>${R.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><b>${esc(r[2])}</b></td></tr>`).join('')}</tbody></table></div>
 <div class="gprose"><h3>Help shape it</h3><p>If you run a battery or flexible site, it would help to know what you’d use this for and whether the price seems right. Email <a href="${esc(proMail())}">${esc(ENQ)}</a>.</p></div>
 <p class="muted">A forecast, not advice. ${esc(ELX_CREDIT)} Supported by National Energy SO Open Data. Weather data from ECMWF (CC BY 4.0) and NOAA.</p></div></section>`;
@@ -10510,10 +10522,18 @@ function homeCards(M){
     :{q:'Where',how:whereHow,j:'bids:downSec',jl:'See turn-down by region',f:fmtM(NS.up),t:'paid to turn plant up in England and Wales; NESO paid no unit in Scotland to turn down.'});
   C.push({q:"What's next",how:"NESO's day-ahead demand forecast and Elexon's de-rated margin.",f:'48 hours',t:`NESO's demand forecast for tomorrow, the tightest margin and any capacity warnings.${lo?` The day's lowest de-rated margin was ${fmtMW(lo.margin)}, at ${lo.t}.`:''}`,go:'forecasts',gol:'Open the forecasts'});
   return {C,F,st,own}}
+// the day's card on Home. The daily job saves it (home.json) and the Worker puts it in the page as sent, so the figures are
+// there before this script has run (HM_SENT)
+function homeDay(M,H=homeCards(M)){
+  const F=H.F,tight=homeTight(M),ci=M.mix?.ci,latest=M.D>=shift(londonToday(),-2),miss=dayMiss(M);
+  return `<p class="small" style="margin:0;color:rgba(255,255,255,.8)"><b>${latest?'Latest settled day':'Settlement day'}:</b> ${esc(dayLabel(M.D))} · indicative</p><p class="big tnum">${fmtM(F.total)}</p><p class="small" style="margin:0;color:rgba(255,255,255,.86)">to balance the grid across Great Britain${M.trdOk?': Balancing Mechanism and NESO trades':''}</p>
+<dl><div><dt>Tightest boundary</dt><dd>${tight?esc(tight.b.short):{ok:'None near its limit',none:'No forecast published',fail:'Did not load'}[bndState(M)]}</dd></div><div><dt>Paid most</dt><dd>${H.st?`${esc(H.st.label)}, ${fmtM(H.st.off)}`:'–'}</dd></div><div><dt>Owner group</dt><dd>${H.own[0]?`${esc(H.own[0].label)}, ${fmtM(H.own[0].net)} net <span class="small">${ownMapTag(H.own[0].held)}</span>`:'–'}</dd></div><div><dt>Carbon</dt><dd class="tnum">${ci&&isFinite(ci.avg)?`${fmtN(ci.avg)} g/kWh`:'Not loaded'}</dd></div></dl>
+<p class="small" style="margin:14px 0 0;color:rgba(255,255,255,.8)">Settlement figures come the morning after. For the grid right now: <button type="button" class="hmlive" data-hmgo="live">Live grid</button></p>${miss.length?`<p class="small" style="margin:8px 0 0">Incomplete: ${esc(miss.join(', '))} did not load.</p>`:''}${RUNERR?`<p class="small" style="margin:8px 0 0">${esc(RUNERR)}</p>`:''}`}
+const HM_SENT=(e=>e&&{D:document.querySelector('meta[name=hm-day]').content,html:e.innerHTML})($('#homeBody .hmsent'));
 const HM_INTRO=$('#hmIntro').innerHTML,HM_ROUTES=$('#hmRoutes').outerHTML;   // written in the page itself
 function renderHome(){
   const el=$('#homeBody');if(!el||PAGE!=='home')return;const M=MODEL,ok=M&&(M.cfOff>0||M.trdCost);
-  const H=ok?homeCards(M):null,F=H?.F,tight=ok?homeTight(M):null,ci=M?.mix?.ci,q=TECQ.rows.filter(r=>r[2]==='2031-2035').reduce((a,r)=>a+r[4],0);
+  const H=ok?homeCards(M):null,F=H?.F,q=TECQ.rows.filter(r=>r[2]==='2031-2035').reduce((a,r)=>a+r[4],0);
   const b=(k,l,at)=>`<button type="button" data-hmgo="${k}"${at?` data-hmat="${at}"`:''}>${esc(l)}</button>`;
   // a card's links and heading carry their page's icon; the system share can't be a percentage when either side nets below zero, so say both sums
   const ico=k=>`<i class="hmi" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-${k}"/></svg></i>`,li=(k,l)=>`<li><button type="button" data-hmgo="${k}">${ico(k)}<span>${esc(l)}</span></button></li>`;
@@ -10522,12 +10542,10 @@ function renderHome(){
   const grp=(c,k,id,kick,p,l,v)=>`<article class="${c}">${hd(k,kick,esc($(`#${id} .nt`).textContent))}<p style="margin:0">${p}</p>
 <div class="fig small"><span class="muted">${l}</span><b class="tnum">${v}</b></div>
 <ul>${[...document.querySelectorAll(`#${id}N a[data-key]`)].map(a=>li(a.dataset.key,qPageLabel(a.dataset.key))).join('')}</ul></article>`;
-  const latest=M&&M.D>=shift(londonToday(),-2),miss=ok?dayMiss(M):[];
-  const day=ok?`<p class="small" style="margin:0;color:rgba(255,255,255,.8)"><b>${latest?'Latest settled day':'Settlement day'}:</b> ${esc(dayLabel(M.D))} · indicative</p><p class="big tnum">${fmtM(F.total)}</p><p class="small" style="margin:0;color:rgba(255,255,255,.86)">to balance the grid across Great Britain${M.trdOk?': Balancing Mechanism and NESO trades':''}</p>
-<dl><div><dt>Tightest boundary</dt><dd>${tight?esc(tight.b.short):{ok:'None near its limit',none:'No forecast published',fail:'Did not load'}[bndState(M)]}</dd></div><div><dt>Paid most</dt><dd>${H.st?`${esc(H.st.label)}, ${fmtM(H.st.off)}`:'–'}</dd></div><div><dt>Owner group</dt><dd>${H.own[0]?`${esc(H.own[0].label)}, ${fmtM(H.own[0].net)} net <span class="small">${ownMapTag(H.own[0].held)}</span>`:'–'}</dd></div><div><dt>Carbon</dt><dd class="tnum">${ci&&isFinite(ci.avg)?`${fmtN(ci.avg)} g/kWh`:'Not loaded'}</dd></div></dl>
-<p class="small" style="margin:14px 0 0;color:rgba(255,255,255,.8)">Settlement figures come the morning after. For the grid right now: <button type="button" class="hmlive" data-hmgo="live">Live grid</button></p>${miss.length?`<p class="small" style="margin:8px 0 0">Incomplete: ${esc(miss.join(', '))} did not load.</p>`:''}${RUNERR?`<p class="small" style="margin:8px 0 0">${esc(RUNERR)}</p>`:''}`
-    :`<p style="margin:0">${M?'No balancing data published for this date yet. Indicative data usually appears the morning after the settlement day.':RUNERR?esc(RUNERR):'Loading the latest day…'}</p>${!M&&RUNERR?'<p style="margin:12px 0 0"><button type="button" class="hmo" data-hmact="retry">Try again</button></p>':''}`;
-  homeDraw(el,`<section class="band hero"><div class="wrap hmtop"><div>${HM_INTRO}</div><div class="hmday${M||RUNERR?'':' hmwait'}" aria-live="polite">${day}</div></div></section>
+  // the day's card; until the day has loaded, the one the page came with if it is for the same day
+  const sent=!M&&!RUNERR&&HM_SENT?.D===$('#date').value?HM_SENT.html:'';
+  const day=ok?homeDay(M,H):sent||`<p style="margin:0">${M?'No balancing data published for this date yet. Indicative data usually appears the morning after the settlement day.':RUNERR?esc(RUNERR):'Loading the latest day…'}</p>${!M&&RUNERR?'<p style="margin:12px 0 0"><button type="button" class="hmo" data-hmact="retry">Try again</button></p>':''}`;
+  homeDraw(el,`<section class="band hero"><div class="wrap hmtop"><div>${HM_INTRO}</div><div class="hmday${M||RUNERR||sent?'':' hmwait'}" aria-live="polite">${day}</div></div></section>
 ${HM_ROUTES}
 ${homeFilm()}
 <section class="band" id="hmBrief" tabindex="-1"><div class="wrap">
@@ -14040,7 +14058,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{evDir,EV_DIR,scrSum,scrHref,scrReport,scrPlaceNow,PRO_ACC,PRO_EV,getSITP:()=>SITP,bndState,exampleReport,EXREP,dayLabel,nesoAt,regScreen,keyInfo,WCH,WCH_R,watchPairs,watchDiff,watchCsvRows,RNG,rngFor,rngHeld,rngCsvRows,f48Ranges,fmtM,FND,evFindings,evReport,evCsvRows,evMeta,fndSums,evSpan,ckFigure,ckDay,ckBuilt,ckHand,ckEst,ckGaps,LOC_APPROX,OWNER_VIA_LEAD,packDay,openPack,savedDay,savedLight,dayFinal,savedFresh,loadDay,loadRef,renderHome,moreBtn,tableRows,battSave,brFromSaved,renderCC,CCX,CCXO,mxNow,GL,glParse,glSum,glFit,glWind,glNow,glHeadline,glMonths,glBill,loadGas,GL_PLAN,GL_OPTS,FILMS,filmRate,filmSrc,stName,battLight,battKeysOf,PT,ptOf,selectMap,arFiltered,arfWords,arProjects,arRegTotals,arOpen,arMax,arBox,mapBox,mapHome,importAdmin,adDiff,adValidate,adVal,adReview,adMonitor,getADLOG:()=>ADLOG,dsCredits,ELX_CREDIT,DSI,redact,logErr,aiWebKey,fetchRT,jobHealth,jobHtml,ERRLOG,dayStale,getBRIEF:()=>BRIEF_HIST,setBRIEF:(a,st)=>{BRIEF_HIST=a;BRIEF_ST=st},ownTrace,ownHistory,OWNER_LOG,OWNER_ED,OWNER_REF,OWN_LOCAL,unmappedRows,ownMapCsvRows,ownCorrMail,ownEdTxt,DQ,DQ_KEYS,dqTag,dqRec,dqHtml,dqWords,DS_ST,PROD_DQ,prodDq,dsSt,ownDq,ownMapped,ownMapTag,ownHeld,ownMeta,dayRec,costRec,dqLegend,evNorthSouth,loadLight,finDay,upOf,downOf,downUnits,recvOf,accPrice,perMWyr,alRecv,repStd,repAudit,REP_PARTS,REP_BM_LIMITS,csvMeta,madeAt,rsShown,rsWords,RS,arCmpReport,getREPFMT:()=>REPFMT,ALS,AL_TYPES,alCheck,alEval,alClean,alPlan,alDay,getAL:()=>AL,renderAlerts,qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,redrawCmp:()=>{$('#scrCmp').innerHTML=cmpHtml()},getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{homeDay,PRO_30,evDir,EV_DIR,scrSum,scrHref,scrReport,scrPlaceNow,PRO_ACC,PRO_EV,getSITP:()=>SITP,bndState,exampleReport,EXREP,dayLabel,nesoAt,regScreen,keyInfo,WCH,WCH_R,watchPairs,watchDiff,watchCsvRows,RNG,rngFor,rngHeld,rngCsvRows,f48Ranges,fmtM,FND,evFindings,evReport,evCsvRows,evMeta,fndSums,evSpan,ckFigure,ckDay,ckBuilt,ckHand,ckEst,ckGaps,LOC_APPROX,OWNER_VIA_LEAD,packDay,openPack,savedDay,savedLight,dayFinal,savedFresh,loadDay,loadRef,renderHome,moreBtn,tableRows,battSave,brFromSaved,renderCC,CCX,CCXO,mxNow,GL,glParse,glSum,glFit,glWind,glNow,glHeadline,glMonths,glBill,loadGas,GL_PLAN,GL_OPTS,FILMS,filmRate,filmSrc,stName,battLight,battKeysOf,PT,ptOf,selectMap,arFiltered,arfWords,arProjects,arRegTotals,arOpen,arMax,arBox,mapBox,mapHome,importAdmin,adDiff,adValidate,adVal,adReview,adMonitor,getADLOG:()=>ADLOG,dsCredits,ELX_CREDIT,DSI,redact,logErr,aiWebKey,fetchRT,jobHealth,jobHtml,ERRLOG,dayStale,getBRIEF:()=>BRIEF_HIST,setBRIEF:(a,st)=>{BRIEF_HIST=a;BRIEF_ST=st},ownTrace,ownHistory,OWNER_LOG,OWNER_ED,OWNER_REF,OWN_LOCAL,unmappedRows,ownMapCsvRows,ownCorrMail,ownEdTxt,DQ,DQ_KEYS,dqTag,dqRec,dqHtml,dqWords,DS_ST,PROD_DQ,prodDq,dsSt,ownDq,ownMapped,ownMapTag,ownHeld,ownMeta,dayRec,costRec,dqLegend,evNorthSouth,loadLight,finDay,upOf,downOf,downUnits,recvOf,accPrice,perMWyr,alRecv,repStd,repAudit,REP_PARTS,REP_BM_LIMITS,csvMeta,madeAt,rsShown,rsWords,RS,arCmpReport,getREPFMT:()=>REPFMT,ALS,AL_TYPES,alCheck,alEval,alClean,alPlan,alDay,getAL:()=>AL,renderAlerts,qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,redrawCmp:()=>{$('#scrCmp').innerHTML=cmpHtml()},getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>

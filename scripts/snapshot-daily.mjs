@@ -2,7 +2,8 @@
 // each day the way the dashboard does, and saves the page's own figures for it (daySnap) as days/<date>.json in the
 // given folder. Then it adds them up into index.json (one line per day), league.json (this winter and this month)
 // and stations/<key>.json, saves each day's battery figures (batt/<date>.json) and what League tables and Battery
-// revenue open on (owners.json, and as it stood on each day in owners/; batteries.json) and how often each finding held (findings.json), and draws a link preview card per day (og/<date>.png) with headless Chrome or Edge.
+// revenue open on (owners.json, and as it stood on each day in owners/; batteries.json) how often each finding held (findings.json) and the latest
+// day's card for Home (home.json), and draws a link preview card per day (og/<date>.png) with headless Chrome or Edge.
 // It also saves what the dashboard opens on without asking Elexon: each day's source rows (full/<date>.json, the
 // page's own packDay), the last LIGHT_DAYS days' totals (light/<date>.json, together in light.json) and the unit list
 // (ref.json).
@@ -269,7 +270,7 @@ async function main(folder, asked) {
   };
   const browser = findBrowser(), land = T.GB?.land, fonts = new URL('../app/fonts', import.meta.url).href;
   if (!browser) console.warn('No Chrome or Edge found (set CHROME): no preview cards this time.');
-  let n = 0;
+  let n = 0, home = null;
   for (const D of todo) {
     const t0 = Date.now();
     const M = await load(D);
@@ -280,6 +281,7 @@ async function main(folder, asked) {
     if (s.fail.length && have.has(D) && !all) { warn(`${D} partly failed (${s.fail.join(', ')}): kept the earlier snapshot`); continue; }
     if (s.fail.length) warn(`${D} saved with parts missing: ${s.fail.join(', ')}`);
     writeFileSync(join(dd, D + '.json'), JSON.stringify(s));
+    if (!home || D > home.D) home = {D, html: T.homeDay(M)};
     hist.set(D, headline(s));
     if (browser) try { drawCard(browser, cardHtml(s, land, fonts), join(od, D + '.png')); } catch (e) { console.warn(D, 'card failed:', e.message); }
     n++;
@@ -318,6 +320,8 @@ async function main(folder, asked) {
   const old = missing.filter(d => d < shift(today, -1));
   if (old.length) warn(`${old.length} day${old.length > 1 ? 's' : ''} since ${FROM} not saved: ${old.slice(0, 20).join(', ')}${old.length > 20 ? ' …' : ''}`);
   writeFileSync(join(folder, 'index.json'), JSON.stringify(A.index));
+  // the latest day's card for Home, which the Worker sends with the page (an older day being redone never replaces it)
+  if (home && home.D === A.index[0]?.D) writeFileSync(join(folder, 'home.json'), JSON.stringify(home));
   writeFileSync(join(folder, 'league.json'), JSON.stringify(A.league));
   writeFileSync(join(folder, 'stations.json'), JSON.stringify(A.stations));
   const fF = findingsFile(days); if (fF) writeFileSync(join(folder, 'findings.json'), JSON.stringify(fF));

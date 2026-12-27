@@ -107,7 +107,7 @@ for (const d of DAYS) files[`/days/${d.D}.json`] = d;
 for (const x of A.each) files[`/stations/${safeKey(x.k)}.json`] = x;
 // one of the five plain copies is saved, the others not yet
 files['/plain/siting.json'] = {v: 1, made: '2026-12-03T08:00Z', to: '2026-12-02', h1: 'Where a battery <could> go', lede: 'Region by region.', keys: [{l: 'Paid to turn down', v: '£62.7m', s: 'a year $1'}], card: true, html: '<section><h2>By region</h2><p>North Scotland: £49m.</p></section>'};
-const SITE_FILE = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8').replace(/<body[^]*/, m => m.slice(0, m.indexOf('>') + 1) + '<main>the app</main></body></html>');
+const SITE_FILE_WHOLE = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8'), SITE_FILE = SITE_FILE_WHOLE.replace(/<body[^]*/, m => m.slice(0, m.indexOf('>') + 1) + '<main>the app</main></body></html>');
 const PNG = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
 async function get(path, h = {}) {
   const real = globalThis.fetch, seen = [];
@@ -239,6 +239,11 @@ test('plain pages: a link to a page says what that page is, with its own words f
   // a page that needs its script says what it is and what can be read without it
   x = seen((await get('/?p=europe')).text);
   assert.equal(x.canon, 'https://constraintiq.uk/?p=europe'); assert.ok(x.plain.querySelector('a[href="/where-to-build"]'));
+  // Home carries the latest day's card where the file says it is loading, once the daily job has saved one
+  const wait = '<div class="hmday hmwait"><p>Loading the latest day…</p></div>', file = '<head><meta name="hm-day" content=""></head><body>' + wait + '<main>the app</main></body>';
+  assert.equal(withPage(file, {day: {D: '2026-12-02', html: '<p>£1 $&</p>'}}), '<head><meta name="hm-day" content="2026-12-02"></head><body><div class="hmday hmsent"><p>£1 $&</p></div><main>the app</main></body>');
+  assert.equal(withPage(file, {day: null}), file);
+  assert.equal((SITE_FILE_WHOLE.match(/<div class="hmday hmwait">.*?<\/div>/g) || []).length, 1); assert.ok(SITE_FILE_WHOLE.indexOf('<meta name="hm-day" content="">') < SITE_FILE_WHOLE.indexOf('<script>'));
   // Home, and a page the site doesn't have, are Home: its own words are in the file, so no copy is added
   for (const p of ['/', '/?p=home', '/?p=nothing']) { x = seen((await get(p)).text); assert.match(x.title, /^ConstraintIQ \| /, p); assert.equal(x.canon, 'https://constraintiq.uk/', p); assert.equal(x.plain, null, p); assert.match(x.img, /day\/2026-12-02\.png$/, p); }
 });

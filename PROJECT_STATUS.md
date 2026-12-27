@@ -1136,8 +1136,8 @@ size; not on a real phone or in the Windows app.
 
 ## Changes from the change review (27 December 2026)
 
-Approved by the owner on 27 December, from a review of the changes made on 26 December. The first is live (PR 103); the other
-four are on the branch, waiting for the owner's yes to screenshots.
+Approved by the owner on 27 December, from a review of the changes made on 26 December. All live the same day: the first in
+PR 103, the other four in PR 104.
 
 - **Home says when NESO published no boundary forecast** instead of reading as if no boundary was near its limit. NESO
   published none from 26 December 2026.
@@ -1150,4 +1150,17 @@ four are on the branch, waiting for the owner's yes to screenshots.
   least 10% apart, and still true leaving out any one day.
 - **Totals name their place**: Great Britain, Scotland or the region, where one could be taken for another.
 - No page address, download name or saved item changed.
+- Not checked: a real phone, the Windows app.
+
+## Changes from the homepage and Pro page review (27 December 2026)
+
+From a review of the page's text, which could not say what a visitor sees. Checked on the live site first: the day controls
+are never shown on Home, and the day's figures replace the loading message in about a third of a second, but a slow phone
+showed the message for nearly 7 seconds.
+
+- **Home arrives with the latest day's figures**: the daily job saves the card and the Worker sends it with the page.
+- **The day controls and loading words are out of the page's text**, so search and AI tools meet the page's own words first.
+- **Pro shows its calls in one table**: made, right, false alarms and missed, for the wind forecast and the £30m warning.
+- **The Team plan is defined** (owner's decision): up to five named people, each with their own watchlist, and help by email.
+  Shared watchlists are not included. Prices stay indicative and nothing is on sale.
 - Not checked: a real phone, the Windows app.
