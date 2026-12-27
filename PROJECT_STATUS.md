@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 27 December 2026, after battery skip rates.
+Last updated: 27 December 2026, after room on the local network.
 
 ## Current position
 
@@ -43,6 +43,17 @@ Last updated: 27 December 2026, after battery skip rates.
 | WP-033 Performance and Accessibility | Complete on the branch; awaiting merge (docs/PERFORMANCE_AND_ACCESSIBILITY.md) |
 
 ## Completed tasks
+
+### Room on the local network (27 December 2026)
+
+- Where to build shows what the local network companies say each substation has room for, to export, to import and for a
+  battery (which needs both): 1,650 substations in 4 of the 14 grid regions (North Scotland and Southern from SSEN
+  Distribution, Northern and Yorkshire from Northern Powergrid). The region screen, the assessment and the site report
+  carry the nearest substations.
+- Batteries connected to local networks and with an accepted offer, for 9 regions, from the national capacity register.
+- Every region is listed, and the missing ones say so and why.
+- Outstanding: UK Power Networks, SP Energy Networks and SP Electricity North West (6 regions) publish under CC BY 4.0
+  behind a login, so they need free accounts; National Grid (4 regions) needs a written answer on its licence.
 
 ### Battery skip rates (27 December 2026)
 
