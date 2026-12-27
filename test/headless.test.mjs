@@ -252,7 +252,7 @@ async function openPage(opts = {}) {
         if (decodeURIComponent(url).includes(' AS bt')) {
           if (opts.noBounds) return Promise.resolve({ok: false, status: 503, json: async () => ({})});
           const D = decodeURIComponent(url).match(/>= '(\d{4}-\d\d-\d\d)'/)[1], records = [];
-          for (let i = 0; i < 48; i++) {
+          for (let i = 0; i < (opts.noForecast ? 0 : 48); i++) {
             const t = `${D}T${String(i >> 1).padStart(2, '0')}:${i % 2 ? '30' : '00'}:00`;
             records.push({bg: 'SCOTEX', bt: t, bl: 5000, bf: String(i < 24 ? 5600 : 3000)}, {bg: 'FLOWSTH', bt: t, bl: 10000, bf: '4000'});
           }
@@ -498,10 +498,26 @@ test('the day snapshot for the daily pages, and charts as images with a citation
 });
 
 test('the day says so when NESO\'s boundary forecasts fail', async () => {
-  const {T, until} = await openPage({noBounds: true});
+  const {$, T, text, until} = await openPage({noBounds: true});
   await until(() => T.MODEL(), 3000);
   assert.equal(T.MODEL().bnd, null);
   assert.ok(T.daySnap(T.MODEL()).fail.includes('boundary forecasts'));
+  assert.equal(T.bndState(T.MODEL()), 'fail');
+  assert.match(text($('#homeBody .hmday')), /Tightest boundaryDid not load/i);
+});
+
+test('a day NESO published no boundary forecast for says that, not that no boundary was near its limit', async () => {
+  const {$, T, text, until} = await openPage({noForecast: true});
+  await until(() => T.MODEL() && $('#homeBody .hmday dd'), 3000);
+  const M = T.MODEL();
+  assert.equal(T.bndState(M), 'none');
+  assert.match(text($('#homeBody .hmday')), /Tightest boundaryNo forecast published/i);
+  assert.doesNotMatch(text($('#homeBody')), /near its limit/);
+  assert.ok(!T.dayBrief(M, []).some(b => b.k === 'bound'));
+  if (!$('#brief').hidden) assert.match(text($('#brief')), /NESO published no boundary forecast for this day/);
+  const A = T.siteAssess(T.siting(T.sitSource()), '_N');
+  assert.equal(A.Q[1].status, 'partial'); assert.match(A.Q[1].why, /NESO published no forecast for the loaded day/);
+  assert.equal(T.bndState({bnd: {SCOTEX: {1: [1, 5]}}}), 'ok');
 });
 
 test('names: each page has one name, in the menu, on Home, in search, in the tab and in the Next link; Home lists the menu\'s groups', async () => {
