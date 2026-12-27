@@ -1272,8 +1272,11 @@ test('live view: units moved from plan, interconnector flows and boundaries, ref
   assert.equal(counts.fuelinst || 0, 0, 'nothing live is fetched until the tab is opened');
   $('#mapTabs button[data-m=live]').click();
   try {
-  await until(() => /Updated/.test($('#liveBar').textContent));
+  await until(() => /updated \d/.test($('#liveBar').textContent));
   const bar = text($('#liveBar'));
+  // the date is now's, and it says it isn't the day chosen above
+  const now = T.dayLabel(T.londonToday()); assert.ok(bar.includes(`Live${now}, updated `) || bar.includes(`Live ${now}, updated `), bar.slice(0, 120));
+  assert.ok(bar.includes(`, not ${T.dayLabel(T.MODEL().D)}, the day chosen above`));
   assert.match(bar, /Wind 10\.0 GW ?Gas 5\.0 GW ?Nuclear 4\.0 GW ?Imports 1\.0 GW ?Exports 0\.7 GW ?Frequency 50\.01 Hz at \d\d:\d\d/);
   assert.match(bar, /3 units instructed in the last 30 minutes; 2 moved away from plan\./);
   // WP-005: flow, limit, use, headroom and direction; the warnings published in the last 24 hours
@@ -1330,7 +1333,7 @@ test('live playback: an earlier day by settlement half-hour, never shown as live
   const {$, w, text, until, counts, T} = await openPage({url: 'https://example.test/?p=overview'});
   $('#mapTabs button[data-m=live]').click();
   try {
-    await until(() => /Updated/.test($('#liveBar').textContent));
+    await until(() => /updated \d/.test($('#liveBar').textContent));
     const D = T.shift(T.londonToday(), -2);
     $('#playDate').value = D; $('#playOpen').click();
     assert.equal(T.LIVE.timer, null, 'the live refresh stops while playing back');
@@ -2779,6 +2782,7 @@ test('where to build: a site assessment in ten parts for a region or a place, sa
   assert.equal(T.getSCRC().length, 1);
   // the screening report: every section, no scripts
   w.__lastBlob = null; $('#scrOut [data-scr=report]').click();
+  await until(() => w.__lastBlob, 20000);   // battery revenue is added up for it first
   const html = await blobText();
   assert.match(html, /^<!DOCTYPE html>/);
   for (const h of ['Location', 'Geographic coverage', 'Existing assets', 'Money paid to turn down and up', 'Regional market information', 'Relevant development pipeline', 'Known data gaps', 'Supporting references', 'Calculation methodology'])
@@ -2787,6 +2791,59 @@ test('where to build: a site assessment in ten parts for a region or a place, sa
   assert.doesNotMatch(html, /<script/i);
   assert.doesNotMatch(html, /NaN|undefined|Infinity/);
   assert.deepEqual(errors, []);
+});
+
+test('where to build: the site report always has battery revenue, and saved places show what has changed', async () => {
+  const {$, w, T, text, blobText, until, errors} = await openPage({battrev: true});
+  $('#side [data-pg=siting]').click();
+  const pick = g => { $('#scrSel').value = g; $('#scrSel').dispatchEvent(new w.Event('change', {bubbles: true})); };
+  const withRev = '_N', key = Object.keys(T.LOC)[0];
+  pick(withRev);
+  $('#scrOut [data-scr=save]').click();
+  assert.match(text($('#scrCmpT')), /Nothing has changed since/);
+  const before = T.getSCRC()[0].f.find(r => r[0].startsWith('Battery revenue'))[1];
+  assert.equal(before, 'Not added up');
+  // nothing added up yet: the report adds it up first, and says so while it waits
+  w.__lastBlob = null; $('#scrOut [data-scr=report]:not([data-fmt])').click();
+  assert.match(text($('#scrMsg')), /battery revenue/i);
+  await until(() => w.__lastBlob, 20000);
+  const html = await blobText();
+  assert.doesNotMatch(html, /[Nn]ot added up|did not load when this report/);
+  assert.match(html, /per MW a year/);
+  assert.ok(T.BR.X, 'and Battery revenue has it too');
+  assert.equal(text($('#scrMsg')), '');
+  // the saved place says what is different now, beside what was saved, and only that
+  const T1 = $('#scrCmpT'), row = l => [...T1.querySelectorAll('tbody tr')].find(r => r.cells[0].textContent.startsWith(l));
+  if (T.regScreen(T.siting(T.sitSource()), withRev).rev) { assert.match(text(T1), /\d of 11 changed since/); assert.match(text(row('Battery revenue')), /Not added up.*Now /); }
+  assert.doesNotMatch(text(row('Paid to turn down')), /Now /, 'the same sum, unchanged');
+  const c = T.getSCRC()[0]; c.f = c.f.map(r => r[0] === 'Paid to turn down' ? [r[0], '£1', '9th of 14 regions'] : r); T.redrawCmp();
+  assert.match(text([...$('#scrCmpT').querySelectorAll('tbody tr')].find(r => r.cells[0].textContent === 'Paid to turn down')), /£1\s*9th of 14 regions\s*Now £/);
+  w.__lastBlob = null; $('#scrCmp [data-scr=cmpcsv]').click();
+  assert.match(await blobText(), /\nPaid to turn down \(now\),(?!£1\b)/);
+  $('#scrCmp [data-scrupd="0"]').click();
+  assert.match(text($('#scrCmpT')), /Nothing has changed since/);
+  assert.notEqual(T.getSCRC()[0].f.find(r => r[0] === 'Paid to turn down')[1], '£1');
+  // a day against a period is not a change
+  T.getSCRC()[0].kind = 'period'; T.redrawCmp();
+  assert.match(text($('#scrCmpT')), /Saved from a period, so not compared with now/); T.getSCRC()[0].kind = 'day';
+  // six fit; a seventh takes nothing away and says why
+  for (const g of ['_P', '_A', '_B', '_C', '_D']) { pick(g); $('#scrOut [data-scr=save]').click(); }
+  assert.equal(T.getSCRC().length, 6); const first = T.getSCRC()[0].id;
+  pick('_E'); $('#scrOut [data-scr=save]').click();
+  assert.equal(T.getSCRC().length, 6); assert.equal(T.getSCRC()[0].id, first);
+  assert.match(text($('#scrMsg')), /6 are saved, which is as many as the table holds\. Remove one below/);
+  $('#scrCmp [data-scrdel="1"]').click(); $('#scrOut [data-scr=save]').click();
+  assert.equal(T.getSCRC().at(-1).g, '_E');
+  assert.deepEqual(errors, []);
+});
+
+test('where to build: a report still comes when battery revenue will not load, and says so', async () => {
+  const {$, w, T, blobText, until} = await openPage({battrev: true});
+  $('#side [data-pg=siting]').click();
+  w.__lastBlob = null; const real = w.fetch; w.fetch = async () => { throw new Error('offline'); };
+  $('#scrOut [data-scr=report]:not([data-fmt])').click();
+  await until(() => w.__lastBlob, 30000); w.fetch = real;
+  assert.match(await blobText(), /Battery revenue did not load when this report was made, so it is left out/);
 });
 
 test('where to build: a battery run through the half-hours of wind turned down, by its size and rule', async () => {
@@ -4851,6 +4908,10 @@ test('forecasts: the lab tests a model day by day against NESO, explains a forec
     assert.match(L[0].inputs, /Temperature/);
     // NESO, corrected: learns from NESO's record (400 MW high) and is applied to the noon forecast (500 MW high)
     assert.ok(Object.keys(T.DEM.nh).length > 100);
+    // the record stopped matching what Elexon publishes on 19 December 2026: from then only the published forecast is used
+    { const keep = [T.DEM.nh, T.DEM.fc]; T.DEM.nh = {'2026-12-18': {30: 1}, '2026-12-19': {30: 1}}; T.DEM.fc = {'2026-12-18': {30: 2}, '2026-12-19': {30: 2}};
+      assert.deepEqual([T.nesoAt('2026-12-18', 30, true), T.nesoAt('2026-12-19', 30, true), T.nesoAt('2026-12-18', 30), T.nesoAt('2026-12-19', 30)], [1, 2, 2, 2]);
+      T.DEM.fc = {}; assert.deepEqual([T.nesoAt('2026-12-18', 30), T.nesoAt('2026-12-19', 30), T.nesoAt('2026-12-19', 30, true)], [1, undefined, undefined]); [T.DEM.nh, T.DEM.fc] = keep; }
     const C = T.labTest(T.SPEC_C, 28);
     assert.equal(C.both.length, 20);
     assert.ok(C.ours < 0.8 * C.neso, `corrected missed by ${C.ours} MW against NESO's ${C.neso}`);
@@ -4923,7 +4984,7 @@ test('forecasts: the next 48 hours with publish times and coverage, and forecast
     const lead = text($('#accLead'));
     assert.match(lead, /Wind, 0 to 6 hours ahead3,000 MW50\.0%/);
     assert.match(lead, /Demand, published by noon the day before[\d,]+ MW[\d.]+%\+500 MW/);
-    assert.match(lead, /Demand, published 09:30 the day before[\d,]+ MW[\d.]+%\+400 MW/);
+    assert.match(lead, /Demand, NESO's own record of its day-ahead forecast[\d,]+ MW[\d.]+%\+400 MW/);
     // by technology, each against its own basis
     const tech = text($('#accTech'));
     assert.match(tech, /Wind onshore200 MW10\.0%\+200 MW/);
@@ -6471,7 +6532,7 @@ test('journey F: the worked example, from Home over five steps on one region to 
   next(); assert.equal(T.PAGE(), 'siting'); assert.equal(q().get('ex'), '4'); assert.match(text($('#g2Tbl tr.hlrow')), /^North Scotland/);
   assert.deepEqual([...D.querySelectorAll('[data-g2w][aria-pressed=true],[data-g2t][aria-pressed=true]')].map(text), ['2031 to 2035 (paused window)', 'Batteries']);
   // 5. the report, for the same region
-  next(); assert.equal(q().get('ex'), '5'); $('#scrOut [data-scr=report]:not([data-fmt])').click();
+  next(); assert.equal(q().get('ex'), '5'); w.__lastBlob = null; $('#scrOut [data-scr=report]:not([data-fmt])').click(); await until(() => w.__lastBlob, 20000);
   const rep = await blobText(); assert.match(rep, /Site screen: North Scotland/); assert.deepEqual(jMissing(T, rep), []);
   // what it adds up to, on the Pro page: the bar goes, each step has its figure, what it leaves open and what Pro would add
   next(); assert.equal(T.PAGE(), 'pro'); assert.equal($('#exBar').hidden, true); assert.equal(q().get('ex'), null); assert.equal(D.activeElement, $('#pvExH'));
@@ -6953,7 +7014,7 @@ test('home: the page as sent, before any script, is Home: its headline, its rout
   for (const k of ['siting', 'evidence', 'overview', 'area']) assert.ok(own.includes(`href="?p=${k}"`), k);
   // a link to another page does not show Home first
   const head = html.match(/<script>(try\{const t=[\s\S]*?)<\/script>/)[1];
-  const deep = search => { const c = new Set(); new Function('localStorage', 'location', 'document', head)({getItem: () => null}, {search}, {documentElement: {dataset: {}, classList: {add: x => c.add(x)}}}); return c.has('deep'); };
+  const deep = search => { const c = new Set(); new Function('localStorage', 'location', 'document', head)({getItem: () => null}, {search}, {documentElement: {dataset: {}, classList: {add: x => c.add(x)}}, addEventListener() {}}); return c.has('deep'); };
   assert.deepEqual(['', '?p=home', '?utm_source=x', '?p=siting', '?date=2026-12-01', '?tab=cost'].map(deep), [false, false, false, true, true, true]);
   const {w, T, $} = await openPage({url: 'https://example.test/?p=siting'});
   assert.equal(T.PAGE(), 'siting'); assert.ok(!w.document.documentElement.classList.contains('deep')); assert.equal($('#pgHome').hidden, true);

@@ -168,10 +168,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '
 export const fmtM = v => { const a = Math.abs(v); return (v < 0 ? '−' : '') + (a >= 1e6 ? '£' + (a / 1e6).toFixed(a >= 1e8 ? 0 : a >= 1e7 ? 1 : 2) + 'm' : a >= 1e3 ? '£' + Math.round(a / 1e3) + 'k' : '£' + Math.round(a)); };
 export const dayWords = D => new Date(D + 'T12:00:00Z').toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'});
 
-// the link preview card for a day, as a page for the browser to photograph (1200 × 630)
-export function cardHtml(s, land, fonts) {
-  const top = [...s.st].sort((a, b) => b.off - a.off)[0];
-  const stat = (n, l) => `<div class="s"><b>${esc(n)}</b><span>${esc(l)}</span></div>`;
+// a link preview card, as a page for the browser to photograph (1200 × 630): the brand, the coast, x.in and a last line
+const cardStat = (n, l) => `<div class="s"><b>${esc(n)}</b><span>${esc(l)}</span></div>`;
+function cardFrame(land, fonts, inner, foot) {
   return `<!doctype html><html><head><meta charset="utf-8"><style>
 ${fonts ? `@font-face{font-family:SG;src:url(${fonts}/spacegrotesk-latin.woff2)}@font-face{font-family:In;src:url(${fonts}/inter-latin.woff2)}` : ''}
 html,body{margin:0;width:1200px;height:630px;overflow:hidden}
@@ -185,25 +184,37 @@ body{background:linear-gradient(135deg,#06291e 0%,#0a4a35 55%,#00804b 100%);colo
 .g{display:flex;gap:18px}
 .s{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:16px 20px;width:220px}
 .s b{display:block;font-family:SG,system-ui,sans-serif;font-size:34px;line-height:1.1}.s span{font-size:19px;opacity:.82}
+.h{font-family:SG,system-ui,sans-serif;font-weight:700;font-size:64px;line-height:1.08;letter-spacing:-1px;margin:30px 0 34px}
 .u{position:absolute;left:72px;bottom:40px;font-size:22px;opacity:.72}
 svg.m{position:absolute;right:56px;top:30px;height:570px}
 </style></head><body>
 ${land ? `<svg class="m" viewBox="0 0 621 1115"><path d="${esc(land)}" fill="rgba(255,255,255,.13)" stroke="rgba(255,255,255,.35)" stroke-width="2"/></svg>` : ''}
 <div class="t"><div class="b"><span class="l"><svg viewBox="0 0 16 16" width="26" height="26"><path d="M2 11h3l2-6 2 8 2-4h3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>ConstraintIQ</div>
-<div class="d">${esc(dayWords(s.D))}</div>
-<div class="n">${esc(fmtM(s.total))}</div>
-<div class="c">${s.trd == null ? 'net in the Balancing Mechanism' : 'in the Balancing Mechanism and NESO trades'}</div>
-<div class="g">${stat(fmtM(s.off), 'paid to turn up')}${stat(fmtM(s.down), 'paid to turn down in Scotland')}${top ? stat(top.n.length > 16 ? top.n.slice(0, 15) + '…' : top.n, `top paid, ${fmtM(top.off)}`) : ''}</div></div>
-<div class="u">constraintiq.uk/day/${esc(s.D)} · indicative, from Elexon and NESO data</div>
+${inner}</div>
+<div class="u">${esc(foot)}</div>
 </body></html>`;
 }
+// a day's card
+export function cardHtml(s, land, fonts) {
+  const top = [...s.st].sort((a, b) => b.off - a.off)[0];
+  return cardFrame(land, fonts, `<div class="d">${esc(dayWords(s.D))}</div>
+<div class="n">${esc(fmtM(s.total))}</div>
+<div class="c">${s.trd == null ? 'net in the Balancing Mechanism' : 'in the Balancing Mechanism and NESO trades'}</div>
+<div class="g">${cardStat(fmtM(s.off), 'paid to turn up')}${cardStat(fmtM(s.down), 'paid to turn down in Scotland')}${top ? cardStat(top.n.length > 16 ? top.n.slice(0, 15) + '…' : top.n, `top paid, ${fmtM(top.off)}`) : ''}</div>`,
+  `constraintiq.uk/day/${s.D} · indicative, from Elexon and NESO data`);
+}
+// a page's card (scripts/plain-daily.mjs): its name, its headline and up to three of its figures [[figure, label]…]
+export function pageCardHtml({name, h1, keys, path}, land, fonts) {
+  return cardFrame(land, fonts, `<div class="d">${esc(name)}</div><div class="h">${esc(h1)}</div>${keys.length ? `<div class="g">${keys.slice(0, 3).map(k => cardStat(...k)).join('')}</div>` : ''}`,
+    `constraintiq.uk${path} · from Elexon, NESO and other public data`);
+}
 
-function findBrowser() {
+export function findBrowser() {
   const c = [process.env.CHROME, '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser',
     'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe'];
   return c.find(p => p && existsSync(p));
 }
-function drawCard(browser, html, out) {
+export function drawCard(browser, html, out) {
   const dir = join(tmpdir(), 'ciq-card'), f = join(dir, 'card.html');
   mkdirSync(dir, {recursive: true}); writeFileSync(f, html);
   execFileSync(browser, ['--headless=new', '--disable-gpu', '--no-sandbox', '--hide-scrollbars', '--force-device-scale-factor=1',

@@ -25,6 +25,7 @@
     "postpricecap:sync": "node scripts/sync-csp.mjs",
     "start": "electron .",
     "test": "node --test",
+    "plain": "node scripts/plain-daily.mjs",
     "owners": "node scripts/sync-owners.mjs",
     "owners:log": "node scripts/owner-log.mjs",
     "locations": "node scripts/sync-locations.mjs",

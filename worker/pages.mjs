@@ -2,9 +2,11 @@
 // (scripts/snapshot-daily.mjs, .github/workflows/snapshot.yml) keeps on the `snapshots` branch.
 //   /day/                 the latest day          /day/<date>      one day
 //   /station/<key>        one station this winter  /league          the league tables
-//   /sitemap.xml, /rss.xml, /robots.txt, /og/day/<date>.png (the day's link preview card)
-// and the dashboard's own link preview (og: tags) set to the day it opens on (withPreview).
+//   /where-to-build and the other four plain copies of the site's pages (PLAIN_PAGES in plain.mjs, plain-daily.mjs)
+//   /sitemap.xml, /rss.xml, /robots.txt, /og/day/<date>.png and /og/page/<page>.png (link preview cards)
+// and what the site's own file says about the page a link opens on: its title, preview and plain copy (pageHead).
 // The snapshots are fetched from GitHub and cached at the edge for 10 minutes. Nothing here is stored.
+import {META, PLAIN_PAGES, plainKey, pageOf} from './plain.mjs';
 const SNAP = 'https://raw.githubusercontent.com/neyroudhuw-tech/Balancing-Mech/snapshots';
 export const SITE = 'https://constraintiq.uk';
 const isDate = d => /^\d{4}-\d\d-\d\d$/.test(d || '');
@@ -39,7 +41,7 @@ header a{color:#fff}.brand{display:flex;align-items:center;gap:10px;font:700 20p
 header h1{font-size:clamp(26px,4vw,40px);margin:26px 0 8px}.kick{opacity:.8;font-size:14px;margin-top:22px}.sub{opacity:.88;max-width:70ch;margin:0}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:24px}
 .fig{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 14px}
-.fig b{display:block;font:600 26px "Space Grotesk",system-ui,sans-serif}.fig span{font-size:13px;opacity:.85}
+.fig b{display:block;font:600 26px "Space Grotesk",system-ui,sans-serif}.fig span{display:block;margin-top:2px;font-size:13px;line-height:1.4;opacity:.85}
 main{padding:20px max(4vw,16px) 40px}section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.5vw,30px);margin:0 0 14px}
 h2{font-size:22px;margin:0 0 8px}p{margin:.5em 0}.muted{color:var(--ink2)}.small{font-size:14px}
 table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -63,17 +65,18 @@ function shell({title, desc, path, image, head = '', body, ld}) {
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}<style>${CSS}</style></head><body>
 <header><div class="wrap"><a class="brand" href="/"><span class="logo"><svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path d="M2 11h3l2-6 2 8 2-4h3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>ConstraintIQ</a>${head}</div></header>
 <main><div class="wrap">${body}</div></main>
-<footer><div class="wrap"><p>All money figures are indicative settlement: later settlement runs will move them. Cashflow is not profit. A wind farm's bid often reflects the subsidy it gives up, and the Balancing Mechanism does not label constraint actions. <a href="/?p=checks">How we check figures</a>. <a href="/?p=about">Who runs ConstraintIQ, sources and corrections</a>. Information only, not advice: <a href="/?p=about">terms of use and disclaimer</a>.</p>
+<footer><div class="wrap"><p>All money figures are indicative settlement: later settlement runs will move them. Cashflow is not profit. A wind farm's bid often reflects the subsidy it gives up, and the Balancing Mechanism does not label constraint actions. <a href="/how-we-check-figures">How we check figures</a>. <a href="/?p=about">Who runs ConstraintIQ, sources and corrections</a>. Information only, not advice: <a href="/?p=about">terms of use and disclaimer</a>.</p>
 <p>Contains BMRS data © Elexon Limited copyright and database right ${YEAR()}. Used under <a href="https://www.elexon.co.uk/bsc/operations-settlement/bsc-central-services/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/">Elexon's BMRS data licence</a>. Supported by National Energy SO Open Data. Carbon intensity from the Carbon Intensity API (CC BY 4.0). Not affiliated with or endorsed by any of them.</p>
-<p>Source: ConstraintIQ (constraintiq.uk), from public data. <a href="/league">League tables</a> · <a href="/day/">Latest day</a> · <a href="/rss.xml">RSS</a></p></div></footer></body></html>`;
+<p>Source: ConstraintIQ (constraintiq.uk), from public data. <a href="/day/">Latest day</a> · <a href="/league">League tables</a> · ${Object.entries(PLAIN_PAGES).map(([k, h]) => `<a href="${h}">${esc(META[k][0])}</a>`).join(' · ')} · <a href="/rss.xml">RSS</a></p></div></footer></body></html>`;
 }
 const page = (html, status = 200, extra = {}) => new Response(html, {status, headers: {'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=600', ...extra}});
 const notFound = what => page(shell({title: 'Not found · ConstraintIQ', desc: what, path: '/', body: `<section><h2>Not found</h2><p>${esc(what)}</p><p><a href="/day/">The latest day</a> · <a href="/league">League tables</a> · <a href="/">The dashboard</a></p></section>`}), 404, {'x-robots-tag': 'noindex', 'cache-control': 'public, max-age=30'});
 
 const stRow = (r, i, cols) => `<tr><td class="n">${i + 1}</td><td><a href="${stHref(r.k)}">${esc(r.n)}</a><div class="small muted">${esc([r.f, GSP[r.r]].filter(Boolean).join(' · '))}</div></td><td class="hide-sm">${esc(r.o)}</td>${cols(r)}</tr>`;
 
-// one day
-export function dayPage(s, idx) {
+// one day: dayParts is what the page says, dayPage the whole page
+export const dayPage = (s, idx) => shell(dayParts(s, idx));
+export function dayParts(s, idx) {
   const i = idx.findIndex(x => x.D === s.D), newer = i > 0 ? idx[i - 1] : null, older = i >= 0 ? idx[i + 1] : null;
   const top = [...s.st].sort((a, b) => b.off - a.off).slice(0, 15), down = s.st.filter(r => r.bid > 0).sort((a, b) => b.bid - a.bid).slice(0, 10);
   const gb = s.gasMWh + s.batMWh, t0 = top[0];
@@ -99,7 +102,7 @@ ${s.perMWh != null ? `<li>Spread over the ${fmtN(s.demGWh)} GWh that went throug
 ${s.fail?.length ? `<p class="small muted">Not loaded for this day: ${esc(s.fail.join(', '))}. Figures that depend on them may be low.</p>` : ''}<p class="small muted">Saved ${esc(s.made.replace('T', ' ').replace('Z', ' UTC'))}.</p></section>`;
   const ld = {'@context': 'https://schema.org', '@type': 'Dataset', name: `GB Balancing Mechanism payments, ${dayWords(s.D, true)}`, description: desc, url: `${SITE}/day/${s.D}`, temporalCoverage: s.D, spatialCoverage: 'Great Britain',
     creator: {'@type': 'Organization', name: 'ConstraintIQ', url: SITE}, isBasedOn: 'https://data.elexon.co.uk/bmrs/api/v1', isAccessibleForFree: true};
-  return shell({title, desc, path: `/day/${s.D}`, image: `${SITE}/og/day/${s.D}.png`, head, body, ld});
+  return {title, desc, path: `/day/${s.D}`, image: `${SITE}/og/day/${s.D}.png`, head, body, ld};
 }
 
 // one station this winter
@@ -118,8 +121,19 @@ ${[...x.days].reverse().slice(0, 40).map(d => `<tr><td><a href="/day/${d[0]}">${
   return shell({title, desc, path: stHref(x.k), head, body});
 }
 
+// a plain copy of one of the site's pages (scripts/plain-daily.mjs); without a saved copy, what the page is and a link to it
+export const plainPage = (k, x) => shell(plainParts(k, x));
+export function plainParts(k, x) {
+  const [name, title, desc] = META[k], head = `<div class="kick">${esc(name)}</div><h1>${esc(x?.h1 || title)}</h1>${x?.lede ? `<p class="sub">${esc(x.lede)}</p>` : `<p class="sub">${esc(desc)}</p>`}
+${x?.keys?.length ? `<div class="figs">${x.keys.map(f => `<div class="fig"><b>${esc(f.v)}</b><span>${esc(f.l)}${f.s ? `. ${esc(f.s)}` : ''}</span></div>`).join('')}</div>` : ''}
+<div class="nav"><a class="btn" href="/?p=${k}">Open the ${x ? 'live ' : ''}page${x && k === 'siting' ? ', with its map and controls' : ''}</a>${k === 'siting' ? '<a href="/?p=siting&amp;ex=1">Follow a worked example</a>' : ''}</div>`;
+  const body = x ? x.html + `<p class="small muted">Figures saved ${esc(x.made.replace('T', ' ').replace('Z', ' UTC'))}${x.to ? `, with days to ${esc(dayWords(x.to))}` : ''}.</p>` : '';
+  return {title: `${title} · ConstraintIQ`, desc, path: PLAIN_PAGES[k], image: x?.card ? `${SITE}/og/page/${k}.png` : undefined, head, body};
+}
+
 // the league tables
-export function leaguePage(L) {
+export const leaguePage = L => shell(leagueParts(L));
+export function leagueParts(L) {
   const w = L.winter, m = L.month;
   const title = `Constraint league tables: winter ${w.from.slice(0, 4)}/${String(+w.from.slice(0, 4) + 1).slice(2)} · ConstraintIQ`;
   const desc = `The wind farms paid most to turn down since ${dayWords(w.from, true)}, the stations paid most to turn up, and the highest prices per MWh this month, from the Balancing Mechanism. Indicative settlement.`;
@@ -131,24 +145,16 @@ ${tbl(w.down, r => `<td class="n"><b>${fmtM(r.down)}</b></td><td class="n hide-s
 ${tbl(w.up, r => `<td class="n"><b>${fmtM(r.off)}</b></td><td class="n hide-sm">${fmtN(r.ov)}</td><td class="n">${r.ov > 0 ? '£' + fmtN(r.oc / r.ov) : '–'}</td>`, '<th class="n">Paid to turn up</th><th class="n hide-sm">MWh</th><th class="n">£/MWh</th>')}</section>
 <section id="price"><h2>Highest price per MWh this month</h2><p class="muted small">Stations with 500 MWh or more accepted up, ${esc(dayWords(m.from))} to ${esc(dayWords(m.to))}${m.mid ? `, against a market index averaging £${fmtN(m.mid)}/MWh` : ''}. A high price can reflect a short run, a remote site or a plant's costs.</p>
 ${tbl(m.price, r => `<td class="n"><b>£${fmtN(r.price)}</b></td><td class="n hide-sm">${m.mid ? (r.price / m.mid).toFixed(1) + '×' : '–'}</td><td class="n">${fmtM(r.oc)}</td>`, '<th class="n">£/MWh</th><th class="n hide-sm">× market</th><th class="n">Paid</th>')}</section>`;
-  return shell({title, desc, path: '/league', head, body});
+  return {title, desc, path: '/league', head, body};
 }
 
 export function sitemap(idx, stations) {
   const u = (p, d) => `<url><loc>${esc(SITE + p)}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`;
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${u('/', idx[0]?.D)}${u('/league', idx[0]?.D)}${idx.map(x => u('/day/' + x.D, x.made?.slice(0, 10))).join('')}${stations.map(s => u(stHref(s.k), s.last)).join('')}</urlset>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${u('/', idx[0]?.D)}${Object.values(PLAIN_PAGES).map(p => u(p, idx[0]?.D)).join('')}${u('/league', idx[0]?.D)}${idx.map(x => u('/day/' + x.D, x.made?.slice(0, 10))).join('')}${stations.map(s => u(stHref(s.k), s.last)).join('')}</urlset>`;
 }
 export function rss(idx) {
   const item = x => `<item><title>${esc(`${dayWords(x.D)}: ${fmtM(x.total)} to balance the grid`)}</title><link>${SITE}/day/${x.D}</link><guid>${SITE}/day/${x.D}</guid><pubDate>${new Date(x.made || x.D).toUTCString()}</pubDate><description>${esc(`NESO paid ${fmtM(x.off)} to turn plant up${x.top ? `, most to ${x.top.n} (${fmtM(x.top.off)})` : ''}, and ${fmtM(x.down)} to turn plant down in Scotland.${x.brief ? ` ${x.brief.h}: ${x.brief.fig}.` : ''} Indicative settlement.`)}</description></item>`;
   return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>ConstraintIQ: each day in balancing</title><link>${SITE}/</link><description>Who Great Britain's grid paid to balance it each day, from Elexon and NESO data.</description><language>en-gb</language>${idx.slice(0, 30).map(item).join('')}</channel></rss>`;
-}
-
-// the dashboard's link preview: the day a link opens on (?date=), else the latest day
-export function withPreview(html, x) {
-  if (!x) return html;
-  const t = `${dayWords(x.D)}: ${fmtM(x.total)} to balance Great Britain's grid`, d = `NESO paid ${fmtM(x.off)} to turn plant up${x.top ? `, most to ${x.top.n}` : ''}, and ${fmtM(x.down)} to turn plant down in Scotland. ConstraintIQ: where Britain's grid is constrained, what it costs and who is paid.`;
-  return html.replace(/(<meta property="og:title" content=")[^"]*"/, `$1${esc(t)}"`).replace(/(<meta property="og:description" content=")[^"]*"/, `$1${esc(d)}"`)
-    .replace(/(<meta property="og:image" content=")[^"]*"/, `$1${SITE}/og/day/${x.D}.png"`);
 }
 
 const PAGE_CSP = "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
@@ -192,6 +198,17 @@ export async function pages(req, env) {
     const [x, L] = await Promise.all([snap(env, `/stations/${m[1]}.json`), snap(env, '/league.json')]);
     return csp(x ? page(stationPage(x, L?.winter?.from || x.days[0]?.[0])) : notFound('No station by that code has been paid this winter.'));
   }
+  m = p.match(/^\/og\/page\/([a-z]+)\.png$/);
+  if (m && Object.hasOwn(PLAIN_PAGES, m[1])) {
+    const r = await snap(env, `/og/page/${m[1]}.png`, 'raw');
+    if (r) return new Response(r.body, {headers: {'content-type': 'image/png', 'cache-control': 'public, max-age=3600'}});
+    return env?.ASSETS ? env.ASSETS.fetch(new Request(new URL('/og.png', u.origin))) : Response.redirect(`${u.origin}/og.png`, 302);
+  }
+  const pk = plainKey(p);
+  if (pk) {
+    const x = await snap(env, `/plain/${pk}.json`);
+    return csp(page(plainPage(pk, x), 200, x ? {} : {'cache-control': 'public, max-age=30'}));
+  }
   if (p === '/league' || p === '/league/') {
     const L = await snap(env, '/league.json');
     return csp(L ? page(leaguePage(L)) : notFound('The league tables have not been made yet.'));
@@ -204,11 +221,25 @@ export async function pages(req, env) {
   return null;
 }
 
-// the latest day, or the day a dashboard link opens on, for withPreview
-export async function previewDay(req, env) {
-  try {
-    const D = new URL(req.url).searchParams.get('date'), idx = await snap(env, '/index.json');
-    if (!idx?.length) return null;
-    return (isDate(D) && idx.find(x => x.D === D)) || idx[0];
-  } catch (e) { return null; }
+// What the site's own file says about the page a link opens on, for withPage: null when nothing is known, so the file goes
+// out as it is. A day's link carries that day's plain page, and Home the latest day's preview.
+export async function pageHead(req, env) {
+  const D = new URL(req.url).searchParams.get('date'), k = pageOf(req.url);
+  const plain = x => x.head + x.body, get = path => snap(env, path).catch(() => null);
+  if (k === 'overview' || k === 'day' || !k) {
+    const idx = await get('/index.json') || [], x = (isDate(D) && idx.find(d => d.D === D)) || idx[0];
+    const og = x && {ogTitle: `${dayWords(x.D)}: ${fmtM(x.total)} to balance Great Britain's grid`, image: `${SITE}/og/day/${x.D}.png`,
+      ogDesc: `NESO paid ${fmtM(x.off)} to turn plant up${x.top ? `, most to ${x.top.n}` : ''}, and ${fmtM(x.down)} to turn plant down in Scotland. ConstraintIQ: where Britain's grid is constrained, what it costs and who is paid.`};
+    if (!k) return og || null;
+    const s = x && await get(`/days/${x.D}.json`), P = s && dayParts(s, idx), [, title, desc] = META[k];
+    // a link to one saved day is that day's page; without a date it is always the latest day
+    return P && D === x.D ? {title: P.title, desc: P.desc, url: SITE + P.path, plain: plain(P), ...og}
+      : {title: `${title} · ConstraintIQ`, desc, url: `${SITE}/?p=${k}`, plain: P ? plain(P) : stub(k), ...og};
+  }
+  const [name, title, desc] = META[k], base = {title: `${title} · ConstraintIQ`, desc, alt: `ConstraintIQ: ${name}`};
+  if (k === 'owners') { const L = await get('/league.json'); if (L) { const P = leagueParts(L); return {...base, url: SITE + P.path, plain: plain(P)}; } }
+  if (Object.hasOwn(PLAIN_PAGES, k)) { const P = plainParts(k, await get(`/plain/${k}.json`)); return {...base, url: SITE + P.path, plain: plain(P), image: P.image}; }
+  return {...base, url: `${SITE}/?p=${k}`, plain: stub(k)};
 }
+// a page with no plain copy: what it is, and the pages that have one
+const stub = k => `<h1>${esc(META[k][1])}</h1><p>${esc(META[k][2])}</p><p>This page works from live data and needs a browser that runs its script. These can be read without it: <a href="/day/">the latest day</a>, <a href="/league">league tables</a>, ${Object.entries(PLAIN_PAGES).map(([p, h]) => `<a href="${h}">${esc(META[p][0])}</a>`).join(', ')}.</p>`;
