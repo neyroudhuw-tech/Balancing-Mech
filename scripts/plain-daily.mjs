@@ -24,7 +24,7 @@ const ORIGIN = 'https://constraintiq.uk', RAW = /^https:\/\/raw\.githubuserconte
 const KEEP_DAYS = 3;
 export const PAGES = {
   siting: {el: '#pgSiting', must: '#sitRegT table', should: ['#c24T table'], drop: '.scrbox,.sbxcall,p:has([data-ex])', cut: ['#sitMapH', '#simSec', '#sitCurt']},
-  batteries: {el: '#pgBattRev', must: '#brStreams table', should: ['#brSkipT table'], cut: ['#brCmp', 'Revenue over time'], keys: [0, 3, 4]},
+  batteries: {el: '#pgBattRev', must: '#brStreams table', should: ['#brSkipT table'], drop: '#brDl', cut: ['#brCmp', 'Revenue over time'], keys: [0, 3, 4]},
   checks: {el: '#pgChecks', must: '#ckHand', asText: '#ckEst button'},
   pro: {el: '#pgPro', must: '#pvExBody .excards', drop: '#pvFilm'},
   evidence: {el: '#pgEvidence', must: '#ev2 .evseen', should: ['#ev1 .evseen', '#ev5 .evseen', '#evWatch table'], drop: '#evDl,#evChk,#evG2,.evreg'}
