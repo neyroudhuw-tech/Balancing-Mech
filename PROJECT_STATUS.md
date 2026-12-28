@@ -1245,5 +1245,5 @@ The owner asked for Google Analytics, for the "no cookies" promise to go, and fo
 - Nothing loads from Google and no cookie is set until a visitor says yes. No is as easy as yes, the answer lasts six months,
   and it can be changed from the menu or the About page.
 - The page sends its menu name and ten kinds of action, never a council, station, search or date.
-- Waiting for: the property's Measurement ID (`GA_ID`). Until then there is no banner.
+- In the Google Analytics property, Enhanced measurement must be off (the owner's step).
 - Checked in Chromium with a stand-in for Google's script. Not checked: the real Google service, a real phone.
