@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-XOZrcNTWTJY6zUn5uiOYt1EKyS+YHaHAUmRu8pxkUE8=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-UDLMRuyxJxNnr2ALW6CWfN65QEyRPs37TpkBXCFQvLc=' 'sha256-b2g0QqRwjtlR02QWm5ztHDzJ8kS4L5/QTJSU/ZXc+I8='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-XOZrcNTWTJY6zUn5uiOYt1EKyS+YHaHAUmRu8pxkUE8=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-UDLMRuyxJxNnr2ALW6CWfN65QEyRPs37TpkBXCFQvLc=' 'sha256-sVUlCb/qF0Sl21l3DJVI98OUuH2SshKsibuel+6fp3c='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
 <title>ConstraintIQ | GB Electricity Constraints, Balancing Costs and Opportunities</title>
 <meta name="description" content="Explore Britain&#8217;s electricity constraints, balancing costs, generation, battery opportunities and network intelligence. Independent analysis bringing fragmented energy data together to support better decisions.">
 <meta name="theme-color" content="#0a4a35">
@@ -609,20 +609,45 @@ h1,.h1{letter-spacing:-.025em}h2{letter-spacing:-.015em}
 .est{font-style:italic;color:var(--ink2)}
 .scrpick{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.scrform{display:flex;gap:8px;align-items:flex-end}.scrform input{min-width:260px}@media(max-width:640px){.scrform{width:100%}.scrform label{flex:1;min-width:0}.scrform input{min-width:0;width:100%}}.cmpnow{color:var(--link)}.cmpch{font-weight:500}.asm{margin-top:18px}.asmh{margin:18px 0 6px;font-size:15px}.asmsrc{margin-top:2px}table.asmt td{vertical-align:top}.scrbox{border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:18px 0;background:var(--mist)}.scrbox h2{margin-top:0}.scrk{margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
 /* Home: the pitch, the day's brief, three ways in */
-.hmtop{display:flex;flex-wrap:wrap;gap:28px 40px;align-items:flex-end}.hmtop>div:first-child{flex:999 1 520px;min-width:0}
+/* the opening flight: a canvas behind one view's words at a time */
+#hmStage{padding:0;height:clamp(560px,calc(100vh - 190px),820px);color:#fff;isolation:isolate;background:radial-gradient(90% 90% at 68% 40%,#0c5a41 0%,#073325 48%,#031a12 100%)}
+#hmStage canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-2;touch-action:pan-y}#hmStage::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(3,22,15,.88) 0%,rgba(3,22,15,.6) 26%,rgba(3,22,15,0) 44%)}
+.hmslides{height:100%;display:grid;box-sizing:border-box;padding:clamp(22px,4vw,56px) clamp(18px,4vw,56px) 84px;pointer-events:none}#hmMap{display:contents}
+.hmslide{grid-area:1/1;align-self:center;width:min(100%,440px);opacity:0;transform:translateY(18px);transition:opacity .5s,transform .7s,visibility 0s .5s;visibility:hidden}.hmslide.on{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity .8s .5s,transform .9s .5s cubic-bezier(.2,.7,.2,1)}
+#hmStage:not(.fly) .hmslide{transition:none}#hmIntro{width:min(100%,560px)}#hmIntro:not(.on){visibility:visible}#hmIntro:not(.on) .hmcta{visibility:hidden}
+#hmStage h1{font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-size:clamp(32px,4.2vw,58px);line-height:1.05;letter-spacing:-.02em;margin:8px 0 0}#hmStage .lede{color:rgba(255,255,255,.88);font-size:18px;line-height:1.5;margin:18px 0 0;max-width:30em}
+#hmStage h2{margin:0;font-family:Inter,system-ui,sans-serif;font-size:17px;font-weight:600;color:#8df0c0}#hmStage .fg{margin:6px 0 10px;font-family:'Space Grotesk',Inter,sans-serif;font-weight:700;font-size:clamp(52px,7vw,96px);line-height:1;letter-spacing:-.03em}
+#hmStage .tx{margin:0;font-size:19px;line-height:1.45;color:rgba(255,255,255,.92)}#hmStage .tx small{display:block;margin-top:6px;font-size:14px;color:rgba(255,255,255,.76)}#hmStage .tx b.dn{color:#ffa06b}#hmStage .tx b.up{color:#7cc0ff}#hmStage .dq{color:#fff;border-color:rgba(255,255,255,.55)}
+.hmnav{position:absolute;left:clamp(18px,4vw,56px);right:clamp(18px,4vw,56px);bottom:20px;display:flex;align-items:center;gap:8px}#hmStage .hmnav button{background:none;border:0;border-radius:4px;padding:0;color:#fff;cursor:pointer;min-height:44px;box-shadow:none}.hmnav .st{flex:1;min-width:0}.hmnav .st i{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden}.hmnav .st:hover i{background:rgba(255,255,255,.5)}.hmnav .st s{display:block;height:100%;width:0;background:#fff}.hmnav .st.done s{width:100%}
+#hmStage .hmnav .ct{flex:none;width:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(3,22,15,.5);display:grid;place-items:center}.hmnav .ct svg{width:18px;height:18px;fill:currentColor}.hmnav button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(min-width:1001px){#hmMap .hmslide{width:min(440px,max(300px,34%))}}
+@media(max-width:1000px){#hmStage{height:clamp(620px,calc(100svh - 90px),860px)}#hmStage::before{background:linear-gradient(0deg,rgba(3,22,15,.96) 0%,rgba(3,22,15,.86) 38%,rgba(3,22,15,0) 62%)}.hmslide{align-self:end}#hmStage .tx{font-size:17px}#hmStage .lede{font-size:16px;margin-top:12px}#hmStage .hmcta{margin-top:14px;gap:8px}#hmStage .hmcta .btn{padding:0 13px;font-size:15px}#hmStage h1{font-size:clamp(29px,5vw,44px)}#hmIntro .kick{display:none}#hmStage .hmplay{min-height:32px}#hmStage .fg{font-size:56px}.hmnav{gap:6px;bottom:14px}}
+@media(prefers-reduced-motion:reduce){.hmslide,.hmslide.on{transition:none}}
+.hmstrip{padding-top:0!important;padding-bottom:0!important}
+.hmcta a.btn{display:inline-flex;align-items:center;padding:0 18px;border-radius:10px;text-decoration:none;font-weight:600}.hmcta .hmplay{background:none;border:0;color:#fff;text-decoration:underline;text-underline-offset:4px;padding:0 6px}
+/* four questions, a chart each */
+.hmcards{margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media(max-width:820px){.hmcards{grid-template-columns:minmax(0,1fr)}}
+.hmcards article{border:1px solid var(--line);border-radius:16px;padding:18px 20px 10px;display:flex;flex-direction:column}.hmcards h3{margin:0;font-size:15px;color:var(--hmlink)}.hmcards p{margin:0}
+.hmcards .fg{font-size:15px;line-height:1.4;margin:4px 0 14px;color:var(--ink2)}.hmcards .fg b{display:block;font-family:'Space Grotesk',Inter,sans-serif;font-size:34px;line-height:1.15;color:var(--ink)}.hmcards .go{margin-top:auto;padding-top:8px}#homeBody .hmcards .go button{min-height:44px}
+.hmcards s,.hmcards i{text-decoration:none;display:block}.hmcols{display:flex;height:112px;border-bottom:1px solid var(--line)}.hmcols i{flex:1;min-width:0;display:flex;align-items:flex-end;padding:0 .5px}.hmcols s{width:100%;background:var(--hmbar);border-radius:2px 2px 0 0}.hmcols i.on s,.hmcols i:hover s{background:var(--hmlink)}
+.hmcards .ax{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--ink2);margin-top:6px}
+.hmbars{list-style:none;margin:0;padding:0;display:grid;gap:9px}.hmbars li{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:14px}.hmbars i{position:relative;height:18px}.hmbars s{position:absolute;top:0;bottom:0;min-width:2px;background:var(--hmlink);border-radius:3px}.hmbars s.est{background:var(--hmbar)}.hmbars b{text-align:right}.hmbars em{color:var(--ink2);font-size:13px}
+.hmq4{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;text-align:center;font-size:13px}.hmq4 i{height:92px;display:flex;align-items:flex-end;border-bottom:1px solid var(--line);margin:2px 0 6px}.hmq4 s{width:100%;background:var(--hmbar);border-radius:4px 4px 0 0}.hmq4 .on s{background:var(--hmlink)}.hmq4 span{color:var(--ink2)}
+/* further reading, one line each until opened */
+.band.hmx{padding-top:0;padding-bottom:0;margin-bottom:8px}.hmx summary{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;min-height:56px;padding:6px 0;cursor:pointer;list-style:none}.hmx summary::-webkit-details-marker{display:none}.hmx summary::after{content:'+';margin-left:auto;font-size:24px;line-height:1;color:var(--hmlink)}.hmx details[open]>summary::after{content:'−'}.hmx summary h2{margin:0;font-size:18px;color:var(--ink)}.hmx details[open]{padding-bottom:22px}@media(max-width:640px){.hmx summary span{display:none}}
 .hmtop h1{font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-size:clamp(30px,3.6vw,48px);line-height:1.1;margin:6px 0 0;max-width:22em}
 .hmtop .lede{color:rgba(255,255,255,.86);font-size:17px;max-width:42em;margin:16px 0 0}
 .hmcta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.hmcta button,.hmcta a{min-height:44px}
 .hmcta .hmw{background:#fff;color:#06291e;border:0}.hmcta .hmo{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45)}
-.hmday{flex:1 1 300px;min-width:0;background:rgba(3,20,12,.35);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:18px 20px}
-.hmwait,.dayold .hmsent{min-height:330px;box-sizing:border-box}
+.hmday{padding:18px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 36px;align-items:start}.hmday>*{grid-column:1}.hmday>dl{grid-column:2;grid-row:1/4}.hmday>dl~p{grid-column:1/-1}
+.hmwait,.dayold .hmsent{min-height:158px;box-sizing:border-box}@media(max-width:1000px){.hmday{display:block}.hmwait,.dayold .hmsent{min-height:300px}}
 .dayold .hmsent>*{display:none}.dayold .hmsent::before{content:'Loading the latest day…'}
 .hmday .big{font-family:'Space Grotesk',Inter,sans-serif;font-size:44px;font-weight:700;line-height:1;margin:8px 0 4px}
 .hmday .hmlive{background:none;border:0;padding:0;min-height:0;color:#fff;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
-.hmday dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 0}.hmday dt{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.72)}.hmday dd{margin:2px 0 0;font-weight:700}
+.hmday dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 18px;margin:0}@media(max-width:1000px){.hmday dl{grid-template-columns:repeat(2,minmax(0,1fr));margin:16px 0 0}}.hmday dt{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.72)}.hmday dd{margin:2px 0 0;font-weight:700}
 .hmq{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:18px}
 .hmq article{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
-#homeBody{--hmlink:light-dark(#00703f,#5fdca0)}.hmq .q{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--hmlink)}
+#homeBody{--hmlink:light-dark(#00703f,#5fdca0);--hmbar:light-dark(#86c9a7,#2f7a55)}.hmq .q{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--hmlink)}
 .hmq .hmhow{font-size:12px;color:var(--ink2);margin-top:auto;padding-top:6px;border-top:1px dashed var(--line)}#homeBody .hmq .linkbtn{color:var(--hmlink);font-weight:600}
 .hmq .f{font-family:'Space Grotesk',Inter,sans-serif;font-size:24px;font-weight:700}.hmq p{margin:0;font-size:14px;line-height:1.5}
 .hmways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px;margin-top:18px}
@@ -638,12 +663,12 @@ h1,.h1{letter-spacing:-.025em}h2{letter-spacing:-.015em}
 .hmsteps{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 /* Home's four routes, by who is reading */
 .hmroles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:18px}@media(max-width:1180px){.hmroles{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.hmroles{grid-template-columns:minmax(0,1fr);gap:12px}}
-.hmroles article{border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:10px}.hmroles h3{margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:19px;line-height:1.25}.hmroles article>p{margin:0;font-size:14px;line-height:1.5}
+.hmroles article{border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;align-content:start;row-gap:8px}.hmroles h3{margin:0}.hmroles article>p{margin:0;font-size:14px;line-height:1.5}
 .hmroles .hmhd{gap:12px}.hmroles .hmhd .hmi{width:42px;height:42px;border-radius:12px}.hmroles .hmhd .hmi svg{width:25px;height:25px}.hmroles .kick{color:var(--ink2)}
 .hmroles .hmgo{padding-top:4px;display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;gap:4px 16px}.hmroles .hmgo a{display:inline-flex;align-items:center;min-height:44px;color:var(--hmlink);font-weight:600;text-underline-offset:3px}
 .hmroles .hmgo a.hmp{background:var(--greenD);color:#fff;padding:0 16px;border-radius:10px;text-decoration:none}.hmroles .hmgo a.hmp:hover{text-decoration:underline}
 #homeBody .tnum{font-variant-numeric:tabular-nums}
-#homeBody p button[data-hmgo],#homeBody li button[data-hmgo]{background:none;border:0;box-shadow:none;min-height:0;padding:4px 0;color:var(--hmlink);font:inherit;font-weight:600;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
+#homeBody .hmcards p button[data-hmgo],#homeBody p button[data-hmgo],#homeBody li button[data-hmgo]{background:none;border:0;box-shadow:none;min-height:0;padding:4px 0;color:var(--hmlink);font:inherit;font-weight:600;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
 #homeBody .hmsteps li>button[data-hmgo]{color:inherit;font-weight:700}#homeBody .hmday p button.hmlive{color:#fff;font-weight:700;padding:0}
 .hmsteps li{border-top:3px solid var(--green);padding-top:10px}.hmsteps button{background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}.hmsteps p{margin:6px 0 0;font-size:14px}.hmsteps a{display:inline-block;min-height:24px;font-weight:700;color:inherit;text-underline-offset:3px}
 /* the worked example: a bar that leads from step to step, and its summary on the Pro page */
@@ -1016,27 +1041,25 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
 </div></header>
 
 <main id="pgHome">
-<!-- Home's opening and its four routes are written here, so they read without the page's script; renderHome keeps them and adds the rest -->
-<div id="homeBody"><section class="band hero"><div class="wrap hmtop"><div id="hmIntro">
+<!-- Home's opening and its four routes are written here, so they read without the page's script; renderHome keeps them and adds the rest.
+     The Worker fills #hmMap (the flight's other views) and .hmday from what the daily job saved (home.json) -->
+<div id="homeBody"><section class="band hero" id="hmStage"><canvas aria-hidden="true"></canvas><div class="hmslides"><div id="hmIntro" class="hmslide on">
 <div class="kick">GB electricity constraint intelligence</div>
-<h1>See where Britain's grid is constrained, who is paid to fix it, what it costs and where the next opportunities are.</h1>
-<p class="lede">Public energy data is available from dozens of sources. ConstraintIQ connects it, puts it into geographical and financial context, and turns it into evidence you can investigate and use.</p>
-<div class="hmcta"><button type="button" class="hmw" data-hmgo="brief">Read the day's brief</button><button type="button" class="hmo" data-hmgo="siting">Explore where to build</button></div>
-</div><div class="hmday hmwait"><p style="margin:0">Loading the latest day…</p></div></div></section>
+<h1>See where Britain's grid is constrained, what it costs and who gets paid.</h1>
+<p class="lede">ConstraintIQ turns public grid data into maps, charts and plain answers, updated every day. Free, with no sign-up.</p>
+<div class="hmcta"><a class="btn hmw" href="?p=overview" data-hmgo="overview">See the latest day</a><a class="btn hmo" href="?p=siting" data-hmgo="siting">Explore where to build</a><button type="button" class="hmplay" data-hmfilm="play">Watch the 44-second film</button></div>
+</div><div id="hmMap"></div></div></section>
+<section class="band hero hmstrip"><div class="hmday hmwait"><p style="margin:0">Loading the latest day…</p></div></section>
 <section class="band" id="hmRoutes"><div class="wrap">
 <h2 style="margin:0">Start with what you need</h2>
 <div class="hmroles">
-<article class="hmm"><div class="hmhd"><i class="hmi" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-siting"/></svg></i><span class="kick">Battery and site developers</span></div><h3>Where could storage or flexible plant help?</h3>
-<p>What NESO paid to turn plant down, region by region, against the storage already there and planned, and what batteries earn.</p>
+<article class="hmm"><div class="hmhd"><i class="hmi" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-siting"/></svg></i><h3 class="kick">Battery and site developers</h3></div>
 <div class="hmgo"><a class="hmp" href="?p=siting" data-hmgo="siting">Where to build</a><a href="?p=batteries" data-hmgo="batteries">Battery revenue</a><a href="?p=siting&amp;ex=1" data-ex="1">Worked example</a></div></article>
-<article class="hmc"><div class="hmhd"><i class="hmi" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-evidence"/></svg></i><span class="kick">Policy and regulation</span></div><h3>What does the evidence say needs fixing?</h3>
-<p>Six findings on where balancing money goes, each with what it points to and what the data can&#8217;t show.</p>
+<article class="hmc"><div class="hmhd"><i class="hmi" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-evidence"/></svg></i><h3 class="kick">Policy and regulation</h3></div>
 <div class="hmgo"><a class="hmp" href="?p=evidence" data-hmgo="evidence">What needs fixing</a><a href="?tab=cost" data-hmgo="cost">Costs over 12 months</a></div></article>
-<article class="hmc"><div class="hmhd"><i class="hmi" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-overview"/></svg></i><span class="kick">Traders and analysts</span></div><h3>What happened yesterday, and what comes next?</h3>
-<p>Prices, volumes and payments by half-hour and station, forecasts for the next two days, and the data behind them.</p>
+<article class="hmc"><div class="hmhd"><i class="hmi" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-overview"/></svg></i><h3 class="kick">Traders and analysts</h3></div>
 <div class="hmgo"><a class="hmp" href="?p=overview" data-hmgo="overview">Command Centre</a><a href="?p=forecasts" data-hmgo="forecasts">48h forecasts</a><a href="?p=data" data-hmgo="data">Data products</a></div></article>
-<article class="hme"><div class="hmhd"><i class="hmi" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-area"/></svg></i><span class="kick">Councils and households</span></div><h3>What is planned near me, and what do I pay?</h3>
-<p>Energy projects in every council area, and how the cost of balancing the grid reaches a household bill.</p>
+<article class="hme"><div class="hmhd"><i class="hmi" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-area"/></svg></i><h3 class="kick">Councils and households</h3></div>
 <div class="hmgo"><a class="hmp" href="?p=area" data-hmgo="area">Your area</a><a href="?p=guide" data-hmgo="guide">Balancing and your bill</a></div></article>
 </div></div></section></div>
 </main>
@@ -5325,20 +5348,25 @@ const WELCOME={id:'welcome',len:44,to:'24 December 2026',
     'And on your bill: £31 a year towards balancing, for a home using 2,500 kWh.',
     'Britain\'s grid, in plain sight. constraintiq.uk. Free to use, no sign-up.']};
 const PLAYSVG='<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#fff" stroke="#0b1526" stroke-width="2"/><path d="M17 13.5v17l14-8.5z" fill="#0b1526"/></svg>';
-const homeFilm=()=>`<section class="band" id="hmFilm" aria-labelledby="hmFilmH"><div class="wrap hmfilm"><div><h2 id="hmFilmH">New here? Watch this first</h2>
+// Home's further reading: one line each until opened (OPENS keeps what is open through a redraw)
+const hmSum=(h,sub)=>`<summary><h2>${esc(h)}</h2><span class="small muted">${esc(sub)}</span></summary>`;
+const hmFold=(k,id,h,sub,html)=>`<section class="band hmx" id="${id}"><div class="wrap"><details data-fold="${k}"${OPENS.has(k)?' open':''}>${hmSum(h,sub)}${html}</details></div></section>`;
+const homeFilm=()=>`<section class="band hmx" id="hmFilm"><div class="wrap"><details data-fold="hm-film"${OPENS.has('hm-film')?' open':''}>${hmSum('The welcome film','44 seconds, with music')}<div class="hmfilm"><div>
 <p class="muted">What it costs to keep Britain's grid in balance, and how to see it for yourself, in under a minute.</p>
 <p class="small muted">Figures to ${esc(WELCOME.to)}, may be revised.</p>
 <details class="fold" data-fold="hmfilm"><summary>The film in words</summary>${WELCOME.words.map(w=>`<p class="small">${esc(w)}</p>`).join('')}</details>
 <p class="small err" id="hmFilmErr" role="status"></p></div>
-<div id="hmFilmBox"><button type="button" class="film filmp" data-hmfilm="play" aria-label="Play the welcome film, ${WELCOME.len} seconds, with music"><img src="films/welcome.jpg" alt="" width="720" height="900" loading="lazy">${PLAYSVG}</button></div></div></section>`;
-document.addEventListener('click',e=>{if(!e.target.closest('[data-hmfilm]'))return;
+<div id="hmFilmBox"><button type="button" class="film filmp" data-hmfilm="play" aria-label="Play the welcome film, ${WELCOME.len} seconds, with music"><img src="films/welcome.jpg" alt="" width="720" height="900" loading="lazy">${PLAYSVG}</button></div></div></details></div></section>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hmfilm]');if(!b||!$('#hmFilm'))return;
+  $('#hmFilm details').open=true;if(b.closest('#hmIntro'))$('#hmFilm').scrollIntoView?.({block:'center'});
   $('#hmFilmBox').innerHTML=`<video controls playsinline autoplay preload="none" poster="films/welcome.jpg" src="${filmSrc(WELCOME.id)}" width="1080" height="1350" aria-label="Welcome to ConstraintIQ: film with music and no speech, ${WELCOME.len} seconds. Its text is under The film in words."></video>`;
   const v=$('#hmFilmBox video');v.addEventListener('error',()=>{logErr('films: welcome',new Error(v.error?.message||'did not load'));$('#hmFilmErr').textContent='The film did not load. Check your connection and try again.'});v.focus()});
 // Home is redrawn as the day and its costs load: every part is replaced but the film's, so a playing film isn't stopped
-function homeDraw(el,html){const old=el.querySelector('#hmFilm');if(!old){el.innerHTML=html;return}
-  const t=document.createElement('template');t.innerHTML=html;const at=t.content.querySelector('#hmFilm');
-  for(const c of [...el.childNodes])if(c!==old)c.remove();
-  let before=true;for(const c of [...t.content.childNodes]){if(c===at){before=false;continue}if(before)el.insertBefore(c,old);else el.append(c)}}
+// (and so is the opening flight, #hmStage). Neither is ever moved, which would restart it: the rest is put in around them.
+function homeDraw(el,html){
+  const t=document.createElement('template');t.innerHTML=html;const kept=[...el.children].filter(c=>c.matches('#hmStage,#hmFilm'));
+  for(const c of [...el.childNodes])if(!kept.includes(c))c.remove();
+  let at=kept[0]||null;for(const c of [...t.content.childNodes]){const k=c.id&&kept.findIndex(x=>x.id===c.id);if(k>=0&&c.id)at=kept[k+1]||null;else el.insertBefore(c,at)}}
 // the desktop app leaves the films out of its installer (package.json), and a copy of the page on its own has none
 const filmSrc=id=>`${URLOK?'':'https://constraintiq.uk/'}films/${id}.mp4`;
 // the films' £50 a year for 2027/28 rests on NESO's draft BSUoS rates: say so, or what the rates held now give
@@ -10855,9 +10883,60 @@ function ccText(M,F){
   const s3=`${isFinite(F.gasShare)?`From 16:00 to 19:00, gas gave ${pct(F.gasShare)} of the turn-up taken from gas and batteries (${fmtN(F.pg)} MWh against ${fmtN(F.pb)} MWh)`:'No turn-up was taken from gas or batteries from 16:00 to 19:00'}${F.top?`; the highest average offer was ${F.top.label} at ${fmtN(F.top.x,1)}× the market index`:''}.`;
   return [s1,s2,s3];
 }
-// Home (#pgHome): what the site does, four routes by who is reading, the loaded day's brief as five questions, every
-// page in the menu's groups and the route from a constraint to a decision. It fetches
-// nothing: every figure comes from the day already loaded, the connection queue built into the page and the guide.
+// Home (#pgHome): what the site does, in pictures: a map and four charts of this winter so far, the latest day, four routes
+// by who is reading, then the day's brief, the film, every page and the worked example, one line each until opened.
+// The daily job draws the pictures (homePics, home.json) and the Worker sends them with the page; where there are none
+// (the desktop app, a copy elsewhere) they are drawn from the loaded day.
+// X: {day, per, tot: [[label, £, short label]…], sum, dn, up (paid to turn down in Scotland, up in England and Wales),
+// st: [[station, x, y on the map, £ up, £ down]…], own: [[name, net £]…], tag, bat}
+// the stations with a site and the most money either way, as places on the map
+const homeSites=L=>L.map(([k,u,d])=>[k,upOf(u),d||0]).filter(([k,u,d])=>LOC[k]&&u+d>0).sort((a,b)=>Math.max(b[1],b[2]*9)-Math.max(a[1],a[2]*9)).slice(0,130)
+  .map(([k,u,d])=>[isCode(stName(k))&&LOC_NAMES[k]||stName(k),...mapXY(...LOC[k]).map(Math.round),Math.round(u),Math.round(d)]);
+function homeSaved(o,f,b){
+  const own=byOwner(o.st.map(([k,l,off,bid,down])=>({key:k,label:stName(k),lead:o.leads[l],off,bid,down})),o.b).filter(x=>x.mapped&&x.net>0).slice(0,5);
+  const by=(k,scot)=>f.days.reduce((a,d)=>a+d[k].reduce((t,v,i)=>t+(SCOT.has(f.regs[i])===scot?v:0),0),0);
+  const tot=Object.entries(o.byDay).sort((x,y)=>x[0]<y[0]?-1:1).map(([D,[u,d,t]])=>[dayLabel(D),u+d+(t||0),shortDay(D)]);let bat=null;
+  if(b?.days?.length){const T=brFromSaved(b).T,n=b.days.length,mw=v=>perMWyr(v,T.mw,n);bat={per:`${shortDay(b.a)} to ${dayLabel(b.b).replace(/^\w+, /,'')}`,all:T.permw,rows:[['Wholesale trading',mw(T.ws),1],['Response and reserve',mw(T.anc)],['Balancing Mechanism',mw(T.bm)]].filter(r=>!r[2]||BR.ws)}}
+  return {per:`${shortDay(o.a)} to ${dayLabel(o.b).replace(/^\w+, /,'')}`,tot,sum:o.off+o.bid+o.trd,dn:by('dn',true),up:by('up',false),st:homeSites(o.st.map(([k,,u,,d])=>[k,u,d])),own:own.map(x=>[x.label,x.net]),tag:ownMapTag(own.flatMap(x=>x.held)),bat}}
+function homeOneDay(M,H){
+  const NS=H.F.NS;
+  const own=H.own.slice(0,5);
+  return {day:1,per:dayLabel(M.D),tot:M.rows.map(r=>[r.t,(r.off||0)]),sum:H.F.total,dn:NS.down,up:NS.up,st:homeSites(M.stations.map(x=>[x.key,x.off,downUnits(x.units||[])])),own:own.map(o=>[o.label,o.net]),tag:own.length?ownMapTag(own.flatMap(o=>o.held)):'',bat:null,gb:[H.F.pg,H.F.pb]}}
+const HQW=['built','to2030','2031-2035','later'],HQL=['Built','By 2030','2031 to 2035','Later'],homeQ=()=>HQW.map(w=>TECQ.rows.reduce((a,r)=>a+(r[2]===w?r[4]:0),0));
+const poundK=v=>`${v<0?'−':''}£${fmtN(Math.abs(v)/1e3)}k`;
+// the flight's other views, one a stop: their words, and X for the drawing (homeFly)
+const HM_DS=8;   // the turn-down towers' extra height in the first view, which its words give
+function homeSlides(X){
+  const S=[];const add=(k,h,f,t,go,l,at)=>S.push(`<div class="hmslide" data-k="${k}"><h2>${h}</h2><p class="fg tnum">${f}</p><p class="tx">${t}</p><div class="hmcta"><button type="button" class="hmo" data-hmgo="${go}"${at?` data-hmat="${at}"`:''}>${l}</button></div></div>`),w=X.day?`on ${esc(X.per)}`:'this winter so far';
+  if(X.dn>0)add('dn','Where is power turned down?',fmtM(X.dn),`paid to turn power <b class="dn">down</b> in Scotland ${w}. <small>Towers here are ${HM_DS} times taller than in the next view.</small>`,'siting','Explore where to build');
+  add('up','Where is it turned up?',fmtM(X.up),`paid to turn power <b class="up">up</b> in England and Wales ${w}. <small>Not all of it is about constraints.</small>`,'live','Open the Live grid');
+  add('cost','What does it cost?',fmtM(X.sum),`to balance Great Britain's grid ${w}. ${X.day?'Turn-up payments, half-hour by half-hour.':`One bar a day, ${esc(X.per)}.`}`,'overview','See the latest day');
+  if(X.own.length)add('own','Who gets paid?',esc(X.own[0][0]),`received most, net, of any owner group ${w}. ${X.tag}`,'owners','See the league tables');
+  if(X.bat)add('bat','What do batteries earn?',poundK(X.bat.all),`per MW, as a yearly rate, over ${esc(X.bat.per)}. Wholesale trading in it is our estimate.`,'batteries','See each battery');
+  add('q','What is waiting to connect?',`${fmtN(homeQ()[2]/1e3)} GW`,'of projects have a connection date from 2031 to 2035.','siting','See the queue by area','sitG2');
+  return `<span hidden id="hmX" data-x="${esc(JSON.stringify(X))}"></span>${S.join('')}`}
+// the same figures as plain charts, side by side
+function homeCharts(X){
+  const card=(q,f,t,ch,k,l,at)=>`<article><h3>${q}</h3><p class="fg"><b class="tnum">${f}</b> <span>${t}</span></p>${ch}<p class="go"><button type="button" data-hmgo="${k}"${at?` data-hmat="${at}"`:''}>${l}</button></p></article>`;
+  const hi=X.tot.reduce((a,r)=>r[1]>a[1]?r:a,['',0]),top=Math.max(1,hi[1]),n=X.tot.length;
+  const cols=`<div class="hmcols" role="img" aria-label="${esc(`${X.day?'Half-hour by half-hour':'Day by day'}, ${X.per}. Highest: ${fmtM(hi[1])}, ${hi[0]}.`)}">${X.tot.map(([l,v],i)=>`<i class="${v===hi[1]||(!X.day&&i===n-1)?'on':''}" data-tip="${esc(`${l}\n${fmtM(v)}`)}"><s style="height:${(Math.max(0,v)/top*100).toFixed(1)}%"></s></i>`).join('')}</div><p class="ax"><span>${esc(X.tot[0]?.[2]||X.tot[0]?.[0]||'')}</span><span>Highest: ${fmtM(hi[1])}, ${esc(hi[2]||hi[0])}</span><span>${esc(X.tot[n-1]?.[2]||X.tot[n-1]?.[0]||'')}</span></p>`;
+  // one bar a row from a shared zero, which moves in from the left when a figure is below zero
+  const bars=(L,f)=>{const lo=Math.min(0,...L.map(r=>r[1])),w=Math.max(1e-9,Math.max(0,...L.map(r=>r[1]))-lo),z=-lo/w*100;return `<ul class="hmbars">${L.map(([l,v,e])=>`<li><span>${l}</span><i><s class="${e?'est':''}" style="left:${(v<0?z+v/w*100:z).toFixed(1)}%;width:${(Math.abs(v)/w*100).toFixed(1)}%"></s></i><b class="tnum">${f(v)}</b></li>`).join('')}</ul>`};
+  const Q=homeQ(),QL=HQL,qm=Math.max(...Q),k=poundK;
+  const queue=`<ul class="hmq4">${Q.map((v,i)=>`<li class="${i===2?'on':''}"><b class="tnum">${fmtN(v/1e3)}</b><i><s style="height:${(v/qm*100).toFixed(1)}%"></s></i><span>${QL[i]}</span></li>`).join('')}</ul>`;
+  const g=X.gb,share=g&&g[0]+g[1]>0?g[0]/(g[0]+g[1]):NaN;
+  return `<div class="hmcards">
+${card('What does it cost?',fmtM(X.sum),X.day?`to balance Great Britain's grid on ${esc(X.per)}. Turn-up payments by half-hour:`:`to balance Great Britain's grid this winter so far. Day by day:`,cols,'overview','See the latest day')}
+${X.own.length?card('Who gets paid?',esc(X.own[0][0]),`received most, net, of any owner group${X.day?' that day':' this winter'}. ${X.tag}`,bars(X.own.map(([l,v])=>[esc(l),v]),fmtM),'owners','See the league tables'):''}
+${X.bat?card('What do batteries earn?',k(X.bat.all),`per MW, as a yearly rate, ${esc(X.bat.per)}, from:`,bars(X.bat.rows.map(([l,v,e])=>[l+(e?' <em>(estimate)</em>':''),v,e]),k),'batteries','See each battery'):isFinite(share)?card('How do batteries compare with gas?',pct(1-share),'of the extra power NESO took from the two, 16:00 to 19:00, came from batteries.',bars([['Gas',g[0]],['Batteries',g[1]]],v=>fmtN(v)+' MWh'),'batteries','See each battery'):''}
+${card('What is waiting to connect?',`${fmtN(Q[2]/1e3)} GW`,'has a connection date from 2031 to 2035. All projects, GW:',queue,'siting','See the queue by area','sitG2')}
+</div><p class="small muted" style="margin:14px 0 0">Indicative settlement; later runs will move it. Cashflow is not profit. Contains BMRS data © Elexon Limited; supported by National Energy SO Open Data. <button type="button" data-hmgo="checks">How we check figures</button></p>`}
+// what the flight shows: what the page came with, else the saved copy (a visit that began on another page), else the loaded day
+let HM_PICS=$('#hmX')?$('#hmMap').innerHTML:null,HM_ASK=0;
+function homeAsk(){
+  if(HM_PICS||HM_ASK||!savedOn())return;HM_ASK=1;
+  fetchRT('/data/home.json',"ConstraintIQ's saved pictures").then(r=>{const p=r.data?.slides;if(typeof p!=='string')throw new Error('not saved yet');HM_PICS=p;dsNote('snaps')})
+    .catch(e=>logErr('home: the saved pictures',e)).finally(()=>{HM_ASK=2;renderHome()})}
 function homeTight(M){const B=M.bnd;if(!B)return null;let best=null;
   for(const b of BOUNDS){const d=B[b.g];if(!d)continue;let n=0;for(const r of M.rows){const x=d[r.sp];if(x&&x[0]/x[1]>=BRIEF_TIGHT)n++}if(n&&(!best||n>best.n))best={b,n}}
   return best}
@@ -10898,42 +10977,163 @@ function renderHome(){
 <ul>${[...document.querySelectorAll(`#${id}N a[data-key]`)].map(a=>li(a.dataset.key,qPageLabel(a.dataset.key))).join('')}</ul></article>`;
   // the day's card; until the day has loaded, the one the page came with if it is for the same day
   const sent=!M&&!RUNERR&&HM_SENT?.D===$('#date').value?HM_SENT.html:'';
+  homeAsk();let P=HM_PICS;if(!P&&ok&&HM_ASK!==1)try{P=homeSlides(homeOneDay(M,H))}catch(e){logErr('home: the pictures',e)}
   const day=ok?homeDay(M,H):sent||`<p style="margin:0">${M?'No balancing data published for this date yet. Indicative data usually appears the morning after the settlement day.':RUNERR?esc(RUNERR):'Loading the latest day…'}</p>${!M&&RUNERR?'<p style="margin:12px 0 0"><button type="button" class="hmo" data-hmact="retry">Try again</button></p>':''}`;
-  homeDraw(el,`<section class="band hero"><div class="wrap hmtop"><div>${HM_INTRO}</div><div class="hmday${M||RUNERR||sent?'':' hmwait'}" aria-live="polite">${day}</div></div></section>
+  let X=null;if(P){const t=document.createElement('template');t.innerHTML=P;X=JSON.parse(t.content.querySelector('#hmX').dataset.x)}
+  homeDraw(el,`<section class="band hero" id="hmStage"><canvas aria-hidden="true"></canvas><div class="hmslides"><div id="hmIntro" class="hmslide on">${HM_INTRO}</div><div id="hmMap"></div></div></section>
+<section class="band hero hmstrip"><div class="hmday${M||RUNERR||sent?'':' hmwait'}" aria-live="polite">${day}</div></section>
 ${HM_ROUTES}
 ${homeFilm()}
-<section class="band" id="hmBrief" tabindex="-1"><div class="wrap">
-<div class="btnrow" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">The daily brief</h2>${ok?`<span class="btnrow"><button type="button" class="ghost" data-hmact="report">Download as a report (HTML)</button>${pdfBtn('data-hmact="report"')}<button type="button" class="ghost" data-hmact="copy">Copy brief</button><span class="small muted" id="hmMsg" role="status"></span></span>`:''}</div>
-<p class="muted" style="margin:6px 0 0">Five questions, answered from the day's settlement data and NESO's forecasts: what lines up, not why.</p>
+${X?hmFold('hm-charts','hmCharts','The charts side by side','Cost, owners, batteries and the queue',homeCharts(X)):''}
+${hmFold('hm-brief','hmBrief','The daily brief','What happened, who was paid, where and what is next',`<div class="btnrow" style="margin-top:14px">${ok?`<span class="btnrow"><button type="button" class="ghost" data-hmact="report">Download as a report (HTML)</button>${pdfBtn('data-hmact="report"')}<button type="button" class="ghost" data-hmact="copy">Copy brief</button><span class="small muted" id="hmMsg" role="status"></span></span>`:''}</div>
+<p class="muted" style="margin:10px 0 0">Five questions, answered from the day's settlement data and NESO's forecasts: what lines up, not why.</p>
 ${ok?`<div class="hmq">${H.C.map(c=>`<article><span class="q">${esc(c.q)}</span><span class="f tnum">${esc(c.f)}</span><p>${esc(c.t)}${c.held?' '+ownMapTag(c.held):''}</p><p class="hmhow"><b>How:</b> ${esc(c.how)}</p><p>${c.j?`<button type="button" class="linkbtn" data-ccj="${c.j}">${esc(c.jl)}</button>`:''}${c.go?b(c.go,c.gol):''}</p></article>`).join('')}</div>
-<p class="small muted" style="margin:14px 0 0">Indicative settlement; later runs will move it. Cashflow is not profit. Contains BMRS data © Elexon Limited; supported by National Energy SO Open Data. ${b('day','The whole day in detail')} · ${b('checks','How we check figures')}</p>`:`<p>${M?'The brief appears once the day is published.':RUNERR?'The brief needs the day, which did not load.':'Loading…'}</p>`}
-</div></section>
-<section class="band"><div class="wrap">
-<h2 style="margin:0">Browse every page</h2>
-<p class="muted" style="margin:6px 0 0">The same groups and names as the menu.</p>
-<div class="hmways">
+<p class="small" style="margin:14px 0 0">${b('day','The whole day in detail')}</p>`:`<p>${M?'The brief appears once the day is published.':RUNERR?'The brief needs the day, which did not load.':'Loading…'}</p>`}`)}
+${hmFold('hm-pages','hmPages','Browse every page','The same groups and names as the menu',`<div class="hmways">
 ${grp('hmc','today','nvToday','Now and next','What happened on the latest settled day, what the grid is doing now and what the next two days look like.',ok?esc(dayLabel(M.D))+': flagged as system actions':'Share flagged as system actions',ok&&isFinite(F.share)?`${pct(F.share)} of the Balancing Mechanism money (${fmtM(F.sys)})`:ok?`${fmtM(F.sys)} net${F.sys<0?' (paid to NESO)':''}, against ${fmtM(F.en)} for energy balancing`:'–')}
 ${grp('hmm','market','nvOpp','For developers and investors','Where NESO pays plant to turn down and up, the storage already there and planned, what batteries earn and who was paid most.',`Connection queue dated 2031 to 2035 (${esc(TECQ.ed.replace(/^TEC Register \((.*)\)$/,'NESO TEC register, $1'))})`,`${fmtN(q/1000,1)} GW`)}
 ${grp('hme','explained','nvExp','For everyone','What the numbers point to, how balancing reaches a household bill, how closely power prices follow gas and how the figures are checked.',ok?esc(dayLabel(M.D))+": a home's share of the day":"A home's share of one day",ok&&isFinite(F.home)?`${money(F.home)} for ${fmtN(homeKwh())} kWh a year`:'In the calculator')}
 ${grp('hmt','tools','nvTools','For analysts','Put periods side by side, build a dashboard, set alerts, look across Europe, and see the data and sources behind each figure.','Data products, each with its source and definitions',fmtN(PRODUCTS.length))}
-</div></div></section>
-<section class="band"><div class="wrap">
-<h2 style="margin:0">From a constraint to a decision</h2>
-<p class="muted" style="margin:6px 0 0">A worked example: weighing up a battery in ${esc(GSP[EXR])}, in five steps on the free pages. It is an example, not a recommendation.</p>
+</div>`)}
+${hmFold('hm-steps','hmSteps','From a constraint to a decision','A worked example in five steps',`<p class="muted" style="margin:14px 0 0">A worked example: weighing up a battery in ${esc(GSP[EXR])}, in five steps on the free pages. It is an example, not a recommendation.</p>
 <ol class="hmsteps">
 ${EX_STEPS.map((s,i)=>`<li><a href="${exHref(i+1)}" data-ex="${i+1}">${i+1} · ${esc(s.t)}</a><p>${esc(s.d)}</p></li>`).join('')}
 </ol>
-<p class="small" style="margin:14px 0 0">${b('siting','Try a battery','simSec')} of your own size, replayed over the winter so far.</p></div></section>
+<p class="small" style="margin:14px 0 0">${b('siting','Try a battery','simSec')} of your own size, replayed over the winter so far.</p>`)}
 <section class="band hero"><div class="wrap btnrow" style="justify-content:space-between;align-items:center;gap:16px">
-<div style="flex:999 1 420px;min-width:0"><div class="kick">ConstraintIQ Pro · coming soon</div><h2 style="margin:4px 0 0">A three-day forecast of where and when the grid will act</h2><p style="margin:6px 0 0;color:rgba(255,255,255,.86)">The free site stays free, with no cookies or advertising. Teams working on a site, a portfolio or a trading desk can ask about early access.</p></div>
+<div style="flex:999 1 420px;min-width:0"><div class="kick">ConstraintIQ Pro · coming soon</div><h2 style="margin:4px 0 0">A three-day forecast of where and when the grid will act</h2><p style="margin:6px 0 0;color:rgba(255,255,255,.86)">The free site stays free, with no cookies or advertising.</p></div>
 <div class="hmcta" style="margin:0"><button type="button" class="hmw" data-hmgo="pro">See the preview</button><a class="hmo go" href="mailto:${esc(ENQ)}?subject=${encodeURIComponent('ConstraintIQ Pro: early access')}" style="display:inline-flex;align-items:center;padding:0 18px;border-radius:10px;text-decoration:none">Ask about early access</a></div>
 </div></section>`);
+  homeFly(P,X);
 }
+// Home's opening flight (#hmStage): one 3D scene drawn on a canvas, no library. Great Britain lies flat with a tower at each
+// station; the days, owner groups, batteries and queue stand round it to the east, south, west and north, and the camera
+// flies clockwise from one to the next. Heights are in proportion within each view. The words are ordinary HTML
+// (homeSlides), so nothing is only in the picture. It draws only while Home is on screen; it can be paused, stepped, swiped
+// and used from the keyboard, and with reduced motion it cuts between still views and never plays by itself.
+const FLY={key:null,i:0,play:true,t0:0,raf:0};
+const FLY_SEC=8,FLY_GO=2.4;   // seconds at each view, of which the flight in
+function homeFly(P,X){
+  const st=$('#hmStage');if(!st)return;const F=FLY;
+  if(P&&F.key!==P){$('#hmMap').innerHTML=P;F.key=P;F.X=X;F.sl=null}
+  if(!F.X||F.sl)return;
+  F.sl=[$('#hmIntro'),...st.querySelectorAll('#hmMap .hmslide')];F.i=Math.min(F.i,F.sl.length-1);
+  st.setAttribute('role','region');st.setAttribute('aria-roledescription','carousel');st.setAttribute('aria-label','ConstraintIQ at a glance');
+  F.still=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;if(F.still)F.play=false;
+  st.querySelector('.hmnav')?.remove();
+  const name=(s,i)=>i?s.querySelector('h2').textContent:'What ConstraintIQ is',ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  st.insertAdjacentHTML('beforeend',`<div class="hmnav" role="group" aria-label="Views">${F.still?'':`<button type="button" class="ct" data-fly="play"></button>`}${F.sl.map((s,i)=>`<button type="button" class="st" data-fly="${i}" aria-label="${esc(`${i+1} of ${F.sl.length}: ${name(s,i)}`)}"><i><s></s></i></button>`).join('')}<button type="button" class="ct" data-fly="prev" aria-label="Previous view">${ic('M15.5 5l-7 7 7 7z')}</button><button type="button" class="ct" data-fly="next" aria-label="Next view">${ic('M8.5 5l7 7-7 7z')}</button></div>`);
+  F.sl.forEach((s,i)=>{s.setAttribute('role','group');s.setAttribute('aria-roledescription','slide');s.setAttribute('aria-label',`${i+1} of ${F.sl.length}`)});
+  F.model=flyModel(F.X);flyShow(F.i,true);
+  if(!st.dataset.wired){st.dataset.wired='1';
+    st.addEventListener('click',e=>{const b=e.target.closest('[data-fly]');if(!b)return;const k=b.dataset.fly;
+      if(k==='play'){F.play=!F.play;F.t0=performance.now()-(F.held||0)*1000;flyBtns();flyRun();return}
+      F.play=false;flyShow(k==='next'?F.i+1:k==='prev'?F.i-1:+k)});
+    st.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d||!e.target.closest('.hmnav')||e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();F.play=false;flyShow(F.i+d)});
+    let x0=null,y0=0;st.addEventListener('pointerdown',e=>{x0=e.target.closest('button,a')?null:e.clientX;y0=e.clientY});
+    st.addEventListener('pointerup',e=>{if(x0==null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>45&&Math.abs(d)>1.5*Math.abs(e.clientY-y0)){F.play=false;flyShow(F.i+(d<0?1:-1))}});
+    document.addEventListener('visibilitychange',flyRun);window.addEventListener('resize',()=>{F.dirty=true;flyRun()});
+    F.seen=true;if(window.IntersectionObserver)new IntersectionObserver(E=>{F.seen=E.at(-1).isIntersecting;flyRun()},{threshold:.15}).observe(st)}
+}
+function flyBtns(){const F=FLY,st=$('#hmStage'),p=st.querySelector('[data-fly=play]');
+  if(p){p.setAttribute('aria-label',F.play?'Pause':'Play');p.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${F.play?'M7 5h3.6v14H7zM13.4 5H17v14h-3.6z':'M8 5l11 7-11 7z'}"/></svg>`}
+  st.querySelectorAll('.st').forEach((b,i)=>{b.classList.toggle('done',i<F.i||(i===F.i&&!F.play));b.setAttribute('aria-current',i===F.i);b.querySelector('s').style.width=''});
+  st.querySelector('.hmslides').setAttribute('aria-live',F.play?'off':'polite')}
+function flyShow(i,first){
+  const F=FLY,n=F.sl.length;F.i=(i+n)%n;F.sl.forEach((s,k)=>s.classList.toggle('on',k===F.i));
+  F.from=first||!F.cam?null:{...F.cam};F.g0={...F.g};F.t0=performance.now();F.held=0;F.dirty=true;flyBtns();flyRun()}
+// where things stand and what each view looks at: t the point, d the distance, y the way round (0 from the south, going
+// anticlockwise east), p the height of the view; each moves slowly from a to b while the view is up
+function flyModel(X){
+  const O='#ff8a4a',U='#4ba3ff',G='#3fe0a0',W='#d9fff0',B=[],mu=Math.max(1,...X.st.map(s=>s[3])),short=s=>s.length>22?s.slice(0,21)+'…':s;
+  const top=(k,n)=>new Set([...X.st].filter(s=>s[k]>0).sort((a,b)=>b[k]-a[k]).slice(0,n));const tu=top(3,5),td=top(4,5);
+  X.st.forEach((s,i)=>{if(s[3]>mu*.004)B.push({g:'up',x:s[1],z:s[2],w:8,h:s[3]/mu*330,c:U,o:i/X.st.length,l:tu.has(s)&&[short(s[0]),fmtM(s[3])],r:s[3]});
+    if(s[4]>mu*.0005)B.push({g:'dn',x:s[1]+(s[3]>s[4]?9:0),z:s[2],w:6,h:s[4]/mu*330,c:O,o:i/X.st.length,l:td.has(s)&&[short(s[0]),fmtM(s[4])],r:s[4]})});
+  const n=X.tot.length,mt=Math.max(1,...X.tot.map(t=>t[1])),hi=X.tot.findIndex(t=>t[1]===mt),gap=960/n;
+  X.tot.forEach((t,i)=>{if(t[1]>0)B.push({g:'cost',x:980,z:1050-i*gap,w:gap*.72,h:t[1]/mt*300,c:i===hi||(!X.day&&i===n-1)?W:G,o:i/n,l:(i===hi||(!X.day&&i===n-1))&&[t[2]||t[0],fmtM(t[1])],r:i===hi?2:1})});
+  const row=(g,L,at,f,c)=>{const m=Math.max(...L.map(l=>Math.abs(l[1])),1e-9);L.forEach((l,i)=>{const [x,z]=at(i-(L.length-1)/2);B.push({g,x,z,w:64,h:l[1]/m*270,c:c?c(l,i):G,o:i/L.length,l:[l[0],f(l[1])],big:1,r:9-i})})};
+  row('own',X.own,i=>[330+i*132,1430],fmtM,(l,i)=>i?G:W);
+  if(X.bat)row('bat',X.bat.rows.map(r=>[r[2]?r[0]+' (estimate)':r[0],r[1],r[2]]),i=>[-330,600+i*175],poundK,l=>l[2]?U:G);
+  row('q',homeQ().map((v,i)=>[HQL[i],v]),i=>[330-i*150,-190],v=>`${fmtN(v/1e3)} GW`,(l,i)=>i===2?W:G);
+  const V={intro:{a:{x:330,h:40,z:610,d:1420,y:-.5,p:.62},b:{x:330,h:40,z:610,d:1290,y:-.08,p:.55},on:['up','dn']},
+    dn:{a:{x:290,h:70,z:360,d:760,y:.05,p:.5},b:{x:290,h:70,z:360,d:600,y:.45,p:.42},on:['dn']},
+    up:{a:{x:390,h:90,z:850,d:900,y:.5,p:.5},b:{x:390,h:110,z:830,d:740,y:.95,p:.36},on:['up']},
+    cost:{a:{x:980,h:110,z:760,d:640,y:1.15,p:.2},b:{x:980,h:105,z:570,d:1230,y:1.6,p:.2},on:['cost']},
+    own:{a:{x:330,h:115,z:1430,d:760,y:.5,p:.3},b:{x:330,h:125,z:1430,d:900,y:-.06,p:.2},on:['own']},
+    bat:{a:{x:-330,h:105,z:600,d:660,y:-1.1,p:.3},b:{x:-330,h:115,z:600,d:720,y:-1.62,p:.2},on:['bat']},
+    q:{a:{x:330,h:110,z:-190,d:760,y:-2.65,p:.3},b:{x:330,h:115,z:-190,d:790,y:-3.2,p:.2},on:['q']}};
+  const bd=BOUNDS.find(b=>b.g==='SCOTEX');
+  return {B,V,land:ringsOf(GB.land),bd:bd?bd.pts.map(p=>mapXY(...p)):[]}}
+const mixDark=h=>'#'+[1,3,5].map((i,k)=>Math.round(parseInt(h.slice(i,i+2),16)*.28+[3,36,26][k]*.72).toString(16).padStart(2,'0')).join('');
+const flyEase=t=>t<=0?0:t>=1?1:t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function flyRun(){const F=FLY;if(F.raf||!F.sl||PAGE!=='home'||!F.seen||document.hidden)return;const c=$('#hmStage canvas');if(!c?.clientWidth||!window.requestAnimationFrame)return;
+  const x=F.cx&&F.cv===c?F.cx:c.getContext('2d');if(!x)return;F.cx=x;F.cv=c;F.raf=requestAnimationFrame(flyFrame);if(F.stop){F.t0+=performance.now()-F.stop;F.stop=0}}
+function flyFrame(now){
+  const F=FLY;F.raf=0;if(PAGE!=='home'||!F.seen||document.hidden||!F.cv.isConnected){F.stop=now;return}
+  const T=Math.max(0,(now-F.t0)/1000),key=F.i?F.sl[F.i].dataset.k:'intro',v=F.model.V[key],fly=F.still?1:flyEase(T/(F.from?FLY_GO:.01)),u=F.still?1:1-Math.pow(1-Math.min(1,T/(FLY_SEC+2)),2);
+  const L=(a,b,t)=>a+(b-a)*t,to={};for(const k in v.a)to[k]=L(v.a[k],v.b[k],u);
+  if(F.from&&fly<1){const f=F.from;let dy=to.y-f.y;dy-=Math.round(dy/(2*Math.PI))*2*Math.PI;const y=to.y-dy;for(const k in to)to[k]=L(k==='y'?y:f[k],to[k],fly);to.d+=Math.sin(Math.PI*fly)*260;to.p+=Math.sin(Math.PI*fly)*.16}
+  F.cam=to;F.g=F.g||{};
+  // each group's growth, and the extra height of the turn-down towers in their own view
+  const map=key==='intro'||key==='dn'||key==='up',gt=F.still?1:Math.min(1,Math.max(0,(T-(F.from?.6:.2))/1.9));
+  for(const g of ['up','dn','cost','own','bat','q']){const on=v.on.includes(g),was=F.g0?.[g]||0;F.g[g]=g==='up'||g==='dn'?Math.max(was,gt):on?gt:Math.max(0,was-T*1.4)}
+  F.g.ds=L(F.g0?.ds??1,key==='dn'?HM_DS:1,F.still?1:flyEase(T/2));F.g.dim=L(F.g0?.dim??1,map?1:.3,fly);
+  F.g.fu=L(F.g0?.fu??1,key==='dn'?.3:1,fly);F.g.fd=L(F.g0?.fd??1,key==='up'?.35:1,fly);
+  flyDraw(F.cx,F.cv,to,F.g,v.on,F.still?1:Math.min(1,Math.max(0,(T-1.7)/.6)));
+  if(F.play){F.held=T;const s=$('#hmStage').querySelectorAll('.st s')[F.i];if(s)s.style.width=Math.min(100,T/FLY_SEC*100)+'%';if(T>FLY_SEC){flyShow(F.i+1);return}}
+  // a slow device draws at one pixel for one from then on
+  if(F.last&&T>1&&now-F.last<400){F.avg=(F.avg||16)*.95+(now-F.last)*.05;if(F.avg>30)F.lo=true}F.last=now;
+  if(F.play||(!F.still&&T<FLY_SEC+2)||T<.1&&!F.still)F.raf=requestAnimationFrame(flyFrame)}
+function flyDraw(c,cv,C,g,on,la){
+  const W=cv.clientWidth,H=cv.clientHeight,r=FLY.lo?1:Math.min(2,window.devicePixelRatio||1);if(cv.width!==Math.round(W*r)||cv.height!==Math.round(H*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r)}
+  c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,W,H);
+  const ph=!!window.matchMedia?.('(max-width:1000px)').matches,ox=ph?W/2:W*.69,oy=ph?H*(FLY.i?.32:.23):H*.5,f=ph?Math.min(W*1.05,H*.62)*(FLY.i?1:.92):Math.min(W*.68,H*1.12),sy=Math.sin(C.y),cy=Math.cos(C.y),sp=Math.sin(C.p),cp=Math.cos(C.p);
+  const ex=C.x+C.d*sy*cp,eh=C.h+C.d*sp,ez=C.z+C.d*cy*cp,N=20;
+  // view space: across, up, away
+  const vw=(x,h,z)=>{const a=x-ex,b=h-eh,d=z-ez;return [a*cy-d*sy,-a*sy*sp+b*cp-d*cy*sp,-a*sy*cp-b*sp-d*cy*cp]},pr=v=>[ox+v[0]/v[2]*f,oy-v[1]/v[2]*f];
+  // a ring or line, cut where it passes behind the eye
+  const path=(P,shut)=>{let pen=false;const V=P.map(p=>vw(p[0],p[2]||0,p[1])),n=V.length;for(let i=0;i<n+(shut?1:0);i++){const b=V[i%n],a=i?V[i-1]:null;
+    if(a&&(a[2]<N)!==(b[2]<N)){const t=(N-a[2])/(b[2]-a[2]),m=pr([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,N]);c[pen?'lineTo':'moveTo'](...m);pen=true}
+    if(b[2]>=N){c[pen?'lineTo':'moveTo'](...pr(b));pen=true}}};
+  // the floor: dots that fade with distance
+  c.fillStyle='#9fffd2';for(let x=-1200;x<=1900;x+=100)for(let z=-900;z<=2100;z+=100){const v=vw(x,0,z);if(v[2]<N)continue;const [X,Y]=pr(v);if(X<0||X>W||Y<0||Y>H)continue;c.globalAlpha=Math.min(.5,300/v[2]);const s=Math.min(2.4,1300/v[2]);c.fillRect(X,Y,s,s)}
+  // Great Britain, with a little thickness and a lit coast
+  const D=FLY.model;c.lineJoin='round';
+  if(!D.pts)D.pts=D.land.map(R=>{const o=[];for(let i=0;i<R.length;i+=2)o.push([R[i],R[i+1]]);return o});
+  c.globalAlpha=1;c.beginPath();for(const R of D.pts)path(R.map(p=>[p[0],p[1],-14]),true);c.fillStyle='rgba(2,24,17,.8)';c.fill();
+  c.beginPath();for(const R of D.pts)path(R,true);c.fillStyle='rgba(38,120,90,.6)';c.fill();
+  c.strokeStyle='rgba(120,255,200,.16)';c.lineWidth=7;c.stroke();c.strokeStyle='rgba(190,255,228,.85)';c.lineWidth=1.3;c.stroke();
+  if(D.bd.length){c.beginPath();path(D.bd);c.setLineDash([7,6]);c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=1.6;c.stroke();c.setLineDash([])}
+  // towers and bars, far ones first
+  const ls=[],L=[];
+  for(const b of D.B){const k=g[b.g]||0;if(k<=0)continue;const m=b.g==='up'||b.g==='dn',q=flyEase(Math.min(1,Math.max(0,k*1.6-b.o*.6))),h=b.h*q*(b.g==='dn'?g.ds:1);if(!h)continue;const v=vw(b.x,h/2,b.z);if(v[2]<40)continue;L.push([v[2],b,h,m?g.dim*(b.g==='up'?g.fu:g.fd):Math.min(1,k*2)])}
+  L.sort((a,b)=>b[0]-a[0]);
+  for(const [z,b,h,al] of L){
+    const w=b.w/2,lo=Math.min(0,h),up=Math.max(0,h),k=(x,y,q)=>pr(vw(b.x+x*w,y,b.z+q*w)),fx=ex>b.x?1:-1,fz=ez>b.z?1:-1;
+    const p0=pr(vw(b.x,lo,b.z)),p1=pr(vw(b.x,up,b.z)),sw=b.w/z*f;if(p1[0]<-80||p1[0]>W+80)continue;
+    // glow
+    c.globalCompositeOperation='lighter';c.strokeStyle=b.c;c.lineCap='round';if(!b.big)for(const [m,a] of [[4.5,.07],[2.4,.12]]){c.globalAlpha=al*a;c.lineWidth=sw*m;c.beginPath();c.moveTo(...p0);c.lineTo(...p1);c.stroke()}
+    c.globalCompositeOperation='source-over';
+    const face=(P,a)=>{const G=c.createLinearGradient(0,p0[1],0,p1[1]+.01);G.addColorStop(0,b.big?mixDark(b.c):b.c+'40');G.addColorStop(1,b.c);c.globalAlpha=al*a;c.fillStyle=G;c.beginPath();P.forEach((p,i)=>c[i?'lineTo':'moveTo'](...p));c.closePath();c.fill()};
+    face([k(fx,lo,-1),k(fx,lo,1),k(fx,up,1),k(fx,up,-1)],Math.abs(sy)>Math.abs(cy)?.95:.6);
+    face([k(-1,lo,fz),k(1,lo,fz),k(1,up,fz),k(-1,up,fz)],Math.abs(sy)>Math.abs(cy)?.6:.95);
+    c.globalAlpha=al;c.fillStyle='#fff';c.beginPath();[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([x,q],i)=>c[i?'lineTo':'moveTo'](...k(x,up,q)));c.closePath();c.fill();
+    if(b.l&&on.includes(b.g)&&FLY.i)ls.push([b,p1])}
+  // names and figures, the largest first; one that would cover another is left out
+  if(la>0){c.globalAlpha=la;c.textAlign='center';c.textBaseline='alphabetic';c.lineJoin='round';const R=[],big=ph?15:19,sm=ph?11.5:14,x0=ph?4:W*.36;
+    for(const [b,p] of ls.sort((a,b)=>b[0].r-a[0].r)){
+      const F1=`700 ${big}px 'Space Grotesk',Inter,sans-serif`,F2=`500 ${sm}px Inter,sans-serif`;c.font=F2;const wd=b.big?b.l[0].split(' ').reduce((a,w)=>{const t=a.at(-1);if(t&&c.measureText(t+' '+w).width<(ph?74:118))a[a.length-1]=t+' '+w;else a.push(w);return a},[]):[b.l[0]];
+      const w=Math.max(...wd.map(t=>c.measureText(t).width),big*3.4),hh=big+6+wd.length*(sm+3),x=Math.min(W-w/2-6,Math.max(x0+w/2,p[0])),y=Math.max(hh+4,p[1]-10);
+      if(p[0]<x0-20||p[0]>W+20)continue;const q=[x-w/2-4,y-hh,x+w/2+4,y+3];if(R.some(o=>q[0]<o[2]&&q[2]>o[0]&&q[1]<o[3]&&q[3]>o[1]))continue;R.push(q);
+      c.strokeStyle='rgba(3,26,18,.8)';c.lineWidth=4;const t=(s,F,X,Y,col)=>{c.font=F;c.strokeText(s,X,Y);c.fillStyle=col;c.fillText(s,X,Y)};
+      wd.forEach((s,i)=>t(s,F2,x,y-(wd.length-1-i)*(sm+3),'rgba(255,255,255,.9)'));t(b.l[1],F1,x,y-wd.length*(sm+3)-2,'#fff')}}
+  c.globalAlpha=1}
+
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-hmgo]');
   if(g){if(g.matches('a')){if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault()}   // a new tab opens the link itself
     const k=g.dataset.hmgo,at=g.dataset.hmat;
-    if(k==='brief'){const s=$('#hmBrief');s?.scrollIntoView?.({block:'start'});s?.focus?.({preventScroll:true});return}
+    if(k==='brief'){const s=$('#hmBrief');if(s)s.querySelector('details').open=true;s?.scrollIntoView?.({block:'start'});s?.focus?.({preventScroll:true});return}
     NAVPUSH=true;
     if(k==='cost')ccJump('cost','costSec');else if(at)sitTo(at);else go(k);
     NAVPUSH=false;syncUrl();
@@ -14593,7 +14793,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{HRM,HR_CO,hrAll,hrFit,hrSize,hrCount,hrPick,hrPoints,hrAssess,hrRegs,HEADROOM,SK,skFetch,skBuild,skLoad,skPoints,renderSkip,PLN,planAreas,planAt,planScope,planPoints,planProjects,planPick,C24,loadC24,c24Runs,c24Lims,c24Facts,c24Points,c24Real,wkStart,mKey,homeDay,PRO_30,evDir,EV_DIR,scrSum,scrHref,scrReport,scrPlaceNow,PRO_ACC,PRO_EV,getSITP:()=>SITP,bndState,exampleReport,EXREP,dayLabel,nesoAt,regScreen,keyInfo,WCH,WCH_R,watchPairs,watchDiff,watchCsvRows,RNG,rngFor,rngHeld,rngCsvRows,f48Ranges,fmtM,FND,evFindings,evReport,evCsvRows,evMeta,fndSums,evSpan,ckFigure,ckDay,ckBuilt,ckHand,ckEst,ckGaps,LOC_APPROX,OWNER_VIA_LEAD,packDay,openPack,savedDay,savedLight,dayFinal,savedFresh,loadDay,loadRef,renderHome,moreBtn,tableRows,battSave,brFromSaved,renderCC,CCX,CCXO,mxNow,GL,glParse,glSum,glFit,glWind,glNow,glHeadline,glMonths,glBill,loadGas,GL_PLAN,GL_OPTS,FILMS,filmRate,filmSrc,stName,battLight,battKeysOf,PT,ptOf,selectMap,arFiltered,arfWords,arProjects,arRegTotals,arOpen,arMax,arBox,mapBox,mapHome,importAdmin,adDiff,adValidate,adVal,adReview,adMonitor,getADLOG:()=>ADLOG,dsCredits,ELX_CREDIT,DSI,redact,logErr,aiWebKey,fetchRT,jobHealth,jobHtml,ERRLOG,dayStale,getBRIEF:()=>BRIEF_HIST,setBRIEF:(a,st)=>{BRIEF_HIST=a;BRIEF_ST=st},ownTrace,ownHistory,OWNER_LOG,OWNER_ED,OWNER_REF,OWN_LOCAL,unmappedRows,ownMapCsvRows,ownCorrMail,ownEdTxt,DQ,DQ_KEYS,dqTag,dqRec,dqHtml,dqWords,DS_ST,PROD_DQ,prodDq,dsSt,ownDq,ownMapped,ownMapTag,ownHeld,ownMeta,dayRec,costRec,dqLegend,evNorthSouth,loadLight,finDay,upOf,downOf,downUnits,recvOf,accPrice,perMWyr,alRecv,repStd,repAudit,REP_PARTS,REP_BM_LIMITS,csvMeta,madeAt,rsShown,rsWords,RS,arCmpReport,getREPFMT:()=>REPFMT,ALS,AL_TYPES,alCheck,alEval,alClean,alPlan,alDay,getAL:()=>AL,renderAlerts,qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,redrawCmp:()=>{$('#scrCmp').innerHTML=cmpHtml()},getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{HRM,HR_CO,hrAll,hrFit,hrSize,hrCount,hrPick,hrPoints,hrAssess,hrRegs,HEADROOM,SK,skFetch,skBuild,skLoad,skPoints,renderSkip,PLN,planAreas,planAt,planScope,planPoints,planProjects,planPick,C24,loadC24,c24Runs,c24Lims,c24Facts,c24Points,c24Real,wkStart,mKey,homeDay,homeSaved,homeSlides,homeCharts,homeFly,FLY,PRO_30,evDir,EV_DIR,scrSum,scrHref,scrReport,scrPlaceNow,PRO_ACC,PRO_EV,getSITP:()=>SITP,bndState,exampleReport,EXREP,dayLabel,nesoAt,regScreen,keyInfo,WCH,WCH_R,watchPairs,watchDiff,watchCsvRows,RNG,rngFor,rngHeld,rngCsvRows,f48Ranges,fmtM,FND,evFindings,evReport,evCsvRows,evMeta,fndSums,evSpan,ckFigure,ckDay,ckBuilt,ckHand,ckEst,ckGaps,LOC_APPROX,OWNER_VIA_LEAD,packDay,openPack,savedDay,savedLight,dayFinal,savedFresh,loadDay,loadRef,renderHome,moreBtn,tableRows,battSave,brFromSaved,renderCC,CCX,CCXO,mxNow,GL,glParse,glSum,glFit,glWind,glNow,glHeadline,glMonths,glBill,loadGas,GL_PLAN,GL_OPTS,FILMS,filmRate,filmSrc,stName,battLight,battKeysOf,PT,ptOf,selectMap,arFiltered,arfWords,arProjects,arRegTotals,arOpen,arMax,arBox,mapBox,mapHome,importAdmin,adDiff,adValidate,adVal,adReview,adMonitor,getADLOG:()=>ADLOG,dsCredits,ELX_CREDIT,DSI,redact,logErr,aiWebKey,fetchRT,jobHealth,jobHtml,ERRLOG,dayStale,getBRIEF:()=>BRIEF_HIST,setBRIEF:(a,st)=>{BRIEF_HIST=a;BRIEF_ST=st},ownTrace,ownHistory,OWNER_LOG,OWNER_ED,OWNER_REF,OWN_LOCAL,unmappedRows,ownMapCsvRows,ownCorrMail,ownEdTxt,DQ,DQ_KEYS,dqTag,dqRec,dqHtml,dqWords,DS_ST,PROD_DQ,prodDq,dsSt,ownDq,ownMapped,ownMapTag,ownHeld,ownMeta,dayRec,costRec,dqLegend,evNorthSouth,loadLight,finDay,upOf,downOf,downUnits,recvOf,accPrice,perMWyr,alRecv,repStd,repAudit,REP_PARTS,REP_BM_LIMITS,csvMeta,madeAt,rsShown,rsWords,RS,arCmpReport,getREPFMT:()=>REPFMT,ALS,AL_TYPES,alCheck,alEval,alClean,alPlan,alDay,getAL:()=>AL,renderAlerts,qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,redrawCmp:()=>{$('#scrCmp').innerHTML=cmpHtml()},getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>

@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 28 December 2026, after the free battery downloads.
+Last updated: 28 December 2026, after the new Home page.
 
 ## Current position
 
@@ -61,6 +61,13 @@ Last updated: 28 December 2026, after the free battery downloads.
 - Every region is listed, and the missing ones say so and why.
 - Outstanding: UK Power Networks, SP Energy Networks and SP Electricity North West (6 regions) publish under CC BY 4.0
   behind a login, so they need free accounts; National Grid (4 regions) needs a written answer on its licence.
+
+### Home as a flight over Britain (28 December 2026)
+
+- Home opens on a 3D flight between seven views: what the site is, power turned down in Scotland, turned up in England and Wales, the cost day by day, owner groups, battery earnings and the connection queue. All from this winter's saved figures; the loaded day's where there are none.
+- The page is about half as long. Nothing was removed: the film, the daily brief, every page and the worked example are one line each until opened, and the flight's figures are also there as plain charts.
+- After it goes live, run the daily job once so the winter's views are saved; until then Home flies over the latest day.
+- Not checked: a real phone, the Windows app.
 
 ### Battery skip rates (27 December 2026)
 
