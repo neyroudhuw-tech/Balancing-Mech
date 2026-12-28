@@ -12,6 +12,10 @@ const HTML = fileURLToPath(new URL('../app/index.html', import.meta.url));
 // A browser turns CRLF into LF before it takes the fingerprint, so a Windows checkout gives the same ones.
 export const fingerprint = js => `'sha256-${createHash('sha256').update(js.replace(/\r\n?/g, '\n'), 'utf8').digest('base64')}'`;
 
+// The one script from elsewhere: Google Analytics, which the page loads only after a visitor agrees (gaStart). The exact
+// path, so nothing else Google serves there is let in.
+export const GTAG = 'https://www.googletagmanager.com/gtag/js';
+
 export function withFingerprints(html) {
   // scripts with a src are not inline; the page has none, and the policy would refuse one
   const all = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
@@ -19,7 +23,7 @@ export function withFingerprints(html) {
   const prints = all.map(m => fingerprint(m[2]));
   if (!prints.length) throw new Error('no inline scripts found in app/index.html');
   let n = 0;
-  const next = html.replace(/(<meta http-equiv="Content-Security-Policy" content="[^"]*?script-src )[^;"]*(;)/, (_, a, b) => { n++; return a + prints.join(' ') + b; });
+  const next = html.replace(/(<meta http-equiv="Content-Security-Policy" content="[^"]*?script-src )[^;"]*(;)/, (_, a, b) => { n++; return a + [...prints, GTAG].join(' ') + b; });
   if (n !== 1) throw new Error('script-src was not found in the policy in app/index.html');
   return {next, prints};
 }

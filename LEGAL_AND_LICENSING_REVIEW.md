@@ -9,7 +9,7 @@ Prepared 21 December 2026 for ConstraintIQ (constraintiq.uk) and the BM Winners 
 | Area | Where it stands | Needs |
 |---|---|---|
 | Existing terms (About page, `#terms`) | Written 20 December 2026; never reviewed by a solicitor | Legal review before any paid tier |
-| Privacy | No cookies, no accounts, no customer records; a hashed daily count of visits, pages opened and whether somebody used them; keys kept in the browser | Legal review of the UK GDPR points in §3 |
+| Privacy | No cookies unless the visitor agrees to Google Analytics (28 December 2026), no accounts, no customer records; a hashed daily count of visits, pages opened and whether somebody used them; keys kept in the browser | Legal review of the UK GDPR points in §3 |
 | Elexon and NESO (the core GB data) | Both licences allow commercial use with a credit and no suggestion of endorsement. All 10 NESO datasets used carry the NESO Open Data Licence (checked today) | Credit now carried in every data product download (changed in this package) |
 | Open-Meteo | The free API is for non-commercial use only | A paid plan, or a decision, before any subscription or advertising |
 | Nord Pool UMM | Its terms forbid making the content available on a website without written consent | Legal review, and Nord Pool's consent or switching the panel off on the public site |
@@ -58,11 +58,12 @@ Points where the product and the law meet (stated as facts about the product, no
 - The hashed visitor code is made from an IP address and user agent. Under UK GDPR, pseudonymised data can still be personal data. The page does not name a lawful basis. Since December 2026 the code also ties together the pages one visitor opens in a day, so the point matters more. A solicitor should also say whether the message the page sends when it is used counts as access to the visitor's device under the Privacy and Electronic Communications Regulations; it stores nothing there.
 - The operator is named at the top of the About page since December 2026, with two email addresses, and the privacy text points there. UK GDPR asks a controller to give its identity and contact details; a solicitor should confirm that this is enough without a postal address.
 - Cloudflare (a US company) processes the visit counts and forwarded emails; the page names Cloudflare but does not discuss transfers.
-- localStorage, sessionStorage and IndexedDB are storage on the user's device. The site sets no cookies and stores only what the user chose, but the Privacy and Electronic Communications Regulations cover device storage, not just cookies.
+- localStorage, sessionStorage and IndexedDB are storage on the user's device. The site sets no cookies unless the visitor agrees to Google Analytics (opt-in banner, two equal buttons, six months, withdrawal in the menu), and otherwise stores only what the user chose, but the Privacy and Electronic Communications Regulations cover device storage, not just cookies.
+- Google Analytics (opt-in, 28 December 2026): Google processes the data for the operator, possibly outside the UK. A solicitor should confirm the banner and the About page's wording, and that accepting Google's data processing terms in the property is enough for transfers.
 - No rights section (access, deletion, complaint to the ICO). The site holds almost nothing it could link to a person, but the page does not say how to ask.
 - Whether the operator must pay the ICO data protection fee.
 
-**Legal review:** all six points above.
+**Legal review:** all seven points above.
 
 ## 4. Data source licences
 

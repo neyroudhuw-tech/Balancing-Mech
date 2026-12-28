@@ -1237,3 +1237,13 @@ tests grid room, flexible demand and batteries, and what each fix needs. It down
 - A narrated guide film (2 minutes 44 seconds, a computer voice) opens the page, with captions and its words. A test checks
   each figure it says against the page's own sums.
 - Not checked: a real phone, the Windows app.
+
+## Google Analytics, opt-in (28 December 2026)
+
+The owner asked for Google Analytics, for the "no cookies" promise to go, and for an opt-in banner.
+
+- Nothing loads from Google and no cookie is set until a visitor says yes. No is as easy as yes, the answer lasts six months,
+  and it can be changed from the menu or the About page.
+- The page sends its menu name and ten kinds of action, never a council, station, search or date.
+- Waiting for: the property's Measurement ID (`GA_ID`). Until then there is no banner.
+- Checked in Chromium with a stand-in for Google's script. Not checked: the real Google service, a real phone.
