@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 28 December 2026, after the new Home page.
+Last updated: 28 December 2026, with the new look.
 
 ## Current position
 
@@ -43,6 +43,12 @@ Last updated: 28 December 2026, after the new Home page.
 | WP-033 Performance and Accessibility | Complete on the branch; awaiting merge (docs/PERFORMANCE_AND_ACCESSIBILITY.md) |
 
 ## Completed tasks
+
+### The new look (28 December 2026)
+
+- Every page opens like Home: deep green, a short headline, its main figures and, where the page holds the data, a picture drawn from it. Deep green menu, one-line header, one green for links, findings as cards.
+- No page, control, figure or note was taken away. The day's extra controls are under Options, and the Command Centre's loading details under "About this data".
+- Checked with live data at desktop, phone, tablet and wide sizes, light and dark. Not checked: a real phone, the Windows app.
 
 ### Free battery downloads (28 December 2026)
 

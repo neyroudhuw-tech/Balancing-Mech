@@ -30,7 +30,7 @@ export const PAGES = {
   evidence: {el: '#pgEvidence', must: '#ev2 .evseen', should: ['#ev1 .evseen', '#ev5 .evseen', '#evWatch table'], drop: '#evDl,#evChk,#evG2,.evreg'}
 };
 // never part of a plain copy: controls, drawings, maps and what the page itself hides
-const NEVER = 'svg,canvas,video,script,style,nav,form,button,input,select,textarea,label,dialog,[hidden],.vh,.icbar,.icread,.icdet,.mapbox,.mlegend,.fig-box,.legend,.pchips,.ctrl,.cctabs,.btnrow,.status,.prog,.kick';
+const NEVER = 'svg,canvas,video,script,style,nav,form,button,input,select,textarea,label,dialog,[hidden],.vh,.icbar,.icread,.icdet,.mapbox,.mlegend,.fig-box,.phart,.legend,.pchips,.ctrl,.cctabs,.btnrow,.status,.prog,.kick';
 const INLINE = new Set(['A', 'ABBR', 'B', 'BR', 'CODE', 'DFN', 'EM', 'I', 'SMALL', 'SPAN', 'STRONG', 'SUB', 'SUP', 'TIME', 'U', 'WBR']);
 const WAITING = /^(Loading|Getting|Working out|Adding up)\b[^.]*…$/;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
