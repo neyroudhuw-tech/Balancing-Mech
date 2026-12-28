@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
-import {aggregate, findingsFile, ownersByDay, ownersFile, FIND_LOG, FIND_SET, daysToLoad, headline, cardHtml, pageCardHtml, safeKey, winterOf} from '../scripts/snapshot-daily.mjs';
+import {aggregate, carbonFile, findingsFile, ownersByDay, ownersFile, FIND_LOG, FIND_SET, daysToLoad, headline, cardHtml, pageCardHtml, safeKey, winterOf} from '../scripts/snapshot-daily.mjs';
 import {PAGES, plainOf, plainHref, readPage} from '../scripts/plain-daily.mjs';
 import {route} from '../worker/visits.mjs';
 import {dayPage} from '../worker/pages.mjs';
@@ -102,7 +102,7 @@ test('pages: the preview card escapes names', () => {
 });
 
 // a fake snapshots branch and the Worker around it
-const A = aggregate(DAYS), files = {'/index.json': A.index, '/league.json': A.league, '/stations.json': A.stations, '/owners.json': {v: 1}, '/owners/2026-12-01.json': {v: 1, b: '2026-12-01'}, '/findings.json': findingsFile(DAYS, 'T')};
+const A = aggregate(DAYS), files = {'/index.json': A.index, '/league.json': A.league, '/stations.json': A.stations, '/owners.json': {v: 1}, '/owners/2026-12-01.json': {v: 1, b: '2026-12-01'}, '/findings.json': findingsFile(DAYS, 'T'), '/carbon.json': carbonFile([{D: '2026-12-02', n: 1}, {D: '2026-11-30', n: 2}, {D: '2026-09-30', n: 3}], 1, 'T')};
 for (const d of DAYS) files[`/days/${d.D}.json`] = d;
 for (const x of A.each) files[`/stations/${safeKey(x.k)}.json`] = x;
 // one of the five plain copies is saved, the others not yet
@@ -190,6 +190,9 @@ test('pages: the latest day, a missing day, stations, the league, sitemap, RSS a
   for (const f of ['owners/latest', 'owners/..%2Findex', 'owners/2026-12-01x']) assert.notEqual((await get(`/data/${f}.json`)).res.headers.get('cache-control'), 'public, max-age=600', f);
   r = await get('/data/findings.json');
   assert.deepEqual(JSON.parse(r.text).sums.gas, {known: 3, held: 3, run: 3, from: '2026-11-30', to: '2026-12-02'});
+  // wind turned down and CO₂: this winter only, in order, with the days not saved named
+  r = await get('/data/carbon.json'); const cf = JSON.parse(r.text);
+  assert.deepEqual(cf.days.map(d => d.D), ['2026-11-30', '2026-12-02']); assert.equal(cf.a, '2026-10-01'); assert.ok(cf.missing.includes('2026-12-01')); assert.equal(cf.missing.length, 61);
   r = await get('/data/batteries.json');
   assert.equal(r.res.status, 404, 'not saved yet'); assert.match(r.res.headers.get('cache-control'), /max-age=30/);
   // what the dashboard opens on; nothing else under /data/day/ reaches the branch

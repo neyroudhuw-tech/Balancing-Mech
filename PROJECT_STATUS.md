@@ -1257,3 +1257,13 @@ The owner asked for Google Analytics, for the "no cookies" promise to go, and fo
 - The page sends its menu name and ten kinds of action, never a council, station, search or date.
 - In the Google Analytics property, Enhanced measurement must be off (the owner's step).
 - Checked in Chromium with a stand-in for Google's script. Not checked: the real Google service, a real phone.
+
+## Wasted wind and its carbon cost (28 December 2026)
+
+A page that puts the wind turned down (MWh) beside an estimate of the CO₂ of what NESO turned up and down, for this winter,
+the last 30 days or one day. Linked from Home, the Fuel mix section and the menu.
+
+- CO₂ is an estimate from the Carbon Intensity API's average for each type of plant, not a marginal rate, and the page says so.
+- Not all turn-up replaces wind, so the wind's figure and all balancing's are shown apart.
+- The battery replay on Where to build now uses the same rate for gas (394 grams, was 370), so its CO₂ is about 6% higher.
+- Not checked: a real phone, the Windows app.
