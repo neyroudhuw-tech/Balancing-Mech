@@ -7411,12 +7411,19 @@ test('home: the opening flight says in words what it draws, from the loaded day 
   assert.ok(S.length >= 5); assert.equal(S.filter(s => s.classList.contains('on')).length, 1); assert.ok(S[0].classList.contains('on'));
   assert.match(text($('#hmStage [data-k=cost]')), new RegExp(T.fmtM(T.finDay(M).bmt).replace(/[.£]/g, '\\$&')));
   assert.match(text($('#hmStage [data-k=up]')), /Not all of it is about constraints/); assert.match(text($('#hmStage [data-k=q]')), /^What is waiting to connect\?300 GW/);
-  // a button a view, each named; pressing one stops the play and shows it; the last leads to the first
+  // a button a view, each named; pressing one shows it and the play goes on; only the pause button stops it
   const nav = [...D.querySelectorAll('.hmnav .st')]; assert.equal(nav.length, S.length); assert.match(nav.at(-1).getAttribute('aria-label'), /What is waiting to connect/);
   assert.equal($('.hmnav [data-fly=play]').getAttribute('aria-label'), 'Pause');
-  nav.at(-1).click(); assert.ok(S.at(-1).classList.contains('on')); assert.equal($('.hmnav [data-fly=play]').getAttribute('aria-label'), 'Play'); assert.equal($('.hmslides').getAttribute('aria-live'), 'polite');
+  nav.at(-1).click(); assert.ok(S.at(-1).classList.contains('on')); assert.equal($('.hmnav [data-fly=play]').getAttribute('aria-label'), 'Pause'); assert.equal($('.hmslides').getAttribute('aria-live'), 'off');
   T.renderHome(); assert.ok(S.at(-1).isConnected && S.at(-1).classList.contains('on'), 'a redraw leaves the view where it was');
-  $('.hmnav [data-fly=next]').click(); assert.ok(S[0].classList.contains('on'));
+  $('.hmnav [data-fly=play]').click(); assert.equal($('.hmnav [data-fly=play]').getAttribute('aria-label'), 'Play'); assert.equal($('.hmslides').getAttribute('aria-live'), 'polite');
+  nav.at(-1).dispatchEvent(new w.KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true})); assert.ok(S[0].classList.contains('on'), 'the last leads to the first');
+  assert.equal($('.hmnav [data-fly=play]').getAttribute('aria-label'), 'Play', 'choosing a view leaves it paused'); $('.hmnav [data-fly=play]').click();
+  // the camera's way round: closed, never doubling back, and with no jump or stop-start in it
+  const V = T.flyModel(T.FLY.X).V, path = T.flyPath(Object.values(V)), L = Object.keys(V).length * 8, at = [...Array(L * 20 + 2)].map((_, i) => path(i / 20));
+  for (const k of ['x', 'z', 'd']) assert.ok(Math.abs(path(0)[k] - path(L - 1e-6)[k]) < .01, k);
+  const y = at.slice(0, L * 20).map(p => p.y); assert.ok(y.every((v, i) => !i || v >= y[i - 1] - 1e-9), 'it only turns one way'); assert.ok(Math.abs(path(L - 1e-6).y - path(0).y - 2 * Math.PI) < .01, 'one whole turn');
+  const sp = at.slice(1, -1).map((p, i) => [p.x - at[i].x, p.z - at[i].z, p.d - at[i].d]); assert.ok(sp.slice(1, -1).every((s, i) => s.every((v, j) => Math.abs(v - sp[i][j]) < 3)), 'its speed changes gradually');
   // the same figures as plain charts below
   assert.match(text($('#hmCharts')), /What does it cost\?.*Who gets paid\?.*What is waiting to connect\?/);
   assert.deepEqual(errors, []);
