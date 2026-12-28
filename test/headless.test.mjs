@@ -91,6 +91,7 @@ let WINDFC = false;
 // battery revenue: extra cashflows by unit ({offer: {unit: £}, bid: {…}}), set by the test that needs them
 let BR_CF = null;
 const brDay = (from) => new Date(Date.parse(from) + 864e5).toISOString().slice(0, 10);   // from = the day before, 22:00
+let METER = null;
 function fakeApi(path, counts) {
   let m;
   // planned output for Coalburn 1: charging at 100 MW in half-hours 1 to 8, exporting 100 MW in 30 to 37
@@ -101,6 +102,25 @@ function fakeApi(path, counts) {
       for (let sp = 1; sp <= 48; sp++) { const lv = sp <= 8 ? -100 : sp >= 30 && sp <= 37 ? 100 : 0; out.push({dataset: 'PN', settlementDate: D, settlementPeriod: sp, timeFrom: new Date(t0 + (sp - 1) * 18e5).toISOString(), timeTo: new Date(t0 + sp * 18e5).toISOString(), levelFrom: lv, levelTo: lv, bmUnit: u}); }
     return out;
   }
+  // planned output against the meter (METER: unit → its plan in MW, its metered MWh a half-hour, and optionally the offers and
+  // bids accepted in half-hour 20). Days up to 20 before today are settled (SF); later ones are the early run
+  if (METER && (m = path.match(/^\/datasets\/B1610\/stream\?settlementDateFrom=([\d-]+)&settlementDateTo=([\d-]+)&settlementPeriodFrom=1&settlementPeriodTo=50&(.*)$/))) {
+    const out = [], last = new Date(Date.now() - 20 * 864e5).toISOString().slice(0, 10);
+    for (let D = m[1]; D <= m[2]; D = new Date(Date.parse(D + 'T12:00Z') + 864e5).toISOString().slice(0, 10))
+      for (const u of new URLSearchParams(m[3]).getAll('bmUnit')) { const x = METER[u] || (/DRAXX|SGRWO/.test(u) ? {met: 5} : null);
+        if (x?.met != null) for (let sp = 1; sp <= 48; sp++) out.push({bmUnit: u, settlementDate: D, settlementPeriod: sp, settlementRunType: D > last ? 'II' : 'SF', quantity: D > last ? 0 : typeof x.met === 'function' ? x.met(sp) : x.met}); }
+    return out;
+  }
+  if (METER && (m = path.match(/^\/datasets\/PN\/stream\?from=([\d-]+)T22:00Z&to=([\d-]+)T02:00Z&(.*)$/))) {
+    const out = [];
+    for (let t = Date.parse(m[1] + 'T00:00Z'); t <= Date.parse(m[2] + 'T00:00Z'); t += 864e5) for (const u of new URLSearchParams(m[3]).getAll('bmUnit')) if (METER[u]?.mw != null)
+      for (let sp = 1; sp <= 48; sp++) { const a = t + (sp - 1) * 18e5, v = typeof METER[u].mw === 'function' ? METER[u].mw(sp) : METER[u].mw, D = new Date(t).toISOString().slice(0, 10);
+        // two pieces a half-hour, as Elexon sends a ramp
+        for (const [i, n] of [[0, 10], [10, 30]]) out.push({bmUnit: u, settlementDate: D, settlementPeriod: sp, timeFrom: new Date(a + i * 6e4).toISOString(), timeTo: new Date(a + n * 6e4).toISOString(), levelFrom: v, levelTo: v}); }
+    return out;
+  }
+  if (METER && (m = path.match(/indicative\/volumes\/all\/(offer|bid)\/([\d-]+)\?(.*)$/))) return new URLSearchParams(m[3]).getAll('bmUnit').filter(u => METER[u]?.[m[1]])
+    .flatMap(u => [['Original', METER[u][m[1]]], ['Tagged', METER[u][m[1]] / 2], ['Repriced', 0]].map(([dataType, v]) => ({bmUnit: u, settlementDate: m[2], settlementPeriod: 20, dataType, totalVolumeAccepted: v})));
   // market index (only for the battery revenue tests: the day load asks too): £40 while charging, £140 while exporting (half-hour 31 had no trades), £80 otherwise
   if (BR_CF && (m = path.match(/^\/balancing\/pricing\/market-index\?from=([^&]+)/))) {
     const D = brDay(m[1]);
@@ -2177,7 +2197,7 @@ test('asset profiles (WP-019): one panel per station from every page, over the p
   assert.equal(q().asset, k, 'the address carries the profile');
   assert.equal($('#pgData').hidden, false); assert.equal($('#pgData').dataset.view, view, 'the investigation underneath is untouched');
   await until(() => !T.getAP().busy && /Days saved/.test(text(panel)));
-  assert.deepEqual(heads(), ['What it is', 'Owner', 'Activity', 'Revenue', 'Constraints around it', 'Data sources']);
+  assert.deepEqual(heads(), ['What it is', 'Owner', 'Activity', 'Planned and metered output', 'Revenue', 'Constraints around it', 'Data sources']);
   for (const re of [/Asset name/, /Technology/, /Lead party/, /Capacity/, /Location/, /BM units/, /dates not recorded|to now/, /Payments received are shown under activity/]) assert.match(text(panel), re);
   assert.ok(panel.querySelector('[data-ds=elx-cf]'), 'its data sources open the catalogue');
   // Escape closes it and gives focus back
@@ -7939,4 +7959,49 @@ test('case study: the test of a fix never keeps more than was turned down, and t
   for (const a of L) assert.ok($(`#side [data-key="${a.dataset.pgGo || a.dataset.hmgo}"]`), a.textContent);
   assert.deepEqual(Object.entries(T.repAudit(T.csReport())).filter(([, v]) => !v).map(([k]) => k), []);
   assert.deepEqual(errors, []);
+});
+
+test('plan against meter: a station\'s plan, NESO\'s instructions and its meter, settled days only, missing readings never zero', async () => {
+  // Seabank 1 planned 100 MW (50 MWh a half-hour), was turned up 20 MWh and down 8 once a day, and metered 49; Seabank 2 has a reading of zero
+  METER = {'T_SEAB-1': {mw: 100, met: 49, offer: 20, bid: -8}, 'T_SEAB-2': {mw: 60, met: 0}};
+  try {
+    const p = await openPage({url: 'https://example.test/?p=overview', wrapFetch: f => (url, init) => /reference\/bmunits/.test(url) ? Promise.resolve({ok: true, status: 200, json: async () => ({data: [...REF, {...REF[0], elexonBmUnit: 'T_SEAB-2', nationalGridBmUnit: 'SEAB-2'}]})}) : f(url, init)}), {w, T, $, text, until, errors} = p;
+    T.openAsset('SEAB'); await until(() => !T.getAP().busy);
+    const sec = () => $('#ap-pm').closest('section');
+    assert.equal(T.PM.S.SEAB, undefined, 'nothing is asked for until the button is pressed');
+    sec().querySelector('[data-pm]').click(); await until(() => T.PM.S.SEAB?.R || T.PM.S.SEAB?.err); assert.equal(T.PM.S.SEAB.err, undefined);
+    const {R, L} = T.PM.S.SEAB, near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} is not ${b}`);
+    // seven settled days, none from the early run
+    assert.equal(L.length, 7); assert.ok(L.every(x => x[1] === 'SF')); assert.ok(L.at(-1)[0] <= new Date(Date.now() - 20 * 864e5).toISOString().slice(0, 10));
+    near(R.T.plan, 7 * 48 * 50); near(R.T.up, 7 * 20); near(R.T.dn, -7 * 8); near(R.T.exp, 7 * (2400 + 12)); near(R.T.met, 7 * 48 * 49);
+    near(R.T.miss, 7 * (47 + 13)); near(R.share, 60 / 2412); assert.equal(R.two, false);
+    // the unit read as zero all day is left out of both sides, and named
+    assert.equal(R.out.length, 7); assert.ok(R.out.every(x => x.u === 'T_SEAB-2'));
+    const t = text(sec()); assert.match(t, /It planned 16,800 MWh\. NESO's instructions added 84 MWh net, leaving 16,884 MWh expected\. The meter read 16,464 MWh, 2\.5% less than expected\./);
+    assert.match(t, /7 unit-days left out because the meter reading was zero all day although output was expected, so it may be missing \(T_SEAB-2\)/);
+    assert.ok($('#cPm')); assert.ok($('#asset [data-ds=elx-meter]'));
+    const rep = T.assetReport(T.assetProfile('SEAB'), null); assert.match(rep, /<h2>Planned and metered output<\/h2>/); assert.ok(Object.values(T.repAudit(rep)).every(Boolean));
+    // no reading at all, or no plan: left out, never zero; a small plan with a zero reading is kept
+    const F = {P: {'A|d|1': 9, 'B|d|1': 2, 'C|d|1': 7}, R: {'B|d|1': 0, 'D|d|1': 4}, O: {}, B: {}}, X = T.pmBuild(['A', 'B', 'C', 'D'], ['d'], F);
+    assert.deepEqual([...X.out.map(x => x.u + ': ' + x.why)], ['A: no meter reading', 'C: no meter reading', 'D: no plan']); assert.equal(X.T.plan, 2); assert.equal(X.T.met, 0);
+    assert.match(T.pmSay(T.pmBuild(['A'], ['d'], F)), /no plan and meter reading to compare/);
+    assert.deepEqual(errors, []); w.close();
+  } finally { METER = null; }
+});
+
+test('plan against meter: the largest batteries and wind farms on How we check figures, with a CSV, and a failure in words', async () => {
+  METER = {'T_COALB-1': {mw: sp => sp <= 8 ? -100 : sp <= 14 ? 100 : 0, met: sp => sp <= 8 ? -52 : sp <= 14 ? 48 : 0}};
+  try {
+    const p = await openPage({url: 'https://example.test/?p=checks'}), {w, T, $, text, until, errors, blobText} = p;
+    await until(() => $('#ck7')); assert.equal(T.PM.ck, null);
+    $('[data-ckact=meter]').click(); await until(() => T.PM.ck && !T.PM.ck.busy); assert.equal(T.PM.ck.err, undefined);
+    const x = T.PM.ck.batt.find(b => b.k === 'COALB'); assert.equal(T.PM.ck.batt.length, 1, 'only those with something to compare'); assert.ok(x.R.two);
+    assert.deepEqual([x.R.T.eOut, x.R.T.eIn, x.R.T.mOut, x.R.T.mIn].map(Math.round), [2100, 2800, 2016, 2912]);
+    const row = [...w.document.querySelectorAll('#ckPmB tbody tr')].find(r => r.querySelector('[data-asset=COALB]')); assert.deepEqual([...row.children].slice(1, 5).map(text), ['2,100', '2,016', '2,800', '2,912']);
+    assert.equal(text($('#ckPmB')).includes('undefined'), false);
+    $('[data-ckact=metercsv]').click(); const c = await blobText(); assert.match(c, /battery,COALB,.*,336,/); assert.match(c, /# Data status/);
+    assert.deepEqual(errors, []); w.close();
+    const q = await openPage({url: 'https://example.test/?p=checks', status: u => /B1610/.test(u) ? 404 : 200}); await q.until(() => q.$('#ck7'));
+    q.$('[data-ckact=meter]').click(); await q.until(() => q.T.PM.ck?.err); assert.match(q.text(q.$('#ck7')), /The comparison did not load:/); assert.ok(!q.$('[data-ckact=meter]').disabled); q.w.close();
+  } finally { METER = null; }
 });

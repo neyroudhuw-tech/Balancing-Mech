@@ -4,6 +4,11 @@ Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
 Last updated: 28 December 2026, with the new look.
 
+**Planned output against the meter (28 December 2026):** every station's profile, and How we check figures for the largest
+batteries and wind farms, compare plan plus NESO's instructions with metered output (Elexon B1610) over the latest seven
+settled days. Checked against live data and a separate calculation for Seagreen, Coalburn and Beatrice. Outstanding: whether
+Battery revenue's wholesale estimate should use meters, which would lower it.
+
 ## Current position
 
 | Work package | Status |
