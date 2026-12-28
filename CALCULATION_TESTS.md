@@ -44,6 +44,7 @@ day". It runs on the fake Elexon day and checks the following.
 | 1–3 | "how we check figures" (two tests) | One station's offers recalculated from the fake records alone, by unit and half-hour, to its owners and the day; each automatic check passing and failing; every count against the data |
 | – | "gas link: what NESO paid gas plants" | Three made-up days added up by hand, weighted by MWh; a day with no gas price and a day with no record left out of the sums. On real data (74 days to 13 December 2026) a separate sum in Python agreed: £1,162.6m paid, 3,769 GWh, £549.0m of fuel |
 | 10–11 | "wasted wind" and `carbon.json` in `test/pages.test.mjs` | Four units with known volumes, added up by hand: wind saves no CO₂, matching never uses more than was turned up, up less down; two saved days with one missing. On real data (88 days to 27 December 2026) a separate sum in Python agreed, and Scotland's wind to 25 December is the Case study's 3,821 GWh |
+| – | `test/limits.test.mjs` and "grid limits" | A day 3,000 MW over its limit and 1,000 over the usual one splits 72,000 MWh exactly; stand-in limits, a day published twice, the October hour and a missing day; exactly 25% counts and 24.98% doesn't. On real data (to 25 December 2026) a separate sum in Python gave the same days for all six boundaries |
 | Catalogue | "data catalogue (WP-018)" | Every `CALCS` entry names real datasets and products; every `FIN` term is a calculation |
 
 ## Checked on real data (not in the suite)
