@@ -197,6 +197,10 @@ test('pages: the latest day, a missing day, stations, the league, sitemap, RSS a
   for (const f of ['day/latest', 'day/..%2Findex', 'day/2026-12-02x']) assert.notEqual((await get(`/data/${f}.json`)).text, 'null', f);
   r = await get('/robots.txt');
   assert.match(r.text, /Sitemap: https:\/\/constraintiq\.uk\/sitemap\.xml/);
+  r = await get('/.well-known/security.txt');
+  assert.match(r.text, /^Contact: mailto:enquiries@constraintiq\.uk\nExpires: \d{4}-\d\d-\d\dT00:00:00Z\n/);
+  // it must not go out of date unnoticed: check the address still works, then move SECURITY_TXT_ENDS on
+  assert.ok(Date.parse(r.text.match(/Expires: (\S+)/)[1]) > Date.now() + 14 * 864e5, 'security.txt is about to expire');
 });
 
 test('pages: preview cards, and the dashboard previews the day it opens on', async () => {

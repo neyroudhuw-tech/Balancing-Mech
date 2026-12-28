@@ -57,3 +57,17 @@ pull request each. Each row is added when its step is done.
 | 3. Only our scripts run | The page's policy names its four scripts by fingerprint instead of allowing any inline script, refuses `on…` attributes, and names the site's own `workers.dev` address instead of all of them. This replaces WP-027's "Removing 'unsafe-inline'" under Not done. |
 | 4. Safer keys | In a browser, the ENTSO-E token, the national keys and the Claude key are forgotten when the tab closes unless the user ticks "Remember on this device". One button clears every saved key, in other open tabs too. The page warns about shared computers and extensions. Keys saved before keep working until removed. The desktop app is unchanged. This replaces the "Browser storage" row above. |
 | 5. Fairer proxy | Each visitor has their own share of the proxy's limits, so one can't hold up the rest. Only the site's own pages may use it, not pages on localhost. Large requests are refused, a source can't redirect a key to another address, a ZIP answer has a size cap, and request logs are off. The GitHub Pages copy is retired: its address sends visitors on to constraintiq.uk. The rate rule for `/proxy/*` in Cloudflare is a dashboard setting. |
+
+## Review of 28 December 2026
+
+The code, the live site, the dependencies and everything added since 23 December (the visitors page, saved days, the grid
+map, films, free downloads, local plans, headroom, the case study) were checked again. Every menu page was opened on the
+live site with hostile text in every link setting: nothing ran and nothing became markup.
+
+| Area | Finding | Done |
+|---|---|---|
+| Links | A link setting was checked against tables that also answer to names every JavaScript object has, so a made-up one could be accepted and remembered. | Those tables (`bare`) now hold only what they list, for links and for choices saved earlier. |
+| Films | The Worker read a whole film into memory to answer for part of it. A Worker has 128 MB for everybody it is serving. | It passes the part on as it reads (`part` in `worker/films.mjs`). |
+| Downloads | Words from a source could begin with a character a spreadsheet runs as a formula. | `csvSafe` puts an apostrophe first; figures are unchanged. |
+| Daily jobs | Packages' install scripts ran in jobs that can write to the repository, with the token left on disk. | No install scripts, and only the step that pushes is given the token. |
+| Reporting a fault | There was no standard place saying where to report one. | `/.well-known/security.txt`. A test fails two weeks before it goes out of date. |

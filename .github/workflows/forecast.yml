@@ -22,11 +22,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          # the token is given only to the step that pushes, not left where the packages can read it
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      # no package's own install script runs here: the daily jobs need none, and this job can write to the repository
+      - run: npm ci --ignore-scripts
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
       - name: Check out the forecasts branch
@@ -40,10 +43,12 @@ jobs:
           fi
       - run: node scripts/forecast-daily.mjs track/forecasts.csv
       - name: Commit and push
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cd track
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add forecasts.csv
           git diff --cached --quiet || git commit -m "Forecast for $(date -u -d tomorrow +%F)"
-          git push origin forecasts
+          git push "https://x-access-token:$TOKEN@github.com/${{ github.repository }}.git" forecasts

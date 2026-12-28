@@ -162,6 +162,8 @@ export function rss(idx) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>ConstraintIQ: each day in balancing</title><link>${SITE}/</link><description>Who Great Britain's grid paid to balance it each day, from Elexon and NESO data.</description><language>en-gb</language>${idx.slice(0, 30).map(item).join('')}</channel></rss>`;
 }
 
+// security.txt counts as out of date after this: check the address still works, then move it on
+export const SECURITY_TXT_ENDS = '2027-12-01';
 const PAGE_CSP = "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 
 // the routes; null when the path isn't one of these
@@ -171,6 +173,8 @@ export async function pages(req, env) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return null;
   const csp = r => { r.headers.set('content-security-policy', PAGE_CSP); return r; };
   if (p === '/robots.txt') return new Response(`User-agent: *\nAllow: /\nDisallow: /proxy/\nSitemap: ${SITE}/sitemap.xml\n`, {headers: {'content-type': 'text/plain; charset=utf-8'}});
+  // where to report a security fault (RFC 9116); it asks for a new date at least once a year
+  if (p === '/.well-known/security.txt') return new Response(`Contact: mailto:enquiries@constraintiq.uk\nExpires: ${SECURITY_TXT_ENDS}T00:00:00Z\nPreferred-Languages: en\nCanonical: ${SITE}/.well-known/security.txt\n`, {headers: {'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=86400'}});
   // the saved days' headlines, for the dashboard's brief
   if (p === '/data/index.json') {
     const idx = await snap(env, '/index.json');
