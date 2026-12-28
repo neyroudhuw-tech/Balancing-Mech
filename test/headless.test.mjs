@@ -225,7 +225,7 @@ async function openPage(opts = {}) {
   virtualConsole.on('error', m => logs.push(String(m)));
   virtualConsole.on('jsdomError', e => errors.push(e.message));
   const dom = new JSDOM(opts.html || html, {url: opts.url || 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(w) {
-    w.__bmwTest = {saved: !!opts.saved, timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, f48: !!opts.f48, ranges: !!opts.ranges, watch: !!opts.watch, chk: !!opts.chk, c24: !!opts.c24, skips: !!opts.skips, demDays: opts.demDays, demFc: opts.demFc};
+    w.__bmwTest = {saved: !!opts.saved, gas: !!opts.gas, timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, f48: !!opts.f48, ranges: !!opts.ranges, watch: !!opts.watch, chk: !!opts.chk, c24: !!opts.c24, skips: !!opts.skips, demDays: opts.demDays, demFc: opts.demFc};
     if (opts.bmw) w.bmw = opts.bmw(w);
     w.ResizeObserver = class { observe() {} disconnect() {} };
     // WebCrypto and text encoding, as browsers have them (Pro keys are checked with Ed25519)
@@ -7232,6 +7232,52 @@ test('gas link: the page adds up the daily prices, says what it can and cannot s
   assert.equal(m.reduce((a, x) => a + x.days, 0), 712); assert.equal(m.at(-1).month, '2026-12'); assert.equal(m.at(-1).days, 13);
   assert.ok($('#pgGas .prodlink [data-prod=gaslink]'));
   assert.deepEqual(p.errors, []);
+});
+
+// three days with a gas price (45 to 51 a MWh) and one still waiting for it; a day whose stack did not load has no mix
+const GUP_FILE = (() => {
+  const g = D => +GAS_CSV.split('\n').find(l => l.startsWith(D)).split(',')[3];
+  const days = [['2026-12-10', [1000, 50, 200000, 9000]], ['2026-12-11', [3000, 50, 660000, 9000]], ['2026-12-12', null], ['2026-12-13', [500, 0, 500000, 0]], ['2026-12-15', [100, 0, 30000, 0]]].map(([D, mix]) => ({D, mix, h: {}}));
+  const f = [1000 * g('2026-12-10') + 3000 * g('2026-12-11') + 500 * g('2026-12-13'), 4500];
+  return {days, fuel: f[0] * 2 / f[1], file: {v: 1, a: '2026-12-10', b: '2026-12-15', missing: [], days}};
+})();
+test('gas link: what NESO paid gas plants to turn up beside their fuel cost, weighted by MWh', async () => {
+  const p = await openPage({url: 'https://example.test/?p=gaslink', text: gasFile('/snapshots/gaslink.csv'), open: url => url.endsWith('/snapshots/findings.json') ? GUP_FILE.file : null}), {w, T, $, text} = p;
+  await until(() => $('#cGlUp'));
+  const S = T.gupSum(T.gupRows());
+  assert.equal(S.n, 3, 'the day with no gas price and the day with no record are left out');
+  assert.equal(S.mwh, 4500); assert.equal(S.gbp, 1360000);
+  assert.ok(Math.abs(S.paid - 1360000 / 4500) < 1e-9); assert.ok(Math.abs(S.fuel - GUP_FILE.fuel) < 1e-9);
+  assert.equal(T.gupRows().length, 4); assert.ok(Number.isNaN(T.gupRows().at(-1).fuel)); assert.equal(T.gupRows().at(-1).paid, 300);
+  const t = text($('#glBody'));
+  assert.match(t, /The difference is not profit/); assert.match(t, /50% efficiency is our assumption/); assert.match(t, /The last 1 day has no gas price yet/);
+  assert.match(t, /The latest is £\d\d\.\d\d\/MWh, about \d+p a therm/);
+  assert.ok($('#glBody a[href="https://tradingeconomics.com/commodity/uk-natural-gas"]'));
+  assert.equal(w.document.querySelectorAll('#glBody h2').length, 8);
+  const d = T.PRODUCTS.find(x => x.id === 'gaslink').detail.rows(), r = d.find(x => x.date === '2026-12-11');
+  assert.equal(r.gas_turned_up_mwh, 3000); assert.equal(r.gas_turn_up_gbp_mwh, 220); assert.equal(r.fuel_cost_50_gbp_mwh, r.gas_gbp_mwh * 2); assert.ok(Number.isNaN(d[0].gas_turned_up_mwh));
+  assert.deepEqual(p.errors, []);
+  w.close();
+  // the record fails: the section says so, and the rest of the page stays
+  const b = await openPage({url: 'https://example.test/?p=gaslink', text: gasFile('/snapshots/gaslink.csv')});
+  await until(() => b.$('[data-gl="gup"]')); assert.match(b.text(b.$('#glBody')), /each day did not load/); assert.ok(b.$('#glYears'));
+  assert.deepEqual(b.errors, []);
+  b.w.close();
+});
+
+test('command centre: the latest gas price, its date and its move over a week', async () => {
+  const p = await openPage({url: 'https://example.test/?p=overview', gas: true, text: gasFile('/snapshots/gaslink.csv')}), {w, T, $, text} = p;
+  await until(() => /a therm/.test(text($('#ccGas'))));
+  const L = T.glLast(); assert.equal(L.D, '2026-12-13'); assert.ok(Math.abs(L.wk) < 1e-9, 'the made-up price repeats every seven days');
+  assert.ok(Math.abs(L.th - L.g * 2.93071) < 1e-9);
+  assert.match(text($('#ccGas')), /13 Dec 2026, the latest published\): £\d\d\.00\/MWh, about \d+p a therm, level with a week earlier/);
+  assert.equal($('#ccGas a').getAttribute('href'), 'https://tradingeconomics.com/commodity/uk-natural-gas');
+  $('#ccGas [data-pg-go=gaslink]').click(); assert.equal(T.PAGE(), 'gaslink'); assert.ok($('#glBal'));
+  assert.deepEqual(p.errors, []);
+  w.close();
+  const b = await openPage({url: 'https://example.test/?p=overview', gas: true});
+  await until(() => /did not load/.test(b.text(b.$('#ccGas')))); assert.doesNotMatch(b.text(b.$('#ccGas')), /NaN|£/);
+  b.w.close();
 });
 
 test('gas link: falls back to the copy on main, and says so when neither loads', async () => {

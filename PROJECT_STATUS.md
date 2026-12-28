@@ -1267,3 +1267,13 @@ the last 30 days or one day. Linked from Home, the Fuel mix section and the menu
 - Not all turn-up replaces wind, so the wind's figure and all balancing's are shown apart.
 - The battery replay on Where to build now uses the same rate for gas (394 grams, was 370), so its CO₂ is about 6% higher.
 - Not checked: a real phone, the Windows app.
+
+## Gas price against the turn-up price (28 December 2026)
+
+Gas link sets what NESO paid gas plants to turn up beside an estimate of their fuel cost, day by day since 1 October 2026.
+The Command Centre shows the latest gas price, its date and its change over a week, with a link to today's market price.
+
+- Fuel assumes a plant that turns 50% of the gas into power. Carbon, start and running costs are left out: no free daily carbon price was found.
+- ONS publishes the gas price some days late, so the latest days have a price paid and no fuel cost.
+- Trading Economics is linked, never copied: its prices are all rights reserved.
+- Not checked: a real phone, the Windows app.
