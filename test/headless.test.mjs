@@ -3617,7 +3617,8 @@ test('admin: batteries get an owner suggestion from the planning database, check
   assert.match(T.suggestOwner('Statera Energy & Dollymans Storage'), /^Statera Energy/, 'the group already in the map');
   assert.equal(T.suggestOwner('SSE Renewables'), 'SSE');
   assert.equal(T.suggestOwner('Constantine Energy Storage ltd'), 'Constantine Energy Storage');
-  assert.equal(T.suggestOwner('Gresham House Asset Management Limited'), 'Gresham House Asset Management');
+  assert.equal(T.suggestOwner('Gresham House Asset Management Limited'), 'Gresham House Energy Storage Fund', 'the group already in the map');
+  assert.equal(T.suggestOwner('Exampleco House Asset Management Limited'), 'Exampleco House Asset Management');
   assert.match(text($('#adBody')), /Batteries with a suggested owner/);
   T.BATT.TESLB = SOME_BESS;
   w.document.querySelector('li.pick[data-k=TESLB]').click();
