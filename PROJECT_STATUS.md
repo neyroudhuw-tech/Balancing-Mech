@@ -50,7 +50,7 @@ Windows computer.
 | WP-030 Admin Improvements | Complete, merged to main (PR 57) |
 | WP-031 Page-by-page Regression Testing | Complete, merged to main (PR 58) |
 | WP-032 End-to-end User Journeys | Complete, merged to main (PR 59) |
-| WP-033 Performance and Accessibility | Complete on the branch; awaiting merge (docs/PERFORMANCE_AND_ACCESSIBILITY.md) |
+| WP-033 Performance and Accessibility | Complete, merged to main (docs/PERFORMANCE_AND_ACCESSIBILITY.md) |
 
 ## Completed tasks
 
@@ -715,7 +715,7 @@ and liability, each with what needs a qualified solicitor. Findings for the owne
 
 - Elexon and NESO allow commercial use with their credit; all 10 NESO datasets used carry the NESO Open Data Licence.
 - Nord Pool's UMM terms forbid making its messages available on a website without written consent; the Europe page
-  shows them on the public site through the proxy.
+  showed them on the public site through the proxy (taken off 28 December 2026).
 - Open-Meteo's free API is for non-commercial use only: a paid Pro would need its paid plan (or no weather in Pro).
 - Octopus publishes no API terms; its website terms forbid redistributing content without consent.
 - The privacy page does not name the operator, a lawful basis or how to exercise rights; the repository is public with
@@ -936,7 +936,7 @@ The master order holds, with these adjustments found by the audit:
 ## Next recommended task
 
 All 33 work packages are done. Next, in the owner's order: the open decisions (D2 to D6 in
-`docs/SUBSCRIPTION_ARCHITECTURE.md`, Nord Pool's messages on the public site, a solicitor's review of
+`docs/SUBSCRIPTION_ARCHITECTURE.md`, a solicitor's review of
 `LEGAL_AND_LICENSING_REVIEW.md`); a screen-reader pass (NVDA or VoiceOver) and a check of the desktop app on Windows;
 and making the 48h forecast test independent of the clock.
 
@@ -1289,3 +1289,13 @@ The Command Centre shows the latest gas price, its date and its change over a we
 - ONS publishes the gas price some days late, so the latest days have a price paid and no fuel cost.
 - Trading Economics is linked, never copied: its prices are all rights reserved.
 - Not checked: a real phone, the Windows app.
+
+## Nord Pool's outage messages taken off (28 December 2026)
+
+The owner's decision: Nord Pool's terms ask for its written consent to show its outage messages on a website, and
+ConstraintIQ does not have it.
+
+- Gone from the site and the desktop app's code: the panel, its line under Signs of strain, the data product, the dataset,
+  the credit, and the proxy and desktop routes that fetched them. The Europe page says they are not available.
+- An old link to the data product opens that note. Every other European source is unchanged.
+- Desktop copies installed before this still fetch them until updated.

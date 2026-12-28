@@ -185,7 +185,7 @@ Excluded from the API, and from every paid export:
 
 From WP-028:
 - an Open-Meteo paid plan (or R5);
-- consent from Nord Pool, or its panel kept off the public site;
+- consent from Nord Pool, if its messages are ever to come back (taken off 28 December 2026);
 - an answer on Octopus;
 - a decision on trading as an individual or a company;
 - VAT position;

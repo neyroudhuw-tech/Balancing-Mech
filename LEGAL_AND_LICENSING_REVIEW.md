@@ -12,7 +12,7 @@ Prepared 21 December 2026 for ConstraintIQ (constraintiq.uk) and its desktop app
 | Privacy | No cookies unless the visitor agrees to Google Analytics (28 December 2026), no accounts, no customer records; a hashed daily count of visits, pages opened and whether somebody used them; keys kept in the browser | Legal review of the UK GDPR points in §3 |
 | Elexon and NESO (the core GB data) | Both licences allow commercial use with a credit and no suggestion of endorsement. All 10 NESO datasets used carry the NESO Open Data Licence (checked today) | Credit now carried in every data product download (changed in this package) |
 | Open-Meteo | The free API is for non-commercial use only | A paid plan, or a decision, before any subscription or advertising |
-| Nord Pool UMM | Its terms forbid making the content available on a website without written consent | Legal review, and Nord Pool's consent or switching the panel off on the public site |
+| Nord Pool UMM | Its terms forbid making the content available on a website without written consent | Settled 28 December 2026: the panel, data product and proxy route were removed everywhere. Bringing them back needs Nord Pool's consent |
 | Octopus Energy | No API terms; its website terms forbid redistributing content without consent | Legal review or Octopus's consent |
 | ENTSO-E | Restricted items fetched only with each user's own token; downloads locked on the public site | Keep as is; legal review before any republishing |
 | Other European sources | Several unsettled (Elia, ODRÉ/RTE, REE, TenneT, Netztransparenz) | Check each before commercial use |
@@ -85,7 +85,7 @@ Checked 21 December 2026 unless dated otherwise. "Credit in product" means the c
 | Natural Earth | Public domain | Allowed | None | Credited anyway | OK |
 | Inter, Space Grotesk | SIL Open Font License | Allowed | Keep the licence with the fonts | `app/fonts/` | OK |
 | Octopus Energy API | No published API terms. Its website terms: you must not "sell, licence, distribute or otherwise make available the content of our website" without consent | Unclear | None stated | Named on About page | **Legal review**: each visitor's browser fetches the tariffs, nothing is stored or resold, but the site shows them |
-| Nord Pool UMM | REMIT UMM services general terms (19 Nov 2024): access by agreement; content may be used for trading and analysis or research, but not republished or made "available on any website or service" without written consent | Not without consent | Keep proprietary notices | Named on About page | **Legal review, highest priority**: the Europe page shows the messages, through the site's own proxy on the public site |
+| Nord Pool UMM | REMIT UMM services general terms (19 Nov 2024): access by agreement; content may be used for trading and analysis or research, but not republished or made "available on any website or service" without written consent | Not without consent | Not used | None needed | **Not used since 28 December 2026**: the site and the desktop app no longer fetch or show the messages |
 | ENTSO-E | Free re-use list (18 Oct 2023) items CC BY 4.0; day-ahead prices, actual load, generation and outages need the primary owner's agreement to re-use | Partly | CC BY credit | About page, Europe page | OK as built: fetched with each user's own token for their own viewing; Europe downloads are locked on the public site (`lockedFor`); not in the daily pages. **Legal review** before any screenshot, report or paid feature republishes the restricted items |
 | Energinet, SMARD, Fingrid | CC BY 4.0 (checked 2026-12-14) | Allowed | Their credit lines | About page | OK |
 | Elia, ODRÉ/RTE éCO2mix, REE, TenneT, Netztransparenz | Not settled (checked 2026-12-14) | Unknown | | Named on About page | Check each before commercial use |
@@ -97,10 +97,10 @@ Checked 21 December 2026 unless dated otherwise. "Credit in product" means the c
 What the site redistributes, and on what basis:
 - **Daily pages, RSS, `/data/index.json`, league tables** (served by the Worker from the `snapshots` branch): built only from Elexon, NESO and Carbon Intensity data, all of which allow redistribution with credit. Every page carries the credits.
 - **Data product downloads** (GB): locked on the public site (`DL_LOCK`), with a note asking visitors to email for access. The note, and Pro's planned "every Great Britain data product download", make the downloads part of a possible commercial offer. Products built on Open-Meteo (`demand`, `demfc`, the forecasts) would then be commercial use of the free API.
-- **Europe**: never part of Pro, and downloads stay locked on the public site, because of ENTSO-E's terms. The Nord Pool panel and the unsettled national sources are shown on the public site through the proxy (see §4).
+- **Europe**: never part of Pro, and downloads stay locked on the public site, because of ENTSO-E's terms. The unsettled national sources are shown on the public site through the proxy (see §4).
 - **Octopus tariffs**: shown on the public site, fetched by each browser.
 
-**Legal review:** whether showing Nord Pool's messages and Octopus's tariffs on the public site is allowed without consent, and whether "fetched by the visitor's own browser, stored by no one" changes that. Product options, for the owner to choose after advice: ask Nord Pool and Octopus for consent; show those panels only in the desktop app (as Energinet and Nord Pool already are without a proxy); or remove them.
+**Legal review:** whether showing Octopus's tariffs on the public site is allowed without consent, and whether "fetched by the visitor's own browser, stored by no one" changes that. Product options, for the owner to choose after advice: ask Octopus for consent; show the tariffs only in the desktop app; or remove them. (Nord Pool's messages were removed on 28 December 2026.)
 
 ## 6. Derived-data rights
 

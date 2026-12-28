@@ -204,7 +204,7 @@ if (!app.requestSingleInstanceLock()) {
     try { return await europe.query(params, euTok.get(), { limit: euLimit }); }
     catch (e) { return { error: e.message, code: e.code || '' }; }
   });
-  // open European sources that send no CORS headers (Energinet, Nord Pool's outage messages): no token involved
+  // open European sources that send no CORS headers (Energinet): no token involved
   const openLimit = europe.limiter(120, 4);
   handle('bmw:euOpen', async (_e, src, p, q) => {
     try { return await europe.openJson(src, p, q, { limit: openLimit }); }
