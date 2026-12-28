@@ -3613,7 +3613,8 @@ test('map: batteries only, in the money views and the live view', async () => {
 test('admin: batteries get an owner suggestion from the planning database, checked before saving', async () => {
   const p = await openAdmin(), {$, w, text, T} = p;
   assert.equal(T.suggestOwner('Zenobe Energy Limited'), 'Zenobē', 'matches an existing group despite the accent');
-  assert.equal(T.suggestOwner('Statera Energy & Dollymans Storage'), 'Statera Energy');
+  assert.equal(T.suggestOwner('Exampleco Energy & Somewhere Storage'), 'Exampleco Energy', 'a company not in the map: its first name, cleaned');
+  assert.match(T.suggestOwner('Statera Energy & Dollymans Storage'), /^Statera Energy/, 'the group already in the map');
   assert.equal(T.suggestOwner('SSE Renewables'), 'SSE');
   assert.equal(T.suggestOwner('Constantine Energy Storage ltd'), 'Constantine Energy Storage');
   assert.equal(T.suggestOwner('Gresham House Asset Management Limited'), 'Gresham House Asset Management');

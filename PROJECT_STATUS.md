@@ -1267,3 +1267,16 @@ the last 30 days or one day. Linked from Home, the Fuel mix section and the menu
 - Not all turn-up replaces wind, so the wind's figure and all balancing's are shown apart.
 - The battery replay on Where to build now uses the same rate for gas (394 grams, was 370), so its CO₂ is about 6% higher.
 - Not checked: a real phone, the Windows app.
+
+## Battery owners (28 December 2026)
+
+Batteries with no owner went from 93 of 113 to 25, and from 73% to 6% of what batteries earned from 28 November to
+27 December 2026. Nothing about the payments changed, only which owner group they are shown under.
+
+- Sources: the Capacity Market register (NESO Open Data Licence), the owners' own announcements and trade press, and
+  Companies House for facts about companies. The company that trades a battery was never taken as its owner.
+- Statera and Ares are one joint group for Thurrock and Dollymans, because Ares's stake is not published.
+- Left unmapped, with the reason: Clay Tye, Contego and Holes Bay (FRV's and its partner's shares not published), Larks Green
+  (joint venture, a sale pending), KXP Immingham, Nursling, Tollgate and Cuxton (evidence conflicts or is partial), Redfield
+  Road, GRFLB and Hutton (only the trader is known), Swangate and smaller units.
+- To recheck: the TagEnergy sale, the Larks Green sale, and who owns Bess Holdco Limited (40% of Chapel Farm and Jamesfield).

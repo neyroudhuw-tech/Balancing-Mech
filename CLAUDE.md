@@ -147,6 +147,7 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
   - Marchwood is tolled to SSE.
   - TRIG's 17.5% of Beatrice is being sold to Equitix.
   - Sutton Bridge's ultimate owner is not confirmed.
+  - Batteries (28 December 2026): 88 of 113 mapped. A trader or optimiser is never the owner. Where co-owners' shares are not published, one joint group carries the row (Statera Energy and Ares). Left unmapped on purpose: `CLAYB`, `CONTB`, `BHOLB`, `LARKB`, `STALB`, `NURSB`, `TOLLB` and others (thin or conflicting evidence; see `PROJECT_STATUS.md`).
   - Uniper is about 99% owned by the German state.
   - Cashflow is not profit.
 - Reference workbook with winter 2026/27 totals and sources: https://claude.ai/artifact/U1D4dLejf9D397CBLx27H3
