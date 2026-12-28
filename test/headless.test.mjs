@@ -440,7 +440,9 @@ test('battery downloads: free on the public site for the last 30 days, locked fo
     // the other battery-related products are as they were
     T.openProduct('batteries'); assert.ok(pr.querySelector('[data-pact=dl-summary].locked')); assert.match(text(pr), /Unlock downloads/);
     // the way back loads the last 30 days
-    T.openProduct('battrev'); $('#pLock [data-br30]').click(); await until(() => T.BR.busy);
+    T.openProduct('battrev'); $('#pLock [data-br30]').click();
+    // wait for the dates, not for BR.busy: on a quick machine the load is over between two looks
+    await until(() => T.BR.a === T.shift(T.londonToday(), -30) && T.BR.b === T.shift(T.londonToday(), -1));
     assert.equal(T.BR.a, T.shift(T.londonToday(), -30)); assert.equal(T.BR.b, T.shift(T.londonToday(), -1));
     await until(() => !T.BR.busy, 20000);
     assert.deepEqual(errors, []);
