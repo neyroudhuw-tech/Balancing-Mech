@@ -111,3 +111,6 @@ These were consistent. Only the batteries' measure is called revenue.
 
 These were consistent. Price is always stack value ÷ stack volume, and the indicative-volume pages say they use a
 different Elexon dataset.
+
+Settled totals (`stOf`, `stGap`, `stSum`, `stMoves`; `totals` in `scripts/settled-daily.mjs`) set Elexon's Total System BM
+Cashflow, added up by day and run, beside the site's `cfOff + cfBid`: the whole system only, before NESO's trades.

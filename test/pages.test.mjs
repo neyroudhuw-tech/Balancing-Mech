@@ -105,6 +105,7 @@ test('pages: the preview card escapes names', () => {
 const A = aggregate(DAYS), files = {'/index.json': A.index, '/league.json': A.league, '/stations.json': A.stations, '/owners.json': {v: 1}, '/owners/2026-12-01.json': {v: 1, b: '2026-12-01'}, '/findings.json': findingsFile(DAYS, 'T'), '/carbon.json': carbonFile([{D: '2026-12-02', n: 1}, {D: '2026-11-30', n: 2}, {D: '2026-09-30', n: 3}], 1, 'T')};
 for (const d of DAYS) files[`/days/${d.D}.json`] = d;
 for (const x of A.each) files[`/stations/${safeKey(x.k)}.json`] = x;
+files['/settled.csv'] = 'date,indicative,ii,sf,r1,r2,r3,rf,df\n2026-12-01,1000000,900000,1040000,,,,,\n2026-12-02,,900000,,,,,,\n';
 // one of the five plain copies is saved, the others not yet
 files['/plain/siting.json'] = {v: 1, made: '2026-12-03T08:00Z', to: '2026-12-02', h1: 'Where a battery <could> go', lede: 'Region by region.', keys: [{l: 'Paid to turn down', v: '£62.7m', s: 'a year $1'}], card: true, html: '<section><h2>By region</h2><p>North Scotland: £49m.</p></section>'};
 const SITE_FILE_WHOLE = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8'), SITE_FILE = SITE_FILE_WHOLE.replace(/<body[^]*/, m => m.slice(0, m.indexOf('>') + 1) + '<main>the app</main></body></html>');
@@ -117,7 +118,7 @@ async function get(path, h = {}) {
     if (!u.startsWith('https://snap.test/')) throw new Error('unexpected fetch ' + u);
     const p = u.slice('https://snap.test'.length);
     if (p === '/og/2026-12-02.png' || p === '/og/page/siting.png') return new Response(PNG);
-    return files[p] ? new Response(JSON.stringify(files[p])) : new Response('404', {status: 404});
+    return files[p] ? new Response(typeof files[p] === 'string' ? files[p] : JSON.stringify(files[p])) : new Response('404', {status: 404});
   };
   try {
     const env = {SNAP_URL: 'https://snap.test', ASSETS: {fetch: async req => {
@@ -218,6 +219,12 @@ test('pages: preview cards, and the dashboard previews the day it opens on', asy
   r = await get('/');
   assert.match(r.text, /og\/day\/2026-12-02\.png/, 'the latest day');
   assert.doesNotThrow(() => dayPage(DAYS[0], []));
+  // settled or not, said on the day's page, and only of the whole system
+  r = await get('/day/2026-12-01');
+  assert.match(r.text, /In its first bill \(SF\), the Balancing Mechanism's net cost for the whole system was <b>£1\.04m<\/b>, against <b>£1\.00m<\/b>/);
+  assert.match(r.text, /every station and owner figure on this page is still indicative/);
+  r = await get('/day/2026-12-02');
+  assert.match(r.text, /there is no settled total here for this day yet/);
 });
 
 // the head and plain copy the Worker sends with a link, as a reader that runs no script gets them

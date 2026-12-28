@@ -3,7 +3,7 @@
 How ConstraintIQ says what kind of figure it is showing and where it came from. The code is in `app/index.html`
 (`DQ`, `DS_ST`, `PROD_DQ`, `prodDq`, `dqRec`, `dqHtml`); the tests are the headless "data status labels (WP-024)" and "mapped owners" tests.
 
-## The seven labels
+## The eight labels
 
 | Label | Meaning | Examples |
 |---|---|---|
@@ -12,6 +12,7 @@ How ConstraintIQ says what kind of figure it is showing and where it came from. 
 | ESTIMATED | Worked out from other data or a model, not measured or published as such. | Battery revenue's wholesale stream, Elexon's solar estimate, carbon intensity, past weather |
 | FORECAST | Published before the event (a forecast or a plan); not an outturn. | Demand, wind and solar forecasts, de-rated margins, boundary forecasts, physical notifications, draft BSUoS rates |
 | MAPPED | Joined to the figures by ConstraintIQ: owner groups come from its owner map, not from Elexon or NESO. | Owner groups, with how they were mapped (checked, by lead party, or from a name) |
+| SETTLED | A total Elexon has settled and companies are billed on (run SF or later). | The whole system's net Balancing Mechanism cost, by day. Never a station or an owner |
 | INFERRED | Deduced by ConstraintIQ from a rule, not recorded by any source. | Owner groups taken from a lead party's name, transmission units' regions, REPD projects' regions |
 | UNVERIFIED | Recorded, but not checked against a source. | Owner map rows by lead party, approximate station sites |
 
@@ -19,7 +20,7 @@ A label is never a score. A dataset or product carries every label its records c
 
 ## Where the labels appear
 
-- **Datasets** (Data products, Datasets tab): each dataset's labels with the reason (`DS_ST`), a legend of all seven
+- **Datasets** (Data products, Datasets tab): each dataset's labels with the reason (`DS_ST`), a legend of all eight
   (`dqLegend`, `#dqLeg`), and `data_status_labels` in the register CSV.
 - **Data products**: the product page's "Data status" row (its datasets' labels plus `PROD_DQ`), `provenance.status`
   in the schema JSON, and `# Data status:` in every product CSV.

@@ -225,7 +225,7 @@ async function openPage(opts = {}) {
   virtualConsole.on('error', m => logs.push(String(m)));
   virtualConsole.on('jsdomError', e => errors.push(e.message));
   const dom = new JSDOM(opts.html || html, {url: opts.url || 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(w) {
-    w.__bmwTest = {saved: !!opts.saved, gas: !!opts.gas, timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, f48: !!opts.f48, ranges: !!opts.ranges, watch: !!opts.watch, limits: !!opts.limits, chk: !!opts.chk, c24: !!opts.c24, skips: !!opts.skips, demDays: opts.demDays, demFc: opts.demFc};
+    w.__bmwTest = {saved: !!opts.saved, gas: !!opts.gas, timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, f48: !!opts.f48, ranges: !!opts.ranges, watch: !!opts.watch, limits: !!opts.limits, chk: !!opts.chk, c24: !!opts.c24, settled: !!opts.settled, skips: !!opts.skips, demDays: opts.demDays, demFc: opts.demFc};
     if (opts.bmw) w.bmw = opts.bmw(w);
     w.ResizeObserver = class { observe() {} disconnect() {} };
     // WebCrypto and text encoding, as browsers have them (Pro keys are checked with Ed25519)
@@ -888,7 +888,7 @@ test('command centre: the dashboard’s first view, with a brief, four figures, 
   assert.equal(w.document.querySelectorAll('#ccPills [data-ccj]').length, 3);
   // WP-004: data status, Today's Grid Intelligence with sources and drill-downs, one set of money terms
   const stat = $('#ccStatus').textContent;
-  assert.match(stat, /Settlement date: /); assert.match(stat, /Indicative settlement/); assert.match(stat, /Every part loaded|Incomplete: /); assert.match(stat, /NESO's total for the day: /);
+  assert.match(stat, /Settlement date: /); assert.match(stat, /INDICATIVE/); assert.match(stat, /Settled total: Not settled yet/); assert.match(stat, /Every part loaded|Incomplete: /); assert.match(stat, /NESO's total for the day: /);
   const finds = [...w.document.querySelectorAll('#ccFind li')];
   // the half-hour and forecast-risk findings appear only when the stack and the forecasts have something to show (this fake day has neither)
   const keys = finds.map(li => li.querySelector('.fk').textContent);
@@ -914,7 +914,7 @@ test('command centre: the dashboard’s first view, with a brief, four figures, 
   assert.deepEqual(tabs, ['cost', 'units', 'batteries', 'bids', 'trades', 'system']);
   const all = [...w.document.querySelectorAll('#pgData>section.band')].map(e => e.id).filter(id => !['hero', 'mapSec', 'cmpSec', 'ownSec', 'alertsBand', 'ccTop', 'ccIntel', 'ccToday', 'viewPh'].includes(id));
   for (const id of all) assert.ok(tabs.includes($('#' + id).dataset.tab), id);
-  assert.deepEqual(on(), ['costSec', 'moneySec', 'spSec']);
+  assert.deepEqual(on(), ['costSec', 'moneySec', 'setSec', 'spSec']);
   $('#ccTabs [data-cct=batteries]').click();
   assert.deepEqual(on(), ['battSec']);
   assert.equal(new URL(w.location.href).searchParams.get('tab'), 'batteries');
@@ -1957,9 +1957,9 @@ test('missing trades show as a dash in Compare days, not £0', async () => {
   p.$('#cmpForm').dispatchEvent(new p.w.Event('submit', {cancelable: true}));
   await p.until(() => !p.$('#cmpGo').disabled);
   const cells = [...p.w.document.querySelectorAll('#cmp tbody tr')].map(r => [...r.cells].map(c => c.textContent));
-  assert.equal(cells[0][4], '£100k');
-  assert.equal(cells[1][4], '–');
+  assert.equal(cells[0][5], '£100k');
   assert.equal(cells[1][5], '–');
+  assert.equal(cells[1][6], '–');
 });
 
 test('league tables open on the days already saved, fetching nothing, and offer to bring them up to date', async () => {
@@ -6409,7 +6409,7 @@ test('consistent exports (WP-022): every report carries the standard parts, save
   assert.match(R.sit, /data-rep="dates">[^<]*\(the loaded day\)/);
   assert.match(R.scr, /data-rep="filters">Region: [^<]+; Place: the region as a whole; Distance for nearby stations: 20 km/);
   assert.match(R.area, new RegExp(`data-rep="filters">Council: ${c}`));
-  assert.match(R.area, /<h2 data-rep="limits">Data limitations<\/h2><ul><li>All Balancing Mechanism figures are indicative settlement/);
+  assert.match(R.area, /<h2 data-rep="limits">Data limitations<\/h2><ul><li>All Balancing Mechanism figures are indicative/);
   assert.deepEqual(missing(T.insReport(T.insFull(T.INS_PIECES.find(x => x.id === 'day')))).filter(k => k !== 'charts'), []);
   // Save as PDF: in the desktop app the main process prints it to A4 and saves it; the page says where
   const twin = $('#scrOut [data-scr=report][data-fmt=pdf]');
@@ -6536,11 +6536,11 @@ test('mapped owners: headline owner figures and owner CSVs say, once each, how t
   assert.deepEqual(errors, []);
 });
 
-test('data status labels (WP-024): seven labels, every dataset and product labelled, record panels with source and fetch times, labels in CSVs, schemas and reports', async () => {
+test('data status labels (WP-024): eight labels, every dataset and product labelled, record panels with source and fetch times, labels in CSVs, schemas and reports', async () => {
   const p = await openPage({costs: true, battrev: true}), {$, w, text, until, T, blobText, errors} = p;
-  // the seven labels, each with one meaning, and nothing else
-  assert.deepEqual([...T.DQ_KEYS], ['actual', 'indicative', 'estimated', 'forecast', 'mapped', 'inferred', 'unverified']);
-  assert.deepEqual([...T.DQ_KEYS].map(k => T.DQ[k][0]), ['ACTUAL', 'INDICATIVE', 'ESTIMATED', 'FORECAST', 'MAPPED', 'INFERRED', 'UNVERIFIED']);
+  // the eight labels, each with one meaning, and nothing else
+  assert.deepEqual([...T.DQ_KEYS], ['actual', 'indicative', 'settled', 'estimated', 'forecast', 'mapped', 'inferred', 'unverified']);
+  assert.deepEqual([...T.DQ_KEYS].map(k => T.DQ[k][0]), ['ACTUAL', 'INDICATIVE', 'SETTLED', 'ESTIMATED', 'FORECAST', 'MAPPED', 'INFERRED', 'UNVERIFIED']);
   assert.equal(T.dqTag('nonsense'), '', 'an unknown label draws nothing');
   assert.match(T.dqTag('forecast'), /class="dq dq-forecast"[^>]*aria-label="Status: forecast\./);
   assert.equal(T.dqWords(['forecast', 'actual', 'forecast', 'bogus']), 'ACTUAL; FORECAST', 'sorted, unique, known only');
@@ -6570,13 +6570,13 @@ test('data status labels (WP-024): seven labels, every dataset and product label
   assert.ok(cs.querySelector('.dq-indicative')); assert.match(text(cs), /Fetched /);
   const rec = $('#ccRec'); assert.ok(rec, 'the record panel');
   assert.match(text(rec), /Source timestamp/); assert.match(text(rec), /Fetched/); assert.match(text(rec), /Confidence ?No confidence level: the source gives none, and ConstraintIQ does not assign one/);
-  assert.match(text(rec), /Known limitations ?Indicative settlement/);
+  assert.match(text(rec), /Known limitations ?Indicative/);
   // NESO's balancing costs: ACTUAL, no publish time claimed
   await until(() => $('#costRec'));
   assert.ok($('#costRec .dq-actual')); assert.match(text($('#costRec')), /Source timestamp ?Not given by the source/);
   // the catalogue: each dataset lists its labels, the legend explains all seven, the register CSV carries them
   T.showPage('products'); w.document.querySelector('#catBody [data-cattab=datasets]').click();
-  assert.equal($('#dqLeg').querySelectorAll('tbody tr').length, 7);
+  assert.equal($('#dqLeg').querySelectorAll('tbody tr').length, 8);
   assert.match(text($('#ds-elx-cf')), /Data status ?INDICATIVE/);
   assert.match(text($('#ds-owners')), /MAPPED/); assert.match(text($('#ds-owners')), /UNVERIFIED/); assert.match(text($('#ds-owners')), /INFERRED/);
   w.document.querySelector('#catBody [data-dsact=csv]').click();
@@ -8122,4 +8122,61 @@ test('plan against meter: the largest batteries and wind farms on How we check f
     const q = await openPage({url: 'https://example.test/?p=checks', status: u => /B1610/.test(u) ? 404 : 200}); await q.until(() => q.$('#ck7'));
     q.$('[data-ckact=meter]').click(); await q.until(() => q.T.PM.ck?.err); assert.match(q.text(q.$('#ck7')), /The comparison did not load:/); assert.ok(!q.$('[data-ckact=meter]').disabled); q.w.close();
   } finally { METER = null; }
+});
+
+// what Elexon settled: 12 October 2026 has four runs, the day after only the early run, the third none
+const SET_CSV = ['date,indicative,ii,sf,r1,r2,r3,rf,df', '2026-10-12,100000,130000,101000,104000,,,,', '2026-10-13,200000,,205000,,,,,', '2026-10-14,,90000,,,,,,', '# 2026 x', ''].join('\n');
+const setFile = part => url => url.endsWith(part) ? SET_CSV : null;
+
+test('settled totals: a settled day says so beside its early figure, and no station or owner figure is ever called settled', async () => {
+  const p = await openPage({settled: true, text: setFile('/snapshots/settled.csv'), url: 'https://example.test/?date=2026-10-12'});
+  const {T, $, w, text} = p, early = T.MODEL().cfOff + T.MODEL().cfBid;
+  await p.until(() => /settled/i.test($('#setTab')?.textContent || ''));
+  assert.deepEqual({...T.stOf('2026-10-12')}, {k: 'r1', v: 104000, r: T.ST.rows.get('2026-10-12')}, 'the latest billed run, never the interim one');
+  assert.equal(T.stOf('2026-10-14'), null, 'an interim run is not a settled one');
+  const rows = [...$('#setTab').querySelectorAll('tbody tr')].map(r => [...r.cells].map(c => text(c)));
+  assert.equal(rows.length, 4);
+  assert.match(rows[0][0], /^Early figure, used on this site INDICATIVE/); assert.equal(rows[0][2], '–');
+  assert.match(rows[1][0], /^Interim run \(II\) INDICATIVE/); assert.match(rows[2][0], /^First bill \(SF\) SETTLED/); assert.match(rows[3][0], /^First update \(R1\) SETTLED/);
+  assert.equal(rows[3][1], '£104k'); assert.ok(Number.isFinite(early));
+  assert.match(text($('#ccStatus')), /SETTLED The day's net Balancing Mechanism cost: £104k in Elexon's first update \(R1\).*Station and owner figures are not settled/);
+  assert.match(text($('#ccMeta')), /Settled Balancing Mechanism net: £104k/);
+  assert.match(text($('#findDq')), /INDICATIVE.*SETTLED · day's net £104k/);
+  // only the day's total carries the label
+  const where = [...w.document.querySelectorAll('.dq-settled')].map(e => e.closest('#setSec,#ccStatus,#findDq,#ckBody,#prodBody,#dqLeg,.dqleg')?.id ?? e.closest('section')?.id);
+  assert.ok(where.length); for (const x of where) assert.ok(x != null && !['rankSec', 'ownSec', 'moneySec', 'battSec', 'ccKpis'].includes(x), String(x));
+  assert.ok($('#setSec [data-prod=settled]'), 'a link to the data');
+  // Compare days: a column of its own, and a day not billed yet says so rather than £0
+  $('#cFrom').value = '2026-10-12'; $('#cTo').value = '2026-10-14';
+  $('#cmpForm').dispatchEvent(new w.Event('submit', {cancelable: true}));
+  await p.until(() => !$('#cmpGo').disabled);
+  const tr = [...w.document.querySelectorAll('#cmp tbody tr')], th = [...w.document.querySelectorAll('#cmp thead th')].map(e => text(e)), at = th.findIndex(h => /Settled BM net/.test(h));
+  assert.ok(at > 0);
+  const col = Object.fromEntries(tr.filter(r => r.cells.length === th.length).map(r => [text(r.cells[0]), text(r.cells[at])]));
+  assert.deepEqual(Object.values(col).sort(), ['none', '£104k R1', '£205k SF']);
+  assert.deepEqual(p.errors, []);
+});
+
+test('settled totals: How we check figures adds up only days with both figures, and the data product keeps gaps blank', async () => {
+  const p = await openPage({settled: true, text: setFile('/main/data/settled.csv'), url: 'https://example.test/?p=checks'}), {T, $, text} = p;
+  await p.until(() => $('#ckSet'));
+  const X = T.stSum(); assert.deepEqual([X.n, X.ind, X.sf, X.med, X.mx.r.D], [2, 300000, 306000, 3000, '2026-10-13']);
+  assert.match(text($('#ck8')), /Over 2 days, this site's early figures came to £300k\. Elexon's first bills for the same days came to £306k, a difference of 2\.0%/);
+  const mv = T.stMoves(); assert.equal(mv.length, 1); assert.deepEqual([mv[0].p, mv[0].k, mv[0].n, mv[0].med], ['sf', 'r1', 1, 3000]);
+  $('[data-ckact=setcsv]').click(); const c = await p.blobText();
+  assert.match(c, /2026-10-12,100000,101000,1000/); assert.match(c, /2026-10-13,200000,205000,5000/); assert.doesNotMatch(c, /2026-10-14,/);
+  const pr = T.PRODUCTS.find(x => x.id === 'settled'), d = pr.detail.rows();
+  assert.equal(d.length, 3); assert.equal(d[2].sf_net_gbp, null); assert.equal(d[2].early_net_gbp, null);
+  assert.deepEqual([...pr.summary.rows()].map(r => ({...r})), [{month: '2026-10', days: 2, early_net_gbp: 300000, sf_net_gbp: 306000, difference_gbp: 6000}]);
+  assert.deepEqual(p.errors, []);
+});
+
+test('settled totals: a new day says it is not settled yet, and a failed load says so and can be tried again', async () => {
+  const p = await openPage({settled: true, text: () => null});
+  assert.match(p.text(p.$('#setBody')), /Not settled yet: Elexon's first bill for a day comes about three weeks after it/);
+  assert.equal(p.$('#pgData .dq-settled'), null);
+  const q = await openPage({settled: true, text: () => null, url: 'https://example.test/?date=2026-10-12'});
+  await q.until(() => q.T.ST.err);
+  assert.match(q.text(q.$('#setBody')), /The settled total did not load/); assert.equal(q.$('#setTab'), null);
+  assert.doesNotMatch(q.text(q.$('#setBody')), /undefined|NaN/);
 });

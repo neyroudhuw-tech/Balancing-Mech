@@ -8,6 +8,7 @@ Calculations tab (`CALCS`), and on the Command Centre under "How these money fig
 
 General rules:
 
+- **Settled net BM cost.** Elexon's Total System BM Cashflow for the day in its latest billed run (SF or later): the whole system only, shown beside net BM cashflow, never in place of it.
 - **Indicative settlement.** Every Balancing Mechanism (BM) figure comes from Elexon's indicative settlement data.
   Later settlement runs (SF, R1 and on) move it.
 - **Signs.** A cashflow above zero is money NESO paid the unit. A cashflow below zero is money the unit paid NESO.

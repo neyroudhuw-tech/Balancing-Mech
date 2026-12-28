@@ -66,18 +66,29 @@ function shell({title, desc, path, image, head = '', body, ld}) {
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}<style>${CSS}</style></head><body>
 <header><div class="wrap"><a class="brand" href="/"><span class="logo"><svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path d="M2 11h3l2-6 2 8 2-4h3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>ConstraintIQ</a>${head}</div></header>
 <main><div class="wrap">${body}</div></main>
-<footer><div class="wrap"><p>All money figures are indicative settlement: later settlement runs will move them. Cashflow is not profit. A wind farm's bid often reflects the subsidy it gives up, and the Balancing Mechanism does not label constraint actions. <a href="/how-we-check-figures">How we check figures</a>. <a href="/?p=about">Who runs ConstraintIQ, sources and corrections</a>. Information only, not advice: <a href="/?p=about">terms of use and disclaimer</a>.</p>
+<footer><div class="wrap"><p>Money figures are Elexon's early, indicative ones unless marked settled. Cashflow is not profit. A wind farm's bid often reflects the subsidy it gives up, and the Balancing Mechanism does not label constraint actions. <a href="/how-we-check-figures">How we check figures</a>. <a href="/?p=about">Who runs ConstraintIQ, sources and corrections</a>. Information only, not advice: <a href="/?p=about">terms of use and disclaimer</a>.</p>
 <p>Contains BMRS data © Elexon Limited copyright and database right ${YEAR()}. Used under <a href="https://www.elexon.co.uk/bsc/operations-settlement/bsc-central-services/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/">Elexon's BMRS data licence</a>. Supported by National Energy SO Open Data. Carbon intensity from the Carbon Intensity API (CC BY 4.0). Not affiliated with or endorsed by any of them.</p>
 <p>Source: ConstraintIQ (constraintiq.uk), from public data. <a href="/day/">Latest day</a> · <a href="/league">League tables</a> · ${Object.entries(PLAIN_PAGES).map(([k, h]) => `<a href="${h}">${esc(META[k][0])}</a>`).join(' · ')} · <a href="/rss.xml">RSS</a></p></div></footer></body></html>`;
 }
 const page = (html, status = 200, extra = {}) => new Response(html, {status, headers: {'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=600', ...extra}});
 const notFound = what => page(shell({title: 'Not found · ConstraintIQ', desc: what, path: '/', body: `<section><h2>Not found</h2><p>${esc(what)}</p><p><a href="/day/">The latest day</a> · <a href="/league">League tables</a> · <a href="/">The dashboard</a></p></section>`}), 404, {'x-robots-tag': 'noindex', 'cache-control': 'public, max-age=30'});
 
+// what Elexon settled for a day, whole system, from settled.csv (settled-daily.mjs): {run, v}, the latest run companies are
+// billed on, or null. RUNS_N is what each run is called on the site.
+const RUNS_N = {sf: 'first bill', r1: 'first update', r2: 'second update', r3: 'third update', rf: 'final run', df: 'run after the final one'};
+export function settledOf(csv, D) {
+  const L = String(csv || '').split(/\r?\n/), h = L[0].split(','), c = L.find(l => l.startsWith(D + ','))?.split(',');
+  if (h[0] !== 'date' || !c) return null;
+  const run = Object.keys(RUNS_N).filter(k => h.includes(k) && c[h.indexOf(k)] && isFinite(+c[h.indexOf(k)])).at(-1);
+  return run ? {run, v: +c[h.indexOf(run)]} : null;
+}
+const settledBit = (s, x) => `<section id="settled"><h2>Indicative or settled?</h2><p>${x ? `Elexon has since settled this day. In its ${RUNS_N[x.run]} (${x.run.toUpperCase()}), the Balancing Mechanism's net cost for the whole system was <b>${esc(fmtM(x.v))}</b>, against <b>${esc(fmtM(s.bm))}</b> in the early figures used here.` : `Every figure on this page is Elexon's early, indicative one. It settles a day about three weeks later; there is no settled total here for this day yet.`}</p><p class="muted small">${x ? 'Only that total is settled. It leaves out NESO\'s trades, and every station and owner figure on this page is still indicative.' : 'When there is one it covers the whole system only: station and owner figures stay indicative.'} <a href="/how-we-check-figures">How close the two are</a>.</p></section>`;
+
 const stRow = (r, i, cols) => `<tr><td class="n">${i + 1}</td><td><a href="${stHref(r.k)}">${esc(r.n)}</a><div class="small muted">${esc([r.f, GSP[r.r]].filter(Boolean).join(' · '))}</div></td><td class="hide-sm">${esc(r.o)}</td>${cols(r)}</tr>`;
 
 // one day: dayParts is what the page says, dayPage the whole page
-export const dayPage = (s, idx) => shell(dayParts(s, idx));
-export function dayParts(s, idx) {
+export const dayPage = (s, idx, settled) => shell(dayParts(s, idx, settled));
+export function dayParts(s, idx, settled = null) {
   const i = idx.findIndex(x => x.D === s.D), newer = i > 0 ? idx[i - 1] : null, older = i >= 0 ? idx[i + 1] : null;
   const top = [...s.st].sort((a, b) => b.off - a.off).slice(0, 15), down = s.st.filter(r => r.bid > 0).sort((a, b) => b.bid - a.bid).slice(0, 10);
   const gb = s.gasMWh + s.batMWh, t0 = top[0];
@@ -88,7 +99,7 @@ export function dayParts(s, idx) {
 <div class="figs">${fig(fmtM(s.total), s.trd != null ? 'Balancing Mechanism and NESO trades' : 'Balancing Mechanism net')}${fig(fmtM(s.off), `paid to turn up (${fmtN(s.offMWh)} MWh)`)}${fig(fmtM(s.bid), s.bid < 0 ? 'turn-down, net paid back to NESO' : 'turn-down, net paid by NESO')}${fig(fmtM(s.down), `paid to turn down in Scotland (${s.downN} units)`)}${s.ci ? fig(s.ci.avg + ' g', 'CO₂ per kWh, day average') : ''}</div>
 <div class="nav"><a class="btn" href="/?date=${s.D}">Open this day in the dashboard</a>${older ? `<a href="/day/${older.D}">‹ ${esc(dayWords(older.D))}</a>` : ''}${newer ? `<a href="/day/${newer.D}">${esc(dayWords(newer.D))} ›</a>` : ''}<a href="/league">League tables</a></div>`;
   const brief = s.brief?.length ? `<section id="brief"><h2>The day in brief</h2><p class="muted small">Worked out from the settlement data and NESO's forecasts: what lines up, not why.</p><ol class="brief">${s.brief.map(b => `<li><b class="bf">${esc(b.fig)}</b><div><b>${esc(b.h)}.</b> ${esc(b.t)}</div></li>`).join('')}</ol></section>` : '';
-  const body = brief + `<section><h2>Who got paid to turn up</h2><p class="muted small">The 15 stations paid most in offers, by station. ${s.mid != null ? `The market index averaged £${fmtN(s.mid)}/MWh; ` : ''}${s.sbp ? `the system buy price peaked at £${fmtN(s.sbp.v)}/MWh at ${esc(s.sbp.t)}.` : ''}</p>
+  const body = brief + settledBit(s, settled) + `<section><h2>Who got paid to turn up</h2><p class="muted small">The 15 stations paid most in offers, by station. ${s.mid != null ? `The market index averaged £${fmtN(s.mid)}/MWh; ` : ''}${s.sbp ? `the system buy price peaked at £${fmtN(s.sbp.v)}/MWh at ${esc(s.sbp.t)}.` : ''}</p>
 <div class="scroll"><table><thead><tr><th class="n">#</th><th>Station</th><th class="hide-sm">Owner group</th><th class="n">Paid to turn up</th><th class="n hide-sm">MWh</th><th class="n">£/MWh</th></tr></thead><tbody>
 ${top.map((r, i) => stRow(r, i, r => `<td class="n"><b>${fmtM(r.off)}</b></td><td class="n hide-sm">${fmtN(r.ov)}</td><td class="n">${r.ov > 0 ? '£' + fmtN(r.oc / r.ov) : '–'}</td>`)).join('')}</tbody></table></div></section>
 ${down.length ? `<section><h2>Paid to turn down</h2><p class="muted small">Stations NESO paid to reduce output. Turn-down paid in Scotland came to ${fmtM(s.down)}; turn-up in England and Wales to ${fmtM(s.up)}.</p>
@@ -194,8 +205,8 @@ export async function pages(req, env) {
   }
   let m = p.match(/^\/day\/(\d{4}-\d\d-\d\d)\/?$/);
   if (m) {
-    const [s, idx] = await Promise.all([snap(env, `/days/${m[1]}.json`), snap(env, '/index.json')]);
-    return csp(s ? page(dayPage(s, idx || [])) : notFound(`No page for ${m[1]} yet: days are saved each morning from 1 October 2026.`));
+    const [s, idx, st] = await Promise.all([snap(env, `/days/${m[1]}.json`), snap(env, '/index.json'), snap(env, '/settled.csv', 'raw').then(r => r ? r.text() : '').catch(() => '')]);
+    return csp(s ? page(dayPage(s, idx || [], settledOf(st, m[1]))) : notFound(`No page for ${m[1]} yet: days are saved each morning from 1 October 2026.`));
   }
   m = p.match(/^\/og\/day\/(\d{4}-\d\d-\d\d)\.png$/);
   if (m) {

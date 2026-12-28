@@ -58,3 +58,6 @@ that is not in the repo:
 - Paid to turn down: unit basis £241k, station basis £241k.
 - Payments received over the 7 days to 19 December: the old alert rule and `recvOf` gave £92.092m both ways, with no
   station different (215 stations).
+- Settled totals: the daily job against a separate Python sum of the same files, 4,915 day and run totals, no differences;
+  early figures against a separate sum of the indicative cashflows, no differences. `test/settled.test.mjs` covers repeated
+  rows, runs made again, missing half-hours and clock changes.

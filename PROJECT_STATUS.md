@@ -1303,6 +1303,14 @@ The Command Centre shows the latest gas price, its date and its change over a we
 - Trading Economics is linked, never copied: its prices are all rights reserved.
 - Not checked: a real phone, the Windows app.
 
+## Settled totals and labels (28 December 2026)
+
+- Each day shows Elexon's settled net Balancing Mechanism cost for the whole system beside the site's early figure, run by run, with an INDICATIVE or SETTLED label.
+- Over 336 days (1 January to 2 December 2026) the early figures were 0.4% under the first bills.
+- Station and owner figures stay indicative: Elexon's by-unit settlement is under a restricted licence.
+- Put right: the site said its early figures were the first settlement run and that later runs would revise them.
+- Not checked: a real phone, the Windows app. Elexon plans a shorter settlement timetable from April 2027; the run timings in `ST_RUNS` will need changing.
+
 ## Nord Pool's outage messages taken off (28 December 2026)
 
 The owner's decision: Nord Pool's terms ask for its written consent to show its outage messages on a website, and
