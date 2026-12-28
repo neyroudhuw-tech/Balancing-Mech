@@ -1280,3 +1280,25 @@ Batteries with no owner went from 93 of 113 to 25, and from 73% to 6% of what ba
   (joint venture, a sale pending), KXP Immingham, Nursling, Tollgate and Cuxton (evidence conflicts or is partial), Redfield
   Road, GRFLB and Hutton (only the trader is known), Swangate and smaller units.
 - To recheck: the TagEnergy sale, the Larks Green sale, and who owns Bess Holdco Limited (40% of Chapel Farm and Jamesfield).
+
+## Grid limits (28 December 2026)
+
+The owner asked for transmission outages. They are not public, so this shows their nearest visible effect: days when NESO's
+day-ahead limit on a main boundary was 25% or more below its usual level. A page, and a line on Daily settlement.
+
+- In the 12 months to 25 December 2026 the Scotland to England limit was well below usual on 75 of 340 days.
+- 18% of the power forecast over that limit would have fitted under the usual one; the rest was over the usual limit too.
+- On days with a low limit, less Scottish wind was turned down than on similar days, not more.
+- It never says why a limit was low. NESO has published no limits after 25 December, and the page says so.
+- The page needs `limits.json`, which the daily job makes: run "Daily pages" once after merging.
+- Not checked: a real phone, the Windows app.
+
+## Gas price against the turn-up price (28 December 2026)
+
+Gas link sets what NESO paid gas plants to turn up beside an estimate of their fuel cost, day by day since 1 October 2026.
+The Command Centre shows the latest gas price, its date and its change over a week, with a link to today's market price.
+
+- Fuel assumes a plant that turns 50% of the gas into power. Carbon, start and running costs are left out: no free daily carbon price was found.
+- ONS publishes the gas price some days late, so the latest days have a price paid and no fuel cost.
+- Trading Economics is linked, never copied: its prices are all rights reserved.
+- Not checked: a real phone, the Windows app.
