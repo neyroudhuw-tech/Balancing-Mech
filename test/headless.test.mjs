@@ -225,7 +225,7 @@ async function openPage(opts = {}) {
   virtualConsole.on('error', m => logs.push(String(m)));
   virtualConsole.on('jsdomError', e => errors.push(e.message));
   const dom = new JSDOM(opts.html || html, {url: opts.url || 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(w) {
-    w.__bmwTest = {saved: !!opts.saved, timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, f48: !!opts.f48, ranges: !!opts.ranges, watch: !!opts.watch, chk: !!opts.chk, c24: !!opts.c24, skips: !!opts.skips, demDays: opts.demDays, demFc: opts.demFc};
+    w.__bmwTest = {saved: !!opts.saved, timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, f48: !!opts.f48, ranges: !!opts.ranges, watch: !!opts.watch, chk: !!opts.chk, c24: !!opts.c24, settled: !!opts.settled, skips: !!opts.skips, demDays: opts.demDays, demFc: opts.demFc};
     if (opts.bmw) w.bmw = opts.bmw(w);
     w.ResizeObserver = class { observe() {} disconnect() {} };
     // WebCrypto and text encoding, as browsers have them (Pro keys are checked with Ed25519)
@@ -914,7 +914,7 @@ test('command centre: the dashboard’s first view, with a brief, four figures, 
   assert.deepEqual(tabs, ['cost', 'units', 'batteries', 'bids', 'trades', 'system']);
   const all = [...w.document.querySelectorAll('#pgData>section.band')].map(e => e.id).filter(id => !['hero', 'mapSec', 'cmpSec', 'ownSec', 'alertsBand', 'ccTop', 'ccIntel', 'ccToday', 'viewPh'].includes(id));
   for (const id of all) assert.ok(tabs.includes($('#' + id).dataset.tab), id);
-  assert.deepEqual(on(), ['costSec', 'moneySec', 'spSec']);
+  assert.deepEqual(on(), ['costSec', 'moneySec', 'setSec', 'spSec']);
   $('#ccTabs [data-cct=batteries]').click();
   assert.deepEqual(on(), ['battSec']);
   assert.equal(new URL(w.location.href).searchParams.get('tab'), 'batteries');
@@ -1957,9 +1957,9 @@ test('missing trades show as a dash in Compare days, not £0', async () => {
   p.$('#cmpForm').dispatchEvent(new p.w.Event('submit', {cancelable: true}));
   await p.until(() => !p.$('#cmpGo').disabled);
   const cells = [...p.w.document.querySelectorAll('#cmp tbody tr')].map(r => [...r.cells].map(c => c.textContent));
-  assert.equal(cells[0][4], '£100k');
-  assert.equal(cells[1][4], '–');
+  assert.equal(cells[0][5], '£100k');
   assert.equal(cells[1][5], '–');
+  assert.equal(cells[1][6], '–');
 });
 
 test('league tables open on the days already saved, fetching nothing, and offer to bring them up to date', async () => {
@@ -6534,11 +6534,11 @@ test('mapped owners: headline owner figures and owner CSVs say, once each, how t
   assert.deepEqual(errors, []);
 });
 
-test('data status labels (WP-024): seven labels, every dataset and product labelled, record panels with source and fetch times, labels in CSVs, schemas and reports', async () => {
+test('data status labels (WP-024): eight labels, every dataset and product labelled, record panels with source and fetch times, labels in CSVs, schemas and reports', async () => {
   const p = await openPage({costs: true, battrev: true}), {$, w, text, until, T, blobText, errors} = p;
-  // the seven labels, each with one meaning, and nothing else
-  assert.deepEqual([...T.DQ_KEYS], ['actual', 'indicative', 'estimated', 'forecast', 'mapped', 'inferred', 'unverified']);
-  assert.deepEqual([...T.DQ_KEYS].map(k => T.DQ[k][0]), ['ACTUAL', 'INDICATIVE', 'ESTIMATED', 'FORECAST', 'MAPPED', 'INFERRED', 'UNVERIFIED']);
+  // the eight labels, each with one meaning, and nothing else
+  assert.deepEqual([...T.DQ_KEYS], ['actual', 'indicative', 'settled', 'estimated', 'forecast', 'mapped', 'inferred', 'unverified']);
+  assert.deepEqual([...T.DQ_KEYS].map(k => T.DQ[k][0]), ['ACTUAL', 'INDICATIVE', 'SETTLED', 'ESTIMATED', 'FORECAST', 'MAPPED', 'INFERRED', 'UNVERIFIED']);
   assert.equal(T.dqTag('nonsense'), '', 'an unknown label draws nothing');
   assert.match(T.dqTag('forecast'), /class="dq dq-forecast"[^>]*aria-label="Status: forecast\./);
   assert.equal(T.dqWords(['forecast', 'actual', 'forecast', 'bogus']), 'ACTUAL; FORECAST', 'sorted, unique, known only');

@@ -58,6 +58,11 @@ jobs:
       - name: Power and gas prices
         continue-on-error: true
         run: node scripts/gaslink-daily.mjs snap/gaslink.csv
+      # what Elexon settled for each day, whole system, run by run; read again only when Elexon has changed its files
+      - name: Settled totals
+        continue-on-error: true
+        timeout-minutes: 15
+        run: node scripts/settled-daily.mjs snap/settled.csv
       # the tested ranges on the 48h forecasts page; the first run reads four years of forecasts (about six minutes)
       - name: Forecast ranges
         continue-on-error: true
