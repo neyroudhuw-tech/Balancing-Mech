@@ -41,7 +41,7 @@ Inter and Space Grotesk are bundled in `app/fonts` under the SIL Open Font Licen
 
 The whole app is one page, `app/index.html`, so it also runs in Chrome or any other browser. Two ways:
 
-- **On this computer, with everything:** run `npm run web` and open http://localhost:8787. This serves the page and a small proxy (`proxy.js`) that makes the requests the Europe page can't make from a browser (ENTSO-E, Nord Pool, Energinet and the keyed sources). The page finds the proxy by itself.
+- **On this computer, with everything:** run `npm run web` and open http://localhost:8787. This serves the page and a small proxy (`proxy.js`) that makes the requests the Europe page can't make from a browser (ENTSO-E, Energinet and the keyed sources). The page finds the proxy by itself.
 - **On the web:** a free Cloudflare Worker (`wrangler.toml`, `worker/index.js`) serves the page and the proxy together, at https://balancing-mech.<your subdomain>.workers.dev. There the page finds the proxy by itself, so only the ENTSO-E token is needed. The Worker is connected to this repository in Cloudflare (Workers Builds), so every push to `main` deploys it; `npx wrangler deploy` at the top of the repo does the same by hand.
 
 In a browser, the ENTSO-E token and the national keys are kept until the tab closes, or in that browser's storage (not encrypted) if you tick "Remember on this device", and sent with each request to the proxy, which stores nothing and passes each only to its own source. Windows notifications, start with Windows, the error log file and Write to repo stay desktop-only. The Admin page is left out of the public web copies; it is there in the desktop app and with `npm run web`, where its changes are kept in the browser.
@@ -73,10 +73,9 @@ The Europe page uses the [ENTSO-E Transparency Platform](https://transparency.en
 3. Once they have switched it on, sign in, open My Account Settings and generate a security token.
 4. Paste it into the Europe page. It is kept in the app's settings folder (encrypted by Windows) and only sent to ENTSO-E.
 
-Before the token arrives, choosing a zone still shows two things that need no key:
+Before the token arrives, choosing a zone still shows live figures from the national system operator, which need no key, for Denmark (Energinet), Belgium (Elia), France (RTE), Spain (Red Eléctrica) and Germany and Luxembourg (SMARD).
 
-- outage messages from Nord Pool's REMIT platform (which company has which plant or line out, and why), for every zone
-- live figures from the national system operator for Denmark (Energinet), Belgium (Elia), France (RTE), Spain (Red Eléctrica) and Germany and Luxembourg (SMARD)
+Nord Pool's outage messages by company are not shown: its terms ask for its written consent to show them on a website.
 
 Owner groups for the companies and plants named come from the app's own European owner map (`data/eu-owners.csv`).
 
@@ -86,7 +85,7 @@ Three more sources need a free key of your own, entered on the Europe page under
 - TenneT (the Netherlands): imbalance prices per quarter-hour and the automatic reserve in use
 - Netztransparenz (Germany): redispatch by power station, meaning which plant the grid operators told to turn up or down, how much and why
 
-ENTSO-E doesn't let web pages call it directly, so it needs the desktop app or the proxy (see In a browser); the same goes for Nord Pool, Energinet and the three keyed sources. Great Britain stays on Elexon and NESO, since ENTSO-E has had no GB data since 2021. The outline of Europe is from Natural Earth (public domain).
+ENTSO-E doesn't let web pages call it directly, so it needs the desktop app or the proxy (see In a browser); the same goes for Energinet and the three keyed sources. Great Britain stays on Elexon and NESO, since ENTSO-E has had no GB data since 2021. The outline of Europe is from Natural Earth (public domain).
 
 ## A period against a year earlier
 

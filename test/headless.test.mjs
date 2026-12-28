@@ -4269,17 +4269,8 @@ test('europe module: checks queries, reads ZIP files, treats "no matching data" 
 
 /* ---------- Europe: open sources with no key ---------- */
 const cetToday = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Brussels'}).format(Date.now());
-const ummMsg = (o) => ({messageType: 1, unavailabilityType: 1, unavailabilityReason: 'Technical failure', remarks: '', eventStatus: 1, messageId: 'm' + o.n, version: 2, publicationDate: '2026-11-30T08:00:00Z', publisherName: 'Publisher', marketParticipants: [{name: o.who}],
-  productionUnits: o.unit ? [{name: o.unit, fuelType: o.fuel || 5, areaName: 'DE-LU', installedCapacity: o.size, timePeriods: [{unavailableCapacity: o.off, eventStart: '2026-11-30T05:00:00Z', eventStop: '2026-12-03T00:00:00Z'}, {unavailableCapacity: 9999, eventStart: '2027-01-01T00:00:00Z', eventStop: '2027-01-02T00:00:00Z'}]}] : [], ...o.extra});
-const UMM_ITEMS = [
-  ummMsg({n: 1, who: 'Big Utility AG', unit: 'Block A', size: 900, off: 900}),
-  ummMsg({n: 2, who: 'Big Utility AG', unit: 'Block B', size: 500, off: 250}),
-  ummMsg({n: 3, who: 'Small Power GmbH', unit: 'Gas 1', fuel: 4, size: 400, off: 400, extra: {unavailabilityType: 2, unavailabilityReason: 'Maintenance'}}),
-  ummMsg({n: 4, who: 'Grid TSO', extra: {messageType: 3, unavailabilityType: 2, unavailabilityReason: 'Line works', transmissionUnits: [{name: 'Line 380', inAreaName: 'DE-LU', outAreaName: 'PL', installedCapacity: 1500, timePeriods: [{unavailableCapacity: 700, eventStart: '2026-11-29T00:00:00Z', eventStop: '2026-12-01T00:00:00Z'}]}]}}),
-  ummMsg({n: 5, who: 'Big Utility AG', extra: {messageType: 5, unavailabilityType: undefined, unavailabilityReason: '', remarks: 'Strike notice at our plants', areas: [{name: 'DE-LU'}], eventStart: '2026-11-30T00:00:00Z', eventStop: '2026-12-01T00:00:00Z'}})];
 function fakeOpenProxy(src, path, q, calls) {
   calls.push({src, path, q});
-  if (src === 'umm') return {json: {items: UMM_ITEMS, total: 250}};
   if (src === 'energinet' && path === 'PowerSystemRightNow') return {json: {records: [{Minutes1UTC: '2026-12-06T18:27:00', CO2Emission: 131.8, ProductionGe100MW: 1400, ProductionLt100MW: 700, SolarPower: 50, OffshoreWindPower: 150, OnshoreWindPower: 100, Exchange_DK1_DE: -369, Exchange_DK1_NO: 1137, Exchange_DK2_SE: 1153, aFRR_ActivatedDK1: 36.5}]}};
   if (src === 'energinet' && path === 'ImbalancePrice') return {json: {records: [0, 1, 2, 3].map(i => ({TimeUTC: `${cetToday()}T0${i}:00:00`, PriceArea: 'DK1', SpotPriceEUR: 100 + i, ImbalancePriceEUR: i === 3 ? null : 150 + i}))}};
   return {error: 'unexpected'};
@@ -4313,36 +4304,39 @@ const openExtras = async (opts = {}) => {
   return {...p, calls, entsoe};
 };
 
-test('europe without a token: Nord Pool outage messages by company and live data, with no ENTSO-E calls', async () => {
+test('europe without a token: live data, with no ENTSO-E calls, and Nord Pool said to be unavailable and never asked', async () => {
   const p = await openExtras(), {$, w, text, until, T, calls, entsoe} = p;
-  await until(() => T.EX['DE-LU']?.umm?.rows && T.EX['DE-LU']?.nat?.data);
+  await until(() => T.EX['DE-LU']?.nat?.data);
   assert.equal(entsoe.length, 0, 'no token, no ENTSO-E');
   assert.match(text($('#euStatus')), /need an ENTSO-E token/);
-  assert.equal(text($('#euGo')), 'Load outage messages');
-  // Nord Pool: the day's window, every message type, active only
-  const q = calls.find(c => c.src === 'umm').q;
-  assert.deepEqual(Array.from(q.MessageTypes), ['1', '2', '3', '4', '5']);
-  assert.equal(q.EventStartDate, '2026-11-29T23:00:00.000Z');
-  assert.equal(q.Areas, '10Y1001A1001A82H');
-  const um = text($('#euUmm'));
-  assert.match(um, /The first 5 of 250 messages/);
-  assert.match(um, /Big Utility AG ?– ?Block A ?Hard coal ?Unplanned ?900 MW ?900 MW/);
-  assert.match(um, /Grid TSO ?– ?Line 380 \(DE-LU to PL\)/);
-  assert.match(um, /Market notices ?Big Utility AG: Strike notice at our plants/);
-  assert.doesNotMatch(um, /9,999/, 'periods outside the day are ignored');
-  assert.match(text($('#euWhy')), /2 unplanned outages reported to Nord Pool, up to 1,150 MW, from Big Utility AG \(1,150 MW\); 1 message about lines or links out of service/);
   // SMARD live panel for Germany: MWh per quarter-hour × 4 = MW
   const nat = text($('#euNat'));
   assert.match(nat, /From SMARD \(Bundesnetzagentur\), Germany and Luxembourg/);
   assert.match(nat, /Consumption \(grid load\) ?48,000 MW/);
   assert.match(nat, /Generating now ?Wind onshore ?10,000 MW ?Gas ?4,000 MW/);
-  // data products
-  T.openProduct('eu-umm');
-  assert.deepEqual(Array.from(T.pdata().S, r => [r.company, r.unplanned, r.unplanned_mw, r.planned]), [['Big Utility AG', 2, 1150, 0], ['Grid TSO', 0, 0, 1], ['Small Power GmbH', 0, 0, 1]]);
-  assert.equal(T.pdata().D.length, 5);
+  // the button has the live data to fetch again
+  assert.equal(text($('#euGo')), 'Refresh live data');
+  const was = T.EX['DE-LU'].nat;
+  $('#euForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
+  await until(() => T.EX['DE-LU'].nat !== was && T.EX['DE-LU'].nat.data);
+  // Nord Pool's messages need its consent: said on the page, and nothing asks for them
+  assert.match(text($('#euUmm')), /Nord Pool\): not available/);
+  assert.match(text($('#euUmm').nextElementSibling), /written consent/);
+  assert.equal(calls.filter(c => c.src !== 'energinet').length, 0);
+  assert.ok(!T.PRODUCTS.some(x => x.id === 'eu-umm'), 'no data product');
+  assert.ok(!T.DATASETS.some(x => x.id === 'eu-umm'), 'no dataset');
   T.openProduct('eu-live');
   assert.ok(T.pdata().S.length >= 2);
-  for (const pr of ['eu-umm', 'eu-live']) { T.openProduct(pr); for (const r of w.document.querySelectorAll('#prodBody table.schema tbody tr')) assert.ok(text(r.cells[3]).length > 5, `${pr}: ${text(r.cells[0])}`); }
+  for (const r of w.document.querySelectorAll('#prodBody table.schema tbody tr')) assert.ok(text(r.cells[3]).length > 5, `eu-live: ${text(r.cells[0])}`);
+});
+
+test('europe: an old link to Nord Pool\'s data product opens the Europe page, and a saved tile of it is dropped', async () => {
+  const p = await openPage({url: 'http://localhost/?p=product&prod=eu-umm'});
+  assert.equal(p.$('#pgEurope').hidden, false);
+  assert.equal(p.$('#pgProduct').hidden, true);
+  assert.equal(p.T.bldClean({product: 'eu-umm', table: 'summary', chart: 'bar', x: 'company', y: ['unplanned_mw']}), null);
+  assert.deepEqual(p.errors, []);
+  p.w.close();
 });
 
 test('europe live data: Denmark, Belgium, France and Spain from their system operators', async () => {
@@ -4363,20 +4357,22 @@ test('europe live data: Denmark, Belgium, France and Spain from their system ope
   assert.match(text($('#euNat')), /No national live source is connected for this zone yet/);
 });
 
-test('europe in a browser copy: live data from sources that allow it, and Nord Pool named as needing the desktop app', async () => {
+test('europe in a browser copy: live data from sources that allow it, and Energinet named as needing the desktop app', async () => {
   const p = await openExtras({noDesktop: true, zone: 'BE'}), {$, text, until, T} = p;
-  await until(() => T.EX.BE?.nat?.data && T.EX.BE?.umm?.err);
+  await until(() => T.EX.BE?.nat?.data);
   assert.match(text($('#euNat')), /From Elia/);
-  assert.match(text($('#euUmm')), /Nord Pool's messages need the desktop app/);
-  assert.equal(p.logs.filter(l => /Nord Pool/.test(l)).length, 0, 'not logged as an error');
+  T.euSelect('DK1');
+  await until(() => T.EX.DK1?.nat?.err);
+  assert.match(text($('#euNat')), /This source needs the desktop app/);
 });
 
 test('europe module: open sources are limited to their hosts, paths and parameters', () => {
   assert.equal(europe.openUrl('energinet', 'ImbalancePrice', {limit: '5', filter: '{"PriceArea":["DK1"]}'}), 'https://api.energidataservice.dk/dataset/ImbalancePrice?limit=5&filter=%7B%22PriceArea%22%3A%5B%22DK1%22%5D%7D');
   assert.throws(() => europe.openUrl('energinet', 'SomethingElse'), /not allowed/);
   assert.throws(() => europe.openUrl('elsewhere', 'messages'), /not allowed/);
-  assert.throws(() => europe.openUrl('umm', 'messages', {token: 'x'}), /not allowed/);
-  assert.throws(() => europe.openUrl('umm', 'messages', {Areas: 'a\nb'}), /Bad value/);
+  assert.throws(() => europe.openUrl('energinet', 'ImbalancePrice', {token: 'x'}), /not allowed/);
+  assert.throws(() => europe.openUrl('energinet', 'ImbalancePrice', {filter: 'a\nb'}), /Bad value/);
+  assert.throws(() => europe.openUrl('umm', 'messages', {}), /not allowed/, 'Nord Pool has not agreed to its messages being shown');
 });
 
 /* ---------- Europe: sources that need the user's own key (phase 3) ---------- */
@@ -4534,7 +4530,7 @@ test('europe module: keyed sources keep to their hosts, send each key only to it
 
 /* ---------- browser copy: the ConstraintIQ proxy ---------- */
 const proxy = createRequire(import.meta.url)('../proxy.js');
-// a fake internet behind the proxy: ENTSO-E answers from fakeEntsoe, Nord Pool and Fingrid from their fakes
+// a fake internet behind the proxy: ENTSO-E answers from fakeEntsoe, Energinet and Fingrid from their fakes
 function fakeUpstream(seen) {
   return async (url, o = {}) => {
     const u = new URL(url);
@@ -4545,7 +4541,7 @@ function fakeUpstream(seen) {
       const r = fakeEntsoe(q, []);
       return res(r.texts.length ? r.texts[0] : '<Acknowledgement_MarketDocument><Reason><text>No matching data found</text></Reason></Acknowledgement_MarketDocument>');
     }
-    if (u.host === 'ummapi.nordpoolgroup.com') return res({items: UMM_ITEMS, total: 250});
+    if (u.host === 'api.energidataservice.dk') return res(fakeOpenProxy('energinet', u.pathname.split('/').pop(), {}, []).json);
     if (u.host === 'data.fingrid.fi') return res(fakeKeyed('fingrid', 'data', {}, [], {fingrid: true}).json);
     return res('not found', 404);
   };
@@ -4564,9 +4560,11 @@ test('browser copy: on localhost the Europe page finds the proxy and works as in
   await until(() => w.bmw?.europe?.web && /free ENTSO-E security token/.test(text($('#euKey'))));
   assert.match(text($('#euKey')), /passes it to ENTSO-E alone.*Remember on this device.*not encrypted/);
   assert.match(text($('#euKey')), /Using the ConstraintIQ proxy at http:\/\/localhost:8787/);
-  // Nord Pool goes through the proxy, with no token needed
-  await until(() => T.EX.FI?.umm?.rows);
-  assert.ok(seen.some(s => s.host === 'ummapi.nordpoolgroup.com'));
+  // Energinet goes through the proxy, with no token needed
+  T.euSelect('DK1');
+  await until(() => T.EX.DK1?.nat?.data);
+  assert.ok(seen.some(s => s.host === 'api.energidataservice.dk'));
+  T.euSelect('FI');
   // the token: checked, kept in localStorage when asked, sent to ENTSO-E through the proxy
   $('#euKeyIn').value = 'short';
   $('#euKeyForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
@@ -4643,7 +4641,7 @@ test('proxy: only allowed pages, only allowed requests, stores nothing and passe
   const pre = await call('entsoe', null, 'http://localhost:5555', 'OPTIONS');
   assert.equal(pre.status, 204);
   assert.equal(pre.headers.get('access-control-allow-origin'), 'http://localhost:5555');
-  const evil = await call('open', {src: 'umm', path: 'messages', q: {}}, 'https://evil.example');
+  const evil = await call('open', {src: 'energinet', path: 'ImbalancePrice', q: {}}, 'https://evil.example');
   assert.equal(evil.status, 403);
   assert.equal(seen.length, 0);
   assert.ok(proxy.allowed('https://my.example', 'https://my.example, https://other.example'));
@@ -4653,7 +4651,10 @@ test('proxy: only allowed pages, only allowed requests, stores nothing and passe
   assert.match((await (await call('entsoe', {token: 'abcdef12-3456-7890-abcd-ef1234567890', params: {documentType: 'A44', securityToken: 'x', periodStart: '202611292300', periodEnd: '202611302300'}})).json()).error, /not allowed/);
   // open sources keep to their allow-list
   assert.match((await (await call('open', {src: 'evil', path: 'x'})).json()).error, /not allowed/);
-  assert.equal((await (await call('open', {src: 'umm', path: 'messages', q: {Limit: '5'}})).json()).json.total, 250);
+  assert.equal((await (await call('open', {src: 'energinet', path: 'ImbalancePrice', q: {limit: '5'}})).json()).json.records.length, 4);
+  const n0 = seen.length;
+  assert.match((await (await call('open', {src: 'umm', path: 'messages', q: {Limit: '5'}})).json()).error, /not allowed/);
+  assert.equal(seen.length, n0, 'Nord Pool is never asked');
   // keyed: no key, a key for another source, and the right one
   assert.equal((await (await call('keyed', {src: 'fingrid', path: 'data', q: {datasets: '192'}})).json()).code, 'NOKEY');
   assert.equal((await (await call('keyed', {src: 'fingrid', path: 'data', q: {datasets: '192'}, key: {id: 'a', secret: 'b'}})).json()).code, 'NOKEY');
@@ -4662,16 +4663,16 @@ test('proxy: only allowed pages, only allowed requests, stores nothing and passe
   assert.equal(seen.at(-1).headers['x-api-key'], 'fingrid-key-123456');
   assert.equal((await (await call('nowhere', {})).json()).error, 'Unknown route');
   // a name every object has is not a source, a large body is refused, and so is one that isn't an object
-  for (const src of ['constructor', '__proto__', 'toString', ['umm']]) for (const route of ['open', 'keyed']) assert.match((await (await call(route, {src, path: 'x', key: {key: 'fingrid-key-123456'}})).json()).error, /not allowed/, route + ' ' + src);
+  for (const src of ['constructor', '__proto__', 'toString', ['energinet']]) for (const route of ['open', 'keyed']) assert.match((await (await call(route, {src, path: 'x', key: {key: 'fingrid-key-123456'}})).json()).error, /not allowed/, route + ' ' + src);
   const n = seen.length;
-  assert.equal((await call('open', {src: 'umm', path: 'messages', q: {Limit: '5'}, pad: 'x'.repeat(40000)})).status, 413);
+  assert.equal((await call('open', {src: 'energinet', path: 'ImbalancePrice', q: {limit: '5'}, pad: 'x'.repeat(40000)})).status, 413);
   assert.equal((await call('open', 'text')).status, 400);
   assert.equal(seen.length, n);
 });
 
 test('proxy: on the live site only its own pages may use it, not pages on localhost or the old GitHub copy', async () => {
   const seen = [], fetch = fakeUpstream(seen);
-  const ask = (origin, o = {}) => proxy.handle(new Request('https://constraintiq.uk/proxy/open', {method: 'POST', headers: {origin}, body: JSON.stringify({src: 'umm', path: 'messages'})}), {fetch, ...o});
+  const ask = (origin, o = {}) => proxy.handle(new Request('https://constraintiq.uk/proxy/open', {method: 'POST', headers: {origin}, body: JSON.stringify({src: 'energinet', path: 'ImbalancePrice'})}), {fetch, ...o});
   assert.equal((await ask('https://constraintiq.uk')).status, 200);
   for (const o of ['http://localhost:5555', 'http://127.0.0.1:3000', 'https://neyroudhuw-tech.github.io', 'null']) { const r = await ask(o); assert.equal(r.status, 403, o); assert.equal(r.headers.get('access-control-allow-origin'), null, o); }
   assert.equal((await ask('http://localhost:8787', {local: true})).status, 200, 'wrangler dev');
@@ -4710,10 +4711,10 @@ test('proxy: a source cannot send a key on to another address, or a ZIP that unp
   await assert.rejects(eu.keyedFetcher(keys, {fetch: to('https://evil.example/x')})('fingrid', 'data', {}), /another address/);
   assert.equal(hops.length, 1, 'neither followed nor tried again'); assert.equal(hops[0][1], 'manual');
   hops.length = 0;
-  await assert.rejects(eu.openJson('umm', 'messages', {}, {fetch: to('http://ummapi.nordpoolgroup.com/messages')}), /another address/);
+  await assert.rejects(eu.openJson('energinet', 'ImbalancePrice', {}, {fetch: to('http://api.energidataservice.dk/dataset/ImbalancePrice')}), /another address/);
   hops.length = 0;
-  assert.deepEqual(await eu.openJson('umm', 'messages', {}, {fetch: to('/messages/')}), {json: {data: []}});
-  assert.equal(hops[1][0], 'https://ummapi.nordpoolgroup.com/messages/', 'the same address is followed');
+  assert.deepEqual(await eu.openJson('energinet', 'ImbalancePrice', {}, {fetch: to('/dataset/ImbalancePrice/')}), {json: {data: []}});
+  assert.equal(hops[1][0], 'https://api.energidataservice.dk/dataset/ImbalancePrice/', 'the same address is followed');
   hops.length = 0;
   await assert.rejects(eu.query({documentType: 'A44', periodStart: '202611292300', periodEnd: '202611302300'}, 'abcdef12-3456-7890', {fetch: to('https://evil.example/')}), e => /another address/.test(e.message) && !/abcdef12/.test(e.message));
   // one deflated file of 1 MB of zeros
@@ -4897,7 +4898,7 @@ test('hostile text: names and messages from any source stay text on every page, 
   w.close();
 });
 
-test('hostile text: ENTSO-E, Nord Pool, national operators and keyed sources stay text on the Europe page', async () => {
+test('hostile text: ENTSO-E, national operators and keyed sources stay text on the Europe page', async () => {
   const seen = {n: 0, keys: new Set()}, walk = hostile(seen), xml = hostileXml(seen);
   const {w, $, T, until, text, errors} = await openPage({europe: true, wrapFetch: f => async (u, i) => { const r = await f(u, i), json = r.json; return {...r, ok: r.ok, status: r.status, json: async () => walk(await json.call(r))}; }, open: fakeOpenDirect, bmw: () => ({europe: {
     status: async () => ({set: true, encrypted: true}), setKey: async () => ({set: true}), query: async q => ({texts: fakeEntsoe(q, []).texts.map(xml)}),
@@ -4908,15 +4909,14 @@ test('hostile text: ENTSO-E, Nord Pool, national operators and keyed sources sta
     seed: w => { w.localStorage.setItem('bmw_euzone', 'DE-LU'); }});
   const check = where => assert.deepEqual(injected(w.document), [], `${where}: text from a source became markup`);
   $('#euDate').value = EU_D; $('#side [data-pg=europe]').click();
-  await until(() => /^Loaded/.test(text($('#euStatus'))) && T.EX['DE-LU']?.umm?.rows && T.EX['DE-LU']?.nat?.data && T.EX['DE-LU']?.rd?.rows);
+  await until(() => /^Loaded/.test(text($('#euStatus'))) && T.EX['DE-LU']?.nat?.data && T.EX['DE-LU']?.rd?.rows);
   await until(() => /Big Lignite/.test(text($('#pgEurope'))));
   check('Germany');
-  for (const id of ['euUmm', 'euRd']) assert.ok(text($('#' + id)).includes('data-xss'), `${id} shows the source's words`);
+  for (const id of ['euRd']) assert.ok(text($('#' + id)).includes('data-xss'), `${id} shows the source's words`);
   for (const z of ['FI', 'NL', 'DK1', 'BE', 'FR', 'ES']) { T.euSelect(z); await until(() => T.EX[z]?.nat?.data); check(z); }
   T.euSelect('DE-LU');
   for (const pr of T.PRODUCTS.filter(x => x.id.startsWith('eu'))) { T.openProduct(pr.id); check(`data product ${pr.id}`); }
   for (const k of ['xml name', 'xml text', 'csv']) assert.ok(seen.keys.has(k), k);
-  assert.ok([...seen.keys].some(k => /company|publisher|name/i.test(k) && !/^xml/.test(k)), 'Nord Pool\'s names');
   assert.equal(w.__xss, undefined);
   assert.deepEqual(errors, []);
   w.close();

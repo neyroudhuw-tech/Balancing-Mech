@@ -138,8 +138,7 @@ function tokenStore(fs, file, safe) {
 // Open sources with no key that send no CORS headers, so the main process fetches them for the page.
 // Only these hosts, paths and parameters are allowed.
 const OPEN = {
-  energinet: {base: 'https://api.energidataservice.dk/dataset/', paths: ['PowerSystemRightNow', 'ImbalancePrice'], keys: ['start', 'end', 'filter', 'sort', 'limit', 'offset']},
-  umm: {base: 'https://ummapi.nordpoolgroup.com/', paths: ['messages'], keys: ['MessageTypes', 'Areas', 'EventStartDate', 'EventStopDate', 'Status', 'Limit', 'Skip', 'IncludeOutdated']}
+  energinet: {base: 'https://api.energidataservice.dk/dataset/', paths: ['PowerSystemRightNow', 'ImbalancePrice'], keys: ['start', 'end', 'filter', 'sort', 'limit', 'offset']}
 };
 function openUrl(src, path, q = {}) {
   const o = own(OPEN, src);
