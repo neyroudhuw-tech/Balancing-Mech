@@ -837,7 +837,7 @@ test('command centre: every figure says what it means, why it matters and how to
   for (const ci of ['misses', 'risk', 'drivers']) { $(`#ccIntelTabs [data-ci=${ci}]`).click(); assert.ok(of(ci), ci); }
   // every written entry is whole, neutral, and leads somewhere that exists
   const X = T.CCX, menu = [...w.document.querySelectorAll('#side a[data-key]')].map(a => a.dataset.key);
-  assert.equal(Object.keys(X).length, 14);
+  assert.equal(Object.keys(X).length, 15);
   for (const [k, x] of Object.entries(X)) {
     for (const f of ['m', 'w', 'u']) assert.ok(x[f].length > 40, `${k}.${f}`);
     assert.doesNotMatch(x.m + x.w + x.u, /skip|guarantee|undefined|NaN/i, k);
