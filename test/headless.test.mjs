@@ -7291,7 +7291,14 @@ test('analytics: asked first, nothing from Google without a yes, and a no remove
   $('#side [data-gaask]').click(); assert.equal($('#gaBar').hidden, false); assert.match(text($('#gaBar')), /Your answer now: no/);
   $('#gaBar [data-gainfo]').click(); assert.equal($('#pgAbout').hidden, false);
   w.document.querySelector('#side [data-key="area"]').click();
-  $('#gaBar [data-ga="1"]').click(); await until(() => ev(w, 'page_view').length === 1);
+  $('#gaBar [data-ga="1"]').click();
+  // Google's script is held off until it has loaded and the site sends its first page: left alone it sends the full address
+  const loaded = x => x.document.querySelector('#gaScript').dispatchEvent(new x.Event('load')), off = () => w['ga-disable-' + ID];
+  w.addEventListener('click', e => { if (e.target.closest('a[href^=mailto],a[target],a[download]')) e.preventDefault(); }, true); // jsdom can't follow them
+  w.document.querySelector('#aboutContact a').dispatchEvent(new w.MouseEvent('click', {bubbles: true, cancelable: true}));
+  await new Promise(r => setTimeout(r, 20)); assert.equal(off(), true); assert.equal(sent(w).filter(a => a[0] === 'event').length, 0, 'nothing before it has loaded');
+  loaded(w); assert.equal(off(), true); await until(() => ev(w, 'page_view').length === 1); assert.equal(off(), false);
+  assert.deepEqual(sent(w).filter(a => a[0] === 'event').map(a => a[1]), ['page_view', 'report_mistake'], 'what was done before the first page follows it');
   assert.equal($('#gaScript').src, 'https://www.googletagmanager.com/gtag/js?id=' + ID);
   assert.ok(w.document.querySelector('meta[http-equiv="Content-Security-Policy"]').content.includes($('#gaScript').src.split('?')[0]));
   const L = sent(w), cfg = L.find(a => a[0] === 'config');
@@ -7302,10 +7309,9 @@ test('analytics: asked first, nothing from Google without a yes, and a no remove
   w.document.querySelector('#side [data-key="pro"]').click(); await until(() => ev(w, 'page_view').length === 2);
   assert.equal(at().page_location, 'https://constraintiq.uk/?p=pro'); assert.equal(at().page_referrer, 'https://constraintiq.uk/?p=area');
   // what was done, by kind
-  w.addEventListener('click', e => { if (e.target.closest('a[href^=mailto],a[target],a[download]')) e.preventDefault(); }, true); // jsdom can't follow them
   const click = e => e.dispatchEvent(new w.MouseEvent('click', {bubbles: true, cancelable: true}));
   click($('#pgPro a[href^="mailto:"]')); assert.equal(ev(w, 'ask_about_pro').length, 1);
-  click($('#aboutContact a')); assert.equal(ev(w, 'report_mistake').length, 1);
+  click($('#aboutContact a')); assert.equal(ev(w, 'report_mistake').length, 2);
   click($('#pgAbout a[href*="elexon.co.uk"]')); assert.deepEqual(ev(w, 'source_link'), [{link_domain: 'www.elexon.co.uk'}]);
   const a = w.document.createElement('a'); a.href = 'blob:x'; a.download = 'your-area-Leeds.csv'; w.document.body.append(a); click(a);
   assert.deepEqual(ev(w, 'file_download'), [{file_extension: 'csv', product: 'pro'}]);
@@ -7319,7 +7325,7 @@ test('analytics: asked first, nothing from Google without a yes, and a no remove
   assert.deepEqual(errors, []);
   // a yes is remembered for six months, then asked again and its cookies removed
   const days = d => new Date(Date.now() - d * 864e5).toISOString(), keep = (ok, d) => x => { x.localStorage.setItem('bmw_ga', JSON.stringify({ok, at: days(d)})); x.document.cookie = '_ga=1; path=/'; };
-  const b = await page('https://constraintiq.uk/', keep(true, 100)); await b.until(() => ev(b.w, 'page_view').length === 1); assert.equal(b.$('#gaBar'), null);
+  const b = await page('https://constraintiq.uk/', keep(true, 100)); loaded(b.w); await b.until(() => ev(b.w, 'page_view').length === 1); assert.equal(b.$('#gaBar'), null);
   const c = await page('https://constraintiq.uk/', keep(true, 200)); assert.equal(c.$('#gaScript'), null); assert.equal(c.$('#gaBar').hidden, false); assert.equal(c.w.document.cookie, '');
   // no other copy asks
   for (const u of ['http://localhost:8787/', 'https://balancing-mech.neyroudhuw.workers.dev/']) { const o = await page(u, keep(true, 1)); assert.equal(o.$('#gaBar'), null, u); assert.equal(o.$('#gaScript'), null, u); assert.equal(o.$('#side [data-gaask]').hidden, true); }
