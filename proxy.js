@@ -1,5 +1,5 @@
 // The ConstraintIQ proxy, for the browser copy of the page.
-// ENTSO-E, Energinet, Nord Pool and the keyed national sources send no CORS headers, so a web page can't call them.
+// ENTSO-E, Energinet and the keyed national sources send no CORS headers, so a web page can't call them.
 // The desktop app calls them from its main process (europe.js). In a browser, the page calls this proxy instead,
 // which runs the same allow-listed requests through europe.js. It stores nothing: the page sends the ENTSO-E token
 // or a source's key with each request, and the proxy passes it only to that source.
