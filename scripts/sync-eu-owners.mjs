@@ -1,8 +1,8 @@
 // Rebuilds the European owner map inside app/index.html from data/eu-owners.csv.
 //   npm run eu-owners              rewrite the block
 //   npm run eu-owners -- --check   fail if the block is out of date (used by the tests)
-// Each row is a case-insensitive regular expression matched against a company name (Nord Pool's market
-// participant) or a plant or unit name (ENTSO-E units, German redispatch). basis: name (the group's name is in the
+// Each row is a case-insensitive regular expression matched against a company name (as
+// published) or a plant or unit name (ENTSO-E units, German redispatch). basis: name (the group's name is in the
 // company's), known (widely published ownership, see source), tso (a grid operator, not a generator).
 import {readFileSync, writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';

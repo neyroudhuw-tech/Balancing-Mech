@@ -52,7 +52,7 @@
 
 - Open-Meteo's free API is for non-commercial use: a paid site needs its paid plan (the demand model and forecasts use it).
 - ENTSO-E prices, load, generation and outages can't be republished without the owners' agreement; keep Europe out of paid exports.
-- Nord Pool, Octopus, Elia, RTE, REE, TenneT and Netztransparenz terms are not settled (see CLAUDE.md, Source terms).
+- Octopus, Elia, RTE, REE, TenneT and Netztransparenz terms are not settled (see CLAUDE.md, Source terms).
 - Elexon's licence allows commercial use with its credit and no suggestion of endorsement; NESO's Open Licence likewise.
 - Stripe needs a business account and terms of sale, a refund policy and VAT handling; the About page's privacy section would need a payments section (Stripe sees the customer, the site keeps only the key).
 - Cloud alerts and seats mean keeping customers' details, which ends "we keep nothing about you" for paying users.
