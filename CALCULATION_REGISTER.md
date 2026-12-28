@@ -103,6 +103,7 @@ These were consistent. Only the batteries' measure is called revenue.
 | NESO trades by link or party | product `trades` | `cost ÷ mwh` of the trades (a trade price, not the BM stack) |
 | One half-hour | `spiRows` | Unit stack volume and price |
 | Gas link | `glSum`, `glFit`, `glWind`; `gasRows` in the daily job | Elexon's market index price and ONS's gas price by gas day: wholesale prices, not balancing payments |
+| Gas link, what NESO paid gas plants | `gupRows`, `gupSum` (`accPrice`) | Unit stack volume and price for gas units, from the daily record. Fuel = gas price ÷ 50% (assumed), an estimate. The difference is never called profit |
 | Try a battery, wind farms turned down | `bidVolCf`, `simDay`, `curtHtml` | Indicative volumes (DISPTAV) with cashflows |
 | Wasted wind, the Fuel mix line, product `windco2` | `wwDay`, `wwSum` (`wwPack` in the daily job) | MWh, not money: accepted offers and bids by unit and half-hour. CO₂ = MWh × the Carbon Intensity API's average rate by type (`CO2F`), an estimate. `r` matches wind with turn-up in the same half-hour; `n` is all turn-up less all turn-down |
 | Grid limits, the Daily settlement line, product `gridlimits` | `boundDays` in the daily job; `lmSum`, `lmMatch` | MW and MWh, not money: NESO's day-ahead limit against the middle one of the 365 days before; the forecast flow over the limit, split by whether the usual limit would have held it |

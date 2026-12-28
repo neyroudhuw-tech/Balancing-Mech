@@ -1279,3 +1279,13 @@ day-ahead limit on a main boundary was 25% or more below its usual level. A page
 - It never says why a limit was low. NESO has published no limits after 25 December, and the page says so.
 - The page needs `limits.json`, which the daily job makes: run "Daily pages" once after merging.
 - Not checked: a real phone, the Windows app.
+
+## Gas price against the turn-up price (28 December 2026)
+
+Gas link sets what NESO paid gas plants to turn up beside an estimate of their fuel cost, day by day since 1 October 2026.
+The Command Centre shows the latest gas price, its date and its change over a week, with a link to today's market price.
+
+- Fuel assumes a plant that turns 50% of the gas into power. Carbon, start and running costs are left out: no free daily carbon price was found.
+- ONS publishes the gas price some days late, so the latest days have a price paid and no fuel cost.
+- Trading Economics is linked, never copied: its prices are all rights reserved.
+- Not checked: a real phone, the Windows app.
