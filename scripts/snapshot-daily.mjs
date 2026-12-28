@@ -6,7 +6,8 @@
 // day's card for Home (home.json), and draws a link preview card per day (og/<date>.png) with headless Chrome or Edge.
 // It also saves what the dashboard opens on without asking Elexon: each day's source rows (full/<date>.json, the
 // page's own packDay), the last LIGHT_DAYS days' totals (light/<date>.json, together in light.json) and the unit list
-// (ref.json).
+// (ref.json). carbon.json is the wind turned down and the estimated CO₂ of balancing for each day of the winter, worked
+// out from those copies by the page's own wwPack.
 // worker/pages.mjs turns these into /day/<date>, /station/<key>, /league, the sitemap and the RSS feed.
 //
 //   node scripts/snapshot-daily.mjs <folder> [all | date…]
@@ -170,6 +171,14 @@ export function findingsFile(days, made = new Date().toISOString().slice(0, 16) 
   return {v: 1, made, a: FROM, b, missing, set: FIND_SET, rules: FIND_RULES, log: FIND_LOG, regs: FIND_REGS, sums: findingSums(rec, FROM, b), days: rec};
 }
 
+// the days Wasted wind opens on (page: wwLoad): this winter so far, from the rows wwPack made
+export function carbonFile(rows, m, made = new Date().toISOString().slice(0, 16) + 'Z') {
+  const b = rows.map(r => r.D).sort().at(-1); if (!b) return null;
+  const a = winterOf(b), days = rows.filter(r => r.D >= a).sort((x, y) => x.D.localeCompare(y.D)), have = new Set(days.map(r => r.D)), missing = [];
+  for (let D = a; D <= b; D = shift(D, 1)) if (!have.has(D)) missing.push(D);
+  return {v: 1, m, made, a, b, missing, days};
+}
+
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 export const fmtM = v => { const a = Math.abs(v); return (v < 0 ? '−' : '') + (a >= 1e6 ? '£' + (a / 1e6).toFixed(a >= 1e8 ? 0 : a >= 1e7 ? 1 : 2) + 'm' : a >= 1e3 ? '£' + Math.round(a / 1e3) + 'k' : '£' + Math.round(a)); };
 export const dayWords = D => new Date(D + 'T12:00:00Z').toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'});
@@ -305,6 +314,16 @@ async function main(folder, asked) {
   writeFileSync(join(folder, 'light.json'), JSON.stringify({v: 1, days: lHave().sort().map(D => JSON.parse(readFileSync(join(ld, D + '.json'), 'utf8')))}));
   try { const c = JSON.parse(w.localStorage.getItem('bmw_ref')); if (c.u.length > 1000) writeFileSync(join(folder, 'ref.json'), JSON.stringify({v: 1, made: new Date(c.t).toISOString(), u: c.u})); }
   catch (e) { warn(`the unit list was not saved (${e.message})`); }
+  // wind turned down and the CO₂ of balancing, from the days' copies: a row is kept until its copy or the rules change
+  try {
+    const cf = join(folder, 'carbon.json'), was = existsSync(cf) ? JSON.parse(readFileSync(cf, 'utf8')) : null, rows = new Map(was?.m === T.WW_V ? was.days.map(r => [r.D, r]) : []);
+    const ref = await T.loadRef(), last = readdirSync(fd).map(f => f.slice(0, 10)).filter(isDate).sort().at(-1); let k = 0;
+    for (const D of readdirSync(fd).map(f => f.slice(0, 10)).filter(D => isDate(D) && last && D >= winterOf(last)).sort()) {
+      const p = JSON.parse(readFileSync(join(fd, D + '.json'), 'utf8')); if (rows.get(D)?.made === p.made) continue;
+      try { rows.set(D, {...T.wwPack(T.openPack(p, ref)), made: p.made}); k++; } catch (e) { warn(`${D}: wind and CO₂ not worked out (${e.message})`); }
+    }
+    const F = carbonFile([...rows.values()], T.WW_V); if (F) { writeFileSync(cf, JSON.stringify(F)); console.log(`Wind turned down and CO₂: ${k} days worked out, ${F.days.length} in all`); }
+  } catch (e) { warn(`wind turned down and CO₂ not saved (${e.message})`); }
   // battery figures, a day at a time: the last three days again, and any of the last BATT_DAYS not saved yet
   const bd = join(folder, 'batt'); mkdirSync(bd, {recursive: true});
   const bHave = () => readdirSync(bd).filter(f => f.endsWith('.json')).map(f => f.slice(0, 10)), y = shift(londonToday(), -1), bs = new Set(bHave());

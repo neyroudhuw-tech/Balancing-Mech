@@ -699,16 +699,16 @@ test('home: a first visit opens on what the site does and the day as five questi
   assert.match(w.__copied, /Source: ConstraintIQ/);
   // every page listed by subject, and each card's heading, has its own icon from the page's sprite, hidden from screen readers
   const li = [...w.document.querySelectorAll('#homeBody .hmways li button')], ic = [...w.document.querySelectorAll('#homeBody .hmways .hmi')];
-  assert.equal(li.length, 20); assert.equal(ic.length, 24);
+  assert.equal(li.length, 21); assert.equal(ic.length, 25);
   assert.ok(li.every(b => b.querySelector('.hmi') && text(b)), 'an icon beside the words, never instead of them');
   const ids = ic.map(i => i.querySelector('use').getAttribute('href'));
-  assert.equal(new Set(ids).size, 24, 'no icon used twice'); assert.ok(ids.every(h => $(h)), 'and each is drawn');
+  assert.equal(new Set(ids).size, 25, 'no icon used twice'); assert.ok(ids.every(h => $(h)), 'and each is drawn');
   assert.ok(ic.every(i => i.getAttribute('aria-hidden') === 'true'));
   assert.doesNotMatch(text($('#homeBody .hmways')), /–|\)\)/, 'no empty figure or doubled brackets');
   // four routes by who is reading, as links that open the same page in a new tab
   const roles = [...w.document.querySelectorAll('#hmRoutes article')], to = roles.map(a => [...a.querySelectorAll('a[data-hmgo]')].map(x => x.dataset.hmgo));
   assert.deepEqual(roles.map(a => text(a.querySelector('h3'))), ['Battery and site developers', 'Policy and regulation', 'Traders and analysts', 'Councils and households']);
-  assert.deepEqual(to, [['siting', 'batteries'], ['evidence', 'case', 'cost'], ['overview', 'forecasts', 'data'], ['area', 'guide']]);
+  assert.deepEqual(to, [['siting', 'batteries'], ['evidence', 'case', 'cost'], ['overview', 'forecasts', 'data'], ['area', 'guide', 'wind']]);
   const menu = new Set([...w.document.querySelectorAll('#side [data-key]')].map(a => a.dataset.key));
   assert.deepEqual([...w.document.querySelectorAll('#hmRoutes a:not([data-hmgo])')].map(a => [text(a), a.getAttribute('href')]), [['Worked example', '?p=siting&ex=1']]);
   for (const a of w.document.querySelectorAll('#hmRoutes a[data-hmgo]')) { const q = new URLSearchParams(a.getAttribute('href').slice(1)); assert.ok(a.dataset.hmgo === 'cost' ? q.get('tab') === 'cost' : q.get('p') === a.dataset.hmgo && menu.has(q.get('p')), a.textContent); }
@@ -747,12 +747,12 @@ test('home: a first visit opens on what the site does and the day as five questi
 test('the menu is Home, then four groups that open one at a time and Admin, with real links for every page', async () => {
   const {w} = await openPage();
   const groups = [...w.document.querySelectorAll('#pgTabs nav[aria-labelledby]')].map(n => [w.document.getElementById(n.getAttribute('aria-labelledby')).textContent, n.querySelectorAll('a[data-key]').length]);
-  assert.deepEqual(groups, [['Today', 4], ['Opportunities', 4], ['Explained', 6], ['Tools and data', 6], ['Administration', 1]]);
+  assert.deepEqual(groups, [['Today', 4], ['Opportunities', 4], ['Explained', 7], ['Tools and data', 6], ['Administration', 1]]);
   // every group in order, with its pages in order
   const keys = id => [...w.document.querySelectorAll(`nav[aria-labelledby=${id}] a[data-key]`)].map(a => a.dataset.key);
   assert.deepEqual(keys('nvToday'), ['overview', 'live', 'day', 'forecasts']);
   assert.deepEqual(keys('nvOpp'), ['siting', 'batteries', 'owners', 'area']);
-  assert.deepEqual(keys('nvExp'), ['insights', 'case', 'evidence', 'guide', 'gaslink', 'checks']);
+  assert.deepEqual(keys('nvExp'), ['insights', 'case', 'wind', 'evidence', 'guide', 'gaslink', 'checks']);
   assert.deepEqual(keys('nvTools'), ['compare', 'builder', 'alerts', 'europe', 'data', 'about']);
   // a heading is a button that opens its pages; one group is open at a time, and none on Home
   const click = q => w.document.querySelector(q).click();
@@ -778,7 +778,7 @@ test('the menu is Home, then four groups that open one at a time and Admin, with
   assert.ok(w.document.querySelector('header #alertsBtn')); assert.equal(w.document.querySelector('#side #alertsBtn'), null);
   assert.deepEqual([...w.document.querySelectorAll('#aboutNav [data-key], #aboutNav button')].map(e => e.dataset.key || e.id), ['pro']);
   const hrefs = [...w.document.querySelectorAll('#side a[data-key]')].map(a => a.getAttribute('href'));
-  for (const k of ['home', 'overview', 'live', 'day', 'forecasts', 'case', 'evidence', 'gaslink', 'checks', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'compare', 'builder', 'data', 'pro', 'about', 'admin']) assert.ok(hrefs.includes('?p=' + k), k);
+  for (const k of ['home', 'overview', 'live', 'day', 'forecasts', 'case', 'wind', 'evidence', 'gaslink', 'checks', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'compare', 'builder', 'data', 'pro', 'about', 'admin']) assert.ok(hrefs.includes('?p=' + k), k);
   // every page the app can show is in the menu once (no page orphaned)
   assert.equal(new Set(hrefs).size, hrefs.length);
 });
@@ -2046,7 +2046,7 @@ test('data products page: every product with its title and summary, by group, ea
   const entries = cards;
   assert.ok(T.PRODUCTS.length >= 15);
   // each product also has a link under its chart or table on the dashboard
-  for (const p of T.PRODUCTS) assert.ok(w.document.querySelector(`${p.group === 'europe' ? '#pgEurope' : p.id === 'gaslink' ? '#pgGas' : '#pgData'} .prodlink [data-prod="${p.id}"]`), `${p.id} link on its page`);
+  for (const p of T.PRODUCTS) assert.ok(w.document.querySelector(`${p.group === 'europe' ? '#pgEurope' : p.id === 'gaslink' ? '#pgGas' : p.id === 'windco2' ? '#pgWind' : '#pgData'} .prodlink [data-prod="${p.id}"]`), `${p.id} link on its page`);
   for (const p of T.PRODUCTS.filter(p => p.group === 'day' && p.need !== 'dem')) { // demand loads on its own (see the demand test)
     $('#side [data-pg=products]').click();
     w.document.querySelector(`#catBody [data-prod="${p.id}"]`).click();
@@ -7776,6 +7776,43 @@ test('films: the case study film says what the page works out, waits to be press
   let paused = 0; Object.defineProperty(v, 'paused', {get: () => false}); v.pause = () => paused++;
   D.querySelector('#side a[data-key="overview"]').click(); assert.equal(paused, 1);
   D.querySelector('#side a[data-key="case"]').click(); assert.equal($('#csFilm video'), v, 'the same player on coming back');
+});
+
+test('wasted wind: the day added up by hand, the saved winter, and what is said when it does not load', async () => {
+  const p = await openPage({url: 'https://constraintiq.uk/?p=wind'}), {$, T, text, until, errors} = p;
+  await until(() => T.MODEL() && /turned down on/.test(text($('#wwBody h1'))));
+  // the fake stack has no volumes, so give four units some: half-hour 10 has more turned up than wind down, half-hour 20 less
+  const M = T.MODEL(), near = (a, b, k) => assert.ok(Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b)), `${k}: ${a} against ${b}`), set = (id, o, b) => { const u = M.units.find(u => u.bmu === id || u.id === id || u.bmUnit === id || Object.values(u).includes(id)); u.spOffV = o; u.spBidV = b; };
+  set('T_SEAB-1', {10: 100, 20: 50}, {}); set('E_TESLB-1', {10: 100}, {}); set('T_PEHE-1', {}, {20: -30}); set('T_MOWEO-1', {}, {10: -60, 20: -80});
+  assert.equal(T.wwKey(M.units.find(u => Object.values(u).includes('T_MOWEO-1'))), 'wind');
+  const other = T.wwKey(M.units.find(u => Object.values(u).includes('E_TESLB-1'))), o = T.WW_R[other], d = T.wwDay(M);
+  near(d.w, 140, 'wind'); near(d.u, 250, 'up'); near(d.d, 170, 'down'); near(d.m, 60 + 50, 'matched: never more than was turned up');
+  near(d.ut, 150 * .394 + 100 * o / 1e3, 'added'); near(d.dt, 30 * .394, 'saved; wind saves none'); near(d.n, d.ut - d.dt, 'net');
+  near(d.r, 60 * (100 * .394 + 100 * o / 1e3) / 200 + 50 * .394, 'matched, half-hour by half-hour');
+  T.renderWind();
+  assert.equal(T.WW_R.wind, 0); assert.equal(T.WW_R.ccgt, 394); assert.equal(T.WW_R.batt, 0);
+  const body = text($('#wwBody'));
+  assert.match(body, /ESTIMATED|estimated/); assert.match(body, /is our assumption/); assert.match(body, /not all turn-up replaces wind/); assert.match(body, /publishes averages/);
+  assert.match(text($('#wwUp + p')), d.n >= 0 ? /raised/ : /lowered/);
+  assert.equal($('[data-wwv="win"]'), null, 'no winter without the saved days');
+  assert.match(text($('#mixWind')), d.n >= 0 ? /raised/ : /lowered/);
+  assert.deepEqual(errors, []);
+
+  // the winter the daily job saves: two days, one missing between them
+  const row = (D, x) => ({...JSON.parse(JSON.stringify(T.wwPack(M))), D, w: 1000, s: 900, m: 800, r: 280, u: 2000, d: 1500, ut: 700, dt: 100, n: 600, g: {ccgt: [2000, 250], wind: [0, 1000]}, t: [50, 10], wg: 9000, sup: 20000, ci: 150, ...x});
+  const file = {v: 1, m: T.WW_V, made: '2026-10-04T01:00Z', a: '2026-10-01', b: '2026-10-03', missing: ['2026-10-02'], days: [row('2026-10-01'), row('2026-10-03', {ut: 100, dt: 300, n: -200})]};
+  const q = await openPage({url: 'https://constraintiq.uk/?p=wind', saved: true, open: u => u.endsWith('/data/carbon.json') ? file : undefined});
+  await q.until(() => /this winter/.test(q.text(q.$('#wwBody h1'))));
+  const S = q.T.wwSrc().T; near(S.w, 2000, 'wind'); near(S.n, 400, 'net'); near(S.ws, 2000 / 20000, 'share'); near(S.up, 800 / 4000 * 1e3, 'rate turned up'); near(S.nGov, 400 - 3500 * 29 / 1e3, 'the government rate');
+  const t = q.text(q.$('#wwBody')); assert.match(t, /rose on 1 of 2 days and fell on 1/); assert.match(t, /1 day missing/); assert.match(t, /90% of it in Scotland/);
+  assert.match(q.w.location.search, /p=wind/); q.$('[data-wwv="day"]').click(); assert.match(q.w.location.search, /per=day/); assert.match(q.text(q.$('#wwBody h1')), /turned down on/);
+  q.$('[data-wwv="30"]').click(); assert.match(q.w.location.search, /per=30/);
+  assert.deepEqual(q.errors, []);
+
+  // no saved file: the loaded day, and it says so
+  const n = await openPage({url: 'https://constraintiq.uk/?p=wind', saved: true, open: u => u.endsWith('/data/carbon.json') ? {v: 0} : undefined});
+  await n.until(() => n.T.MODEL() && /did not load/.test(n.text(n.$('#wwBody'))) && /turned down on/.test(n.text(n.$('#wwBody h1'))));
+  assert.ok(n.$('[data-wwv="retry"]'));
 });
 
 test('saved days: the dashboard opens on the copy the daily job keeps, with the same figures and nothing fetched from Elexon', async () => {

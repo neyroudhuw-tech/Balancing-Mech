@@ -42,6 +42,7 @@ day". It runs on the fake Elexon day and checks the following.
 | – | `test/ranges.test.mjs` and "forecasts: a tested range" | A fixed set of misses gives a known range (190 to 910) and a known hit rate (8 of 10); changing what happened after the forecast was made changes no range; too few days gives none; holidays use earlier holidays only; the page shows no range where a case held 60%, and says which |
 | 5a, 7, 11 | "findings record" (`test/pages.test.mjs`) and "findings: six parts" | Each rule on made-up days: at a limit exactly, a missing day, a day with no prices, a revised day, a run across a month end, and the same file whatever the order; the page counts as the job does; every number in the CSV is on the page, and the report's link gives the same findings back |
 | 1–3 | "how we check figures" (two tests) | One station's offers recalculated from the fake records alone, by unit and half-hour, to its owners and the day; each automatic check passing and failing; every count against the data |
+| 10–11 | "wasted wind" and `carbon.json` in `test/pages.test.mjs` | Four units with known volumes, added up by hand: wind saves no CO₂, matching never uses more than was turned up, up less down; two saved days with one missing. On real data (88 days to 27 December 2026) a separate sum in Python agreed, and Scotland's wind to 25 December is the Case study's 3,821 GWh |
 | Catalogue | "data catalogue (WP-018)" | Every `CALCS` entry names real datasets and products; every `FIN` term is a calculation |
 
 ## Checked on real data (not in the suite)
