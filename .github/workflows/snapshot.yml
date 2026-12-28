@@ -69,6 +69,12 @@ jobs:
         continue-on-error: true
         timeout-minutes: 45
         run: node scripts/intertrip-daily.mjs snap/intertrip.json
+      # each main boundary's day-ahead limit beside what is usual for it, for Grid limits; after the intertrip service's
+      # file and carbon.json, which give the wind turned down in Scotland
+      - name: Boundary limits
+        continue-on-error: true
+        timeout-minutes: 8
+        run: node scripts/limits-daily.mjs snap/limits.json
       # the plain copies of five pages, read from the page itself on the files made above, so it comes last
       - name: Plain pages
         continue-on-error: true

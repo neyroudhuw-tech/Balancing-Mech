@@ -1267,3 +1267,15 @@ the last 30 days or one day. Linked from Home, the Fuel mix section and the menu
 - Not all turn-up replaces wind, so the wind's figure and all balancing's are shown apart.
 - The battery replay on Where to build now uses the same rate for gas (394 grams, was 370), so its CO₂ is about 6% higher.
 - Not checked: a real phone, the Windows app.
+
+## Grid limits (28 December 2026)
+
+The owner asked for transmission outages. They are not public, so this shows their nearest visible effect: days when NESO's
+day-ahead limit on a main boundary was 25% or more below its usual level. A page, and a line on Daily settlement.
+
+- In the 12 months to 25 December 2026 the Scotland to England limit was well below usual on 75 of 340 days.
+- 18% of the power forecast over that limit would have fitted under the usual one; the rest was over the usual limit too.
+- On days with a low limit, less Scottish wind was turned down than on similar days, not more.
+- It never says why a limit was low. NESO has published no limits after 25 December, and the page says so.
+- The page needs `limits.json`, which the daily job makes: run "Daily pages" once after merging.
+- Not checked: a real phone, the Windows app.
