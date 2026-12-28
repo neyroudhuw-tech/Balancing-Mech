@@ -163,6 +163,15 @@ test('films: the Worker answers in the parts a browser asks for, as Safari needs
   assert.equal((await get('bytes=0-1', undefined, {'if-range': '"old"'})).status, 200, 'the file has changed since');
   assert.equal((await get('bytes=0-1', undefined, {'if-range': '"a"'})).status, 206);
   assert.equal((await get('bytes=0-1', '/films/missing.mp4')).status, 404);
+  // a film whose size is known is passed on as it is read, never held whole, and reading stops at the last byte asked for
+  let read = 0, stopped = 0;
+  const big = 200 * 1000, stream = () => new ReadableStream({pull(c) { if (read >= big) return c.close(); c.enqueue(Uint8Array.from({length: 1000}, (_, i) => (read + i) % 251)); read += 1000; }, cancel() { stopped++; }}, {highWaterMark: 0});
+  env.ASSETS.fetch = async () => new Response(stream(), {headers: {'content-type': 'video/mp4', 'content-length': String(big)}});
+  let x = await get('bytes=1500-3499');
+  assert.equal(x.status, 206); assert.equal(x.headers.get('content-range'), `bytes 1500-3499/${big}`);
+  assert.deepEqual(await bytes(x), Array.from({length: 2000}, (_, i) => (1500 + i) % 251));
+  assert.equal(read, 4000); assert.equal(stopped, 1);
+  read = 0; x = await get(`bytes=${big}-`); assert.equal(x.status, 416); assert.equal(read, 0); assert.equal(stopped, 2);
   assert.equal(written.length, 0);
   const {readFile} = await import('node:fs/promises');
   assert.match(await readFile(new URL('../wrangler.toml', import.meta.url), 'utf8'), /run_worker_first = \[.*"\/films\/\*"\]/);

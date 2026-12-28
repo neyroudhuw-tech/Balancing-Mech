@@ -376,6 +376,30 @@ test('a link opens the same view, and the address follows the page', async () =>
   assert.notEqual(c.$('#date').value, '1999-01-01');
 });
 
+test('a link or a saved choice naming something every object inherits is ignored, and never stops the page', async () => {
+  const words = ['constructor', 'toString', '__proto__', 'hasOwnProperty'];
+  for (const q of ['lens=W', 'map=W', 'p=europe&zone=W', 'p=area&area=W', 'p=siting&region=W', 'p=siting&view=headroom&measure=W&local=W', 'p=siting&view=plan&measure=W&local=W', 'p=W', 'asset=W', 'p=product&prod=W&owner=W']) {
+    const {w, T, errors} = await openPage({url: `https://example.test/?${q.replaceAll('W', 'constructor')}`});
+    assert.deepEqual(errors, [], q);
+    for (const k of ['bmw_lens', 'bmw_mapm', 'bmw_euzone', 'bmw_area', 'bmw_scr']) assert.notEqual(w.localStorage.getItem(k), 'constructor', `${q} is not remembered as ${k}`);
+    w.close();
+  }
+  // a browser that already remembers one from an earlier link opens as usual
+  const {w, T, errors} = await openPage({seed: w => { for (const k of ['bmw_lens', 'bmw_mapm', 'bmw_euzone', 'bmw_area', 'bmw_scr', 'bmw_brreg', 'bmw_arm']) w.localStorage.setItem(k, 'constructor'); }});
+  assert.deepEqual(errors, []);
+  for (const t of [T.GSP, T.EUZ, T.BATT, T.OWNERS]) if (t) for (const x of words) assert.equal(t[x], undefined, x);
+  w.close();
+});
+
+test('downloads: words a spreadsheet would run as a formula stay words, and figures are unchanged', async () => {
+  const {w, T, blobText} = await openPage();
+  for (const x of ['=1+1', '+cmd', '-2+3', '@SUM(A1)', '\t=1']) assert.equal(T.csvSafe(x), "'" + x);
+  for (const x of ['-5', '+3.2%', '-1,234.5', '-1e-7', 'Drax', '2026-11-20', '', '(-3)']) assert.equal(T.csvSafe(x), x);
+  T.csv('x.csv', [['name', 'gbp'], ['=HYPERLINK("https://example.test")', -5.25]]);
+  assert.match(await blobText(), /^name,gbp\r\n"'=HYPERLINK\(""https:\/\/example\.test""\)",-5\.25\r\n/);
+  w.close();
+});
+
 test('on the public site the data products show a sample and lock their downloads', async () => {
   const {$, w, T, text, until} = await openPage({url: 'https://constraintiq.example/', seed: w => { w.__bmwTest.publicWeb = true; }});
   await until(() => T.MODEL(), 3000);
@@ -4726,6 +4750,15 @@ test('the Tests workflow runs the whole suite on every pull request to main, wit
   assert.match(y, /run: npm test\n/);
   assert.match(y, /permissions:\n  contents: read\n/);
   assert.ok(!/pull_request_target|continue-on-error|secrets\./.test(y));
+});
+
+test('the daily jobs run no package\'s install script, and only the step that pushes has the token', () => {
+  for (const f of ['forecast.yml', 'snapshot.yml']) {
+    const y = readFileSync(new URL('../.github/workflows/' + f, import.meta.url), 'utf8');
+    assert.match(y, /persist-credentials: false/, f); assert.match(y, /run: npm ci --ignore-scripts\n/, f);
+    assert.equal(y.match(/secrets\.GITHUB_TOKEN/g).length, 1, f);
+    assert.ok(y.indexOf('secrets.GITHUB_TOKEN') > y.lastIndexOf('run: node '), `${f}: after every script has run`);
+  }
 });
 
 test('the workflows run exact versions of the actions they use, and Dependabot offers the updates', () => {

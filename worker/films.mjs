@@ -21,11 +21,37 @@ export async function ranged(req, res) {
   h.set('accept-ranges', 'bytes');
   const want = req.method === 'GET' ? req.headers.get('range') : null, ifr = req.headers.get('if-range');
   if (!want || (ifr && ifr !== h.get('etag'))) return new Response(res.body, {status: 200, headers: h});
-  const buf = await res.arrayBuffer(), r = byteRange(want, buf.byteLength);
-  if (!r) return new Response(buf, {status: 200, headers: h});
+  // the size as the file's answer gives it; one that doesn't say has to be read whole to find out
+  let size = Number(res.headers.get('content-length') || NaN), body = res.body;
+  if (!(size > 0)) { const buf = await res.arrayBuffer(); size = buf.byteLength; body = new Response(buf).body; }
+  const r = byteRange(want, size);
+  if (!r) return new Response(body, {status: 200, headers: h});
   h.delete('content-length');
-  if (r === 'bad') { h.set('content-range', `bytes */${buf.byteLength}`); return new Response(null, {status: 416, headers: h}); }
-  h.set('content-range', `bytes ${r[0]}-${r[1]}/${buf.byteLength}`);
+  if (r === 'bad') { await body?.cancel(); h.set('content-range', `bytes */${size}`); return new Response(null, {status: 416, headers: h}); }
+  h.set('content-range', `bytes ${r[0]}-${r[1]}/${size}`);
   h.set('content-length', String(r[1] - r[0] + 1));
-  return new Response(buf.slice(r[0], r[1] + 1), {status: 206, headers: h});
+  return new Response(part(body, r[0], r[1]), {status: 206, headers: h});
+}
+
+// Bytes a to b of a stream, passed on as they arrive. A Worker has 128 MB for everyone it is serving at once and a film is
+// up to 25 MB, so holding whole films let a handful of viewers, or one person asking on purpose, take the site down.
+function part(body, a, b) {
+  const from = body.getReader(), len = b - a + 1;
+  let at = 0;
+  const cut = new ReadableStream({
+    async pull(out) {
+      for (;;) {
+        const {done, value} = await from.read();
+        if (done) return out.close();
+        const start = at; at += value.length;
+        if (at <= a) continue;
+        out.enqueue(value.subarray(Math.max(0, a - start), b + 1 - start));
+        if (at > b) { out.close(); await from.cancel(); }
+        return;
+      }
+    },
+    cancel: why => from.cancel(why)
+  });
+  // Cloudflare sends a content-length only for a stream whose length it knows
+  return typeof FixedLengthStream === 'undefined' ? cut : cut.pipeThrough(new FixedLengthStream(len));
 }

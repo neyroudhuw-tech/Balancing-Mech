@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-XOZrcNTWTJY6zUn5uiOYt1EKyS+YHaHAUmRu8pxkUE8=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-UDLMRuyxJxNnr2ALW6CWfN65QEyRPs37TpkBXCFQvLc=' 'sha256-MjiYYjk+G4v2Kjiw7zLAIC5dpJAmvQjlhrzz04nAGsk='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-XOZrcNTWTJY6zUn5uiOYt1EKyS+YHaHAUmRu8pxkUE8=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-UDLMRuyxJxNnr2ALW6CWfN65QEyRPs37TpkBXCFQvLc=' 'sha256-JS/T50UlwksgDGvPFauxOXNMA71xtBvvgfA2BHjHf4E='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
 <title>ConstraintIQ | GB Electricity Constraints, Balancing Costs and Opportunities</title>
 <meta name="description" content="Explore Britain&#8217;s electricity constraints, balancing costs, generation, battery opportunities and network intelligence. Independent analysis bringing fragmented energy data together to support better decisions.">
 <meta name="theme-color" content="#0a4a35">
@@ -2143,6 +2143,10 @@ function dqHtml(r,{id}={}){
 // rule that inferred it. OWNER_LOG is data/owners-changes.csv (every row added, changed or removed, with who and why);
 // OWNER_ED its edition. node scripts/owner-log.mjs --at DATE rebuilds the map as recorded on any date.
 const OWN_LOCAL={};
+// Tables looked up by a word from a link or a saved choice hold only what they list, never what every object inherits:
+// `?lens=constructor` used to pass for a lens, was remembered, and stopped the page on every later visit.
+const bare=o=>Object.setPrototypeOf(o,null);
+for(const t of [GSP,NAMES,OWNERS,OWNER_SRC,OWNER_REF,LOC,LOC_NAMES,BATT,SHAPES.R,OWN_LOCAL])bare(t);
 function ownTrace(h){
   const l=h.local?' Changed on the Admin page '+HERE+', not yet written to the repo.':'';
   if(h.conf==='verified')return `Checked against its source${h.src?': '+h.src:' (no link recorded)'}.${h.note?' '+h.note+'.':''}${l}`;
@@ -2254,7 +2258,7 @@ function placeStations(stations){
 const turnUp=p=>Math.max(0,p.off),turnDown=p=>Math.abs(p.bid);
 const prof=p=>turnUp(p)>=turnDown(p)?'up':'down';
 const PROF={up:'Turn up larger',down:'Turn down larger'};
-const MAPV={pro:p=>turnUp(p)+turnDown(p),live:p=>turnUp(p)+turnDown(p),off:turnUp,bid:turnDown,net:p=>Math.abs(p.off+p.bid)};
+const MAPV=bare({pro:p=>turnUp(p)+turnDown(p),live:p=>turnUp(p)+turnDown(p),off:turnUp,bid:turnDown,net:p=>Math.abs(p.off+p.bid)});
 const MAPWORD={pro:'turn-up and turn-down cash',live:'megawatts moved away from plan',off:'offer payments',bid:'bid cash',net:'net cash'};
 // the live view counts megawatts, every other view pounds
 const fmtMW=v=>isFinite(v)?(v<-.5?'−':'')+fmtN(Math.abs(v))+' MW':'–';
@@ -6203,7 +6207,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-g2w],[data
 // areas, what the plan has on the local (distribution) network at the end of March 2025, 2030 and 2035 on its one
 // short-term pathway, and in 2050 on three. A pathway is what the network should be ready for, not a prediction, and the
 // page says so. Projects from the planning database are set beside it, each in the local area its site is in.
-const PLAN_M={batt:['Batteries','batteries','mw','batt'],solar:['Solar','solar','mw','solar'],wind:['Onshore wind','onshore wind','mw','wind'],ev:['Electric cars and vans','electric cars and vans','n',''],hp:['Homes with a heat pump','homes with a heat pump','n','']};
+const PLAN_M=bare({batt:['Batteries','batteries','mw','batt'],solar:['Solar','solar','mw','solar'],wind:['Onshore wind','onshore wind','mw','wind'],ev:['Electric cars and vans','electric cars and vans','n',''],hp:['Homes with a heat pump','homes with a heat pump','n','']});
 const PLAN_K=PLANS.M,PLAN_Y=[2030,2035],PLAN_TOP=6;
 const PLAN_WHY='A pathway in NESO\'s plan: what local networks should be ready for, not a prediction.';
 const PLAN_CANT=['The plan covers local (distribution) networks. Large batteries, wind farms and other plant connected straight to the transmission network, and all offshore wind, are outside it.','It is one pathway to 2035 and three to 2050. NESO says its figures for small areas are indicative.','The plan says how much, not which projects. The planning database says which projects, and counts those on the transmission network too, so the two are not like for like.','It does not say how much room a substation has: see Room on the local network, below.'];
@@ -6288,7 +6292,7 @@ document.addEventListener('change',e=>{if(e.target.id==='planG')planSet(e.target
 // Only companies whose terms allow the use are in it; the page names the regions that are missing. Substations feed one
 // another, so their figures are never added up. An indication, never a connection offer.
 const HR_CO={_A:'UK Power Networks',_B:'National Grid',_C:'UK Power Networks',_D:'SP Energy Networks',_E:'National Grid',_F:'Northern Powergrid',_G:'SP Electricity North West',_H:'SSEN Distribution',_J:'UK Power Networks',_K:'National Grid',_L:'National Grid',_M:'Northern Powergrid',_N:'SP Energy Networks',_P:'SSEN Distribution'};
-const HR_M={batt:['Batteries','a battery','needs room to export and to import'],gen:['Generation','new generation','needs room to export'],dem:['Demand','new demand','needs room to import']};
+const HR_M=bare({batt:['Batteries','a battery','needs room to export and to import'],gen:['Generation','new generation','needs room to export'],dem:['Demand','new demand','needs room to import']});
 const HR_S={r:['Room','Room, and no limit flagged'],l:['Room, limit flagged','Room at the substation, with a limit flagged'],n:['None, or rated red','No room, or rated red'],G:['Rated green, no figure','Rated green, with no figure'],A:['Rated amber, no figure','Rated amber, with no figure'],'':['No figure','No figure given']};
 const HR_T={p:['Primary','feeds local streets and sites'],b:['Bulk supply point','feeds primaries'],g:['Grid supply point','where the local network meets the transmission network']};
 const HR_L={s:'the substation itself',u:'the local network above it',f:'fault level',v:'voltage',t:'the transmission network'};
@@ -6670,11 +6674,11 @@ function areaTotals(){
   for(const p of areaProjects()){const t=T[p.c]||(T[p.c]={c:p.c,o:0,c_:0,a:0,p:0,n:0,batt:0,battb:0});t[p.s==='c'?'c_':p.s]+=p.mw;t.n++;if(p.gr==='batt'){if(p.s==='a'||p.s==='p')t.batt+=p.mw;else t.battb+=p.mw}}
   return ARTOT=Object.values(T);
 }
-const AR_M={pipe:['Pipeline','Consented and in planning',t=>t.a+t.p],built:['Built','Operating and under construction',t=>t.o+t.c_],batt:['Batteries','Batteries consented and in planning',t=>t.batt]};
+const AR_M=bare({pipe:['Pipeline','Consented and in planning',t=>t.a+t.p],built:['Built','Operating and under construction',t=>t.o+t.c_],batt:['Batteries','Batteries consented and in planning',t=>t.batt]});
 // The map's filters (AR.f): technologies and stages (none chosen means all), the smallest project, what areas are shaded by
 // (MW, projects, or the largest technology) and which areas (c councils, r NESO's 14 grid regions). The quick views are presets of them.
 const AR_ALL=['o','c','a','p'],AR_MW=[0,5,20,50,100],AR_BY={mw:'Capacity (MW)',n:'Number of projects',tech:'Largest technology'};
-const AR_PRE={pipe:{g:[],s:['a','p']},built:{g:[],s:['o','c']},batt:{g:['batt'],s:['a','p']}};
+const AR_PRE=bare({pipe:{g:[],s:['a','p']},built:{g:[],s:['o','c']},batt:{g:['batt'],s:['a','p']}});
 const arfClean=o=>{const L=(a,ok)=>ok.filter(k=>Array.isArray(a)&&a.includes(k)),s=L(o?.s,AR_ALL),g=L(o?.g,AR_GO);
   return {g:g.length===AR_GO.length?[]:g,s:s.length===4?[]:s,mw:AR_MW.includes(o?.mw)?o.mw:0,by:AR_BY[o?.by]?o.by:'mw',lv:o?.lv==='r'?'r':'c',
     l:{p:o?.l?.p!==false,s:o?.l?.s!==false,b:o?.l?.b===true}}};
@@ -8057,8 +8061,10 @@ function csvMeta(m={}){
 }
 
 /* ---------- CSV ---------- */
+// Words from a source that a spreadsheet would run as a formula (starting = + - or @) get an apostrophe, so they stay words
+const csvSafe=s=>/^[=+\-@\t\r]/.test(s)&&!/^[+-]?[\d.,]+(e[+-]?\d+)?%?$/i.test(s)?"'"+s:s;
 function csv(name,rows,meta){
-  const body=rows.map(r=>r.map(v=>{const s=v==null?'':String(v);return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\r\n')+'\r\n'+csvMeta(meta)+'\r\n# '+STAMP;
+  const body=rows.map(r=>r.map(v=>{const s=v==null?'':typeof v==='number'?String(v):csvSafe(String(v));return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\r\n')+'\r\n'+csvMeta(meta)+'\r\n# '+STAMP;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
 }
@@ -8779,7 +8785,7 @@ if(!ADMIN_ON)$('#admGrp').remove();
 // dashboard's views are pages of their own.
 const DVIEWS=['overview','day','live','compare','owners'];
 let DVIEW=DVIEWS.includes(store.get('bmw_view'))?store.get('bmw_view'):'overview';
-const URL_PAGE={batteries:'battrev',data:'products'},PAGE_URL={battrev:'batteries',products:'data'};
+const URL_PAGE=bare({batteries:'battrev',data:'products'}),PAGE_URL=bare({battrev:'batteries',products:'data'});
 // the tab's title follows the page (bookmarks and history name it), from the menu's own words
 const HOME_TITLE='ConstraintIQ | GB Electricity Constraints, Balancing Costs and Opportunities';   // the <title> above; the Worker changes that one on a link to another page
 function pageTitle(){try{const nk=navKey(),lab=document.querySelector(`#side [data-key="${nk}"] .nt`)?.textContent.trim(),pr=PAGE==='product'&&PRODUCTS.find(x=>x.id===PROD)?.name;
@@ -9308,7 +9314,7 @@ const EU_ZONES=[
   ['SE3','Sweden South-Central','10Y1001A1001A46L',59.5,15.0],['SE4','Sweden South','10Y1001A1001A47J',56.3,14.2],['CH','Switzerland','10YCH-SWISSGRIDZ',46.8,8.2],
   ['ME','Montenegro','10YCS-CG-TSO---S',42.7,19.3],['MK','North Macedonia','10YMK-MEPSO----8',41.6,21.7],['BA','Bosnia and Herzegovina','10YBA-JPCC-----D',44.2,17.8],
   ['AL','Albania','10YAL-KESH-----5',41.1,20.0]];
-const EUZ=Object.fromEntries(EU_ZONES.map(([id,name,eic,lat,lon])=>[id,{id,name,eic,lat,lon}]));
+const EUZ=bare(Object.fromEntries(EU_ZONES.map(([id,name,eic,lat,lon])=>[id,{id,name,eic,lat,lon}])));
 // neighbouring zones with a link between them (GB links left out), each pair once
 // Germany publishes unit output and imbalance volumes per grid operator's control area, not for the bidding zone
 const EU_AREAS={'DE-LU':['10YDE-EON------1','10YDE-VE-------2','10YDE-RWENET---I','10YDE-ENBW-----N']};
@@ -12601,7 +12607,7 @@ document.addEventListener('keydown',e=>{const t=e.target,typing=t&&(t.isContentE
 // the Alerts page opens (if chosen), when the site opens (if chosen) and in the desktop app each morning. Email is
 // a draft to the user's own confirmed address, never sent by the site.
 const AL_KEEP=200,AL_DAYS=7;
-const AL_TYPES={
+const AL_TYPES=bare({
   cost:{n:'High balancing expenditure',what:'The Balancing Mechanism and NESO trades (offers + bids + trades) above a level, a day on average over the period.',
     th:[['m','Above (£m a day)',30]],period:1,data:'light'},
   price:{n:'Expensive accepted offers',what:'Stations whose average accepted offer was at least a multiple of the market index price, with at least a minimum paid. The day only (it needs the settlement stack).',
@@ -12617,7 +12623,7 @@ const AL_TYPES={
   forecast:{n:'Forecast warnings',what:'NESO\'s system warnings published in the last 24 hours: margin, capacity and demand control warnings, or any warning.',
     th:[],target:'warn',data:'warn'},
   planning:{n:'New planning applications',what:'Renewable and storage projects in REPD that are new to a council (or to GB), or whose status moved, since the rule was set up or last alerted. REPD is built into the site each quarter, so this fires after a new edition.',
-    th:[['mw','Projects of at least (MW)',1]],target:'council',data:'repd'}};
+    th:[['mw','Projects of at least (MW)',1]],target:'council',data:'repd'}});
 const AL_PER=[['day','The day'],['week','The 7 days to it']];
 const AL_WARN=[['hot','Margin, capacity and demand control warnings'],['any','Any system warning']];
 const AL_HOT=/MARGIN|CAPACITY|EMERGENCY|DEMAND CONTROL|NRAPM|HIGH RISK/i;
@@ -14246,13 +14252,13 @@ function dayPageLink(M){const a=$('#dayPg');a.hidden=!(DAYPAGES&&M&&M.D<londonTo
 // to the hero (lensFigs) with links to the section behind each, points to the pages that go deeper, and in Trading
 // and Assets folds the "Why this matters" notes behind a button. Switching reloads nothing. Keep the figures
 // neutral, like the Insights: what the data shows, not why.
-const LENSES={
+const LENSES=bare({
   all:{name:'Everything',order:[]},
   trade:{name:'Trading',q:'Where were prices, margin and unusual unit behaviour?',order:['sysSec','moneySec','rankSec','holdSec','trdSec'],dense:true,pages:[['forecasts','48h forecasts'],['products','Data products'],['builder','Dashboard builder']]},
   assets:{name:'Assets and investment',q:'Where is the grid constrained, who is earning, and where would new assets fit?',order:['battSec','mapSec','downSec','rankSec','ownSec'],dense:true,pages:[['battrev','Battery revenue'],['siting','Where to build'],['area','Your area']]},
   policy:{name:'Policy and media',q:'What did balancing cost, who was paid, and where?',order:['costSec','downSec','rankSec','mixSec','cmpSec'],pages:[['insights','Insights'],['evidence','What needs fixing']]},
   home:{name:'My bill',q:'What does this mean for a household bill, and when is power cleanest and cheapest?',order:['costSec','tarSec','mixSec'],pages:[['guide','Balancing and your bill']]}
-};
+});
 let LENS=LENSES[store.get('bmw_lens')]?store.get('bmw_lens'):'all';
 const LENS_HOME=[...document.querySelectorAll('#pgData > section.band')].filter(e=>e.id!=='hero').map(e=>e.id);
 function applyLens(){
@@ -15105,7 +15111,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{CS,CASE,csData,csRun,csReport,csDayRows,CS_PRE,phBars,phLine,FLY,flyModel,flyPath,HRM,HR_CO,hrAll,hrFit,hrSize,hrCount,hrPick,hrPoints,hrAssess,hrRegs,HEADROOM,SK,skFetch,skBuild,skLoad,skPoints,renderSkip,PLN,planAreas,planAt,planScope,planPoints,planProjects,planPick,C24,loadC24,c24Runs,c24Lims,c24Facts,c24Points,c24Real,wkStart,mKey,homeDay,homeSaved,homeSlides,homeCharts,homeFly,FLY,PRO_30,evDir,EV_DIR,scrSum,scrHref,scrReport,scrPlaceNow,PRO_ACC,PRO_EV,getSITP:()=>SITP,bndState,exampleReport,EXREP,dayLabel,nesoAt,regScreen,keyInfo,WCH,WCH_R,watchPairs,watchDiff,watchCsvRows,RNG,rngFor,rngHeld,rngCsvRows,f48Ranges,fmtM,FND,evFindings,evReport,evCsvRows,evMeta,fndSums,evSpan,ckFigure,ckDay,ckBuilt,ckHand,ckEst,ckGaps,LOC_APPROX,OWNER_VIA_LEAD,packDay,openPack,savedDay,savedLight,dayFinal,savedFresh,loadDay,loadRef,renderHome,moreBtn,tableRows,battSave,brFromSaved,renderCC,CCX,CCXO,mxNow,GL,glParse,glSum,glFit,glWind,glNow,glHeadline,glMonths,glBill,loadGas,GL_PLAN,GL_OPTS,FILMS,filmRate,filmSrc,stName,battLight,battKeysOf,PT,ptOf,selectMap,arFiltered,arfWords,arProjects,arRegTotals,arOpen,arMax,arBox,mapBox,mapHome,importAdmin,adDiff,adValidate,adVal,adReview,adMonitor,getADLOG:()=>ADLOG,dsCredits,ELX_CREDIT,DSI,redact,logErr,aiWebKey,fetchRT,jobHealth,jobHtml,ERRLOG,dayStale,getBRIEF:()=>BRIEF_HIST,setBRIEF:(a,st)=>{BRIEF_HIST=a;BRIEF_ST=st},ownTrace,ownHistory,OWNER_LOG,OWNER_ED,OWNER_REF,OWN_LOCAL,unmappedRows,ownMapCsvRows,ownCorrMail,ownEdTxt,DQ,DQ_KEYS,dqTag,dqRec,dqHtml,dqWords,DS_ST,PROD_DQ,prodDq,dsSt,ownDq,ownMapped,ownMapTag,ownHeld,ownMeta,dayRec,costRec,dqLegend,evNorthSouth,loadLight,finDay,upOf,downOf,downUnits,recvOf,accPrice,perMWyr,alRecv,repStd,repAudit,REP_PARTS,REP_BM_LIMITS,csvMeta,madeAt,rsShown,rsWords,RS,arCmpReport,getREPFMT:()=>REPFMT,ALS,AL_TYPES,alCheck,alEval,alClean,alPlan,alDay,getAL:()=>AL,renderAlerts,qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,redrawCmp:()=>{$('#scrCmp').innerHTML=cmpHtml()},getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{csv,csvSafe,CS,CASE,csData,csRun,csReport,csDayRows,CS_PRE,phBars,phLine,FLY,flyModel,flyPath,HRM,HR_CO,hrAll,hrFit,hrSize,hrCount,hrPick,hrPoints,hrAssess,hrRegs,HEADROOM,SK,skFetch,skBuild,skLoad,skPoints,renderSkip,PLN,planAreas,planAt,planScope,planPoints,planProjects,planPick,C24,loadC24,c24Runs,c24Lims,c24Facts,c24Points,c24Real,wkStart,mKey,homeDay,homeSaved,homeSlides,homeCharts,homeFly,FLY,PRO_30,evDir,EV_DIR,scrSum,scrHref,scrReport,scrPlaceNow,PRO_ACC,PRO_EV,getSITP:()=>SITP,bndState,exampleReport,EXREP,dayLabel,nesoAt,regScreen,keyInfo,WCH,WCH_R,watchPairs,watchDiff,watchCsvRows,RNG,rngFor,rngHeld,rngCsvRows,f48Ranges,fmtM,FND,evFindings,evReport,evCsvRows,evMeta,fndSums,evSpan,ckFigure,ckDay,ckBuilt,ckHand,ckEst,ckGaps,LOC_APPROX,OWNER_VIA_LEAD,packDay,openPack,savedDay,savedLight,dayFinal,savedFresh,loadDay,loadRef,renderHome,moreBtn,tableRows,battSave,brFromSaved,renderCC,CCX,CCXO,mxNow,GL,glParse,glSum,glFit,glWind,glNow,glHeadline,glMonths,glBill,loadGas,GL_PLAN,GL_OPTS,FILMS,filmRate,filmSrc,stName,battLight,battKeysOf,PT,ptOf,selectMap,arFiltered,arfWords,arProjects,arRegTotals,arOpen,arMax,arBox,mapBox,mapHome,importAdmin,adDiff,adValidate,adVal,adReview,adMonitor,getADLOG:()=>ADLOG,dsCredits,ELX_CREDIT,DSI,redact,logErr,aiWebKey,fetchRT,jobHealth,jobHtml,ERRLOG,dayStale,getBRIEF:()=>BRIEF_HIST,setBRIEF:(a,st)=>{BRIEF_HIST=a;BRIEF_ST=st},ownTrace,ownHistory,OWNER_LOG,OWNER_ED,OWNER_REF,OWN_LOCAL,unmappedRows,ownMapCsvRows,ownCorrMail,ownEdTxt,DQ,DQ_KEYS,dqTag,dqRec,dqHtml,dqWords,DS_ST,PROD_DQ,prodDq,dsSt,ownDq,ownMapped,ownMapTag,ownHeld,ownMeta,dayRec,costRec,dqLegend,evNorthSouth,loadLight,finDay,upOf,downOf,downUnits,recvOf,accPrice,perMWyr,alRecv,repStd,repAudit,REP_PARTS,REP_BM_LIMITS,csvMeta,madeAt,rsShown,rsWords,RS,arCmpReport,getREPFMT:()=>REPFMT,ALS,AL_TYPES,alCheck,alEval,alClean,alPlan,alDay,getAL:()=>AL,renderAlerts,qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,redrawCmp:()=>{$('#scrCmp').innerHTML=cmpHtml()},getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,loadUmm,ummRows,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>
