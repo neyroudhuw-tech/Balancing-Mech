@@ -38,7 +38,7 @@ The tiers follow the work package. The **Change from today** column marks where 
 | Selected historical analysis: Compare days, Owners over a period, Battery revenue | Free, with the caps in §1 | Free, same caps | None |
 | Insights, What needs fixing, Where to build, Your area, Live grid, 48h forecasts, Europe | Free | Free | None |
 | Data products: catalogue, chart, schema, 100-row sample | Free | Free | None |
-| Full data product downloads | Locked on the public site (email to ask); open in the desktop app and local copies | Professional on the public site; desktop and local copies unchanged | None (already locked) |
+| Full data product downloads | Locked on the public site (email to ask), except battery data for the last 30 days, free since 28 December 2026; open in the desktop app and local copies | Professional on the public site; desktop and local copies unchanged | None (already locked) |
 
 ### Professional (one person)
 

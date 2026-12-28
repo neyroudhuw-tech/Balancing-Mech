@@ -2,7 +2,7 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 27 December 2026, after room on the local network.
+Last updated: 28 December 2026, after the free battery downloads.
 
 ## Current position
 
@@ -43,6 +43,13 @@ Last updated: 27 December 2026, after room on the local network.
 | WP-033 Performance and Accessibility | Complete on the branch; awaiting merge (docs/PERFORMANCE_AND_ACCESSIBILITY.md) |
 
 ## Completed tasks
+
+### Free battery downloads (28 December 2026)
+
+- Battery earnings (in total and day by day) and skip rates can be downloaded free for the last 30 days, from Battery
+  revenue and the three battery data products. Dates further back stay locked, for Pro, and the page says so.
+- The skip rates' monthly history since December 2024 stays on the chart; the free file has the months the dates fall in.
+- The lock is in the page only, as before: it is a product choice, not access control.
 
 ### Room on the local network (27 December 2026)
 

@@ -402,6 +402,54 @@ test('on the public site the data products show a sample and lock their download
   assert.equal(local.T.DL_LOCK, false);
 });
 
+test('battery downloads: free on the public site for the last 30 days, locked for dates further back', async () => {
+  BR_CF = {offer: {'T_COALB-1': 2e4}, bid: {'T_COALB-1': -5e3}};
+  try {
+    const {$, w, T, text, blobText, until, errors} = await openPage({url: 'https://constraintiq.example/', battrev: true, skips: true, seed: w => { w.__bmwTest.publicWeb = true; }});
+    const D = w.document, day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+    // the fake figures are for fixed days in December 2026, so the period they are read as is set here
+    T.showPage('battrev'); await T.loadBr('2026-12-01', '2026-12-02'); await until(() => T.SK.X);
+    const as = (a, b) => { Object.assign(T.BR.X, {a, b}); Object.assign(T.SK.X, {a, b}); T.SK.key = a + '|' + b; T.renderBr(); };
+    as(day(29), day(1));
+    const dl = k => D.querySelector(`#brDl [data-brdl="${k}"]`);
+    assert.match(text($('#brDl')), /Free for the last 30 days, with no sign-up/);
+    dl('battrev|summary').click(); assert.match(await blobText(), /^station,station_key[^]*COALB/);
+    dl('battrev|detail').click(); assert.match(await blobText(), /^date,station,station_key[^]*COALB/);
+    T.openProduct('battrev');
+    const pr = $('#prodBody');
+    assert.equal(pr.querySelectorAll('.locked,#pLock,[data-pact=unlock]').length, 0);
+    for (const k of ['summary', 'detail', 'schema', 'python']) { w.__lastBlob = null; pr.querySelector(`[data-pact=dl-${k}]`).click(); assert.ok(w.__lastBlob, k); }
+    // the monthly history since December 2024 is not in the free file: only the months the dates fall in
+    as('2026-11-20', '2026-12-02'); assert.ok(T.SK.X.months.some(o => o.m < '2026-11')); Object.assign(T.SK.X, {made: 'x'}); Object.assign(T.BR.X, {made: 'x'});
+    T.openProduct('skips'); pr.querySelector('[data-pact=dl-detail]').click();
+    const rows = (await blobText()).split('\n').filter(l => /^\d{4}-\d\d/.test(l));
+    assert.ok(rows.length && rows.every(l => /^2026-1[12]/.test(l)), rows.join('|'));
+    delete T.SK.X.made; delete T.BR.X.made;
+    // further back, or longer: locked, said plainly on both pages, with the way back to 30 days
+    for (const [a, b] of [[day(60), day(31)], [day(31), day(1)]]) {
+      T.showPage('battrev'); as(a, b);
+      assert.equal(D.querySelectorAll('#brDl [data-brdl]').length, 0);
+      assert.match(text($('#brDl')), /These dates are locked for download.*free to download for the last 30 days/);
+      assert.ok($('#brDl [data-br30]'));
+      for (const id of ['battrev', 'battrevgrp', 'skips']) {
+        T.openProduct(id); w.__lastBlob = null;
+        for (const k of ['summary', 'detail', 'schema', 'python']) pr.querySelector(`[data-pact=dl-${k}]`).click();
+        assert.equal(w.__lastBlob, null, id); assert.match(text($('#pLock')), /These dates are locked/); assert.ok($('#pLock [data-br30]'));
+      }
+    }
+    // the other battery-related products are as they were
+    T.openProduct('batteries'); assert.ok(pr.querySelector('[data-pact=dl-summary].locked')); assert.match(text(pr), /Unlock downloads/);
+    // the way back loads the last 30 days
+    T.openProduct('battrev'); $('#pLock [data-br30]').click(); await until(() => T.BR.busy);
+    assert.equal(T.BR.a, T.shift(T.londonToday(), -30)); assert.equal(T.BR.b, T.shift(T.londonToday(), -1));
+    await until(() => !T.BR.busy, 20000);
+    assert.deepEqual(errors, []);
+    // a copy on this computer is never locked and doesn't talk about free days
+    const l = await openPage({battrev: true, skips: true}); l.T.showPage('battrev'); await l.T.loadBr('2026-11-01', '2026-11-02');
+    assert.ok(l.$('#brDl [data-brdl]')); assert.doesNotMatch(l.text(l.$('#brDl')), /Free for|locked/);
+  } finally { BR_CF = null; }
+});
+
 test('lenses put their sections first, add headline figures and fold the notes', async () => {
   const {$, w, T, text, until} = await openPage({url: 'https://example.test/?p=overview'});
   await until(() => T.MODEL(), 3000);
@@ -6196,7 +6244,7 @@ test('go-live: on a domain of its own the page finds its proxy, and the About pa
     assert.match(body, /Cashflow is not profit/);
     assert.match(text($('#aboutContact')), /please tell us at corrections@constraintiq\.uk, with the station/);
     assert.equal($('#aboutContact a').getAttribute('href'), 'mailto:corrections@constraintiq.uk');
-    assert.match($('#aboutEnq a').getAttribute('href'), /^mailto:enquiries@constraintiq\.uk\?subject=/);
+    assert.match($('#aboutEnq a[href^=mailto]').getAttribute('href'), /^mailto:enquiries@constraintiq\.uk\?subject=/);
     assert.match(text($('#abMail')), /Corrections and enquiries .* only to reply.* within 12 months of the last one\./);
     assert.equal($('#admBtn'), null, 'no Admin on a public domain');
     assert.equal($('#nvAdmin'), null, 'nor its heading');
