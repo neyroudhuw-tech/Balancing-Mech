@@ -57,6 +57,11 @@ owner CSVs. "Download the owner map with sources" gives every row with its metho
    an email to `corrections@constraintiq.uk` with the station, what is shown now and the edition, asking for the
    groups, stakes, date and a published source.
 2. Check the source. Only a published document makes a row `checked`; otherwise `lead party` with a note.
+   For batteries (28 December 2026): the company that trades a battery is not its owner. The Capacity Market register
+   (NESO Open Data Licence) names each unit's company and its parent, and some component IDs are the BM unit itself; a
+   parent there can be out of date, so look for later sales. Where co-owners are known but their shares are not
+   published, name them together as one group ("… and … (split not published)") rather than guess a split. Where
+   evidence is thin or conflicts, leave the battery unmapped.
 3. Change `data/owners.csv` (or use the Admin page). Date the stakes if the change has a date: close the old row
    with `effective_to` and add the new one with `effective_from`, so earlier periods keep the old owner.
 4. Record it: `npm run owners:log -- --log "what and why, with the source" --by "name"`. The Admin page's "Write to
