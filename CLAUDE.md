@@ -647,7 +647,8 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - Turned down is accepted bid volume (as Try a battery reads it), planned is the physical notification, a limit is reached at 95% of NESO's day-ahead forecast (`CS_TIGHT`), a spell is `CS_SPELL` (100) MW or more of Scottish wind turned down without a break. NESO's payment is net, so it is lower than the site's turn-down totals, which add up only positive bids.
 - `csRun({g, d, b, h})`: grid room, then flexible demand (GW), then a battery (GW, hours, 88%) that gives power back only when there is room. It takes Scotland as one place and England as able to use the power: say so. On the case's data 2 GW of room keeps 58%, 1 GW of demand 33%, 2 GW of batteries 2.9% (2 hours) to 8.6% (8 hours).
 - **What lined up, never why NESO acted**, and no wrongdoing by the wind farm. The two grid links and their 2029 dates come from `CS_SRC`: recheck them when the page is next changed. Eastern Green Link 1 starts south of the first two limits, so don't call 4 GW of room "both links".
-- The report is `csReport`. Tests: the two headless `case study:` tests.
+- **The guide film** (`CASEFILM`, `caseFilm`, `#csFilm`; `app/films/case-study.mp4`, 16:9, 2 minutes 44 seconds, made 28 December 2026): narrated by a computer voice (Kokoro, Apache 2.0, voice `bm_george`) over music synthesised for it, drawn from the page's own figures. `cap` holds the narration with its times. It isn't in `FILMS`; `filmStart` plays it and the Pro film. A test checks every figure it says against `csData` and `csRun`: if one changes, remake it (source: the project's `case-film/source`).
+- The report is `csReport`. Tests: the two headless `case study:` tests and the `films: the case study film` test.
 
 ## Gas link
 

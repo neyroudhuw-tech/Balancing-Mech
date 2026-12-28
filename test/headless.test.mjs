@@ -7646,6 +7646,27 @@ test('films: the Pro page film waits to be pressed, has its words and captions, 
   D.querySelector('[data-pg="pro"]').click(); assert.equal($('#pvFilm video'), v, 'the same player on coming back');
 });
 
+test('films: the case study film says what the page works out, waits to be pressed, and pauses on leaving', async () => {
+  const {stat} = await import('node:fs/promises');
+  const {w, $, T} = await openPage({url: 'https://example.test/?p=case'}), D = w.document;
+  assert.equal(D.querySelectorAll('#csBody #csFilm').length, 1); assert.equal($('#csFilm video'), null, 'nothing fetched before a press');
+  for (const x of ['mp4', 'jpg']) { const {size} = await stat(new URL(`../app/films/case-study.${x}`, import.meta.url)); assert.ok(size > 1e4 && size < 25 * 1024 * 1024); }
+  // the narration is fixed, so every figure in it is checked against the page's own sums
+  const words = $('#csFilm details').textContent, X = T.csData(), pc = v => Math.round(v * 100) + '%', all = v => T.csRun(v).all;
+  assert.ok(X.share > .6 && X.share < .667 && X.longest / 24 > 5.7 && X.longest / 24 < 6); assert.equal(X.bins.at(-1).n, 9);
+  for (const t of [`over ${X.days.length} days`, `${Math.round(X.S / 1e3)} gigawatt hours, on ${X.dayN} of the ${X.days.length} days`, `in ${pc(X.bn[1].all)} of half-hours`, `held ${pc(X.bn[1].sg)} of Seagreen’s`, `${pc(X.bins.at(-1).e)} of the wind power`,
+    `kept ${pc(all({g: 2}))} of the power`, `demand in Scotland, ${pc(all({d: 1}))}`, `2-hour batteries, about ${pc(all({b: 2, h: 2}))}`, `8-hour batteries, about ${pc(all({b: 2, h: 8}))}`, `about ${Math.round(X.S * 1e3 / 2500 / 1e4) * 10},000 homes`]) assert.ok(words.includes(t), t);
+  const cues = []; w.VTTCue = class { constructor(a, b, t) { Object.assign(this, {a, b, t}); } };
+  w.HTMLMediaElement.prototype.addTextTrack = () => ({addCue: c => cues.push(c)});
+  $('[data-csfilm]').click();
+  const v = $('#csFilm video'); assert.equal(v.getAttribute('src'), 'films/case-study.mp4'); assert.ok(v.hasAttribute('playsinline') && v.hasAttribute('controls') && !v.hasAttribute('muted'));
+  assert.equal(cues.length, D.querySelectorAll('#csFilm details p').length); cues.forEach((c, i) => assert.ok(c.b > c.a && (!i || c.a >= cues[i - 1].b)));
+  $('[data-cspre="d1"]').click(); assert.equal($('#csFilm video'), v, 'a test of a fix leaves the film playing');
+  let paused = 0; Object.defineProperty(v, 'paused', {get: () => false}); v.pause = () => paused++;
+  D.querySelector('#side a[data-key="overview"]').click(); assert.equal(paused, 1);
+  D.querySelector('#side a[data-key="case"]').click(); assert.equal($('#csFilm video'), v, 'the same player on coming back');
+});
+
 test('saved days: the dashboard opens on the copy the daily job keeps, with the same figures and nothing fetched from Elexon', async () => {
   const a = await openPage();
   await a.until(() => a.T.MODEL()); a.T.keepRaw = true;
