@@ -9,6 +9,11 @@ batteries and wind farms, compare plan plus NESO's instructions with metered out
 settled days. Checked against live data and a separate calculation for Seagreen, Coalburn and Beatrice. Outstanding: whether
 Battery revenue's wholesale estimate should use meters, which would lower it.
 
+**The old name (28 December 2026):** BM Winners is gone from the site, the desktop app, its installer, downloads and the
+ownership history's notes. Hidden names that hold saved data stay (`bmw_` keys, visit datasets, the app's ID, an existing
+settings folder), and old dashboard exports still import. Outstanding: the renamed desktop app has not been installed on a
+Windows computer.
+
 ## Current position
 
 | Work package | Status |

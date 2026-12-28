@@ -1,6 +1,6 @@
 # Legal and licensing review (WP-028)
 
-Prepared 21 December 2026 for ConstraintIQ (constraintiq.uk) and the BM Winners desktop app.
+Prepared 21 December 2026 for ConstraintIQ (constraintiq.uk) and its desktop app.
 
 **This is a technical and product report, not legal advice.** It sets out what the site does, what each source's published terms say (quoted or summarised from the source, with the date checked) and where the two may not line up. It does not decide whether anything is lawful. Every item marked **Legal review** needs a qualified solicitor before it is relied on, and before anything is sold.
 

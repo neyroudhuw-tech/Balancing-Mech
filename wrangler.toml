@@ -1,4 +1,4 @@
-# The BM Winners proxy and the page together, as one Cloudflare Worker (Workers Builds deploys it on every push
+# The ConstraintIQ proxy and the page together, as one Cloudflare Worker (Workers Builds deploys it on every push
 # to main; or run `npx wrangler deploy` here). The page comes from app/ as static files; anything else, such as
 # /proxy/entsoe, goes to worker/index.js. On this address the page finds the proxy by itself.
 name = "balancing-mech"

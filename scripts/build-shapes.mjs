@@ -60,7 +60,7 @@ export function nearest(rs, x, y) {
   return d;
 }
 
-async function getJson(u) { const r = await fetch(u, {headers: {'user-agent': 'bm-winners-build'}}); if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`); return r.json(); }
+async function getJson(u) { const r = await fetch(u, {headers: {'user-agent': 'constraintiq-build'}}); if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`); return r.json(); }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const meta = {built: new Date().toISOString().slice(0, 10)};

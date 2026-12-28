@@ -10,7 +10,7 @@ no build step. The same file runs in three hosts:
 
 | Host | How the page is served | What the host adds |
 |---|---|---|
-| Desktop app "BM Winners" (Electron 45, Windows) | `main.js` loads `app/index.html` from disk (`file:`) | `window.bmw` (via `preload.js`): tray, notifications, start with Windows, error log file, encrypted key store, Europe and Claude calls from the main process, Admin "Write to repo" |
+| Desktop app "ConstraintIQ" (Electron 45, Windows) | `main.js` loads `app/index.html` from disk (`file:`) | `window.bmw` (via `preload.js`): tray, notifications, start with Windows, error log file, encrypted key store, Europe and Claude calls from the main process, Admin "Write to repo" |
 | constraintiq.uk (Cloudflare Worker `balancing-mech`) | `worker/index.js` serves `app/` as static assets | Server-rendered daily pages (`worker/pages.mjs`), the Europe proxy (`proxy.js`), visit counting (`worker/visits.mjs`), security headers |
 | GitHub Pages copy | `.github/workflows/pages.yml` publishes `app/` | Nothing (Europe needs a proxy address) |
 
@@ -101,7 +101,7 @@ There is no application backend. Server-side code is limited to:
 | IndexedDB `bmw` / store `l2` | browser | Light day totals and station offers/bids for Compare days and Owners over a period | Only days ≥ 3 days old; localStorage fallback `bmw_l2_<date>` with eviction |
 | localStorage `bmw_ref` | browser | Elexon BM unit reference | 7 days |
 | localStorage `bmw_*` | browser | Choices, dashboards (`bmw_dash`), watchlist, admin overrides (`bmw_admin`), keys in browser copy (`bmw_entsoe`, `bmw_eukeys`, `bmw_aikey`, not encrypted), experiment log | About 45 keys |
-| Settings folder (`%APPDATA%\BM Winners\`) | desktop | `entsoe.json`, `keys.json`, `ai.json` (encrypted with `safeStorage` where Windows allows), `overrides.json`, `error.log` | |
+| Settings folder (`%APPDATA%\ConstraintIQ\`, or the older `BM Winners` where there is one) | desktop | `entsoe.json`, `keys.json`, `ai.json` (encrypted with `safeStorage` where Windows allows), `overrides.json`, `error.log` | |
 | Orphan branch `snapshots` | GitHub | `days/<date>.json`, `index.json`, `league.json`, `stations*.json`, OG cards | Replaced on every run (single commit) |
 | Orphan branch `forecasts` | GitHub | `forecasts.csv` track record | Append-only by design |
 | Workers Analytics Engine | Cloudflare | Page loads (`bmw_visits`, `bmw_visits_preview`) | Hashed visitor id, no IP stored |

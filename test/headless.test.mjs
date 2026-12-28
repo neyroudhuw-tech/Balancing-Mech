@@ -1563,7 +1563,7 @@ test('admin changes merge into the data files in place', () => {
     names: {OLD: '', HUMR: 'VPI Immingham'}, bsuos: [{from: '2026-10-01', r: 2, l: 'b'}], bounds: null});
   // Seabank stays first, keeps its sources and the quoted note, and the file keeps CRLF
   assert.equal(out.ownersCsv, 'station_key,station,owner_group,share,basis,source,note\r\nSEAB,Seabank,SSE,0.4,checked,https://a,\r\nSEAB,Seabank,CKI,0.6,checked,https://b,"JV, 50/50"\r\nROCK,Rocksavage,InterGen,1,checked,https://c,\r\nNEWB,New battery,Zenobē,1,lead party,https://z,\r\n');
-  assert.equal(out.locationsCsv, 'station_key,name,lat,lon,basis,source\nTESLB,Some BESS,55.1235,-3.5000,approximate,placed in the BM Winners admin page\n');
+  assert.equal(out.locationsCsv, 'station_key,name,lat,lon,basis,source\nTESLB,Some BESS,55.1235,-3.5000,approximate,placed in the ConstraintIQ admin page\n');
   const c = JSON.parse(out.config);
   assert.deepEqual(c.names, {HUMR: 'VPI Immingham'});
   assert.deepEqual(c.bsuos, [{from: '2026-10-01', r: 2, l: 'b'}]);
@@ -4532,7 +4532,7 @@ test('europe module: keyed sources keep to their hosts, send each key only to it
   await assert.rejects(refuse('tennet', 'settlement-prices', {}), e => e.code === 'BADKEY');
 });
 
-/* ---------- browser copy: the BM Winners proxy ---------- */
+/* ---------- browser copy: the ConstraintIQ proxy ---------- */
 const proxy = createRequire(import.meta.url)('../proxy.js');
 // a fake internet behind the proxy: ENTSO-E answers from fakeEntsoe, Nord Pool and Fingrid from their fakes
 function fakeUpstream(seen) {
@@ -4626,10 +4626,10 @@ test('browser copy: elsewhere the page asks for a proxy address, remembers it an
   $('#euProxyIn').value = 'not a url';
   $('#euProxyForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
   await until(() => /Give the proxy's address/.test(text($('#euKey'))));
-  $('#euProxyIn').value = 'https://bm-winners-proxy.example.workers.dev/';
+  $('#euProxyIn').value = 'https://constraintiq-proxy.example.workers.dev/';
   $('#euProxyForm').dispatchEvent(new w.Event('submit', {cancelable: true, bubbles: true}));
   await until(() => w.bmw?.europe?.web && /free ENTSO-E security token/.test(text($('#euKey'))));
-  assert.equal(w.localStorage.getItem('bmw_proxy'), 'https://bm-winners-proxy.example.workers.dev');
+  assert.equal(w.localStorage.getItem('bmw_proxy'), 'https://constraintiq-proxy.example.workers.dev');
   $('#euProxyDel').click();
   await until(() => $('#euProxyForm'));
   assert.equal(w.localStorage.getItem('bmw_proxy'), null);
@@ -5814,10 +5814,11 @@ test('dashboard builder: tiles from any data product, filtered, arranged, saved 
   // export and import (merged, with clashing names numbered)
   $('[data-bact=export]').click();
   const exp = await blobText();
-  assert.match(exp, /"kind": "bm-winners-dashboards"/);
+  assert.match(exp, /"kind": "constraintiq-dashboards"/);
+  assert.deepEqual({...T.bldImport(exp.replace('constraintiq-dashboards', 'bm-winners-dashboards').replace('"My dashboard"', '"Old export"'))}, {n: 1, skipped: 0}, 'an export saved under the old name still opens');
   const r = T.bldImport(exp);
   assert.deepEqual({...r}, {n: 1, skipped: 0});
-  assert.deepEqual(Object.keys(T.getBld().boards), ['My dashboard', 'My dashboard (2)']);
+  assert.deepEqual(Object.keys(T.getBld().boards), ['My dashboard', 'Old export', 'My dashboard (2)']);
   assert.equal(T.getBld().boards['My dashboard (2)'].tiles.length, 3);
   assert.throws(() => T.bldImport('{"x":1}'), /not a ConstraintIQ dashboards export/);
   assert.throws(() => T.bldImport('nope'), /not JSON/);
