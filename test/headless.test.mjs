@@ -440,7 +440,9 @@ test('battery downloads: free on the public site for the last 30 days, locked fo
     // the other battery-related products are as they were
     T.openProduct('batteries'); assert.ok(pr.querySelector('[data-pact=dl-summary].locked')); assert.match(text(pr), /Unlock downloads/);
     // the way back loads the last 30 days
-    T.openProduct('battrev'); $('#pLock [data-br30]').click(); await until(() => T.BR.busy);
+    T.openProduct('battrev'); $('#pLock [data-br30]').click();
+    // wait for the dates, not for BR.busy: on a quick machine the load is over between two looks
+    await until(() => T.BR.a === T.shift(T.londonToday(), -30) && T.BR.b === T.shift(T.londonToday(), -1));
     assert.equal(T.BR.a, T.shift(T.londonToday(), -30)); assert.equal(T.BR.b, T.shift(T.londonToday(), -1));
     await until(() => !T.BR.busy, 20000);
     assert.deepEqual(errors, []);
@@ -827,9 +829,9 @@ test('command centre: the dashboard’s first view, with a brief, four figures, 
   const pg = $('#pgData'), on = () => [...w.document.querySelectorAll('#pgData>[data-tab].tabon')].map(e => e.id).sort();
   assert.equal(pg.dataset.view, 'overview');
   assert.equal($('#side a[data-key=overview]').getAttribute('aria-current'), 'page');
-  assert.match($('#ccH').textContent, /GB grid balancing intelligence: /);
-  // the four figures sit in the column beside the map, above the intelligence tabs
-  assert.equal($('#ccKpis').closest('section').id, 'ccIntel');
+  assert.match($('#ccH').textContent, /^£[\d.]+m to balance the grid$/); assert.match($('#ccLede').textContent, /across Great Britain/);
+  // the four figures sit in the page's opening
+  assert.equal($('#ccKpis').closest('.ph').closest('section').id, 'ccTop');
   assert.equal($('#ccKpis').querySelectorAll('.kpi').length, 4);
   // Daily settlement: where the money went comes first, costs, demand and tariffs after the system sections
   const secs = [...w.document.querySelectorAll('#pgData > section.band')].map(e => e.id);
@@ -865,7 +867,7 @@ test('command centre: the dashboard’s first view, with a brief, four figures, 
   // every dashboard section is in exactly one tab, except the map (beside the intelligence tabs) and the tools with pages of their own
   const tabs = [...w.document.querySelectorAll('#ccTabs [data-cct]')].map(b => b.dataset.cct);
   assert.deepEqual(tabs, ['cost', 'units', 'batteries', 'bids', 'trades', 'system']);
-  const all = [...w.document.querySelectorAll('#pgData>section.band')].map(e => e.id).filter(id => !['hero', 'mapSec', 'cmpSec', 'ownSec', 'alertsBand', 'ccTop', 'ccIntel', 'ccToday'].includes(id));
+  const all = [...w.document.querySelectorAll('#pgData>section.band')].map(e => e.id).filter(id => !['hero', 'mapSec', 'cmpSec', 'ownSec', 'alertsBand', 'ccTop', 'ccIntel', 'ccToday', 'viewPh'].includes(id));
   for (const id of all) assert.ok(tabs.includes($('#' + id).dataset.tab), id);
   assert.deepEqual(on(), ['costSec', 'moneySec', 'spSec']);
   $('#ccTabs [data-cct=batteries]').click();
@@ -6036,7 +6038,7 @@ test('battery revenue: the Balancing Mechanism, response and reserve and a whole
     assert.equal(counts.pn, 2 * Math.ceil(Object.values(T.BATT).reduce((a, b) => a + b.u.length, 0) / 40));
     // the page: key figures, findings, the table, groups, units outside the list, caveats
     const body = text($('#brRes'));
-    assert.match(body, /Great Britain fleet, per MW a year/);
+    assert.match(text($('#brKeys')), /Great Britain fleet, per MW a year/);
     assert.match(body, /1 batteries across Great Britain with .* earned £111k over 2 days/);
     assert.match(body, /27% came from the Balancing Mechanism, 1% came from response and reserve, 72% came from wholesale trading \(estimated\)/);
     assert.match(body, /AG-XYZ01Aggregator Ltd£400/);
@@ -6051,7 +6053,7 @@ test('battery revenue: the Balancing Mechanism, response and reserve and a whole
     assert.match(st, /Quick reserveMeasured ACTUAL£200/);
     assert.match(st, /Wholesale tradingEstimate ESTIMATED£80k/);
     assert.doesNotMatch(st, /product not named/, 'no unnamed response line when every product is named');
-    assert.match(text($('#brRes')), /Data coverage1 of 1/);
+    assert.match(text($('#brKeys')), /Data coverage1 of 1/);
     assert.match(text($('#brTbl')), /Complete/);
     // over time: by week and by month, with partial periods marked
     assert.equal($('#brTrendT tbody').children.length, 2);
@@ -7765,4 +7767,26 @@ test('daily settlement on a phone: the parts after a section\'s main point are f
   // a note on why has its button after a section is drawn again
   for (const p of D.querySelectorAll('#pgData p.why')) assert.ok(p.previousElementSibling?.classList.contains('whyt'), p.textContent.slice(0, 60));
   assert.deepEqual(errors, []);
+});
+
+test('page openings: every page opens in the same way, with one headline, and a picture only where it has data', async () => {
+  const {w, $, T} = await openPage({url: 'https://example.test/?p=overview'});
+  assert.equal($('#ccArt').innerHTML, '', 'no picture for a day with no money by half-hour');
+  const OWN = {home: '#hmStage', day: '#finding', pro: 'h1', admin: '.ph'};   // pages with an opening of their own
+  for (const a of w.document.querySelectorAll('#side a[data-key]')) {
+    a.click(); const k = a.dataset.key; if (OWN[k]) continue;
+    const pg = [...w.document.querySelectorAll('.content > *')].filter(e => !e.hidden && e.querySelector('.ph'));
+    const head = [...pg.flatMap(e => [...e.querySelectorAll('.ph')])].filter(e => !e.closest('[hidden]') && (k === 'overview' ? e.closest('#ccTop') : !e.closest('#ccTop')));
+    assert.ok(head.length >= 1, `${k} has an opening`);
+    assert.equal(head[0].querySelectorAll('h1').length, 1, `${k}: one headline`);
+    assert.ok(head[0].querySelector('h1').textContent.trim(), `${k}: the headline has words`);
+    for (const art of head[0].querySelectorAll('.phart')) if (!art.hidden && art.innerHTML.trim()) {
+      assert.ok(art.querySelector('svg'), `${k}: a picture`); assert.doesNotMatch(art.innerHTML, /NaN|undefined|Infinity/, k);
+      assert.ok(art.querySelector('p')?.textContent.trim(), `${k}: the picture says what it shows`);
+    }
+  }
+  // nothing to draw, nothing drawn
+  assert.equal(T.phBars([], ['#fff'], 'x'), ''); assert.equal(T.phBars([[0], [NaN]], ['#fff'], 'x'), '');
+  const b = T.phBars([[1, 1], [4, 0]], ['#fff', '#000'], 'What it shows'); assert.equal((b.match(/<rect/g) || []).length, 3); assert.match(b, /height="100\.00"/); assert.match(b, /<p>What it shows<\/p>/);
+  assert.equal(T.phLine([], [], 'x'), '');
 });

@@ -41,7 +41,8 @@ figures (`.num`, `font-variant-numeric: tabular-nums`) in tables.
 
 | Component | How to make one | Notes |
 |---|---|---|
-| Page heading | `<section class="band"><div class="wrap"><div class="kick">KICKER</div><h1>Title</h1><p class="lede">…</p>` | One `h1` per page. The dashboard's views use `#ccH` (Command Centre) or the visually hidden `#viewH`, hidden entirely when empty |
+| Page opening | `ph(kick, h1, lede, {art, keys})` (`.ph`; `.phs` where the page is mostly a tool) | Deep green, one `h1` per page. The picture is drawn from the page's own loaded data, with a sentence saying what it shows; no data, no picture. Text reaches 4.5:1 against the brightest green (`#0b563d`), marks 3:1. The Command Centre's `h1` is `#ccH`, the other views' `#viewH` |
+| Findings | `ptCards(L)` (`.ptc`) | The first amount in each sentence stands above it, by the style sheet only |
 | Section heading | `h2` inside a `section.band` with an `id` (lenses and tabs place sections by id); `data-tab` on dashboard sections | |
 | KPI cards | `.kpi` with `.kl` (label), `.kn` (figure), `.ks` (line under); `.mfig` / `.fig-l` / `.mfn` in pages and reports | Loading: `.kpi.skel` and `aria-busy` on the container |
 | Data tables | `<div class="scroll"><table>` with `.num` cells; sortable headers where the table already sorts | Table images: `cardImgBtn` |
@@ -64,7 +65,8 @@ figures (`.num`, `font-variant-numeric: tabular-nums`) in tables.
 - Desktop: menu (`#side`) beside the content; collapses to a 64 px icon rail (`bmw_rail`). Each page
   has one line icon (`#ni-<page key>`, 24 px grid, 1.7 stroke, `currentColor`), used in the menu and on Home; no initials.
 - Under 900 px the header is one row (Menu, name, bell) above the day's controls; under 768 px the menu is a drawer.
-- From 901 px the bell stays on the date controls' row (WP-003).
+- From 901 px the header is one line: search, the day, Options and the bell. Options opens the rest of the day's controls.
+- The menu is deep green in both themes.
 - Breakpoints in use: 640, 700, 760, 767, 820, 860, 900, 1000, 1100, 1280 px. Check new layouts at 390, 1024, 1280
   and 1440 px wide.
 - `prefers-reduced-motion` turns animation off.
