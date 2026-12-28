@@ -19,6 +19,7 @@ import {pipelineRows} from '../scripts/build-pipeline.mjs';
 import {sync as syncTec} from '../scripts/sync-tec.mjs';
 import {queueRows, techOf, windowOf} from '../scripts/build-tec.mjs';
 import {sync as syncPlans} from '../scripts/sync-plans.mjs';
+import {sync as syncCase} from '../scripts/sync-case.mjs';
 import {planRows, areaName, MEASURES} from '../scripts/build-plans.mjs';
 import {sync as syncHeadroom} from '../scripts/sync-headroom.mjs';
 import {statusOf, ssenWhy, ssenRows, npgRows, withIds, ecrTotals, cleanName} from '../scripts/build-headroom.mjs';
@@ -654,16 +655,16 @@ test('home: a first visit opens on what the site does and the day as five questi
   assert.match(w.__copied, /Source: ConstraintIQ/);
   // every page listed by subject, and each card's heading, has its own icon from the page's sprite, hidden from screen readers
   const li = [...w.document.querySelectorAll('#homeBody .hmways li button')], ic = [...w.document.querySelectorAll('#homeBody .hmways .hmi')];
-  assert.equal(li.length, 19); assert.equal(ic.length, 23);
+  assert.equal(li.length, 20); assert.equal(ic.length, 24);
   assert.ok(li.every(b => b.querySelector('.hmi') && text(b)), 'an icon beside the words, never instead of them');
   const ids = ic.map(i => i.querySelector('use').getAttribute('href'));
-  assert.equal(new Set(ids).size, 23, 'no icon used twice'); assert.ok(ids.every(h => $(h)), 'and each is drawn');
+  assert.equal(new Set(ids).size, 24, 'no icon used twice'); assert.ok(ids.every(h => $(h)), 'and each is drawn');
   assert.ok(ic.every(i => i.getAttribute('aria-hidden') === 'true'));
   assert.doesNotMatch(text($('#homeBody .hmways')), /–|\)\)/, 'no empty figure or doubled brackets');
   // four routes by who is reading, as links that open the same page in a new tab
   const roles = [...w.document.querySelectorAll('#hmRoutes article')], to = roles.map(a => [...a.querySelectorAll('a[data-hmgo]')].map(x => x.dataset.hmgo));
   assert.deepEqual(roles.map(a => text(a.querySelector('h3'))), ['Battery and site developers', 'Policy and regulation', 'Traders and analysts', 'Councils and households']);
-  assert.deepEqual(to, [['siting', 'batteries'], ['evidence', 'cost'], ['overview', 'forecasts', 'data'], ['area', 'guide']]);
+  assert.deepEqual(to, [['siting', 'batteries'], ['evidence', 'case', 'cost'], ['overview', 'forecasts', 'data'], ['area', 'guide']]);
   const menu = new Set([...w.document.querySelectorAll('#side [data-key]')].map(a => a.dataset.key));
   assert.deepEqual([...w.document.querySelectorAll('#hmRoutes a:not([data-hmgo])')].map(a => [text(a), a.getAttribute('href')]), [['Worked example', '?p=siting&ex=1']]);
   for (const a of w.document.querySelectorAll('#hmRoutes a[data-hmgo]')) { const q = new URLSearchParams(a.getAttribute('href').slice(1)); assert.ok(a.dataset.hmgo === 'cost' ? q.get('tab') === 'cost' : q.get('p') === a.dataset.hmgo && menu.has(q.get('p')), a.textContent); }
@@ -702,12 +703,12 @@ test('home: a first visit opens on what the site does and the day as five questi
 test('the menu is Home, then four groups that open one at a time and Admin, with real links for every page', async () => {
   const {w} = await openPage();
   const groups = [...w.document.querySelectorAll('#pgTabs nav[aria-labelledby]')].map(n => [w.document.getElementById(n.getAttribute('aria-labelledby')).textContent, n.querySelectorAll('a[data-key]').length]);
-  assert.deepEqual(groups, [['Today', 4], ['Opportunities', 4], ['Explained', 5], ['Tools and data', 6], ['Administration', 1]]);
+  assert.deepEqual(groups, [['Today', 4], ['Opportunities', 4], ['Explained', 6], ['Tools and data', 6], ['Administration', 1]]);
   // every group in order, with its pages in order
   const keys = id => [...w.document.querySelectorAll(`nav[aria-labelledby=${id}] a[data-key]`)].map(a => a.dataset.key);
   assert.deepEqual(keys('nvToday'), ['overview', 'live', 'day', 'forecasts']);
   assert.deepEqual(keys('nvOpp'), ['siting', 'batteries', 'owners', 'area']);
-  assert.deepEqual(keys('nvExp'), ['insights', 'evidence', 'guide', 'gaslink', 'checks']);
+  assert.deepEqual(keys('nvExp'), ['insights', 'case', 'evidence', 'guide', 'gaslink', 'checks']);
   assert.deepEqual(keys('nvTools'), ['compare', 'builder', 'alerts', 'europe', 'data', 'about']);
   // a heading is a button that opens its pages; one group is open at a time, and none on Home
   const click = q => w.document.querySelector(q).click();
@@ -733,7 +734,7 @@ test('the menu is Home, then four groups that open one at a time and Admin, with
   assert.ok(w.document.querySelector('header #alertsBtn')); assert.equal(w.document.querySelector('#side #alertsBtn'), null);
   assert.deepEqual([...w.document.querySelectorAll('#aboutNav [data-key], #aboutNav button')].map(e => e.dataset.key || e.id), ['pro']);
   const hrefs = [...w.document.querySelectorAll('#side a[data-key]')].map(a => a.getAttribute('href'));
-  for (const k of ['home', 'overview', 'live', 'day', 'forecasts', 'evidence', 'gaslink', 'checks', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'compare', 'builder', 'data', 'pro', 'about', 'admin']) assert.ok(hrefs.includes('?p=' + k), k);
+  for (const k of ['home', 'overview', 'live', 'day', 'forecasts', 'case', 'evidence', 'gaslink', 'checks', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'compare', 'builder', 'data', 'pro', 'about', 'admin']) assert.ok(hrefs.includes('?p=' + k), k);
   // every page the app can show is in the menu once (no page orphaned)
   assert.equal(new Set(hrefs).size, hrefs.length);
 });
@@ -3295,7 +3296,7 @@ test('the top bar: the day behind a button on narrow screens, no day controls wh
   f.dispatchEvent(new w.KeyboardEvent('keydown', {key: 'Escape', bubbles: true})); assert.equal(open(), false);   // focus goes back to the button (checked in Chromium: jsdom has no narrow screen)
   b.click(); $('#go').click(); assert.equal(open(), false, 'Load day closes them'); await until(() => !$('#go').disabled, 3000);
   const off = [...w.document.querySelectorAll('#side a[data-key]')].map(a => a.dataset.key).filter(k => { b.click(); $(`#side a[data-key="${k}"]`).click(); assert.equal(open(), false, k); return w.document.body.classList.contains('nodate'); });
-  assert.deepEqual(off.sort(), ['about', 'admin', 'alerts', 'batteries', 'compare', 'europe', 'gaslink', 'home', 'owners', 'pro']);
+  assert.deepEqual(off.sort(), ['about', 'admin', 'alerts', 'batteries', 'case', 'compare', 'europe', 'gaslink', 'home', 'owners', 'pro']);
   assert.deepEqual(errors, []);
   w.close();
 });
@@ -7362,7 +7363,7 @@ test('shorter pages: tables open on their first rows, long parts are folded, and
   // Where to build: the full assessment is folded, and the contents row leads to parts that exist
   D.querySelector('#side a[data-key="siting"]').click();
   assert.equal($('[data-fold=asm]').open, false); assert.ok($('[data-fold=asm] #asmH'));
-  const J = [...D.querySelectorAll('[data-sitjump]')]; assert.equal(J.length, 10);
+  const J = [...D.querySelectorAll('#pgSiting [data-sitjump]')]; assert.equal(J.length, 10);
   for (const j of J) { assert.ok(D.getElementById(j.dataset.sitjump), j.dataset.sitjump); j.click(); assert.equal(D.activeElement.id, j.dataset.sitjump); }
 });
 
@@ -7789,4 +7790,42 @@ test('page openings: every page opens in the same way, with one headline, and a 
   assert.equal(T.phBars([], ['#fff'], 'x'), ''); assert.equal(T.phBars([[0], [NaN]], ['#fff'], 'x'), '');
   const b = T.phBars([[1, 1], [4, 0]], ['#fff', '#000'], 'What it shows'); assert.equal((b.match(/<rect/g) || []).length, 3); assert.match(b, /height="100\.00"/); assert.match(b, /<p>What it shows<\/p>/);
   assert.equal(T.phLine([], [], 'x'), '');
+});
+
+test('case study: the page matches data/case-seagreen.csv, and its figures are that file added up', async () => {
+  const r = syncCase(); assert.equal(r.changed, false, 'run npm run case:sync'); assert.deepEqual(r.problems, []); assert.equal(r.n, 86);
+  const rows = readFileSync(new URL('../data/case-seagreen.csv', import.meta.url), 'utf8').trim().split('\n').slice(1).map(l => l.split(',')), sum = i => rows.reduce((a, x) => a + (+x[i] || 0), 0);
+  const {w, T, $, text, errors} = await openPage({url: 'https://example.test/?p=case'}), X = T.csData();
+  assert.equal($('#pgCase').hidden, false); assert.equal(w.document.title, 'Case study · ConstraintIQ');
+  const near = (a, b, d) => assert.ok(Math.abs(a - b) <= d, `${a} against ${b}`);
+  assert.equal(X.N, rows.length); near(X.W, sum(2), 1200); near(X.S, sum(4), 1200); near(X.P, sum(6), 1200);
+  assert.equal(T.CASE.paid[1], Math.round(sum(5)));
+  // the limit from the north of Scotland to the central belt: half-hours at 95% or more, and the turn-down in them
+  const L = rows.filter(x => +x[10] > 0), t = L.filter(x => +x[9] >= .95 * +x[10]), sg = l => l.reduce((a, x) => a + +x[4], 0);
+  near(X.bn[1].all, t.length / L.length, 1e-6); near(X.bn[1].sg, sg(t) / sg(L), 1e-4);
+  near(X.bins.reduce((a, b) => a + b.e, 0), 1, 1e-9);
+  assert.match(text($('#pgCase h1')), /^64% of this wind farm/); assert.equal(X.days.at(-1).D, '2026-12-25');
+  // the day the clocks went back has 50 half-hours, and its times repeat an hour
+  const back = T.csDayRows('2026-10-25'); assert.equal(back.length, 50); assert.deepEqual([back[2].t, back[4].t, back[49].t], ['01:00', '01:00', '23:30']);
+  assert.deepEqual(errors, []);
+});
+
+test('case study: the test of a fix never keeps more than was turned down, and the controls redraw it', async () => {
+  const {w, T, $, text, errors} = await openPage({url: 'https://example.test/?p=case'}), X = T.csData(), run = T.csRun;
+  assert.equal(run({}).all, 0);
+  const g = run({g: 2}); assert.ok(Math.abs(g.all - X.w.reduce((a, v) => a + Math.min(v, 2000), 0) / X.w.reduce((a, v) => a + v, 0)) < 1e-9);
+  assert.ok(Math.abs(run({g: 20}).all - 1) < 1e-9, 'enough room keeps all of it');
+  assert.ok(Math.abs(run({g: 1, d: 1}).all - g.all) < 1e-9, 'a MW of demand does the work of a MW of room');
+  const b2 = run({b: 2, h: 2}), b8 = run({b: 2, h: 8}); assert.ok(b2.all > 0 && b2.all < b8.all && b8.all < g.all);
+  for (const [, , v] of T.CS_PRE) { const r = run(v); assert.ok(r.all > 0 && r.all <= 1 + 1e-9); }
+  const big = () => text($('#csFix .csbig b')); assert.equal(big(), '58%');
+  $('[data-cspre=g4]').click(); assert.equal(big(), '88%'); assert.equal($('[data-cspre=g4]').getAttribute('aria-pressed'), 'true'); assert.equal($('[data-cs=g]').value, '4');
+  const s = $('[data-cs=g]'); s.value = '0'; s.dispatchEvent(new w.Event('input', {bubbles: true}));
+  assert.equal($('[data-cs=g]'), s, 'a slider being dragged is not replaced'); assert.equal(big(), '0%'); assert.match(text($('.csout')), /this is what happened/);
+  const d = $('#csDay'); d.value = '2026-10-25'; d.dispatchEvent(new w.Event('change', {bubbles: true})); assert.match(text($('#csDayT')), /^Sun, 25 Oct 2026: .* of 48 half-hours/);
+  // every link on the page opens a page of the site, and the report has every standard part
+  const L = [...w.document.querySelectorAll('#csBody .excards a')]; assert.equal(L.length, 4);
+  for (const a of L) assert.ok($(`#side [data-key="${a.dataset.pgGo || a.dataset.hmgo}"]`), a.textContent);
+  assert.deepEqual(Object.entries(T.repAudit(T.csReport())).filter(([, v]) => !v).map(([k]) => k), []);
+  assert.deepEqual(errors, []);
 });

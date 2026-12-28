@@ -1225,3 +1225,13 @@ grid page keeps everything it had.
 - Lines take a colour only at a boundary NESO has published a forecast for. Nobody publishes live flow on each line.
 - NESO published no boundary forecasts for 26 to 28 December 2026, so the page says "No forecast published".
 - Not checked: a real phone, Safari, the Windows app.
+
+## Case study page (28 December 2026)
+
+One real problem followed from start to finish, at constraintiq.uk/?p=case: 64% of the power Seagreen offshore wind farm
+planned over 86 days of winter 2026/27 was turned down. The page shows what happened, what lined up with it, a replay that
+tests grid room, flexible demand and batteries, and what each fix needs. It downloads as a report.
+
+- The half-hours come from Elexon and NESO and are kept in `data/case-seagreen.csv`, so anyone can repeat the sums.
+- It says what lined up, not why NESO acted, and that naming the wind farm implies no wrongdoing.
+- Not checked: a real phone, the Windows app.
