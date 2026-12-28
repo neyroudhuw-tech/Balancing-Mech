@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-XOZrcNTWTJY6zUn5uiOYt1EKyS+YHaHAUmRu8pxkUE8=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-UDLMRuyxJxNnr2ALW6CWfN65QEyRPs37TpkBXCFQvLc=' 'sha256-XS9JVpdQe6uihFsW2MloWdhYmY1wBPHdu8YM554iO08=' https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de https://www.googletagmanager.com https://*.google-analytics.com; img-src 'self' data: blob: https://*.google-analytics.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-XOZrcNTWTJY6zUn5uiOYt1EKyS+YHaHAUmRu8pxkUE8=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-UDLMRuyxJxNnr2ALW6CWfN65QEyRPs37TpkBXCFQvLc=' 'sha256-tSaAGs+vbupJNUY7d9XWGCJypgmxl5aWoA8uqC9rNIU=' https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de https://www.googletagmanager.com https://*.google-analytics.com; img-src 'self' data: blob: https://*.google-analytics.com">
 <title>ConstraintIQ | GB Electricity Constraints, Balancing Costs and Opportunities</title>
 <meta name="description" content="Explore Britain&#8217;s electricity constraints, balancing costs, generation, battery opportunities and network intelligence. Independent analysis bringing fragmented energy data together to support better decisions.">
 <meta name="theme-color" content="#0a4a35">
@@ -14268,11 +14268,12 @@ if(USE_ON)countUse();
 // No stops the counting and removes the cookies. Only on constraintiq.uk: never in the desktop app or any other copy.
 // What is sent is chosen here, not by Google: the page by its menu name (never the address, which can hold a council, a
 // station or a dashboard), the site the visitor came from, and the events in gaClicks, without what was typed or chosen.
-// Advertising features are off. The policy at the top of the page lets in this one script of Google's and no other.
+// Google's script would send a first page view of its own, with the full address, whatever it is asked (seen 28 December 2026),
+// so it is held off (ga-disable) until it has loaded and the site sends its first page. Advertising features are off. The policy at the top of the page lets in this one script of Google's and no other.
 const GA_ID='G-MR378NE224'; // the Measurement ID of the site's Google Analytics property (G-…); empty: no banner and no Google
 const GA_DAYS=182,GA_NOW=(TEST?.ga)||GA_ID;
 const GA_ON=/^G-[A-Z0-9]{6,14}$/.test(GA_NOW)&&/^(www\.)?constraintiq\.uk$/.test(location.hostname)&&!window.bmw?.desktop&&(!TEST||!!TEST.ga);
-const GA={on:false,loaded:false,page:'',from:'',t:0,step:0};
+const GA={on:false,loaded:false,ready:false,page:'',from:'',t:0,step:0,q:[]};
 // the answer in force: {ok, at}, or null when there is none, it can't be read or it has run out
 function gaAnswer(){
   try{const a=JSON.parse(store.get('bmw_ga')),age=(Date.now()-Date.parse(a.at))/864e5;return typeof a.ok==='boolean'&&age>-1&&age<GA_DAYS?a:null}catch(e){return null}
@@ -14289,30 +14290,32 @@ function gaPage(){
   const at=`https://constraintiq.uk/?${q}`,ref=first?GA_REF:GA.from;
   GA.page=k;GA.from=`https://constraintiq.uk/?p=${k}`;
   window.gtag('set',{page_location:at,page_title:name,page_referrer:ref});
+  window['ga-disable-'+GA_NOW]=false;
   window.gtag('event','page_view');
+  for(const [n,o] of GA.q.splice(0))GAEV(n,o);
 }
 // only the name of the site the visitor came from, never the page on it
 const GA_REF=(()=>{try{return document.referrer?new URL(document.referrer).origin+'/':''}catch(e){return ''}})();
 function gaStart(){
   if(!GA_ON||GA.on)return;
-  GA.on=true;window['ga-disable-'+GA_NOW]=false;
+  GA.on=true;
   if(!GA.loaded){
-    GA.loaded=true;window.dataLayer=window.dataLayer||[];
+    GA.loaded=true;window['ga-disable-'+GA_NOW]=true;window.dataLayer=window.dataLayer||[];
     window.gtag=function(){window.dataLayer.push(arguments)}; // Google's script reads the arguments object itself
     window.gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
     window.gtag('js',new Date());
     window.gtag('set',{page_location:'https://constraintiq.uk/',page_referrer:GA_REF});
     window.gtag('config',GA_NOW,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,cookie_expires:GA_DAYS*86400,cookie_flags:'SameSite=Lax;Secure'});
-    const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+GA_NOW;s.id='gaScript';document.head.append(s);
+    const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+GA_NOW;s.id='gaScript';s.onload=()=>{GA.ready=true;GAHOOK?.()};document.head.append(s);
   }else window.gtag('consent','update',{analytics_storage:'granted'});
-  GAEV=(n,o)=>window.gtag('event',n,o||{});
-  GAHOOK=()=>{clearTimeout(GA.t);GA.t=setTimeout(()=>{if(!GA.on)return;gaPage();if(WEX.n&&WEX.n!==GA.step)GAEV('example_step',{step:WEX.n});GA.step=WEX.n},TEST?1:1000)};
+  GAEV=(n,o)=>{if(GA.page)window.gtag('event',n,o||{});else GA.q.push([n,o])}; // anything done before the first page is sent follows it
+  GAHOOK=()=>{clearTimeout(GA.t);if(!GA.ready)return;GA.t=setTimeout(()=>{if(!GA.on)return;gaPage();if(WEX.n&&WEX.n!==GA.step)GAEV('example_step',{step:WEX.n});GA.step=WEX.n},TEST?1:1000)};
   GAHOOK();
 }
 function gaStop(){
   window['ga-disable-'+GA_NOW]=true;clearTimeout(GA.t);
   if(GA.on)window.gtag('consent','update',{analytics_storage:'denied'});
-  GA.on=false;GA.page='';GAHOOK=GAEV=null;gaCookiesOff();
+  GA.on=false;GA.page='';GA.q=[];GAHOOK=GAEV=null;gaCookiesOff();
 }
 // what a visitor did, by kind: never a name, a place, a search or a file's name
 const gaMail=h=>{const m=h.toLowerCase();return m.startsWith('mailto:'+CONTACT)?'report_mistake':!m.startsWith('mailto:'+ENQ)?'':/pro%3a|pro:/.test(m)?'ask_about_pro':/demo/.test(m)?'ask_for_demo':'ask_question'};
