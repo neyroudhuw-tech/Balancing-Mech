@@ -320,8 +320,6 @@ async function main(folder, asked) {
   const old = missing.filter(d => d < shift(today, -1));
   if (old.length) warn(`${old.length} day${old.length > 1 ? 's' : ''} since ${FROM} not saved: ${old.slice(0, 20).join(', ')}${old.length > 20 ? ' …' : ''}`);
   writeFileSync(join(folder, 'index.json'), JSON.stringify(A.index));
-  // the latest day's card for Home, which the Worker sends with the page (an older day being redone never replaces it)
-  if (home && home.D === A.index[0]?.D) writeFileSync(join(folder, 'home.json'), JSON.stringify(home));
   writeFileSync(join(folder, 'league.json'), JSON.stringify(A.league));
   writeFileSync(join(folder, 'stations.json'), JSON.stringify(A.stations));
   const fF = findingsFile(days); if (fF) writeFileSync(join(folder, 'findings.json'), JSON.stringify(fF));
@@ -330,6 +328,15 @@ async function main(folder, asked) {
   const wd = join(folder, 'owners'); rmSync(wd, {recursive: true, force: true}); mkdirSync(wd, {recursive: true});
   for (const [D, f] of Object.entries(ownersByDay(days))) writeFileSync(join(wd, D + '.json'), JSON.stringify(f));
   if (bF) writeFileSync(join(folder, 'batteries.json'), JSON.stringify(bF));
+  // the latest day's card for Home (an older day being redone never replaces it) and the views of its opening
+  // flight, on the winter so far, which the Worker sends with the page; views that can't be made leave the earlier ones
+  const hp = join(folder, 'home.json'), was = existsSync(hp) ? JSON.parse(readFileSync(hp, 'utf8')) : null;
+  if (!home || home.D !== A.index[0]?.D) home = was;
+  if (home) {
+    try { if (!oF || !fF) throw new Error('no saved winter'); home.slides = T.homeSlides(T.homeSaved(oF, fF, bF)); }
+    catch (e) { warn(`Home's flight was not updated (${e.message})`); if (was?.slides) home.slides = was.slides; }
+    writeFileSync(hp, JSON.stringify(home));
+  }
   // NESO's skip rates for the same dates (page: skLoad); one that fails leaves the earlier copy, which the page ignores
   // unless its dates match
   if (bF) try { const s = await T.skFetch(bF.a, bF.b); if (!s.days.length) throw new Error('no days published'); writeFileSync(join(folder, 'skips.json'), JSON.stringify({v: 1, made: new Date().toISOString().slice(0, 16) + 'Z', ...s})); console.log(`Skip rates saved to ${s.days.at(-1)}`); }

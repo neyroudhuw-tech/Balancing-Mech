@@ -632,7 +632,7 @@ test('home: a first visit opens on what the site does and the day as five questi
   // the Command Centre's grid layout must not show the dashboard on another page
   assert.ok([...w.document.querySelectorAll('style')].some(s => s.textContent.includes('#pgData[hidden]{display:none!important}')));
   assert.equal(w.document.title, 'ConstraintIQ | GB Electricity Constraints, Balancing Costs and Opportunities');
-  assert.match(text($('#pgHome h1')), /where Britain's grid is constrained, who is paid to fix it/);
+  assert.match(text($('#pgHome h1')), /where Britain's grid is constrained, what it costs and who gets paid/);
   assert.equal([...w.document.querySelectorAll('h1')].filter(h => !h.closest('[hidden]')).length, 1);
   const qs = [...w.document.querySelectorAll('#homeBody .hmq .q')].map(x => text(x));
   assert.deepEqual(qs, ['What happened', 'What lined up', 'Who was paid', 'Where', "What's next"]);
@@ -660,7 +660,7 @@ test('home: a first visit opens on what the site does and the day as five questi
   assert.doesNotMatch(text($('#homeBody .hmways')), /–|\)\)/, 'no empty figure or doubled brackets');
   // four routes by who is reading, as links that open the same page in a new tab
   const roles = [...w.document.querySelectorAll('#hmRoutes article')], to = roles.map(a => [...a.querySelectorAll('a[data-hmgo]')].map(x => x.dataset.hmgo));
-  assert.deepEqual(roles.map(a => text(a.querySelector('.kick'))), ['Battery and site developers', 'Policy and regulation', 'Traders and analysts', 'Councils and households']);
+  assert.deepEqual(roles.map(a => text(a.querySelector('h3'))), ['Battery and site developers', 'Policy and regulation', 'Traders and analysts', 'Councils and households']);
   assert.deepEqual(to, [['siting', 'batteries'], ['evidence', 'cost'], ['overview', 'forecasts', 'data'], ['area', 'guide']]);
   const menu = new Set([...w.document.querySelectorAll('#side [data-key]')].map(a => a.dataset.key));
   assert.deepEqual([...w.document.querySelectorAll('#hmRoutes a:not([data-hmgo])')].map(a => [text(a), a.getAttribute('href')]), [['Worked example', '?p=siting&ex=1']]);
@@ -7370,7 +7370,7 @@ test('home: the page as sent, before any script, is Home: its headline, its rout
   assert.ok(home > 0 && home < data, 'Home comes first');
   assert.match(body.slice(data, data + 90), / hidden>/, 'and the Command Centre is hidden');
   const own = body.slice(home, body.indexOf('</main>', home));
-  assert.match(own, /<h1>See where Britain's grid is constrained/); assert.match(own, /Public energy data is available from dozens of sources/);
+  assert.match(own, /<h1>See where Britain's grid is constrained/); assert.match(own, /turns public grid data into maps, charts and plain answers/);
   for (const k of ['siting', 'evidence', 'overview', 'area']) assert.ok(own.includes(`href="?p=${k}"`), k);
   // a link to another page does not show Home first
   const head = html.match(/<script>(try\{const t=[\s\S]*?)<\/script>/)[1];
@@ -7389,7 +7389,7 @@ test("home: the Worker sends the latest day's card with the page, and it stands 
   assert.equal(p.$('#homeBody .hmday').innerHTML, (() => { const e = p.w.document.createElement('div'); e.innerHTML = card; return e.innerHTML; })(), 'the page and the daily job draw the same card');
   const sent = (day, more = {}) => openPage({url: 'https://example.test/', html: withPage(html, {day}), ...more});
   const mark = {D, html: '<p>The card for $1 the day</p>'};
-  assert.doesNotMatch(words(withPage(html, {day: mark})), /Loading/); assert.match(words(withPage(html, {day: mark})), /Explore where to build ?The card for \$1 the day/);
+  assert.doesNotMatch(words(withPage(html, {day: mark})), /Loading/); assert.match(words(withPage(html, {day: mark})), /film ?The card for \$1 the day/);
   // the day does not load: the reason takes its place, and trying again shows the card, not a loading message
   let down = true;
   const q = await sent(mark, {status: () => down ? 503 : 200});
@@ -7402,6 +7402,32 @@ test("home: the Worker sends the latest day's card with the page, and it stands 
   const o = await sent({...mark, D: '2026-10-02'}, {status: () => down ? 503 : 200});
   assert.ok(o.w.document.documentElement.classList.contains('dayold'));
   down = false; o.$('#homeBody [data-hmact=retry]').click(); assert.match(o.text(o.$('#homeBody .hmday')), /Loading the latest day/);
+});
+
+test('home: the opening flight says in words what it draws, from the loaded day or the saved winter, and survives a redraw', async () => {
+  const p = await openPage({url: 'https://example.test/'}), {$, T, w, text, errors} = p, D = w.document;
+  // nothing saved: the views come from the loaded day, and nothing is fetched for them
+  const S = [...D.querySelectorAll('#hmStage .hmslide')], M = T.MODEL();
+  assert.ok(S.length >= 5); assert.equal(S.filter(s => s.classList.contains('on')).length, 1); assert.ok(S[0].classList.contains('on'));
+  assert.match(text($('#hmStage [data-k=cost]')), new RegExp(T.fmtM(T.finDay(M).bmt).replace(/[.£]/g, '\\$&')));
+  assert.match(text($('#hmStage [data-k=up]')), /Not all of it is about constraints/); assert.match(text($('#hmStage [data-k=q]')), /^What is waiting to connect\?300 GW/);
+  // a button a view, each named; pressing one stops the play and shows it; the last leads to the first
+  const nav = [...D.querySelectorAll('.hmnav .st')]; assert.equal(nav.length, S.length); assert.match(nav.at(-1).getAttribute('aria-label'), /What is waiting to connect/);
+  assert.equal($('.hmnav [data-fly=play]').getAttribute('aria-label'), 'Pause');
+  nav.at(-1).click(); assert.ok(S.at(-1).classList.contains('on')); assert.equal($('.hmnav [data-fly=play]').getAttribute('aria-label'), 'Play'); assert.equal($('.hmslides').getAttribute('aria-live'), 'polite');
+  T.renderHome(); assert.ok(S.at(-1).isConnected && S.at(-1).classList.contains('on'), 'a redraw leaves the view where it was');
+  $('.hmnav [data-fly=next]').click(); assert.ok(S[0].classList.contains('on'));
+  // the same figures as plain charts below
+  assert.match(text($('#hmCharts')), /What does it cost\?.*Who gets paid\?.*What is waiting to connect\?/);
+  assert.deepEqual(errors, []);
+  // the saved winter: totals are the saved files' own sums, and the Worker's copy is used as it came
+  const day = {D: '2026-12-01', made: ''}, o = {v: 1, a: '2026-10-01', b: '2026-10-02', off: 30e6, bid: -2e6, trd: 1e6, missing: [], byDay: {'2026-10-02': [20e6, -1e6, null], '2026-10-01': [10e6, -1e6, 1e6]}, leads: ['X'], st: [['SEAB', 0, 30e6, -2e6, 0]]};
+  const f = {regs: ['_P', '_N', '_A'], days: [{dn: [1e6, 2e6, 5e5], up: [1e5, 0, 7e6]}, {dn: [1e6, 0, 0], up: [0, 0, 3e6]}]}, X = T.homeSaved(o, f, null);
+  assert.equal(X.sum, 29e6); assert.equal(X.dn, 4e6); assert.equal(X.up, 10e6); assert.equal(X.per, '1 Oct to 2 Oct 2026');
+  assert.deepEqual([...X.tot.map(t => t[1])], [10e6, 19e6]); assert.equal(X.bat, null);
+  const {withPage} = await import('../worker/plain.mjs'), q = await openPage({url: 'https://example.test/', html: withPage(html, {day: {...day, html: '<p>card</p>', slides: T.homeSlides(X)}})});
+  assert.match(q.text(q.$('#hmStage [data-k=dn]')), /£4\.00m.*in Scotland this winter so far/); assert.equal(q.$('#hmStage [data-k=bat]'), null);
+  assert.deepEqual(q.errors, []);
 });
 
 test("day controls: a link to a page that uses the day has them before the page's main script, so nothing below moves", () => {
@@ -7589,7 +7615,7 @@ test('films: the welcome film on Home waits to be pressed, keeps playing through
   const v = $('#hmFilm video'); assert.equal(v.getAttribute('src'), 'films/welcome.mp4'); assert.ok(v.hasAttribute('playsinline') && v.hasAttribute('controls') && !v.hasAttribute('muted'));
   T.renderHome(); T.renderHome();
   assert.equal($('#hmFilm video'), v, 'the same player after a redraw');
-  const ids = [...$('#homeBody').children].map(x => x.id); assert.equal(ids.indexOf('hmRoutes'), 1, 'the routes under the opening'); assert.equal(ids.indexOf('hmFilm'), 2); assert.equal(ids.indexOf('hmBrief'), 3); assert.equal(ids.filter(Boolean).length, new Set(ids.filter(Boolean)).size);
+  const ids = [...$('#homeBody').children].map(x => x.id); assert.deepEqual(ids.filter(Boolean), ['hmStage', 'hmRoutes', 'hmFilm', 'hmCharts', 'hmBrief', 'hmPages', 'hmSteps']); assert.equal(ids.filter(Boolean).length, new Set(ids.filter(Boolean)).size);
   let paused = 0; Object.defineProperty(v, 'paused', {get: () => false}); v.pause = () => paused++;
   w.document.querySelector('#side a[data-key="overview"]').click(); assert.equal(paused, 1);
 });

@@ -46,7 +46,8 @@ export function pageOf(url) {
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // The page's file with its head set to x {title, desc, url, image} and its plain copy x.plain (HTML) first in the body.
 // Only the head is searched, not the whole file, and every value goes in through a function, so a £ or $ in it is kept.
-// x.day {D, html} is Home's card for the latest day, put where the page says it is loading; the page checks the date (hm-day).
+// x.day {D, html, slides} is Home's card for the latest day, put where the page says it is loading (the page checks the date,
+// hm-day), and the opening flight's views, put in their empty place.
 const WAIT = /<div class="hmday hmwait">.*?<\/div>/;
 export function withPage(html, x) {
   const cut = html.search(/<body[^>]*>/); if (cut < 0) return html;
@@ -65,6 +66,7 @@ export function withPage(html, x) {
   if (x.day?.html) {
     const m = WAIT.exec(body);
     if (m) { body = `${body.slice(0, m.index)}<div class="hmday hmsent">${x.day.html}</div>${body.slice(m.index + m[0].length)}`; attr(/(<meta name="hm-day" content=")[^"]*"/, x.day.D); }
+    if (x.day.slides) body = body.replace('<div id="hmMap"></div>', () => `<div id="hmMap">${x.day.slides}</div>`);
   }
   return head + tag + (x.plain ? `\n<article id="plain">${x.plain}</article>` : '') + body;
 }
