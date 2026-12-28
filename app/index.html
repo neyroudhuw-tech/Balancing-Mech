@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-XOZrcNTWTJY6zUn5uiOYt1EKyS+YHaHAUmRu8pxkUE8=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-UDLMRuyxJxNnr2ALW6CWfN65QEyRPs37TpkBXCFQvLc=' 'sha256-JS/T50UlwksgDGvPFauxOXNMA71xtBvvgfA2BHjHf4E='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-XOZrcNTWTJY6zUn5uiOYt1EKyS+YHaHAUmRu8pxkUE8=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-UDLMRuyxJxNnr2ALW6CWfN65QEyRPs37TpkBXCFQvLc=' 'sha256-XS9JVpdQe6uihFsW2MloWdhYmY1wBPHdu8YM554iO08=' https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de https://www.googletagmanager.com https://*.google-analytics.com; img-src 'self' data: blob: https://*.google-analytics.com">
 <title>ConstraintIQ | GB Electricity Constraints, Balancing Costs and Opportunities</title>
 <meta name="description" content="Explore Britain&#8217;s electricity constraints, balancing costs, generation, battery opportunities and network intelligence. Independent analysis bringing fragmented energy data together to support better decisions.">
 <meta name="theme-color" content="#0a4a35">
@@ -684,6 +684,11 @@ h1,.h1{letter-spacing:-.025em}h2{letter-spacing:-.015em}
 .hmsteps li{border-top:3px solid var(--green);padding-top:10px}.hmsteps button{background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}.hmsteps p{margin:6px 0 0;font-size:14px}.hmsteps a{display:inline-block;min-height:24px;font-weight:700;color:inherit;text-underline-offset:3px}
 /* the worked example: a bar that leads from step to step, and its summary on the Pro page */
 .exbar{position:sticky;bottom:12px;z-index:25;margin:14px 0 0;padding:14px 18px;border-radius:16px;color:#fff;background:linear-gradient(135deg,#06291e 0%,#0a4a35 100%);box-shadow:0 10px 30px rgba(3,20,11,.35);display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}.exbar[hidden]{display:none}
+/* the cookie question: two equal buttons */
+.gabar{position:fixed;z-index:58;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:12px;max-width:920px;margin:0 auto;box-sizing:border-box;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 12px 40px rgba(3,20,11,.35);display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}.gabar[hidden]{display:none}
+.gabar .gatx{flex:1 1 380px;min-width:0;font-size:15px}.gabar p{margin:4px 0 0;font-size:14px;line-height:1.45}.gabar .gabt{display:flex;gap:10px;flex:0 1 auto}.gabar .gabt button{flex:1 1 0;min-width:170px;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:var(--greenD);color:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
+@media(min-width:901px){.gabar{left:260px}body.rail .gabar{left:76px}}html.gaask{scroll-padding-bottom:240px}.sidefoot .gachoice{margin:10px 0 0;font-size:13px;min-height:28px}body.rail .gachoice{display:none}
+@media(max-width:640px){.gabar{bottom:8px;padding:14px}.gabar .gatx{flex-basis:100%}.gabar .gabt{width:100%}.gabar .gabt button{min-width:0}}
 .exbar .extx{flex:1 1 340px;min-width:0}.exbar p{margin:0}.exbar .exk{font-size:13px;color:rgba(255,255,255,.8)}.exbar .exl{font-size:14px;line-height:1.45;color:rgba(255,255,255,.92)}
 .exbar .exp{display:flex;gap:4px;margin:0 0 6px;max-width:180px}.exbar .exp i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.28)}.exbar .exp i.on{background:#00d67d}
 .exbar .exgo{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.exbar button,.exbar a{font:inherit;font-weight:600;min-height:44px;color:#fff;cursor:pointer}
@@ -1073,6 +1078,7 @@ header.band .bar:has(#form.open){flex-wrap:wrap}header.band #form.open{align-ite
   </nav>
   <div class="sidehd" id="themeHd">Appearance</div>
   <div class="theme" role="group" aria-labelledby="themeHd" id="themeSw"><button type="button" data-theme="light">Light</button><button type="button" data-theme="dark">Dark</button><button type="button" data-theme="auto">Auto</button></div>
+  <button type="button" class="linkbtn gachoice" data-gaask data-gaonly hidden>Cookie choice</button>
   <script>(()=>{const sw=document.getElementById('themeSw'),cur=()=>document.documentElement.dataset.theme||'light',mark=()=>{for(const b of sw.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.theme===cur()))};
   sw.addEventListener('click',e=>{const t=e.target.closest('button')?.dataset.theme;if(!t)return;if(t==='light')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;try{localStorage.setItem('bmw_theme',t)}catch(x){}mark()});mark()})()</script>
   </div>
@@ -1686,13 +1692,22 @@ header.band .bar:has(#form.open){flex-wrap:wrap}header.band #form.open{align-ite
   <h2 id="abPriv">Privacy</h2>
   <ul>
     <li><b>Who is responsible.</b> The person named at the top of this page.</li>
-    <li><b>No cookies, no advertising and nobody else's tracking scripts.</b></li>
+    <li><b>No advertising, and no cookies unless you say yes.</b> The only cookies are Google Analytics', and its script loads only after you agree to it.</li>
+    <li id="abGa"><b>Google Analytics, if you agree.</b> On constraintiq.uk we ask whether we may count your visit with Google Analytics, to learn which sites send people here and which parts they use. If you say no, nothing is sent to Google and the site works the same. If you say yes:
+      <ul>
+        <li><b>What Google gets:</b> the pages you open, by their menu name; the name of the site you came from, and the campaign if the link carried one; that you pressed a download, a film, a search result, an email link or a link to a source, and which kind; your browser, device, screen size and language; and your IP address, which Google uses to work out your rough location.</li>
+        <li><b>What we never send:</b> what you type or search for, the council, postcode, station or dates you choose, your dashboards or your keys.</li>
+        <li><b>Cookies:</b> <code>_ga</code> and one starting <code>_ga_</code>, which give your browser a random number so a return visit is recognised. They last up to six months.</li>
+        <li><b>Who handles it:</b> Google, on our behalf, which may be outside the UK. Advertising features are off. We set it to keep records of single visits for no more than 14 months. <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">How Google uses data from sites</a>.</li>
+        <li><b>Changing your mind:</b> your answer is kept in this browser for six months, then we ask again. You can change it whenever you like. Saying no stops the counting and removes the cookies. To have what was already collected deleted, write to <span data-enq></span> first: the number in the <code>_ga</code> cookie is the only thing that finds it.</li>
+      </ul>
+      <span data-gaonly hidden><span id="gaNow" role="status"></span> <button type="button" class="linkbtn" data-gaask>Change your answer</button></span></li>
     <li><b>Your choices stay in your browser.</b> The day, page, filters, dashboards and settings you pick are kept in this browser's local storage so the page remembers them. They are never sent to us. Clearing the site's data in your browser removes them.</li>
-    <li><b>Counting visits.</b> When the page is loaded from this site, the server records a count with the page's path, the country Cloudflare gives for the connection, the kind of device (phone, tablet or computer), the name of the site you came from (not the page or the search), whether the visit looks like a robot's (what the browser says it is, and whether the connection belongs to a hosting company), and a code made by scrambling (hashing) your IP address and browser name with a secret and the date. The address itself is not kept, and the code changes every day, so a visitor can be counted once a day but not followed from one day to the next. The page also tells this site, and nobody else, which of its pages you open and, once, that somebody tapped, clicked, typed or scrolled, so people can be told from robots. It never sends what you type, choose or search for, and it keeps nothing in your browser to do this. The counts are kept in Cloudflare's analytics store, which deletes them after about three months.</li>
+    <li><b>Our own count of visits.</b> This one is not Google's and uses no cookies. When the page is loaded from this site, the server records a count with the page's path, the country Cloudflare gives for the connection, the kind of device (phone, tablet or computer), the name of the site you came from (not the page or the search), whether the visit looks like a robot's (what the browser says it is, and whether the connection belongs to a hosting company), and a code made by scrambling (hashing) your IP address and browser name with a secret and the date. The address itself is not kept, and the code changes every day, so a visitor can be counted once a day but not followed from one day to the next. The page also tells this site, and nobody else, which of its pages you open and, once, that somebody tapped, clicked, typed or scrolled, so people can be told from robots. It never sends what you type, choose or search for, and it keeps nothing in your browser to do this. The counts are kept in Cloudflare's analytics store, which deletes them after about three months.</li>
     <li><b>The data sources.</b> Your browser fetches figures straight from the public sources listed below, so, as with any website, they see your IP address.</li>
     <li><b>Postcodes.</b> A postcode typed on Your area or Where to build is sent to postcodes.io to find its council or point, and only then. Nothing else goes with it. Your area keeps only the council; Where to build keeps only the postcode sector, at about 1 km. Placing projects and stations in councils and grid regions, and the distances between them, is worked out in this page from published boundaries; no location leaves it.</li>
     <li><b>The Europe page.</b> Sources that a browser can't reach directly are fetched through this site's proxy on Cloudflare, which passes the request, and your ENTSO-E token or key if you give one, only to that source. It stores nothing. Each address may make a limited number of proxy calls a minute.</li>
-    <li><b>Your own keys.</b> An ENTSO-E token, a national source's key or a Claude API key you enter is kept for the tab you enter it in and forgotten when you close that tab. If you tick "Remember on this device" it is kept in this browser until you remove it, not encrypted: anyone who can use this browser profile could read it, so don't tick it on a shared computer. Browser extensions with access to this site could read a key either way. <button type="button" class="linkbtn" data-clearkeys>Clear all saved keys</button> <span id="abKeysMsg" role="status"></span> The desktop app keeps keys encrypted where Windows allows. The Europe page also keeps a summary of each market day you load (averages and totals per zone, up to 14 days) in this browser, to compare days; it is not sent anywhere.</li>
+    <li><b>Your own keys.</b> An ENTSO-E token, a national source's key or a Claude API key you enter is kept for the tab you enter it in and forgotten when you close that tab. If you tick "Remember on this device" it is kept in this browser until you remove it, not encrypted: anyone who can use this browser profile could read it, so don't tick it on a shared computer. Browser extensions with access to this site could read a key either way, as could Google's script if you agreed to it. <button type="button" class="linkbtn" data-clearkeys>Clear all saved keys</button> <span id="abKeysMsg" role="status"></span> The desktop app keeps keys encrypted where Windows allows. The Europe page also keeps a summary of each market day you load (averages and totals per zone, up to 14 days) in this browser, to compare days; it is not sent anywhere.</li>
     <li><b>The AI help</b> in the dashboard builder is optional and uses your own Claude API key. It sends the tile's settings and the summed-up figures it draws to Anthropic (api.anthropic.com), never the full detail; Anthropic's terms apply to what you send.</li>
     <li id="abMail"><b>Emails to us.</b> Corrections and enquiries are forwarded by Cloudflare to the operator's own mailbox. We use your address only to reply, or to tell you when ConstraintIQ Pro opens if you asked, and delete the emails within 12 months of the last one.</li>
   </ul>
@@ -1893,6 +1908,9 @@ const hhmm=iso=>new Date(iso).toLocaleTimeString('en-GB',{hour:'2-digit',minute:
 let URLHOOK=null;
 // USEHOOK is set on the public site only: it counts the page just opened (see countUse)
 let USEHOOK=null;
+// GAHOOK and GAEV are set only once a visitor has said yes to Google Analytics (see gaStart)
+let GAHOOK=null,GAEV=null;
+const GALAND=location.search; // the address as the visitor came, before the page tidies it
 // Long pages: a table shows its first rows and a button for the rest (rowH, moreBtn), and reference parts are folded
 // (fold). What a visitor opened is kept here, so a redraw doesn't close it. The hidden rows stay in the page, so
 // copies, images and downloads still have them all.
@@ -8850,7 +8868,7 @@ function showPage(p){
   // the menu group holding the current page is marked too, so the section shows as well as the page
   for(const n of document.querySelectorAll('#pgTabs nav[aria-labelledby]'))document.getElementById(n.getAttribute('aria-labelledby'))?.classList.toggle('on',!!n.querySelector('[aria-current=page]'));
   navOpen(document.querySelector('#pgTabs .sidehd.on')?.id);
-  exPage(nk);pageTitle();renderNext(nk);USEHOOK?.();
+  exPage(nk);pageTitle();renderNext(nk);USEHOOK?.();GAHOOK?.();
   closeSide();
   if(PAGE==='admin')openAdmin();
   if(PAGE==='product')renderProduct();
@@ -11112,7 +11130,7 @@ ${EX_STEPS.map((s,i)=>`<li><a href="${exHref(i+1)}" data-ex="${i+1}">${i+1} · $
 </ol>
 <p class="small" style="margin:14px 0 0">${b('siting','Try a battery','simSec')} of your own size, replayed over the winter so far.</p>`)}
 <section class="band hero"><div class="wrap btnrow" style="justify-content:space-between;align-items:center;gap:16px">
-<div style="flex:999 1 420px;min-width:0"><div class="kick">ConstraintIQ Pro · coming soon</div><h2 style="margin:4px 0 0">A three-day forecast of where and when the grid will act</h2><p style="margin:6px 0 0;color:rgba(255,255,255,.86)">The free site stays free, with no cookies or advertising.</p></div>
+<div style="flex:999 1 420px;min-width:0"><div class="kick">ConstraintIQ Pro · coming soon</div><h2 style="margin:4px 0 0">A three-day forecast of where and when the grid will act</h2><p style="margin:6px 0 0;color:rgba(255,255,255,.86)">The free site stays free, with no advertising.</p></div>
 <div class="hmcta" style="margin:0"><button type="button" class="hmw" data-hmgo="pro">See the preview</button><a class="hmo go" href="mailto:${esc(ENQ)}?subject=${encodeURIComponent('ConstraintIQ Pro: early access')}" style="display:inline-flex;align-items:center;padding:0 18px;border-radius:10px;text-decoration:none">Ask about early access</a></div>
 </div></section>`);
   homeFly(P,X);
@@ -12575,7 +12593,7 @@ function qRender(){
 function qChoose(n){
   const e=Q.res[n];if(!e)return;
   if(e.c!=='postcode'){Q.recent=[{c:e.c,id:e.id},...Q.recent.filter(r=>!(r.c===e.c&&r.id===e.id))].slice(0,Q_RECENT_MAX);store.set('bmw_qrecent',JSON.stringify(Q.recent))}
-  qClose();
+  qClose();GAEV?.('search_used',{result_type:e.c});
   try{e.go()}catch(err){logErr('search: open '+e.c,err);qMsg('That did not open: '+failWords(err))}
 }
 function qClose(){const b=$('#qList');if(b)b.hidden=true;Q.act=-1;$('#qIn')?.setAttribute('aria-expanded','false');$('#qIn')?.removeAttribute('aria-activedescendant')}
@@ -14063,7 +14081,7 @@ const SPEC={
     ['Room on the local network','On Where to build: what the local network companies say each substation has room for, to export and to import, on a map and in tables, for 4 of the 14 grid regions (SSEN Distribution and Northern Powergrid), and the batteries connected and accepted in 9. The other regions are named as missing. An indication, not an offer.'],
     ['What NESO expects constraints to cost','On Where to build: NESO\'s 24-month constraint cost forecast for Great Britain by month, against its earlier forecasts and what it recorded, and the weekly limit it expects on each main boundary.'],
     ['The connection queue against the constraints','On Where to build: NESO\'s TEC register by transmission owner\'s area (North Scotland, South Scotland, England and Wales), technology and connection date (by 2030, 2031 to 2035, 2036 on), with the register\'s own Gate column, beside what NESO paid to turn plant down and up in each area in the period.'],
-    ['About','Who runs ConstraintIQ, how to reach it, what the site keeps about visitors (no cookies; a daily hashed count of visits, the pages opened and whether a person or a robot opened them), every data source with its credit and licence, what the figures are and are not, and how to report a mistake.'],
+    ['About','Who runs ConstraintIQ, how to reach it, what the site keeps about visitors (a daily hashed count of visits, the pages opened and whether a person or a robot opened them; Google Analytics, with its cookies, only for visitors who agree), every data source with its credit and licence, what the figures are and are not, and how to report a mistake.'],
     ['Balancing and your bill','A plain-English guide for households: what balancing is, offers and bids, constraints, BSUoS in detail with each rate\'s dates and status, a calculator, the electricity bill split into wholesale, balancing, networks and the rest (Ofgem\'s price cap), 12 months month by month, a year at each recent cap, the assumptions behind every figure, links to the technical sections, and a glossary.'],
     ['48h forecasts','The next 48 hours by half-hour: NESO\'s demand forecast and Elexon\'s wind and solar forecasts, each with a range tested against more than four years of forecasts where that range has held, the de-rated margin, boundaries and system warnings. Then how good the forecasts have been. Then the demand model opened up: choose its inputs (temperature, sunshine, wind, calendar, recent demand, the week before, solar generation) and the weather (as it happened, or as forecast a day ahead for a fair test), and see how it compares with NESO\'s day-ahead forecast over 14, 28 or 56 days, where it goes wrong (by half-hour, day type, temperature and sunshine), each input\'s part in a forecast, a log of experiments, the model\'s versions, and a daily track record of forecasts made before the day.'],
     ['Home','What the site does, a 44-second welcome film with music (fixed figures, with its text written out) and the latest day as five questions.'],
@@ -14244,6 +14262,97 @@ function countUse(){
   for(const k of acts)addEventListener(k,act,{capture:true,passive:true});
 }
 if(USE_ON)countUse();
+/* ---------- Google Analytics, only for visitors who say yes ---------- */
+// Nothing is asked of Google, and no cookie is set, until the visitor presses Yes in the banner (gaBar). The answer is kept
+// as bmw_ga for GA_DAYS, then asked again; "Cookie choice" in the menu and on the About page changes it at any time, and a
+// No stops the counting and removes the cookies. Only on constraintiq.uk: never in the desktop app or any other copy.
+// What is sent is chosen here, not by Google: the page by its menu name (never the address, which can hold a council, a
+// station or a dashboard), the site the visitor came from, and the events in gaClicks, without what was typed or chosen.
+// Advertising features are off. The policy at the top of the page lets in this one script of Google's and no other.
+const GA_ID='G-MR378NE224'; // the Measurement ID of the site's Google Analytics property (G-…); empty: no banner and no Google
+const GA_DAYS=182,GA_NOW=(TEST?.ga)||GA_ID;
+const GA_ON=/^G-[A-Z0-9]{6,14}$/.test(GA_NOW)&&/^(www\.)?constraintiq\.uk$/.test(location.hostname)&&!window.bmw?.desktop&&(!TEST||!!TEST.ga);
+const GA={on:false,loaded:false,page:'',from:'',t:0,step:0};
+// the answer in force: {ok, at}, or null when there is none, it can't be read or it has run out
+function gaAnswer(){
+  try{const a=JSON.parse(store.get('bmw_ga')),age=(Date.now()-Date.parse(a.at))/864e5;return typeof a.ok==='boolean'&&age>-1&&age<GA_DAYS?a:null}catch(e){return null}
+}
+function gaCookiesOff(){
+  for(const c of document.cookie.split(';')){const n=c.split('=')[0].trim();if(!/^_ga(_|$)/.test(n))continue;
+    for(const d of ['','; domain='+location.hostname,'; domain=.constraintiq.uk'])document.cookie=`${n}=; max-age=0; path=/${d}`}
+}
+function gaPage(){
+  const k=navKey();if(k===GA.page)return;
+  const first=!GA.page,name=document.querySelector(`#side [data-key="${k}"] .nt`)?.textContent.trim()||k;
+  // the campaign a link was marked with (utm_…) goes with the first page only
+  const q=new URLSearchParams({p:k});if(first)for(const [a,b] of new URLSearchParams(GALAND))if(/^utm_(source|medium|campaign)$/.test(a))q.set(a,b.slice(0,60));
+  const at=`https://constraintiq.uk/?${q}`,ref=first?GA_REF:GA.from;
+  GA.page=k;GA.from=`https://constraintiq.uk/?p=${k}`;
+  window.gtag('set',{page_location:at,page_title:name,page_referrer:ref});
+  window.gtag('event','page_view');
+}
+// only the name of the site the visitor came from, never the page on it
+const GA_REF=(()=>{try{return document.referrer?new URL(document.referrer).origin+'/':''}catch(e){return ''}})();
+function gaStart(){
+  if(!GA_ON||GA.on)return;
+  GA.on=true;window['ga-disable-'+GA_NOW]=false;
+  if(!GA.loaded){
+    GA.loaded=true;window.dataLayer=window.dataLayer||[];
+    window.gtag=function(){window.dataLayer.push(arguments)}; // Google's script reads the arguments object itself
+    window.gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
+    window.gtag('js',new Date());
+    window.gtag('set',{page_location:'https://constraintiq.uk/',page_referrer:GA_REF});
+    window.gtag('config',GA_NOW,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,cookie_expires:GA_DAYS*86400,cookie_flags:'SameSite=Lax;Secure'});
+    const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+GA_NOW;s.id='gaScript';document.head.append(s);
+  }else window.gtag('consent','update',{analytics_storage:'granted'});
+  GAEV=(n,o)=>window.gtag('event',n,o||{});
+  GAHOOK=()=>{clearTimeout(GA.t);GA.t=setTimeout(()=>{if(!GA.on)return;gaPage();if(WEX.n&&WEX.n!==GA.step)GAEV('example_step',{step:WEX.n});GA.step=WEX.n},TEST?1:1000)};
+  GAHOOK();
+}
+function gaStop(){
+  window['ga-disable-'+GA_NOW]=true;clearTimeout(GA.t);
+  if(GA.on)window.gtag('consent','update',{analytics_storage:'denied'});
+  GA.on=false;GA.page='';GAHOOK=GAEV=null;gaCookiesOff();
+}
+// what a visitor did, by kind: never a name, a place, a search or a file's name
+const gaMail=h=>{const m=h.toLowerCase();return m.startsWith('mailto:'+CONTACT)?'report_mistake':!m.startsWith('mailto:'+ENQ)?'':/pro%3a|pro:/.test(m)?'ask_about_pro':/demo/.test(m)?'ask_for_demo':'ask_question'};
+function gaClicks(e){
+  if(!GAEV)return;const b=e.target.closest?.('a,button');if(!b)return;
+  if(b.dataset.fmt==='pdf')return GAEV('file_download',{file_extension:'pdf'});
+  if(b.matches('[data-pact=unlock],button.locked'))return GAEV('locked_download',{product:PAGE==='product'?PROD:navKey()});
+  const h=b.tagName==='A'?b.getAttribute('href')||'':'';
+  if(b.hasAttribute('download'))return GAEV('file_download',{file_extension:(b.download.match(/\.(\w{2,5})$/)||[])[1]||'',product:PAGE==='product'?PROD:navKey()});
+  if(/^mailto:/i.test(h)){const n=gaMail(h);if(n)GAEV(n);return}
+  if(/^https?:/i.test(h)&&!/(^|\.)constraintiq\.uk$/.test(b.hostname))GAEV('source_link',{link_domain:b.hostname});
+}
+function gaFilm(e){const f=GAEV&&e.target.currentSrc?.match(/films\/([\w-]+)\.mp4/)?.[1];if(f&&!e.target.dataset.ga){e.target.dataset.ga=1;GAEV('film_play',{film:f})}}
+// the banner: the same two buttons to answer, and to change the answer
+function gaAsk(again){
+  let b=$('#gaBar');if(!b){b=document.createElement('section');b.id='gaBar';b.className='gabar';b.setAttribute('aria-label','Cookie choice');b.tabIndex=-1;$('#skipLink').after(b)}
+  const a=gaAnswer();
+  b.innerHTML=`<div class="gatx"><b>Can we count your visit with Google Analytics?</b><p>It sets cookies and shows us which sites send people here and which pages they use. Nothing goes to Google unless you say yes. <button type="button" class="linkbtn" data-gainfo>What is sent</button></p>${a?`<p>Your answer now: <b>${a.ok?'yes':'no'}</b>.</p>`:''}</div><div class="gabt"><button type="button" data-ga="0">No thanks</button><button type="button" data-ga="1">Yes, that's OK</button></div>`;
+  b.hidden=false;document.documentElement.classList.add('gaask');if(again)b.focus();
+}
+function gaSay(){
+  const a=gaAnswer(),s=$('#gaNow');if(s)s.textContent=a?`Your answer is ${a.ok?'yes':'no'}, given on ${dayLabel(a.at.slice(0,10))}.`:'You have not answered yet.';
+}
+function gaReply(ok){
+  store.set('bmw_ga',JSON.stringify({ok,at:new Date().toISOString()}));
+  const b=$('#gaBar'),had=b?.contains(document.activeElement);if(b)b.hidden=true;document.documentElement.classList.remove('gaask');
+  if(ok)gaStart();else gaStop();gaSay();
+  if(had){const m=[...document.querySelectorAll('main,[role=main]')].find(x=>!x.hidden);if(m){if(!m.hasAttribute('tabindex'))m.tabIndex=-1;m.focus({preventScroll:true})}}
+}
+if(GA_ON){
+  for(const e of document.querySelectorAll('[data-gaonly]'))e.hidden=false;
+  document.addEventListener('click',e=>{const t=e.target.closest('[data-ga],[data-gaask],[data-gainfo]');if(!t)return;
+    if(t.dataset.ga)gaReply(t.dataset.ga==='1');else if(t.hasAttribute('data-gaask')){closeSide();gaAsk(true)}
+    else{showPage('about');$('#abGa').scrollIntoView?.({block:'start'})}});
+  document.addEventListener('click',gaClicks,true);document.addEventListener('play',gaFilm,true);
+  // an answer changed in another tab counts here too
+  addEventListener('storage',e=>{if(e.key!=='bmw_ga'&&e.key!==null)return;const a=gaAnswer();if(a?.ok)gaStart();else gaStop();gaSay();if(a&&$('#gaBar')){$('#gaBar').hidden=true;document.documentElement.classList.remove('gaask')}});
+  const a=gaAnswer();if(a?.ok)gaStart();else{gaCookiesOff();if(!a)gaAsk()}
+  gaSay();
+}
 function dayPageLink(M){const a=$('#dayPg');a.hidden=!(DAYPAGES&&M&&M.D<londonToday()&&(M.cfOff>0||M.trdCost));if(!a.hidden)a.href='/day/'+M.D}
 
 /* ---------- Lenses ---------- */

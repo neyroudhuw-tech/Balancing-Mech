@@ -4729,11 +4729,11 @@ test('content policy: only the page\'s own scripts run, and the fingerprints are
   assert.equal(next, html, 'a script in app/index.html changed: run npm run csp, or the page will not work at all');
   assert.equal(prints.length, 4);
   const csp = Object.fromEntries(html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)"/)[1].split(';').map(d => d.trim().split(/\s+/)).map(([k, ...v]) => [k, v]));
-  assert.deepEqual(csp['script-src'], prints, 'no unsafe-inline, unsafe-eval or hosts');
+  assert.deepEqual(csp['script-src'], [...prints, 'https://www.googletagmanager.com/gtag/js'], 'no unsafe-inline or unsafe-eval, and one script from elsewhere, by its exact path');
   assert.deepEqual(csp['script-src-attr'], ["'none'"]);
   assert.deepEqual(csp['object-src'], ["'none'"]);
   // no wildcard hosts, which anyone could register an address under
-  assert.deepEqual(csp['connect-src'].filter(h => /\*/.test(h)), ['http://localhost:*', 'http://127.0.0.1:*']);
+  assert.deepEqual(csp['connect-src'].filter(h => /\*/.test(h)), ['http://localhost:*', 'http://127.0.0.1:*', 'https://*.google-analytics.com']);
   assert.ok(csp['connect-src'].includes('https://api.anthropic.com') && csp['connect-src'].includes('https://data.elexon.co.uk'));
   // on… attributes would be refused, in the page and in what its scripts write
   assert.deepEqual(html.match(/<[a-z][^<>]{0,300}\son(click|change|input|submit|load|error|keydown|toggle)\s*=\s*["'][^<>]{0,60}/gi) || [], []);
@@ -6271,7 +6271,7 @@ test('go-live: on a domain of its own the page finds its proxy, and the About pa
     assert.match(body, /run in a personal capacity by the person named at the top of this page/);
     for (const f of [$('footer.band'), $('#pgEurope')]) assert.equal(text(f.querySelector('[data-goabout=abWho]')), 'Who runs ConstraintIQ');
     for (const b of w.document.querySelectorAll('[data-goabout]')) assert.ok(b.dataset.goabout && $('#pgAbout #' + b.dataset.goabout), 'leads somewhere: ' + b.textContent);
-    assert.match(body, /No cookies, no advertising and nobody else.s tracking scripts/);
+    assert.match(body, /No advertising, and no cookies unless you say yes/);
     assert.match(body, /The address itself is not kept/);
     assert.match(body, /Weather data by Open-Meteo\.com, CC BY 4\.0/);
     assert.match(body, /Supported by National Energy SO Open Data/);
@@ -7272,6 +7272,57 @@ test('visitors: the public site counts pages opened and used, and no other copy 
     await new Promise(r => setTimeout(r, 30));
     assert.equal(b.sent.length, 0, u);
   }
+});
+
+// Google Analytics: nothing before a yes, only what the About page says after it, and a no takes it all away
+test('analytics: asked first, nothing from Google without a yes, and a no removes the cookies', async () => {
+  const ID = 'G-TEST123456', page = (url, seed) => openPage({url, seed: w => { w.__bmwTest.ga = ID; seed?.(w); }});
+  const sent = w => [...(w.dataLayer || [])].map(a => JSON.parse(JSON.stringify([...a]))), ev = (w, n) => sent(w).filter(a => a[0] === 'event' && a[1] === n).map(a => a[2]);
+  const {w, $, text, until, errors} = await page('https://constraintiq.uk/?p=area&area=Leeds&utm_source=x&utm_medium=social');
+  // asked, with two buttons alike, first in the tab order after the skip link, and nothing loaded
+  assert.equal($('#gaBar').hidden, false); assert.equal($('#skipLink').nextElementSibling, $('#gaBar'));
+  const [no, yes] = $('#gaBar').querySelectorAll('[data-ga]');
+  assert.equal(no.className, yes.className); assert.equal(no.dataset.ga, '0');
+  const none = () => { assert.equal($('#gaScript'), null); assert.equal(w.dataLayer, undefined); assert.equal(w.document.cookie, ''); };
+  w.document.querySelector('#side [data-key="guide"]').click(); await new Promise(r => setTimeout(r, 20)); none();
+  // no: kept, still nothing
+  no.click(); assert.equal($('#gaBar').hidden, true); assert.equal(JSON.parse(w.localStorage.getItem('bmw_ga')).ok, false); none();
+  // the answer can be changed from the menu and the About page
+  $('#side [data-gaask]').click(); assert.equal($('#gaBar').hidden, false); assert.match(text($('#gaBar')), /Your answer now: no/);
+  $('#gaBar [data-gainfo]').click(); assert.equal($('#pgAbout').hidden, false);
+  w.document.querySelector('#side [data-key="area"]').click();
+  $('#gaBar [data-ga="1"]').click(); await until(() => ev(w, 'page_view').length === 1);
+  assert.equal($('#gaScript').src, 'https://www.googletagmanager.com/gtag/js?id=' + ID);
+  assert.ok(w.document.querySelector('meta[http-equiv="Content-Security-Policy"]').content.includes($('#gaScript').src.split('?')[0]));
+  const L = sent(w), cfg = L.find(a => a[0] === 'config');
+  assert.deepEqual(L[0], ['consent', 'default', {ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted'}]);
+  assert.equal(cfg[1], ID); assert.equal(cfg[2].send_page_view, false); assert.equal(cfg[2].allow_google_signals, false); assert.equal(cfg[2].allow_ad_personalization_signals, false);
+  const at = () => sent(w).filter(a => a[0] === 'set').pop()[1];
+  assert.deepEqual(at(), {page_location: 'https://constraintiq.uk/?p=area&utm_source=x&utm_medium=social', page_title: 'Your area', page_referrer: ''}, 'the page and the campaign, not the council');
+  w.document.querySelector('#side [data-key="pro"]').click(); await until(() => ev(w, 'page_view').length === 2);
+  assert.equal(at().page_location, 'https://constraintiq.uk/?p=pro'); assert.equal(at().page_referrer, 'https://constraintiq.uk/?p=area');
+  // what was done, by kind
+  w.addEventListener('click', e => { if (e.target.closest('a[href^=mailto],a[target],a[download]')) e.preventDefault(); }, true); // jsdom can't follow them
+  const click = e => e.dispatchEvent(new w.MouseEvent('click', {bubbles: true, cancelable: true}));
+  click($('#pgPro a[href^="mailto:"]')); assert.equal(ev(w, 'ask_about_pro').length, 1);
+  click($('#aboutContact a')); assert.equal(ev(w, 'report_mistake').length, 1);
+  click($('#pgAbout a[href*="elexon.co.uk"]')); assert.deepEqual(ev(w, 'source_link'), [{link_domain: 'www.elexon.co.uk'}]);
+  const a = w.document.createElement('a'); a.href = 'blob:x'; a.download = 'your-area-Leeds.csv'; w.document.body.append(a); click(a);
+  assert.deepEqual(ev(w, 'file_download'), [{file_extension: 'csv', product: 'pro'}]);
+  assert.doesNotMatch(JSON.stringify(sent(w)), /Leeds/, 'never the council');
+  // changing to no: stopped at once, cookies gone, nothing more sent
+  w.document.cookie = '_ga=GA1.1.1.1; path=/; domain=.constraintiq.uk'; w.document.cookie = '_ga_TEST123456=x; path=/'; w.document.cookie = 'other=1; path=/';
+  $('#abGa [data-gaask]').click(); $('#gaBar [data-ga="0"]').click();
+  assert.equal(w.document.cookie, 'other=1'); assert.equal(w['ga-disable-' + ID], true); assert.match(text($('#gaNow')), /Your answer is no/);
+  const n = sent(w).length; w.document.querySelector('#side [data-key="guide"]').click(); click($('#aboutContact a')); await new Promise(r => setTimeout(r, 20));
+  assert.equal(sent(w).length, n);
+  assert.deepEqual(errors, []);
+  // a yes is remembered for six months, then asked again and its cookies removed
+  const days = d => new Date(Date.now() - d * 864e5).toISOString(), keep = (ok, d) => x => { x.localStorage.setItem('bmw_ga', JSON.stringify({ok, at: days(d)})); x.document.cookie = '_ga=1; path=/'; };
+  const b = await page('https://constraintiq.uk/', keep(true, 100)); await b.until(() => ev(b.w, 'page_view').length === 1); assert.equal(b.$('#gaBar'), null);
+  const c = await page('https://constraintiq.uk/', keep(true, 200)); assert.equal(c.$('#gaScript'), null); assert.equal(c.$('#gaBar').hidden, false); assert.equal(c.w.document.cookie, '');
+  // no other copy asks
+  for (const u of ['http://localhost:8787/', 'https://balancing-mech.neyroudhuw.workers.dev/']) { const o = await page(u, keep(true, 1)); assert.equal(o.$('#gaBar'), null, u); assert.equal(o.$('#gaScript'), null, u); assert.equal(o.$('#side [data-gaask]').hidden, true); }
 });
 
 test('battery skip rates: MWh skipped over MWh in merit, by battery and month, from NESO', async () => {
