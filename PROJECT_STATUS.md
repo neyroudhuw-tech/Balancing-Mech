@@ -1234,4 +1234,6 @@ tests grid room, flexible demand and batteries, and what each fix needs. It down
 
 - The half-hours come from Elexon and NESO and are kept in `data/case-seagreen.csv`, so anyone can repeat the sums.
 - It says what lined up, not why NESO acted, and that naming the wind farm implies no wrongdoing.
+- A narrated guide film (2 minutes 44 seconds, a computer voice) opens the page, with captions and its words. A test checks
+  each figure it says against the page's own sums.
 - Not checked: a real phone, the Windows app.
