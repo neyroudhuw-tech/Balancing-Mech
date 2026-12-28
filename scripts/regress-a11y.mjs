@@ -19,7 +19,7 @@ const AXE = req.resolve('axe-core/axe.min.js'); // devDependency
 const OUT = process.argv[2] || 'regress-a11y';
 const D = process.argv[3] || new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10);
 const ONLY = (process.argv[4] || '').split(',').filter(Boolean), part = k => !ONLY.length || ONLY.includes(k);
-const PAGES = ['home', 'overview', 'live', 'day', 'forecasts', 'evidence', 'gaslink', 'checks', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'compare', 'builder', 'alerts', 'data', 'pro', 'about', 'admin'];
+const PAGES = ['home', 'overview', 'live', 'day', 'forecasts', 'evidence', 'gaslink', 'case', 'checks', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'compare', 'builder', 'alerts', 'data', 'pro', 'about', 'admin'];
 const SLOW = ['europe', 'forecasts', 'insights', 'live'];
 await mkdir(OUT, {recursive: true});
 const srv = server().listen(0, '127.0.0.1');

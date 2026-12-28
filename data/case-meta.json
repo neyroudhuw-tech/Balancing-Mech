@@ -1,0 +1,16 @@
+{
+ "from": "2026-10-01",
+ "to": "2026-12-25",
+ "built": "2026-12-28",
+ "units": 169,
+ "seagreen": [
+  "T_SGRWO-1",
+  "T_SGRWO-2",
+  "T_SGRWO-3",
+  "T_SGRWO-4",
+  "T_SGRWO-5",
+  "T_SGRWO-6"
+ ],
+ "gas_up_mwh": 4459834,
+ "gas_up_gbp": 1299269709
+}
