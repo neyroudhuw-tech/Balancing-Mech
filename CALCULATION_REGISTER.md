@@ -104,6 +104,7 @@ These were consistent. Only the batteries' measure is called revenue.
 | One half-hour | `spiRows` | Unit stack volume and price |
 | Gas link | `glSum`, `glFit`, `glWind`; `gasRows` in the daily job | Elexon's market index price and ONS's gas price by gas day: wholesale prices, not balancing payments |
 | Try a battery, wind farms turned down | `bidVolCf`, `simDay`, `curtHtml` | Indicative volumes (DISPTAV) with cashflows |
+| Planned output against the meter | `pmBuild` (`pmFetch`) | MWh, not money: final PN plus indicative accepted volumes, against B1610 metered volumes, settled runs only |
 
 These were consistent. Price is always stack value ÷ stack volume, and the indicative-volume pages say they use a
 different Elexon dataset.
