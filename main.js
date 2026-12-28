@@ -1,4 +1,4 @@
-// BM Winners: desktop shell (window, tray, single instance, start with Windows)
+// ConstraintIQ: desktop shell (window, tray, single instance, start with Windows)
 const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell, Notification, safeStorage, dialog, session } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -10,9 +10,13 @@ const APP_ID = DEV ? 'com.huwneyroud.bmwinners.dev' : 'com.huwneyroud.bmwinners'
 
 // Running from source (npm start) keeps its own settings, cache and single-instance lock,
 // so it can run alongside the installed app and never touches its start-with-Windows entry.
-if (DEV) {
-  app.setName('BM Winners (dev)');
-  app.setPath('userData', path.join(app.getPath('appData'), 'BM Winners (dev)'));
+// The app was called BM Winners until December 2026: a computer that has settings from then keeps using that folder,
+// so its keys, alerts, dashboards and saved days are still there. APP_ID stays, so an update replaces the old app.
+const NAME = DEV ? 'ConstraintIQ (dev)' : 'ConstraintIQ', OLD = 'BM Winners';
+app.setName(NAME);
+{
+  const old = path.join(app.getPath('appData'), DEV ? `${OLD} (dev)` : OLD);
+  app.setPath('userData', fs.existsSync(old) ? old : path.join(app.getPath('appData'), NAME));
 }
 app.setAppUserModelId(APP_ID);
 
@@ -66,7 +70,7 @@ if (!app.requestSingleInstanceLock()) {
       minWidth: 720,
       minHeight: 560,
       show: false,
-      title: 'BM Winners',
+      title: 'ConstraintIQ',
       icon: iconPath,
       autoHideMenuBar: true,
       backgroundColor: '#ffffff',
@@ -90,7 +94,7 @@ if (!app.requestSingleInstanceLock()) {
       if (!fs.existsSync(flagFile()) && Notification.isSupported()) {
         try { fs.writeFileSync(flagFile(), '1'); } catch (e) { logError('main', e); }
         new Notification({
-          title: 'BM Winners is still running',
+          title: 'ConstraintIQ is still running',
           body: 'It stays in the system tray so the morning alert can run. Right-click the tray icon to quit.',
           icon: iconPath
         }).show();
@@ -118,7 +122,7 @@ if (!app.requestSingleInstanceLock()) {
   function openLog() {
     const f = logFile();
     if (!fs.existsSync(f)) {
-      if (Notification.isSupported()) new Notification({ title: 'BM Winners', body: 'No errors logged so far.', icon: iconPath }).show();
+      if (Notification.isSupported()) new Notification({ title: 'ConstraintIQ', body: 'No errors logged so far.', icon: iconPath }).show();
       return;
     }
     shell.openPath(f).then((err) => { if (err) shell.showItemInFolder(f); });
@@ -126,7 +130,7 @@ if (!app.requestSingleInstanceLock()) {
 
   function trayMenu() {
     return Menu.buildFromTemplate([
-      { label: 'Open BM Winners', click: showWin },
+      { label: 'Open ConstraintIQ', click: showWin },
       { label: 'Check yesterday now', click: () => win && win.webContents.send('bmw:check') },
       { type: 'separator' },
       { label: 'Start with Windows', type: 'checkbox', checked: loginOn(), click: (item) => setLogin(item.checked) },
@@ -140,7 +144,7 @@ if (!app.requestSingleInstanceLock()) {
   function createTray() {
     const img = nativeImage.createFromPath(path.join(__dirname, 'build', 'tray.png'));
     tray = new Tray(img);
-    tray.setToolTip('BM Winners');
+    tray.setToolTip('ConstraintIQ');
     tray.setContextMenu(trayMenu());
     tray.on('click', showWin);
   }
@@ -263,17 +267,28 @@ if (!app.requestSingleInstanceLock()) {
   // Windows only shows toast notifications for apps whose Start menu shortcut carries the app's ID.
   function stampStartMenuShortcut() {
     if (process.platform !== 'win32' || !app.isPackaged) return;
-    const lnk = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'BM Winners.lnk');
+    const lnk = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'ConstraintIQ.lnk');
     const icon = path.join(process.resourcesPath, 'icon.ico');
     try {
       shell.writeShortcutLink(lnk, fs.existsSync(lnk) ? 'update' : 'create', {
-        target: process.execPath, appUserModelId: APP_ID, icon, iconIndex: 0, description: 'BM Winners'
+        target: process.execPath, appUserModelId: APP_ID, icon, iconIndex: 0, description: 'ConstraintIQ'
       });
+      const old = path.join(path.dirname(lnk), `${OLD}.lnk`);
+      if (fs.existsSync(old)) fs.unlinkSync(old);
+    } catch (e) { logError('main', e); }
+  }
+
+  // Start with Windows was set for the old program file: point it at this one.
+  function moveLogin() {
+    if (process.platform !== 'win32' || !app.isPackaged || loginOn()) return;
+    const dirs = [path.dirname(process.execPath), path.join(process.env.LOCALAPPDATA || '', 'Programs', OLD)];
+    try {
+      if (dirs.some((d) => app.getLoginItemSettings({ path: path.join(d, `${OLD}.exe`), args: ['--hidden'] }).openAtLogin)) setLogin(true);
     } catch (e) { logError('main', e); }
   }
 
   app.whenReady().then(() => {
-    if (!DEV) stampStartMenuShortcut();
+    if (!DEV) { stampStartMenuShortcut(); moveLogin(); }
     createWindow();
     createTray();
   });

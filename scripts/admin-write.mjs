@@ -46,7 +46,7 @@ export function mergeChanges({ownersCsv, locationsCsv, config}, ch) {
   for (const [k, v] of Object.entries(ch.locations || {})) {
     const old = locs.find(r => r.station_key === k) || {};
     const rows = v.del ? [] : [{station_key: k, name: v.name || old.name || '', lat: Number(v.lat).toFixed(4), lon: Number(v.lon).toFixed(4),
-      basis: v.basis || 'approximate', source: v.source || (v.basis === 'site' ? old.source : '') || 'placed in the BM Winners admin page'}];
+      basis: v.basis || 'approximate', source: v.source || (v.basis === 'site' ? old.source : '') || 'placed in the ConstraintIQ admin page'}];
     locs = replaceRows(locs, k, rows);
     done.push(`${v.del ? 'removed location of' : 'location of'} ${k}`);
   }

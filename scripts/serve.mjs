@@ -1,4 +1,4 @@
-// npm run web: the browser copy of BM Winners on this computer, with the proxy the Europe page needs.
+// npm run web: the browser copy of ConstraintIQ on this computer, with the proxy the Europe page needs.
 // Open http://localhost:8787 in Chrome (or any browser). Port: PORT, default 8787. Extra pages allowed to use
 // the proxy: BMW_ORIGINS (comma-separated). Listens on this computer only.
 import http from 'node:http';
@@ -48,5 +48,5 @@ export function server() {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  server().listen(PORT, '127.0.0.1', () => console.log(`BM Winners in your browser: http://localhost:${PORT}  (Ctrl+C to stop)`));
+  server().listen(PORT, '127.0.0.1', () => console.log(`ConstraintIQ in your browser: http://localhost:${PORT}  (Ctrl+C to stop)`));
 }

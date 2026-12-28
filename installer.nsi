@@ -1,16 +1,18 @@
 Unicode true
 !include "MUI2.nsh"
 
-!define APPNAME "BM Winners"
+!define APPNAME "ConstraintIQ"
 !define APPID "com.huwneyroud.bmwinners"
 !define VERSION "1.1.0"
 !define PUBLISHER "Huw Neyroud"
-!define EXE "BM Winners.exe"
-!define UNINSTEXE "Uninstall BM Winners.exe"
+!define EXE "ConstraintIQ.exe"
+!define UNINSTEXE "Uninstall ConstraintIQ.exe"
+; the app was called this until December 2026: installing over it clears the old program file and shortcuts
+!define OLDNAME "BM Winners"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPID}"
 
 Name "${APPNAME}"
-OutFile "dist/BM-Winners-Setup-${VERSION}.exe"
+OutFile "dist/ConstraintIQ-Setup-${VERSION}.exe"
 InstallDir "$LOCALAPPDATA\Programs\${APPNAME}"
 InstallDirRegKey HKCU "Software\${APPID}" "InstallDir"
 RequestExecutionLevel user
@@ -30,9 +32,9 @@ VIAddVersionKey "LegalCopyright" "Copyright 2026 ${PUBLISHER}"
 !define MUI_UNICON "build/icon.ico"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Install ${APPNAME}"
-!define MUI_WELCOMEPAGE_TEXT "BM Winners shows who got paid to balance the GB grid, by station and by owner group, from Elexon's public data.$\r$\n$\r$\nIt installs for your Windows account only and does not need administrator rights."
+!define MUI_WELCOMEPAGE_TEXT "ConstraintIQ shows who got paid to balance the GB grid, by station and by owner group, from Elexon's public data.$\r$\n$\r$\nIt installs for your Windows account only and does not need administrator rights."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE}"
-!define MUI_FINISHPAGE_RUN_TEXT "Open BM Winners now"
+!define MUI_FINISHPAGE_RUN_TEXT "Open ConstraintIQ now"
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
@@ -44,10 +46,15 @@ VIAddVersionKey "LegalCopyright" "Copyright 2026 ${PUBLISHER}"
 
 Section "Install"
   nsExec::Exec 'taskkill /IM "${EXE}" /F'
+  nsExec::Exec 'taskkill /IM "${OLDNAME}.exe" /F'
   Sleep 600
   SetOutPath "$INSTDIR"
   RMDir /r "$INSTDIR\resources"
   File /r "dist/win-unpacked/*.*"
+  Delete "$INSTDIR\${OLDNAME}.exe"
+  Delete "$INSTDIR\Uninstall ${OLDNAME}.exe"
+  Delete "$SMPROGRAMS\${OLDNAME}.lnk"
+  Delete "$DESKTOP\${OLDNAME}.lnk"
   WriteUninstaller "$INSTDIR\${UNINSTEXE}"
   CreateShortCut "$SMPROGRAMS\${APPNAME}.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\resources\icon.ico" 0
   CreateShortCut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\resources\icon.ico" 0
@@ -70,8 +77,9 @@ Section "Uninstall"
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${APPID}"
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${APPNAME}"
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.${APPNAME}"
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.${OLDNAME}"
   ; remove only what the installer put there
-  Delete "$INSTDIR\BM Winners.exe"
+  Delete "$INSTDIR\ConstraintIQ.exe"
   Delete "$INSTDIR\LICENSE.electron.txt"
   Delete "$INSTDIR\LICENSES.chromium.html"
   Delete "$INSTDIR\chrome_100_percent.pak"

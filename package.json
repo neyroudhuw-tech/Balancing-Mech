@@ -1,6 +1,6 @@
 {
-  "name": "bm-winners",
-  "productName": "BM Winners",
+  "name": "constraintiq",
+  "productName": "ConstraintIQ",
   "version": "1.1.0",
   "description": "Who got paid to balance the GB grid: Balancing Mechanism and NESO trades from Elexon Insights",
   "author": "Huw Neyroud",
@@ -73,7 +73,7 @@
   },
   "build": {
     "appId": "com.huwneyroud.bmwinners",
-    "productName": "BM Winners",
+    "productName": "ConstraintIQ",
     "copyright": "Copyright © 2026 Huw Neyroud",
     "directories": {
       "output": "dist",
@@ -107,8 +107,8 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "BM Winners",
-      "artifactName": "BM-Winners-Setup-${version}.exe",
+      "shortcutName": "ConstraintIQ",
+      "artifactName": "ConstraintIQ-Setup-${version}.exe",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
       "runAfterFinish": true

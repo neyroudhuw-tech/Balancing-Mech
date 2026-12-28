@@ -115,7 +115,7 @@ async function readShapes(file, codes) {
 }
 
 const PKG = 'https://api.neso.energy/api/3/action/package_show?id=';
-async function grab(u) { const r = await fetch(u, {headers: {'user-agent': 'bm-winners-build'}}); if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`); return Buffer.from(await r.arrayBuffer()); }
+async function grab(u) { const r = await fetch(u, {headers: {'user-agent': 'constraintiq-build'}}); if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`); return Buffer.from(await r.arrayBuffer()); }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   let gen, dem, names, shp, tmp, made = '';

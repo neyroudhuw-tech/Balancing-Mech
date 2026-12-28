@@ -17,7 +17,7 @@ import {toCsv} from './admin-write.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
-const UA = {'User-Agent': 'bm-winners-battery-build'};
+const UA = {'User-Agent': 'constraintiq-battery-build'};
 
 /* ---------- sources ---------- */
 export async function getText(url, enc = 'utf8') {
