@@ -1,6 +1,6 @@
 # ConstraintIQ
 
-Where Britain's electricity grid is constrained, what it costs, who is paid and where storage could help. The website is [ConstraintIQ](https://constraintiq.uk); this repository also builds a small Windows app that pulls Elexon's public Balancing Mechanism data for any day and shows:
+See where Britain's grid runs out of room: what grid constraints cost, where they happen and who gets paid. The website is [ConstraintIQ](https://constraintiq.uk); this repository also builds a small Windows app that pulls Elexon's public Balancing Mechanism data for any day and shows:
 
 - what NESO paid to turn plant up (offers) and down (bids), by station, lead party, fuel and owner group
 - NESO trades by interconnector and counterparty
