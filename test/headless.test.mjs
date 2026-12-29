@@ -20,6 +20,7 @@ import {sync as syncTec} from '../scripts/sync-tec.mjs';
 import {queueRows, techOf, windowOf} from '../scripts/build-tec.mjs';
 import {sync as syncPlans} from '../scripts/sync-plans.mjs';
 import {sync as syncCase} from '../scripts/sync-case.mjs';
+import {sync as syncFrance} from '../scripts/sync-france.mjs';
 import {planRows, areaName, MEASURES} from '../scripts/build-plans.mjs';
 import {sync as syncHeadroom} from '../scripts/sync-headroom.mjs';
 import {statusOf, ssenWhy, ssenRows, npgRows, withIds, ecrTotals, cleanName} from '../scripts/build-headroom.mjs';
@@ -5546,13 +5547,13 @@ test('films: five on Insights, nothing fetched until pressed, each with its date
   assert.deepEqual(errors, []);
 });
 
-test('insights expansion: seven categories, the standard format, weekly, monthly, batteries, owners, regions and forecasts', async () => {
+test('insights expansion: eight categories, the standard format, weekly, monthly, batteries, owners, regions and forecasts', async () => {
   const p = await openPage({costs: true, battrev: true}), {$, w, text, until, T, blobText, errors} = p;
   $('#side [data-pg=insights]').click();
   const piece = () => text($('#insBody .inspiece'));
   // every category has at least one piece, and every piece a category, why it matters, sources and related pages
   const cats = [...w.document.querySelectorAll('#insBody .inscatl')].map(e => e.textContent);
-  assert.deepEqual(cats, ['Daily market findings', 'Weekly constraint reports', 'Monthly market analysis', 'Battery performance', 'Owner activity', 'Regional opportunities', 'Forecast performance']);
+  assert.deepEqual(cats, ['Thought pieces', 'Daily market findings', 'Weekly constraint reports', 'Monthly market analysis', 'Battery performance', 'Owner activity', 'Regional opportunities', 'Forecast performance']);
   for (const P of T.INS_PIECES) {
     assert.ok(T.INS_CATS.some(c => c[0] === P.cat), P.id);
     const m = T.INS_META[P.id];
@@ -7835,6 +7836,55 @@ test('films: the case study film says what the page works out, waits to be press
   let paused = 0; Object.defineProperty(v, 'paused', {get: () => false}); v.pause = () => paused++;
   D.querySelector('#side a[data-key="overview"]').click(); assert.equal(paused, 1);
   D.querySelector('#side a[data-key="case"]').click(); assert.equal($('#csFilm video'), v, 'the same player on coming back');
+});
+
+test('thought pieces: the figures are data/france.csv added up, the claims are tested both ways, and links open each piece', async () => {
+  const r = syncFrance(); assert.equal(r.changed, false, 'run npm run france:sync'); assert.deepEqual(r.problems, []); assert.equal(r.n, 87);
+  const rows = readFileSync(new URL('../data/france.csv', import.meta.url), 'utf8').trim().split('\n').slice(1).map(l => l.split(',').map((v, i) => i ? +v : v)), sum = (L, f) => L.reduce((a, x) => a + f(x), 0);
+  const {w, T, $, text, errors} = await openPage({url: 'https://example.test/?p=insights&ins=france'}), D = w.document, F = T.FRA, piece = () => text($('#insBody .inspiece'));
+  const near = (a, b, d) => assert.ok(Math.abs(a - b) <= d, `${a} against ${b}`);
+  // half-hours with power leaving, 100 MW or more of southern gas turned up and of Scottish wind turned down (50 MWh)
+  const out = rows.filter(x => x[2] < 0), all = out.filter(x => x[4] >= 50 && x[6] >= 50), inn = rows.filter(x => x[2] >= 0);
+  assert.equal(F.n, rows.length); assert.equal(F.s.tog.n, all.length); assert.equal(F.s.tog.days, new Set(all.map(x => x[0])).size); assert.equal(F.s.out.n, out.length);
+  near(F.s.tog.sold, sum(all, x => x[2] * x[3]) / sum(all, x => x[2]), .01); near(F.s.tog.paid, sum(all, x => x[5]) / sum(all, x => x[4]), .02);
+  near(F.s.out.mwh, sum(out, x => -x[2] / 2), 1); near(F.s.in.mwh, sum(inn, x => x[2] / 2), 1);
+  assert.equal(F.s.out.gasOn, out.filter(x => x[4] >= 50).length); assert.equal(F.s.in.gasOn, inn.filter(x => x[4] >= 50).length);
+  // the first piece says both sides, with those figures
+  const pc = v => Math.round(v * 100) + '%';
+  assert.match($('#insBody .inspiece h2').textContent, /power going to France/);
+  for (const t of [`In ${pc(all.length / rows.length)} of half-hours`, `£${Math.round(F.s.tog.sold)}/MWh`, `£${Math.round(F.s.tog.paid)}/MWh`, `turned up in ${pc(F.s.out.gasOn / F.s.out.n)} of half-hours when power was going to France, and in ${pc(F.s.in.gasOn / F.s.in.n)}`, 'We have not put a figure on it', 'the records give no reasons']) assert.ok(piece().includes(t), t);
+  // the dear days are NESO's, dearest first
+  const top = F.costs.top.filter(t => t[0] >= F.from).sort((a, b) => b[1] - a[1]);
+  $('#insBody [data-ins=fifty]').click(); assert.ok(top.every(t => t[1] >= 5e7));
+  assert.match(piece(), /£50m in a single day/); assert.match(piece(), /four days this autumn/); assert.ok(piece().includes(`£${(top[0][1] / 1e6).toFixed(1)}m`));
+  assert.match(w.location.search, /ins=fifty/);
+  // each option has its catch
+  $('#insBody [data-ins=fixfrance]').click(); assert.equal((piece().match(/The catch:/g) || []).length, 4); assert.match(piece(), /must not be added together/);
+  // one piece links to another
+  $('#insBody [data-insgo=insights][data-insat=france]').dispatchEvent(new w.MouseEvent('click', {bubbles: true, cancelable: true}));
+  assert.match($('#insBody .inspiece h2').textContent, /power going to France/);
+  assert.deepEqual(errors, []);
+});
+
+test('films: the France film says what its data adds up to, waits to be pressed, and pauses on leaving', async () => {
+  const {stat} = await import('node:fs/promises');
+  const {w, $, T} = await openPage({url: 'https://example.test/?p=insights&ins=france'}), D = w.document, F = T.FRA;
+  assert.equal(D.querySelectorAll('#frFilm').length, 1); assert.equal($('#frFilm video'), null, 'nothing fetched before a press');
+  for (const x of ['mp4', 'jpg']) { const {size} = await stat(new URL(`../app/films/france-power.${x}`, import.meta.url)); assert.ok(size > 1e4 && size < 25 * 1024 * 1024); }
+  // the narration is fixed, so every figure in it is checked against the data
+  const words = $('#frFilm details').textContent, h = F.day.h, top = F.costs.top.filter(t => t[0] >= F.from).sort((a, b) => b[1] - a[1]), avg = d => F.days.find(x => x[0] === d)[6];
+  assert.ok(h.length === 48 && h.every(x => x[0] < 0), 'out to France in every half-hour of the day'); assert.equal(top.length, 4);
+  assert.ok(top.slice(0, 2).every(t => avg(t[0]) > 200)); assert.ok(F.year.out / 1e6 > 1.4 && F.year.out / 1e6 < 1.65); assert.ok(F.s.in.gasOn / F.s.in.n >= F.s.out.gasOn / F.s.out.n);
+  for (const t of [`fell to £${Math.round(Math.min(...h.map(x => x[1])))}`, `in ${Math.round(F.s.tog.n / F.n * 100)}% of half-hours`, `sold for £${Math.round(F.s.tog.sold)} a`, `gas plants £${Math.round(F.s.tog.paid)}.`, `sent us ${Math.round(F.year.in / 1e6)} terawatt hours`, 'four days this autumn']) assert.ok(words.includes(t), t);
+  const cues = []; w.VTTCue = class { constructor(a, b, t) { Object.assign(this, {a, b, t}); } };
+  w.HTMLMediaElement.prototype.addTextTrack = () => ({addCue: c => cues.push(c)});
+  $('[data-frfilm]').click();
+  const v = $('#frFilm video'); assert.equal(v.getAttribute('src'), 'films/france-power.mp4'); assert.ok(v.hasAttribute('controls') && !v.hasAttribute('muted'));
+  assert.equal(cues.length, T.FRFILM.cap.length); cues.forEach((c, i) => assert.ok(c.b > c.a && (!i || c.a >= cues[i - 1].b)));
+  let paused = 0; Object.defineProperty(v, 'paused', {get: () => false}); v.pause = () => paused++;
+  D.querySelector('#side a[data-key="overview"]').click(); assert.equal(paused, 1);
+  D.querySelector('#side a[data-key="insights"]').click(); assert.equal($('#frFilm video'), v, 'the same player on coming back');
+  $('#insBody [data-ins=fifty]').click(); assert.equal($('#frFilm'), null, 'the film goes with its piece');
 });
 
 test('wasted wind: the day added up by hand, the saved winter, and what is said when it does not load', async () => {
