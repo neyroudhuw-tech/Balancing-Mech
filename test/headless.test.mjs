@@ -680,7 +680,7 @@ test('home: a first visit opens on what the site does and the day as five questi
   // the Command Centre's grid layout must not show the dashboard on another page
   assert.ok([...w.document.querySelectorAll('style')].some(s => s.textContent.includes('#pgData[hidden]{display:none!important}')));
   assert.equal(w.document.title, 'ConstraintIQ | GB Grid Constraint Costs and Balancing Data');
-  assert.match(text($('#pgHome h1')), /where Britain's grid is constrained, what it costs and who gets paid/);
+  assert.match(text($('#pgHome h1')), /^See where Britain's grid runs out of room\.$/);
   assert.equal([...w.document.querySelectorAll('h1')].filter(h => !h.closest('[hidden]')).length, 1);
   const qs = [...w.document.querySelectorAll('#homeBody .hmq .q')].map(x => text(x));
   assert.deepEqual(qs, ['What happened', 'What lined up', 'Who was paid', 'Where', "What's next"]);
@@ -7544,7 +7544,7 @@ test('home: the page as sent, before any script, is Home: its headline, its rout
   assert.ok(home > 0 && home < data, 'Home comes first');
   assert.match(body.slice(data, data + 90), / hidden>/, 'and the Command Centre is hidden');
   const own = body.slice(home, body.indexOf('</main>', home));
-  assert.match(own, /<h1>See where Britain's grid is constrained/); assert.match(own, /turns public grid data into maps, charts and plain answers/);
+  assert.match(own, /<h1>See where Britain's grid runs out of room\.<\/h1>/); assert.match(own, /What grid constraints cost, where they happen and who gets paid\./);
   for (const k of ['siting', 'evidence', 'overview', 'area']) assert.ok(own.includes(`href="?p=${k}"`), k);
   // a link to another page does not show Home first
   const head = html.match(/<script>(try\{const t=[\s\S]*?)<\/script>/)[1];

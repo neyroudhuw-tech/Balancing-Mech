@@ -2,7 +2,11 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 29 December 2026, with the thought pieces.
+Last updated: 29 December 2026, with the slogan.
+
+**The slogan (29 December 2026):** "See where Britain's grid runs out of room." is Home's headline and is on the picture shown
+when a link to Home is shared, which was the latest day's card (that card stays on links to a day). The Google title is
+unchanged. Outstanding: the UK trade mark register has not been searched, and X and WhatsApp may show the old picture for a while.
 
 **Thought pieces (29 December 2026):** Insights has three pieces on the claim that cheap British power goes to France while
 bill payers pay gas plants to run: the claim tested, the £50m days, and four ways to fix it, with a narrated film. Figures are

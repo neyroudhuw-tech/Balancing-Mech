@@ -217,7 +217,8 @@ test('pages: preview cards, and the dashboard previews the day it opens on', asy
   assert.match(r.text, /og:image" content="https:\/\/constraintiq\.uk\/og\/day\/2026-11-30\.png"/);
   assert.match(r.text, /og:title" content="Mon, 30 Nov 2026: £1\.20m/);
   r = await get('/');
-  assert.match(r.text, /og\/day\/2026-12-02\.png/, 'the latest day');
+  assert.match(r.text, /og:image" content="https:\/\/constraintiq\.uk\/og\.png"/, "Home: the site's own card");
+  assert.match(r.text, /og:title" content="Wed, 2 Dec 2026: /, 'with the latest day in words');
   assert.doesNotThrow(() => dayPage(DAYS[0], []));
   // settled or not, said on the day's page, and only of the whole system
   r = await get('/day/2026-12-01');
@@ -259,7 +260,7 @@ test('plain pages: a link to a page says what that page is, with its own words f
   assert.equal(withPage(file, {day: null}), file);
   assert.equal((SITE_FILE_WHOLE.match(/<div class="hmday hmwait">.*?<\/div>/g) || []).length, 1); assert.ok(SITE_FILE_WHOLE.indexOf('<meta name="hm-day" content="">') < SITE_FILE_WHOLE.indexOf('<script>'));
   // Home, and a page the site doesn't have, are Home: its own words are in the file, so no copy is added
-  for (const p of ['/', '/?p=home', '/?p=nothing']) { x = seen((await get(p)).text); assert.match(x.title, /^ConstraintIQ \| /, p); assert.equal(x.canon, 'https://constraintiq.uk/', p); assert.equal(x.plain, null, p); assert.match(x.img, /day\/2026-12-02\.png$/, p); }
+  for (const p of ['/', '/?p=home', '/?p=nothing']) { x = seen((await get(p)).text); assert.match(x.title, /^ConstraintIQ \| /, p); assert.equal(x.canon, 'https://constraintiq.uk/', p); assert.equal(x.plain, null, p); assert.equal(x.img, 'https://constraintiq.uk/og.png', p); assert.match(x.og, /^Wed, 2 Dec 2026: /, p); }
 });
 
 test('plain pages: five have an address of their own, in the sitemap and every footer', async () => {
