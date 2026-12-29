@@ -14,7 +14,7 @@ import {META, PLAIN_PAGES, plainKey} from './plain.mjs';
 
 // the pages the site may name (the menu's keys): anything else is refused, so no free text can get into the counts
 export const USE_PAGES = {home: 'Home', overview: 'Command Centre', live: 'Live grid', day: 'Daily settlement', forecasts: '48h forecasts', evidence: 'What needs fixing',
-  siting: 'Where to build', batteries: 'Battery revenue', owners: 'League tables', gaslink: 'Gas link', case: 'Case study', wind: 'Wasted wind', limits: 'Grid limits', checks: 'How we check figures', europe: 'Europe', insights: 'Insights', compare: 'Compare days',
+  siting: 'Where to build', batteries: 'Battery revenue', owners: 'League tables', gaslink: 'Gas link', case: 'Case study', wind: 'Wasted wind', subsidies: 'Wind subsidies', limits: 'Grid limits', checks: 'How we check figures', europe: 'Europe', insights: 'Insights', compare: 'Compare days',
   area: 'Your area', builder: 'Dashboard builder', alerts: 'Alerts', data: 'Data products', guide: 'Balancing and your bill', about: 'Privacy, terms and sources', pro: 'ConstraintIQ Pro'};
 // the plain pages, which run no script and so can't say they were used
 const PLAIN = {'plain-day': 'Page for one day', 'plain-station': 'Page for one station', 'plain-league': 'League tables (plain page)',

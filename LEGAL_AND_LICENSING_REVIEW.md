@@ -81,6 +81,7 @@ Checked 21 December 2026 unless dated otherwise. "Credit in product" means the c
 | Carbon Intensity API | CC BY 4.0 (checked 2026-12-14) | Allowed | Credit | About page, daily pages | OK |
 | Open-Meteo | Data CC BY 4.0; **the free API is for non-commercial use only** (fewer than 10,000 calls a day). Its terms list "sites or apps with subscriptions or ads" and "commercial products" as commercial | Needs a paid plan | "Weather data by Open-Meteo.com" | About page, and now product downloads built on it | **Gap if Pro launches**: the demand model, the Forecasts page and the daily forecast job all call the free API |
 | ONS System Average Price of gas (from National Gas data) | Open Government Licence v3.0 (the statement on ONS's pages) | Allowed | OGL statement | About page | OK |
+| Low Carbon Contracts Company: Contracts for Difference payments, portfolio and unit mapping | Open Government Licence v3.0 (each dataset's page on its data portal, 28 December 2026; its general website terms are stricter, but say unless otherwise stated) | Allowed | OGL statement | About page, Wind subsidies | OK; the daily job stops if a dataset's licence changes |
 | Ofgem price cap, DESNZ REPD, ONS boundaries, postcodes.io data | Open Government Licence v3.0 (OS and Royal Mail notices for postcodes and boundaries) | Allowed | OGL statement, OS notice | About page, reports | OK |
 | Power Station Dictionary | MIT (`data/locations-LICENSE.txt`) | Allowed | Keep the notice | About page, repo | OK |
 | Natural Earth | Public domain | Allowed | None | Credited anyway | OK |

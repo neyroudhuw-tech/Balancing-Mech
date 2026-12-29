@@ -80,6 +80,12 @@ jobs:
         continue-on-error: true
         timeout-minutes: 8
         run: node scripts/limits-daily.mjs snap/limits.json
+      # what wind farms were paid, or paid back, under Contracts for Difference, for Wind subsidies; LCCC's files are read
+      # again only when it has changed them, and a failure leaves the earlier file
+      - name: Wind subsidies
+        continue-on-error: true
+        timeout-minutes: 5
+        run: node scripts/cfd-daily.mjs snap/cfd.json
       # the plain copies of five pages, read from the page itself on the files made above, so it comes last
       - name: Plain pages
         continue-on-error: true

@@ -61,3 +61,6 @@ that is not in the repo:
 - Settled totals: the daily job against a separate Python sum of the same files, 4,915 day and run totals, no differences;
   early figures against a separate sum of the indicative cashflows, no differences. `test/settled.test.mjs` covers repeated
   rows, runs made again, missing half-hours and clock changes.
+- Wind subsidies: the daily job against a separate Python sum of the same files, contract payments (−£22,629,467 net) and
+  turn-down (1,231,519 MWh, −£24,255,343) the same; payments equal generation × (strike − market price) to £13; contract
+  generation 96% to 99% of metered output at eight farms. `test/cfd.test.mjs` covers joined phases, blanks and repeats.

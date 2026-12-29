@@ -1320,3 +1320,21 @@ ConstraintIQ does not have it.
   the credit, and the proxy and desktop routes that fetched them. The Europe page says they are not available.
 - An old link to the data product opens that note. Every other European source is unchanged.
 - Desktop copies installed before this still fetch them until updated.
+
+## Wind subsidies (29 December 2026)
+
+A page that sets what wind farms on Contracts for Difference were paid, or paid back, beside what NESO paid them to turn
+down, farm by farm and day by day since 1 October 2026. Also on each of those farms' asset profiles, and a data product.
+
+- Source: the Low Carbon Contracts Company's data portal. All three datasets are under the Open Government Licence v3.0,
+  which allows commercial use with credit. The daily job stops if a licence changes.
+- 1 October to 15 December 2026: £166.9m paid to 29 wind farms, £189.5m paid back. Those farms paid NESO £24.3m net to
+  turn down 1.23 TWh.
+- Checked: contract generation is 96% to 99% of Elexon's metered output at eight farms (Benbrack 85%); payments equal
+  generation × (strike − market price); a separate sum in Python agreed on every total.
+- **The Renewables Obligation is not covered**, and the page says so.
+- Corrected: Where to build said a low or negative turn-down price usually means a farm gives up a subsidy when it stops.
+  The contract data shows the reverse this winter for most farms that paid NESO.
+- `data/cfd.json` is the copy used until the daily job has run. After merging, run "Daily pages" once and check that LCCC
+  answers GitHub's servers; that is not proven yet.
+- Not checked: a real phone, the Windows app.

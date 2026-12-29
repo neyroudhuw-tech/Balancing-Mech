@@ -59,6 +59,7 @@
     "pricecap:sync": "node scripts/sync-pricecap.mjs",
     "report": "node scripts/period-report.mjs",
     "snapshot": "node scripts/snapshot-daily.mjs",
+    "cfd": "node scripts/cfd-daily.mjs",
     "settled": "node scripts/settled-daily.mjs",
     "gaslink": "node scripts/gaslink-daily.mjs",
     "ranges": "node scripts/ranges-daily.mjs",
