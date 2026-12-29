@@ -348,9 +348,9 @@ const runOwners = async (p, a, b) => {
 };
 
 test('the page is ConstraintIQ, with a link preview card and web wording', async () => {
-  assert.match(html, /<title>ConstraintIQ \| GB Electricity Constraints, Balancing Costs and Opportunities<\/title>/);
+  assert.match(html, /<title>ConstraintIQ \| GB Grid Constraint Costs and Balancing Data<\/title>/);
   const desc = html.match(/<meta name="description" content="([^"]+)"/)[1];
-  assert.match(desc, /constraints, balancing costs, generation, battery opportunities/);
+  assert.match(desc, /constraints on Great Britain&#8217;s transmission grid cost/);
   assert.ok(html.includes(`<meta property="og:description" content="${desc}">`), 'the link preview says the same');
   assert.doesNotMatch(html.slice(0, html.indexOf('<body')), /who got paid/i, 'wider than who got paid');
   for (const k of ['og:title', 'og:description', 'og:url', 'og:image']) assert.match(html, new RegExp(`<meta property="${k}" content="[^"]+">`), k);
@@ -678,7 +678,7 @@ test('home: a first visit opens on what the site does and the day as five questi
   assert.equal($('#pgHome').hidden, false); assert.equal($('#pgData').hidden, true);
   // the Command Centre's grid layout must not show the dashboard on another page
   assert.ok([...w.document.querySelectorAll('style')].some(s => s.textContent.includes('#pgData[hidden]{display:none!important}')));
-  assert.equal(w.document.title, 'ConstraintIQ | GB Electricity Constraints, Balancing Costs and Opportunities');
+  assert.equal(w.document.title, 'ConstraintIQ | GB Grid Constraint Costs and Balancing Data');
   assert.match(text($('#pgHome h1')), /where Britain's grid is constrained, what it costs and who gets paid/);
   assert.equal([...w.document.querySelectorAll('h1')].filter(h => !h.closest('[hidden]')).length, 1);
   const qs = [...w.document.querySelectorAll('#homeBody .hmq .q')].map(x => text(x));
@@ -2968,7 +2968,7 @@ test('example site report: a real report for one place, opened from Where to bui
     for (const [k, ok] of Object.entries(T.repAudit(R))) assert.ok(ok, k);
     assert.match(R, /This is an example, not a recommendation/); assert.match(R, /The black ring is the place/); assert.match(R, /1 Oct 2026 to .*3 Dec 2026/);
     assert.doesNotMatch(R, /<script|NaN|undefined|Infinity|localhost/);
-    const x = examplePage(R, 'A & <b>'); assert.match(x, /<title>Example site report: A &amp; &lt;b&gt; \| ConstraintIQ<\/title>/); assert.match(x, /rel="canonical" href="https:\/\/constraintiq\.uk\/example-site-report"/);
+    const x = examplePage(R, 'A & <b>'); assert.match(x, /<title>Example battery site report: A &amp; &lt;b&gt; \| ConstraintIQ<\/title>/); assert.match(x, /rel="canonical" href="https:\/\/constraintiq\.uk\/example-site-report"/);
   } else assert.fail('the example report was not made');
   assert.deepEqual(errors, []);
 });
@@ -7090,6 +7090,17 @@ const ckFetch = S => f => (url, init) => {
   if (m[2] && S.extra) data[0].totalCashflow += S.extra;
   return Promise.resolve({ok: true, status: 200, json: async () => ({data: m[2] && S.none ? [] : data})});
 };
+
+test('page titles: the title sent for a search engine stays while its page shows, and a day\'s does not', async () => {
+  const open = (url, t) => openPage({url: 'https://example.test/' + url, html: html.replace(/<title>[^<]*<\/title>/, () => `<title>${t}</title>`)}), go = (w, k) => w.document.querySelector(`#side a[data-key="${k}"]`).click();
+  const G = 'Grid limits: GB transmission boundary limits, day by day · ConstraintIQ', P = 'ConstraintIQ Pro: a forecast · ConstraintIQ';
+  let {w} = await open('?p=limits', G);
+  assert.equal(w.document.title, G);
+  go(w, 'about'); assert.equal(w.document.title, 'About · ConstraintIQ');
+  go(w, 'limits'); assert.equal(w.document.title, G); w.close();
+  ({w} = await open('?p=pro', P)); assert.equal(w.document.title, P); w.close();
+  ({w} = await open('?p=day&date=2026-11-20', 'Fri, 20 Nov 2026: £1m to balance the grid · ConstraintIQ')); assert.equal(w.document.title, 'Daily settlement · ConstraintIQ'); w.close();
+});
 
 test('how we check figures: the worked figure comes from Elexon\'s records, and its half-hours, owners and day total add up', async () => {
   const S = {asked: []}, p = await openPage({url: 'https://example.test/?p=checks', wrapFetch: ckFetch(S)}), {w, T, $, text, until, errors} = p;
