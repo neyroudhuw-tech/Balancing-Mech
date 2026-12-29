@@ -1364,3 +1364,11 @@ down, farm by farm and day by day since 1 October 2026. Also on each of those fa
   cover the whole day yet". They now say they are loading. If the day does not load, no page goes on saying that it is loading.
 - Not changed: how long pages take. 48h forecasts' demand model still needs two years of data on each visit.
 - Not checked: a real phone, the Windows app.
+
+## Hand-worked tests for the money sums (29 December 2026)
+
+- Thirty money sums were broken on purpose in a copy of the page: the tests noticed 10. Eight new tests cover the other 20,
+  each against an answer worked out by hand (list in `CALCULATION_TESTS.md`). Broken again one at a time, all 20 were noticed.
+- No figure was found to be wrong, and nothing on the site changed. 310 of 310 tests pass.
+- Still open: the tests use made-up data, so they can't tell when a source changes what it sends; page layout in a real
+  browser is checked by hand.

@@ -8299,3 +8299,132 @@ test('settled totals: a new day says it is not settled yet, and a failed load sa
   assert.match(q.text(q.$('#setBody')), /The settled total did not load/); assert.equal(q.$('#setTab'), null);
   assert.doesNotMatch(q.text(q.$('#setBody')), /undefined|NaN/);
 });
+
+/* ---------- money sums, each against an answer worked out by hand ---------- */
+// Breaking 30 sums on purpose (29 December 2026) showed the tests missed 20. Each is pinned below; the working is in the comments.
+const close = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b)), `${m}: ${a} against ${b}`);
+
+test('hand-worked: the average market price is weighted by volume', async () => {
+  const {T, w} = await openPage(), D = '2026-11-10', mid = (settlementPeriod, price, volume, dataProvider = 'APXMIDP') => ({settlementDate: D, settlementPeriod, price, volume, dataProvider});
+  const raw = {stack: [], cfO: [], cfB: [], sp: [], dis: [], fuel: [], wf: [], dem: [], lolp: [], warn: [],
+    mid: [mid(1, 50, 100), mid(2, 90, 300), mid(3, 999, 0), mid(4, 500, 100, 'N2EXMIDP')]};
+  // (£50 × 100 + £90 × 300) ÷ 400 = £32,000 ÷ 400 = £80; the plain average of the two would be £70
+  close(T.compute(D, raw, T.buildRef([])).midAvg, 80, 'market index average');
+  w.close();
+});
+
+test('hand-worked: a day\'s balancing cost per home, on the guide, the Command Centre, the My bill view and the day pages', async () => {
+  // system prices for all 48 half-hours, as Elexon sends them: they give the day its length (the fake day alone stops at half-hour 20)
+  const D = '2026-12-10', sp = Array.from({length: 48}, (_, i) => ({settlementDate: D, settlementPeriod: i + 1, startTime: new Date(Date.parse(D + 'T00:00Z') + i * 18e5).toISOString(), systemBuyPrice: 80, systemSellPrice: 80}));
+  const {T, $, w, text} = await openPage({url: 'https://example.test/?date=' + D, wrapFetch: f => (url, init) => /system-prices/.test(url) ? Promise.resolve({ok: true, status: 200, json: async () => ({data: sp})}) : f(url, init)}), M = T.MODEL();
+  assert.equal(M.D, D); assert.equal(M.rows.length, 48);
+  // Offers £10m + £0.1m + £0.5m + £0.2m + £0.03m = £10.83m; bids −£0.4m − £0.01m − £0.02m − £0.6m = −£1.03m; trades £0.1m: £9.9m.
+  // Demand 25,000 MW for 48 half-hours = 600,000 MWh, so £9.9m ÷ 600,000 = £16.50/MWh.
+  // A home using 2,920 kWh a year uses 8 kWh a day: 0.008 MWh × £16.50 = 13.2p.
+  $('#gKwh').value = '2920'; $('#gKwh').dispatchEvent(new w.Event('input', {bubbles: true}));
+  const F = T.ccFacts(M); close(F.total, 9.9e6, 'the day'); close(F.perMWh, 16.5, 'Command Centre, £/MWh'); close(F.home, 0.132, 'Command Centre, per home');
+  const S = T.daySnap(M); assert.equal(S.demGWh, 600); assert.equal(S.perMWh, 16.5);
+  const g = text($('#gDay')); assert.match(g, /came to £9\.90m net/); assert.match(g, /the 600 GWh/); assert.match(g, /about £16\.50 per MWh/); assert.match(g, /(£0\.13|13p|13\.2p)\s?for that day/);
+  assert.match(T.lensFigs(M, 'home')[0][1], /^(£0\.13|13p|13\.2p)$/);
+  w.close();
+});
+
+test('hand-worked: NESO\'s cost per MWh, over whole days with demand, against the BSUoS rate since it began, with VAT', async () => {
+  const day = (D, tot, dem) => ({D, c: [0, 0, 0, tot, 0, 0], tot, n: 48, dem, k: null});
+  const {T, w, $} = await openPage(), C = T.COSTS;
+  C.tar = [{from: '2026-10-01', to: '2027-03-31', rate: 12.49, pub: 'Final'}];
+  C.d = [day('2026-09-30', 90e6, 1e6), day('2026-10-01', 10e6, 1e6), day('2026-10-02', 20e6, 5e5), day('2026-10-03', 60e6, NaN)];
+  // The rate began on 1 October: (£10m + £20m) ÷ 1.5m MWh = £20/MWh. 30 September is before it; 3 October has no demand yet
+  const G = T.costGauge(); assert.equal(G.days, 2); close(G.perMWh, 20, 'since the rate began');
+  // All four days: £180m in all, but per MWh only the three with demand: £120m ÷ 2.5m = £48
+  const S = T.costSpan(30); assert.equal(S.days, 4); close(S.tot, 180e6, 'total'); close(S.perMWh, 48, 'per MWh');
+  // A home using 2,500 kWh: 2.5 × £48 = £120 a year, and £144 with VAT at 20% (made up, so the test works while the real rate is 0%)
+  $('#gKwh').value = '2500';
+  T.ELEC_VAT.unshift({from: '2000-01-01', to: '2100-01-01', r: 0, basis: 'law'}); close(T.costSpan(30).home, 120, 'no VAT');
+  T.ELEC_VAT[0].r = 0.2; close(T.costSpan(30).home, 144, 'with VAT');
+  w.close();
+});
+
+test('hand-worked: a day NESO has only partly published is left out of the balancing costs', async () => {
+  // the last day has 45 of its 48 half-hours: the least a whole day can have is 46, when the clocks go forward
+  const last = COST_DAYS.at(-1), part = COST_DAYS.at(-2);
+  const p = await openPage({costs: true, wrapFetch: f => async (url, init) => {
+    const r = await f(url, init); if (!decodeURIComponent(url).includes('SETT_DATE')) return r;
+    const j = await r.json(); for (const x of j.result.records) x.n = x.d === last ? 45 : x.d === part ? 46 : 48;
+    return {ok: true, status: 200, json: async () => j};
+  }});
+  await p.until(() => p.T.COSTS.d); assert.equal(p.T.COSTS.d.length, 399); assert.equal(p.T.COSTS.d.at(-1).D, part);
+  p.w.close();
+});
+
+test('hand-worked: battery revenue split between co-owners, and the hours each reserve service is paid for', async () => {
+  const {T, w} = await openPage();
+  // One battery of 100 MW held 60/40, £10,000 in 73 days (five to the year); one of 50 MW all Alpha's, £2,000
+  const cov = {complete: true}, X = {yr: 5, list: [
+    {mw: 100, bm: 1000, anc: 4000, ws: 5000, total: 10000, cov, owners: [{o: 'Alpha', s: .6}, {o: 'Beta', s: .4}]},
+    {mw: 50, bm: 500, anc: 500, ws: 1000, total: 2000, cov, owners: [{o: 'Alpha', s: 1}]}]};
+  const G = Object.fromEntries(T.brGroups(X, 'owner').map(g => [g.group, g])), is = (g, o) => { for (const k in o) close(g[k], o[k], `${g.group} ${k}`); };
+  // Alpha: 60 + 50 = 110 MW, £6,000 + £2,000 = £8,000, × 5 ÷ 110 = £363.64 per MW a year. Beta: 40 MW, £4,000, × 5 ÷ 40 = £500
+  is(G.Alpha, {n: 2, mw: 110, bm: 1100, anc: 2900, ws: 4000, total: 8000, permw: 40000 / 110});
+  is(G.Beta, {n: 1, mw: 40, bm: 400, anc: 1600, ws: 2000, total: 4000, permw: 500});
+  // NESO's results are MW × £/MW/h. Response is bought in four-hour blocks, each reserve by the half-hour:
+  // £100 × 4 = £400; quick £200 × ½ = £100; slow £300 × ½ = £150; balancing £500 × ½ = £250; £900 in all
+  const D = '2026-12-01', r = (s, v) => ({u: 'COALB-1', s, d: D, v, n: 0, p: 'x', pr: s === 'Response' ? 'Dynamic Containment LF' : s});
+  const c = T.brBuild([D], {[D]: {st: {}}}, null, [r('Response', 100), r('Quick Reserve', 200), r('Slow Reserve', 300), r('Balancing Reserve', 500)]).list[0];
+  assert.deepEqual([c.svc.dc, c.svc.qr, c.svc.sr, c.svc.br, c.res, c.anc, c.total], [400, 100, 150, 250, 500, 900, 900]);
+  // A region over 73 days: two batteries, 40 MW and £800 in all, × 5 ÷ 40 = £100 per MW a year
+  T.BR.X = {a: D, b: D, yr: 5, ws: true, anc: true, list: [{reg: '_N', mw: 10, bm: 40, anc: 60, ws: 100, total: 200, permw: 100}, {reg: '_N', mw: 30, bm: 120, anc: 180, ws: 300, total: 600, permw: 100}, {reg: '_P', mw: 5, bm: 9e5, anc: 0, ws: 0, total: 9e5, permw: 9e5}]};
+  const R = T.regScreen(T.siting(T.sitSource()), '_N').rev;
+  assert.equal(R.mw, 40); close(R.bm, 20, 'BM'); close(R.anc, 30, 'response and reserve'); close(R.wsv, 50, 'wholesale'); close(R.all, 100, 'region per MW a year');
+  w.close();
+});
+
+test('hand-worked: battery revenue takes a ramp at its average, and Elexon\'s latest run at a shared site', async () => {
+  BR_CF = {offer: {}, bid: {}};
+  REF.push({elexonBmUnit: 'T_COALB-9', nationalGridBmUnit: 'COALB-9', bmUnitName: 'Coalburn gas', fuelType: 'CCGT', leadPartyName: 'Gas Co', transmissionLossFactor: 0.98, gspGroupId: '_N', interconnectorId: null, bmUnitType: 'T'});
+  try {
+    const D = '2026-12-01', json = data => ({ok: true, status: 200, json: async () => ({data})});
+    const cf = (createdDateTime, totalCashflow) => ({bmUnit: 'T_COALB-1', settlementDate: D, settlementPeriod: 20, createdDateTime, totalCashflow});
+    const p = await openPage({battrev: 'fail', wrapFetch: f => async (url, init) => {
+      if (/\/datasets\/PN\/stream/.test(url)) return json(!url.includes('T_COALB-1') ? [] : [
+        {bmUnit: 'T_COALB-1', settlementDate: D, settlementPeriod: 10, timeFrom: D + 'T04:30:00Z', timeTo: D + 'T05:00:00Z', levelFrom: 0, levelTo: 100},
+        {bmUnit: 'T_COALB-1', settlementDate: D, settlementPeriod: 11, timeFrom: D + 'T05:00:00Z', timeTo: D + 'T05:15:00Z', levelFrom: 100, levelTo: -20}]);
+      // the same half-hour from three runs, the latest in the middle: only the latest counts
+      if (/cashflows\/all\/offer\/2026-12-01\?/.test(url)) return json([cf('2026-12-02T01:00:00Z', 700), cf('2026-12-03T01:00:00Z', 1000), cf('2026-12-01T01:00:00Z', 400)]);
+      if (/cashflows\/all\/bid\/2026-12-01\?/.test(url)) return json([cf('2026-12-03T01:00:00Z', -250), cf('2026-12-02T01:00:00Z', -90)]);
+      return f(url, init);
+    }});
+    const W = await p.T.brWsDay(D), [exp, imp, gbp] = W.st.COALB;
+    // 0 to 100 MW over half an hour: 50 MW × ½ h = 25 MWh. 100 to −20 MW over a quarter: 40 MW × ¼ h = 10 MWh. Both at £80
+    close(exp, 35, 'MWh out'); assert.equal(imp, 0); close(gbp, 2800, '£');
+    await p.T.loadBr(D, D);
+    const c = p.T.BR.X.list.find(x => x.key === 'COALB'); assert.equal(c.off, 1000); assert.equal(c.bid, -250); assert.equal(c.bm, 750);
+    p.w.close();
+  } finally { BR_CF = null; REF.pop(); }
+});
+
+test('hand-worked: north and south leave interconnectors out, and high prices are split by stake', async () => {
+  const {T, w} = await openPage(), u = (region, fuel, offCF, bidCF) => ({station: 'NOSUCH', region, fuel, offCF, bidCF});
+  // Scotland: £500 + £300 paid to turn down (the £200 paid back is not taken off). England and Wales: £700 to turn up. Links: none of it
+  const N = T.evNorthSouth({units: [u('_N', 'Wind', 0, 500), u('_P', 'Wind', 50, 300), u('_P', 'Wind', 0, -200), u('_N', 'Interconnector', 0, 9000), u('_C', 'Gas (CCGT)', 700, -10), u('_J', 'Interconnector', 8000, 0)]});
+  assert.deepEqual([N.down, N.up, N.downN], [800, 700, 2]);
+  // Seabank (half SSE, half CK Infrastructure) at £300 against a £50 market is 6 times it: £1m, so £0.5m each. Didcot at £60 is not counted
+  const M = T.MODEL(); M.midAvg = 50; M.cfOff = 4e6;
+  for (const s of M.stations) { s.price = s.key === 'SEAB' ? 300 : 60; if (s.key === 'SEAB') s.off = 1e6; }
+  const txt = JSON.stringify(T.evFindings(T.evSpan()));
+  assert.match(txt, /SSE[^£]*£(0\.50m|500k)/); assert.match(txt, /CK Infrastructure group[^£]*£(0\.50m|500k)/);
+  w.close();
+});
+
+test('hand-worked: Agile\'s evening peak is 16:00 to 19:00, and gas link averages are weighted by half-hours', async () => {
+  const {T, w} = await openPage();
+  // 10p all day, 40p in the six half-hours from 16:00 to 18:30, then 100p at 19:00 and 19:30, which are outside the peak
+  const rows = Array.from({length: 48}, (_, i) => ({sp: i + 1, t: `${String(i >> 1).padStart(2, '0')}:${i % 2 ? '30' : '00'}`, p: i >= 32 && i < 38 ? 40 : i === 38 || i === 39 ? 100 : 10}));
+  // the day: (40 × 10p + 6 × 40p + 2 × 100p) ÷ 48 = 840p ÷ 48 = 17.5p
+  const t = T.agilePoints({rows: []}, {rows}, null).join(' '); assert.match(t, /averaged 17\.50p\/kWh/); assert.match(t, /The 16:00–19:00 peak averaged 40\.00p/);
+  // a whole day at £100 and one with 16 half-hours at £40: (48 × 100 + 16 × 40) ÷ 64 = £85, not £70; gas (48 × 30 + 16 × 50) ÷ 64 = £35
+  const d = (D, n, p, g, b54, b50) => ({D, n, p, g, b54, b50, wind: 0, gmw: 5000, gen: 20000, imp: 0});
+  const S = T.glSum([d('2026-12-01', 48, 100, 30, 12, 6), d('2026-12-02', 16, 40, 50, 4, 2), d('2026-12-03', 48, 999, NaN, 48, 48)], 54);
+  assert.equal(S.days, 2); assert.equal(S.n, 64); close(S.p, 85, 'power'); close(S.g, 35, 'gas'); close(S.cheap, 16 / 64, 'too cheap'); close(S.gas, .25, 'gas share');
+  w.close();
+});

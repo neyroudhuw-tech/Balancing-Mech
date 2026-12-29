@@ -47,6 +47,29 @@ day". It runs on the fake Elexon day and checks the following.
 | – | `test/limits.test.mjs` and "grid limits" | A day 3,000 MW over its limit and 1,000 over the usual one splits 72,000 MWh exactly; stand-in limits, a day published twice, the October hour and a missing day; exactly 25% counts and 24.98% doesn't. On real data (to 25 December 2026) a separate sum in Python gave the same days for all six boundaries |
 | Catalogue | "data catalogue (WP-018)" | Every `CALCS` entry names real datasets and products; every `FIN` term is a calculation |
 
+## Hand-worked answers (29 December 2026)
+
+Thirty sums were broken on purpose, one at a time, in a copy of the page; the tests noticed 10. The eight tests whose
+names begin "hand-worked:" cover the other 20, each against an answer worked out in the test's comments. Each of the 20
+was then broken again, on its own, and the new tests noticed every one. No figure on the site was found to be wrong.
+
+| Sum | Worked answer |
+|---|---|
+| Average market price | 100 MWh at £50 and 300 at £90 is £80, by volume |
+| A day's cost per home: guide, Command Centre, My bill view, day pages | £9.9m over 600,000 MWh is £16.50/MWh, 13.2p for a home using 8 kWh |
+| NESO's cost per MWh against the BSUoS rate | From the day the rate began; only days with demand; a day of fewer than 46 half-hours left out; VAT added |
+| Battery revenue by owner group | A 60/40 battery splits both its money and its MW |
+| Reserve and response hours | Response × 4; quick, slow and balancing reserve × ½ |
+| A region's battery revenue | Per MW, made yearly |
+| Wholesale estimate | A ramp counts at the average of its two ends |
+| A battery sharing its site | Only Elexon's latest run of a half-hour counts |
+| North and south | Interconnectors left out |
+| Payments at many times the market price | Split by stake |
+| Agile's evening peak | The six half-hours from 16:00 to 18:30 |
+| Gas link averages | Weighted by half-hours |
+
+Run them with `node --test --test-name-pattern="hand-worked" test/headless.test.mjs` (about 10 seconds).
+
 ## Checked on real data (not in the suite)
 
 Run on 21 December 2026 against the real Elexon API (settlement day 20 December 2026), with a throwaway jsdom script
