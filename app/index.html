@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-XOZrcNTWTJY6zUn5uiOYt1EKyS+YHaHAUmRu8pxkUE8=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-UDLMRuyxJxNnr2ALW6CWfN65QEyRPs37TpkBXCFQvLc=' 'sha256-ZVACnHlSvfQ8w2af70HefdNR6OGjlRTKzTBex726jPw=' https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de https://www.googletagmanager.com https://*.google-analytics.com; img-src 'self' data: blob: https://*.google-analytics.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-XOZrcNTWTJY6zUn5uiOYt1EKyS+YHaHAUmRu8pxkUE8=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-UDLMRuyxJxNnr2ALW6CWfN65QEyRPs37TpkBXCFQvLc=' 'sha256-NBlwgR/RJ5Je6CfrjLa1GDjKVCrdAnlOdIdRK7wt68k=' https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de https://www.googletagmanager.com https://*.google-analytics.com; img-src 'self' data: blob: https://*.google-analytics.com">
 <title>ConstraintIQ | GB Grid Constraint Costs and Balancing Data</title>
 <meta name="description" content="What constraints on Great Britain&#8217;s transmission grid cost, where they are, who NESO pays to turn power up and down, and what batteries earn. Free, updated daily.">
 <meta name="theme-color" content="#0a4a35">
@@ -691,6 +691,17 @@ h1,.h1{letter-spacing:-.025em}h2{letter-spacing:-.015em}
 .gabar .gatx{flex:1 1 380px;min-width:0;font-size:15px}.gabar p{margin:4px 0 0;font-size:14px;line-height:1.45}.gabar .gabt{display:flex;gap:10px;flex:0 1 auto}.gabar .gabt button{flex:1 1 0;min-width:170px;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:var(--greenD);color:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
 @media(min-width:901px){.gabar{left:260px}body.rail .gabar{left:76px}}html.gaask{scroll-padding-bottom:240px}.sidefoot .gachoice{margin:10px 0 0;font-size:13px;min-height:28px}body.rail .gachoice{display:none}
 @media(max-width:640px){.gabar{bottom:8px;padding:14px}.gabar .gatx{flex-basis:100%}.gabar .gabt{width:100%}.gabar .gabt button{min-width:0}}
+/* LOADING: any words that say something is loading get a turning ring (ldScan marks them .ldg), and one notice stays in view */
+.ldg::before,.ldpill i{content:'';display:inline-block;box-sizing:border-box;width:1em;height:1em;margin-right:.55em;vertical-align:-.12em;border:.16em solid color-mix(in srgb,currentColor 25%,transparent);border-top-color:currentColor;border-radius:50%;animation:ldg .8s linear infinite}
+p.ldg{color:var(--ink);font-size:15px;font-weight:600}p.ldg.muted,p.ldg.empty{color:var(--ink)}p.ldg:not(.ccbrief,.numline){background:var(--mist);border-radius:10px;padding:14px 16px}.ph p.ldg,.hero p.ldg,.kpi .ldg{background:none;color:inherit;padding:0}
+@keyframes ldg{to{transform:rotate(1turn)}}
+.ldwrap{position:sticky;top:14px;z-index:45;height:0;display:flex;justify-content:center;align-items:flex-start;pointer-events:none}
+.ldpill{display:flex;align-items:center;max-width:min(560px,calc(100vw - 32px));box-sizing:border-box;margin-top:10px;padding:10px 18px 10px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--link) 45%,var(--line));background:var(--card);color:var(--ink);font-size:15px;font-weight:600;line-height:1.35;box-shadow:0 8px 28px rgba(3,20,11,.32)}.ldpill[hidden]{display:none}.ldpill i{flex:none;width:18px;height:18px;border-width:3px;margin-right:10px;color:var(--link)}
+.ldpill b{font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+@media(max-width:900px){.ldwrap{position:fixed;left:0;right:0;top:auto;bottom:16px;height:auto}html:has(#exBar:not([hidden])) .ldwrap,html.gaask .ldwrap{bottom:auto;top:12px}}
+/* with less motion asked for, the ring fades in and out instead of turning */
+@media(prefers-reduced-motion:reduce){.ldg::before,.ldpill i{animation:ldgf 1.6s ease-in-out infinite alternate}@keyframes ldgf{from{opacity:.35}to{opacity:1}}}
+@media print{.ldwrap{display:none}.ldg::before{display:none}}
 .exbar .extx{flex:1 1 340px;min-width:0}.exbar p{margin:0}.exbar .exk{font-size:13px;color:rgba(255,255,255,.8)}.exbar .exl{font-size:14px;line-height:1.45;color:rgba(255,255,255,.92)}
 .exbar .exp{display:flex;gap:4px;margin:0 0 6px;max-width:180px}.exbar .exp i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.28)}.exbar .exp i.on{background:#00d67d}
 .exbar .exgo{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.exbar button,.exbar a{font:inherit;font-weight:600;min-height:44px;color:#fff;cursor:pointer}
@@ -1112,6 +1123,7 @@ header.band .bar:has(#form.open){flex-wrap:wrap}header.band #form.open{align-ite
   </div>
   <div class="status" id="status"><div class="prog"><i id="progbar"></i></div><span id="statusText" data-ld="Ready."></span></div>
 </div></header>
+<div class="ldwrap"><div class="ldpill" id="ldPill" aria-hidden="true" hidden><i></i><b id="ldTx"></b></div><span class="vh" id="ldSay" role="status"></span></div>
 
 <main id="pgHome">
 <!-- Home's opening and its four routes are written here, so they read without the page's script; renderHome keeps them and adds the rest.
@@ -4607,11 +4619,12 @@ function fcRisk(){
   const mm=M?M.rows.reduce((a,r)=>r.margin!=null&&r.margin<a.v?{v:r.margin,t:r.t}:a,{v:Infinity,t:''}):null;
   const hot=/MARGIN|CAPACITY|EMERGENCY|DEMAND CONTROL|NRAPM|HIGH RISK/i,W=M?M.warns.filter(w=>hot.test(w.type+' '+w.text)):null;
   const card=(l,v,t)=>`<div class="kpi"><div class="kl">${l}</div><div class="kn">${v}</div><div class="ks">${t}</div></div>`;
+  const dayW=dayComing()?'Loading the day…':'',demW=DEM.busy?'Loading the forecasts…':'';
   return `<div class="kpis fcrisk">${[
-    card(`Tightest margin, loaded day ${dqTag('forecast',DS_ST['elx-margin'].forecast)}`,mm&&isFinite(mm.v)?esc(fmtN(mm.v))+' MW':'–',mm&&isFinite(mm.v)?`Lowest de-rated margin, from ${esc(mm.t)} on ${esc(dayLabel(M.D))}`:'Load a day to see it'),
-    card(`Tomorrow's peak (NESO) ${dqTag('forecast')}`,pk?esc(fmtGW(pk.v)):'–',pk?`From ${hh(pk.sp)}, ${esc(dayLabel(tom))} (UK time)${rg?`. 80% range ${esc(fmtGW(rg.lo))} to ${esc(fmtGW(rg.hi))}`:''}`:'NESO\'s forecast does not cover the whole day yet'),
-    card(`Biggest gap, ours against NESO ${dqTag('forecast')}`,gap?esc((gap.d<0?'−':'+')+fmtN(Math.abs(gap.d)))+' MW':'–',gap?`Tomorrow from ${hh(gap.sp)}; model v${DEM_V} on forecast weather`:'Needs tomorrow\'s forecast weather and NESO\'s forecast'),
-    card('Margin or capacity warnings',W?String(W.length):'–',W?`Published for ${esc(dayLabel(M.D))}`:'Load a day to see them')].join('')}</div>`;
+    card(`Tightest margin, loaded day ${dqTag('forecast',DS_ST['elx-margin'].forecast)}`,mm&&isFinite(mm.v)?esc(fmtN(mm.v))+' MW':'–',mm&&isFinite(mm.v)?`Lowest de-rated margin, from ${esc(mm.t)} on ${esc(dayLabel(M.D))}`:dayW||'Load a day to see it'),
+    card(`Tomorrow's peak (NESO) ${dqTag('forecast')}`,pk?esc(fmtGW(pk.v)):'–',pk?`From ${hh(pk.sp)}, ${esc(dayLabel(tom))} (UK time)${rg?`. 80% range ${esc(fmtGW(rg.lo))} to ${esc(fmtGW(rg.hi))}`:''}`:demW||'NESO\'s forecast does not cover the whole day yet'),
+    card(`Biggest gap, ours against NESO ${dqTag('forecast')}`,gap?esc((gap.d<0?'−':'+')+fmtN(Math.abs(gap.d)))+' MW':'–',gap?`Tomorrow from ${hh(gap.sp)}; model v${DEM_V} on forecast weather`:demW||'Needs tomorrow\'s forecast weather and NESO\'s forecast'),
+    card('Margin or capacity warnings',W?String(W.length):'–',W?`Published for ${esc(dayLabel(M.D))}`:dayW||'Load a day to see them')].join('')}</div>`;
 }
 function renderForecasts(){lazyRender('forecasts',renderForecastsNow,()=>{const el=$('#fcBody');if(el&&PAGE==='forecasts'){if(!el.querySelector('h1'))el.innerHTML=ph('48h forecasts','The next 48 hours, and how good the forecasts are');const at=el.querySelector('.ph');if(!$('#fcWait'))(at||el).insertAdjacentHTML(at?'afterend':'afterbegin','<p class="small muted" id="fcWait">Fitting the model for each test day…</p>')}})}
 function renderForecastsNow(){fcLabNow();f48Draw();accDraw()}
@@ -6111,7 +6124,7 @@ function renderSiting(){
   const open=o=>ph('Where to build','Where storage and new supply would meet the constraints','Where NESO paid to turn plant down, where it paid others to turn up, and the battery storage already there or planned nearby. Pointers from where the money went, not a model of the network.',o),head=open();
   const src=sitSource(),busy=!!$('#ownGo')?.disabled,exIn=WEX.n?'':`<p class="small"><a href="${exHref(1)}" data-ex="1">New here? Follow a worked example in five steps ›</a></p>`;
   if(ownWait()){SITX=null;el.innerHTML=head+'<p class="small muted" role="status">Getting this winter so far…</p>';return}
-  if(!src||!REF){SITX=null;el.innerHTML=head+`<p class="small muted">${busy?'Adding up the period… '+esc($('#ownStatus')?.textContent||''):'Load a day on the dashboard, or add up a period under "Owners over a period" (a winter is best).'}</p>${busy?'':'<div class="btnrow"><button type="button" class="go" data-sit="winter">Add up winter to date</button></div>'}`;return}
+  if(!src||!REF){SITX=null;el.innerHTML=head+`<p class="small muted">${busy?'Adding up the period… '+esc($('#ownStatus')?.textContent||''):dayComing()?'Loading the day…':'Load a day on the dashboard, or add up a period under "Owners over a period" (a winter is best).'}</p>${busy?'':'<div class="btnrow"><button type="button" class="go" data-sit="winter">Add up winter to date</button></div>'}`;return}
   if(SCRLK)scrFromLink();
   const X=SITX=siting(src),pts=sitPoints(X),lay=SIT;
   const chip=(k,l,dot)=>`<button type="button" class="pchip" data-sitl="${k}" aria-pressed="${!!lay[k]}">${dot}${esc(l)}</button>`;
@@ -7495,7 +7508,7 @@ async function loadChk(M){
 const MCHK_TOP=5;
 function mchkHtml(M){
   const head=`<article class="evcard" id="evChk" tabindex="-1"><h3 class="evt">Records flagged for a closer look</h3><p class="small">Each flag says what was seen, what it was compared with and the threshold that flagged it, how far the data can be trusted and where it came from. <b>A flag is a statistical pointer, not a finding of wrongdoing</b>: every pattern here has ordinary explanations, given with it.</p>`;
-  if(!M)return head+'<p class="small muted">Load a day on the dashboard to run the checks.</p></article>';
+  if(!M)return head+`<p class="small muted">${dayComing()?'Loading the day…':'Load a day on the dashboard to run the checks.'}</p></article>`;
   const A=marketChecks(M,MCK.H||[],MCHK,thr()),F=MCK.type?A.filter(a=>a.type===MCK.type):A,n={};for(const a of A)n[a.type]=(n[a.type]||0)+1;
   const name=Object.fromEntries(MCHK_TYPES),lk=l=>l.spi?`<button type="button" class="linkbtn" data-spi="${l.spi}">${esc(l.l)} ›</button>`:l.ccj?`<button type="button" class="linkbtn" data-ccj="${esc(l.ccj)}">${esc(l.l)} ›</button>`:`<button type="button" class="linkbtn" data-pg-go="${esc(l.go)}">${esc(l.l)} ›</button>`;
   const hist=MCK.busy?'Loading the 7 days before for the checks that compare days…':MCK.H?`${MCK.H.length} of the 7 days before compared${MCK.fail.length?` (${MCK.fail.length} did not load)`:''}.`:'The checks that compare days need the 7 days before, which load when this page opens.';
@@ -7824,7 +7837,7 @@ function renderEvidence(){
   if(M&&MCK.D!==M.D)queueMicrotask(()=>loadChk(M));
   const wt=ownWait()||(FND.busy&&SITV!=='day'),X=FND.span=wt?null:evSpan(),L=FND.X=evFindings(X),wait=(n,id,t,w)=>L.some(f=>f.n===n)?null:{n,html:`<article class="evcard" id="${id}" tabindex="-1"><h3 class="evt">${n}. ${t}</h3><p class="small muted">${w}</p></article>`};
   const later=[wait(1,'ev1','Constraints',COSTS.busy?'Loading 12 months of balancing costs from NESO…':COSTS.err?`NESO's balancing costs did not load: ${esc(failWords(COSTS.err))}.`:'Loading NESO\'s balancing costs…'),
-    wait(2,'ev2','North and south',wt?'Getting this winter so far…':'Load a day on the dashboard to fill this.'),...(wt?[wait(6,'ev6','What would help, and where','Getting this winter so far…')]:[])].filter(Boolean);
+    wait(2,'ev2','North and south',wt?'Getting this winter so far…':dayComing()?'Loading the day…':'Load a day on the dashboard to fill this.'),...(wt?[wait(6,'ev6','What would help, and where','Getting this winter so far…')]:[])].filter(Boolean);
   const card=f=>`<article class="evcard evf" id="${f.id}" tabindex="-1"><h3 class="evt">${f.title}</h3><p class="evper small">${esc(f.basis)}</p>${evDirHtml(f)}${evParts(f)}${f.links||''}<h4>What the data can't show</h4><p class="small muted">${f.cant}</p></article>`;
   const html=[...L.map(f=>({n:f.n,html:card(f)})),...later].sort((a,b)=>a.n-b.n).map(x=>x.html).join('');
   const dl=L.length&&!wt?`<article class="evcard" id="evDl" tabindex="-1"><h3 class="evt">Download the findings</h3><p>The ${L.length===6?'six ':''}findings above with their dates, rules, sources and limits. The report's link opens this page on the same dates.</p><div class="btnrow"><button type="button" class="ghost" data-evdl="report">Download report (HTML)</button>${pdfBtn('data-evdl="report"')}<button type="button" class="ghost" data-evdl="csv">Download the numbers (CSV)</button><button type="button" class="ghost" data-evdl="cite">Copy citation</button><span id="evDlMsg" class="small" role="status"></span></div></article>`:'';
@@ -8705,6 +8718,7 @@ async function refreshSaved(M){
   catch(e){logErr(`later figures for ${M.D}`,e);say(`Showing ${dayLabel(M.D)} as ${savedWhen(M.got)}. Later figures did not load: ${failWords(e)}`)}
 }
 let RUNERR='';   // why the day did not load, for Home, which has no status line
+const dayComing=()=>!MODEL&&!RUNERR;   // the first day is on its way: say so, not "load a day"
 const DAY0='2016-01-01';   // the first settlement day the site opens
 const dayOut=()=>{$('#statusText').innerHTML=`<span class="err">Choose a day from ${esc(dayLabel(DAY0))} to today.</span>`};
 async function run(fresh=false){
@@ -8712,7 +8726,7 @@ async function run(fresh=false){
   if(D<DAY0||D>londonToday()){dayOut();if(MODEL)$('#date').value=MODEL.D;return}
   RUNERR='';
   store.set('bmw_date',D);store.set('bmw_thr',$('#thr').value);
-  $('#go').disabled=true;$('#statusText').textContent=`Loading ${dayLabel(D)}…`;setProg(0);
+  $('#go').disabled=true;$('#statusText').textContent=`Loading figures for ${dayLabel(D)}…`;setProg(0);
   $('#finding').textContent='Loading the day…';$('#findDq').innerHTML='';{const k=$('#ccKpis');k.innerHTML=Array(4).fill('<div class="kpi skel" aria-hidden="true"><div class="kl"></div><div class="kn"></div><div class="ks"></div></div>').join('');k.setAttribute('aria-busy','true')}$('#kick').textContent=dayLabel(D);$('#subline').textContent='';
   dayBtnSet(D);
   try{
@@ -8725,7 +8739,7 @@ async function run(fresh=false){
     $('#finding').textContent='Data not loaded';
     // the Command Centre's data status says so too; a day loaded earlier stays on screen and the strip says which
     const cs=$('#ccStatus');if(cs)cs.innerHTML=`<span class="bad">${esc(dayLabel(D))} did not load: ${esc(failWords(err))}</span>${MODEL?`<span>Still showing ${esc(dayLabel(MODEL.D))}</span>`:''}`;
-    if(!MODEL){$('#ccBrief').textContent='Choose Load day to try again, or an earlier date.';$('#ccFind').innerHTML='<li><p class="small muted">No findings: the day did not load.</p></li>'}
+    if(!MODEL){$('#ccBrief').textContent='Choose Load day to try again, or an earlier date.';$('#ccFind').innerHTML='<li><p class="small muted">No findings: the day did not load.</p></li>';ldFail()}
   }finally{$('#go').disabled=false;dayBtnSet(MODEL?.D||D)}
 }
 // on a narrow screen the day's controls sit behind a button that names the day; Load day closes them, ‹ and › don't
@@ -9049,7 +9063,7 @@ function renderGuide(){
     $('#gOut').innerHTML=`<div class="gbig">${gbp(inc)} a year</div><p class="small">${tv.r?`including ${vatPct(tv)} VAT (${gbp(yr)} before VAT)`:'with no VAT (domestic electricity is zero-rated)'}, about ${money(inc/12)} a month, for ${fmtN(kwh)} kWh a year at £${t.r.toFixed(2)} per MWh (${fmtN(t.r/10,2)}p per kWh). NESO's ${t.st} rate for ${esc(dLab(t.from))} to ${esc(dLab(t.to))}.${t.draft?' This rate is a draft and may change.':''}${vs.includes('then')?` VAT on electricity over this period: ${esc(vs)}; the figure uses ${vatPct(tv)}.`:''}</p>${(()=>{const nx=P[t.i+1];if(!nx)return '';const nv=vatAt(nx.from),n=kwh/1000*nx.r*(1+nv.r),d=n-inc;
       return `<p class="gnext"><b>${esc(nx.l)}</b>: £${nx.r.toFixed(2)} per MWh from ${esc(dLab(nx.from))}, so ${gbp(n)} a year ${nv.r?`with ${vatPct(nv)} VAT`:'with no VAT'}, ${Math.abs(d)<0.5?'about the same':`${gbp(Math.abs(d))} ${d>0?'more':'less'}`}.${nx.draft?' NESO\'s draft, which may change.':''}</p>`})()}`}
   const M=MODEL,el=$('#gDay');
-  if(!M||M.cfOff<=0&&!M.trdCost){el.innerHTML=`<p class="muted">${M?'No balancing money for this day.':'Loading the latest day… If it does not appear, pick a day under <button type="button" class="linkbtn" data-pg-go="day">Daily settlement</button>.'}</p>`;return}
+  if(!M||M.cfOff<=0&&!M.trdCost){el.innerHTML=`<p class="muted">${M?'No balancing money for this day.':RUNERR?esc(RUNERR):'Loading the latest day… If it does not appear, pick a day under <button type="button" class="linkbtn" data-pg-go="day">Daily settlement</button>.'}</p>`;return}
   const dr=M.rows.filter(r=>r.dem!=null&&r.dem>0),dem=dr.reduce((a,r)=>a+r.dem*.5,0);
   const cost=finDay(M).bmt,what=M.trdOk?'the Balancing Mechanism and NESO trades':'the Balancing Mechanism (NESO trades did not load)';
   if(dr.length<M.rows.length*.9||!(dem>0)){el.innerHTML=`<p>On ${esc(dayLabel(M.D))}, ${what} came to <b>${esc(fmtM(cost))}</b> net. Demand for that day did not fully load, so the share per home can't be worked out. Load the day again to retry.</p>`;return}
@@ -11484,6 +11498,38 @@ function scrollName(el){
   while([...document.querySelectorAll('[role=region][aria-label]')].some(x=>x!==el&&x.getAttribute('aria-label')===t))t=`${base} (${i++})`;
   return t}
 {let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(scrollStops,400)}).observe(document.body,{childList:true,subtree:true});addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(scrollStops,400)})}
+// Loading: words on the page that say something is on its way ("Loading …", "Adding up …", with the ellipsis) are marked .ldg
+// as they are written, which gives them a turning ring; while any of them is on screen or further down the page showing, a
+// notice (#ldPill) says what is loading. So a page only has to write the words, and to replace them when it is done.
+const LD_RE=/^\s*(Loading|Loaded \d+ of|Adding up|Working out|Fitting|Getting|Running|Waiting for|Checking|Asking)\b[^…]{0,140}…/;
+const LDG=document.getElementsByClassName('ldg'),LD_WAIT=TEST?20:300;
+let LDT=0,LDON=0;
+// the header's status line is hidden on a phone, but the day it names is still loading
+const ldSeen=e=>e.id==='statusText'?!document.body.classList.contains('nodate'):e.checkVisibility?e.checkVisibility():!e.closest('[hidden]');
+function ldMark(n){
+  const e=n.nodeType===3?n.parentElement:null;if(!e||!e.isConnected||e.namespaceURI!=='http://www.w3.org/1999/xhtml'||/^(SCRIPT|STYLE|OPTION|TITLE|TEXTAREA)$/.test(e.tagName)||e.closest('.ldwrap'))return;
+  // the words open the element: a sentence with them further in is not a notice
+  if(LD_RE.test(n.data)&&n===[...e.childNodes].find(c=>c.nodeType!==3||c.data.trim())){if(!e.classList.contains('ldg'))e.classList.add('ldg')}}
+function ldScan(root){if(root.nodeType===3)return ldMark(root);if(root.nodeType!==1)return;if(!root.textContent.includes('…'))return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();)if(n.data.includes('…'))ldMark(n)}
+const ldSoon=()=>{if(!LDT&&(LDG.length||!$('#ldPill').hidden))LDT=setTimeout(ldShow,20)};
+// the first day did not load: nothing may go on saying that it is on its way
+function ldFail(){renderSiting();renderEvidence();renderForecasts();renderWind();renderGuide();
+  ldScan(document.body);for(const e of [...LDG])if(/^\s*(Loading|Waiting for) the (latest )?day\b/.test(e.textContent)){e.classList.remove('ldg');e.textContent='The day did not load.'}}
+function ldShow(){
+  clearTimeout(LDT);LDT=0;
+  for(const e of [...LDG])if(!LD_RE.test(e.textContent))e.classList.remove('ldg');
+  const e=[...LDG].find(ldSeen),p=$('#ldPill');
+  if(!e){LDON=0;if(!p.hidden){p.hidden=true;$('#ldSay').textContent='Finished loading.'}}
+  // a wait too short to notice shows nothing
+  else if(!LDON){LDON=Date.now();LDT=setTimeout(ldShow,LD_WAIT+5)}
+  else if(Date.now()-LDON>=LD_WAIT){const t=e.textContent.trim(),x=/^Loading…$/.test(t)?'Loading…':t.slice(0,t.indexOf('…')+1);if($('#ldTx').textContent!==x)$('#ldTx').textContent=x;if(p.hidden){p.hidden=false;$('#ldSay').textContent='Loading…'}}
+  else LDT=setTimeout(ldShow,LD_WAIT+5);
+}
+new MutationObserver(L=>{for(const m of L){if(m.type==='characterData')ldScan(m.target);else for(const n of m.addedNodes)ldScan(n)}ldSoon()}).observe(document.body,{childList:true,subtree:true,characterData:true});
+// a tab or a fold can show or hide the words without changing them
+document.addEventListener('click',()=>setTimeout(ldSoon,0));
+ldScan(document.body);ldShow();
 const railSet=on=>{document.body.classList.toggle('rail',on);$('#railBtn').setAttribute('aria-pressed',String(on));$('#railBtn').title=on?'Expand the menu':'Collapse the menu';$('#railBtn').setAttribute('aria-label',on?'Expand the menu':'Collapse the menu to icons')};
 railSet(store.get('bmw_rail')==='1');
 $('#railBtn').addEventListener('click',()=>{const on=!document.body.classList.contains('rail');store.set('bmw_rail',on?'1':'');railSet(on)});
@@ -13869,7 +13915,7 @@ function renderWind(){
   const mw=$('#mixWind');if(mw){const d=MODEL?.cfOff>0?wwDay(MODEL):null;mw.innerHTML=d&&d.u+d.d>0.5?`By type of plant, NESO's turning up and down ${d.n>=0?'raised':'lowered'} the day's CO₂ by about ${esc(wwT(d.n))} ${dqTag('estimated','Accepted MWh × an average rate for each type of plant.')}. <button type="button" class="linkbtn" data-wwopen="day">How that adds up</button>`:''}
   const el=$('#wwBody');if(!el||PAGE!=='wind')return;
   const X=wwSrc();
-  if(!X){el.innerHTML=ph('Wasted wind','How much wind power is turned down?','The wind power NESO asks wind farms not to generate, and the CO₂ of the plant it turns up and down.')+`<p role="status">${WW.busy||savedOn()&&!WW.err&&!WW.f?'Loading the saved days…':MODEL?'No balancing records for this day. Choose another day above.':'Waiting for the day to load…'}</p>`;return}
+  if(!X){el.innerHTML=ph('Wasted wind','How much wind power is turned down?','The wind power NESO asks wind farms not to generate, and the CO₂ of the plant it turns up and down.')+`<p role="status">${WW.busy||savedOn()&&!WW.err&&!WW.f?'Loading the saved days…':MODEL?'No balancing records for this day. Choose another day above.':RUNERR?esc(RUNERR):'Waiting for the day to load…'}</p>`;return}
   const T=X.T,day=X.v==='day',est=dqTag('estimated','Accepted MWh × an average rate for each type of plant.'),up=T.n>=0,verb=up?'raised':'lowered',when=day?`on ${dayLabel(T.a)}`:X.v==='30'?'in 30 days':'this winter';
   const kpi=(l,v,s)=>`<div class="kpi"><div class="kl">${l}</div><div class="kn">${v}</div><div class="ks">${s}</div></div>`;
   const G=WW_G.map(([k,n,f])=>({k,n,f,u:T.g[k]?.[0]||0,d:T.g[k]?.[1]||0})).filter(r=>r.u>=.5||r.d>=.5).map(r=>({...r,c:r.f==null?null:(r.u-r.d)*r.f/1e3})).sort((a,b)=>Math.abs(b.c||0)-Math.abs(a.c||0)||b.u+b.d-a.u-a.d);

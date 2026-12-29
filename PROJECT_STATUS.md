@@ -1346,3 +1346,12 @@ down, farm by farm and day by day since 1 October 2026. Also on each of those fa
 - Put right: once a page had loaded, its script replaced the full title with the menu's words ("Grid limits"), and Google can
   read the title after the script has run. The full title now stays while that page is showing.
 - The example site report's new title appears after the next daily run. Google shows new wording only once it has read the pages again.
+
+## Visible loading notices (29 December 2026)
+
+- Every page that is still loading shows a notice with a turning ring that names what is on its way, and the same ring beside
+  the words where the content will appear. Before, it was one line of small grey text, often below the first screen.
+- Put right: on 48h forecasts and What needs fixing, figures waiting for data said "Load a day" or "NESO's forecast does not
+  cover the whole day yet". They now say they are loading. If the day does not load, no page goes on saying that it is loading.
+- Not changed: how long pages take. 48h forecasts' demand model still needs two years of data on each visit.
+- Not checked: a real phone, the Windows app.

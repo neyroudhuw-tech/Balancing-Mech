@@ -336,7 +336,7 @@ async function openPage(opts = {}) {
   }});
   const w = dom.window, $ = s => w.document.querySelector(s);
   const until = async (f, ms = 5000) => { const t = Date.now(); while (!f()) { if (Date.now() - t > ms) throw new Error('timed out'); await new Promise(r => setTimeout(r, 25)); } };
-  try { await until(() => /Loaded|Could not load/.test($('#statusText').textContent)); } catch (e) { throw new Error('page did not load: ' + $('#statusText').textContent.slice(0, 200) + ' | ' + errors.slice(0, 2).join(' | ')); }
+  if (opts.wait !== false) try { await until(() => /Loaded|Could not load/.test($('#statusText').textContent)); } catch (e) { throw new Error('page did not load: ' + $('#statusText').textContent.slice(0, 200) + ' | ' + errors.slice(0, 2).join(' | ')); }
   const text = el => el.textContent.replace(/\s+/g, ' ').trim();
   const blobText = () => new Promise(r => { const f = new w.FileReader(); f.onload = () => r(f.result); f.readAsText(w.__lastBlob); });
   return {w, $, until, text, counts, errors, logs, blobText, T: w.__bmwTest};
@@ -8014,6 +8014,36 @@ test('contact: every email link goes to the address for its purpose, with a subj
   const uses = html.split('\n').filter(l => /mailto:\$\{(?:esc\()?CONTACT/.test(l)); assert.ok(uses.length && uses.every(l => /ownCorrMail=|data-contact|ConstraintIQ: a correction/.test(l)), 'a commercial link uses the corrections address');
   assert.doesNotMatch(text($('#pgPro')), /corrections@/);
   assert.deepEqual(errors, []);
+});
+
+test('loading: words that say so get a turning ring and a notice that stays in view, and both go when it is done', async () => {
+  const S = {}, hold = new Promise(r => S.go = r), {$, w, text, until, errors} = await openPage({wait: false, url: 'https://example.test/?p=forecasts', wrapFetch: f => async (u, i) => { await hold; return f(u, i); }}), D = w.document;
+  const pill = $('#ldPill'), shown = () => [...D.querySelectorAll('.ldg')].filter(e => !e.closest('[hidden]'));
+  await until(() => !pill.hidden);
+  assert.match(text(pill), /^Loading .*…$/); assert.equal(text($('#ldSay')), 'Loading…');
+  // the figures that wait for the day say so, rather than ask for one
+  assert.match(text($('#fcBody .fcrisk')), /Loading the day…/); assert.doesNotMatch(text($('#fcBody .fcrisk')), /Load a day/);
+  assert.ok(shown().some(e => e.closest('#fcBody')));
+  S.go();
+  await until(() => pill.hidden && !shown().length, 8000);
+  assert.equal(text($('#ldSay')), 'Finished loading.');
+  // new words anywhere on the page showing; words in a hidden page, or further into a sentence, don't count
+  const p = D.createElement('p'); $('#fcBody').append(p); p.textContent = 'Adding up 3 days…';
+  await until(() => !pill.hidden); assert.ok(p.classList.contains('ldg')); assert.equal(text(pill), 'Adding up 3 days…');
+  p.textContent = 'Added up.'; await until(() => pill.hidden); assert.ok(!p.classList.contains('ldg'));
+  p.textContent = 'Use the button while Loading… shows'; $('#pgAbout').append(Object.assign(D.createElement('p'), {textContent: 'Loading…'}));
+  await new Promise(r => setTimeout(r, 150)); assert.ok(pill.hidden); assert.ok(!p.classList.contains('ldg'));
+  assert.deepEqual(errors, []);
+});
+
+test('loading: when the day does not load, nothing goes on saying that it is loading', async () => {
+  for (const p of ['forecasts', 'evidence', 'siting', 'guide', 'wind', 'overview', 'home', 'day']) {
+    const {$, w, text, until} = await openPage({wait: false, url: 'https://example.test/?p=' + p, wrapFetch: () => async () => { throw new TypeError('Failed to fetch'); }});
+    await until(() => /did not load|Could not load/.test($('#statusText').textContent), 8000);
+    await new Promise(r => setTimeout(r, 150));
+    assert.deepEqual([...w.document.querySelectorAll('.ldg')].filter(e => /day/.test(e.textContent)).map(e => e.id + ':' + text(e)), [], p);
+    if (!$('#ldPill').hidden) assert.doesNotMatch(text($('#ldPill')), /\bday\b/, p);
+  }
 });
 
 test('small print: no notes on how the page fetches or saves its data, and the welcome film keeps its date', async () => {
