@@ -2,7 +2,12 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 28 December 2026, with the new look.
+Last updated: 29 December 2026, with the thought pieces.
+
+**Thought pieces (29 December 2026):** Insights has three pieces on the claim that cheap British power goes to France while
+bill payers pay gas plants to run: the claim tested, the £50m days, and four ways to fix it, with a narrated film. Figures are
+fixed at 1 October to 26 December 2026 and were worked out twice, in Node and in Python, with the same results. Outstanding:
+the film has not been tried in Safari, on a real phone or in the Windows app.
 
 **Planned output against the meter (28 December 2026):** every station's profile, and How we check figures for the largest
 batteries and wind farms, compare plan plus NESO's instructions with metered output (Elexon B1610) over the latest seven
