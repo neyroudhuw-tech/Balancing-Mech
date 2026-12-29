@@ -225,7 +225,7 @@ async function openPage(opts = {}) {
   virtualConsole.on('error', m => logs.push(String(m)));
   virtualConsole.on('jsdomError', e => errors.push(e.message));
   const dom = new JSDOM(opts.html || html, {url: opts.url || 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(w) {
-    w.__bmwTest = {saved: !!opts.saved, gas: !!opts.gas, timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, f48: !!opts.f48, ranges: !!opts.ranges, watch: !!opts.watch, limits: !!opts.limits, chk: !!opts.chk, c24: !!opts.c24, settled: !!opts.settled, skips: !!opts.skips, demDays: opts.demDays, demFc: opts.demFc};
+    w.__bmwTest = {saved: !!opts.saved, gas: !!opts.gas, timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, f48: !!opts.f48, ranges: !!opts.ranges, watch: !!opts.watch, limits: !!opts.limits, cfd: !!opts.cfd, chk: !!opts.chk, c24: !!opts.c24, settled: !!opts.settled, skips: !!opts.skips, demDays: opts.demDays, demFc: opts.demFc};
     if (opts.bmw) w.bmw = opts.bmw(w);
     w.ResizeObserver = class { observe() {} disconnect() {} };
     // WebCrypto and text encoding, as browsers have them (Pro keys are checked with Ed25519)
@@ -699,10 +699,10 @@ test('home: a first visit opens on what the site does and the day as five questi
   assert.match(w.__copied, /Source: ConstraintIQ/);
   // every page listed by subject, and each card's heading, has its own icon from the page's sprite, hidden from screen readers
   const li = [...w.document.querySelectorAll('#homeBody .hmways li button')], ic = [...w.document.querySelectorAll('#homeBody .hmways .hmi')];
-  assert.equal(li.length, 22); assert.equal(ic.length, 26);
+  assert.equal(li.length, 23); assert.equal(ic.length, 27);
   assert.ok(li.every(b => b.querySelector('.hmi') && text(b)), 'an icon beside the words, never instead of them');
   const ids = ic.map(i => i.querySelector('use').getAttribute('href'));
-  assert.equal(new Set(ids).size, 26, 'no icon used twice'); assert.ok(ids.every(h => $(h)), 'and each is drawn');
+  assert.equal(new Set(ids).size, 27, 'no icon used twice'); assert.ok(ids.every(h => $(h)), 'and each is drawn');
   assert.ok(ic.every(i => i.getAttribute('aria-hidden') === 'true'));
   assert.doesNotMatch(text($('#homeBody .hmways')), /–|\)\)/, 'no empty figure or doubled brackets');
   // four routes by who is reading, as links that open the same page in a new tab
@@ -747,12 +747,12 @@ test('home: a first visit opens on what the site does and the day as five questi
 test('the menu is Home, then four groups that open one at a time and Admin, with real links for every page', async () => {
   const {w} = await openPage();
   const groups = [...w.document.querySelectorAll('#pgTabs nav[aria-labelledby]')].map(n => [w.document.getElementById(n.getAttribute('aria-labelledby')).textContent, n.querySelectorAll('a[data-key]').length]);
-  assert.deepEqual(groups, [['Today', 4], ['Opportunities', 4], ['Explained', 8], ['Tools and data', 6], ['Administration', 1]]);
+  assert.deepEqual(groups, [['Today', 4], ['Opportunities', 4], ['Explained', 9], ['Tools and data', 6], ['Administration', 1]]);
   // every group in order, with its pages in order
   const keys = id => [...w.document.querySelectorAll(`nav[aria-labelledby=${id}] a[data-key]`)].map(a => a.dataset.key);
   assert.deepEqual(keys('nvToday'), ['overview', 'live', 'day', 'forecasts']);
   assert.deepEqual(keys('nvOpp'), ['siting', 'batteries', 'owners', 'area']);
-  assert.deepEqual(keys('nvExp'), ['insights', 'case', 'wind', 'limits', 'evidence', 'guide', 'gaslink', 'checks']);
+  assert.deepEqual(keys('nvExp'), ['insights', 'case', 'wind', 'subsidies', 'limits', 'evidence', 'guide', 'gaslink', 'checks']);
   assert.deepEqual(keys('nvTools'), ['compare', 'builder', 'alerts', 'europe', 'data', 'about']);
   // a heading is a button that opens its pages; one group is open at a time, and none on Home
   const click = q => w.document.querySelector(q).click();
@@ -778,7 +778,7 @@ test('the menu is Home, then four groups that open one at a time and Admin, with
   assert.ok(w.document.querySelector('header #alertsBtn')); assert.equal(w.document.querySelector('#side #alertsBtn'), null);
   assert.deepEqual([...w.document.querySelectorAll('#aboutNav [data-key], #aboutNav button')].map(e => e.dataset.key || e.id), ['pro']);
   const hrefs = [...w.document.querySelectorAll('#side a[data-key]')].map(a => a.getAttribute('href'));
-  for (const k of ['home', 'overview', 'live', 'day', 'forecasts', 'case', 'wind', 'limits', 'evidence', 'gaslink', 'checks', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'compare', 'builder', 'data', 'pro', 'about', 'admin']) assert.ok(hrefs.includes('?p=' + k), k);
+  for (const k of ['home', 'overview', 'live', 'day', 'forecasts', 'case', 'wind', 'subsidies', 'limits', 'evidence', 'gaslink', 'checks', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'compare', 'builder', 'data', 'pro', 'about', 'admin']) assert.ok(hrefs.includes('?p=' + k), k);
   // every page the app can show is in the menu once (no page orphaned)
   assert.equal(new Set(hrefs).size, hrefs.length);
 });
@@ -2046,7 +2046,7 @@ test('data products page: every product with its title and summary, by group, ea
   const entries = cards;
   assert.ok(T.PRODUCTS.length >= 15);
   // each product also has a link under its chart or table on the dashboard
-  for (const p of T.PRODUCTS) assert.ok(w.document.querySelector(`${p.group === 'europe' ? '#pgEurope' : p.id === 'gaslink' ? '#pgGas' : p.id === 'windco2' ? '#pgWind' : p.id === 'gridlimits' ? '#pgLimits' : '#pgData'} .prodlink [data-prod="${p.id}"]`), `${p.id} link on its page`);
+  for (const p of T.PRODUCTS) assert.ok(w.document.querySelector(`${p.group === 'europe' ? '#pgEurope' : p.id === 'gaslink' ? '#pgGas' : p.id === 'windco2' ? '#pgWind' : p.id === 'gridlimits' ? '#pgLimits' : p.id === 'windcfd' ? '#pgSubs' : '#pgData'} .prodlink [data-prod="${p.id}"]`), `${p.id} link on its page`);
   for (const p of T.PRODUCTS.filter(p => p.group === 'day' && p.need !== 'dem')) { // demand loads on its own (see the demand test)
     $('#side [data-pg=products]').click();
     w.document.querySelector(`#catBody [data-prod="${p.id}"]`).click();
@@ -3340,7 +3340,7 @@ test('the top bar: the day behind a button on narrow screens, no day controls wh
   f.dispatchEvent(new w.KeyboardEvent('keydown', {key: 'Escape', bubbles: true})); assert.equal(open(), false);   // focus goes back to the button (checked in Chromium: jsdom has no narrow screen)
   b.click(); $('#go').click(); assert.equal(open(), false, 'Load day closes them'); await until(() => !$('#go').disabled, 3000);
   const off = [...w.document.querySelectorAll('#side a[data-key]')].map(a => a.dataset.key).filter(k => { b.click(); $(`#side a[data-key="${k}"]`).click(); assert.equal(open(), false, k); return w.document.body.classList.contains('nodate'); });
-  assert.deepEqual(off.sort(), ['about', 'admin', 'alerts', 'batteries', 'case', 'compare', 'europe', 'gaslink', 'home', 'owners', 'pro']);
+  assert.deepEqual(off.sort(), ['about', 'admin', 'alerts', 'batteries', 'case', 'compare', 'europe', 'gaslink', 'home', 'owners', 'pro', 'subsidies']);
   assert.deepEqual(errors, []);
   w.close();
 });
@@ -7893,6 +7893,34 @@ test('grid limits: days well below usual, what would have fitted, missing days s
   assert.deepEqual(errors, []); assert.deepEqual(q.errors, []);
   const n = await openPage({url: 'https://constraintiq.uk/?p=limits', limits: true, open: u => u.endsWith('/limits.json') ? {v: 0} : undefined});
   await n.until(() => /did not load/.test(n.text(n.$('#lmBody')))); assert.ok(n.$('[data-lmv="retry"]'));
+});
+
+test('wind subsidies: contract payments beside what NESO paid, farms not covered said, and the farm\'s own profile', async () => {
+  const iso = i => new Date(Date.parse('2026-12-10T12:00Z') - i * 864e5).toISOString().slice(0, 10), days = Array.from({length: 40}, (_, i) => iso(39 - i));
+  // Alpha is paid £10 a MWh; Beta pays back £50 a MWh, and on the last day generates nothing, so its rate is the strike less the market price (−£80)
+  const file = {v: 1, made: 'x', src: 'x', a: days[0], b: days.at(-1), paidTo: '2026-12-12', days: 40, missing: [iso(1)],
+    live: [{k: 'SEAB', n: 'Alpha <b>', t: 'Offshore Wind', ids: ['A-1', 'A-2'], mw: 500, units: ['T_SEAB-1'], strike: [150, 160], d: days.map(D => [D, 1000, 10000, 10, 100, 3000])},
+      {k: 'BETA', n: 'Beta', t: 'Onshore Wind', ids: ['B-1'], mw: 100, units: ['T_BETA-1'], strike: [80, 80], d: days.map((D, i) => i === 39 ? [D, 0, 0, -80, 3000, -90000] : [D, 1000, -50000, -50, 0, 0])},
+      {k: null, n: 'Gamma', t: 'Onshore Wind', ids: ['G-1'], mw: 20, units: [], strike: [90, 90], d: days.map(D => [D, null, null, null, 0, 0])}],
+    signed: [{k: 'DELT', n: 'Delta', t: 'Offshore Wind', ids: ['D-1'], mw: 300, units: ['T_DELT-1'], start: '2027-03-31', named: true, d: [[iso(0), 500, 6000], [iso(35), 500, 6000]]}],
+    rest: days.map(D => [D, 100, 7000, 4]), hist: [['2026-11', 5e6, -9e6, 2e5, 30], ['2026-12', 1e6, -3e6, 1e5, 12]]};
+  const open = u => u.endsWith('/cfd.json') ? file : undefined, p = await openPage({url: 'https://constraintiq.uk/?p=subsidies', cfd: true, open}), {$, T, text, until, errors, w} = p;
+  await until(() => /paid back/.test(text($('#cfBody h1'))));
+  const S = T.cfSum(); assert.equal(S.out, 400000); assert.equal(S.back, -39 * 50000); assert.equal(text($('#cfBody h1')), 'Wind farms on subsidy contracts paid back £1.55m more than they were paid');
+  const F = n => S.live.find(f => f.n === n), beta = F('Beta'); assert.equal(beta.rate, -80, 'only the days it was turned down count'); assert.equal(beta.pm, -30); assert.equal(F('Alpha <b>').pm, 30); assert.ok(Number.isNaN(F('Gamma').pm));
+  assert.deepEqual(JSON.parse(JSON.stringify(S.G.map(g => [g.k, g.v, g.m]))), [['live', 7000, 30000], ['signed', 1000, 12000], ['rest', 4000, 280000]]);
+  const body = text($('#cfBody')); assert.match(body, /Which wind farms this covers.*Renewables Obligation instead, and what they receive is not in this data/); assert.match(body, /1 days? ha(s|ve) no saved balancing records/); assert.match(body, /missing here, not zero/);
+  assert.match(body, /Contract signed, not started \(1\)/); assert.match(body, /31 Mar 2027/); assert.match(body, /Open Government Licence v3\.0/); assert.match(body, /At 2 of these 2 farms/);
+  assert.equal($('#cfBody h1 b'), null); assert.ok(![...$('#cfBody').querySelectorAll('td b')].some(b => b.textContent === ''), 'names are escaped');
+  // the last 30 days: the choice goes into the address, and Delta's older day drops out
+  $('[data-cfv="30"]').click(); assert.match(w.location.search, /per=30/); assert.equal(T.cfSum().n, 30); assert.equal(T.cfSum().signed[0].v, 500);
+  // the data product: a farm with no unit of its own is blank, not zero
+  const R = T.PRODUCTS.find(x => x.id === 'windcfd').summary.rows(); assert.equal(R.length, 4); assert.ok(Number.isNaN(R.find(r => r.wind_farm === 'Gamma').turned_down_mwh)); assert.ok(Number.isNaN(R.find(r => r.wind_farm === 'Delta').contract_paid_gbp));
+  // profiles: a farm on the list, a farm whose contract has not started, and a station that isn't on it
+  assert.match(T.cfAsset('SEAB'), /Was paid £400k.*NESO paid it £120k/); assert.match(T.cfAsset('BETA'), /Paid back £1\.95m.*Paid NESO £90k/); assert.match(T.cfAsset('DELT'), /had not started.*matched by name/s); assert.equal(T.cfAsset('DIDCB'), '');
+  assert.deepEqual(errors, []);
+  const q = await openPage({url: 'https://constraintiq.uk/?p=subsidies&per=30', cfd: true, open: u => u.endsWith('/cfd.json') ? {v: 0} : undefined});
+  await q.until(() => /did not load/.test(q.text(q.$('#cfBody')))); assert.ok(q.$('[data-cfv="retry"]')); assert.doesNotMatch(q.text(q.$('#cfBody')), /£0/);
 });
 
 test('saved days: the dashboard opens on the copy the daily job keeps, with the same figures and nothing fetched from Elexon', async () => {
