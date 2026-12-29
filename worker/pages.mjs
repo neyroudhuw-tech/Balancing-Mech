@@ -151,7 +151,7 @@ const exampleWait = () => shell({title: 'Example site report · ConstraintIQ', d
 export const leaguePage = L => shell(leagueParts(L));
 export function leagueParts(L) {
   const w = L.winter, m = L.month;
-  const title = `Constraint league tables: winter ${w.from.slice(0, 4)}/${String(+w.from.slice(0, 4) + 1).slice(2)} · ConstraintIQ`;
+  const title = `Who NESO paid most to balance the GB grid: winter ${w.from.slice(0, 4)}/${String(+w.from.slice(0, 4) + 1).slice(2)} · ConstraintIQ`;
   const desc = `The wind farms paid most to turn down since ${dayWords(w.from, true)}, the stations paid most to turn up, and the highest prices per MWh this month, from the Balancing Mechanism. Indicative settlement.`;
   const head = `<div class="kick">League tables · ${w.days} days to ${esc(dayWords(w.to, true))}</div><h1>Who the Balancing Mechanism paid most this winter</h1><p class="sub">Added up from each day's indicative settlement since ${esc(dayWords(w.from, true))}. Updated each morning.</p>`;
   const tbl = (rows, cols, hd) => `<div class="scroll"><table><thead><tr><th class="n">#</th><th>Station</th><th class="hide-sm">Owner group</th>${hd}</tr></thead><tbody>${rows.map((r, i) => stRow(r, i, cols)).join('')}</tbody></table></div>`;

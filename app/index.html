@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-XOZrcNTWTJY6zUn5uiOYt1EKyS+YHaHAUmRu8pxkUE8=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-UDLMRuyxJxNnr2ALW6CWfN65QEyRPs37TpkBXCFQvLc=' 'sha256-7sVnuULPTG/pCjbJ/PIysZZWS90eWizXfJJVk3AOLxQ=' https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de https://www.googletagmanager.com https://*.google-analytics.com; img-src 'self' data: blob: https://*.google-analytics.com">
-<title>ConstraintIQ | GB Electricity Constraints, Balancing Costs and Opportunities</title>
-<meta name="description" content="Explore Britain&#8217;s electricity constraints, balancing costs, generation, battery opportunities and network intelligence. Independent analysis bringing fragmented energy data together to support better decisions.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-XOZrcNTWTJY6zUn5uiOYt1EKyS+YHaHAUmRu8pxkUE8=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-UDLMRuyxJxNnr2ALW6CWfN65QEyRPs37TpkBXCFQvLc=' 'sha256-ZVACnHlSvfQ8w2af70HefdNR6OGjlRTKzTBex726jPw=' https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de https://www.googletagmanager.com https://*.google-analytics.com; img-src 'self' data: blob: https://*.google-analytics.com">
+<title>ConstraintIQ | GB Grid Constraint Costs and Balancing Data</title>
+<meta name="description" content="What constraints on Great Britain&#8217;s transmission grid cost, where they are, who NESO pays to turn power up and down, and what batteries earn. Free, updated daily.">
 <meta name="theme-color" content="#0a4a35">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ConstraintIQ">
-<meta property="og:title" content="ConstraintIQ | GB Electricity Constraints, Balancing Costs and Opportunities">
-<meta property="og:description" content="Explore Britain&#8217;s electricity constraints, balancing costs, generation, battery opportunities and network intelligence. Independent analysis bringing fragmented energy data together to support better decisions.">
+<meta property="og:title" content="ConstraintIQ | GB Grid Constraint Costs and Balancing Data">
+<meta property="og:description" content="What constraints on Great Britain&#8217;s transmission grid cost, where they are, who NESO pays to turn power up and down, and what batteries earn. Free, updated daily.">
 <meta property="og:url" content="https://constraintiq.uk/">
 <meta property="og:image" content="https://constraintiq.uk/og.png">
 <meta property="og:image:width" content="1200">
@@ -8842,9 +8842,11 @@ const DVIEWS=['overview','day','live','compare','owners'];
 let DVIEW=DVIEWS.includes(store.get('bmw_view'))?store.get('bmw_view'):'overview';
 const URL_PAGE=bare({batteries:'battrev',data:'products'}),PAGE_URL=bare({battrev:'batteries',products:'data'});
 // the tab's title follows the page (bookmarks and history name it), from the menu's own words
-const HOME_TITLE='ConstraintIQ | GB Electricity Constraints, Balancing Costs and Opportunities';   // the <title> above; the Worker changes that one on a link to another page
+const HOME_TITLE='ConstraintIQ | GB Grid Constraint Costs and Balancing Data';   // the <title> above; the Worker changes that one on a link to another page
+// and that fuller title, the one a search engine reads, stays while its page is showing (a day's title doesn't: the day can change)
+const SENT_TITLE=document.title;
 function pageTitle(){try{const nk=navKey(),lab=document.querySelector(`#side [data-key="${nk}"] .nt`)?.textContent.trim(),pr=PAGE==='product'&&PRODUCTS.find(x=>x.id===PROD)?.name;
-  document.title=nk==='home'||!lab&&!pr?HOME_TITLE:`${pr||lab} · ConstraintIQ`}catch(e){}}
+  document.title=nk==='home'||!lab&&!pr?HOME_TITLE:!pr&&(SENT_TITLE.startsWith(lab)||SENT_TITLE.startsWith(`ConstraintIQ ${lab}:`))?SENT_TITLE:`${pr||lab} · ConstraintIQ`}catch(e){}}
 const navKey=()=>PAGE==='data'?DVIEW:PAGE==='product'?'data':PAGE_URL[PAGE]||PAGE;
 const VIEWH={live:'Live grid',compare:'Compare days',owners:'League tables',day:'Daily settlement'};
 const VIEWL={live:'What NESO is asking power stations and batteries to change right now, and how full the main boundaries are.',compare:'What NESO paid, day against day or one period against another.',owners:'Who NESO paid most to balance the grid: by owner group, by station and by size.'};

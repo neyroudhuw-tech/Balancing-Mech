@@ -297,6 +297,10 @@ test('plain pages: every page in the menu has a title and description of its own
     assert.equal(name, d.querySelector(`#side a[data-key="${k}"] .nt`).textContent.trim(), `${k}: the menu's own name`);
     assert.ok(title.length <= 75 && desc.length >= 70 && desc.length <= 220, `${k}: ${title.length}, ${desc.length}`);
     assert.doesNotMatch(title + desc, /[—]|because/, k);
+    // the page's script keeps this title only where it starts with the page's name
+    assert.ok(title.startsWith(name) || title.startsWith(`ConstraintIQ ${name}:`), `${k}: starts with the page's name`);
+    // a site's own grid connection is a constraint too, so say which grid
+    if (/constraint/i.test(title.replace(/ConstraintIQ/g, ''))) assert.match(title, /\bGB\b|Britain/, `${k}: says whose constraints`);
   }
   assert.equal(new Set(Object.values(META).map(m => m[1])).size, Object.keys(META).length); assert.equal(new Set(Object.values(META).map(m => m[2])).size, Object.keys(META).length);
   // the page's own title is what its script calls Home

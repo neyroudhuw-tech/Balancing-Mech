@@ -1338,3 +1338,11 @@ down, farm by farm and day by day since 1 October 2026. Also on each of those fa
 - `data/cfd.json` is the copy used until the daily job has run. After merging, run "Daily pages" once and check that LCCC
   answers GitHub's servers; that is not proven yet.
 - Not checked: a real phone, the Windows app.
+
+## Page titles and Google descriptions (29 December 2026)
+
+- Titles and descriptions that said only "constraints", "grid limits" or "when the grid will turn power down" now say GB grid
+  constraint costs or name the transmission grid, so people looking for help with a site's own connection aren't misled. No address changed.
+- Put right: once a page had loaded, its script replaced the full title with the menu's words ("Grid limits"), and Google can
+  read the title after the script has run. The full title now stays while that page is showing.
+- The example site report's new title appears after the next daily run. Google shows new wording only once it has read the pages again.

@@ -135,7 +135,7 @@ export function readPage(el, spec, at = new Date()) {
 
 // The example site report as a page: the report as it downloads, with what a search engine and a link preview need.
 export function examplePage(html, place) {
-  const t = `Example site report: ${place} | ConstraintIQ`, d = `A real, dated site report for ${place}: turn-down and turn-up money, batteries built and planned, the connection queue, battery revenue and what the data can't show. Free to make for any place.`;
+  const t = `Example battery site report: ${place} | ConstraintIQ`, d = `A real, dated report for battery developers on one place in Great Britain, ${place}: what NESO paid nearby, batteries built and planned, the connection queue, battery revenue and what the data can't show. Free to make for any place.`;
   return html.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(t)}</title><meta name="description" content="${esc(d)}"><link rel="canonical" href="${ORIGIN}${EXAMPLE}"><link rel="icon" href="data:,">
 <meta property="og:type" content="article"><meta property="og:title" content="${esc(t)}"><meta property="og:description" content="${esc(d)}"><meta property="og:url" content="${ORIGIN}${EXAMPLE}"><meta property="og:image" content="${ORIGIN}/og/page/siting.png">`);
 }
