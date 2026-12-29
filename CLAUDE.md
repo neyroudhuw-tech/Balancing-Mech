@@ -326,6 +326,12 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 - `ticks()` always extends past the data, so the top and bottom of every chart have a label.
 - **A line of figures above the main charts** (`chartNums`, from `renderAll`; `p.numline[data-for=<chart id>]`, placed above the chart's legend and toolbar): the dearest turn-up half-hour and how concentrated the offers were (`cols`), batteries against gas 16:00–19:00 (`cBatt`), the biggest wind forecast miss (`cWind`), net interconnector flow (`cIc`), the system buy price's peak against the market index (`cPrice`), the lowest de-rated margin (`cMargin`). What the numbers were, never why.
 
+## Loading notices
+
+- Any element whose words start with "Loading", "Adding up", "Working out", "Getting" and the like and have the ellipsis (`LD_RE`: "Loading the latest forecasts…") is marked `.ldg` as it is written (`ldScan`, a `MutationObserver`), which gives it a turning ring. While one is on the page showing, the notice `#ldPill` names it: under the header on a wide screen, at the foot on a phone. It waits `LD_WAIT` (0.3 s), so quick loads show nothing.
+- So a new page only writes the words where its content will go, and replaces them when it is done or has failed. Don't draw a spinner by hand, and never leave the words up after a failure. A figure that waits for something says it is loading, not "load a day" (`dayComing()`: the first day is on its way). `ldFail` clears words about the day when it did not load.
+- Tests: the two headless `loading:` tests.
+
 ## Interactive charts
 
 - `drawLines`, `drawCols`, `drawMix`, `drawStackBars`, `drawScatter` and the builder's `drawBars` share one layer, `icWire`, called after drawing with what was drawn (`{n, a, N, x, at, plot, tip, legend, ovl, detail}`). It adds:
