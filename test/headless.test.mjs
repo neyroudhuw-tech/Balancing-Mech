@@ -226,7 +226,7 @@ async function openPage(opts = {}) {
   virtualConsole.on('error', m => logs.push(String(m)));
   virtualConsole.on('jsdomError', e => errors.push(e.message));
   const dom = new JSDOM(opts.html || html, {url: opts.url || 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(w) {
-    w.__bmwTest = {saved: !!opts.saved, gas: !!opts.gas, timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, f48: !!opts.f48, ranges: !!opts.ranges, watch: !!opts.watch, limits: !!opts.limits, cfd: !!opts.cfd, chk: !!opts.chk, c24: !!opts.c24, settled: !!opts.settled, skips: !!opts.skips, demDays: opts.demDays, demFc: opts.demFc};
+    w.__bmwTest = {saved: !!opts.saved, gas: !!opts.gas, timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, f48: !!opts.f48, ranges: !!opts.ranges, watch: !!opts.watch, limits: !!opts.limits, cfd: !!opts.cfd, farms: !!opts.farms, chk: !!opts.chk, c24: !!opts.c24, settled: !!opts.settled, skips: !!opts.skips, demDays: opts.demDays, demFc: opts.demFc};
     if (opts.bmw) w.bmw = opts.bmw(w);
     w.ResizeObserver = class { observe() {} disconnect() {} };
     // WebCrypto and text encoding, as browsers have them (Pro keys are checked with Ed25519)
@@ -250,6 +250,9 @@ async function openPage(opts = {}) {
           const end = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
           if (y && from) for (let D = from; D <= end; D = new Date(Date.parse(D + 'T12:00Z') + 864e5).toISOString().slice(0, 10))
             if (D.startsWith(y)) for (let sp = 1; sp <= 48; sp++) records.push({d: D + 'T00:00:00', sp, w: 1000, s: sp > 16 && sp < 34 ? 2000 : 0});
+          // the current file, asked for one day the archives don't hold yet: tomorrow on 31 December
+          const day = !y && (u.match(/= '(\d{4}-\d\d-\d\d)'/) || [])[1];
+          if (day) for (let sp = 1; sp <= 48; sp++) records.push({d: day + 'T00:00:00', sp, w: 1000, s: sp > 16 && sp < 34 ? 2000 : 0});
           return Promise.resolve({ok: true, status: 200, json: async () => ({success: true, result: {records}})});
         }
         // NESO's record of its day-ahead forecasts (09:30 the day before): 400 MW high, to yesterday
@@ -700,10 +703,10 @@ test('home: a first visit opens on what the site does and the day as five questi
   assert.match(w.__copied, /Source: ConstraintIQ/);
   // every page listed by subject, and each card's heading, has its own icon from the page's sprite, hidden from screen readers
   const li = [...w.document.querySelectorAll('#homeBody .hmways li button')], ic = [...w.document.querySelectorAll('#homeBody .hmways .hmi')];
-  assert.equal(li.length, 23); assert.equal(ic.length, 27);
+  assert.equal(li.length, 24); assert.equal(ic.length, 28);
   assert.ok(li.every(b => b.querySelector('.hmi') && text(b)), 'an icon beside the words, never instead of them');
   const ids = ic.map(i => i.querySelector('use').getAttribute('href'));
-  assert.equal(new Set(ids).size, 27, 'no icon used twice'); assert.ok(ids.every(h => $(h)), 'and each is drawn');
+  assert.equal(new Set(ids).size, 28, 'no icon used twice'); assert.ok(ids.every(h => $(h)), 'and each is drawn');
   assert.ok(ic.every(i => i.getAttribute('aria-hidden') === 'true'));
   assert.doesNotMatch(text($('#homeBody .hmways')), /–|\)\)/, 'no empty figure or doubled brackets');
   // four routes by who is reading, as links that open the same page in a new tab
@@ -748,12 +751,12 @@ test('home: a first visit opens on what the site does and the day as five questi
 test('the menu is Home, then four groups that open one at a time and Admin, with real links for every page', async () => {
   const {w} = await openPage();
   const groups = [...w.document.querySelectorAll('#pgTabs nav[aria-labelledby]')].map(n => [w.document.getElementById(n.getAttribute('aria-labelledby')).textContent, n.querySelectorAll('a[data-key]').length]);
-  assert.deepEqual(groups, [['Today', 4], ['Opportunities', 4], ['Explained', 9], ['Tools and data', 6], ['Administration', 1]]);
+  assert.deepEqual(groups, [['Today', 4], ['Opportunities', 4], ['Explained', 10], ['Tools and data', 6], ['Administration', 1]]);
   // every group in order, with its pages in order
   const keys = id => [...w.document.querySelectorAll(`nav[aria-labelledby=${id}] a[data-key]`)].map(a => a.dataset.key);
   assert.deepEqual(keys('nvToday'), ['overview', 'live', 'day', 'forecasts']);
   assert.deepEqual(keys('nvOpp'), ['siting', 'batteries', 'owners', 'area']);
-  assert.deepEqual(keys('nvExp'), ['insights', 'case', 'wind', 'subsidies', 'limits', 'evidence', 'guide', 'gaslink', 'checks']);
+  assert.deepEqual(keys('nvExp'), ['insights', 'case', 'wind', 'subsidies', 'windfarms', 'limits', 'evidence', 'guide', 'gaslink', 'checks']);
   assert.deepEqual(keys('nvTools'), ['compare', 'builder', 'alerts', 'europe', 'data', 'about']);
   // a heading is a button that opens its pages; one group is open at a time, and none on Home
   const click = q => w.document.querySelector(q).click();
@@ -779,7 +782,7 @@ test('the menu is Home, then four groups that open one at a time and Admin, with
   assert.ok(w.document.querySelector('header #alertsBtn')); assert.equal(w.document.querySelector('#side #alertsBtn'), null);
   assert.deepEqual([...w.document.querySelectorAll('#aboutNav [data-key], #aboutNav button')].map(e => e.dataset.key || e.id), ['pro']);
   const hrefs = [...w.document.querySelectorAll('#side a[data-key]')].map(a => a.getAttribute('href'));
-  for (const k of ['home', 'overview', 'live', 'day', 'forecasts', 'case', 'wind', 'subsidies', 'limits', 'evidence', 'gaslink', 'checks', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'compare', 'builder', 'data', 'pro', 'about', 'admin']) assert.ok(hrefs.includes('?p=' + k), k);
+  for (const k of ['home', 'overview', 'live', 'day', 'forecasts', 'case', 'wind', 'subsidies', 'windfarms', 'limits', 'evidence', 'gaslink', 'checks', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'compare', 'builder', 'data', 'pro', 'about', 'admin']) assert.ok(hrefs.includes('?p=' + k), k);
   // every page the app can show is in the menu once (no page orphaned)
   assert.equal(new Set(hrefs).size, hrefs.length);
 });
@@ -2047,7 +2050,7 @@ test('data products page: every product with its title and summary, by group, ea
   const entries = cards;
   assert.ok(T.PRODUCTS.length >= 15);
   // each product also has a link under its chart or table on the dashboard
-  for (const p of T.PRODUCTS) assert.ok(w.document.querySelector(`${p.group === 'europe' ? '#pgEurope' : p.id === 'gaslink' ? '#pgGas' : p.id === 'windco2' ? '#pgWind' : p.id === 'gridlimits' ? '#pgLimits' : p.id === 'windcfd' ? '#pgSubs' : '#pgData'} .prodlink [data-prod="${p.id}"]`), `${p.id} link on its page`);
+  for (const p of T.PRODUCTS) assert.ok(w.document.querySelector(`${p.group === 'europe' ? '#pgEurope' : p.id === 'gaslink' ? '#pgGas' : p.id === 'windco2' ? '#pgWind' : p.id === 'gridlimits' ? '#pgLimits' : p.id === 'windcfd' ? '#pgSubs' : p.id === 'windfarms' ? '#pgFarms' : '#pgData'} .prodlink [data-prod="${p.id}"]`), `${p.id} link on its page`);
   for (const p of T.PRODUCTS.filter(p => p.group === 'day' && p.need !== 'dem')) { // demand loads on its own (see the demand test)
     $('#side [data-pg=products]').click();
     w.document.querySelector(`#catBody [data-prod="${p.id}"]`).click();
@@ -3341,7 +3344,7 @@ test('the top bar: the day behind a button on narrow screens, no day controls wh
   f.dispatchEvent(new w.KeyboardEvent('keydown', {key: 'Escape', bubbles: true})); assert.equal(open(), false);   // focus goes back to the button (checked in Chromium: jsdom has no narrow screen)
   b.click(); $('#go').click(); assert.equal(open(), false, 'Load day closes them'); await until(() => !$('#go').disabled, 3000);
   const off = [...w.document.querySelectorAll('#side a[data-key]')].map(a => a.dataset.key).filter(k => { b.click(); $(`#side a[data-key="${k}"]`).click(); assert.equal(open(), false, k); return w.document.body.classList.contains('nodate'); });
-  assert.deepEqual(off.sort(), ['about', 'admin', 'alerts', 'batteries', 'case', 'compare', 'europe', 'gaslink', 'home', 'owners', 'pro', 'subsidies']);
+  assert.deepEqual(off.sort(), ['about', 'admin', 'alerts', 'batteries', 'case', 'compare', 'europe', 'gaslink', 'home', 'owners', 'pro', 'subsidies', 'windfarms']);
   assert.deepEqual(errors, []);
   w.close();
 });
@@ -7982,6 +7985,40 @@ test('wind subsidies: contract payments beside what NESO paid, farms not covered
   assert.deepEqual(errors, []);
   const q = await openPage({url: 'https://constraintiq.uk/?p=subsidies&per=30', cfd: true, open: u => u.endsWith('/cfd.json') ? {v: 0} : undefined});
   await q.until(() => /did not load/.test(q.text(q.$('#cfBody')))); assert.ok(q.$('[data-cfv="retry"]')); assert.doesNotMatch(q.text(q.$('#cfBody')), /£0/);
+});
+
+test('compare wind farms: side by side for the same dates, missing readings left out, certificates as an estimate, a fifth refused', async () => {
+  const iso = i => new Date(Date.parse('2026-12-10T12:00Z') - i * 864e5).toISOString().slice(0, 10), days = Array.from({length: 40}, (_, i) => iso(39 - i));
+  const farm = (n, units, mw, x) => ({n, units, mw, from: 'NESO', kind: 'offshore', k: units[0].slice(2, 6), pk: mw, d: days.map(D => [D, 1200, 0, 0]), ...x});
+  // Alpha has a contract paying; Beta certificates, 2 a MWh, and one day with no reading; Gamma a contract signed and never near full size; Delta neither
+  const farms = [farm('Alpha <b>', ['T_SEAB-1'], 100, {d: days.map(D => [D, 1200, 400, 8000])}), farm('Beta', ['T_BETA-1'], 100, {ro: {r: 2, to: '2033-05-01'}, d: days.map((D, i) => [D, i === 5 ? null : 600, 600, -6000])}),
+    farm('Gamma', ['T_GAMM-1'], 100, {pk: 50, kind: 'onshore'}), farm('Delta', ['T_DELT-1'], 100, {}), farm('Épsilon Bay', ['T_EPSI-1'], 50, {}),
+    farm('Zeta', ['T_ZETA-1', 'T_ZETA-2'], 100, {ru: ['T_ZETA-1'], ro: {r: .97, to: '2031-06-30', to2: '2032-07-31'}, d: days.map(D => [D, 1000, 0, 0, 800])})];
+  const cfd = {v: 1, made: 'x', src: 'x', a: days[0], b: days.at(-1), paidTo: iso(0), days: 40, missing: [], live: [{k: 'SEAB', n: 'Alpha', t: 'Offshore Wind', ids: ['A'], mw: 100, units: ['T_SEAB-1'], strike: [150, 150], d: days.map(D => [D, 1000, -5000, -5, 0, 0])}],
+    signed: [{k: 'GAMM', n: 'Gamma', t: 'Onshore Wind', ids: ['G'], mw: 100, units: ['T_GAMM-1'], start: '2027-03-31', d: []}], rest: days.map(D => [D, 0, 0, 0]), hist: []};
+  const file = {v: 1, made: 'x', a: days[0], b: days.at(-1), days, farms, out: []}, open = u => u.endsWith('/windfarms.json') ? file : u.endsWith('/cfd.json') ? cfd : undefined;
+  const p = await openPage({url: 'https://constraintiq.uk/?p=windfarms&farms=alpha-b.beta.gamma', cfd: true, farms: true, open}), {$, T, text, until, errors, w} = p;
+  await until(() => $('#wfSide')); const R = n => T.wfRows().find(x => x.n === n), a = R('Alpha <b>'), b = R('Beta');
+  assert.equal(a.lf, .5); assert.equal(a.sh, .25); assert.equal(a.pm, 20); assert.equal(a.spm, -5); assert.equal(a.s, -200000);
+  assert.equal(b.n0, 39); assert.equal(b.g, 39 * 600); assert.equal(b.lf, .25); assert.equal(b.sh, .5); assert.equal(b.v, 40 * 600, 'turn-down counts every day'); assert.ok(Math.abs(b.spm - 2 * 69.34) < 1e-9); assert.ok(Math.abs(b.s - 39 * 600 * 2 * 69.34) < 1e-6);
+  assert.ok(Number.isNaN(R('Gamma').lf)); assert.ok(Number.isNaN(R('Delta').s), 'no support found is missing, never zero');
+  const z = R('Zeta'); assert.ok(Math.abs(z.s - 40 * 800 * .97 * 69.34) < 1e-6, 'only the units with certificates'); assert.ok(Math.abs(z.spm - .8 * .97 * 69.34) < 1e-9);
+  assert.deepEqual([a.sup, b.sup, R('Gamma').sup, R('Delta').sup], ['cfd', 'ro', 'signed', 'none']);
+  const side = text($('#wfSide')), body = text($('#wfBody')); assert.match(side, /£150\.00 a MWh/); assert.match(side, /2 certificates a MWh/); assert.match(side, /Not yet at full size/); assert.match(side, /1 May 2033/);
+  assert.match(body, /Beta, 1 of 40 days/); assert.match(body, /£69\.34 a certificate/); assert.equal($('#wfBody th b'), null, 'names are escaped');
+  // a fourth can be added by name, accents or not; a fifth is refused; one removed makes room
+  const add = n => { $('#wfIn').value = n; $('#wfAdd').dispatchEvent(new w.Event('submit', {bubbles: true, cancelable: true})); };
+  add('nowhere'); assert.match(text($('#wfMsg')), /No wind farm by that name/); add('epsilon'); assert.match(w.location.search, /farms=alpha-b\.beta\.gamma\.epsilon-bay/);
+  assert.ok($('#wfIn').disabled); assert.ok($('[data-wft=delta]').disabled); assert.match(text($('#wfMsg')), /Remove one/); $('[data-wfdrop=beta]').click(); assert.ok(!$('[data-wft=delta]').disabled);
+  // sorting, filter and dates
+  $('[data-wfdrop=gamma]').click(); $('[data-wft=zeta]').click(); assert.match(text($('#wfSide')), /0\.97 certificates a MWh, not for the extension/); assert.match(text($('#wfSide')), /In phases, 30 Jun(e)? 2031 to 31 Jul(y)? 2032/);
+  $('[data-wfs=v]').click(); assert.match(text($('#wfTab tbody tr')), /Beta/); $('[data-wff=onshore]').click(); assert.equal($('#wfTab').querySelectorAll('tbody tr').length, 1); $('[data-wfv="30"]').click(); assert.match(w.location.search, /per=30/); assert.equal(R('Alpha <b>').n1, 30);
+  const P = T.PRODUCTS.find(x => x.id === 'windfarms'); assert.equal(P.summary.rows().length, 6); assert.equal(P.detail.rows().length, 180); assert.ok(Number.isNaN(P.summary.rows().find(r => r.wind_farm === 'Delta').support_gbp));
+  // without certificates in the file the page says they are missing, not that a farm has none
+  for (const f of T.WF.X.farms) delete f.ro; T.renderFarms(); assert.match(text($('#wfBody')), /Renewables Obligation is not in this data, so it is missing here, not zero/); assert.doesNotMatch(text($('#wfBody')), /Neither found|matched on Ofgem/);
+  assert.deepEqual(errors, []);
+  const q = await openPage({url: 'https://constraintiq.uk/?p=windfarms', cfd: true, farms: true, open: u => u.endsWith('/windfarms.json') ? {v: 0} : u.endsWith('/cfd.json') ? cfd : undefined});
+  await q.until(() => /did not load/.test(q.text(q.$('#wfBody')))); assert.ok(q.$('[data-wfv="retry"]'));
 });
 
 test('saved days: the dashboard opens on the copy the daily job keeps, with the same figures and nothing fetched from Elexon', async () => {
