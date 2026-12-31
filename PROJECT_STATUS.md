@@ -2,7 +2,11 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 29 December 2026, with the slogan.
+Last updated: 31 December 2026, with the sitemap.
+
+**The sitemap (31 December 2026):** `/sitemap.xml` now lists every menu page by its own address, 19 more than before (Wind
+subsidies, Compare wind farms, Case study, Wasted wind, Gas link and others). A new page is listed once it has its title in `META`.
+Outstanding: Google picks the new addresses up in its own time; Search Console has not been checked.
 
 **The slogan (29 December 2026):** "See where Britain's grid runs out of room." is Home's headline and is on the picture shown
 when a link to Home is shared, which was the latest day's card (that card stays on links to a day). The Google title is
