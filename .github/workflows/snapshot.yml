@@ -86,6 +86,12 @@ jobs:
         continue-on-error: true
         timeout-minutes: 5
         run: node scripts/cfd-daily.mjs snap/cfd.json
+      # each wind farm's settled output, wind turned down and what NESO paid, for Compare wind farms; it needs the saved days
+      # made above and asks Elexon only for days it does not have
+      - name: Compare wind farms
+        continue-on-error: true
+        timeout-minutes: 8
+        run: node scripts/windfarms-daily.mjs snap/windfarms.json
       # the plain copies of five pages, read from the page itself on the files made above, so it comes last
       - name: Plain pages
         continue-on-error: true
