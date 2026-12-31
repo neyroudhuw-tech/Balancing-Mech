@@ -8482,14 +8482,14 @@ test('bill outlook: this year is Ofgem\'s cap, later years follow hand-worked su
   // balancing 2027/28: £33.07 for 43.4% of use and £28.75 for 56.6%, raised for losses by Ofgem's 15.556 and 14.130 against 13.74 and 12.49
   const loss = q([15.556, 15.556, 14.13, 14.13]) / q([13.74, 13.74, 12.49, 12.49]), bal = (33.07 * .434 + 28.75 * .566) * loss * 2.5;
   close(X(M[1]).cons + X(M[1]).balother, bal, .01, 'balancing 2027/28'); close(X(M[1]).cons / bal, 3595.6 / (3595.6 + 1141.2 + 985.2 + 2403.6 + 52), 1e-5, 'share that is constraints');
-  // Sizewell C in 2031/32: £1.8bn over 262.7 TWh
-  close(X(M[5]).rab, 1.8e3 / 262.7 * loss * 2.5, .01, 'Sizewell C'); assert.ok(M.every(r => X(r).rab >= X(M[0]).rab - 1e-9), 'never below today\'s levy');
+  // Sizewell C in 2031/32: £1.849bn over 262.7 TWh
+  close(X(M[5]).rab, 1.849e3 / 262.7 * loss * 2.5, .01, 'Sizewell C'); assert.ok(M.every(r => X(r).rab >= X(M[0]).rab - 1e-9), 'never below today\'s levy');
   // constraints 2030/31: three quarters of 2030 and one of 2031, from 2025 prices
   const c30 = 1.031 * 1.034 * 1.021 * 1.021 * 1.02, c31 = c30 * 1.02;
   close(X(M[4]).cons, (6.9 * c30 * .75 + 1.9 * c31 * .25) * 1e3 / 266.71 * loss * 2.5, .01, 'constraints 2030/31');
   // high gas from 2028/29: £2 on power for £1 on gas, and contracts pay back
   const H = run({c: 'high'}), g = 1.034 * 1.031 * 1.034 * 1.021 * (122 * .75 + 121 * 1.021 * .25); close(H[2].price, 70 + 2 * (g - 70) / 2.93071, .01, 'high price');
-  close(X(M[2]).cfd - X(H[2]).cfd, 42.44 * 4 / 3 * (H[2].price - 70) / 262.7 * loss * 2.5, .01, 'contracts move the other way');
+  close(X(M[2]).cfd - X(H[2]).cfd, 84.3 * (H[2].price - 70) / 262.7 * loss * 2.5, .01, 'contracts move the other way');
   // the choices
   const S = run({spread: true}); close((X(M[1]).balother - X(S[1]).balother) , 2403.6 * .8 / 266.71 * loss * 2.5, .01, 'spread'); close(X(S[3]).balother - X(M[3]).balother, 2403.6 / 5 / 266.71 * loss * 2.5, .01, 'spread later');
   const L = run({late: true}); assert.deepEqual(L.slice(0, 4).map(r => r.bill), M.slice(0, 4).map(r => r.bill)); close(X(L[5]).cons, (6.9 * c31 * .75 + 1.9 * c31 * 1.02 * .25) * 1e3 / 266.71 * loss * 2.5, .01, 'a year late');

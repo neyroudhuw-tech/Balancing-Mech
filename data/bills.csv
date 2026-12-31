@@ -18,13 +18,13 @@ bal_volume,,TWh,,,266.71,,,,,,neso-bsuos,Electricity use the charge is spread ov
 thermal,low,GBP bn,calendar 2025 prices,,3.9,2.6,2.6,4.2,0.6,1.1,neso-thermal,Falling Behind pathway; 2027 is NESO's year-ahead forecast
 thermal,mid,GBP bn,calendar 2025 prices,,3.9,3.9,4.1,6.9,1.9,3.3,neso-thermal,Holistic Transition pathway
 thermal,high,GBP bn,calendar 2025 prices,,3.9,4.0,4.6,7.7,2.2,2.9,neso-thermal,Electric Engagement pathway
-levy_ro,,GBP bn,cash,8.5,6.6,6.7,6.6,6.4,6.0,,obr-levies,Renewables Obligation
-levy_cfd,,GBP bn,cash,1.1,1.5,3.2,4.0,4.1,4.2,,obr-levies,Contracts for Difference
-levy_cm,,GBP bn,cash,2.8,3.6,3.7,2.9,3.0,3.7,,obr-levies,Capacity Market
-levy_whd,,GBP bn,cash,1.2,1.0,1.0,1.0,1.0,0,,obr-levies,Warm Home Discount; the law ends in March 2031
-levy_rab,,GBP bn,cash,0.7,0.9,1.3,1.4,1.6,1.8,,obr-levies,Sizewell C levy (nuclear Regulated Asset Base)
-levy_total,,GBP bn,cash,14.3,13.7,16.1,16.0,16.2,16.0,,obr,Environmental levies in all (Table A.5)
+levy_ro,,GBP bn,cash,8.465,6.644,6.719,6.595,6.383,6.043,,obr-levies,Renewables Obligation
+levy_cfd,,GBP bn,cash,1.055,1.465,3.236,3.975,4.064,4.155,,obr-levies,Contracts for Difference
+levy_cm,,GBP bn,cash,2.793,3.611,3.673,2.887,2.959,3.733,,obr-levies,Capacity Market
+levy_whd,,GBP bn,cash,1.151,0.971,0.972,0.975,0.976,0,,obr-levies,Warm Home Discount; the law ends in March 2031
+levy_rab,,GBP bn,cash,0.745,0.881,1.278,1.354,1.626,1.849,,obr-levies,Sizewell C levy (nuclear Regulated Asset Base)
+levy_total,,GBP bn,cash,14.302,13.736,16.075,16.002,16.236,16.015,,obr,Environmental levies in all (Table 4.20); includes the levy on gas
 cfd_lccc,low,GBP m,cash,,372,,,,,,lccc,"Three quarters, July 2027 to March 2028, LCCC's low payments case (47, 96, 229)"
 cfd_lccc,high,GBP m,cash,,2142,,,,,,lccc,"The same three quarters, LCCC's high payments case (535, 875, 733)"
-cfd_volume,,TWh,,,,42.44,,,,,lccc,"Three quarters, April to December 2028, base case (12.19, 12.60, 17.65)"
+cfd_volume,,TWh,,,,84.3,102.4,109.9,116.3,,obr-levies,Power OBR expects under these contracts (Table 4.21)
 levy_volume,,TWh,,262.7,,,,,,,lccc,Eligible demand over the four quarters of 2026/27

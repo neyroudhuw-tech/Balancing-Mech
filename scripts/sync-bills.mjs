@@ -36,7 +36,7 @@ export function buildBlock(base, rows, sources, eol = '\n') {
   for (const s of Object.keys(src)) if (!used.has(s)) problems.push(`source ${s}: not used`);
   // OBR's levies, with the smaller ones it lists beside these, must come to its published total within rounding
   const L = ['ro', 'cfd', 'cm', 'whd', 'rab'];
-  if (d.levy_total) YEARS.slice(0, 6).forEach((y, i) => { const t = L.reduce((a, k) => a + (d['levy_' + k]?.[i] || 0), 0); if (Math.abs(t - d.levy_total[i]) > .45) problems.push(`levies in ${y}: £${t.toFixed(1)}bn against OBR's total of £${d.levy_total[i]}bn`); });
+  if (d.levy_total) YEARS.slice(0, 6).forEach((y, i) => { const t = L.reduce((a, k) => a + (d['levy_' + k]?.[i] || 0), 0); if (Math.abs(t - d.levy_total[i]) > .26) problems.push(`levies in ${y}: £${t.toFixed(1)}bn against OBR's total of £${d.levy_total[i]}bn`); });
   return {js: 'const BILLS=' + JSON.stringify({base: B, d, src}) + ';' + eol, problems, n: rows.length};
 }
 
