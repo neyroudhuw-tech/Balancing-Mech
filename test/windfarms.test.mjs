@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {readFarms, farmDay, quiet, V} from '../scripts/windfarms-daily.mjs';
+import {readFarms, readRo, farmDay, quiet, V} from '../scripts/windfarms-daily.mjs';
 
 test('the list of wind farms: every unit once, every size and kind given', () => {
   const F = readFarms(readFileSync(new URL('../data/wind-farms.csv', import.meta.url), 'utf8'));
@@ -11,6 +11,12 @@ test('the list of wind farms: every unit once, every size and kind given', () =>
   const h = 'wind_farm,units,mw,mw_from,kind\n';
   assert.throws(() => readFarms(h + 'A,U-1,10,NESO,onshore\nB,U-1,10,NESO,onshore'), /listed twice/);
   assert.throws(() => readFarms(h + 'A,U-1,0,NESO,onshore'), /not complete/); assert.throws(() => readFarms(h + 'A,U-1,10,NESO,'), /not complete/);
+});
+test('the Renewables Obligation rows: a farm on the list, once, with a rate and an end date', () => {
+  const h = 'wind_farm,rocs_per_mwh,ends\n';
+  assert.deepEqual(readRo(h + 'A,1.8,2035-03-31', ['A', 'B']), {A: {r: 1.8, to: '2035-03-31'}});
+  assert.throws(() => readRo(h + 'C,1,2035-03-31', ['A']), /not in wind-farms/); assert.throws(() => readRo(h + 'A,1,2035-03-31\nA,1,2035-03-31', ['A']), /twice/);
+  assert.throws(() => readRo(h + 'A,,2035-03-31', ['A']), /not complete/); assert.throws(() => readRo(h + 'A,1,', ['A']), /not complete/);
 });
 test('a farm\'s day: units added up, a missing reading leaves the day out, and so does one above the connection', () => {
   const f = {units: ['A', 'B'], mw: 100}, R = {A: {1: 20, 2: 10}, B: {1: 25, 2: -1}};

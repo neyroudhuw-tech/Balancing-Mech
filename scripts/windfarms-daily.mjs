@@ -5,6 +5,7 @@
 //   node scripts/windfarms-daily.mjs <windfarms.json> [folder of saved days]
 //
 // The list of wind farms, their balancing units and the size of their grid connection is data/wind-farms.csv, kept by hand.
+// Renewables Obligation certificates per MWh and the day support ends come from data/wind-ro.csv.
 // Output is Elexon's metered volume by unit (B1610), settled runs only: in the early run (II) a unit whose reading has not
 // arrived is published as zero. Even in a settled run a farm's day is left out (null), with the reason in `out`, where
 //   'none'  a unit has no reading, or reads exactly zero all day, while it planned 5 MWh or more after NESO's instructions
@@ -39,6 +40,17 @@ export function readFarms(text) {
     for (const u of units) { if (seen.has(u)) throw new Error(`wind-farms.csv: ${u} is listed twice`); seen.add(u); }
     return {n: r.wind_farm, units, mw, from: r.mw_from, kind: r.kind};
   });
+}
+// the Renewables Obligation, from data/wind-ro.csv: {farm: {r: certificates a MWh, to: the day support ends}}
+export function readRo(text, names) {
+  const X = {};
+  for (const r of parseCsv(text)) {
+    const v = +r.rocs_per_mwh;
+    if (!names.includes(r.wind_farm) || X[r.wind_farm]) throw new Error(`wind-ro.csv: ${r.wind_farm} is not in wind-farms.csv, or is listed twice`);
+    if (!(v > 0 && v <= 5) || !/^20\d\d-\d\d-\d\d$/.test(r.ends)) throw new Error(`wind-ro.csv: ${r.wind_farm} is not complete`);
+    X[r.wind_farm] = {r: v, to: r.ends};
+  }
+  return X;
 }
 // one farm's day from its units' readings: {unit: {half-hour: MWh}}, with the units that must be left out
 export function farmDay(f, R, bad) {
@@ -82,11 +94,17 @@ async function planned(D, units) {
 }
 async function main(file, dir) {
   const read = f => JSON.parse(readFileSync(f, 'utf8')), F = readFarms(readFileSync(new URL('../data/wind-farms.csv', import.meta.url), 'utf8'));
+  const RF = new URL('../data/wind-ro.csv', import.meta.url), RO = existsSync(RF) ? readRo(readFileSync(RF, 'utf8'), F.map(f => f.n)) : {};
+  const withRo = L => L.map(({ro, ...f}) => RO[f.n] ? {...f, ro: RO[f.n]} : f);
   const list = JSON.stringify(F), was = existsSync(file) ? read(file) : null, same = was?.v === V && JSON.stringify(was.farms.map(({n, units, mw, from, kind}) => ({n, units, mw, from, kind}))) === list;
   const have = new Set(same ? was.days : []), saved = D => existsSync(join(dir, 'full', D + '.json')), today = new Date().toISOString().slice(0, 10);
   const from = same && was.days.length ? was.days.at(-1) : FROM, ok = await settled(from, shift(today, -10));
   const days = [...ok].filter(D => D >= FROM && !have.has(D) && saved(D)).sort();
-  if (!days.length) { console.log(`Wind farms: nothing new since ${was?.b}`); return; }
+  if (!days.length) {
+    const L = same ? withRo(was.farms) : null;
+    if (L && JSON.stringify(L) !== JSON.stringify(was.farms)) writeFileSync(file, JSON.stringify({...was, farms: L}));
+    console.log(`Wind farms: nothing new since ${was?.b}`); return;
+  }
   const units = F.flatMap(f => f.units), mine = new Set(units), R = await readings(days, units), out = same ? was.out : [], D0 = F.map((f, i) => same ? was.farms[i].d : []), pk = F.map((f, i) => same ? was.farms[i].pk : 0);
   const lost = units.filter(u => days.every(D => !R[D][u])); if (lost.length) console.log(`No meter readings for: ${lost.join(', ')}`);
   await jobs(days, 4, async D => {
@@ -96,7 +114,7 @@ async function main(file, dir) {
   });
   const by = (x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0, ref = new Map(read(join(dir, 'ref.json')).u.map(r => [r[0], stationKey(r[1] || r[0])]));
   const all = [...have, ...days].sort(), farms = F.map((f, i) => ({...f, k: ref.get(f.units[0]) || null, pk: pk[i], d: D0[i].sort(by)}));
-  writeFileSync(file, JSON.stringify({v: V, made: new Date().toISOString().slice(0, 16) + 'Z', a: all[0], b: all.at(-1), days: all, farms, out: out.sort(by)}));
+  writeFileSync(file, JSON.stringify({v: V, made: new Date().toISOString().slice(0, 16) + 'Z', a: all[0], b: all.at(-1), days: all, farms: withRo(farms), out: out.sort(by)}));
   const late = (Date.now() - Date.parse(all.at(-1) + 'T12:00Z')) / 864e5; if (late > 45) warn(`Wind farms: the latest settled meter readings are for ${all.at(-1)}`);
   console.log(`Wind farms: ${farms.length}, ${all[0]} to ${all.at(-1)} (${all.length} days, ${days.length} new); ${out.length} farm-days left out`);
 }
