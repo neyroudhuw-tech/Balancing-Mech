@@ -1372,3 +1372,16 @@ down, farm by farm and day by day since 1 October 2026. Also on each of those fa
 - No figure was found to be wrong, and nothing on the site changed. 310 of 310 tests pass.
 - Still open: the tests use made-up data, so they can't tell when a source changes what it sends; page layout in a real
   browser is checked by hand.
+
+## Compare wind farms (31 December 2026)
+
+A page that sets up to four of 141 wind farms (27 GW) side by side for the same dates: size, owner, contract price, metered
+output, load factor, wind turned down and what NESO paid, with totals by kind of support and a table of every farm.
+
+- 1 October to 7 December 2026: 13.77 TWh metered. Highest load factor Hornsea 1, 53%; largest share turned down Moray
+  East, 86%. 166 farm-days are left out for missing or doubled readings.
+- **The Renewables Obligation is not in it yet**: Ofgem's register can't be reached from the build environment, so the two
+  files (accredited stations and certificates, RO) have to be downloaded by hand. The page says it is missing.
+- Most wind farms' owners are not in the owner map, so they show as Not mapped.
+- `data/windfarms.json` is the copy used until the daily job has run.
+- Not checked: a real phone, the Windows app.

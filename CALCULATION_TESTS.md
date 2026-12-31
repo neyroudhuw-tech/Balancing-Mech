@@ -87,3 +87,5 @@ that is not in the repo:
 - Wind subsidies: the daily job against a separate Python sum of the same files, contract payments (−£22,629,467 net) and
   turn-down (1,231,519 MWh, −£24,255,343) the same; payments equal generation × (strike − market price) to £13; contract
   generation 96% to 99% of metered output at eight farms. `test/cfd.test.mjs` covers joined phases, blanks and repeats.
+- Compare wind farms: `test/windfarms.test.mjs` covers missing and doubled readings and the list of farms; the headless
+  `compare wind farms:` test works out load factor, share turned down, prices and support by hand for five made-up farms.

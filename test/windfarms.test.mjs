@@ -1,0 +1,26 @@
+// the daily job behind Compare wind farms: the list of farms, and which meter readings are left out
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {readFarms, farmDay, quiet, V} from '../scripts/windfarms-daily.mjs';
+
+test('the list of wind farms: every unit once, every size and kind given', () => {
+  const F = readFarms(readFileSync(new URL('../data/wind-farms.csv', import.meta.url), 'utf8'));
+  assert.ok(F.length > 130); assert.equal(new Set(F.map(f => f.n)).size, F.length);
+  assert.deepEqual(F.find(f => f.n === 'Seagreen').kind, 'offshore');
+  const h = 'wind_farm,units,mw,mw_from,kind\n';
+  assert.throws(() => readFarms(h + 'A,U-1,10,NESO,onshore\nB,U-1,10,NESO,onshore'), /listed twice/);
+  assert.throws(() => readFarms(h + 'A,U-1,0,NESO,onshore'), /not complete/); assert.throws(() => readFarms(h + 'A,U-1,10,NESO,'), /not complete/);
+});
+test('a farm\'s day: units added up, a missing reading leaves the day out, and so does one above the connection', () => {
+  const f = {units: ['A', 'B'], mw: 100}, R = {A: {1: 20, 2: 10}, B: {1: 25, 2: -1}};
+  assert.deepEqual(farmDay(f, R, new Set()), {m: 54, why: '', pk: 90});
+  assert.deepEqual(farmDay(f, R, new Set(['B'])), {m: null, why: 'none'});
+  assert.deepEqual(farmDay(f, {A: {1: 63}}, new Set()), {m: null, why: 'high'});
+  assert.deepEqual(quiet(['A', 'B', 'C'], {A: {1: 0, 2: 0}, B: {1: 0, 2: .1}}), ['A', 'C'], 'zero all day or no reading at all is looked at again');
+});
+test('the copy kept in the repository is one the page can read', () => {
+  const X = JSON.parse(readFileSync(new URL('../data/windfarms.json', import.meta.url), 'utf8'));
+  assert.equal(X.v, V); assert.equal(X.days[0], X.a); assert.equal(X.days.at(-1), X.b);
+  for (const f of X.farms) { assert.equal(f.d.length, X.days.length, f.n); assert.ok(f.k, f.n); }
+});
