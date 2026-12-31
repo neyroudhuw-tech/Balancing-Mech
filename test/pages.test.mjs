@@ -289,6 +289,16 @@ test('plain pages: five have an address of their own, in the sitemap and every f
   for (const p of ['/og/page/nothing.png', '/og/page/constructor.png']) assert.notEqual((await get(p)).res.status, 200, p);
 });
 
+test('sitemap: every menu page is listed once, by the address it gives as its own, and nothing private is', async () => {
+  const locs = [...new JSDOM((await get('/sitemap.xml')).text, {contentType: 'text/xml'}).window.document.querySelectorAll('loc')].map(x => x.textContent);
+  assert.equal(new Set(locs).size, locs.length, 'no address twice');
+  const own = []; for (const k of Object.keys(META)) own.push(seen((await get('/?p=' + k)).text).canon);
+  for (const c of own) assert.ok(locs.includes(c), c);
+  assert.deepEqual(locs.filter(l => l.includes('?')).sort(), own.filter(c => c.includes('?')).sort());
+  assert.ok(locs.includes('https://constraintiq.uk/?p=subsidies') && locs.includes('https://constraintiq.uk/?p=case'));
+  assert.ok(!locs.some(l => /admin|visitors|proxy|\/data\//.test(l)));
+});
+
 test('plain pages: every page in the menu has a title and description of its own', () => {
   const html = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8'), d = new JSDOM(html.replace(/<script[^]*?<\/script>/g, '')).window.document;
   const keys = [...d.querySelectorAll('#side a[data-key]')].map(a => a.dataset.key).filter(k => k !== 'home' && k !== 'admin');
