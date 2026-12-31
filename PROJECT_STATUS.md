@@ -4,7 +4,7 @@ Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
 Last updated: 31 December 2026, with Bill outlook.
 
-**Bill outlook (31 December 2026, waiting for the owner's go-ahead):** a new page shows one home's electricity bill each year to
+**Bill outlook (31 December 2026, approved and put live the same day):** a new page shows one home's electricity bill each year to
 2031/32, cost by cost, with the Sizewell C levy and grid constraints. An illustration from published forecasts. NESO's final balancing
 rates for 2027/28 (£33.07 and £28.75) replace its drafts across the site. OBR's levies were checked against its spreadsheet.
 
