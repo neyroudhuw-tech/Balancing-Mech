@@ -1,0 +1,9 @@
+id,name,date,url,licence,used_for
+ofgem,Ofgem: energy price cap workbooks (cap levels and annexes 2 to 4),2026-11-25,https://www.ofgem.gov.uk/energy-regulation/domestic-and-non-domestic/energy-pricing-rules/energy-price-cap/energy-price-cap-default-tariff-levels,Open Government Licence v3.0,Every cost in 2026/27
+obr,OBR: Economic and fiscal outlook,2026-10-28,https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/,Open Government Licence v3.0,"Inflation, the electricity price from 2028/29, and its gas price scenarios"
+obr-levies,"OBR: environmental levies by scheme, October 2026 forecast (Table 4.20)",2026-10-28,https://obr.uk/efo/economic-and-fiscal-outlook-october-2026/,Open Government Licence v3.0,"Renewables Obligation, Contracts for Difference, Capacity Market, Warm Home Discount and Sizewell C"
+neso-bsuos,NESO: final BSUoS tariffs for 2027/28,2026-12-29,https://www.neso.energy/document/392011/download,Published by NESO; figures quoted,"Balancing charges for 2027/28 and what is in them, and the 2027/28 electricity price"
+neso-thermal,NESO: thermal constraint cost update,2026-11,https://www.neso.energy/document/390091/download,Published by NESO; figures quoted,What grid constraints cost from 2028 to 2032
+neso-tnuos,NESO: five-year view of transmission charges,2026-10-30,https://www.neso.energy/october-2026-forecast-tnuos-tariffs-five-year-view-202728-203132-report-v10,Published by NESO; figures quoted,The national grid's charge to homes
+desnz-gas,DESNZ: fossil fuel price assumptions 2025,2026-01,https://assets.publishing.service.gov.uk/media/696939b3448fedc1eb424870/fossil-fuel-price-assumptions-2025.pdf,Open Government Licence v3.0,Low and high gas prices from 2028/29
+lccc,LCCC: levy forecasts,2026-12-16,https://dp.lowcarboncontracts.uk/dataset/advanced-forecast-ilr-tra,Open Government Licence v3.0,"Contract payments when prices are high or low, power under contract and the use the levies are spread over"

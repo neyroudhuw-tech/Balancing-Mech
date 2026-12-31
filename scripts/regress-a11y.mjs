@@ -19,7 +19,7 @@ const AXE = req.resolve('axe-core/axe.min.js'); // devDependency
 const OUT = process.argv[2] || 'regress-a11y';
 const D = process.argv[3] || new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10);
 const ONLY = (process.argv[4] || '').split(',').filter(Boolean), part = k => !ONLY.length || ONLY.includes(k);
-const PAGES = ['home', 'overview', 'live', 'day', 'forecasts', 'evidence', 'gaslink', 'wind', 'subsidies', 'windfarms', 'limits', 'case', 'checks', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'compare', 'builder', 'alerts', 'data', 'pro', 'about', 'admin'];
+const PAGES = ['home', 'overview', 'live', 'day', 'forecasts', 'evidence', 'gaslink', 'wind', 'subsidies', 'windfarms', 'limits', 'case', 'checks', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'bills', 'compare', 'builder', 'alerts', 'data', 'pro', 'about', 'admin'];
 const SLOW = ['europe', 'forecasts', 'insights', 'live'];
 await mkdir(OUT, {recursive: true});
 const srv = server().listen(0, '127.0.0.1');
@@ -104,7 +104,7 @@ if (part('perf')) {
   R.perf.firstLoad = await page.evaluate(() => ({longTasks: window.__lt.length, longestMs: Math.max(0, ...window.__lt), over1s: window.__lt.filter(x => x > 1000).length, nodes: document.getElementsByTagName('*').length, htmlKB: Math.round(document.documentElement.outerHTML.length / 1024)}));
   const heap = async () => { await cdp.send('HeapProfiler.collectGarbage'); const m = await cdp.send('Performance.getMetrics').catch(async () => { await cdp.send('Performance.enable'); return cdp.send('Performance.getMetrics'); }); const g = k => m.metrics.find(x => x.name === k)?.value; return {heapMB: +(g('JSHeapUsedSize') / 2 ** 20).toFixed(1), nodes: g('Nodes'), listeners: g('JSEventListeners')}; };
   await cdp.send('Performance.enable');
-  const keys = ['overview', 'day', 'siting', 'batteries', 'owners', 'area', 'data', 'guide', 'compare', 'builder', 'alerts', 'evidence', 'home'];
+  const keys = ['overview', 'day', 'siting', 'batteries', 'owners', 'area', 'data', 'guide', 'bills', 'compare', 'builder', 'alerts', 'evidence', 'home'];
   R.perf.rounds = [await heap()];
   for (let round = 1; round <= 5; round++) {
     for (const k of keys) { await page.evaluate(k => document.querySelector(`#side a[data-key="${k}"]`).click(), k); await page.waitForTimeout(400); }

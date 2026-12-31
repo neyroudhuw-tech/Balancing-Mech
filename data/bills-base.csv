@@ -1,0 +1,22 @@
+item,part,unit,q1,q2,q3,q4,from
+wholesale,mwh,GBP per MWh,93.1344,111.5511,120.4518,158.9307,"Ofgem cap, annex 2"
+timing,mwh,GBP per MWh,2.8708,-0.0983,8.9841,34.1132,"Ofgem cap, annex 2"
+cfd,mwh,GBP per MWh,14.5063,10.5383,6.857,2.9816,"Ofgem cap, annex 2"
+cm,mwh,GBP per MWh,15.8044,15.5081,15.377,15.377,Ofgem cap level
+index,mwh,GBP per MWh,76.6037,91.7516,99.1531,130.828,"Ofgem cap, annex 2"
+transmission,fixed,GBP a year,81.2366,81.2366,81.2366,81.2366,"Ofgem cap, annex 3"
+transmission,mwh,GBP per MWh,0.7549,0.7549,0.7548,0.7548,"Ofgem cap, annex 3"
+distribution,fixed,GBP a year,42.3869,42.3869,42.3869,42.3869,"Ofgem cap, annex 3"
+distribution,mwh,GBP per MWh,27.1096,27.1096,27.104,27.104,"Ofgem cap, annex 3"
+balancing,mwh,GBP per MWh,15.5564,15.5564,14.1296,14.1296,"Ofgem cap, annex 3"
+ro,mwh,GBP per MWh,8.1821,8.1821,8.1821,8.1821,"Ofgem cap, annex 4"
+fit,mwh,GBP per MWh,7.6983,7.6983,8.0501,8.0501,"Ofgem cap, annex 4"
+whd,fixed,GBP a year,3.4102,3.4102,3.4102,3.4102,"Ofgem cap, annex 4"
+whd,mwh,GBP per MWh,5.0062,5.0062,5.0062,5.0062,"Ofgem cap, annex 4"
+scot,mwh,GBP per MWh,0.4785,0.4785,0.4939,0.4939,"Ofgem cap, annex 4"
+ncc,mwh,GBP per MWh,1.2883,1.2883,1.0436,1.0436,"Ofgem cap, annex 4"
+rab,mwh,GBP per MWh,4.9609,4.7112,4.6341,4.6341,"Ofgem cap, annex 4"
+supplier,fixed,GBP a year,60.9391,60.9391,63.2343,63.2343,Ofgem cap level
+supplier,mwh,GBP per MWh,28.6837,30.8161,31.8526,33.828,Ofgem cap level
+margin,fixed,GBP a year,6.162,6.2025,6.3943,5.9795,Ofgem cap level
+margin,mwh,GBP per MWh,8.9599,9.5666,10.3016,12.2755,Ofgem cap level

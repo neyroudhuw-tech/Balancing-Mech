@@ -1,0 +1,30 @@
+key,case,unit,basis,2026,2027,2028,2029,2030,2031,2032,source,note
+cpi_year,,percent,,3.3,3.1,2.0,2.1,2.0,2.0,,obr,CPI inflation by financial year (October 2026 forecast)
+cpi_cal,,percent,calendar,3.1,3.4,2.1,2.1,2.0,2.0,2.0,obr,CPI inflation by calendar year; 2032 is not published and takes 2031's
+desnz_basis,,percent,,3.4,,,,,,,obr,"Inflation from 2024 to 2025, to bring DESNZ's 2024 prices to 2025"
+price,mid,GBP per MWh,cash,,137.95,70,70,70,70,,neso-bsuos obr,"2027/28: forward prices NESO used for its final BSUoS tariffs, 1 to 7 December 2026 (143.4 April to September, 132.5 October to March). Then OBR: under 70 from mid-2028, taken as 70"
+gas_obr,low,pence a therm,cash,,61.6,,,,,,obr,"Orderly recovery scenario, read from the line in Chart 7.10"
+gas_obr,high,pence a therm,cash,,178,,,,,,obr,"Severe shock scenario, read from the line in Chart 7.10"
+gas_desnz,low,pence a therm,calendar 2024 prices,,44,43,43,42,41,41,desnz-gas,Assumption A; 2032 takes 2031's
+gas_desnz,high,pence a therm,calendar 2024 prices,,124,122,121,120,119,119,desnz-gas,Assumption C; 2032 takes 2031's
+tdr,,GBP a home a day,cash,,0.275932,0.319460,0.356025,0.376877,0.387289,,neso-tnuos,Transmission residual for homes
+loc,,pence per kWh,cash,,0.46,0.45,0.46,0.58,0.58,,neso-tnuos,Average locational tariff for homes and small businesses
+bal_cons,,GBP m,cash,1791.2,3595.6,,,,,,neso-bsuos,"Grid constraints behind the tariffs. 2026/27: NESO gives no split of the 2,775.0 it set tariffs on, so it is split as that year's actual costs were (3,420.7 of 5,299.6)"
+bal_other,,GBP m,cash,983.8,1141.2,,,,,,neso-bsuos,Other balancing costs behind the tariffs; 2026/27 split as above
+bal_internal,,GBP m,cash,797.8,985.2,,,,,,neso-bsuos,NESO's own costs recovered through BSUoS
+bal_catch,,GBP m,cash,-139.3,2403.6,,,,,,neso-bsuos,"What earlier years over-recovered (below zero) or fell short by; 2,403.6 is the 2026/27 shortfall, collected in 2027/28"
+bal_misc,,GBP m,cash,-12.2,52.0,,,,,,neso-bsuos,Other adjustments in the tariffs
+bal_volume,,TWh,,,266.71,,,,,,neso-bsuos,Electricity use the charge is spread over
+thermal,low,GBP bn,calendar 2025 prices,,3.9,2.6,2.6,4.2,0.6,1.1,neso-thermal,Falling Behind pathway; 2027 is NESO's year-ahead forecast
+thermal,mid,GBP bn,calendar 2025 prices,,3.9,3.9,4.1,6.9,1.9,3.3,neso-thermal,Holistic Transition pathway
+thermal,high,GBP bn,calendar 2025 prices,,3.9,4.0,4.6,7.7,2.2,2.9,neso-thermal,Electric Engagement pathway
+levy_ro,,GBP bn,cash,8.5,6.6,6.7,6.6,6.4,6.0,,obr-levies,Renewables Obligation
+levy_cfd,,GBP bn,cash,1.1,1.5,3.2,4.0,4.1,4.2,,obr-levies,Contracts for Difference
+levy_cm,,GBP bn,cash,2.8,3.6,3.7,2.9,3.0,3.7,,obr-levies,Capacity Market
+levy_whd,,GBP bn,cash,1.2,1.0,1.0,1.0,1.0,0,,obr-levies,Warm Home Discount; the law ends in March 2031
+levy_rab,,GBP bn,cash,0.7,0.9,1.3,1.4,1.6,1.8,,obr-levies,Sizewell C levy (nuclear Regulated Asset Base)
+levy_total,,GBP bn,cash,14.3,13.7,16.1,16.0,16.2,16.0,,obr,Environmental levies in all (Table A.5)
+cfd_lccc,low,GBP m,cash,,372,,,,,,lccc,"Three quarters, July 2027 to March 2028, LCCC's low payments case (47, 96, 229)"
+cfd_lccc,high,GBP m,cash,,2142,,,,,,lccc,"The same three quarters, LCCC's high payments case (535, 875, 733)"
+cfd_volume,,TWh,,,,42.44,,,,,lccc,"Three quarters, April to December 2028, base case (12.19, 12.60, 17.65)"
+levy_volume,,TWh,,262.7,,,,,,,lccc,Eligible demand over the four quarters of 2026/27
