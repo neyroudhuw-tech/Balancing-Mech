@@ -6,6 +6,7 @@
 //
 // The list of wind farms, their balancing units and the size of their grid connection is data/wind-farms.csv, kept by hand.
 // Renewables Obligation certificates per MWh and the day support ends come from data/wind-ro.csv.
+// A farm's day is [date, MWh metered, MWh turned down, £ from NESO], and the MWh of its ro_units where it has them.
 // Output is Elexon's metered volume by unit (B1610), settled runs only: in the early run (II) a unit whose reading has not
 // arrived is published as zero. Even in a settled run a farm's day is left out (null), with the reason in `out`, where
 //   'none'  a unit has no reading, or reads exactly zero all day, while it planned 5 MWh or more after NESO's instructions
@@ -22,14 +23,13 @@ export const V = 1, FROM = '2026-10-01', MIN = 5, HIGH = 1.25;
 const API = 'https://data.elexon.co.uk/bmrs/api/v1', PROBE = ['T_DRAXX-1', 'T_SGRWO-1'];
 const r1 = v => Math.round(v * 10) / 10, shift = (D, n) => new Date(Date.parse(D + 'T12:00Z') + n * 864e5).toISOString().slice(0, 10);
 
+export function csvLine(line) {
+  const c = []; let s = '', q = false;
+  for (let i = 0; i < line.length; i++) { const x = line[i]; if (q) { if (x === '"') { if (line[i + 1] === '"') { s += x; i++; } else q = false; } else s += x; } else if (x === '"') q = true; else if (x === ',') { c.push(s); s = ''; } else s += x; }
+  c.push(s); return c;
+}
 export function parseCsv(t) {
-  const rows = [];
-  for (const line of t.replace(/\r/g, '').trim().split('\n')) {
-    const c = []; let s = '', q = false;
-    for (let i = 0; i < line.length; i++) { const x = line[i]; if (q) { if (x === '"') { if (line[i + 1] === '"') { s += x; i++; } else q = false; } else s += x; } else if (x === '"') q = true; else if (x === ',') { c.push(s); s = ''; } else s += x; }
-    c.push(s); rows.push(c);
-  }
-  const h = rows.shift(); return rows.map(r => Object.fromEntries(h.map((k, i) => [k, r[i] ?? ''])));
+  const rows = t.replace(/\r/g, '').trim().split('\n').map(csvLine), h = rows.shift(); return rows.map(r => Object.fromEntries(h.map((k, i) => [k, r[i] ?? ''])));
 }
 // the list, checked: every unit once, every size above zero
 export function readFarms(text) {
@@ -38,17 +38,19 @@ export function readFarms(text) {
     const units = r.units.split(' ').filter(Boolean), mw = +r.mw;
     if (!r.wind_farm || !units.length || !(mw > 0) || !/^(on|off)shore$/.test(r.kind)) throw new Error(`wind-farms.csv: ${r.wind_farm || 'a row with no name'} is not complete`);
     for (const u of units) { if (seen.has(u)) throw new Error(`wind-farms.csv: ${u} is listed twice`); seen.add(u); }
-    return {n: r.wind_farm, units, mw, from: r.mw_from, kind: r.kind};
+    // where only some of a farm's units earn certificates, those
+    const ru = (r.ro_units || '').split(' ').filter(Boolean); if (ru.some(u => !units.includes(u))) throw new Error(`wind-farms.csv: ${r.wind_farm}'s ro_units are not its units`);
+    return {n: r.wind_farm, units, mw, from: r.mw_from, kind: r.kind, ...(ru.length ? {ru} : {})};
   });
 }
-// the Renewables Obligation, from data/wind-ro.csv: {farm: {r: certificates a MWh, to: the day support ends}}
+// the Renewables Obligation, from data/wind-ro.csv: {farm: {r: certificates a MWh, to: the day support ends, to2: the last such day where phases differ}}
 export function readRo(text, names) {
   const X = {};
   for (const r of parseCsv(text)) {
     const v = +r.rocs_per_mwh;
     if (!names.includes(r.wind_farm) || X[r.wind_farm]) throw new Error(`wind-ro.csv: ${r.wind_farm} is not in wind-farms.csv, or is listed twice`);
     if (!(v > 0 && v <= 5) || !/^20\d\d-\d\d-\d\d$/.test(r.ends)) throw new Error(`wind-ro.csv: ${r.wind_farm} is not complete`);
-    X[r.wind_farm] = {r: v, to: r.ends};
+    X[r.wind_farm] = {r: v, to: r.ends, ...(r.ends_last && r.ends_last !== r.ends ? {to2: r.ends_last} : {})};
   }
   return X;
 }
@@ -58,7 +60,7 @@ export function farmDay(f, R, bad) {
   const h = {}; let m = 0;
   for (const u of f.units) for (const [sp, v] of Object.entries(R[u] || {})) { h[sp] = (h[sp] || 0) + v; m += v; }
   if (Object.values(h).some(v => v * 2 > f.mw * HIGH)) return {m: null, why: 'high'};
-  return {m: r1(m), why: '', pk: Math.max(0, ...Object.values(h)) * 2};
+  return {m: r1(m), why: '', ...(f.ru ? {ro: r1(f.ru.reduce((a, u) => a + Object.values(R[u] || {}).reduce((s, v) => s + v, 0), 0))} : {}), pk: Math.max(0, ...Object.values(h)) * 2};
 }
 // units whose reading is missing or exactly zero all day: a real zero only where little or nothing was planned
 export const quiet = (units, R) => units.filter(u => !Object.values(R[u] || {}).some(v => v !== 0));
@@ -96,7 +98,7 @@ async function main(file, dir) {
   const read = f => JSON.parse(readFileSync(f, 'utf8')), F = readFarms(readFileSync(new URL('../data/wind-farms.csv', import.meta.url), 'utf8'));
   const RF = new URL('../data/wind-ro.csv', import.meta.url), RO = existsSync(RF) ? readRo(readFileSync(RF, 'utf8'), F.map(f => f.n)) : {};
   const withRo = L => L.map(({ro, ...f}) => RO[f.n] ? {...f, ro: RO[f.n]} : f);
-  const list = JSON.stringify(F), was = existsSync(file) ? read(file) : null, same = was?.v === V && JSON.stringify(was.farms.map(({n, units, mw, from, kind}) => ({n, units, mw, from, kind}))) === list;
+  const list = JSON.stringify(F), was = existsSync(file) ? read(file) : null, same = was?.v === V && JSON.stringify(was.farms.map(({n, units, mw, from, kind, ru}) => ({n, units, mw, from, kind, ru}))) === list;
   const have = new Set(same ? was.days : []), saved = D => existsSync(join(dir, 'full', D + '.json')), today = new Date().toISOString().slice(0, 10);
   const from = same && was.days.length ? was.days.at(-1) : FROM, ok = await settled(from, shift(today, -10));
   const days = [...ok].filter(D => D >= FROM && !have.has(D) && saved(D)).sort();
@@ -110,7 +112,7 @@ async function main(file, dir) {
   await jobs(days, 4, async D => {
     const down = turnedDown(read(join(dir, 'full', D + '.json')), u => mine.has(u)), z = quiet(units, R[D]), P = z.length ? await planned(D, z) : {};
     const bad = new Set(z.filter(u => P[u] == null ? !R[D][u] : P[u] - (down[u]?.[0] || 0) >= MIN));
-    F.forEach((f, i) => { const x = farmDay(f, R[D], bad), d = f.units.reduce((a, u) => down[u] ? [a[0] + down[u][0], a[1] + down[u][1]] : a, [0, 0]); if (x.why) out.push([D, f.n, x.why]); else pk[i] = Math.max(pk[i], r1(x.pk)); D0[i].push([D, x.m, r1(d[0]), Math.round(d[1])]); });
+    F.forEach((f, i) => { const x = farmDay(f, R[D], bad), d = f.units.reduce((a, u) => down[u] ? [a[0] + down[u][0], a[1] + down[u][1]] : a, [0, 0]); if (x.why) out.push([D, f.n, x.why]); else pk[i] = Math.max(pk[i], r1(x.pk)); D0[i].push([D, x.m, r1(d[0]), Math.round(d[1]), ...(f.ru ? [x.ro ?? null] : [])]); });
   });
   const by = (x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0, ref = new Map(read(join(dir, 'ref.json')).u.map(r => [r[0], stationKey(r[1] || r[0])]));
   const all = [...have, ...days].sort(), farms = F.map((f, i) => ({...f, k: ref.get(f.units[0]) || null, pk: pk[i], d: D0[i].sort(by)}));

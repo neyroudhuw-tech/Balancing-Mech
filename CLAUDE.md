@@ -92,6 +92,7 @@ node scripts/regress-journeys.mjs <folder> [date] [A,C]  # the user journeys (WP
 node scripts/regress-a11y.mjs <folder> [date] [parts]   # performance and accessibility (WP-033): axe on every page (desktop, dark, tablet, phone), speed, memory, slow and failed APIs, reload, keyboard, chart text
 node scripts/forecast-daily.mjs <forecasts.csv>   # forecast tomorrow and score earlier days (the daily job does this)
 npm run cfd -- <cfd.json> [folder of saved days]   # bring the wind farms' contract payments up to date (the daily job does this)
+npm run ro -- <accredited stations.csv> <certificates.csv>   # rebuild data/wind-ro.csv from Ofgem's two files (Renewables Obligation, downloaded by hand)
 npm run windfarms -- <windfarms.json> [folder of saved days]   # bring the wind farms' metered output and turn-down up to date (the daily job does this)
 npm run settled -- <settled.csv> [all]   # bring the settled system totals up to date (the daily job does this)
 npm run gaslink -- <gaslink.csv> [all]   # bring the Gas link page's daily prices up to date (the daily job does this)
@@ -702,12 +703,12 @@ Station key: `stationKey(ngu)` strips the trailing unit number (`SEAB-1` → `SE
 
 ## Compare wind farms
 
-- Page **Compare wind farms** (`#pgFarms`, `renderFarms`, `WF`, `wfLoad`, `wfRow`, `p=windfarms`, in Explained after Wind subsidies; December 2026): up to four (`WF_MAX`) of 141 wind farms side by side for the same dates, totals by kind of support, and every farm in one table. In links `farms=` (names as `wfId` makes them, joined by full stops) and `per=30`.
+- Page **Compare wind farms** (`#pgFarms`, `renderFarms`, `WF`, `wfLoad`, `wfRow`, `p=windfarms`, in Explained after Wind subsidies; December 2026): up to four (`WF_MAX`) of 145 wind farms side by side for the same dates, totals by kind of support, and every farm in one table. In links `farms=` (names as `wfId` makes them, joined by full stops) and `per=30`.
 - Data: `windfarms.json` on the `snapshots` branch (`WF_URLS`; else `data/windfarms.json` on `main`), kept by `scripts/windfarms-daily.mjs` (`snapshot.yml`, after Wind subsidies). Contract payments come from `CF` for the same dates, joined by balancing unit. **Bump `V` there and `WF_V` in the page when a rule changes.**
 - `data/wind-farms.csv` is kept by hand: units into farms, and size as the grid connection in NESO's TEC register (Elexon's registered capacity is wrong for several farms, so it is used only where the register has none). A change to it makes the job read every day again.
 - Output is B1610 in a settled run only (SF or later), about four weeks after the day. A farm's day is left out, never zero, where a unit has no reading or reads exactly zero with 5 MWh or more expected (`none`), or a half-hour is over 1.25 × the connection (`high`). Load factor is blank for a farm that has not reached two thirds of its connection (`WF_FULL`); a price per MWh needs 50 MWh (`WF_MIN`).
 - **Never add support and NESO's payment together, and never say why a farm bid what it did.**
-- **The Renewables Obligation (RO)**: the page is ready for it (a farm's `ro` `{r: certificates per MWh, to: end date}`; support is estimated as metered MWh × `r` × the year's buy-out price, `RO_BUY`), but the file does not carry it yet, and until it does the page says it is missing (`wfHasRo`). Add each April's buy-out price.
+- **The Renewables Obligation (RO)**: `data/wind-ro.csv`, one row per farm on it (92). Its `refs` (Ofgem's stations) are matched by hand; `scripts/build-ro.mjs` works out the rest from two files the owner downloads by hand from Ofgem's register, which refuses scripts (`npm run ro -- <stations.csv> <certificates.csv>`; RO, not REGO). The job copies the rate and end dates onto the farm (`ro` `{r, to, to2}`; `to2` where phases end on different days). Support is an estimate: metered MWh × `r` × the year's buy-out price (`RO_BUY`; **add each April's**, about February). Where only some of a farm's units earn certificates, `ro_units` in `wind-farms.csv` names them and the day's fifth figure is their MWh (Kilgallioch and Gordonbush, whose extensions came too late for the scheme). Check a rebuild against the meters: October and November 2026 came to within 0.3% over 89 farm-months. Run it again when support ends for the older farms (31 March 2027).
 - Product `windfarms` (group period, `need: 'wf'`), dataset `windfarms`, calculations `wf-lf` and `wf-ro`. Tests: the headless `compare wind farms:` test (`openPage({cfd: true, farms: true, open})`) and `test/windfarms.test.mjs`.
 
 ## Grid limits

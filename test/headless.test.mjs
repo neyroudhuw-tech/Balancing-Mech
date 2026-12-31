@@ -7992,7 +7992,8 @@ test('compare wind farms: side by side for the same dates, missing readings left
   const farm = (n, units, mw, x) => ({n, units, mw, from: 'NESO', kind: 'offshore', k: units[0].slice(2, 6), pk: mw, d: days.map(D => [D, 1200, 0, 0]), ...x});
   // Alpha has a contract paying; Beta certificates, 2 a MWh, and one day with no reading; Gamma a contract signed and never near full size; Delta neither
   const farms = [farm('Alpha <b>', ['T_SEAB-1'], 100, {d: days.map(D => [D, 1200, 400, 8000])}), farm('Beta', ['T_BETA-1'], 100, {ro: {r: 2, to: '2033-05-01'}, d: days.map((D, i) => [D, i === 5 ? null : 600, 600, -6000])}),
-    farm('Gamma', ['T_GAMM-1'], 100, {pk: 50, kind: 'onshore'}), farm('Delta', ['T_DELT-1'], 100, {}), farm('Épsilon Bay', ['T_EPSI-1'], 50, {})];
+    farm('Gamma', ['T_GAMM-1'], 100, {pk: 50, kind: 'onshore'}), farm('Delta', ['T_DELT-1'], 100, {}), farm('Épsilon Bay', ['T_EPSI-1'], 50, {}),
+    farm('Zeta', ['T_ZETA-1', 'T_ZETA-2'], 100, {ru: ['T_ZETA-1'], ro: {r: .97, to: '2031-06-30', to2: '2032-07-31'}, d: days.map(D => [D, 1000, 0, 0, 800])})];
   const cfd = {v: 1, made: 'x', src: 'x', a: days[0], b: days.at(-1), paidTo: iso(0), days: 40, missing: [], live: [{k: 'SEAB', n: 'Alpha', t: 'Offshore Wind', ids: ['A'], mw: 100, units: ['T_SEAB-1'], strike: [150, 150], d: days.map(D => [D, 1000, -5000, -5, 0, 0])}],
     signed: [{k: 'GAMM', n: 'Gamma', t: 'Onshore Wind', ids: ['G'], mw: 100, units: ['T_GAMM-1'], start: '2027-03-31', d: []}], rest: days.map(D => [D, 0, 0, 0]), hist: []};
   const file = {v: 1, made: 'x', a: days[0], b: days.at(-1), days, farms, out: []}, open = u => u.endsWith('/windfarms.json') ? file : u.endsWith('/cfd.json') ? cfd : undefined;
@@ -8001,6 +8002,7 @@ test('compare wind farms: side by side for the same dates, missing readings left
   assert.equal(a.lf, .5); assert.equal(a.sh, .25); assert.equal(a.pm, 20); assert.equal(a.spm, -5); assert.equal(a.s, -200000);
   assert.equal(b.n0, 39); assert.equal(b.g, 39 * 600); assert.equal(b.lf, .25); assert.equal(b.sh, .5); assert.equal(b.v, 40 * 600, 'turn-down counts every day'); assert.ok(Math.abs(b.spm - 2 * 69.34) < 1e-9); assert.ok(Math.abs(b.s - 39 * 600 * 2 * 69.34) < 1e-6);
   assert.ok(Number.isNaN(R('Gamma').lf)); assert.ok(Number.isNaN(R('Delta').s), 'no support found is missing, never zero');
+  const z = R('Zeta'); assert.ok(Math.abs(z.s - 40 * 800 * .97 * 69.34) < 1e-6, 'only the units with certificates'); assert.ok(Math.abs(z.spm - .8 * .97 * 69.34) < 1e-9);
   assert.deepEqual([a.sup, b.sup, R('Gamma').sup, R('Delta').sup], ['cfd', 'ro', 'signed', 'none']);
   const side = text($('#wfSide')), body = text($('#wfBody')); assert.match(side, /£150\.00 a MWh/); assert.match(side, /2 certificates a MWh/); assert.match(side, /Not yet at full size/); assert.match(side, /1 May 2033/);
   assert.match(body, /Beta, 1 of 40 days/); assert.match(body, /£69\.34 a certificate/); assert.equal($('#wfBody th b'), null, 'names are escaped');
@@ -8009,8 +8011,9 @@ test('compare wind farms: side by side for the same dates, missing readings left
   add('nowhere'); assert.match(text($('#wfMsg')), /No wind farm by that name/); add('epsilon'); assert.match(w.location.search, /farms=alpha-b\.beta\.gamma\.epsilon-bay/);
   assert.ok($('#wfIn').disabled); assert.ok($('[data-wft=delta]').disabled); assert.match(text($('#wfMsg')), /Remove one/); $('[data-wfdrop=beta]').click(); assert.ok(!$('[data-wft=delta]').disabled);
   // sorting, filter and dates
+  $('[data-wfdrop=gamma]').click(); $('[data-wft=zeta]').click(); assert.match(text($('#wfSide')), /0\.97 certificates a MWh, not for the extension/); assert.match(text($('#wfSide')), /In phases, 30 Jun(e)? 2031 to 31 Jul(y)? 2032/);
   $('[data-wfs=v]').click(); assert.match(text($('#wfTab tbody tr')), /Beta/); $('[data-wff=onshore]').click(); assert.equal($('#wfTab').querySelectorAll('tbody tr').length, 1); $('[data-wfv="30"]').click(); assert.match(w.location.search, /per=30/); assert.equal(R('Alpha <b>').n1, 30);
-  const P = T.PRODUCTS.find(x => x.id === 'windfarms'); assert.equal(P.summary.rows().length, 5); assert.equal(P.detail.rows().length, 150); assert.ok(Number.isNaN(P.summary.rows().find(r => r.wind_farm === 'Delta').support_gbp));
+  const P = T.PRODUCTS.find(x => x.id === 'windfarms'); assert.equal(P.summary.rows().length, 6); assert.equal(P.detail.rows().length, 180); assert.ok(Number.isNaN(P.summary.rows().find(r => r.wind_farm === 'Delta').support_gbp));
   // without certificates in the file the page says they are missing, not that a farm has none
   for (const f of T.WF.X.farms) delete f.ro; T.renderFarms(); assert.match(text($('#wfBody')), /Renewables Obligation is not in this data, so it is missing here, not zero/); assert.doesNotMatch(text($('#wfBody')), /Neither found|matched on Ofgem/);
   assert.deepEqual(errors, []);

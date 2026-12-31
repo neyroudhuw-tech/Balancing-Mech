@@ -1,142 +1,146 @@
-wind_farm,units,mw,mw_from,kind
-Hornsea 1,T_HOWAO-1 T_HOWAO-2 T_HOWAO-3,1200,Hornsea Power Station 1A + Hornsea Power Station 1B + Hornsea Power Station 1C,offshore
-Hornsea 2,T_HOWBO-1 T_HOWBO-2 T_HOWBO-3,1320,Hornsea Power Station 2A + Hornsea Power Station 2B + Hornsea Power Station 2C,offshore
-Walney 1,T_WLNYW-1,182,Walney I Offshore Wind Farm,offshore
-Walney 2,T_WLNYO-2,182,Walney II Offshore Wind Farm,offshore
-Walney Extension,T_WLNYO-3 T_WLNYO-4,660,Walney 3 Offshore Wind Farm + Walney 4 Offshore Wind Farm,offshore
-East Anglia One,T_EAAO-1 T_EAAO-2,680,East Anglia One,offshore
-Dogger Bank A,T_DBAWO-1 T_DBAWO-2 T_DBAWO-3 T_DBAWO-4 T_DBAWO-5,1200,Dogger Bank Project A,offshore
-Dogger Bank B,T_DBBWO-1 T_DBBWO-2 T_DBBWO-3 T_DBBWO-4 T_DBBWO-5,1200,Dogger Bank Project 4 (Dogger Bank B),offshore
-Sofia,T_SOFOW-11 T_SOFOW-12 T_SOFOW-21 T_SOFOW-22,1320,Sofia Offshore Wind Farm,offshore
-London Array,T_LARYW-1 T_LARYW-2 T_LARYW-3 T_LARYW-4,630,London Array Offshore Wind Farm,offshore
-Race Bank,T_RCBKO-1 T_RCBKO-2,565,Race Bank Wind Farm,offshore
-Greater Gabbard,T_GRGBW-1 T_GRGBW-2 T_GRGBW-3,500,Greater Gabbard Offshore Wind Farm,offshore
-Galloper,T_GANW-11 T_GANW-13 T_GANW-22 T_GANW-24,348,Galloper Wind Farm,offshore
-Gwynt y Môr,T_GYMR-15 T_GYMR-17 T_GYMR-26 T_GYMR-28,574,Gwynt Y Mor Offshore Wind Farm,offshore
-Triton Knoll,T_TKNEW-1 T_TKNWW-1,824,Triton Knoll Offshore Wind Farm,offshore
-Seagreen,T_SGRWO-1 T_SGRWO-2 T_SGRWO-3 T_SGRWO-4 T_SGRWO-5 T_SGRWO-6,1075,Seagreen 1 Offshore Wind Farm,offshore
-Beatrice,T_BEATO-1 T_BEATO-2 T_BEATO-3 T_BEATO-4,588,Beatrice Wind Farm,offshore
-Rampion,T_RMPNO-1 T_RMPNO-2,400,Rampion Offshore Wind Farm,offshore
-West of Duddon Sands,T_WDNSO-1 T_WDNSO-2,382,West of Duddon Sands Offshore Wind Farm,offshore
-Dudgeon,T_DDGNO-1 T_DDGNO-2 T_DDGNO-3 T_DDGNO-4,400,Dudgeon Offshore Wind Farm,offshore
-Sheringham Shoal,T_SHRSW-1 T_SHRSW-2,315,Sheringham Shoal Offshore Wind Farm,offshore
-Lincs,T_LNCSW-1 T_LNCSW-2,265,Lincs Offshore Wind Farm,offshore
-Neart na Gaoithe,T_NNGAO-1 T_NNGAO-2,448,Neart Na Gaoithe Offshore Wind Farm,offshore
-Moray East,T_MOWEO-1 T_MOWEO-2 T_MOWEO-3,900,Moray East Offshore Wind Farm,offshore
-Moray West,T_MOWWO-1 T_MOWWO-2 T_MOWWO-3 T_MOWWO-4,860,Moray West Offshore Windfarm,offshore
-Westermost Rough,T_WTMSO-1,206.5,Westermost Rough Offshore Wind Farm,offshore
-Thanet,T_THNTO-1 T_THNTO-2,300,Thanet Offshore Wind Farm,offshore
-Humber Gateway,T_HMGTO-1 T_HMGTO-2,220,Humber Gateway Offshore Wind Farm,offshore
-Burbo Bank Extension,T_BRBEO-1,258,Burbo Bank Extension Offshore Wind Farm,offshore
-Burbo Bank,E_BURBO,90,Burbo Bank Offshore Wind Farm,offshore
-Gunfleet Sands,T_GNFSW-1 T_GNFSW-2,163.9,Gunfleet Sands Offshore Wind Farm + Gunfleet Sands II Offshore Wind Farm,offshore
-Ormonde,T_OMNDW-1,150,Ormonde Offshore Wind Farm,offshore
-Barrow,T_BOWLW-1,90,Barrow Offshore Wind Farm,offshore
-Robin Rigg,T_RREW-1 T_RRWW-1,178,Robin Rigg East Offshore Wind Farm + Robin Rigg West Offshore Wind Farm,offshore
-Aberdeen Bay,T_ABRBO-1,95.5,Aberdeen Offshore Wind Farm,offshore
-Kincardine,E_KINCW-1,49.6,Kincardine Offshore Wind Farm,offshore
-Hywind Scotland,E_HYWDW-1,30,Hywind Wind Farm,offshore
-Whitelee,T_WHILW-1,305,Whitelee,onshore
-Whitelee Extension,T_WHILW-2,206,Whitelee Extension,onshore
-Clyde,T_CLDCW-1 T_CLDNW-1 T_CLDSW-1,503.3,Clyde North + Clyde South,onshore
-Kilgallioch and extension,T_KLGLW-1 T_KLGLW-2,274,Kilgallioch Wind Farm,onshore
-Stronelairg,T_STLGW-1 T_STLGW-2 T_STLGW-3,227.8,Stronelairg,onshore
-Viking,T_VKNGW-1 T_VKNGW-2 T_VKNGW-3 T_VKNGW-4,434,Viking Wind Farm,onshore
-Pen y Cymoedd,T_PNYCW-1,228,Pen Y Cymoedd Wind Farm,onshore
-Crystal Rig II,T_CRYRW-2,138,Crystal Rig II Wind Farm,onshore
-Crystal Rig IV,T_CRYRW-4,48.2,Crystal Rig IV Wind Farm,onshore
-South Kyle,T_SOKYW-1,235,South Kyle Wind Farm,onshore
-Cumberhead,T_CUMHW-1,50,Cumberhead,onshore
-Cumberhead West,T_CUMHW-2,114,Cumberhead West Wind Farm,onshore
-Aikengall II,T_AKGLW-2,63.8,Aikengall II Windfarm,onshore
-Aikengall IIa,T_AKGLW-3,81.2,Aikengall IIA Wind Farm,onshore
-Fallago Rig,T_FALGW-1,144,Fallago Rig Wind Farm,onshore
-North Kyle,T_NOKYW-1 T_NOKYW-2,212,North Kyle New Cumnock,onshore
-Dunmaglass,T_DUNGW-1,94,Dunmaglass Wind Farm,onshore
-Black Law,T_BLLA-1,118,Blacklaw,onshore
-Black Law Extension,T_BLLA-2,60,Blacklaw Extension,onshore
-Beinneun,T_BEINW-1,109,Beinneun Wind Farm,onshore
-Pencloe,T_PLOEW-1,81,Pencloe Windfarm,onshore
-Griffin,T_GRIFW-1 T_GRIFW-2,188.6,Griffin Wind Farm,onshore
-Dorenell,T_DOREW-1 T_DOREW-2,177,Dorenell Windfarm,onshore
-Camster,2__PEDGE003,55.7,Elexon's registered capacity,onshore
-Camster II,E_CMSTW-2,36,Elexon's registered capacity,onshore
-Harestanes,T_HRSTW-1,125,Harestanes,onshore
-Bhlaraidh,T_BHLAW-1,108,Bhlaraidh Wind Farm,onshore
-Beinn an Tuirc 2,E_BTUIW-2,43.7,Beinn an Tuirc 2,onshore
-Beinn an Tuirc 3,E_BTUIW-3,50,Beinn an Tuirc 3,onshore
-Kype Muir,T_KPMRW-1,88.4,Kype Muir,onshore
-Kype Muir Extension,T_KYPEW-1,67,Elexon's registered capacity,onshore
-Gordonbush and extension,T_GORDW-1 T_GORDW-2,108,Gordonbush Wind Farm,onshore
-Farr,T_FARR-1 T_FARR-2,92,Farr Wind Farm - Tomatin,onshore
-Arecleoch,T_ARCHW-1,114,Arecleoch,onshore
-Corriegarth,T_CGTHW-1,69,Corriegarth,onshore
-Creag Riabhach,T_CREAW-1,92.4,Creag Riabhach Wind Farm,onshore
-Dersalloch,T_DRSLW-1,69,Dersalloch Wind Farm,onshore
-Enoch Hill,T_ENHLW-1,69,Enoch Hill,onshore
-Blackcraig,T_BLKWW-1,52.9,Blackcraig Wind Farm,onshore
-Millennium,T_MILWW-1,65,Millennium Wind,onshore
-Strathy North,T_STRNW-1,67.65,Strathy North Wind,onshore
-Kennoxhead,T_KENNW-1,60,Kennoxhead Wind Farm Extension,onshore
-Kilbraur,T_KILBW-1,67,Kilbraur Wind Farm,onshore
-Braes of Doune,E_BRDUW-1,74,Braes of Doune,onshore
-Berry Burn,E_BRYBW-1,67,Berry Burn Wind Farm,onshore
-Afton,T_AFTOW-1,50,Afton Wind Farm,onshore
-Douglas West,T_DOUGW-1,45,Douglas West,onshore
-Douglas West Extension,T_DWEXW-1,65.5,Elexon's registered capacity,onshore
-Sanquhar,T_SANQW-1,30,Sanquhar Wind Farm,onshore
-Galawhistle,T_GLWSW-1,55.2,Galawhistle Wind Farm,onshore
-Harburnhead,E_HBHDW-1,51.7,Harburnhead Wind Farm,onshore
-Sandy Knowe,T_SAKNW-1,86.4,Sandy Knowe Wind Farm,onshore
-Benbrack,T_BENBW-1,72,Benbrack Wind Farm,onshore
-Limekiln,T_LIMKW-1,106,Limekiln,onshore
-Carraig Gheal,T_CRGHW-1,46,Carraig Gheal Wind Farm,onshore
-Hagshaw Hill,T_HAGHW-2 T_HAHAW-1,84,Hagshaw Hill Phase 1 + Hagshaw Hill Phase 2,onshore
-Hill of Towie,E_HLTWW-1,48.3,Hill of Towie/Drummuir,onshore
-Mark Hill,T_MKHLW-1,53,Mark Hill Wind Farm,onshore
-Moy,E_MOYEW-1,60,Moy Wind Farm,onshore
-Pauls Hill,2__PENEC002,70.2,Elexon's registered capacity,onshore
-Rothes,2__PENEC001,54.5,Elexon's registered capacity,onshore
-A'Chruach,T_ACHRW-1,43,A'Chruach Wind Farm,onshore
-Baillie,E_BABAW-1,52.5,Baillie Wind Farm,onshore
-Crossdykes,T_CRDEW-1 T_CRDEW-2,46,Crossdykes,onshore
-Nanclach,C__PSTAT011,40,Elexon's registered capacity,onshore
-Andershaw,E_ASHWW-1,35,Andershaw Wind Farm,onshore
-Windy Rig,T_WDRGW-1,42.8,Windy Rig Wind Farm,onshore
-Blary Hill,E_BLARW-1,35,Blary Hill Wind Farm,onshore
-Clashindarroch,E_CLDRW-1,37,Clashindarroch,onshore
-Edinbane,T_EDINW-1,41.4,Edinbane Windfarm,onshore
-Lochluichart,T_LCLTW-1,69,Lochluichart,onshore
-Solwaybank,E_SWBKW-1,29.9,Solwaybank,onshore
-Auchrobert,E_ABRTW-1,36,Auchrobert Wind Farm,onshore
-Broken Cross,T_BROCW-1,43.2,Broken Cross Windfarm,onshore
-Ewe Hill,T_EWHLW-1,39,Ewe Hill,onshore
-Minsca,E_MINSW-1,37.5,Minsca,onshore
-Tullo,E_TULWW-1,17,Tullo Wind Farm,onshore
-Tullo Extension,E_TULWW-2,25,Twinshiels (Tullo 2) Wind Farm,onshore
-Whiteside Hill,T_WHIHW-1,27,Whiteside Hill Wind Farm,onshore
-Dalquhandy,T_DALQW-1,42,Dalquhandy Wind Farm,onshore
-Middle Muir,T_MIDMW-1,51,Middle Muir Wind Farm,onshore
-Strathrory,E_STRHW-1,36,Strathrory Wind Farm,onshore
-Airies,E_AIRSW-1,35,Airies Wind Farm,onshore
-Assel Valley,E_ASLVW-1,29.95,Assel Valley Wind Farm,onshore
-Cour,T_COUWW-1,20.5,Cour Wind Farm,onshore
-Glenchamber,E_GLCHW-1,27.5,Glenchamber Wind Farm,onshore
-Pines Burn,E_PIBUW-1,36,Elexon's registered capacity,onshore
-Burn of Whilk,E_BNWKW-1,22.5,Burn of Whilk Wind Farm,onshore
-Glen Kyllachy,T_GLNKW-1,48.5,Glen Kyllachy Wind Farm,onshore
-Hare Hill Extension,E_HRHLW-1,29.75,Hare Hill Extension Wind Farm,onshore
-Greengairs East,E_GRGRW-1,42.64,Greengairs East Wind Farm,onshore
-Toddleburn,T_TDBNW-1,27.6,Toddleburn Wind Farm,onshore
-Twentyshilling,T_TWSHW-1,37.8,Twentyshilling Wind Farm,onshore
-Corriemoillie,T_CRMLW-1,47.5,Corriemoillie Wind Farm,onshore
-Dunlaw Extension,T_DNLWW-1,29.75,Dunlaw Extension,onshore
-Freasdail,T_FSDLW-1,22.2,Freasdail,onshore
-Hill of Glaschyle,E_HLGLW-1,27.6,Hill of Glaschyle,onshore
-Dalswinton,E_DALSW-1,30,Dalswinton,onshore
-Glens of Foudland,E_GLOFW-1,26,Glens of Foudland Wind (SRO),onshore
-Minnygap,T_MYGPW-1,25,Minnygap,onshore
-Bad a Cheo,T_BDCHW-1,26.65,Bad a Cheo Wind Farm,onshore
-Halsary,T_HALSW-1,28.5,Halsary Wind Farm,onshore
-Coire Na Cloiche,E_CNCLW-1,30,Coire Na Cloiche,onshore
-Brockloch Rig (Windy Standard II),T_WISTW-2,61.5,Windy Standard II (Brockloch Rig) Wind Farm,onshore
+wind_farm,units,mw,mw_from,kind,ro_units
+Hornsea 1,T_HOWAO-1 T_HOWAO-2 T_HOWAO-3,1200,Hornsea Power Station 1A + Hornsea Power Station 1B + Hornsea Power Station 1C,offshore,
+Hornsea 2,T_HOWBO-1 T_HOWBO-2 T_HOWBO-3,1320,Hornsea Power Station 2A + Hornsea Power Station 2B + Hornsea Power Station 2C,offshore,
+Walney 1,T_WLNYW-1,182,Walney I Offshore Wind Farm,offshore,
+Walney 2,T_WLNYO-2,182,Walney II Offshore Wind Farm,offshore,
+Walney Extension,T_WLNYO-3 T_WLNYO-4,660,Walney 3 Offshore Wind Farm + Walney 4 Offshore Wind Farm,offshore,
+East Anglia One,T_EAAO-1 T_EAAO-2,680,East Anglia One,offshore,
+Dogger Bank A,T_DBAWO-1 T_DBAWO-2 T_DBAWO-3 T_DBAWO-4 T_DBAWO-5,1200,Dogger Bank Project A,offshore,
+Dogger Bank B,T_DBBWO-1 T_DBBWO-2 T_DBBWO-3 T_DBBWO-4 T_DBBWO-5,1200,Dogger Bank Project 4 (Dogger Bank B),offshore,
+Sofia,T_SOFOW-11 T_SOFOW-12 T_SOFOW-21 T_SOFOW-22,1320,Sofia Offshore Wind Farm,offshore,
+London Array,T_LARYW-1 T_LARYW-2 T_LARYW-3 T_LARYW-4,630,London Array Offshore Wind Farm,offshore,
+Race Bank,T_RCBKO-1 T_RCBKO-2,565,Race Bank Wind Farm,offshore,
+Greater Gabbard,T_GRGBW-1 T_GRGBW-2 T_GRGBW-3,500,Greater Gabbard Offshore Wind Farm,offshore,
+Galloper,T_GANW-11 T_GANW-13 T_GANW-22 T_GANW-24,348,Galloper Wind Farm,offshore,
+Gwynt y Môr,T_GYMR-15 T_GYMR-17 T_GYMR-26 T_GYMR-28,574,Gwynt Y Mor Offshore Wind Farm,offshore,
+Triton Knoll,T_TKNEW-1 T_TKNWW-1,824,Triton Knoll Offshore Wind Farm,offshore,
+Seagreen,T_SGRWO-1 T_SGRWO-2 T_SGRWO-3 T_SGRWO-4 T_SGRWO-5 T_SGRWO-6,1075,Seagreen 1 Offshore Wind Farm,offshore,
+Beatrice,T_BEATO-1 T_BEATO-2 T_BEATO-3 T_BEATO-4,588,Beatrice Wind Farm,offshore,
+Rampion,T_RMPNO-1 T_RMPNO-2,400,Rampion Offshore Wind Farm,offshore,
+West of Duddon Sands,T_WDNSO-1 T_WDNSO-2,382,West of Duddon Sands Offshore Wind Farm,offshore,
+Dudgeon,T_DDGNO-1 T_DDGNO-2 T_DDGNO-3 T_DDGNO-4,400,Dudgeon Offshore Wind Farm,offshore,
+Sheringham Shoal,T_SHRSW-1 T_SHRSW-2,315,Sheringham Shoal Offshore Wind Farm,offshore,
+Lincs,T_LNCSW-1 T_LNCSW-2,265,Lincs Offshore Wind Farm,offshore,
+Neart na Gaoithe,T_NNGAO-1 T_NNGAO-2,448,Neart Na Gaoithe Offshore Wind Farm,offshore,
+Moray East,T_MOWEO-1 T_MOWEO-2 T_MOWEO-3,900,Moray East Offshore Wind Farm,offshore,
+Moray West,T_MOWWO-1 T_MOWWO-2 T_MOWWO-3 T_MOWWO-4,860,Moray West Offshore Windfarm,offshore,
+Westermost Rough,T_WTMSO-1,206.5,Westermost Rough Offshore Wind Farm,offshore,
+Thanet,T_THNTO-1 T_THNTO-2,300,Thanet Offshore Wind Farm,offshore,
+Humber Gateway,T_HMGTO-1 T_HMGTO-2,220,Humber Gateway Offshore Wind Farm,offshore,
+Burbo Bank Extension,T_BRBEO-1,258,Burbo Bank Extension Offshore Wind Farm,offshore,
+Burbo Bank,E_BURBO,90,Burbo Bank Offshore Wind Farm,offshore,
+Gunfleet Sands,T_GNFSW-1 T_GNFSW-2,163.9,Gunfleet Sands Offshore Wind Farm + Gunfleet Sands II Offshore Wind Farm,offshore,
+Ormonde,T_OMNDW-1,150,Ormonde Offshore Wind Farm,offshore,
+Barrow,T_BOWLW-1,90,Barrow Offshore Wind Farm,offshore,
+Robin Rigg,T_RREW-1 T_RRWW-1,178,Robin Rigg East Offshore Wind Farm + Robin Rigg West Offshore Wind Farm,offshore,
+Aberdeen Bay,T_ABRBO-1,95.5,Aberdeen Offshore Wind Farm,offshore,
+Kincardine,E_KINCW-1,49.6,Kincardine Offshore Wind Farm,offshore,
+Hywind Scotland,E_HYWDW-1,30,Hywind Wind Farm,offshore,
+Whitelee,T_WHILW-1,305,Whitelee,onshore,
+Whitelee Extension,T_WHILW-2,206,Whitelee Extension,onshore,
+Clyde,T_CLDCW-1 T_CLDNW-1 T_CLDSW-1,503.3,Clyde North + Clyde South,onshore,
+Kilgallioch and extension,T_KLGLW-1 T_KLGLW-2,274,Kilgallioch Wind Farm,onshore,T_KLGLW-1
+Stronelairg,T_STLGW-1 T_STLGW-2 T_STLGW-3,227.8,Stronelairg,onshore,
+Viking,T_VKNGW-1 T_VKNGW-2 T_VKNGW-3 T_VKNGW-4,434,Viking Wind Farm,onshore,
+Pen y Cymoedd,T_PNYCW-1,228,Pen Y Cymoedd Wind Farm,onshore,
+Crystal Rig II,T_CRYRW-2,138,Crystal Rig II Wind Farm,onshore,
+Crystal Rig IV,T_CRYRW-4,48.2,Crystal Rig IV Wind Farm,onshore,
+South Kyle,T_SOKYW-1,235,South Kyle Wind Farm,onshore,
+Cumberhead,T_CUMHW-1,50,Cumberhead,onshore,
+Cumberhead West,T_CUMHW-2,114,Cumberhead West Wind Farm,onshore,
+Aikengall II,T_AKGLW-2,63.8,Aikengall II Windfarm,onshore,
+Aikengall IIa,T_AKGLW-3,81.2,Aikengall IIA Wind Farm,onshore,
+Fallago Rig,T_FALGW-1,144,Fallago Rig Wind Farm,onshore,
+North Kyle,T_NOKYW-1 T_NOKYW-2,212,North Kyle New Cumnock,onshore,
+Dunmaglass,T_DUNGW-1,94,Dunmaglass Wind Farm,onshore,
+Black Law,T_BLLA-1,118,Blacklaw,onshore,
+Black Law Extension,T_BLLA-2,60,Blacklaw Extension,onshore,
+Beinneun,T_BEINW-1,109,Beinneun Wind Farm,onshore,
+Pencloe,T_PLOEW-1,81,Pencloe Windfarm,onshore,
+Griffin,T_GRIFW-1 T_GRIFW-2,188.6,Griffin Wind Farm,onshore,
+Dorenell,T_DOREW-1 T_DOREW-2,177,Dorenell Windfarm,onshore,
+Camster,2__PEDGE003,55.7,Elexon's registered capacity,onshore,
+Camster II,E_CMSTW-2,36,Elexon's registered capacity,onshore,
+Harestanes,T_HRSTW-1,125,Harestanes,onshore,
+Bhlaraidh,T_BHLAW-1,108,Bhlaraidh Wind Farm,onshore,
+Beinn an Tuirc 2,E_BTUIW-2,43.7,Beinn an Tuirc 2,onshore,
+Beinn an Tuirc 3,E_BTUIW-3,50,Beinn an Tuirc 3,onshore,
+Kype Muir,T_KPMRW-1,88.4,Kype Muir,onshore,
+Kype Muir Extension,T_KYPEW-1,67,Elexon's registered capacity,onshore,
+Gordonbush and extension,T_GORDW-1 T_GORDW-2,108,Gordonbush Wind Farm,onshore,T_GORDW-1
+Farr,T_FARR-1 T_FARR-2,92,Farr Wind Farm - Tomatin,onshore,
+Arecleoch,T_ARCHW-1,114,Arecleoch,onshore,
+Corriegarth,T_CGTHW-1,69,Corriegarth,onshore,
+Creag Riabhach,T_CREAW-1,92.4,Creag Riabhach Wind Farm,onshore,
+Dersalloch,T_DRSLW-1,69,Dersalloch Wind Farm,onshore,
+Enoch Hill,T_ENHLW-1,69,Enoch Hill,onshore,
+Blackcraig,T_BLKWW-1,52.9,Blackcraig Wind Farm,onshore,
+Millennium,T_MILWW-1,65,Millennium Wind,onshore,
+Strathy North,T_STRNW-1,67.65,Strathy North Wind,onshore,
+Kennoxhead,T_KENNW-1,60,Kennoxhead Wind Farm Extension,onshore,
+Kilbraur,T_KILBW-1,67,Kilbraur Wind Farm,onshore,
+Braes of Doune,E_BRDUW-1,74,Braes of Doune,onshore,
+Berry Burn,E_BRYBW-1,67,Berry Burn Wind Farm,onshore,
+Afton,T_AFTOW-1,50,Afton Wind Farm,onshore,
+Douglas West,T_DOUGW-1,45,Douglas West,onshore,
+Douglas West Extension,T_DWEXW-1,65.5,Elexon's registered capacity,onshore,
+Sanquhar,T_SANQW-1,30,Sanquhar Wind Farm,onshore,
+Galawhistle,T_GLWSW-1,55.2,Galawhistle Wind Farm,onshore,
+Harburnhead,E_HBHDW-1,51.7,Harburnhead Wind Farm,onshore,
+Sandy Knowe,T_SAKNW-1,86.4,Sandy Knowe Wind Farm,onshore,
+Benbrack,T_BENBW-1,72,Benbrack Wind Farm,onshore,
+Limekiln,T_LIMKW-1,106,Limekiln,onshore,
+Carraig Gheal,T_CRGHW-1,46,Carraig Gheal Wind Farm,onshore,
+Hagshaw Hill,T_HAGHW-2 T_HAHAW-1,84,Hagshaw Hill Phase 1 + Hagshaw Hill Phase 2,onshore,
+Hill of Towie,E_HLTWW-1,48.3,Hill of Towie/Drummuir,onshore,
+Mark Hill,T_MKHLW-1,53,Mark Hill Wind Farm,onshore,
+Moy,E_MOYEW-1,60,Moy Wind Farm,onshore,
+Pauls Hill,2__PENEC002,70.2,Elexon's registered capacity,onshore,
+Rothes,2__PENEC001,54.5,Elexon's registered capacity,onshore,
+A'Chruach,T_ACHRW-1,43,A'Chruach Wind Farm,onshore,
+Baillie,E_BABAW-1,52.5,Baillie Wind Farm,onshore,
+Crossdykes,T_CRDEW-1 T_CRDEW-2,46,Crossdykes,onshore,
+Nanclach,C__PSTAT011,40,Elexon's registered capacity,onshore,
+Andershaw,E_ASHWW-1,35,Andershaw Wind Farm,onshore,
+Windy Rig,T_WDRGW-1,42.8,Windy Rig Wind Farm,onshore,
+Blary Hill,E_BLARW-1,35,Blary Hill Wind Farm,onshore,
+Clashindarroch,E_CLDRW-1,37,Clashindarroch,onshore,
+Edinbane,T_EDINW-1,41.4,Edinbane Windfarm,onshore,
+Lochluichart,T_LCLTW-1,69,Lochluichart,onshore,
+Solwaybank,E_SWBKW-1,29.9,Solwaybank,onshore,
+Auchrobert,E_ABRTW-1,36,Auchrobert Wind Farm,onshore,
+Broken Cross,T_BROCW-1,43.2,Broken Cross Windfarm,onshore,
+Ewe Hill,T_EWHLW-1,39,Ewe Hill,onshore,
+Minsca,E_MINSW-1,37.5,Minsca,onshore,
+Tullo,E_TULWW-1,17,Tullo Wind Farm,onshore,
+Tullo Extension,E_TULWW-2,25,Twinshiels (Tullo 2) Wind Farm,onshore,
+Whiteside Hill,T_WHIHW-1,27,Whiteside Hill Wind Farm,onshore,
+Dalquhandy,T_DALQW-1,42,Dalquhandy Wind Farm,onshore,
+Middle Muir,T_MIDMW-1,51,Middle Muir Wind Farm,onshore,
+Strathrory,E_STRHW-1,36,Strathrory Wind Farm,onshore,
+Airies,E_AIRSW-1,35,Airies Wind Farm,onshore,
+Assel Valley,E_ASLVW-1,29.95,Assel Valley Wind Farm,onshore,
+Cour,T_COUWW-1,20.5,Cour Wind Farm,onshore,
+Glenchamber,E_GLCHW-1,27.5,Glenchamber Wind Farm,onshore,
+Pines Burn,E_PIBUW-1,36,Elexon's registered capacity,onshore,
+Burn of Whilk,E_BNWKW-1,22.5,Burn of Whilk Wind Farm,onshore,
+Glen Kyllachy,T_GLNKW-1,48.5,Glen Kyllachy Wind Farm,onshore,
+Hare Hill Extension,E_HRHLW-1,29.75,Hare Hill Extension Wind Farm,onshore,
+Greengairs East,E_GRGRW-1,42.64,Greengairs East Wind Farm,onshore,
+Toddleburn,T_TDBNW-1,27.6,Toddleburn Wind Farm,onshore,
+Twentyshilling,T_TWSHW-1,37.8,Twentyshilling Wind Farm,onshore,
+Corriemoillie,T_CRMLW-1,47.5,Corriemoillie Wind Farm,onshore,
+Dunlaw Extension,T_DNLWW-1,29.75,Dunlaw Extension,onshore,
+Freasdail,T_FSDLW-1,22.2,Freasdail,onshore,
+Hill of Glaschyle,E_HLGLW-1,27.6,Hill of Glaschyle,onshore,
+Dalswinton,E_DALSW-1,30,Dalswinton,onshore,
+Glens of Foudland,E_GLOFW-1,26,Glens of Foudland Wind (SRO),onshore,
+Minnygap,T_MYGPW-1,25,Minnygap,onshore,
+Bad a Cheo,T_BDCHW-1,26.65,Bad a Cheo Wind Farm,onshore,
+Halsary,T_HALSW-1,28.5,Halsary Wind Farm,onshore,
+Coire Na Cloiche,E_CNCLW-1,30,Coire Na Cloiche,onshore,
+Brockloch Rig (Windy Standard II),T_WISTW-2,61.5,Windy Standard II (Brockloch Rig) Wind Farm,onshore,
+Glen App,T_GNAPW-1,32.2,Glen App Windfarm,onshore,
+Beinn Tharsuinn,E_BETHW-1,29,Beinn Tharsuinn,onshore,
+An Suidhe,T_ANSUW-1,19.3,An Suidhe Wind Farm - Argyll (SRO),onshore,
+Tullymurdoch,E_TLYMW-1,17.5,Tullymurdoch Wind Farm,onshore,
