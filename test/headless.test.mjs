@@ -20,6 +20,7 @@ import {sync as syncTec} from '../scripts/sync-tec.mjs';
 import {queueRows, techOf, windowOf} from '../scripts/build-tec.mjs';
 import {sync as syncPlans} from '../scripts/sync-plans.mjs';
 import {sync as syncCase} from '../scripts/sync-case.mjs';
+import {sync as syncBills} from '../scripts/sync-bills.mjs';
 import {sync as syncFrance} from '../scripts/sync-france.mjs';
 import {planRows, areaName, MEASURES} from '../scripts/build-plans.mjs';
 import {sync as syncHeadroom} from '../scripts/sync-headroom.mjs';
@@ -703,10 +704,10 @@ test('home: a first visit opens on what the site does and the day as five questi
   assert.match(w.__copied, /Source: ConstraintIQ/);
   // every page listed by subject, and each card's heading, has its own icon from the page's sprite, hidden from screen readers
   const li = [...w.document.querySelectorAll('#homeBody .hmways li button')], ic = [...w.document.querySelectorAll('#homeBody .hmways .hmi')];
-  assert.equal(li.length, 24); assert.equal(ic.length, 28);
+  assert.equal(li.length, 25); assert.equal(ic.length, 29);
   assert.ok(li.every(b => b.querySelector('.hmi') && text(b)), 'an icon beside the words, never instead of them');
   const ids = ic.map(i => i.querySelector('use').getAttribute('href'));
-  assert.equal(new Set(ids).size, 28, 'no icon used twice'); assert.ok(ids.every(h => $(h)), 'and each is drawn');
+  assert.equal(new Set(ids).size, 29, 'no icon used twice'); assert.ok(ids.every(h => $(h)), 'and each is drawn');
   assert.ok(ic.every(i => i.getAttribute('aria-hidden') === 'true'));
   assert.doesNotMatch(text($('#homeBody .hmways')), /–|\)\)/, 'no empty figure or doubled brackets');
   // four routes by who is reading, as links that open the same page in a new tab
@@ -751,12 +752,12 @@ test('home: a first visit opens on what the site does and the day as five questi
 test('the menu is Home, then four groups that open one at a time and Admin, with real links for every page', async () => {
   const {w} = await openPage();
   const groups = [...w.document.querySelectorAll('#pgTabs nav[aria-labelledby]')].map(n => [w.document.getElementById(n.getAttribute('aria-labelledby')).textContent, n.querySelectorAll('a[data-key]').length]);
-  assert.deepEqual(groups, [['Today', 4], ['Opportunities', 4], ['Explained', 10], ['Tools and data', 6], ['Administration', 1]]);
+  assert.deepEqual(groups, [['Today', 4], ['Opportunities', 4], ['Explained', 11], ['Tools and data', 6], ['Administration', 1]]);
   // every group in order, with its pages in order
   const keys = id => [...w.document.querySelectorAll(`nav[aria-labelledby=${id}] a[data-key]`)].map(a => a.dataset.key);
   assert.deepEqual(keys('nvToday'), ['overview', 'live', 'day', 'forecasts']);
   assert.deepEqual(keys('nvOpp'), ['siting', 'batteries', 'owners', 'area']);
-  assert.deepEqual(keys('nvExp'), ['insights', 'case', 'wind', 'subsidies', 'windfarms', 'limits', 'evidence', 'guide', 'gaslink', 'checks']);
+  assert.deepEqual(keys('nvExp'), ['insights', 'case', 'wind', 'subsidies', 'windfarms', 'limits', 'evidence', 'guide', 'bills', 'gaslink', 'checks']);
   assert.deepEqual(keys('nvTools'), ['compare', 'builder', 'alerts', 'europe', 'data', 'about']);
   // a heading is a button that opens its pages; one group is open at a time, and none on Home
   const click = q => w.document.querySelector(q).click();
@@ -782,7 +783,7 @@ test('the menu is Home, then four groups that open one at a time and Admin, with
   assert.ok(w.document.querySelector('header #alertsBtn')); assert.equal(w.document.querySelector('#side #alertsBtn'), null);
   assert.deepEqual([...w.document.querySelectorAll('#aboutNav [data-key], #aboutNav button')].map(e => e.dataset.key || e.id), ['pro']);
   const hrefs = [...w.document.querySelectorAll('#side a[data-key]')].map(a => a.getAttribute('href'));
-  for (const k of ['home', 'overview', 'live', 'day', 'forecasts', 'case', 'wind', 'subsidies', 'windfarms', 'limits', 'evidence', 'gaslink', 'checks', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'compare', 'builder', 'data', 'pro', 'about', 'admin']) assert.ok(hrefs.includes('?p=' + k), k);
+  for (const k of ['home', 'overview', 'live', 'day', 'forecasts', 'case', 'wind', 'subsidies', 'windfarms', 'limits', 'evidence', 'gaslink', 'checks', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'bills', 'compare', 'builder', 'data', 'pro', 'about', 'admin']) assert.ok(hrefs.includes('?p=' + k), k);
   // every page the app can show is in the menu once (no page orphaned)
   assert.equal(new Set(hrefs).size, hrefs.length);
 });
@@ -1320,12 +1321,12 @@ test('guide tab: switches pages, works out the balancing charge for a home, and 
   // calculator: Ofgem's typical 2,500 kWh at £12.49/MWh = £31.23, no VAT while domestic electricity is zero-rated (WP-016)
   const tar = $('#gTar'); tar.value = '1'; tar.dispatchEvent(new w.Event('change'));
   assert.equal($('#gKwh').value, '2500');
-  assert.match(text($('#gOut')), /^£31\.23 a year ?with no VAT \(domestic electricity is zero-rated\), about £2\.60 a month, for 2,500 kWh a year at £12\.49 per MWh \(1\.25p per kWh\)\. NESO's final rate for 1 Oct 2026 to 31 Mar 2027\. ?Apr to Sep 2027 \(draft\): £21\.67 per MWh from 1 Apr 2027, so £54\.18 a year with no VAT, £22\.95 more\. NESO's draft, which may change\.$/);
+  assert.match(text($('#gOut')), /^£31\.23 a year ?with no VAT \(domestic electricity is zero-rated\), about £2\.60 a month, for 2,500 kWh a year at £12\.49 per MWh \(1\.25p per kWh\)\. NESO's final rate for 1 Oct 2026 to 31 Mar 2027\. ?Apr to Sep 2027: £33\.07 per MWh from 1 Apr 2027, so £82\.68 a year with no VAT, £51\.45 more\./);
   const kwh = $('#gKwh'); kwh.value = '4000'; kwh.dispatchEvent(new w.Event('input'));
   assert.match(text($('#gOut')), /^£49\.96 a year/);
   assert.equal(w.localStorage.getItem('bmw_kwh'), '4000');
   tar.value = '2'; tar.dispatchEvent(new w.Event('change'));
-  assert.match(text($('#gOut')), /This rate is a draft and may change\. VAT on electricity over this period: 0%, then 5% from 1 Jul 2027; the figure uses 0%\. ?Oct 2027 to Mar 2028 \(draft\): £18\.42 per MWh from 1 Oct 2027, so £77\.36 a year with 5% VAT, £9\.32 less\./);
+  assert.match(text($('#gOut')), /VAT on electricity over this period: 0%, then 5% from 1 Jul 2027; the figure uses 0%\. ?Oct 2027 to Mar 2028: £28\.75 per MWh from 1 Oct 2027, so £120\.75 a year with 5% VAT, £11\.53 less\./);
   tar.value = String(tar.options.length - 1); tar.dispatchEvent(new w.Event('change'));
   assert.ok(!$('#gOut .gnext'), 'no rate after the last one');
   kwh.value = ''; kwh.dispatchEvent(new w.Event('input'));
@@ -1351,7 +1352,7 @@ test('balancing and your bill (WP-016): dated rates, VAT, the bill split, months
   assert.equal(T.vatSpan('2027-04-01', '2027-09-30'), '0%, then 5% from 1 Jul 2027');
   // each BSUoS rate with its dates and NESO's status
   const P = T.bsuosPeriods();
-  assert.deepEqual(JSON.parse(JSON.stringify(P.map(p => [p.from, p.to, p.st]))), [['2026-04-01', '2026-09-30', 'final'], ['2026-10-01', '2027-03-31', 'final'], ['2027-04-01', '2027-09-30', 'draft'], ['2027-10-01', '2028-03-31', 'draft']]);
+  assert.deepEqual(JSON.parse(JSON.stringify(P.map(p => [p.from, p.to, p.st]))), [['2026-04-01', '2026-09-30', 'final'], ['2026-10-01', '2027-03-31', 'final'], ['2027-04-01', '2027-09-30', 'final'], ['2027-10-01', '2028-03-31', 'final']]);
   assert.equal(T.bsuosAt('2026-12-21').r, 12.49);
   assert.equal(T.bsuosAt('2026-01-01'), null);
   assert.equal(T.capTyp(), 2500);
@@ -1371,8 +1372,8 @@ test('balancing and your bill (WP-016): dated rates, VAT, the bill split, months
   assert.ok(Math.abs(Ms[0].bal - 0.31 * 12.49) < 1e-9);
   assert.ok(Math.abs(Ms[0].bill - (26.322 * 310 + 53.88 * 31) / 100) < 1e-9);
   assert.equal(Ms[4].m, '2027-04-01');
-  assert.equal(Ms[4].rate, 21.67);
-  assert.equal(Ms[4].draft, true);
+  assert.equal(Ms[4].rate, 33.07);
+  assert.equal(Ms[4].draft, false);
   assert.equal(Ms[7].vat.r, 0.05, 'July 2027 back at 5%');
   assert.ok(Number.isNaN(Ms[4].bill), 'no cap published for April 2027');
   // on the page
@@ -2050,7 +2051,7 @@ test('data products page: every product with its title and summary, by group, ea
   const entries = cards;
   assert.ok(T.PRODUCTS.length >= 15);
   // each product also has a link under its chart or table on the dashboard
-  for (const p of T.PRODUCTS) assert.ok(w.document.querySelector(`${p.group === 'europe' ? '#pgEurope' : p.id === 'gaslink' ? '#pgGas' : p.id === 'windco2' ? '#pgWind' : p.id === 'gridlimits' ? '#pgLimits' : p.id === 'windcfd' ? '#pgSubs' : p.id === 'windfarms' ? '#pgFarms' : '#pgData'} .prodlink [data-prod="${p.id}"]`), `${p.id} link on its page`);
+  for (const p of T.PRODUCTS) assert.ok(w.document.querySelector(`${p.group === 'europe' ? '#pgEurope' : p.id === 'gaslink' ? '#pgGas' : p.id === 'windco2' ? '#pgWind' : p.id === 'gridlimits' ? '#pgLimits' : p.id === 'windcfd' ? '#pgSubs' : p.id === 'bills' ? '#pgBills' : p.id === 'windfarms' ? '#pgFarms' : '#pgData'} .prodlink [data-prod="${p.id}"]`), `${p.id} link on its page`);
   for (const p of T.PRODUCTS.filter(p => p.group === 'day' && p.need !== 'dem')) { // demand loads on its own (see the demand test)
     $('#side [data-pg=products]').click();
     w.document.querySelector(`#catBody [data-prod="${p.id}"]`).click();
@@ -3344,7 +3345,7 @@ test('the top bar: the day behind a button on narrow screens, no day controls wh
   f.dispatchEvent(new w.KeyboardEvent('keydown', {key: 'Escape', bubbles: true})); assert.equal(open(), false);   // focus goes back to the button (checked in Chromium: jsdom has no narrow screen)
   b.click(); $('#go').click(); assert.equal(open(), false, 'Load day closes them'); await until(() => !$('#go').disabled, 3000);
   const off = [...w.document.querySelectorAll('#side a[data-key]')].map(a => a.dataset.key).filter(k => { b.click(); $(`#side a[data-key="${k}"]`).click(); assert.equal(open(), false, k); return w.document.body.classList.contains('nodate'); });
-  assert.deepEqual(off.sort(), ['about', 'admin', 'alerts', 'batteries', 'case', 'compare', 'europe', 'gaslink', 'home', 'owners', 'pro', 'subsidies', 'windfarms']);
+  assert.deepEqual(off.sort(), ['about', 'admin', 'alerts', 'batteries', 'bills', 'case', 'compare', 'europe', 'gaslink', 'home', 'owners', 'pro', 'subsidies', 'windfarms']);
   assert.deepEqual(errors, []);
   w.close();
 });
@@ -5525,7 +5526,7 @@ test('films: five on Insights, nothing fetched until pressed, each with its date
     const v = $('#filmPlay video');
     assert.equal(v.getAttribute('src'), `films/${f.id}.mp4`); assert.equal(v.getAttribute('preload'), 'none'); assert.ok(v.hasAttribute('controls') && v.hasAttribute('playsinline') && v.hasAttribute('autoplay'));
     const t = text($('#filmPlay')); assert.ok(t.includes(`data to ${f.to}`)); assert.ok(t.includes(f.words.at(-1).replace(/\s+/g, ' ')));
-    assert.equal(/draft rates, so it can change/.test(t), !!f.rate, f.id);
+    assert.equal(/On the final rates it is about £77\./.test(t), !!f.rate, f.id);
     assert.deepEqual([...w.document.querySelectorAll('#filmList [aria-expanded=true]')].map(b => b.dataset.film), [f.id]);
   }
   assert.match(w.location.search, /film=what-could-help/);
@@ -8464,4 +8465,48 @@ test('hand-worked: Agile\'s evening peak is 16:00 to 19:00, and gas link average
   const S = T.glSum([d('2026-12-01', 48, 100, 30, 12, 6), d('2026-12-02', 16, 40, 50, 4, 2), d('2026-12-03', 48, 999, NaN, 48, 48)], 54);
   assert.equal(S.days, 2); assert.equal(S.n, 64); close(S.p, 85, 'power'); close(S.g, 35, 'gas'); close(S.cheap, 16 / 64, 'too cheap'); close(S.gas, .25, 'gas share');
   w.close();
+});
+
+test('bill outlook: this year is Ofgem\'s cap, later years follow hand-worked sums, and the choices move what they say', async () => {
+  const p = await openPage({url: 'https://constraintiq.uk/?p=bills'}), {$, T, text, until, errors, w} = p, close = (a, b, d, m) => assert.ok(Math.abs(a - b) <= d, `${m}: ${a} against ${b}`);
+  await until(() => $('#blBody .blt')); const run = o => T.billRun({c: 'mid', kwh: 2500, cash: true, ...o}), M = run({}), X = r => r.items, cap = readFileSync(new URL('../data/pricecap.csv', import.meta.url), 'utf8');
+  // each quarter's parts at typical use add up to the price cap's own bill, before VAT
+  const B = T.BILLS.base, head = cap.split(/\r?\n/)[0].split(','), col = n => head.indexOf(n);
+  ['2026-07-01', '2026-10-01', '2027-01-01'].forEach((D, i) => { const r = cap.split(/\r?\n/).map(l => l.split(',')).find(l => l[0] === D && l[2] === 'dd' && l[3] === 'elec');
+    const sum = Object.keys(B).filter(k => k !== 'index').reduce((s, k) => s + (B[k].f ? B[k].f[i + 1] : 0) + B[k].m[i + 1] * 2.5, 0); close(sum, r[col('bill_gbp')] - r[col('vat_gbp')], .5, `cap from ${D}`); });
+  // 2027/28: wholesale = £137.95 × (Ofgem's cost ÷ index), weighted by a home's use in each quarter
+  const W = [.22, .214, .279, .287], q = a => a.reduce((s, v, i) => s + v * W[i], 0), lift = q([93.13, 111.55, 120.45, 158.93]) / q([76.6, 91.75, 99.15, 130.83]);
+  close(X(M[1]).wholesale, 137.95 * lift * 2.5, .05, 'wholesale 2027/28'); close(X(M[2]).wholesale, 70 * lift * 2.5, .05, 'wholesale 2028/29');
+  // the national grid: 27.5932p a day for 366 days, plus the part charged by use
+  close(X(M[1]).transmission, .275932 * 366 + .755 * 2.5, .05, 'transmission 2027/28');
+  // balancing 2027/28: £33.07 for 43.4% of use and £28.75 for 56.6%, raised for losses by Ofgem's 15.556 and 14.130 against 13.74 and 12.49
+  const loss = q([15.556, 15.556, 14.13, 14.13]) / q([13.74, 13.74, 12.49, 12.49]), bal = (33.07 * .434 + 28.75 * .566) * loss * 2.5;
+  close(X(M[1]).cons + X(M[1]).balother, bal, .01, 'balancing 2027/28'); close(X(M[1]).cons / bal, 3595.6 / (3595.6 + 1141.2 + 985.2 + 2403.6 + 52), 1e-5, 'share that is constraints');
+  // Sizewell C in 2031/32: £1.849bn over 262.7 TWh
+  close(X(M[5]).rab, 1.849e3 / 262.7 * loss * 2.5, .01, 'Sizewell C'); assert.ok(M.every(r => X(r).rab >= X(M[0]).rab - 1e-9), 'never below today\'s levy');
+  // constraints 2030/31: three quarters of 2030 and one of 2031, from 2025 prices
+  const c30 = 1.031 * 1.034 * 1.021 * 1.021 * 1.02, c31 = c30 * 1.02;
+  close(X(M[4]).cons, (6.9 * c30 * .75 + 1.9 * c31 * .25) * 1e3 / 266.71 * loss * 2.5, .01, 'constraints 2030/31');
+  // high gas from 2028/29: £2 on power for £1 on gas, and contracts pay back
+  const H = run({c: 'high'}), g = 1.034 * 1.031 * 1.034 * 1.021 * (122 * .75 + 121 * 1.021 * .25); close(H[2].price, 70 + 2 * (g - 70) / 2.93071, .01, 'high price');
+  close(X(M[2]).cfd - X(H[2]).cfd, 84.3 * (H[2].price - 70) / 262.7 * loss * 2.5, .01, 'contracts move the other way');
+  // the choices
+  const S = run({spread: true}); close((X(M[1]).balother - X(S[1]).balother) , 2403.6 * .8 / 266.71 * loss * 2.5, .01, 'spread'); close(X(S[3]).balother - X(M[3]).balother, 2403.6 / 5 / 266.71 * loss * 2.5, .01, 'spread later');
+  const L = run({late: true}); assert.deepEqual(L.slice(0, 4).map(r => r.bill), M.slice(0, 4).map(r => r.bill)); close(X(L[5]).cons, (6.9 * c31 * .75 + 1.9 * c31 * 1.02 * .25) * 1e3 / 266.71 * loss * 2.5, .01, 'a year late');
+  close(X(M[3]).ro / X(run({ro: true})[3]).ro, 4, 1e-9, 'taxpayers\' three quarters'); assert.equal(run({w: 100})[1].bill, M[1].bill); assert.equal(run({w: 100})[2].price, 100);
+  for (const r of [...M, ...H]) { close(Object.values(r.parts).reduce((a, v) => a + v, 0), r.bill, 1e-6, 'parts add up'); assert.ok(Object.values(r.items).every(isFinite)); }
+  close(run({cash: false})[2].bill, M[2].bill / (1.031 * 1.02), 1e-6, '2026/27 money');
+  // the page: a choice redraws it, goes in the link and keeps the focus
+  assert.match(text($('#blBody h1')), /electricity bill to 2031\/32/); assert.match(text($('#blBody')), /An illustration, not a forecast/); assert.match(text($('#blBody')), /What is missing/);
+  $('#blBody [data-blc=high]').click(); assert.match(w.location.search, /case=high/); assert.equal(w.document.activeElement.dataset.blc, 'high');
+  const l = $('[data-bl=late]'); l.checked = true; l.dispatchEvent(new w.Event('change', {bubbles: true})); assert.match(w.location.search, /with=late/); assert.match(text($('#blBody')), /grid upgrades a year late/);
+  const rng = $('#blW'); rng.value = '100'; rng.dispatchEvent(new w.Event('change', {bubbles: true})); assert.match(w.location.search, /power=100/); $('[data-blw]').click(); assert.doesNotMatch(w.location.search, /power=/);
+  for (const [k, ok] of Object.entries(T.repAudit(T.blReport()))) assert.ok(ok, k); assert.ok(!/<script/.test(T.blReport()));
+  const P = T.PRODUCTS.find(x => x.id === 'bills'); assert.equal(P.summary.rows().length, 96); assert.ok(P.detail.rows().every(r => isFinite(r.value)));
+  assert.deepEqual(errors, []); w.close();
+  const z = await openPage({url: 'https://constraintiq.uk/?p=bills&case=low&power=9999&with=spread.nonsense&money=cash'}); assert.deepEqual({...z.T.BO}, {c: 'low', cash: true, w: null, spread: true, late: false, ro: false}); z.w.close();
+});
+
+test('bill outlook: the figures in the page match data/bills.csv, and every one has a source', () => {
+  const r = syncBills(); assert.equal(r.changed, false, 'run npm run bills:sync'); assert.deepEqual(r.problems, []);
 });

@@ -89,3 +89,4 @@ that is not in the repo:
   generation 96% to 99% of metered output at eight farms. `test/cfd.test.mjs` covers joined phases, blanks and repeats.
 - Compare wind farms: `test/windfarms.test.mjs` covers missing and doubled readings, the list of farms, when Renewables Obligation support ends and certificates per MWh; the headless
   `compare wind farms:` test works out load factor, share turned down, prices and support by hand for five made-up farms.
+- Bill outlook: the headless `bill outlook:` tests check the base year against `data/pricecap.csv`, and wholesale, transmission, balancing, Sizewell C, constraints, the high case and every choice against sums worked by hand.

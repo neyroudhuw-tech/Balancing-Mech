@@ -2,7 +2,11 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 31 December 2026, with the sitemap.
+Last updated: 31 December 2026, with Bill outlook.
+
+**Bill outlook (31 December 2026, approved and put live the same day):** a new page shows one home's electricity bill each year to
+2031/32, cost by cost, with the Sizewell C levy and grid constraints. An illustration from published forecasts. NESO's final balancing
+rates for 2027/28 (£33.07 and £28.75) replace its drafts across the site. OBR's levies were checked against its spreadsheet.
 
 **The sitemap (31 December 2026):** `/sitemap.xml` now lists every menu page by its own address, 19 more than before (Wind
 subsidies, Compare wind farms, Case study, Wasted wind, Gas link and others). A new page is listed once it has its title in `META`.
@@ -1389,3 +1393,13 @@ output, load factor, wind turned down and what NESO paid, with totals by kind of
 - Most wind farms' owners are not in the owner map, so they show as Not mapped.
 - `data/windfarms.json` is the copy used until the daily job has run.
 - Not checked: a real phone, the Windows app.
+
+## Bill outlook (31 December 2026)
+
+- Asked for by the owner after a call for the government to publish illustrative medium-term bills.
+- New: the page (`?p=bills`), its chart, choices, CSV and report, the product `bills`, `data/bills*.csv`, `scripts/build-bills.mjs` and `scripts/sync-bills.mjs`.
+- Middle case for 2,500 kWh in 2026/27 money: £894, £1,045, £848, £908, £919, £869. 2031/32 runs from £826 (low) to £958 (high). Sizewell C £12 to £18. Grid constraints £19, highest £62 in 2030/31.
+- Cross-check: £1,044 against Ben James's £1,049 for 3,100 kWh in 2030, both in about 2025 prices.
+- Changed: BSUoS rates for 2027/28 are NESO's final ones. The film What's wrong still says £50 a year; the note under it says about £77 on the final rates.
+- OBR's levies by scheme checked against its spreadsheet (31 December 2026): all agreed to the rounding; its exact figures are now used, and its yearly power under contract.
+- Not done: local network charges after March 2028 (nothing published).

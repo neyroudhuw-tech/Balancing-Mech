@@ -28,16 +28,17 @@ export const FIELDS = ['period_start', 'period_end', 'payment', 'fuel', 'typical
 const xmlText = s => s.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
 const colNo = ref => [...ref.replace(/\d+/g, '')].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0) - 1;
 
-// Reads every sheet of a workbook into {name: [[cell, ...], ...]} (rows and columns from 0)
-export function readXlsx(buf) {
-  const files = Object.fromEntries(unzip(buf).map(f => [f.name, f.data.toString('utf8')]));
+// Reads every sheet of a workbook into {name: [[cell, ...], ...]} (rows and columns from 0). max: bytes unpacked in all;
+// only: just these sheets (some of Ofgem's workbooks are very large)
+export function readXlsx(buf, {max, only} = {}) {
+  const files = Object.fromEntries(unzip(buf, max).map(f => [f.name, f.data.toString('utf8')]));
   const strings = [...(files['xl/sharedStrings.xml'] || '').matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m => xmlText(m[1].replace(/<rPh[\s\S]*?<\/rPh>/g, '')));
   const rels = Object.fromEntries([...files['xl/_rels/workbook.xml.rels'].matchAll(/<Relationship\b[^>]*>/g)].map(m => [m[0].match(/Id="([^"]+)"/)[1], m[0].match(/Target="([^"]+)"/)[1]]));
   const out = {};
   for (const m of files['xl/workbook.xml'].matchAll(/<sheet\b[^>]*>/g)) {
     const name = xmlText(m[0].match(/name="([^"]+)"/)[1]), rid = m[0].match(/r:id="([^"]+)"/)[1];
     const path = 'xl/' + rels[rid].replace(/^\/?xl\//, ''), xml = files[path];
-    if (!xml) continue;
+    if (!xml || only && !only.includes(name)) continue;
     const rows = [];
     for (const c of xml.matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
       const ref = c[1].match(/r="([A-Z]+)(\d+)"/); if (!ref || !c[2]) continue;
