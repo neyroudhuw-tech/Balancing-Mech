@@ -316,9 +316,10 @@ test('plain pages: a link to a page says what that page is, with its own words f
   x = seen((await get('/?date=2026-11-30')).text);
   assert.equal(x.canon, 'https://constraintiq.uk/day/2026-11-30'); assert.match(x.img, /day\/2026-11-30\.png$/);
   x = seen((await get('/?p=battrev')).text); assert.equal(x.canon, 'https://constraintiq.uk/battery-revenue');
-  // a page that needs its script says what it is and what can be read without it
-  x = seen((await get('/?p=europe')).text);
-  assert.equal(x.canon, 'https://constraintiq.uk/?p=europe'); assert.ok(x.plain.querySelector('a[href="/where-to-build"]'));
+  // the old links to every other page still open it, and say its plain address
+  for (const k of ['forecasts', 'area', 'insights', 'case', 'europe', 'about']) { x = seen((await get('/?p=' + k)).text); assert.equal(x.canon, 'https://constraintiq.uk' + PLAIN_PAGES[k], k); assert.ok(x.plain, k); }
+  x = seen((await get('/?p=products')).text); assert.equal(x.canon, 'https://constraintiq.uk/data-products');
+  x = seen((await get('/?p=area&area=Leeds')).text); assert.equal(x.canon, 'https://constraintiq.uk/your-area');
   // Home carries the latest day's card where the file says it is loading, once the daily job has saved one
   const wait = '<div class="hmday hmwait"><p>Loading the latest day…</p></div>', file = '<head><meta name="hm-day" content=""></head><body>' + wait + '<main>the app</main></body>';
   assert.equal(withPage(file, {day: {D: '2026-12-02', html: '<p>£1 $&</p>'}}), '<head><meta name="hm-day" content="2026-12-02"></head><body><div class="hmday hmsent"><p>£1 $&</p></div><main>the app</main></body>');
@@ -328,8 +329,11 @@ test('plain pages: a link to a page says what that page is, with its own words f
   for (const p of ['/', '/?p=home', '/?p=nothing']) { x = seen((await get(p)).text); assert.match(x.title, /^ConstraintIQ \| /, p); assert.equal(x.canon, 'https://constraintiq.uk/', p); assert.equal(x.plain, null, p); assert.equal(x.img, 'https://constraintiq.uk/og.png', p); assert.match(x.og, /^Wed, 2 Dec 2026: /, p); }
 });
 
-test('plain pages: seven have an address of their own, in the sitemap and every footer', async () => {
-  assert.equal(Object.keys(PLAIN_PAGES).length, 7);
+test('plain pages: every menu page has an address of its own, in the sitemap and every footer', async () => {
+  // the Command Centre, Daily settlement and League tables have theirs already: /day and /league
+  assert.deepEqual(Object.keys(META).filter(k => !PLAIN_PAGES[k]).sort(), ['day', 'overview', 'owners']);
+  assert.equal(new Set(Object.values(PLAIN_PAGES)).size, Object.keys(PLAIN_PAGES).length);
+  assert.match((await get('/your-area/')).text, /rel="canonical" href="https:\/\/constraintiq\.uk\/your-area"/);
   const map = (await get('/sitemap.xml')).text;
   for (const [k, p] of Object.entries(PLAIN_PAGES)) {
     assert.ok(map.includes(`<loc>https://constraintiq.uk${p}</loc>`), p); assert.equal(plainKey(p), k); assert.equal(plainKey(p + '/'), k);
@@ -361,7 +365,7 @@ test('sitemap: every menu page is listed once, by the address it gives as its ow
   const own = []; for (const k of Object.keys(META)) own.push(seen((await get('/?p=' + k)).text).canon);
   for (const c of own) assert.ok(locs.includes(c), c);
   assert.deepEqual(locs.filter(l => l.includes('?')).sort(), own.filter(c => c.includes('?')).sort());
-  assert.ok(locs.includes('https://constraintiq.uk/?p=subsidies') && locs.includes('https://constraintiq.uk/?p=case'));
+  assert.ok(locs.includes('https://constraintiq.uk/wind-subsidies') && locs.includes('https://constraintiq.uk/case-study'));
   assert.ok(!locs.some(l => /admin|visitors|proxy|\/data\//.test(l)));
 });
 
@@ -412,5 +416,13 @@ test('plain pages: a page read as plain HTML keeps its words, tables and links, 
   assert.equal(one('<div><a href="?p=pro">Register</a><a href="?p=siting">Ask</a></div>'), '<p><a href="/pro">Register</a> · <a href="/where-to-build">Ask</a></p>', 'two buttons side by side stay apart');
   const r = readPage(el('<h1>Title</h1><p class="lede">Lede.</p><div class="keys"><div class="mfig"><div>Paid</div><div>£1m</div><div>a day</div></div></div><h2>A</h2><p>x</p>'), {}, new Date('2026-12-27T08:00:00Z'));
   assert.deepEqual(r, {v: 1, made: '2026-12-27T08:00Z', h1: 'Title', lede: 'Lede.', keys: [{l: 'Paid', v: '£1m', s: 'a day'}], html: '<section><h2>A</h2>\n<p>x</p></section>'});
+  // names and headings that are buttons keep their words; one that only leads elsewhere goes
+  assert.match(one('<table><thead><tr><th><button>Name ▼</button></th><th>MW</th></tr></thead><tbody><tr><td><button class="linkbtn">Keith</button></td><td>5</td></tr></tbody></table>'), /<th>Name<\/th>.*<td>Keith<\/td><td>5<\/td>/);
+  assert.equal(one('<p>From <button class="linkbtn">Elexon</button>.</p><p>x <button class="linkbtn">Go ›</button><button class="linkbtn" data-calc="a">How</button></p><p><button class="linkbtn">See more</button></p>'), '<p>From Elexon.</p><p>x</p>');
+  assert.equal(one('<div class="pbars"><span class="l">2 GW</span><span class="t"></span><span class="v">58%</span></div>'), '<ul><li>2 GW: <b>58%</b></li></ul>');
+  assert.equal(one('<p>Payments are <span class="dq">INDICATIVE</span>.</p>'), '<p>Payments are indicative.</p>');
+  // what to press on the live page is left out, and figures in the opening are the page's own
+  const o = readPage(el('<div class="ph"><h1>T</h1><p class="lede">All of it. Filter the map, zoom in, and click one.</p><div class="kpis"><div class="kpi"><div>Paid</div><div>£2m</div></div></div></div><p>Replayed. Choose a test, or move the sliders.</p>'), {});
+  assert.equal(o.lede, 'All of it.'); assert.deepEqual(o.keys, [{l: 'Paid', v: '£2m', s: ''}]); assert.equal(o.html, '<section><p>Replayed.</p></section>');
   assert.ok(!pageCardHtml({name: 'N', h1: '<script>x', keys: [['£1', 'paid']], path: '/pro'}, 'M0 0', '').includes('<script>'));
 });
