@@ -705,10 +705,10 @@ test('home: a first visit opens on what the site does and the day as five questi
   assert.match(w.__copied, /Source: ConstraintIQ/);
   // every page listed by subject, and each card's heading, has its own icon from the page's sprite, hidden from screen readers
   const li = [...w.document.querySelectorAll('#homeBody .hmways li button')], ic = [...w.document.querySelectorAll('#homeBody .hmways .hmi')];
-  assert.equal(li.length, 26); assert.equal(ic.length, 30);
+  assert.equal(li.length, 26); assert.equal(ic.length, 31);
   assert.ok(li.every(b => b.querySelector('.hmi') && text(b)), 'an icon beside the words, never instead of them');
   const ids = ic.map(i => i.querySelector('use').getAttribute('href'));
-  assert.equal(new Set(ids).size, 30, 'no icon used twice'); assert.ok(ids.every(h => $(h)), 'and each is drawn');
+  assert.equal(new Set(ids).size, 31, 'no icon used twice'); assert.ok(ids.every(h => $(h)), 'and each is drawn');
   assert.ok(ic.every(i => i.getAttribute('aria-hidden') === 'true'));
   assert.doesNotMatch(text($('#homeBody .hmways')), /–|\)\)/, 'no empty figure or doubled brackets');
   // four routes by who is reading, as links that open the same page in a new tab
@@ -751,7 +751,7 @@ test('home: a first visit opens on what the site does and the day as five questi
 });
 
 test('the menu is Home, then four groups that open one at a time and Admin, with real links for every page', async () => {
-  const {w} = await openPage();
+  const {w, T} = await openPage(), {MENU, META} = await import('../worker/plain.mjs');
   const groups = [...w.document.querySelectorAll('#pgTabs nav[aria-labelledby]')].map(n => [w.document.getElementById(n.getAttribute('aria-labelledby')).textContent, n.querySelectorAll('a[data-key]').length]);
   assert.deepEqual(groups, [['Today', 5], ['Opportunities', 4], ['Explained', 11], ['Tools and data', 6], ['Administration', 1]]);
   // every group in order, with its pages in order
@@ -785,6 +785,13 @@ test('the menu is Home, then four groups that open one at a time and Admin, with
   assert.deepEqual([...w.document.querySelectorAll('#aboutNav [data-key], #aboutNav button')].map(e => e.dataset.key || e.id), ['pro']);
   const hrefs = [...w.document.querySelectorAll('#side a[data-key]')].map(a => a.getAttribute('href'));
   for (const k of ['home', 'overview', 'boards', 'live', 'day', 'forecasts', 'case', 'wind', 'subsidies', 'windfarms', 'limits', 'evidence', 'gaslink', 'checks', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'bills', 'compare', 'builder', 'data', 'pro', 'about', 'admin']) assert.ok(hrefs.includes('?p=' + k), k);
+  // why bills are rising is a page of its own: first in Explained, a plain link, on Home's list and in search by the same name
+  const why = w.document.querySelector('#nvExpN a'), nm = 'Why are energy bills rising?', hm = w.document.querySelector('#homeBody .hmways a[data-why]');
+  assert.ok(why.matches('[data-why]')); assert.equal(why.querySelector('.nt').textContent, nm); assert.match(why.href, /\/why-are-energy-bills-rising$/);
+  assert.equal(hm.textContent.trim(), nm); assert.equal(hm.href, why.href); assert.equal(T.qIndex().find(e => e.id === 'why').t, nm);
+  // the menu on that page (worker/plain.mjs) is this menu: same headings, pages, order and names
+  const mine = [...w.document.querySelectorAll('#pgTabs button.sidehd')].filter(h => h.id !== 'nvAdmin').map(h => [h.textContent.trim(), [...w.document.querySelectorAll(`#${h.id}N a`)].map(a => a.dataset.key || 'why')]);
+  assert.deepEqual(MENU, mine); for (const [, ks] of MENU) for (const k of ks) if (k !== 'why') assert.equal(META[k][0], w.document.querySelector(`#side [data-key=${k}] .nt`).textContent.trim());
   // every page the app can show is in the menu once (no page orphaned)
   assert.equal(new Set(hrefs).size, hrefs.length);
 });

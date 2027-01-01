@@ -42,6 +42,10 @@ export const META = {
   about: ['About', 'About ConstraintIQ: who runs it, sources, privacy and terms', 'Who runs ConstraintIQ, a site on GB grid constraint and balancing costs, where its data comes from, what it keeps about visitors, how to ask for a correction, and the terms of use.'],
   pro: ['Pro', 'ConstraintIQ Pro: a forecast of when NESO turns plant down and up', 'A three-day forecast of NESO\'s turn-down and turn-up by GB region and three-hour block, planned for teams running batteries and flexible sites. Coming soon: see a sample and its test results.']
 };
+// the site's own menu (index.html, #pgTabs), for the pages that have no script; a test checks the two agree
+export const MENU = [['Today', ['overview', 'boards', 'live', 'day', 'forecasts']], ['Opportunities', ['siting', 'batteries', 'owners', 'area']],
+  ['Explained', ['why', 'insights', 'case', 'wind', 'subsidies', 'windfarms', 'limits', 'evidence', 'guide', 'bills', 'gaslink', 'checks']],
+  ['Tools and data', ['compare', 'builder', 'alerts', 'europe', 'data', 'about']]];
 const ALIAS = {battrev: 'batteries', products: 'data', product: 'data'};
 // what opens the Command Centre when no page is named; the page's own start-up script has the same list
 const DAY_KEYS = ['date', 'thr', 'flag', 'map', 'st', 'lens', 'tab'];

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-XOZrcNTWTJY6zUn5uiOYt1EKyS+YHaHAUmRu8pxkUE8=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-UDLMRuyxJxNnr2ALW6CWfN65QEyRPs37TpkBXCFQvLc=' 'sha256-k5RMK0EX0VVbQI7yn/wIvlNAX1IiAoX6tMGT/7SUoSQ=' https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de https://www.googletagmanager.com https://*.google-analytics.com; img-src 'self' data: blob: https://*.google-analytics.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-XOZrcNTWTJY6zUn5uiOYt1EKyS+YHaHAUmRu8pxkUE8=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-UDLMRuyxJxNnr2ALW6CWfN65QEyRPs37TpkBXCFQvLc=' 'sha256-deQt7JMBf2fNgZ4Ihvu9L/nMSepQVmOFnZewkjYkqGY=' https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de https://www.googletagmanager.com https://*.google-analytics.com; img-src 'self' data: blob: https://*.google-analytics.com">
 <title>ConstraintIQ | GB Grid Constraint Costs and Your Energy Bill</title>
 <meta name="description" content="What constraints on Great Britain&#8217;s transmission grid cost, where they are, what they add to energy bills, and who NESO pays to turn power up and down. Free, updated daily.">
 <meta name="theme-color" content="#0a4a35">
@@ -674,8 +674,8 @@ h1,.h1{letter-spacing:-.025em}h2{letter-spacing:-.015em}
 .hmc{--hmi:light-dark(#00703f,#5fdca0);--hmib:light-dark(#e0f4ea,#123a2a)}.hmm{--hmi:light-dark(#1a5fb4,#8fc0ff);--hmib:light-dark(#e3eefb,#16304f)}.hme{--hmi:light-dark(#8a4b00,#ffc46b);--hmib:light-dark(#fdf0da,#46320f)}.hmt{--hmi:light-dark(#5a3aa0,#c6adff);--hmib:light-dark(#efe9fb,#2c2247)}
 .hmi{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--hmib);color:var(--hmi)}.hmi svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .hmhd{display:flex;gap:14px;align-items:center}.hmhd>div{min-width:0}.hmhd .hmi{width:52px;height:52px;border-radius:14px}.hmhd .hmi svg{width:31px;height:31px}
-#homeBody .hmways li button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:5px 8px 5px 5px;border-radius:12px;text-decoration:none}.hmways li button span{text-decoration:underline;text-underline-offset:3px}
-#homeBody .hmways li button:hover{background:var(--mist)}.hmways li button:hover .hmi{background:var(--hmi);color:var(--hmib)}.hmways li button{background:none;border:0;padding:6px 0;color:var(--green);font-weight:600;text-align:left;cursor:pointer;font:inherit;text-decoration:underline;text-underline-offset:3px}
+#homeBody .hmways li :is(button,a){display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:5px 8px 5px 5px;border-radius:12px;text-decoration:none}.hmways li :is(button,a) span{text-decoration:underline;text-underline-offset:3px}
+#homeBody .hmways li :is(button,a):hover{background:var(--mist)}.hmways li :is(button,a):hover .hmi{background:var(--hmi);color:var(--hmib)}.hmways li :is(button,a){background:none;border:0;padding:6px 0;color:var(--green);font-weight:600;text-align:left;cursor:pointer;font:inherit;text-decoration:underline;text-underline-offset:3px}
 .hmsteps{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 /* Home's four routes, by who is reading */
 #hmBill .lede{margin:8px 0 0;max-width:62ch}#hmBill .lede:empty{display:none}.hmbf{display:grid;grid-template-columns:minmax(200px,.8fr) repeat(3,minmax(0,1fr));gap:14px;margin-top:16px;align-items:stretch}.hmbf>div{background:var(--mist);border-radius:14px;padding:14px 16px}.hmbf b{display:block;font:600 clamp(28px,3vw,38px)/1.1 "Space Grotesk",Inter,system-ui,sans-serif}.hmbf span{display:block;margin-top:4px;font-size:14px;line-height:1.45;color:var(--ink2)}.hmbf label{display:block;align-self:center;font-size:14px;color:var(--ink2)}.hmbf input{display:block;width:100%;max-width:200px;margin-top:6px;font-size:20px;font-weight:600;min-height:48px}@media(max-width:900px){.hmbf{grid-template-columns:minmax(0,1fr)}}
@@ -686,7 +686,7 @@ h1,.h1{letter-spacing:-.025em}h2{letter-spacing:-.015em}
 .hmroles .hmgo{padding-top:4px;display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;gap:4px 16px}.hmroles .hmgo a{display:inline-flex;align-items:center;min-height:44px;color:var(--hmlink);font-weight:600;text-underline-offset:3px}
 .hmroles .hmgo a.hmp{background:var(--greenD);color:#fff;padding:0 16px;border-radius:10px;text-decoration:none}.hmroles .hmgo a.hmp:hover{text-decoration:underline}
 #homeBody .tnum{font-variant-numeric:tabular-nums}
-#homeBody .hmcards p button[data-hmgo],#homeBody p button[data-hmgo],#homeBody li button[data-hmgo]{background:none;border:0;box-shadow:none;min-height:0;padding:4px 0;color:var(--hmlink);font:inherit;font-weight:600;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
+#homeBody .hmcards p button[data-hmgo],#homeBody p button[data-hmgo],#homeBody li button[data-hmgo],#homeBody .hmways li a[data-why]{background:none;border:0;box-shadow:none;min-height:0;padding:4px 0;color:var(--hmlink);font:inherit;font-weight:600;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
 #homeBody .hmsteps li>button[data-hmgo]{color:inherit;font-weight:700}#homeBody .hmday p button.hmlive{color:#fff;font-weight:700;padding:0}
 .hmsteps li{border-top:3px solid var(--green);padding-top:10px}.hmsteps button{background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}.hmsteps p{margin:6px 0 0;font-size:14px}.hmsteps a{display:inline-block;min-height:24px;font-weight:700;color:inherit;text-underline-offset:3px}
 /* the worked example: a bar that leads from step to step, and its summary on the Pro page */
@@ -833,7 +833,7 @@ body.rail .footstrip{flex-direction:column}
 
 .side{display:flex;flex-direction:column}
 .side nav a[data-pg],.side nav a.navlink,.side nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;min-height:36px;padding:7px 10px;font-size:14px;line-height:1.3;border-radius:10px;color:var(--ink2);font-weight:500;text-decoration:none;cursor:pointer}
-.side nav a[data-pg]:hover{background:var(--mist);color:var(--ink)}
+.side nav a[data-pg]:hover,.side nav a.navlink:hover{background:var(--mist);color:var(--ink)}
 .side nav a[aria-current=page]{background:color-mix(in srgb,var(--green) 12%,var(--card));color:var(--ink);font-weight:600}
 .side .ni{flex:none;width:28px;height:26px;border-radius:8px;display:grid;place-items:center;color:var(--ink2)}.side .ni svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .side nav a[aria-current=page] .ni{background:var(--greenD);color:#fff}
@@ -851,7 +851,7 @@ body.rail .sidebrand{flex-direction:column;padding:2px 0 12px}
 body.rail .railbtn{margin:6px 0 0;transform:scaleX(-1)}
 body.rail .side nav a[data-pg],body.rail .side nav a.navlink,body.rail .side nav button{justify-content:center;padding:7px 0}
 body.rail .ndot{position:absolute;margin:0;transform:translate(14px,-10px)}
-body.rail .side nav a[data-pg]{position:relative}
+body.rail .side nav a[data-pg],body.rail .side nav a.navlink{position:relative}
 .side .sidehd.on{color:var(--ink)}
 /* a menu group is a button that opens its pages; one group is open at a time, and a closed one shows its pages' status dots */
 #pgTabs button.sidehd{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;margin:2px 0 0;padding:8px 10px;border:0;border-radius:10px;background:none;text-align:left;font:600 14.5px/1.3 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink);cursor:pointer}
@@ -1062,6 +1062,7 @@ header.band .bar:has(#form.open){flex-wrap:wrap}header.band #form.open{align-ite
 <symbol id="ni-queue" viewBox="0 0 24 24"><circle cx="4.5" cy="12" r="2.7"/><circle cx="11.6" cy="12" r="2.7"/><path d="M17 12h1.5M21.5 4v16"/></symbol>
 <symbol id="ni-area" viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5zM5.5 9.5V18M10 9.5V18M14 9.5V18M18.5 9.5V18M4 18h16M3 21h18"/></symbol>
 <symbol id="ni-europe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3.5 9h17M3.5 15h17"/></symbol>
+<symbol id="ni-why" viewBox="0 0 24 24"><path d="M3.500 17.500l6-6 3.500 3.500 7.500-8M15.500 7h5v5"/></symbol>
 <symbol id="ni-bills" viewBox="0 0 24 24"><path d="M5.500 3.500h13v17l-2.200-1.500-2.100 1.500-2.200-1.500-2.200 1.500-2.100-1.500-2.200 1.500zM9 15.500v-2M12 15.500v-5M15 15.500v-8"/></symbol>
 <symbol id="ni-guide" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M14.9 9.3a2.6 2.6 0 0 0-5 .9c0 2.3.9 3.6-1.2 5.8h6.5M8.7 12.5h4.6"/></symbol>
 <symbol id="ni-insights" viewBox="0 0 24 24"><path d="M6 3h8.5L19 7.5V21H6zM14.5 3v4.5H19M9 17.5v-2M12.5 17.5V12M16 17.5v-3.5M9 8h2.5"/></symbol>
@@ -1108,6 +1109,7 @@ header.band .bar:has(#form.open){flex-wrap:wrap}header.band #form.open{align-ite
   </nav>
   <button type="button" class="sidehd" id="nvExp" aria-expanded="false" aria-controls="nvExpN"><span class="nt">Explained</span></button>
   <nav aria-labelledby="nvExp" id="nvExpN" hidden>
+    <a class="navlink" href="/why-are-energy-bills-rising" data-why title="Why are energy bills rising?"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-why"/></svg></i><span class="nt">Why are energy bills rising?</span></a>
     <a href="?p=insights" data-pg="insights" data-key="insights" title="Insights"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-insights"/></svg></i><span class="nt">Insights</span><span class="ndot" hidden></span></a>
     <a href="?p=case" data-pg="case" data-key="case" title="Case study"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-case"/></svg></i><span class="nt">Case study</span><span class="ndot" hidden></span></a>
     <a href="?p=wind" data-pg="wind" data-key="wind" title="Wasted wind"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-wind"/></svg></i><span class="nt">Wasted wind</span><span class="ndot" hidden></span></a>
@@ -11306,7 +11308,7 @@ function renderHome(){
   // one card per group of the menu: its name, its pages and their names are read from the menu, so the two can't differ
   const grp=(c,k,id,kick,p,l,v)=>`<article class="${c}">${hd(k,kick,esc($(`#${id} .nt`).textContent))}<p style="margin:0">${p}</p>
 <div class="fig small"><span class="muted">${l}</span><b class="tnum">${v}</b></div>
-<ul>${[...document.querySelectorAll(`#${id}N a[data-key]`)].map(a=>li(a.dataset.key,qPageLabel(a.dataset.key))).join('')}</ul></article>`;
+<ul>${[...document.querySelectorAll(`#${id}N a`)].map(a=>a.dataset.key?li(a.dataset.key,qPageLabel(a.dataset.key)):`<li><a data-why href="${whyHref()}">${ico('why')}<span>${esc(a.textContent.trim())}</span></a></li>`).join('')}</ul></article>`;
   // the day's card; until the day has loaded, the one the page came with if it is for the same day
   const sent=!M&&!RUNERR&&HM_SENT?.D===$('#date').value?HM_SENT.html:'';
   homeAsk();let P=HM_PICS;if(!P&&ok&&HM_ASK!==1)try{P=homeSlides(homeOneDay(M,H))}catch(e){logErr('home: the pictures',e)}
@@ -12990,6 +12992,7 @@ function qIndex(){
   for(const [id,t,s,pg,sel] of Q_REPORTS)add('report',id,t,`${s} · on ${qPageLabel(pg)||pg}`,[],()=>{go(pg);setTimeout(()=>{const el=$(sel);el?.scrollIntoView?.({block:'center'});el?.focus?.()},0)});
   for(const p of PRODUCTS)add('product',p.id,p.name,`Data product · ${p.about||''}`.slice(0,140),[p.id],()=>openProduct(p.id));
   for(const a of document.querySelectorAll('#side a[data-key]')){const k=a.dataset.key,t=qPageLabel(k);if(t&&!(k==='admin'&&!ADMIN_ON))add('page',k,t,'Page',[k,...(Q_PAGEW[k]||[])],()=>go(k))}
+  add('page','why',$('#side [data-why] .nt').textContent,'Page',['bill','bills','price cap','cost of living','standing charge','household','why are my bills going up'],()=>{location.href=whyHref()});
   for(const n of Object.keys(BLD.boards))add('saved','dash:'+n,n,`Dashboard · ${(BLD.boards[n].tiles||[]).length||'no'} tile${(BLD.boards[n].tiles||[]).length===1?'':'s'}`,[],()=>{BLD.cur=n;bldSave();go('builder')});
   for(const s of SCRC)add('saved','asm:'+s.id,s.label,`Saved site assessment · ${s.basis}`,[],()=>{sitTo('scrCmp')});
   Q.key=key;return Q.idx=[...E.values()];
@@ -15835,6 +15838,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#side').classLis
 // /day/<date>, /station/<key> and /league are served by the Worker (worker/pages.mjs), so they are linked only there.
 const DAYPAGES=/^(constraintiq\.uk|.*\.workers\.dev)$/.test(location.hostname);
 $('#leagueLnk').hidden=!DAYPAGES;
+for(const a of document.querySelectorAll('[data-why]'))a.href=whyHref();
 if(!DAYPAGES)$('#gridMapLnk a').href='https://constraintiq.uk/grid-map';
 // Counting use, on the public site only (worker/visitors.mjs): the page opened, by its menu name, once it has been up for
 // a second, and once a visit that somebody tapped, clicked, typed or scrolled by hand, which tells people from robots.

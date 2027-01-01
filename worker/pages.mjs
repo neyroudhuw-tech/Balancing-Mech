@@ -9,7 +9,7 @@
 // and what the site's own file says about the page a link opens on: its title, preview and plain copy (pageHead).
 // The snapshots are fetched from GitHub and cached at the edge for 10 minutes. Nothing here is stored.
 import {WHY, whyParts, okCost, homeCostLine, balancing, typical, londonDay} from './why.mjs';
-import {EXAMPLE, META, PLAIN_PAGES, plainKey, pageOf} from './plain.mjs';
+import {EXAMPLE, MENU, META, PLAIN_PAGES, plainKey, pageOf} from './plain.mjs';
 const SNAP = 'https://raw.githubusercontent.com/neyroudhuw-tech/Balancing-Mech/snapshots';
 export const SITE = 'https://constraintiq.uk';
 const isDate = d => /^\d{4}-\d\d-\d\d$/.test(d || '');
@@ -50,6 +50,11 @@ h2{font-size:22px;margin:0 0 8px}p{margin:.5em 0}.muted{color:var(--ink2)}.small
 table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2)}td.n,th.n{text-align:right;white-space:nowrap}
 .scroll{overflow-x:auto}.nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin:18px 0 0;font-size:14.5px}
+.top{display:flex;align-items:center;gap:8px;justify-content:space-between;position:relative}.top .home{margin-left:auto}
+.top .home,.top summary{padding:10px 12px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer}.top summary{border:1px solid rgba(255,255,255,.5);list-style:none}.top summary::-webkit-details-marker{display:none}
+.top .home:hover,.top summary:hover{background:rgba(255,255,255,.12)}.top :focus-visible{outline:3px solid #fff;outline-offset:2px}
+.menu{position:absolute;z-index:5;top:calc(100% + 8px);right:0;left:0;background:#fff;color:var(--ink);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.3);padding:18px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 24px}
+.menu b{display:block;font-size:13px;color:var(--ink2);margin-bottom:2px}.menu a{display:block;color:#0a6b42;padding:8px 0;font-size:15px}.menu a[aria-current]{color:var(--ink);font-weight:600;text-decoration:none}.top .menu :focus-visible{outline-color:#00804b}
 .btn{display:inline-block;background:#fff;color:#0a4a35;font-weight:600;border-radius:10px;padding:9px 14px;text-decoration:none}
 .brief{list-style:none;margin:0;padding:0;display:grid;gap:14px}.brief li{display:grid;grid-template-columns:8em minmax(0,1fr);gap:14px}.brief .bf{font:600 21px/1.25 "Space Grotesk",system-ui,sans-serif;color:#0a4a35}
 @media(max-width:640px){.brief li{grid-template-columns:1fr;gap:2px}}
@@ -57,6 +62,8 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--in
 footer{padding:10px max(4vw,16px) 40px;font-size:13px;color:var(--ink2)}footer .wrap{max-width:1040px}
 @media(max-width:640px){.hide-sm{display:none}td,th{padding:6px 5px}}`;
 
+// the site's menu for a page with no script: Home, and every page under the menu's own headings, each opening in the site itself
+const menuHtml = `<a class="home" href="/">Home</a><details><summary>Menu</summary><nav class="menu" aria-label="Every page">${MENU.map(([t, ks]) => `<div><b>${t}</b>${ks.map(k => k === 'why' ? `<a href="${WHY}" aria-current="page">Why are energy bills rising?</a>` : `<a href="/?p=${k}">${esc(META[k][0])}</a>`).join('')}</div>`).join('')}</nav></details>`;
 function shell({title, desc, path, image, head = '', body, ld}) {
   const url = SITE + path, img = image || SITE + '/og.png';
   return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -66,7 +73,7 @@ function shell({title, desc, path, image, head = '', body, ld}) {
 <meta property="og:image" content="${esc(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><link rel="alternate" type="application/rss+xml" title="ConstraintIQ: each day in balancing" href="/rss.xml">
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}<style>${CSS}</style></head><body>
-<header><div class="wrap"><a class="brand" href="/"><span class="logo"><svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path d="M2 11h3l2-6 2 8 2-4h3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>ConstraintIQ</a>${head}</div></header>
+<header><div class="wrap">${path === WHY ? '<div class="top">' : ''}<a class="brand" href="/"><span class="logo"><svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path d="M2 11h3l2-6 2 8 2-4h3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>ConstraintIQ</a>${path === WHY ? menuHtml + '</div>' : ''}${head}</div></header>
 <main><div class="wrap">${body}</div></main>
 <footer><div class="wrap"><p>Money figures are Elexon's early, indicative ones unless marked settled. Cashflow is not profit. A wind farm's bid often reflects the subsidy it gives up, and the Balancing Mechanism does not label constraint actions. <a href="/how-we-check-figures">How we check figures</a>. <a href="/?p=about">Who runs ConstraintIQ, sources and corrections</a>. Information only, not advice: <a href="/?p=about">terms of use and disclaimer</a>.</p>
 <p>Contains BMRS data © Elexon Limited copyright and database right ${YEAR()}. Used under <a href="https://www.elexon.co.uk/bsc/operations-settlement/bsc-central-services/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/">Elexon's BMRS data licence</a>. Supported by National Energy SO Open Data. Carbon intensity from the Carbon Intensity API (CC BY 4.0). Not affiliated with or endorsed by any of them.</p>
