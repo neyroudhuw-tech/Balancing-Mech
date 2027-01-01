@@ -1,4 +1,4 @@
-// The plain copies of five of the site's pages (PLAIN_PAGES in worker/plain.mjs), for search engines, link previews and AI
+// The plain copies of seven of the site's pages (PLAIN_PAGES in worker/plain.mjs), for search engines, link previews and AI
 // tools, which don't run the page's script. Opens app/index.html in jsdom at each page, on the figures the daily job has
 // just saved in the folder, and writes down what the page says: plain/<page>.json, with a link preview card
 // (og/page/<page>.png). So the words and figures are the page's own, and nothing is written twice.
@@ -7,6 +7,8 @@
 // report that page gives for one place (EXREP in the page), as a file of its own.
 //
 //   node scripts/plain-daily.mjs <folder> [page…]
+//
+// It also saves what grid constraints cost a home (homecost.json), for Home and the page on rising bills (worker/why.mjs).
 //
 // .github/workflows/snapshot.yml runs it after the other files are made. A page that doesn't finish loading keeps its
 // earlier copy. About a minute; What needs fixing comes last because NESO's cost queries can be slow.
@@ -26,6 +28,8 @@ export const PAGES = {
   siting: {el: '#pgSiting', must: '#sitRegT table', should: ['#c24T table'], drop: '.scrbox,.sbxcall,p:has([data-ex])', cut: ['#sitMapH', '#simSec', '#sitCurt']},
   batteries: {el: '#pgBattRev', must: '#brStreams table', should: ['#brSkipT table'], drop: '#brDl', cut: ['#brCmp', 'Revenue over time'], keys: [0, 3, 4]},
   checks: {el: '#pgChecks', must: '#ckHand', should: ['#ckSet'], asText: '#ckEst button'},
+  guide: {el: '#pgGuide', must: '#gSplit table', should: ['#gDay .gbig'], drop: '.ptoc,.garrow,.gtech,#gCalc,#gBillF,#gDay,#gOut', cut: ['Month by month']},
+  bills: {el: '#pgBills', must: '#blYears', drop: '.blset', cut: ['#blAsk'], keys: [0, 1, 3]},
   pro: {el: '#pgPro', must: '#pvExBody .excards', drop: '#pvFilm'},
   evidence: {el: '#pgEvidence', must: '#ev2 .evseen', should: ['#ev1 .evseen', '#ev5 .evseen', '#evWatch table'], drop: '#evDl,#evChk,#evG2,.evreg'}
 };
@@ -194,6 +198,9 @@ async function main(folder, only) {
     }
     console.log(`${META[k][0]}: ${x.html.replace(/<[^>]*>/g, ' ').split(/\s+/).length} words, ${(x.html.length / 1024).toFixed(0)} KB`);
   }
+  // a year of NESO's constraint costs for a typical home; What needs fixing has loaded them by now. Without them the earlier file stays
+  await until(() => T.COSTS.d || T.COSTS.err, 120e3);
+  const hc = T.homeCost(); if (hc) { writeFileSync(join(folder, 'homecost.json'), JSON.stringify(hc)); console.log(`Constraint costs: £${(hc.cons / 1e9).toFixed(2)}bn to ${hc.to}`); } else warn('NESO\'s constraint costs did not load, so the cost per home was kept as it was');
   console.log(`Saved ${n} of ${list.length} plain pages in ${out}`);
 }
 

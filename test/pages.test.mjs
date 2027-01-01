@@ -7,6 +7,8 @@ import {aggregate, carbonFile, findingsFile, ownersByDay, ownersFile, FIND_LOG, 
 import {PAGES, plainOf, plainHref, readPage} from '../scripts/plain-daily.mjs';
 import {route} from '../worker/visits.mjs';
 import {dayPage} from '../worker/pages.mjs';
+import {WHY, whyParts, capsOn, balancing, billAt} from '../worker/why.mjs';
+import {build as buildWhy} from '../scripts/sync-why.mjs';
 import {META, PLAIN_PAGES, pageOf, plainKey, withPage} from '../worker/plain.mjs';
 
 const st = (k, n, f, off, bid, extra = {}) => ({k, n, f, r: '_P', o: 'Owner ' + k, l: 'Lead ' + k, off, bid, ov: off / 100, oc: off, bv: Math.abs(bid) / 50, ...extra});
@@ -106,7 +108,7 @@ const A = aggregate(DAYS), files = {'/index.json': A.index, '/league.json': A.le
 for (const d of DAYS) files[`/days/${d.D}.json`] = d;
 for (const x of A.each) files[`/stations/${safeKey(x.k)}.json`] = x;
 files['/settled.csv'] = 'date,indicative,ii,sf,r1,r2,r3,rf,df\n2026-12-01,1000000,900000,1040000,,,,,\n2026-12-02,,900000,,,,,,\n';
-// one of the five plain copies is saved, the others not yet
+// one of the plain copies is saved, the others not yet
 files['/plain/siting.json'] = {v: 1, made: '2026-12-03T08:00Z', to: '2026-12-02', h1: 'Where a battery <could> go', lede: 'Region by region.', keys: [{l: 'Paid to turn down', v: '£62.7m', s: 'a year $1'}], card: true, html: '<section><h2>By region</h2><p>North Scotland: £49m.</p></section>'};
 const SITE_FILE_WHOLE = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8'), SITE_FILE = SITE_FILE_WHOLE.replace(/<body[^]*/, m => m.slice(0, m.indexOf('>') + 1) + '<main>the app</main></body></html>');
 const PNG = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
@@ -172,7 +174,13 @@ test('pages: the latest day, a missing day, stations, the league, sitemap, RSS a
   r = await get('/sitemap.xml');
   assert.match(r.res.headers.get('content-type'), /xml/);
   assert.match(r.text, /<loc>https:\/\/constraintiq\.uk\/day\/2026-11-30<\/loc>/);
-  assert.match(r.text, /<loc>https:\/\/constraintiq\.uk\/station\/A_B<\/loc>/);
+  for (const a of ['why-are-energy-bills-rising', 'month/2026-12', 'month/2026-11']) assert.ok(r.text.includes(`<loc>https://constraintiq.uk/${a}</loc>`), a);
+  // a station paid on fewer than 10 days stays open to read, but out of the sitemap and the results
+  assert.ok(!r.text.includes('/station/')); assert.equal((await get('/station/SEAB')).res.headers.get('x-robots-tag'), 'noindex, follow');
+  const keep = [files['/stations.json'], files['/stations/SEAB.json']];
+  files['/stations.json'] = keep[0].map(s => s.k === 'SEAB' ? {...s, n_days: 10} : s); files['/stations/SEAB.json'] = {...keep[1], days: Array.from({length: 10}, (_, i) => [`2026-12-${String(i + 1).padStart(2, '0')}`, ...keep[1].days[0].slice(1)])};
+  assert.deepEqual((await get('/sitemap.xml')).text.match(/station\/\w+/g), ['station/SEAB']); assert.equal((await get('/station/SEAB')).res.headers.get('x-robots-tag'), null);
+  [files['/stations.json'], files['/stations/SEAB.json']] = keep;
   r = await get('/rss.xml');
   assert.equal((r.text.match(/<item>/g) || []).length, 3);
   assert.match(r.text, /Gap between flagged turn-up and turn-down: £150\/MWh\./);
@@ -205,6 +213,59 @@ test('pages: the latest day, a missing day, stations, the league, sitemap, RSS a
   assert.match(r.text, /^Contact: mailto:enquiries@constraintiq\.uk\nExpires: \d{4}-\d\d-\d\dT00:00:00Z\n/);
   // it must not go out of date unnoticed: check the address still works, then move SECURITY_TXT_ENDS on
   assert.ok(Date.parse(r.text.match(/Expires: (\S+)/)[1]) > Date.now() + 14 * 864e5, 'security.txt is about to expire');
+});
+
+// what constraints cost, as the daily job saves it: £16 a MWh, so £40 for 2,500 kWh
+const COST = {v: 1, from: '2025-12-23', to: '2026-12-22', days: 365, cons: 3.6e9, consMWh: 225e6, fy: {from: '2026-04-01', to: '2026-12-22', days: 266, cons: 2.8e9, consMWh: 1.5e8}, was: {from: '2025-04-01', to: '2025-12-22', days: 266, cons: 1.5e9, consMWh: 1.5e8}, months: [['2026-11', 4e8, 4.7e8, 30], ['2026-12', 278e6, 278e6, 22]]};
+const words = h => new JSDOM(h).window.document.body.textContent.replace(/\s+/g, ' '), why = (q = '', D = '2027-01-01', c = COST) => { const x = whyParts(c, new URLSearchParams(q), D); return words(x.head + x.body); };
+
+test('why are bills rising: the cap, its biggest part and the grid\'s share, as worked by hand', () => {
+  const C = capsOn('2027-01-01'), t = why();
+  assert.equal(C.now.from, '2027-01-01'); assert.equal(C.was.from, '2026-10-01');
+  // 32.69p × 2,500 + 53.77p × 365 = £1,013.51; the same from the unit rates, for any use
+  assert.ok(Math.abs(billAt(C.now, 2500, 0) - 1013.51) < .2);
+  assert.match(t, /Mostly because the price of the energy itself went up\. That was 91% of the change/); assert.match(t, /rose by about £443 a year, and £404 of that/);
+  assert.match(t, /No, not this time\. The daily standing charge went from 53\.9p to 53\.8p/);
+  assert.match(t, /£3\.60 billion in the 12 months to 22 December 2026\. Shared out by electricity used, that is about £40/);
+  // the two stretches are sums of money: a cost per home over part of a year would read as a year's
+  assert.match(t, /From 1 April to 22 December 2026 they came to £2\.80 billion, against £1\.50 billion over the same dates a year before/);
+  // (13.74 + 12.49) ÷ 2 × 2.5 and (33.07 + 28.75) ÷ 2 × 2.5
+  const B = balancing('2027-01-01', 2500); assert.ok(Math.abs(B.year - 32.7875) < 1e-9); assert.ok(Math.abs(B.next.year - 77.275) < 1e-9);
+  assert.match(t, /about £33 this year \(April to March\)\. NESO's published rates put it at about £77/);
+  assert.match(t, /Are grid constraints the main reason bills went up\? ?No\./);
+});
+
+test('why are bills rising: your own use, a form answer that is not a number, no saved cost, and other days', () => {
+  assert.match(why('elec=5000&gas=0'), /£80 ?your share/); assert.match(why('elec=5000&gas=0'), /£66 ?of this year's bill/);
+  for (const q of ['elec=abc', 'elec=-1', 'elec=1e9', 'elec=&gas=', 'gas=%3Cscript%3E']) { const x = whyParts(COST, new URLSearchParams(q), '2027-01-01'); assert.doesNotMatch(x.head + x.body, /NaN|undefined|Infinity|<script>/, q); }
+  for (const c of [null, {v: 2}, {v: 1, cons: 1}]) { const t = why('', '2027-01-01', c); assert.match(t, /91% of the change/); assert.doesNotMatch(t, /NaN|undefined|£0 |Infinity/); }
+  // the page before, after and long after the caps and rates it holds: it says what it knows, never a blank sum
+  for (const D of ['2026-04-10', '2026-07-10', '2026-10-10', '2027-04-02', '2027-11-01', '2029-06-01']) assert.doesNotMatch(why('', D), /NaN|undefined|Infinity|null/, D);
+  assert.doesNotMatch(why('', '2026-10-10'), /Middle East/, 'a note belongs to its own cap');
+});
+
+test('why are bills rising: on the site, with its own policy for the form, and its figures in step with the data', async () => {
+  files['/homecost.json'] = COST;
+  for (const p of [WHY, WHY + '/', WHY + '?elec=3000&gas=0']) {
+    const {res, text} = await get(p); assert.equal(res.status, 200, p); assert.match(res.headers.get('content-security-policy'), /form-action 'self'/);
+    assert.doesNotMatch(text, /<script(?! type="application\/ld\+json")/); assert.match(text, /rel="canonical" href="https:\/\/constraintiq\.uk\/why-are-energy-bills-rising"/); assert.match(text, /<title>Why are my energy bills going up\?/);
+  }
+  const home = (await get('/')).text; assert.doesNotMatch(home, /undefined|NaN/); assert.equal((await get('/data/homecost.json')).res.status, 200);
+  delete files['/homecost.json']; assert.equal((await get(WHY)).res.status, 200, 'the page stands without the saved cost');
+  assert.match((await get('/day/2026-12-01')).res.headers.get('content-security-policy'), /form-action 'none'/);
+  assert.equal(readFileSync(new URL('../worker/bill-data.mjs', import.meta.url), 'utf8'), buildWhy(), 'run npm run why:sync');
+});
+
+test('pages: a month adds up its days, and the day and station pages say it in plain English', async () => {
+  let r = await get('/month/2026-12'), t = words(r.text); assert.equal(r.res.status, 200);
+  // two days of £1.2m each; 30,000 MW × 24 h × 2 = 1.44 TWh, so £2.4m ÷ 1.44m MWh × 2.5 MWh × 2/365 = £0.02
+  assert.match(t, /December 2026: £2\.40m to balance Britain's grid/); assert.match(t, /2 of 31 days/); assert.match(t, /About £0\.02 for a typical home/);
+  assert.match(r.text, /href="\/month\/2026-11">/); assert.match(r.text, /href="\/day\/2026-12-01">/);
+  for (const p of ['/month/2026-09', '/month/2026-13', '/month/x']) assert.equal((await get(p)).res.status, 404, p);
+  r = await get('/day/2026-12-01'); t = words(r.text);
+  // £1.50/MWh × 2,500 kWh ÷ 365 days = 1.0p
+  assert.match(t, /The day in plain English ?Keeping Great Britain's electricity supply and demand matched cost £1\.20m on .*, about 1\.0p for a typical home/); assert.match(r.text, /href="\/month\/2026-12">/);
+  r = await get('/station/SEAB'); assert.match(words(r.text), /In plain English ?Since .*, Seabank has been paid £1\.10m to make more power than it had planned\./); assert.match(words(r.text), /Money received isn't profit/);
 });
 
 test('pages: preview cards, and the dashboard previews the day it opens on', async () => {
@@ -263,7 +324,8 @@ test('plain pages: a link to a page says what that page is, with its own words f
   for (const p of ['/', '/?p=home', '/?p=nothing']) { x = seen((await get(p)).text); assert.match(x.title, /^ConstraintIQ \| /, p); assert.equal(x.canon, 'https://constraintiq.uk/', p); assert.equal(x.plain, null, p); assert.equal(x.img, 'https://constraintiq.uk/og.png', p); assert.match(x.og, /^Wed, 2 Dec 2026: /, p); }
 });
 
-test('plain pages: five have an address of their own, in the sitemap and every footer', async () => {
+test('plain pages: seven have an address of their own, in the sitemap and every footer', async () => {
+  assert.equal(Object.keys(PLAIN_PAGES).length, 7);
   const map = (await get('/sitemap.xml')).text;
   for (const [k, p] of Object.entries(PLAIN_PAGES)) {
     assert.ok(map.includes(`<loc>https://constraintiq.uk${p}</loc>`), p); assert.equal(plainKey(p), k); assert.equal(plainKey(p + '/'), k);

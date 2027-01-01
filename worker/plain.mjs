@@ -2,9 +2,9 @@
 // preview or an AI tool. The site is one file, so the Worker sets the title, description, preview and address of the page
 // a link opens on, and puts a plain copy of that page first in the body (withPage). In a browser that runs the script the
 // copy is never shown and is taken out at once.
-// Five pages also have a plain address of their own (PLAIN_PAGES), written by scripts/plain-daily.mjs from the page itself,
+// Seven pages also have a plain address of their own (PLAIN_PAGES), written by scripts/plain-daily.mjs from the page itself,
 // so their words and figures are the site's own. The daily pages and the league tables are in pages.mjs.
-export const PLAIN_PAGES = {siting: '/where-to-build', evidence: '/what-needs-fixing', batteries: '/battery-revenue', checks: '/how-we-check-figures', pro: '/pro'};
+export const PLAIN_PAGES = {siting: '/where-to-build', evidence: '/what-needs-fixing', batteries: '/battery-revenue', checks: '/how-we-check-figures', guide: '/balancing-and-your-bill', bills: '/bill-outlook', pro: '/pro'};
 // a real, dated site report for one place, made by the same job, to read before entering anything
 export const EXAMPLE = '/example-site-report';
 export const plainKey = path => Object.keys(PLAIN_PAGES).find(k => PLAIN_PAGES[k] === path.replace(/\/$/, '')) || null;
@@ -54,6 +54,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '
 // Only the head is searched, not the whole file, and every value goes in through a function, so a £ or $ in it is kept.
 // x.day {D, html, slides} is Home's card for the latest day, put where the page says it is loading (the page checks the date,
 // hm-day), and the opening flight's views, put in their empty place.
+// x.cost {data, line} is what grid constraints cost a home (homecost.json), for Home's card on bills.
 const WAIT = /<div class="hmday hmwait">.*?<\/div>/;
 export function withPage(html, x) {
   const cut = html.search(/<body[^>]*>/); if (cut < 0) return html;
@@ -74,5 +75,6 @@ export function withPage(html, x) {
     if (m) { body = `${body.slice(0, m.index)}<div class="hmday hmsent">${x.day.html}</div>${body.slice(m.index + m[0].length)}`; attr(/(<meta name="hm-day" content=")[^"]*"/, x.day.D); }
     if (x.day.slides) body = body.replace('<div id="hmMap"></div>', () => `<div id="hmMap">${x.day.slides}</div>`);
   }
+  if (x.cost) body = body.replace('<p class="lede" id="hmCost" data-cost=""></p>', () => `<p class="lede" id="hmCost" data-cost="${esc(JSON.stringify(x.cost.data))}">${esc(x.cost.line)}</p>`);
   return head + tag + (x.plain ? `\n<article id="plain">${x.plain}</article>` : '') + body;
 }
