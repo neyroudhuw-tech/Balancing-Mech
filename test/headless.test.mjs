@@ -705,10 +705,10 @@ test('home: a first visit opens on what the site does and the day as five questi
   assert.match(w.__copied, /Source: ConstraintIQ/);
   // every page listed by subject, and each card's heading, has its own icon from the page's sprite, hidden from screen readers
   const li = [...w.document.querySelectorAll('#homeBody .hmways li button')], ic = [...w.document.querySelectorAll('#homeBody .hmways .hmi')];
-  assert.equal(li.length, 25); assert.equal(ic.length, 30);
+  assert.equal(li.length, 26); assert.equal(ic.length, 31);
   assert.ok(li.every(b => b.querySelector('.hmi') && text(b)), 'an icon beside the words, never instead of them');
   const ids = ic.map(i => i.querySelector('use').getAttribute('href'));
-  assert.equal(new Set(ids).size, 30, 'no icon used twice'); assert.ok(ids.every(h => $(h)), 'and each is drawn');
+  assert.equal(new Set(ids).size, 31, 'no icon used twice'); assert.ok(ids.every(h => $(h)), 'and each is drawn');
   assert.ok(ic.every(i => i.getAttribute('aria-hidden') === 'true'));
   assert.doesNotMatch(text($('#homeBody .hmways')), /–|\)\)/, 'no empty figure or doubled brackets');
   // four routes by who is reading, as links that open the same page in a new tab
@@ -753,10 +753,10 @@ test('home: a first visit opens on what the site does and the day as five questi
 test('the menu is Home, then four groups that open one at a time and Admin, with real links for every page', async () => {
   const {w, T} = await openPage(), {MENU, META} = await import('../worker/plain.mjs');
   const groups = [...w.document.querySelectorAll('#pgTabs nav[aria-labelledby]')].map(n => [w.document.getElementById(n.getAttribute('aria-labelledby')).textContent, n.querySelectorAll('a[data-key]').length]);
-  assert.deepEqual(groups, [['Today', 4], ['Opportunities', 4], ['Explained', 11], ['Tools and data', 6], ['Administration', 1]]);
+  assert.deepEqual(groups, [['Today', 5], ['Opportunities', 4], ['Explained', 11], ['Tools and data', 6], ['Administration', 1]]);
   // every group in order, with its pages in order
   const keys = id => [...w.document.querySelectorAll(`nav[aria-labelledby=${id}] a[data-key]`)].map(a => a.dataset.key);
-  assert.deepEqual(keys('nvToday'), ['overview', 'live', 'day', 'forecasts']);
+  assert.deepEqual(keys('nvToday'), ['overview', 'boards', 'live', 'day', 'forecasts']);
   assert.deepEqual(keys('nvOpp'), ['siting', 'batteries', 'owners', 'area']);
   assert.deepEqual(keys('nvExp'), ['insights', 'case', 'wind', 'subsidies', 'windfarms', 'limits', 'evidence', 'guide', 'bills', 'gaslink', 'checks']);
   assert.deepEqual(keys('nvTools'), ['compare', 'builder', 'alerts', 'europe', 'data', 'about']);
@@ -784,7 +784,7 @@ test('the menu is Home, then four groups that open one at a time and Admin, with
   assert.ok(w.document.querySelector('header #alertsBtn')); assert.equal(w.document.querySelector('#side #alertsBtn'), null);
   assert.deepEqual([...w.document.querySelectorAll('#aboutNav [data-key], #aboutNav button')].map(e => e.dataset.key || e.id), ['pro']);
   const hrefs = [...w.document.querySelectorAll('#side a[data-key]')].map(a => a.getAttribute('href'));
-  for (const k of ['home', 'overview', 'live', 'day', 'forecasts', 'case', 'wind', 'subsidies', 'windfarms', 'limits', 'evidence', 'gaslink', 'checks', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'bills', 'compare', 'builder', 'data', 'pro', 'about', 'admin']) assert.ok(hrefs.includes('?p=' + k), k);
+  for (const k of ['home', 'overview', 'boards', 'live', 'day', 'forecasts', 'case', 'wind', 'subsidies', 'windfarms', 'limits', 'evidence', 'gaslink', 'checks', 'siting', 'area', 'batteries', 'owners', 'europe', 'insights', 'guide', 'bills', 'compare', 'builder', 'data', 'pro', 'about', 'admin']) assert.ok(hrefs.includes('?p=' + k), k);
   // why bills are rising is a page of its own: first in Explained, a plain link, on Home's list and in search by the same name
   const why = w.document.querySelector('#nvExpN a'), nm = 'Why are energy bills rising?', hm = w.document.querySelector('#homeBody .hmways a[data-why]');
   assert.ok(why.matches('[data-why]')); assert.equal(why.querySelector('.nt').textContent, nm); assert.match(why.href, /\/why-are-energy-bills-rising$/);
@@ -3377,7 +3377,7 @@ test('the top bar: the day behind a button on narrow screens, no day controls wh
   f.dispatchEvent(new w.KeyboardEvent('keydown', {key: 'Escape', bubbles: true})); assert.equal(open(), false);   // focus goes back to the button (checked in Chromium: jsdom has no narrow screen)
   b.click(); $('#go').click(); assert.equal(open(), false, 'Load day closes them'); await until(() => !$('#go').disabled, 3000);
   const off = [...w.document.querySelectorAll('#side a[data-key]')].map(a => a.dataset.key).filter(k => { b.click(); $(`#side a[data-key="${k}"]`).click(); assert.equal(open(), false, k); return w.document.body.classList.contains('nodate'); });
-  assert.deepEqual(off.sort(), ['about', 'admin', 'alerts', 'batteries', 'bills', 'case', 'compare', 'europe', 'gaslink', 'home', 'owners', 'pro', 'subsidies', 'windfarms']);
+  assert.deepEqual(off.sort(), ['about', 'admin', 'alerts', 'batteries', 'bills', 'boards', 'case', 'compare', 'europe', 'gaslink', 'home', 'owners', 'pro', 'subsidies', 'windfarms']);
   assert.deepEqual(errors, []);
   w.close();
 });
@@ -8018,6 +8018,50 @@ test('wind subsidies: contract payments beside what NESO paid, farms not covered
   assert.deepEqual(errors, []);
   const q = await openPage({url: 'https://constraintiq.uk/?p=subsidies&per=30', cfd: true, open: u => u.endsWith('/cfd.json') ? {v: 0} : undefined});
   await q.until(() => /did not load/.test(q.text(q.$('#cfBody')))); assert.ok(q.$('[data-cfv="retry"]')); assert.doesNotMatch(q.text(q.$('#cfBody')), /£0/);
+});
+
+test('visual dashboards: five boards drawn from the site\'s own figures, marks that narrow them, and a failed file named', async () => {
+  const iso = i => new Date(Date.parse('2026-12-10T12:00Z') - i * 864e5).toISOString().slice(0, 10), days = Array.from({length: 40}, (_, i) => iso(39 - i));
+  const regs = ['_P', '_N', '_F', '_G', '_D', '_M', '_E', '_B', '_K', '_A', '_C', '_J', '_H', '_L'], at = (i, v) => regs.map((_, j) => j === i ? v : 0);
+  const F = {
+    homecost: {v: 1, from: '2025-12-11', to: '2026-12-10', days: 365, cons: 3e9, consMWh: 2e8, fy: {from: '2026-04-01'}, months: [['2025-11', 1e8, 2e7, 30], ['2026-11', 3e8, 2e7, 30], ['2026-12', 1e8, 7e6, 10]]},
+    findings: {v: 1, a: days[0], b: days.at(-1), missing: [], regs, days: days.map(D => ({D, dn: at(0, 1e6), dnO: 0, up: at(12, 5e6), upO: 1e6}))},
+    carbon: {v: 1, a: days[0], b: days.at(-1), missing: [], days: days.map((D, i) => ({D, w: 1e4, wg: i ? 9e4 : null}))},
+    limits: {v: 1, to: days.at(-1), b: {SCOTEX: days.map((D, i) => [D, 48, i === 39 ? 2000 : 4000, 4000])}},
+    windfarms: {v: 1, a: days[0], b: days.at(-1), days, farms: [{n: 'Alpha <b>x</b>', k: 'SEAB', units: ['T_SEAB-1'], mw: 100, d: days.map(D => [D, 900, 100, 500])}]},
+    index: days.map((D, i) => ({D, total: (i + 1) * 1e6, wind: 1000 * (i % 20), ci: 100})).reverse(),
+    skips: {v: 1, a: iso(1), b: iso(0), days: [iso(1), iso(0)], missing: [iso(0)], month: [['2026-11', 'BATTERY', 'Offer', 60, 100], ['2026-11', 'CCGT', 'Offer', 20, 100]], tech: [['BATTERY', 'Offer', 45, 100]], unit: []},
+    batteries: {v: 1, made: 'x', a: iso(1), b: iso(0), missing: [], days: [1, 0].map(i => ({D: iso(i), st: {COALB: [1000, -200]}, ws: {COALB: [50, 20, 3000]}, n: 48, anc: [['COALB-1', 'Response', 'Trader', 'Dynamic Containment LF', 100, 0]]}))}};
+  const open = u => F[(u.match(/\/(\w+)\.json$/) || [])[1]], bars = (T, id) => [...T.$(`[data-vzt=${id}] .vzc`).querySelectorAll('[data-tip]')].map(x => x.dataset.tip);
+  const p = await openPage({url: 'https://constraintiq.uk/?p=boards', open}), {$, T, text, until, errors, w} = p, K = () => [...w.document.querySelectorAll('#vzTop .kn')].map(text), tab = b => $(`[data-vzgo="b:${b}"]`).click(), B = id => bars({$}, id);
+  const draws = id => assert.ok($(`[data-vzt=${id}] .vzc svg rect, [data-vzt=${id}] .vzc svg path, [data-vzt=${id}] .vzc svg circle`), id), clean = () => { assert.doesNotMatch($('#vzBody').innerHTML, /NaN|undefined|Infinity/); assert.ok(w.document.querySelectorAll('#vzBody p:not(.vzn):not(.vzf):not(.kick)').length === 0, 'no paragraphs'); };
+  // my bill: £3bn over 200 TWh is £15 a MWh, so 2,500 kWh is £37.50; a hundred squares; the change is at the same use
+  await until(() => K()[3] === '£38'); assert.equal(K()[2], '£3.00bn'); assert.equal(B('waffle').length, 100);
+  const C = T.vzCap(), now = C.P[C.now]; assert.ok(Math.abs(T.vzSame(now, now) - now.bill) < 1, 'the same period at its own use is its own bill');
+  draws('cap'); draws('cons'); draws('next'); assert.match(B('cons')[7], /Nov 2026: £300m\nNov 2025: £100m/); assert.match(B('cons')[8], /Dec 2026: £100m \(10 days\)/); clean();
+  const was = text($('[data-vzt=waffle] h2')) && K()[0]; $('[data-vzt=cap] [data-vz]').dispatchEvent(new w.MouseEvent('click', {bubbles: true})); assert.notEqual(K()[0], was); assert.ok($('.vzp')); $('[data-vzgo=clear]').click(); assert.equal(K()[0], was); assert.equal($('.vzp'), null);
+  // batteries
+  tab('batt'); await until(() => $('[data-vzt=skip] .vzc svg') && /£/.test(K()[1])); assert.match(w.location.search, /board=batt/); assert.equal(K()[3], '45%'); assert.match(text($('#vzTop')), /cheap enough, to 9 Dec/); assert.match(B('skip')[0], /Batteries 60%\nGas 20%/); clean();
+  // wind and grid: a region narrows the money, not the wind
+  tab('wind'); await until(() => $('[data-vzt=farms] .vzc svg') && $('[data-vzt=dial] .vzc svg')); assert.deepEqual(K(), ['400 GWh', '10%', '£40.0m', '£240m']); assert.equal($('[data-vzt=farms] b'), null, 'names are escaped'); assert.match(B('farms')[0], /Turned down 4\.0 GWh\nGenerated 36 GWh\nNESO paid £20k/);
+  assert.match(text($('[data-vzt=dial] .vzk')), /Well below usual/); assert.match(text($('[data-vzt=map] h2')), /Down in the north/); clean();
+  $('[data-vz="g:_P"]').dispatchEvent(new w.MouseEvent('click', {bubbles: true})); assert.deepEqual(K().slice(0, 3), ['£40.0m', '100%', '£0']); assert.match(w.location.search, /region=_P/); assert.match(text($('[data-vzt=lost] .vzm')), /Great Britain/);
+  // one picture large, as a table, with the page behind it; Escape closes it and gives the focus back
+  const btn = $('[data-vzt=days] .vzb'); btn.click(); assert.ok(!$('#vzBig').hidden); assert.ok([...w.document.body.children].find(n => n.contains($('#pgBoards'))).inert, 'the page behind is out of reach'); assert.match(text($('#vzBig')), /What needs fixing/); $('#vzBig [data-vzgo=tab]').click(); assert.equal($('#vzBig').querySelectorAll('tbody tr').length, 40);
+  w.document.activeElement.dispatchEvent(new w.KeyboardEvent('keydown', {key: 'Escape', bubbles: true})); assert.ok($('#vzBig').hidden); assert.equal(w.document.activeElement, btn);
+  // arrow keys move along the marks; a day opens on the market board
+  const m = $('[data-vzt=days] [data-vz]'); m.focus(); m.dispatchEvent(new w.KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true})); assert.equal(w.document.activeElement.dataset.vz, 'day:' + days[1]);
+  tab('market'); await until(() => $('[data-vzt=hh] .vzc svg') && $('[data-vzt=cal] .vzc svg')); for (const id of ['cal', 'hh', 'who', 'mix', 'dots']) draws(id); assert.match(text($('[data-vzt=px] .vzc')), /Not published/, 'no prices are said, not drawn as zero'); assert.equal(B('cal').length, 40); assert.ok($('[data-vzt=who] [data-asset]')); clean();
+  // my area: Highland's projects, by the sums of Your area
+  tab('area'); $('#vzC').value = 'Highland'; $('#vzC').dispatchEvent(new w.Event('change', {bubbles: true})); const n = T.areaProjects().filter(x => x.c === 'Highland').length; assert.equal(K()[0], n.toLocaleString('en-GB')); for (const id of ['map', 'tech', 'stage', 'proj', 'plan', 'top']) draws(id); clean();
+  const mw = () => T.VZ_B.area.tiles.find(t => t.id === 'stage').rows().reduce((a, r) => a + r.v, 0), all = mw(); $('[data-vz="tg:solar"]').dispatchEvent(new w.MouseEvent('click', {bubbles: true})); assert.ok(mw() < all && mw() > 0);
+  // every circle asked for is placed, none over another; the rectangles fill the box
+  const P = T.vzPack(300, 230, Array.from({length: 45}, (_, i) => ({v: 3000 / (i + 1), p: i}))); assert.equal(P.length, 45); for (const a of P) for (const b of P) assert.ok(a === b || Math.hypot(a.x - b.x, a.y - b.y) >= a.r + b.r, 'overlap');
+  assert.ok(Math.abs(T.vzTree(0, 0, 200, 100, [5, 3, 1, 1].map(v => ({v}))).reduce((a, r) => a + r.w * r.h, 0) - 20000) < 1e-6);
+  assert.deepEqual(errors, []);
+  // a link opens the board as it was; words that match nothing are ignored; a file that fails is named and the rest drawn
+  const q = await openPage({url: 'https://constraintiq.uk/?p=boards&board=wind&region=constructor&bound=x', open: u => u.endsWith('/findings.json') ? {v: 0} : open(u)});
+  await q.until(() => /Did not load/.test(q.text(q.$('[data-vzt=map] .vzc'))) && q.$('[data-vzt=lost] .vzc svg')); assert.equal(q.T.VZ.g, ''); assert.equal(q.T.VZ.bd, 'SCOTEX'); assert.doesNotMatch(q.text(q.$('#vzTop')), /£0/); assert.deepEqual(q.errors, []);
 });
 
 test('compare wind farms: side by side for the same dates, missing readings left out, certificates as an estimate, a fifth refused', async () => {

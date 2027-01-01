@@ -40,6 +40,7 @@ export const PAGES = {
   windfarms: {el: '#pgFarms', must: '#wfTab', drop: '[data-wfdrop],thead [data-asset]'},
   limits: {el: '#pgLimits', must: '#lmList', drop: '.lmax'},
   gaslink: {el: '#pgGas', must: '#pgGas table', should: ['#glBal ~ .scroll table']},
+  boards: {el: '#pgBoards', must: '#vzTop .kpi', gather: gatherBoards},
   live: {el: '#pgData', only: '#viewPh,#mapSec', must: '#liveBar .lvb li', prep: prepLive},
   compare: {el: '#pgData', only: '#viewPh,#cmpSec', must: '#cmp tbody tr', drop: '#cmpActs,#cmpStatus,#cmpSec .head', open: d => d.querySelector('[data-cmppre="7"]').click(), prep: c => { for (const p of c.querySelectorAll('#cmp2 p')) if (/^This period/.test(words(p))) p.remove(); }},
   builder: {el: '#pgBuild', must: '#pgBuild h1', drop: '#pgBuild p:not(.lede)', cut: ['Ask for tiles', 'Claude API'], prep: (c, T) => add(c, 'Dashboards to start from', Object.entries(T.BLD_TPL).map(([n, t]) => [n, t.map(x => x.title).join('; ')]))},
@@ -101,6 +102,18 @@ function prepData(c) {
 }
 // Insights shows one piece at a time: each is opened in turn. The thought pieces, whose figures don't change, go in whole;
 // the rest as their title and summary, with a link. A piece whose data isn't loaded is left out.
+// the five boards: each one's figures and the names of its pictures, in words
+async function gatherBoards(d, until) {
+  const out = d.createElement('div'), h = d.createElement('h1'); h.textContent = 'Visual dashboards'; out.append(h);
+  for (const k of ['bill', 'batt', 'market', 'wind', 'area']) {
+    d.querySelector(`[data-vzgo="b:${k}"]`).click();
+    await until(() => d.querySelector(`[data-vzb="${k}"]`) && !d.querySelector('#vzBody .vzn[role=status]') && !/…/.test(words(d.querySelector('#vzTop .kpis'))), 60e3);
+    const top = d.querySelector('#vzTop'), when = words(top.querySelector('.vzd')), t = [...d.querySelectorAll('#vzBody .vzt h2')].map(x => words(x));
+    const rows = [...top.querySelectorAll('.kpi')].map(x => [words(x.querySelector('.kl')), words(x.querySelector('.kn'))]).filter(([, v]) => v && v !== '…' && v !== '–');
+    add(out, words(top.querySelector('h1')), rows, `${when ? when + '. ' : ''}Charts and maps: ${t.join('; ')}.`);
+  }
+  return out;
+}
 async function gatherInsights(d, until) {
   const out = d.querySelector('#pgInsights').cloneNode(true), body = out.querySelector('#insBody'), list = out.querySelector('#filmList'), ul = d.createElement('ul');
   ul.innerHTML = [...list.querySelectorAll('.film')].map(b => `<li><a href="?p=insights&amp;film=${esc(b.dataset.film)}">${esc(words(b.querySelector('b')))}</a>: ${esc(words(b.querySelector('.small')))}</li>`).join('');
