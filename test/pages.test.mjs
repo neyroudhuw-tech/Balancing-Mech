@@ -254,6 +254,9 @@ test('why are bills rising: on the site, with its own policy for the form, and i
     const {res, text} = await get(p); assert.equal(res.status, 200, p); assert.match(res.headers.get('content-security-policy'), /form-action 'self'/);
     assert.doesNotMatch(text, /<script(?! type="application\/ld\+json")/); assert.match(text, /rel="canonical" href="https:\/\/constraintiq\.uk\/why-are-energy-bills-rising"/); assert.match(text, /<title>Why are my energy bills going up\?/);
   }
+  const top = (await get(WHY)).text.match(/<nav class="menu"[\s\S]*?<\/nav>/)[0];   // the way back to the site
+  for (const x of ['href="/?p=overview"', 'href="/?p=guide"', 'href="/?p=about"', 'aria-current="page">Why are energy bills rising?']) assert.ok(top.includes(x), x);
+  assert.doesNotMatch((await get('/day/2026-12-01')).text, /<nav class="menu"/);
   const home = (await get('/')).text; assert.doesNotMatch(home, /undefined|NaN/); assert.equal((await get('/data/homecost.json')).res.status, 200);
   delete files['/homecost.json']; assert.equal((await get(WHY)).res.status, 200, 'the page stands without the saved cost');
   assert.match((await get('/day/2026-12-01')).res.headers.get('content-security-policy'), /form-action 'none'/);
