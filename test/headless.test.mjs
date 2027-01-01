@@ -1348,11 +1348,11 @@ test('home: what the grid adds to a bill, for a typical home and for your own us
   const p = await openPage({html: at(html), now: '2027-01-01T12:00:00Z'}), {$, w, text, T, errors} = p, fig = i => text($(`#hmB${i} b`));
   // 2,500 kWh: 16 × 2.5 = £40; the year's two rates, (13.74 + 12.49) ÷ 2 × 2.5 = £32.79; next year's, (33.07 + 28.75) ÷ 2 × 2.5 = £77.28
   assert.deepEqual([0, 1, 2].map(fig), ['£40', '£33', '£77']);
-  assert.match(text($('#hmCost')), /Grid constraints cost £3\.60 billion in the 12 months to .*1 Jan 2027: about £40 for a typical home's electricity\./);
-  assert.match(text($('#hmB3')), /not the main reason bills went up on .*1 Jan 2027: 91% of that rise .* before VAT\.$/);
+  assert.match(text($('#hmCost')), /Grid constraints cost £3\.60 billion in the 12 months to .*1 Jan 2027\. A typical home's share is about £40\./);
+  assert.match(text($('#hmB3')), /^Your share is money spent, not a line on your bill.* not the main reason bills went up on .*1 Jan 2027: 91% of that rise .* before VAT\.$/);
   const set = v => { $('#hmKwh').focus(); $('#hmKwh').value = v; $('#hmKwh').dispatchEvent(new w.Event('input', {bubbles: true})); };
   set('5000'); assert.deepEqual([0, 1, 2].map(fig), ['£80', '£66', '£155']); assert.equal($('#gKwh').value, '5000', 'the guide uses the same figure');
-  assert.match(text($('#hmCost')), /about £40 for a typical home/, 'the sentence stays a typical home\'s');
+  assert.match(text($('#hmCost')), /typical home's share is about £40/, 'the sentence stays a typical home\'s');
   for (const v of ['', '-5', '200000']) { set(v); assert.deepEqual([0, 1, 2].map(i => $(`#hmB${i}`).hidden), [true, true, true], v); assert.match(text($('#hmB3')), /Enter a figure from 0 to 100,000/); }
   for (const a of w.document.querySelectorAll('[data-why]')) assert.match(a.getAttribute('href'), /\/why-are-energy-bills-rising$/);
   T.renderHome(); assert.ok($('#hmKwh')); assert.deepEqual(errors, []);

@@ -226,12 +226,16 @@ test('why are bills rising: the cap, its biggest part and the grid\'s share, as 
   assert.ok(Math.abs(billAt(C.now, 2500, 0) - 1013.51) < .2);
   assert.match(t, /Mostly because the price of the energy itself went up\. That was 91% of the change/); assert.match(t, /rose by about £443 a year, and £404 of that/);
   assert.match(t, /No, not this time\. The daily standing charge went from 53\.9p to 53\.8p/);
-  assert.match(t, /£3\.60 billion in the 12 months to 22 December 2026\. Shared out by electricity used, that is about £40/);
+  assert.match(t, /£3\.60 billion in the 12 months to 22 December 2026\. Shared out by electricity used, a typical home's share is about £40\./);
   // the two stretches are sums of money: a cost per home over part of a year would read as a year's
   assert.match(t, /From 1 April to 22 December 2026 they came to £2\.80 billion, against £1\.50 billion over the same dates a year before/);
   // (13.74 + 12.49) ÷ 2 × 2.5 and (33.07 + 28.75) ÷ 2 × 2.5
   const B = balancing('2027-01-01', 2500); assert.ok(Math.abs(B.year - 32.7875) < 1e-9); assert.ok(Math.abs(B.next.year - 77.275) < 1e-9);
-  assert.match(t, /about £33 this year \(April to March\)\. NESO's published rates put it at about £77/);
+  assert.match(t, /about £33 this year \(April to March\), for constraints and everything else it covers\. .* NESO's published rates put it at about £77/);
+  // £40 was spent and £33 is collected, so £40 is never put as part of the bill; where bills collect more, it doesn't say they fall short
+  assert.match(t, /a typical home's share of the last 12 months is about £40, and today's bills collect only part of it\./); assert.match(t, /That is less than the £40 share of constraints alone, so the rest falls on later bills/);
+  assert.match(t, /That is money spent, not a part of the £2,166 bill: today's bills collect only some of it/); assert.doesNotMatch(t, /£40 of a typical|adds to bills too/);
+  assert.doesNotMatch(why('', '2027-01-01', {...COST, cons: 9e8}), /only part of it|only some of it|less than the/);
   assert.match(t, /Are grid constraints the main reason bills went up\? ?No\./);
 });
 
