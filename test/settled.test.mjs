@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {RUNS, HEAD, halfHours, readMonth, totals, fromCsv, toCsv, years} from '../scripts/settled-daily.mjs';
+import {RUNS, HEAD, halfHours, readMonth, totals, fromCsv, toCsv, years, filesOn} from '../scripts/settled-daily.mjs';
 import {settledOf} from '../worker/pages.mjs';
 
 const H = 'Aggregation,Settlement_Date,Settlement_Run_Type,SAA_Run_Number,Flow_Run_Date,Settlement_Period,Total_System_BM_Cashflow';
@@ -31,6 +31,15 @@ test('settled job: the file reads back as written, and the years it looks at', (
   const S = {note: {2026: 'Mon, 28 Dec 2026 06:03:00 GMT'}, rows: new Map([['2026-01-02', {sf: -5, indicative: 0}], ['2026-01-01', {ii: 3}]])}, B = fromCsv(toCsv(S));
   assert.deepEqual(B.note, S.note); assert.deepEqual([...B.rows], [['2026-01-01', {ii: 3}], ['2026-01-02', {indicative: 0, sf: -5}]]);
   assert.deepEqual(years('2026-12-28'), [2026]); assert.deepEqual(years('2027-01-05'), [2026, 2027]); assert.equal(years('2026-12-28', true)[0], 2020);
+});
+test('settled job: a new year with no file yet does not hold up last year, and a real refusal still stops it', async () => {
+  const note = {2026: 'x'}, head = bad => async y => ({ok: !bad[y], status: bad[y] || 200, headers: new Headers({'last-modified': 'm' + y})}), on = (day, bad, n = note) => filesOn(years(day), n, day, head(bad));
+  for (const code of [403, 404]) assert.deepEqual(await on('2027-01-01', {2027: code}), {seen: {2026: 'm2026'}, out: 2027, late: false}, 'Elexon says 403 for a file that is not there');
+  assert.deepEqual(await on('2027-01-09', {}), {seen: {2026: 'm2026', 2027: 'm2027'}, out: null, late: false});
+  assert.deepEqual(await on('2027-02-01', {2027: 403}), {seen: {2026: 'm2026'}, out: 2027, late: true}, 'still missing in February: 2026 is read, then the job fails');
+  await assert.rejects(on('2027-01-01', {2026: 403, 2027: 403}), /refused.*2026/, 'both refused: the door is shut');
+  await assert.rejects(on('2027-01-09', {2027: 403}, {...note, 2027: 'm'}), /refused.*2027/, 'a file read before cannot go missing');
+  await assert.rejects(on('2027-06-01', {2027: 403}), /refused.*2027/);
 });
 test('data/settled.csv: in date order, no day twice, whole pounds, and the early figure close to the first bill', () => {
   const t = readFileSync(new URL('../data/settled.csv', import.meta.url), 'utf8'), L = t.trim().split('\n').filter(l => l[0] !== '#'), {rows} = fromCsv(t), D = L.slice(1).map(l => l.slice(0, 10));
