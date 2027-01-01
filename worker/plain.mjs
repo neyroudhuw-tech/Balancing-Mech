@@ -2,9 +2,12 @@
 // preview or an AI tool. The site is one file, so the Worker sets the title, description, preview and address of the page
 // a link opens on, and puts a plain copy of that page first in the body (withPage). In a browser that runs the script the
 // copy is never shown and is taken out at once.
-// Seven pages also have a plain address of their own (PLAIN_PAGES), written by scripts/plain-daily.mjs from the page itself,
+// Every menu page but the Command Centre, Daily settlement and League tables (which have /day and /league) also has a plain
+// address of its own (PLAIN_PAGES), written by scripts/plain-daily.mjs from the page itself,
 // so their words and figures are the site's own. The daily pages and the league tables are in pages.mjs.
-export const PLAIN_PAGES = {siting: '/where-to-build', evidence: '/what-needs-fixing', batteries: '/battery-revenue', checks: '/how-we-check-figures', guide: '/balancing-and-your-bill', bills: '/bill-outlook', pro: '/pro'};
+export const PLAIN_PAGES = {siting: '/where-to-build', evidence: '/what-needs-fixing', batteries: '/battery-revenue', checks: '/how-we-check-figures', guide: '/balancing-and-your-bill', bills: '/bill-outlook', pro: '/pro',
+  forecasts: '/48h-forecasts', area: '/your-area', insights: '/insights', case: '/case-study', wind: '/wasted-wind', subsidies: '/wind-subsidies', windfarms: '/compare-wind-farms', limits: '/grid-limits', gaslink: '/gas-link',
+  live: '/live-grid', compare: '/compare-days', builder: '/dashboard-builder', alerts: '/alerts', europe: '/europe', data: '/data-products', about: '/about'};
 // a real, dated site report for one place, made by the same job, to read before entering anything
 export const EXAMPLE = '/example-site-report';
 export const plainKey = path => Object.keys(PLAIN_PAGES).find(k => PLAIN_PAGES[k] === path.replace(/\/$/, '')) || null;

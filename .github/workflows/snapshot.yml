@@ -92,10 +92,10 @@ jobs:
         continue-on-error: true
         timeout-minutes: 8
         run: node scripts/windfarms-daily.mjs snap/windfarms.json
-      # the plain copies of seven pages, and what constraints cost for each home (homecost.json), read from the page itself on the files made above, so it comes last
+      # the plain copies of the menu pages, and what constraints cost for each home (homecost.json), read from the page itself on the files made above, so it comes last
       - name: Plain pages
         continue-on-error: true
-        timeout-minutes: 12
+        timeout-minutes: 15
         run: node scripts/plain-daily.mjs snap
       - name: Replace the snapshots branch
         env:
