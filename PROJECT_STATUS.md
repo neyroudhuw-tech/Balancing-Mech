@@ -4,7 +4,7 @@ Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
 Last updated: 1 January 2027, with the settled totals job fixed for the new year.
 
-**Settled totals job at the turn of the year (1 January 2027, not merged):** the daily job stopped because Elexon has no file for
+**Settled totals job at the turn of the year (1 January 2027, merged, PR 140):** the daily job stopped because Elexon has no file for
 2027 yet and answers as if access were refused. It now carries on with 2026 and says so. A file refused that should be there, or no
 2027 file by February, still fails the step. Run against Elexon's files: first bill figures for 6 and 7 December came through.
 
@@ -15,7 +15,7 @@ that already had one gained names missing from some tables (regions and substati
 Dashboard builder, Alerts and Europe are tools, so their versions are short. The daily job has run and all
 23 pages were checked live. Outstanding: Google takes its own time to read the pages again; not tried on a real phone.
 
-**Why are energy bills rising (PR 138, live 1 January 2027):** a page of its own for people who search that question, a card on Home
+**Why are energy bills rising (PR 138, live 1 January 2027; in the left-hand menu, with a menu of its own, PR 141):** a page of its own for people who search that question, a card on Home
 with what the grid adds to a bill for the electricity you use, plain-English boxes at the top of day and station pages, and a page
 for each month. Balancing and your bill and Bill outlook now have full plain copies for Google, which reads only the first 2 MB of
 a page. Station pages with fewer than 10 paid days are left out of search results. The suggestion that constraints caused the
