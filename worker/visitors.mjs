@@ -9,6 +9,7 @@
 //   doubles: [1, seconds since 1970]
 // No address, no browser name, no full link, nothing typed or searched for, and nothing kept in the visitor's browser.
 import {CSS, esc, dayWords} from './pages.mjs';
+import {WHY} from './why.mjs';
 import {visitorCode, isBot} from './visits.mjs';
 import {META, PLAIN_PAGES, plainKey} from './plain.mjs';
 
@@ -17,7 +18,7 @@ export const USE_PAGES = {home: 'Home', overview: 'Command Centre', live: 'Live 
   siting: 'Where to build', batteries: 'Battery revenue', owners: 'League tables', bills: 'Bill outlook', gaslink: 'Gas link', case: 'Case study', wind: 'Wasted wind', subsidies: 'Wind subsidies', windfarms: 'Compare wind farms', limits: 'Grid limits', checks: 'How we check figures', europe: 'Europe', insights: 'Insights', compare: 'Compare days',
   area: 'Your area', builder: 'Dashboard builder', alerts: 'Alerts', data: 'Data products', guide: 'Balancing and your bill', about: 'Privacy, terms and sources', pro: 'ConstraintIQ Pro'};
 // the plain pages, which run no script and so can't say they were used
-const PLAIN = {'plain-day': 'Page for one day', 'plain-station': 'Page for one station', 'plain-league': 'League tables (plain page)',
+const PLAIN = {'plain-day': 'Page for one day', 'plain-month': 'Page for one month', 'plain-station': 'Page for one station', 'plain-why': 'Why are energy bills rising?', 'plain-league': 'League tables (plain page)',
   ...Object.fromEntries(Object.keys(PLAIN_PAGES).map(k => ['plain-' + k, META[k][0] + ' (plain page)']))};
 const MAX_BODY = 200;
 
@@ -40,7 +41,7 @@ export async function usePoint(req, salt, event, page, auto = false, now = new D
     doubles: [1, Math.floor(now / 1000)], indexes: [visitor || 'anon']};
 }
 // the page a load is for
-export const loadPage = path => { const m = path.match(/^\/(day|station|league)(\/|$)/); const k = m ? m[1] : plainKey(path); return k ? 'plain-' + k : 'site'; };
+export const loadPage = path => { const m = path.match(/^\/(day|month|station|league)(\/|$)/); const k = m ? m[1] : path.replace(/\/$/, '') === WHY ? 'why' : plainKey(path); return k ? 'plain-' + k : 'site'; };
 
 // POST /visit {e, p, a}: only from this site's own page, small, and with a page the site has
 export async function visitPing(req, env, limit) {

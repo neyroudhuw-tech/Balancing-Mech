@@ -86,7 +86,7 @@ export function aggregate(days) {
       price: L.filter(x => x.mon.ov >= 500 && x.mon.oc > 0).map(x => ({...row(x, 'mon'), price: Math.round(x.mon.oc / x.mon.ov * 10) / 10}))
         .sort((a, b) => b.price - a.price).slice(0, TOP)}};
   const stations = L.filter(x => x.win.off || x.win.bid).sort((a, b) => (b.win.off + Math.abs(b.win.bid)) - (a.win.off + Math.abs(a.win.bid)))
-    .map(x => ({k: x.k, n: x.n, f: x.f, r: x.r, o: x.o, off: x.win.off, bid: x.win.bid, down: x.win.down, last: x.last}));
+    .map(x => ({k: x.k, n: x.n, f: x.f, r: x.r, o: x.o, off: x.win.off, bid: x.win.bid, down: x.win.down, last: x.last, n_days: x.days.length}));
   return {index: days.map(headline).reverse(), league, stations, each: L, winter: win};
 }
 

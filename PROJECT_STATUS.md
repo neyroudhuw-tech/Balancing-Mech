@@ -2,7 +2,14 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 31 December 2026, with Bill outlook.
+Last updated: 1 January 2027, with Why are energy bills rising.
+
+**Why are energy bills rising (1 January 2027, not merged):** a page of its own for people who search that question, a card on Home
+with what the grid adds to a bill for the electricity you use, plain-English boxes at the top of day and station pages, and a page
+for each month. Balancing and your bill and Bill outlook now have full plain copies for Google, which reads only the first 2 MB of
+a page. Station pages with fewer than 10 paid days are left out of search results. The suggestion that constraints caused the
+January rise did not hold: 91% of it was wholesale energy. Outstanding: the daily job must run once after merging; the other menu
+pages still have no plain copy; not tried on a real phone. Two tests that assumed 2026 were fixed.
 
 **Bill outlook (31 December 2026, approved and put live the same day):** a new page shows one home's electricity bill each year to
 2031/32, cost by cost, with the Sizewell C levy and grid constraints. An illustration from published forecasts. NESO's final balancing

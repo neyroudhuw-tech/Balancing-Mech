@@ -69,7 +69,7 @@ function fakeLive(path, counts) {
     return [pn('T_SEAB-1', 300), pn('T_MOWEO-1', 200), pn('T_PEHE-1', 250)]; // Peterhead's acceptance matches its plan: left off
   }
   if (path.startsWith('/system/frequency')) return [{measurementTime: liveIso(-1), frequency: 50.012}];
-  if (path.startsWith('/datasets/SYSWARN?publishDateTimeFrom=' + new Date().getUTCFullYear()) && /T\d\d:\d\dZ&/.test(path) && !/T00:00Z&publishDateTimeTo=\d{4}-\d\d-\d\dT23:59Z$/.test(path))
+  if (path.startsWith('/datasets/SYSWARN?publishDateTimeFrom=' + new Date(Date.now() - 864e5).getUTCFullYear()) && /T\d\d:\d\dZ&/.test(path) && !/T00:00Z&publishDateTimeTo=\d{4}-\d\d-\d\dT23:59Z$/.test(path))
     return [{publishTime: WARN_AT, warningType: 'ELECTRICITY MARGIN NOTICE', warningText: 'A margin notice for the evening peak.'}];
   return null;
 }
@@ -205,7 +205,7 @@ function fakeApi(path, counts) {
 }
 
 // opts.status(path) → HTTP status to return; opts.hang(path) → never answer (until aborted);
-// opts.idb → an IndexedDB for the page (default: a fresh fake one; false: none, as in some browsers); opts.seed(window) → runs before the page script
+// opts.now → the page's clock (a date, for what depends on the day it is read); opts.idb → an IndexedDB for the page (default: a fresh fake one; false: none, as in some browsers); opts.seed(window) → runs before the page script
 // NESO's daily balancing costs, constraint breakdown and BSUoS tariffs, for 400 days to 23 Nov 2026
 const COST_DAYS = Array.from({length: 400}, (_, i) => new Date(Date.UTC(2026, 10, 23 - 399 + i)).toISOString().slice(0, 10));
 function fakeCosts(url) {
@@ -228,6 +228,7 @@ async function openPage(opts = {}) {
   virtualConsole.on('jsdomError', e => errors.push(e.message));
   const dom = new JSDOM(opts.html || html, {url: opts.url || 'https://example.test/', runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(w) {
     w.__bmwTest = {saved: !!opts.saved, gas: !!opts.gas, timeout: 100, backoff: 0, playStep: 20, compare: !!opts.compare, costs: !!opts.costs, europe: !!opts.europe, tariffs: !!opts.tariffs, demand: !!opts.demand, lab: !!opts.lab, f48: !!opts.f48, ranges: !!opts.ranges, watch: !!opts.watch, limits: !!opts.limits, cfd: !!opts.cfd, farms: !!opts.farms, chk: !!opts.chk, c24: !!opts.c24, settled: !!opts.settled, skips: !!opts.skips, demDays: opts.demDays, demFc: opts.demFc};
+    if (opts.now) { const at = Date.parse(opts.now); w.Date = class extends Date { constructor(...a) { if (a.length) super(...a); else super(at); } static now() { return at; } }; }
     if (opts.bmw) w.bmw = opts.bmw(w);
     w.ResizeObserver = class { observe() {} disconnect() {} };
     // WebCrypto and text encoding, as browsers have them (Pro keys are checked with Ed25519)
@@ -353,7 +354,7 @@ const runOwners = async (p, a, b) => {
 };
 
 test('the page is ConstraintIQ, with a link preview card and web wording', async () => {
-  assert.match(html, /<title>ConstraintIQ \| GB Grid Constraint Costs and Balancing Data<\/title>/);
+  assert.match(html, /<title>ConstraintIQ \| GB Grid Constraint Costs and Your Energy Bill<\/title>/);
   const desc = html.match(/<meta name="description" content="([^"]+)"/)[1];
   assert.match(desc, /constraints on Great Britain&#8217;s transmission grid cost/);
   assert.ok(html.includes(`<meta property="og:description" content="${desc}">`), 'the link preview says the same');
@@ -683,7 +684,7 @@ test('home: a first visit opens on what the site does and the day as five questi
   assert.equal($('#pgHome').hidden, false); assert.equal($('#pgData').hidden, true);
   // the Command Centre's grid layout must not show the dashboard on another page
   assert.ok([...w.document.querySelectorAll('style')].some(s => s.textContent.includes('#pgData[hidden]{display:none!important}')));
-  assert.equal(w.document.title, 'ConstraintIQ | GB Grid Constraint Costs and Balancing Data');
+  assert.equal(w.document.title, 'ConstraintIQ | GB Grid Constraint Costs and Your Energy Bill');
   assert.match(text($('#pgHome h1')), /^See where Britain's grid runs out of room\.$/);
   assert.equal([...w.document.querySelectorAll('h1')].filter(h => !h.closest('[hidden]')).length, 1);
   const qs = [...w.document.querySelectorAll('#homeBody .hmq .q')].map(x => text(x));
@@ -1341,8 +1342,32 @@ test('guide tab: switches pages, works out the balancing charge for a home, and 
   assert.equal($('#mapTabs button[data-m=pro]').getAttribute('aria-selected'), 'true');
 });
 
+test('home: what the grid adds to a bill, for a typical home and for your own use', async () => {
+  const cost = {v: 1, from: '2026-01-02', to: '2027-01-01', days: 365, cons: 3.6e9, consMWh: 225e6, months: []};   // £16 a MWh
+  const at = h => h.replace('id="hmCost" data-cost=""', `id="hmCost" data-cost='${JSON.stringify(cost)}'`); assert.notEqual(at(html), html);
+  const p = await openPage({html: at(html), now: '2027-01-01T12:00:00Z'}), {$, w, text, T, errors} = p, fig = i => text($(`#hmB${i} b`));
+  // 2,500 kWh: 16 × 2.5 = £40; the year's two rates, (13.74 + 12.49) ÷ 2 × 2.5 = £32.79; next year's, (33.07 + 28.75) ÷ 2 × 2.5 = £77.28
+  assert.deepEqual([0, 1, 2].map(fig), ['£40', '£33', '£77']);
+  assert.match(text($('#hmCost')), /Grid constraints cost £3\.60 billion in the 12 months to .*1 Jan 2027\. A typical home's share is about £40\./);
+  assert.match(text($('#hmB3')), /^Your share is money spent, not a line on your bill.* not the main reason bills went up on .*1 Jan 2027: 91% of that rise .* before VAT\.$/);
+  const set = v => { $('#hmKwh').focus(); $('#hmKwh').value = v; $('#hmKwh').dispatchEvent(new w.Event('input', {bubbles: true})); };
+  set('5000'); assert.deepEqual([0, 1, 2].map(fig), ['£80', '£66', '£155']); assert.equal($('#gKwh').value, '5000', 'the guide uses the same figure');
+  assert.match(text($('#hmCost')), /typical home's share is about £40/, 'the sentence stays a typical home\'s');
+  for (const v of ['', '-5', '200000']) { set(v); assert.deepEqual([0, 1, 2].map(i => $(`#hmB${i}`).hidden), [true, true, true], v); assert.match(text($('#hmB3')), /Enter a figure from 0 to 100,000/); }
+  for (const a of w.document.querySelectorAll('[data-why]')) assert.match(a.getAttribute('href'), /\/why-are-energy-bills-rising$/);
+  T.renderHome(); assert.ok($('#hmKwh')); assert.deepEqual(errors, []);
+});
+
+test('home: the constraint cost the daily job saves is NESO\'s, over 12 months, with no year-earlier figure where days are missing', async () => {
+  const p = await openPage({costs: true}), {$, text, T} = p; await p.until(() => /balancing the grid cost/.test(text($('#costBody'))));
+  const c = T.homeCost();   // £100k a day and 800,000 MWh a day, for 400 days to 23 Nov 2026
+  assert.deepEqual([c.from, c.to, c.days, c.cons, c.consMWh], ['2025-11-24', '2026-11-23', 365, 365e5, 292e6]);
+  assert.deepEqual([c.fy.from, c.fy.days, c.fy.cons], ['2026-04-01', 237, 237e5]); assert.equal(c.was, null);
+  assert.deepEqual([...c.months.at(-1)], ['2026-11', 23e5, 2645e3, 23]);
+});
+
 test('balancing and your bill (WP-016): dated rates, VAT, the bill split, months, years and assumptions', async () => {
-  const {$, w, text, T} = await openPage();
+  const {$, w, text, T} = await openPage({now: '2026-12-21T12:00:00Z'});
   // VAT on domestic electricity: 0% from 1 Oct 2026 to 30 Jun 2027 (the last quarter announced), 5% either side
   assert.equal(T.vatAt('2026-09-30').r, 0.05);
   assert.equal(T.vatAt('2026-10-01').r, 0);
@@ -2999,7 +3024,7 @@ test('site report: a one-page summary first, the status of each figure, the edit
   assert.match(text(sum), /Paid to turn down, South Scotland/); assert.match(text(sum), /NESO paid £8\.00m to turn plant down in South Scotland, 100% of the £8\.00m it paid across Great Britain/);
   assert.match(text(sum), /Storage operating or being built/); assert.match(text(sum), /Storage consented, not being built yet/); assert.match(text(sum), /INDICATIVE/); assert.match(text(sum), /ACTUAL/);
   assert.doesNotMatch(text(sum), /because|caused by|will earn/);
-  assert.match(text(doc.querySelector('.cq-meta')), /1 Oct 2026 to .*4 Oct 2026.*Method as of .*\d+ \w+ 2026/);
+  assert.match(text(doc.querySelector('.cq-meta')), /1 Oct 2026 to .*4 Oct 2026.*Method as of .*\d+ \w+ \d{4}/);
   const link = [...doc.querySelectorAll('.cq-meta a')].at(-1).getAttribute('href');
   assert.equal(link, 'https://constraintiq.uk/?p=siting&region=_N&place=55.6,-3.8&from=2026-10-01&to=2026-10-04');
   assert.deepEqual(errors, []);
@@ -6285,7 +6310,7 @@ test('go-live: on a domain of its own the page finds its proxy, and the About pa
     assert.equal(w.localStorage.getItem('bmw_proxy'), null, 'found by itself, nothing saved');
     assert.equal(w.bmw.desktop, undefined);
     // the footer credits Elexon and links to the page
-    assert.match(text($('footer.band')), /Contains BMRS data © Elexon Limited copyright and database right 2026/);
+    assert.match(text($('footer.band')), /Contains BMRS data © Elexon Limited copyright and database right \d{4}/);
     $('footer.band [data-goabout]').click();
     assert.equal($('#pgAbout').hidden, false);
     assert.equal(w.localStorage.getItem('bmw_page'), 'about');
@@ -7800,7 +7825,7 @@ test('films: the welcome film on Home waits to be pressed, keeps playing through
   const v = $('#hmFilm video'); assert.equal(v.getAttribute('src'), 'films/welcome.mp4'); assert.ok(v.hasAttribute('playsinline') && v.hasAttribute('controls') && !v.hasAttribute('muted'));
   T.renderHome(); T.renderHome();
   assert.equal($('#hmFilm video'), v, 'the same player after a redraw');
-  const ids = [...$('#homeBody').children].map(x => x.id); assert.deepEqual(ids.filter(Boolean), ['hmStage', 'hmRoutes', 'hmFilm', 'hmCharts', 'hmBrief', 'hmPages', 'hmSteps']); assert.equal(ids.filter(Boolean).length, new Set(ids.filter(Boolean)).size);
+  const ids = [...$('#homeBody').children].map(x => x.id); assert.deepEqual(ids.filter(Boolean), ['hmStage', 'hmBill', 'hmRoutes', 'hmFilm', 'hmCharts', 'hmBrief', 'hmPages', 'hmSteps']); assert.equal(ids.filter(Boolean).length, new Set(ids.filter(Boolean)).size);
   let paused = 0; Object.defineProperty(v, 'paused', {get: () => false}); v.pause = () => paused++;
   w.document.querySelector('#side a[data-key="overview"]').click(); assert.equal(paused, 1);
 });

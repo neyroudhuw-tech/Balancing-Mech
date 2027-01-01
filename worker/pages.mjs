@@ -2,11 +2,13 @@
 // (scripts/snapshot-daily.mjs, .github/workflows/snapshot.yml) keeps on the `snapshots` branch.
 //   /day/                 the latest day          /day/<date>      one day
 //   /station/<key>        one station this winter  /league          the league tables
-//   /where-to-build and the other four plain copies of the site's pages (PLAIN_PAGES in plain.mjs, plain-daily.mjs)
+//   /why-are-energy-bills-rising, for households (why.mjs)      /month/<yyyy-mm>, a month's days added up
+//   /where-to-build and the other plain copies of the site's pages (PLAIN_PAGES in plain.mjs, plain-daily.mjs)
 //   /example-site-report, a real site report for one place (EXAMPLE), made by the same job
 //   /sitemap.xml, /rss.xml, /robots.txt, /og/day/<date>.png and /og/page/<page>.png (link preview cards)
 // and what the site's own file says about the page a link opens on: its title, preview and plain copy (pageHead).
 // The snapshots are fetched from GitHub and cached at the edge for 10 minutes. Nothing here is stored.
+import {WHY, whyParts, okCost, homeCostLine, balancing, typical, londonDay} from './why.mjs';
 import {EXAMPLE, META, PLAIN_PAGES, plainKey, pageOf} from './plain.mjs';
 const SNAP = 'https://raw.githubusercontent.com/neyroudhuw-tech/Balancing-Mech/snapshots';
 export const SITE = 'https://constraintiq.uk';
@@ -68,7 +70,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 <main><div class="wrap">${body}</div></main>
 <footer><div class="wrap"><p>Money figures are Elexon's early, indicative ones unless marked settled. Cashflow is not profit. A wind farm's bid often reflects the subsidy it gives up, and the Balancing Mechanism does not label constraint actions. <a href="/how-we-check-figures">How we check figures</a>. <a href="/?p=about">Who runs ConstraintIQ, sources and corrections</a>. Information only, not advice: <a href="/?p=about">terms of use and disclaimer</a>.</p>
 <p>Contains BMRS data © Elexon Limited copyright and database right ${YEAR()}. Used under <a href="https://www.elexon.co.uk/bsc/operations-settlement/bsc-central-services/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/">Elexon's BMRS data licence</a>. Supported by National Energy SO Open Data. Carbon intensity from the Carbon Intensity API (CC BY 4.0). Not affiliated with or endorsed by any of them.</p>
-<p>Source: ConstraintIQ (constraintiq.uk), from public data. <a href="/day/">Latest day</a> · <a href="/league">League tables</a> · ${Object.entries(PLAIN_PAGES).map(([k, h]) => `<a href="${h}">${esc(META[k][0])}</a>`).join(' · ')} · <a href="/rss.xml">RSS</a></p></div></footer></body></html>`;
+<p>Source: ConstraintIQ (constraintiq.uk), from public data. <a href="${WHY}">Why are energy bills rising?</a> · <a href="/day/">Latest day</a> · <a href="/league">League tables</a> · ${Object.entries(PLAIN_PAGES).map(([k, h]) => `<a href="${h}">${esc(META[k][0])}</a>`).join(' · ')} · <a href="/rss.xml">RSS</a></p></div></footer></body></html>`;
 }
 const page = (html, status = 200, extra = {}) => new Response(html, {status, headers: {'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=600', ...extra}});
 const notFound = what => page(shell({title: 'Not found · ConstraintIQ', desc: what, path: '/', body: `<section><h2>Not found</h2><p>${esc(what)}</p><p><a href="/day/">The latest day</a> · <a href="/league">League tables</a> · <a href="/">The dashboard</a></p></section>`}), 404, {'x-robots-tag': 'noindex', 'cache-control': 'public, max-age=30'});
@@ -86,6 +88,14 @@ const settledBit = (s, x) => `<section id="settled"><h2>Indicative or settled?</
 
 const stRow = (r, i, cols) => `<tr><td class="n">${i + 1}</td><td><a href="${stHref(r.k)}">${esc(r.n)}</a><div class="small muted">${esc([r.f, GSP[r.r]].filter(Boolean).join(' · '))}</div></td><td class="hide-sm">${esc(r.o)}</td>${cols(r)}</tr>`;
 
+// The day, and a station's winter, in words for someone with a bill and no background in energy. What was paid, never why.
+const plainBox = (h, p) => `<section id="plain-english"><h2>${h}</h2><p>${p}</p><p class="small"><a href="${WHY}">Why are energy bills rising, and how much of it is the grid?</a></p></section>`;
+const pence = v => v >= 100 ? '£' + (v / 100).toFixed(2) : v.toFixed(1) + 'p';
+export function dayPlain(s) {
+  const kwh = typical(s.D), wind = s.st.filter(r => r.bid > 0 && (r.r === '_N' || r.r === '_P')), all = wind.reduce((a, r) => a + r.bid, 0), w = wind.filter(r => /wind/i.test(r.f || '')).reduce((a, r) => a + r.bid, 0);
+  return plainBox('The day in plain English', `Keeping Great Britain's electricity supply and demand matched ${s.total > 0 ? `cost <b>${esc(fmtM(s.total))}</b>` : `brought in <b>${esc(fmtM(-s.total))}</b>`} on ${esc(dayWords(s.D, true))}${s.perMWh > 0 ? `, about <b>${pence(s.perMWh * kwh / 365 / 10)}</b> for a typical home's electricity that day` : ''}. The National Energy System Operator (NESO) paid power stations and batteries ${esc(fmtM(s.off))} to make more power than they had planned.${s.down >= 1e3 ? ` It paid ${esc(fmtM(s.down))} to generators in Scotland${all > 0 && w / all >= .9 ? ', almost all of them wind farms,' : ''} to make less.` : ''} You don't pay for one day directly: the costs go into a charge on everyone's electricity that is fixed months ahead.`);
+}
+
 // one day: dayParts is what the page says, dayPage the whole page
 export const dayPage = (s, idx, settled) => shell(dayParts(s, idx, settled));
 export function dayParts(s, idx, settled = null) {
@@ -97,9 +107,9 @@ export function dayParts(s, idx, settled = null) {
   const fig = (n, l) => `<div class="fig"><b>${esc(n)}</b><span>${esc(l)}</span></div>`;
   const head = `<div class="kick">${esc(dayWords(s.D, true))} · settlement day</div><h1>${esc(s.finding)}</h1><p class="sub">${esc(s.sub)}</p>
 <div class="figs">${fig(fmtM(s.total), s.trd != null ? 'Balancing Mechanism and NESO trades' : 'Balancing Mechanism net')}${fig(fmtM(s.off), `paid to turn up (${fmtN(s.offMWh)} MWh)`)}${fig(fmtM(s.bid), s.bid < 0 ? 'turn-down, net paid back to NESO' : 'turn-down, net paid by NESO')}${fig(fmtM(s.down), `paid to turn down in Scotland (${s.downN} units)`)}${s.ci ? fig(s.ci.avg + ' g', 'CO₂ per kWh, day average') : ''}</div>
-<div class="nav"><a class="btn" href="/?date=${s.D}">Open this day in the dashboard</a>${older ? `<a href="/day/${older.D}">‹ ${esc(dayWords(older.D))}</a>` : ''}${newer ? `<a href="/day/${newer.D}">${esc(dayWords(newer.D))} ›</a>` : ''}<a href="/league">League tables</a></div>`;
+<div class="nav"><a class="btn" href="/?date=${s.D}">Open this day in the dashboard</a>${older ? `<a href="/day/${older.D}">‹ ${esc(dayWords(older.D))}</a>` : ''}${newer ? `<a href="/day/${newer.D}">${esc(dayWords(newer.D))} ›</a>` : ''}<a href="/month/${s.D.slice(0, 7)}">${esc(monthWords(s.D.slice(0, 7)))}</a><a href="/league">League tables</a></div>`;
   const brief = s.brief?.length ? `<section id="brief"><h2>The day in brief</h2><p class="muted small">Worked out from the settlement data and NESO's forecasts: what lines up, not why.</p><ol class="brief">${s.brief.map(b => `<li><b class="bf">${esc(b.fig)}</b><div><b>${esc(b.h)}.</b> ${esc(b.t)}</div></li>`).join('')}</ol></section>` : '';
-  const body = brief + settledBit(s, settled) + `<section><h2>Who got paid to turn up</h2><p class="muted small">The 15 stations paid most in offers, by station. ${s.mid != null ? `The market index averaged £${fmtN(s.mid)}/MWh; ` : ''}${s.sbp ? `the system buy price peaked at £${fmtN(s.sbp.v)}/MWh at ${esc(s.sbp.t)}.` : ''}</p>
+  const body = dayPlain(s) + brief + settledBit(s, settled) + `<section><h2>Who got paid to turn up</h2><p class="muted small">The 15 stations paid most in offers, by station. ${s.mid != null ? `The market index averaged £${fmtN(s.mid)}/MWh; ` : ''}${s.sbp ? `the system buy price peaked at £${fmtN(s.sbp.v)}/MWh at ${esc(s.sbp.t)}.` : ''}</p>
 <div class="scroll"><table><thead><tr><th class="n">#</th><th>Station</th><th class="hide-sm">Owner group</th><th class="n">Paid to turn up</th><th class="n hide-sm">MWh</th><th class="n">£/MWh</th></tr></thead><tbody>
 ${top.map((r, i) => stRow(r, i, r => `<td class="n"><b>${fmtM(r.off)}</b></td><td class="n hide-sm">${fmtN(r.ov)}</td><td class="n">${r.ov > 0 ? '£' + fmtN(r.oc / r.ov) : '–'}</td>`)).join('')}</tbody></table></div></section>
 ${down.length ? `<section><h2>Paid to turn down</h2><p class="muted small">Stations NESO paid to reduce output. Turn-down paid in Scotland came to ${fmtM(s.down)}; turn-up in England and Wales to ${fmtM(s.up)}.</p>
@@ -110,7 +120,7 @@ ${s.owners.map(o => `<tr><td>${esc(o.n)}</td><td class="n">${fmtM(o.off)}</td><t
 <section><h2>Gas and batteries, carbon and households</h2><ul>
 ${gb > 0 ? `<li>Of the ${fmtN(gb)} MWh of turn-up taken from gas and batteries, gas provided ${pct(s.gasMWh / gb)} (${fmtM(s.gasGbp)}) and batteries ${pct(s.batMWh / gb)} (${fmtM(s.batGbp)}).</li>` : ''}
 ${s.ci ? `<li>Carbon intensity averaged ${s.ci.avg} g CO₂ per kWh, from ${s.ci.lo.v} at ${esc(s.ci.lo.t)} to ${s.ci.hi.v} at ${esc(s.ci.hi.t)}.</li>` : ''}
-${s.perMWh != null ? `<li>Spread over the ${fmtN(s.demGWh)} GWh that went through the grid, that is about £${s.perMWh.toFixed(2)} per MWh: about ${(s.perMWh * 2700 / 365 / 10).toFixed(1)}p for that day for a home using 2,700 kWh a year, before VAT.</li>` : ''}</ul>
+${s.perMWh != null ? `<li>Spread over the ${fmtN(s.demGWh)} GWh that went through the grid, that is about £${s.perMWh.toFixed(2)} per MWh: about ${(s.perMWh * typical(s.D) / 365 / 10).toFixed(1)}p for that day for a home using ${fmtN(typical(s.D))} kWh a year, before VAT.</li>` : ''}</ul>
 ${s.fail?.length ? `<p class="small muted">Not loaded for this day: ${esc(s.fail.join(', '))}. Figures that depend on them may be low.</p>` : ''}<p class="small muted">Saved ${esc(s.made.replace('T', ' ').replace('Z', ' UTC'))}.</p></section>`;
   const ld = {'@context': 'https://schema.org', '@type': 'Dataset', name: `GB Balancing Mechanism payments, ${dayWords(s.D, true)}`, description: desc, url: `${SITE}/day/${s.D}`, temporalCoverage: s.D, spatialCoverage: 'Great Britain',
     creator: {'@type': 'Organization', name: 'ConstraintIQ', url: SITE}, isBasedOn: 'https://data.elexon.co.uk/bmrs/api/v1', isAccessibleForFree: true};
@@ -126,11 +136,33 @@ export function stationPage(x, winter) {
   const head = `<div class="kick">Station · ${esc([x.f, GSP[x.r]].filter(Boolean).join(' · '))}</div><h1>${esc(x.n)}</h1><p class="sub">${esc(x.o ? `Owner group: ${x.o}. ` : '')}${esc(x.l ? `Lead party: ${x.l}. ` : '')}Station code ${esc(x.k)}.</p>
 <div class="figs">${fig(fmtM(W.off), `paid to turn up since ${dayWords(winter)}`)}${fig(fmtM(W.down), 'paid to turn down (days NESO paid)')}${fig(fmtM(W.off + W.bid), 'net of bids')}${fig(W.ov > 0 ? '£' + fmtN(W.oc / W.ov) : '–', `per MWh turned up (${fmtN(W.ov)} MWh)`)}</div>
 <div class="nav"><a class="btn" href="/?st=st%3A${encodeURIComponent(x.k)}">See it on the dashboard's map</a><a href="/league">League tables</a><a href="/day/">Latest day</a></div>`;
-  const body = `<section><h2>Day by day</h2><p class="muted small">Offers (blue, up) and bids (orange, down) for the last ${series.length} days with any. Hover a bar for its day.</p>
+  const B = balancing(londonDay()), did = [W.off >= 1 ? `<b>${esc(fmtM(W.off))}</b> to make more power than it had planned` : '', W.down >= 1 ? `<b>${esc(fmtM(W.down))}</b> to make less` : ''].filter(Boolean);
+  const body = plainBox('In plain English', `${did.length ? `Since ${esc(dayWords(winter, true))}, ${esc(x.n)} has been paid ${did.join(' and ')}.` : `${esc(x.n)} has not been paid by NESO since ${esc(dayWords(winter, true))}.`} The payments come from the National Energy System Operator (NESO), which keeps electricity supply and demand matched. They are paid for through electricity bills, by a charge of about £${Math.round(B.year)} this year for a typical home. Money received isn't profit: a power station still has to buy its fuel.`) + `<section><h2>Day by day</h2><p class="muted small">Offers (blue, up) and bids (orange, down) for the last ${series.length} days with any. Hover a bar for its day.</p>
 <div class="bar" role="img" aria-label="Daily offers and bids">${series.map(d => `<i title="${esc(dayWords(d[0]))}: offers ${fmtM(d[1])}, bids ${fmtM(d[2])}" style="height:${Math.max(1, Math.abs(d[1]) / mx * 100)}%"></i>`).join('')}</div>
 <div class="scroll"><table><thead><tr><th>Day</th><th class="n">Paid to turn up</th><th class="n">Bids</th><th class="n hide-sm">MWh up</th><th class="n hide-sm">MWh down</th></tr></thead><tbody>
 ${[...x.days].reverse().slice(0, 40).map(d => `<tr><td><a href="/day/${d[0]}">${esc(dayWords(d[0]))}</a></td><td class="n">${fmtM(d[1])}</td><td class="n">${fmtM(d[2])}</td><td class="n hide-sm">${fmtN(d[3])}</td><td class="n hide-sm">${fmtN(d[4])}</td></tr>`).join('')}</tbody></table></div></section>`;
   return shell({title, desc, path: stHref(x.k), head, body});
+}
+// A station paid on only a few days has too little on its page for a search engine: it stays open to read, out of the results
+export const THIN = 10;
+
+// a month: its days added up, with a way into each
+export const monthWords = m => new Date(m + '-15T12:00:00Z').toLocaleDateString('en-GB', {month: 'long', year: 'numeric', timeZone: 'UTC'});
+export const monthsOf = idx => [...new Set(idx.map(x => x.D.slice(0, 7)))];
+export function monthPage(m, idx) {
+  const ds = idx.filter(x => x.D.startsWith(m)), ms = monthsOf(idx), i = ms.indexOf(m), sum = f => ds.reduce((a, x) => a + (f(x) || 0), 0), n = ds.length, len = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5), 0)).getUTCDate();
+  const tot = sum(x => x.total), off = sum(x => x.off), down = sum(x => x.down), hi = ds.reduce((a, x) => x.total > a.total ? x : a), lo = ds.reduce((a, x) => x.total < a.total ? x : a), name = monthWords(m), part = n < len;
+  // the average demand gives each day's electricity: the clocks' 23 and 25-hour days are taken as 24
+  const dd = ds.filter(x => x.dem > 0), use = dd.reduce((a, x) => a + x.dem * 24, 0), kwh = typical(ds[0].D), home = use > 0 ? dd.reduce((a, x) => a + x.total, 0) / use * kwh / 1000 * n / 365 : NaN;
+  const title = `${name}: what it cost to balance Britain's electricity grid · ConstraintIQ`;
+  const desc = `Balancing Great Britain's grid cost ${fmtM(tot)} over ${part ? `the first ${n} days saved for` : 'the'} ${n === len ? `${n} days of ` : ''}${name}. The dearest day was ${dayWords(hi.D)} at ${fmtM(hi.total)}. Every day, with what was paid to turn power up and down.`;
+  const fig = (v, l) => `<div class="fig"><b>${esc(v)}</b><span>${esc(l)}</span></div>`, mx = Math.max(1, ...ds.map(x => x.total));
+  const head = `<div class="kick">${part ? `${n} of ${len} days` : 'Month'}</div><h1>${esc(name)}: ${esc(fmtM(tot))} to balance Britain's grid</h1><p class="sub">${Number.isFinite(home) ? `About £${home.toFixed(2)} for a typical home's electricity over ${n} days. ` : ''}The dearest day was ${esc(dayWords(hi.D, true))}.</p>
+<div class="figs">${fig(fmtM(tot), 'Balancing Mechanism and NESO trades')}${fig(fmtM(tot / n), 'a day, on average')}${fig(fmtM(off), 'paid to turn power up')}${fig(fmtM(down), 'paid to turn power down in Scotland')}</div>
+<div class="nav">${ms[i + 1] ? `<a href="/month/${ms[i + 1]}">‹ ${esc(monthWords(ms[i + 1]))}</a>` : ''}${ms[i - 1] ? `<a href="/month/${ms[i - 1]}">${esc(monthWords(ms[i - 1]))} ›</a>` : ''}<a href="${WHY}">Why are energy bills rising?</a><a href="/league">League tables</a></div>`;
+  const body = `<section><h2>Day by day</h2><div class="bar" role="img" aria-label="${esc(`Cost each day. Highest ${fmtM(hi.total)} on ${dayWords(hi.D)}, lowest ${fmtM(lo.total)} on ${dayWords(lo.D)}`)}">${[...ds].reverse().map(x => `<i title="${esc(`${dayWords(x.D)}: ${fmtM(x.total)}`)}" style="height:${Math.max(1, x.total / mx * 100).toFixed(0)}%"></i>`).join('')}</div>
+<div class="scroll"><table><thead><tr><th>Day</th><th class="n">Cost</th><th class="n">Paid to turn up</th><th class="n hide-sm">Paid to turn down in Scotland</th><th class="hide-sm">Paid most to turn up</th></tr></thead><tbody>${ds.map(x => `<tr><td><a href="/day/${x.D}">${esc(dayWords(x.D))}</a></td><td class="n"><b>${esc(fmtM(x.total))}</b></td><td class="n">${esc(fmtM(x.off))}</td><td class="n hide-sm">${esc(fmtM(x.down))}</td><td class="hide-sm">${x.top ? `<a href="${stHref(x.top.k)}">${esc(x.top.n)}</a>, ${esc(fmtM(x.top.off))}` : '–'}</td></tr>`).join('')}</tbody></table></div>${part ? `<p class="small muted">${n} of the month's ${len} days are saved so far.</p>` : ''}</section>`;
+  return shell({title, desc, path: '/month/' + m, head, body});
 }
 
 // a plain copy of one of the site's pages (scripts/plain-daily.mjs); without a saved copy, what the page is and a link to it
@@ -168,7 +200,7 @@ ${tbl(m.price, r => `<td class="n"><b>£${fmtN(r.price)}</b></td><td class="n hi
 // ?p=. So a new page is listed once it has its row in META. Those have no date: nothing records when their words last changed.
 export function sitemap(idx, stations) {
   const u = (p, d) => `<url><loc>${esc(SITE + p)}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`;
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${u('/', idx[0]?.D)}${[...Object.values(PLAIN_PAGES), EXAMPLE].map(p => u(p, idx[0]?.D)).join('')}${u('/league', idx[0]?.D)}${u('/grid-map')}${Object.keys(META).filter(k => k !== 'owners' && !Object.hasOwn(PLAIN_PAGES, k)).map(k => u('/?p=' + k)).join('')}${idx.map(x => u('/day/' + x.D, x.made?.slice(0, 10))).join('')}${stations.map(s => u(stHref(s.k), s.last)).join('')}</urlset>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${u('/', idx[0]?.D)}${u(WHY)}${[...Object.values(PLAIN_PAGES), EXAMPLE].map(p => u(p, idx[0]?.D)).join('')}${u('/league', idx[0]?.D)}${u('/grid-map')}${Object.keys(META).filter(k => k !== 'owners' && !Object.hasOwn(PLAIN_PAGES, k)).map(k => u('/?p=' + k)).join('')}${monthsOf(idx).map(m => u('/month/' + m, idx.find(x => x.D.startsWith(m)).made?.slice(0, 10))).join('')}${idx.map(x => u('/day/' + x.D, x.made?.slice(0, 10))).join('')}${stations.filter(s => !(s.n_days < THIN)).map(s => u(stHref(s.k), s.last)).join('')}</urlset>`;
 }
 export function rss(idx) {
   const item = x => `<item><title>${esc(`${dayWords(x.D)}: ${fmtM(x.total)} to balance the grid`)}</title><link>${SITE}/day/${x.D}</link><guid>${SITE}/day/${x.D}</guid><pubDate>${new Date(x.made || x.D).toUTCString()}</pubDate><description>${esc(`NESO paid ${fmtM(x.off)} to turn plant up${x.top ? `, most to ${x.top.n} (${fmtM(x.top.off)})` : ''}, and ${fmtM(x.down)} to turn plant down in Scotland.${x.brief ? ` ${x.brief.h}: ${x.brief.fig}.` : ''} Indicative settlement.`)}</description></item>`;
@@ -196,7 +228,7 @@ export async function pages(req, env) {
   // this winter by station and the last 30 days by battery, already added up, for League tables and Battery revenue
   // how often each finding held, the wind turned down and the CO₂ of balancing, and what the dashboard opens on: a day's source rows, the last month's day totals and the unit list
   // (and the winter as it stood on a day, for a site report's link: owners/<date>)
-  const sv = p.match(/^\/data\/(owners\/\d{4}-\d\d-\d\d|owners|batteries|skips|findings|carbon|home|light|ref|day\/(\d{4}-\d\d-\d\d))\.json$/);
+  const sv = p.match(/^\/data\/(owners\/\d{4}-\d\d-\d\d|owners|homecost|batteries|skips|findings|carbon|home|light|ref|day\/(\d{4}-\d\d-\d\d))\.json$/);
   if (sv) {
     const r = await snap(env, sv[2] ? `/full/${sv[2]}.json` : `/${sv[1]}.json`, 'raw');
     return new Response(r ? r.body : 'null', {status: r ? 200 : 404, headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': `public, max-age=${r ? 600 : 30}`}});
@@ -205,7 +237,17 @@ export async function pages(req, env) {
     const idx = await snap(env, '/index.json');
     return idx?.length ? Response.redirect(`${u.origin}/day/${idx[0].D}`, 302) : notFound('No days have been saved yet.');
   }
-  let m = p.match(/^\/day\/(\d{4}-\d\d-\d\d)\/?$/);
+  if (p.replace(/\/$/, '') === WHY) {
+    const r = page(shell(whyParts(await snap(env, '/homecost.json').catch(() => null), u.searchParams)));
+    r.headers.set('content-security-policy', PAGE_CSP.replace("form-action 'none'", "form-action 'self'"));
+    return r;
+  }
+  let m = p.match(/^\/month\/(\d{4}-\d\d)\/?$/);
+  if (m) {
+    const idx = await snap(env, '/index.json') || [];
+    return csp(idx.some(x => x.D.startsWith(m[1])) ? page(monthPage(m[1], idx)) : notFound(`No days are saved for ${m[1]}: they start in October 2026.`));
+  }
+  m = p.match(/^\/day\/(\d{4}-\d\d-\d\d)\/?$/);
   if (m) {
     const [s, idx, st] = await Promise.all([snap(env, `/days/${m[1]}.json`), snap(env, '/index.json'), snap(env, '/settled.csv', 'raw').then(r => r ? r.text() : '').catch(() => '')]);
     return csp(s ? page(dayPage(s, idx || [], settledOf(st, m[1]))) : notFound(`No page for ${m[1]} yet: days are saved each morning from 1 October 2026.`));
@@ -219,7 +261,7 @@ export async function pages(req, env) {
   m = p.match(/^\/station\/([A-Za-z0-9_-]+)\/?$/);
   if (m) {
     const [x, L] = await Promise.all([snap(env, `/stations/${m[1]}.json`), snap(env, '/league.json')]);
-    return csp(x ? page(stationPage(x, L?.winter?.from || x.days[0]?.[0])) : notFound('No station by that code has been paid this winter.'));
+    return csp(x ? page(stationPage(x, L?.winter?.from || x.days[0]?.[0]), 200, x.days.length < THIN ? {'x-robots-tag': 'noindex, follow'} : {}) : notFound('No station by that code has been paid this winter.'));
   }
   m = p.match(/^\/og\/page\/([a-z]+)\.png$/);
   if (m && Object.hasOwn(PLAIN_PAGES, m[1])) {
@@ -255,10 +297,10 @@ export async function pageHead(req, env) {
   const D = new URL(req.url).searchParams.get('date'), k = pageOf(req.url);
   const plain = x => x.head + x.body, get = path => snap(env, path).catch(() => null);
   if (k === 'overview' || k === 'day' || !k) {
-    const [ix, home] = await Promise.all([get('/index.json'), k ? null : get('/home.json')]), idx = ix || [], x = (isDate(D) && idx.find(d => d.D === D)) || idx[0];
+    const [ix, home, hc] = await Promise.all([get('/index.json'), k ? null : get('/home.json'), k ? null : get('/homecost.json')]), idx = ix || [], x = (isDate(D) && idx.find(d => d.D === D)) || idx[0];
     const og = x && {ogTitle: `${dayWords(x.D)}: ${fmtM(x.total)} to balance Great Britain's grid`, image: `${SITE}/og/day/${x.D}.png`,
       ogDesc: `NESO paid ${fmtM(x.off)} to turn plant up${x.top ? `, most to ${x.top.n}` : ''}, and ${fmtM(x.down)} to turn plant down in Scotland. ConstraintIQ: see where Britain's grid runs out of room.`};
-    if (!k) { const day = isDate(home?.D) && home.html ? home : null; return og || day ? {...og, image: `${SITE}/og.png`, day} : null; }
+    if (!k) { const day = isDate(home?.D) && home.html ? home : null; const cost = okCost(hc) && {data: hc, line: homeCostLine(hc)}; return og || day || cost ? {...og, image: `${SITE}/og.png`, day, cost} : null; }
     const s = x && await get(`/days/${x.D}.json`), P = s && dayParts(s, idx), [, title, desc] = META[k];
     // a link to one saved day is that day's page; without a date it is always the latest day
     return P && D === x.D ? {title: P.title, desc: P.desc, url: SITE + P.path, plain: plain(P), ...og}
@@ -270,4 +312,4 @@ export async function pageHead(req, env) {
   return {...base, url: `${SITE}/?p=${k}`, plain: stub(k)};
 }
 // a page with no plain copy: what it is, and the pages that have one
-const stub = k => `<h1>${esc(META[k][1])}</h1><p>${esc(META[k][2])}</p><p>This page works from live data and needs a browser that runs its script. These can be read without it: <a href="/day/">the latest day</a>, <a href="/league">league tables</a>, ${Object.entries(PLAIN_PAGES).map(([p, h]) => `<a href="${h}">${esc(META[p][0])}</a>`).join(', ')}.</p>`;
+const stub = k => `<h1>${esc(META[k][1])}</h1><p>${esc(META[k][2])}</p><p>This page works from live data and needs a browser that runs its script. These can be read without it: <a href="${WHY}">why energy bills are rising</a>, <a href="/day/">the latest day</a>, <a href="/league">league tables</a>, ${Object.entries(PLAIN_PAGES).map(([p, h]) => `<a href="${h}">${esc(META[p][0])}</a>`).join(', ')}.</p>`;

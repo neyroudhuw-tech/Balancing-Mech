@@ -11,6 +11,7 @@
 // open, are counted apart, in visitors.mjs.
 
 import {pages, pageHead} from './pages.mjs';
+import {WHY} from './why.mjs';
 import {withPage, plainKey} from './plain.mjs';
 import {ranged} from './films.mjs';
 import {usePoint, loadPage, visitPing, visitorsPage} from './visitors.mjs';
@@ -31,7 +32,7 @@ export async function visitPoint(req, salt, now = new Date()) {
 }
 
 // a page load: GET of the page itself that the browser shows as a document (304: it showed the copy it already had)
-const isPage = p => PAGES.has(p) || /^\/(day|station|league)(\/|$)/.test(p) || !!plainKey(p);
+const isPage = p => PAGES.has(p) || /^\/(day|month|station|league)(\/|$)/.test(p) || p.replace(/\/$/, '') === WHY || !!plainKey(p);
 export const isPageLoad = (req, res) => req.method === 'GET' && isPage(new URL(req.url).pathname) && (res.status === 200 || res.status === 304) &&
   (req.headers.get('sec-fetch-dest') === 'document' || /text\/html/.test(req.headers.get('accept') || ''));
 
