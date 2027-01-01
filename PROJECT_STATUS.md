@@ -2,20 +2,24 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 1 January 2027, with every menu page readable by Google.
+Last updated: 1 January 2027, with the settled totals job fixed for the new year.
 
-**Every menu page readable by Google (1 January 2027, not merged):** the 16 menu pages that were nearly empty to a search engine
+**Settled totals job at the turn of the year (1 January 2027, not merged):** the daily job stopped because Elexon has no file for
+2027 yet and answers as if access were refused. It now carries on with 2026 and says so. A file refused that should be there, or no
+2027 file by February, still fails the step. Run against Elexon's files: first bill figures for 6 and 7 December came through.
+
+**Every menu page readable by Google (PR 139, live 1 January 2027):** the 16 menu pages that were nearly empty to a search engine
 (Your area, Gas link, Wasted wind, Case study, 48h forecasts, Insights and others) now have a full plain version at an address of
 their own, such as `/your-area`, made each day from what the page itself says. Old links still open the same pages. Seven pages
 that already had one gained names missing from some tables (regions and substations on Where to build). Live grid, Compare days,
-Dashboard builder, Alerts and Europe are tools, so their versions are short. Outstanding: the daily job must run once after
-merging; Google takes its own time to read the pages again; not tried on a real phone.
+Dashboard builder, Alerts and Europe are tools, so their versions are short. The daily job has run and all
+23 pages were checked live. Outstanding: Google takes its own time to read the pages again; not tried on a real phone.
 
-**Why are energy bills rising (1 January 2027, not merged):** a page of its own for people who search that question, a card on Home
+**Why are energy bills rising (PR 138, live 1 January 2027):** a page of its own for people who search that question, a card on Home
 with what the grid adds to a bill for the electricity you use, plain-English boxes at the top of day and station pages, and a page
 for each month. Balancing and your bill and Bill outlook now have full plain copies for Google, which reads only the first 2 MB of
 a page. Station pages with fewer than 10 paid days are left out of search results. The suggestion that constraints caused the
-January rise did not hold: 91% of it was wholesale energy. Outstanding: the daily job must run once after merging; not tried
+January rise did not hold: 91% of it was wholesale energy. Outstanding: not tried
 on a real phone. Two tests that assumed 2026 were fixed.
 
 **Bill outlook (31 December 2026, approved and put live the same day):** a new page shows one home's electricity bill each year to
