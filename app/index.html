@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-XOZrcNTWTJY6zUn5uiOYt1EKyS+YHaHAUmRu8pxkUE8=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-UDLMRuyxJxNnr2ALW6CWfN65QEyRPs37TpkBXCFQvLc=' 'sha256-qXJK4qUKJThChn1kM3tIsJZQj0vCbVvRLVzBcy2fAP0=' https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de https://www.googletagmanager.com https://*.google-analytics.com; img-src 'self' data: blob: https://*.google-analytics.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-XOZrcNTWTJY6zUn5uiOYt1EKyS+YHaHAUmRu8pxkUE8=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-UDLMRuyxJxNnr2ALW6CWfN65QEyRPs37TpkBXCFQvLc=' 'sha256-k5RMK0EX0VVbQI7yn/wIvlNAX1IiAoX6tMGT/7SUoSQ=' https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de https://www.googletagmanager.com https://*.google-analytics.com; img-src 'self' data: blob: https://*.google-analytics.com">
 <title>ConstraintIQ | GB Grid Constraint Costs and Your Energy Bill</title>
 <meta name="description" content="What constraints on Great Britain&#8217;s transmission grid cost, where they are, what they add to energy bills, and who NESO pays to turn power up and down. Free, updated daily.">
 <meta name="theme-color" content="#0a4a35">
@@ -945,6 +945,39 @@ html.deep #pgHome{display:none}html.deep #pgData[hidden]{display:grid!important}
 .alform{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--canvas)}.alform h3{margin:0 0 8px}.aldl{border:0;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px 18px}.aldl legend{font-weight:600;margin-bottom:4px}
 #alRules tr.aloff td{opacity:.6}.alh{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}.alh.unread{box-shadow:inset 3px 0 0 var(--link)}.alh h3{margin:2px 0 6px;font-size:1rem}
 
+/* VISUAL DASHBOARDS (January 2027): five boards of pictures (#pgBoards, see VZ_B). Tiles on a 12-column grid; the picture fills what the tile leaves it. */
+.vztabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.vztabs button{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:84px;padding:14px 8px 12px;border:1px solid rgba(255,255,255,.2);border-radius:16px;background:rgba(255,255,255,.06);color:#fff;font:600 14.5px/1.2 Inter,system-ui,sans-serif;cursor:pointer}
+.vztabs button:hover{background:rgba(255,255,255,.14)}.vztabs button[aria-current]{background:#fff;border-color:#fff;color:#063a29}
+.vztabs svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.vzbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;font-size:14px;color:rgba(255,255,255,.86);min-height:36px}.vzbar .dq{color:#fff}
+.vzkwh{display:flex;align-items:center;gap:10px}.vzkwh input{width:clamp(120px,18vw,220px);accent-color:#4fe6bd}.vzkwh b{min-width:78px;color:#fff}.vzkwh select{max-width:260px}
+.vzp{display:inline-flex;align-items:center;gap:8px;padding:3px 4px 3px 14px;border-radius:999px;background:#fff;color:#063a29}.vzp button{display:grid;place-items:center;min-height:30px;min-width:30px;padding:0 8px;border:0;border-radius:999px;background:#e0f4ea;color:#063a29;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}.vzp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4}
+.vzg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.vzt{display:flex;flex-direction:column;min-width:0;padding:14px 16px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.vw4{grid-column:span 4}.vw5{grid-column:span 5}.vw6{grid-column:span 6}.vw7{grid-column:span 7}.vw8{grid-column:span 8}.vw12{grid-column:span 12}.vtall{grid-row:span 2}
+.vzt>header,#vzBig>header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin:0 0 10px}.vzt>header>div:first-child,#vzBig>header>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:32px;min-width:0}
+.content .vzt h2{margin:0;font-size:17px;line-height:1.25}.vzs{font-size:12.5px;color:var(--ink2);margin-right:8px}
+.vzb{flex:none;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:10px;background:none;color:var(--ink2);cursor:pointer}.vzb:hover{background:var(--mist);color:var(--ink)}.vzb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.vzc{position:relative;flex:1 1 auto;min-height:250px}.vtall .vzc{min-height:520px}.vw12 .vzc{min-height:300px}
+.vzc>svg{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:10px;overflow:hidden}
+.vzc svg text{font:500 12px Inter,system-ui,sans-serif;fill:var(--ink2);pointer-events:none}.vzc svg .vn{fill:var(--ink);font-size:13px}.vzc svg .vv{fill:var(--ink);font-weight:650;font-size:13px}.vzc svg .vbig{font:700 18px "Space Grotesk",Inter,sans-serif;fill:var(--ink)}.vzc svg .vw{fill:#fff;font-weight:600;font-size:12.5px}.vzc svg .vw.b{font-weight:500}
+.vg{stroke:var(--line);fill:none}.vg.z{stroke:var(--ink2);stroke-opacity:.55}.vmid{stroke:var(--ink);stroke-width:1.6;fill:none}
+.vzc rect.vhit{fill:transparent}.vzc rect.vhit[data-vz],.vzc [data-asset],.vzc [data-vz]{cursor:pointer}.vzc rect.vhit[data-tip]:hover{fill:var(--ink);fill-opacity:.07}
+.vzc rect.von{fill:none;stroke:var(--ink);stroke-width:1.8;pointer-events:none}.vzc rect.vhit.von{fill:transparent;pointer-events:auto}.vzc .vsel{stroke:var(--ink);stroke-width:2.4}.vring{fill:none;stroke:var(--ink);stroke-width:2.4;pointer-events:none}
+.vcur path{stroke:var(--ink2);visibility:hidden;pointer-events:none}.vcur circle{visibility:hidden;stroke:var(--card);stroke-width:1.5;pointer-events:none}.vcur:hover :is(path,circle){visibility:visible}.vcur rect.vhit[data-tip]:hover{fill-opacity:0}
+.varc{fill:none;stroke:var(--q0);stroke-width:13;stroke-linecap:round}.vtick{stroke:var(--ink);stroke-width:2.4}
+.vzc svg :is([data-vz],[data-asset]):focus-visible{outline:none;stroke:var(--ink);stroke-width:3}
+.vzo [aria-pressed=true]{background:var(--greenD);border-color:var(--greenD);color:#fff}
+.vzc .instab tbody th{font:500 14px/1.4 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink);text-align:left}
+[data-vzt=plan] .vzc{min-height:310px}
+.vzn{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--ink2);font-size:14px;text-align:center}
+.vzl{list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 0;padding:0;font-size:12.5px;color:var(--ink2)}.vzl li{display:flex;align-items:center;gap:6px;margin:0}.vzl i{width:11px;height:11px;border-radius:3px}
+.vzo .btnrow{margin:10px 0 0}.vzo button{min-height:34px}.vzf{margin:16px 0 0;font-size:12.5px;color:var(--ink2)}
+#vzBig{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;padding:clamp(14px,2vw,28px);background:var(--card);overflow:auto}#vzBig[hidden]{display:none}#vzBig h2{margin:0;font-size:clamp(20px,2vw,28px)}#vzBig .vzc{min-height:300px}#vzBig .vzc.tab{flex:1 1 0}#vzBig .vzc.tab .scroll{position:absolute;inset:0;overflow:auto}#vzBig .vzc.tab .instab{max-width:1000px}
+.vzx{display:flex;align-items:center;gap:6px}.vzx .vzb{width:42px;height:42px;border:1px solid var(--line)}
+@media(max-width:1100px){.vw4,.vw5,.vw6,.vw7,.vw8{grid-column:span 12}.vtall{grid-row:auto}.vtall .vzc{min-height:min(110vw,560px)}}
+@media(max-width:640px){.vztabs{gap:6px}.vztabs button{min-height:72px;padding:10px 2px 8px;font-size:11.5px;border-radius:12px;gap:6px}.vztabs svg{width:25px;height:25px}.vzg{gap:12px}.vzt{padding:12px}#vzBig>header{flex-wrap:wrap}.vzc{min-height:230px}[data-vzt=plan] .vzc{min-height:440px}.vzkwh input{width:130px}}
 /* PAGE OPENINGS (December 2026): every page starts like Home. ph() writes one: the headline, the page's main figures and, where
    the page has the data, one picture drawn from it (phMap, phBars, phLine) with a caption that says what it shows. */
 .band{--bpy:clamp(20px,2.6vw,40px);--bpx:clamp(18px,3vw,44px)}
@@ -1006,6 +1039,7 @@ header.band .bar:has(#form.open){flex-wrap:wrap}header.band #form.open{align-ite
 <symbol id="ni-wind" viewBox="0 0 24 24"><path d="M3 9h11a2.6 2.6 0 1 0-2.6-2.6M3 13h15.4a2.6 2.6 0 1 1-2.6 2.6M3 17h7a2 2 0 1 1-2 2"/></symbol>
 <symbol id="ni-windfarms" viewBox="0 0 24 24"><path d="M8 11v9.500M8 11 8 4M8 11l5 3M8 11l-5 3M17.500 13.500v7M17.500 13.500V9M17.500 13.500l3.200 1.900M17.500 13.500l-3.200 1.900M3 20.500h18"/></symbol>
 <symbol id="ni-subsidies" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17M14.8 9.2a2.5 2.5 0 0 0-4.8.9V13c0 1.200-.4 2.300-1.300 3h6.300M8.700 12.600h4.500"/></symbol>
+<symbol id="ni-boards" viewBox="0 0 24 24"><path d="M3.5 20.5h17M6 17v-4M10 17V8M14 17v-6.5M18 17V4"/><circle cx="6" cy="8" r="2.200"/></symbol>
 <symbol id="ni-limits" viewBox="0 0 24 24"><path d="M4 17.5a8.2 8.2 0 1 1 16 0M12 16.5l4.3-5.2M4 20.5h16"/></symbol>
 <symbol id="ni-gaslink" viewBox="0 0 24 24"><path d="M12 3c.6 3.6 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.3 1-3.9 2.2-5.1.2 1.7.8 2.6 1.7 3.1C10.2 8.6 10.9 5.6 12 3z"/></symbol>
 <symbol id="ni-case" viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.3 15.3 20 20M7.6 11.6l2-2.4 1.9 1.7 2-2.7"/></symbol>
@@ -1045,6 +1079,7 @@ header.band .bar:has(#form.open){flex-wrap:wrap}header.band #form.open{align-ite
 <symbol id="pi-other" viewBox="0 0 24 24"><path d="M13.800 2 5 13.500h5.600L9.600 22 19 9.800h-6z" fill="#fff"/></symbol>
 </defs></svg>
 <a class="skip" href="#pgData" id="skipLink">Skip to content</a>
+<div id="vzBig" role="dialog" aria-modal="true" aria-labelledby="vzBigH" hidden></div>
 <div id="sbx" class="sbx" role="dialog" aria-modal="true" aria-labelledby="sbxH" hidden></div>
 <div id="tip" hidden></div>
 <aside class="side" id="side" aria-label="Menu">
@@ -1059,6 +1094,7 @@ header.band .bar:has(#form.open){flex-wrap:wrap}header.band #form.open{align-ite
   <button type="button" class="sidehd" id="nvToday" aria-expanded="false" aria-controls="nvTodayN"><span class="nt">Today</span></button>
   <nav aria-labelledby="nvToday" id="nvTodayN" hidden>
     <a href="?p=overview" data-pg="data" data-view="overview" data-key="overview" title="Command Centre"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-overview"/></svg></i><span class="nt">Command Centre</span><span class="ndot" hidden></span></a>
+    <a href="?p=boards" data-pg="boards" data-key="boards" title="Visual dashboards"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-boards"/></svg></i><span class="nt">Visual dashboards</span><span class="ndot" hidden></span></a>
     <a href="?p=live" data-pg="data" data-view="live" data-key="live" title="Live grid"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-live"/></svg></i><span class="nt">Live grid</span><span class="ndot" hidden></span></a>
     <a href="?p=day" data-pg="data" data-view="day" data-key="day" title="Daily settlement" id="navDay"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-day"/></svg></i><span class="nt">Daily settlement</span><span class="ndot" hidden></span></a>
     <a href="?p=forecasts" data-pg="forecasts" data-key="forecasts" title="48h forecasts" id="navFc"><i class="ni" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-forecasts"/></svg></i><span class="nt">48h forecasts</span><span class="ndot" hidden></span></a>
@@ -1113,7 +1149,7 @@ header.band .bar:has(#form.open){flex-wrap:wrap}header.band #form.open{align-ite
 </aside>
 <div class="content">
 
-<header class="band" data-nodate="home compare owners batteries bills gaslink subsidies windfarms case europe alerts about pro admin"><div class="wrap">
+<header class="band" data-nodate="home boards compare owners batteries bills gaslink subsidies windfarms case europe alerts about pro admin"><div class="wrap">
   <div class="bar">
     <button type="button" class="ghost menubtn" id="menuBtn" aria-controls="side" aria-expanded="false">Menu</button>
     <button type="button" class="ghost bell" id="alertsBtn" aria-label="Desktop app and morning alert" title="Desktop app and morning alert"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a4 4 0 0 0-4 4v2.5L2.8 11h10.4L12 8.5V6a4 4 0 0 0-4-4zM6.5 12.5a1.5 1.5 0 0 0 3 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
@@ -1909,6 +1945,9 @@ header.band .bar:has(#form.open){flex-wrap:wrap}header.band #form.open{align-ite
 </main>
 <main id="pgProduct" class="product" hidden>
 <section class="band"><div class="wrap" id="prodBody"></div></section>
+</main>
+<main id="pgBoards" class="evidence" hidden>
+<section class="band"><div class="wrap" id="vzBody"></div></section>
 </main>
 <main id="pgBuild" class="product" hidden>
 <section class="band"><div class="wrap" id="bldBody"></div></section>
@@ -8884,7 +8923,7 @@ async function run(fresh=false){
     // the Command Centre's data status says so too; a day loaded earlier stays on screen and the strip says which
     const cs=$('#ccStatus');if(cs)cs.innerHTML=`<span class="bad">${esc(dayLabel(D))} did not load: ${esc(failWords(err))}</span>${MODEL?`<span>Still showing ${esc(dayLabel(MODEL.D))}</span>`:''}`;
     if(!MODEL){$('#ccBrief').textContent='Choose Load day to try again, or an earlier date.';$('#ccFind').innerHTML='<li><p class="small muted">No findings: the day did not load.</p></li>';ldFail()}
-  }finally{$('#go').disabled=false;dayBtnSet(MODEL?.D||D)}
+  }finally{$('#go').disabled=false;dayBtnSet(MODEL?.D||D);vzDone()}
 }
 // on a narrow screen the day's controls sit behind a button that names the day; Load day closes them, ‹ and › don't
 function dayBtnSet(D){$('#form').classList.remove('dirty');$('#dayBtnT').textContent=new Date(D+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC',...(D.slice(0,4)===londonToday().slice(0,4)?{}:{year:'2-digit'})})}
@@ -9028,7 +9067,8 @@ $('#pgTabs').addEventListener('click',e=>{const h=e.target.closest('button.sideh
 const NODATE=new Set($('[data-nodate]').dataset.nodate.split(' '));   // listed once, on the page's header
 // one way on at the end of every page: where a reader would most likely go next, and what is there
 const NEXT={home:['overview','The latest settled day at a glance.'],
-  overview:['live','What the grid is doing right now, on a map.'],
+  overview:['boards','Five boards of pictures: bills, batteries, the market, wind and your area.'],
+  boards:['live','What the grid is doing right now, on a map.'],
   live:['day','Where the money went on the latest settled day, in full.'],
   day:['forecasts','What the next two days look like.'],
   forecasts:['siting','Where storage or new supply would meet the constraints.'],
@@ -9061,8 +9101,8 @@ $('#nextPg').addEventListener('click',e=>{const a=e.target.closest('a[data-next]
 function showPage(p){
   if(DVIEWS.includes(p)){setView(p);p='data'}
   if(p==='admin'&&!ADMIN_ON)p='data';
-  PAGE=['home','guide','bills','admin','product','products','builder','pro','alerts','evidence','gaslink','wind','subsidies','windfarms','limits','case','checks','europe','insights','forecasts','siting','area','battrev','about'].includes(p)?p:'data';store.set('bmw_page',PAGE);
-  for(const [id,k] of [['#pgHome','home'],['#pgData','data'],['#pgGuide','guide'],['#pgBills','bills'],['#pgAdmin','admin'],['#pgProduct','product'],['#pgProducts','products'],['#pgEvidence','evidence'],['#pgGas','gaslink'],['#pgWind','wind'],['#pgSubs','subsidies'],['#pgFarms','windfarms'],['#pgLimits','limits'],['#pgCase','case'],['#pgChecks','checks'],['#pgPro','pro'],['#pgAlerts','alerts'],['#pgEurope','europe'],['#pgInsights','insights'],['#pgForecasts','forecasts'],['#pgSiting','siting'],['#pgArea','area'],['#pgBuild','builder'],['#pgBattRev','battrev'],['#pgAbout','about']])$(id).hidden=PAGE!==k;
+  PAGE=['home','guide','bills','admin','product','products','builder','boards','pro','alerts','evidence','gaslink','wind','subsidies','windfarms','limits','case','checks','europe','insights','forecasts','siting','area','battrev','about'].includes(p)?p:'data';store.set('bmw_page',PAGE);
+  for(const [id,k] of [['#pgHome','home'],['#pgData','data'],['#pgGuide','guide'],['#pgBills','bills'],['#pgAdmin','admin'],['#pgProduct','product'],['#pgProducts','products'],['#pgEvidence','evidence'],['#pgGas','gaslink'],['#pgWind','wind'],['#pgSubs','subsidies'],['#pgFarms','windfarms'],['#pgLimits','limits'],['#pgCase','case'],['#pgChecks','checks'],['#pgPro','pro'],['#pgAlerts','alerts'],['#pgEurope','europe'],['#pgInsights','insights'],['#pgForecasts','forecasts'],['#pgSiting','siting'],['#pgArea','area'],['#pgBuild','builder'],['#pgBoards','boards'],['#pgBattRev','battrev'],['#pgAbout','about']])$(id).hidden=PAGE!==k;
   if(PAGE!=='area'&&AR.max)arMax(false);if(PAGE!=='data'&&MAXST)setMax(MAXST,false);
   $('#pgData').dataset.view=DVIEW;viewHead();
   document.documentElement.classList.remove('deep');
@@ -9076,6 +9116,7 @@ function showPage(p){
   if(PAGE==='product')renderProduct();
   if(PAGE==='products')renderCatalog();
   if(PAGE==='builder')renderBuilder();
+  if(PAGE==='boards')openBoards();else if(VZ.big){VZ.big='';vzBig()}
   if(PAGE==='evidence'){ownOpen();loadFnd();loadWatch();renderEvidence();loadCosts()}
   if(PAGE==='siting')loadC24();
   if(PAGE==='gaslink'){renderGas();loadGas();loadGup()}
@@ -9105,7 +9146,7 @@ let NAVPUSH=false;
 $('#side').addEventListener('click',e=>{const a=e.target.closest('a[data-key]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();NAVPUSH=true;go(a.dataset.key);NAVPUSH=false;document.documentElement.scrollTop=0});
 addEventListener('popstate',()=>{let q;try{q=new URLSearchParams(location.search)}catch(e){return}
   const k=q.get('p')||'overview';if(q.get('tab')&&CC_TABS.includes(q.get('tab')))CCT=q.get('tab');
-  exFrom(q.get('ex'),k);
+  exFrom(q.get('ex'),k);if(k==='boards')vzFromUrl(x=>q.get(x)||'');
   if(DVIEWS.includes(k)||k==='overview'){setView(k);showPage('data')}else go(k)});
 // where to send corrections: set before going live (an email address or a web page); empty says it is to come
 const CONTACT='corrections@constraintiq.uk';
@@ -12906,7 +12947,7 @@ const Q_REPORTS=[['day','The day in balancing (HTML report)','The loaded day as 
   ['register','Dataset register (CSV)','Every data source with its licence and limitations','data','#pgProducts'],
   ['spec','Specification (HTML)','A plain breakdown of the pages, sections, data products and sources','data','#specBtn']];
 // other words readers use for a page, where its name doesn't hold them
-const Q_PAGEW={case:['seagreen','constraint','curtailment','fix','eastern green link','worked problem'],checks:['method','methodology','verify','accuracy','corrections','known gaps','trust']};
+const Q_PAGEW={boards:['charts','pictures','dashboard','my bill','batteries','market','wind','my area','map'],case:['seagreen','constraint','curtailment','fix','eastern green link','worked problem'],checks:['method','methodology','verify','accuracy','corrections','known gaps','trust']};
 function qPageLabel(k){return document.querySelector(`#side [data-key="${k}"] .nt`)?.textContent.trim()||''}
 // the index, rebuilt when what it is built from changes
 function qIndex(){
@@ -14598,6 +14639,346 @@ PRODUCTS.push({id:'windfarms',name:'Wind farms compared',group:'period',need:'wf
     rows:()=>{if(!WF.X)return [];const [a,b]=wfPer();return WF.X.farms.flatMap(f=>f.d.filter(r=>r[0]>=a&&r[0]<=b).map(r=>({date:r[0],wind_farm:f.n,generated_mwh:r[1]??NaN,turned_down_mwh:r[2],neso_paid_gbp:r[3]})))}},
   draw:(el,S)=>hbars(el,[...S].filter(r=>isFinite(r.load_factor)).sort((a,b)=>b.load_factor-a.load_factor),r=>r.wind_farm,r=>r.load_factor*100,v=>fmtN(v)+'%',15)});
 
+/* ---------- visual dashboards ----------
+   Page "Visual dashboards" (#pgBoards, ?p=boards&board=bill|batt|market|wind|area): five ready-made boards, one per kind of
+   reader, drawn with as few words as they can carry. Each tile has a title, a data status where it needs one, a key and a
+   picture; the figure behind any mark is in its tip. A mark that can be pressed (data-vz) narrows the whole board (a battery, a
+   day, a region, a council); the corner button opens the tile large, with its table and a link to the page behind it.
+   Nothing is worked out here that the site already works out: the sums are BR (brFromSaved), siting's regions, billRun,
+   homeCost, glMonths, arProjects and the daily job's files. A tile whose file did not load says so and leaves the rest alone. */
+const VZ_RAW='https://raw.githubusercontent.com/neyroudhuw-tech/Balancing-Mech/snapshots/';
+const VZ={b:'bill',k:'',cap:null,cs:'mid',D:null,g:'',bd:'SCOTEX',c:'',tg:'',st:'',big:'',tab:false,X:{},br:null,from:null};
+const VZ_OK={homecost:x=>x.v===1&&x.cons>0&&x.consMWh>0&&Array.isArray(x.months),batteries:x=>x.v===1&&Array.isArray(x.days)&&x.days.length>0&&Array.isArray(x.missing),skips:x=>x.v===1&&Array.isArray(x.month),
+  index:x=>Array.isArray(x)&&x.length>0&&Number.isFinite(x[0].total),findings:x=>x.v===1&&Array.isArray(x.regs)&&x.days?.length>0,carbon:x=>x.v===1&&x.days?.length>0&&Number.isFinite(x.days[0].w),
+  limits:x=>x.v===LM_V&&!!x.b&&!!x.to,windfarms:x=>x.v===WF_V&&Array.isArray(x.farms)&&x.days?.length>0};
+// one of the daily job's files: from this site where it keeps them, else from where the job puts them
+function vzGet(k){
+  const X=VZ.X;if(X[k])return;const o=X[k]={x:null,err:''};
+  fetchRT(savedOn()&&!['limits','windfarms'].includes(k)?`/data/${k}.json`:`${VZ_RAW}${k}.json`,"ConstraintIQ's saved figures").then(r=>{if(!VZ_OK[k](r.data))throw new Error('not saved yet');o.x=r.data;dsNote('snaps')})
+    .catch(e=>{o.err=failWords(e);logErr('visual dashboards: '+k,e)}).finally(()=>renderBoards());
+}
+const vzX=k=>VZ.X[k]?.x,vzErr=k=>VZ.X[k]?.err;
+const vzGwh=v=>Math.abs(v)>=1e6?fmtN(v/1e6,2)+' TWh':fmtN(v/1e3,Math.abs(v)<1e4?1:0)+' GWh',vzK=v=>isFinite(v)?`${v<0?'−':''}£${fmtN(Math.abs(v)/1e3,Math.abs(v)<9950?1:0)}k`:'–';
+const vzMon=m=>new Date(m+'-15T12:00Z').toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'}),vzMonY=m=>vzMon(m)+' '+m.slice(0,4);
+// ---- drawing: each returns SVG for a box of W × H. A mark with act is a button (arrow keys move along them)
+const vzA=(act,on,t)=>act?` data-vz="${esc(act)}" role="button" tabindex="-1" aria-pressed="${!!on}" aria-label="${esc(t.replace(/\n/g,', '))}"`:'';
+// about how wide a label is (12 px type), and one centred on x that stays inside W
+const vzTw=t=>[...String(t)].reduce((a,c)=>a+(/[mwMW%G]/.test(c)?10.6:/[.,' il1I]/.test(c)?4.2:/[A-Z−+]/.test(c)?8.2:7.1),0);
+const vzTc=(x,y,t,W)=>{const w=vzTw(t)/2;return vzTx(Math.max(w,Math.min(W-w-1,x)),y,t,'text-anchor="middle"')};
+const vzNone=(W,H)=>vzTx(W/2,H/2,'None','text-anchor="middle"');
+const vzCut=(t,w)=>{if(vzTw(t)<=w)return t;let n=t.length;while(n>1&&vzTw(t.slice(0,n)+'…')>w)n--;return t.slice(0,n).trimEnd()+'…'};
+// money on an axis or in a key: no empty decimals
+const vzM=v=>fmtM(v).replace(/(\.\d*?)0+(?=[a-z])/,'$1').replace(/\.(?=[a-z])/,'');
+const vzTx=(x,y,t,o='')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}"${o?' '+o:''}>${esc(t)}</text>`;
+// stacked columns, above and below zero: rows {l: axis label or '', v: {key: value}, tip, act, on, dim}
+function vzCols(W,H,rows,keys,f,o={}){
+  const s=(r,p)=>keys.reduce((a,k)=>a+Math.max(0,p*(r.v[k.k]||0)),0),t=ticks(-Math.max(0,...rows.map(r=>s(r,-1))),Math.max(1e-9,...rows.map(r=>s(r,1))),H<230?3:5);
+  const hi=t.at(-1),lo=t[0],lw=Math.max(...t.map(v=>vzTw(f(v))))+12,T=10,B=H-22,y=v=>T+(B-T)*(hi-v)/(hi-lo||1),bw=(W-lw-4)/rows.length,gp=o.pair?0:bw>9?Math.min(bw*.28,14):bw>4?1:.4;let m='',h='';
+  for(const v of t)m+=`<path class="vg${v===0?' z':''}" d="M${lw} ${y(v).toFixed(1)}H${W-2}"/>`+vzTx(lw-7,y(v)+4,f(v),'text-anchor="end"');
+  rows.forEach((r,i)=>{const x=lw+i*bw;let up=0,dn=0;
+    keys.forEach((k,j)=>{const v=r.v[k.k]||0;if(!v)return;const a=v>0?up+v:dn,b=v>0?up:dn+v;v>0?up+=v:dn+=v;const g=o.group?(bw-gp*1.6)/keys.length:0,top=o.group?Math.max(0,v):a,bot=o.group?Math.min(0,v):b,hh=y(bot)-y(top);
+      m+=`<rect x="${(x+(o.group?gp*.8+j*g:gp/2)).toFixed(2)}" y="${y(top).toFixed(2)}" width="${Math.max(.5,o.group?g-1.5:bw-gp).toFixed(2)}" height="${Math.max(0,hh-(hh>4&&!o.group?1:0)).toFixed(2)}" rx="${bw>14?2:0}" style="fill:var(${k.c})"${r.dim?' opacity=".3"':r.part?' opacity=".55"':''}/>`});
+    if(r.on)m+=`<rect class="von" x="${(x+.5).toFixed(2)}" y="${T-4}" width="${Math.max(2,bw-1).toFixed(2)}" height="${B-T+6}" rx="3"/>`;
+    if(r.l)m+=vzTc(x+bw/2,H-5,r.l,W);
+    h+=`<rect class="vhit" x="${x.toFixed(2)}" y="0" width="${bw.toFixed(2)}" height="${H}" data-tip="${esc(r.tip)}"${vzA(r.act,r.on,r.tip)}/>`});
+  return m+h;
+}
+// which columns carry a label, so none run together
+const vzEvery=(n,W,px)=>Math.max(1,Math.ceil(n/Math.max(1,Math.floor((W-60)/px))));
+const vzLab=(L,W,px,f)=>{const e=vzEvery(L.length,W,px);return i=>(L.length-1-i)%e===0?f(L[i]):''};
+// lines over the same steps: S [{n, c, f: [values or null], w, dash}], xs [{l, tip}]; always includes zero unless o.lo is given
+function vzLines(W,H,S,xs,f,o={}){
+  const A=S.flatMap(s=>s.f).filter(v=>v!=null&&isFinite(v));if(!A.length)return '';const t=ticks(Math.min(o.lo??0,...A),Math.max(...A),H<230?3:5),hi=t.at(-1),lo=t[0],lw=Math.max(...t.map(v=>vzTw(f(v))))+12,T=10,B=H-22,n=xs.length,x=i=>lw+(W-lw-10)*(n>1?i/(n-1):.5),y=v=>T+(B-T)*(hi-v)/(hi-lo||1);let m='',h='';
+  for(const v of t)m+=`<path class="vg${v===0?' z':''}" d="M${lw} ${y(v).toFixed(1)}H${W-2}"/>`+vzTx(lw-7,y(v)+4,f(v),'text-anchor="end"');
+  for(const s of S){let d='',a='',pen=false,x0=0;s.f.forEach((v,i)=>{if(v==null||!isFinite(v)){if(pen&&s.area)a+=`L${x(i-1).toFixed(1)} ${y(0)}L${x0.toFixed(1)} ${y(0)}Z`;pen=false;return}const p=x(i).toFixed(1)+' '+y(v).toFixed(1);if(!pen)x0=x(i);d+=(pen?'L':'M')+p;if(s.area)a+=(pen?'L':'M')+p;pen=true});
+    if(pen&&s.area)a+=`L${x(s.f.length-1).toFixed(1)} ${y(0)}L${x0.toFixed(1)} ${y(0)}Z`;if(a)m+=`<path d="${a}" style="fill:var(${s.c})" opacity=".16"/>`;
+    m+=`<path d="${d}" fill="none" style="stroke:var(${s.c})" stroke-width="${s.w||2.4}" stroke-linejoin="round" stroke-linecap="round"/>`}
+  xs.forEach((q,i)=>{const b=(W-lw-10)/Math.max(1,n-1);if(q.l)m+=vzTc(x(i),H-5,q.l,W);
+    h+=`<g class="vcur"><rect class="vhit" x="${(x(i)-b/2).toFixed(2)}" y="0" width="${b.toFixed(2)}" height="${H}" data-tip="${esc(q.tip)}"/><path d="M${x(i).toFixed(1)} ${T}V${B}"/>${S.map(s=>s.f[i]!=null&&isFinite(s.f[i])?`<circle cx="${x(i).toFixed(1)}" cy="${y(s.f[i]).toFixed(1)}" r="4" style="fill:var(${s.c})"/>`:'').join('')}</g>`});
+  return m+h;
+}
+// bars across, longest first: rows {n, v: {key: value}, t: value in words, tip, act, on, dim}
+function vzBars(W,H,rows,keys,o={}){
+  const rh=H/rows.length,s=(r,p)=>keys.reduce((a,k)=>a+Math.max(0,p*(r.v[k.k]||0)),0),hi=Math.max(1e-9,...rows.map(r=>s(r,1))),lo=Math.max(0,...rows.map(r=>s(r,-1))),nw=Math.min(W*.4,Math.max(...rows.map(r=>vzTw(r.n)))*1.08+12),vw=Math.max(...rows.map(r=>vzTw(r.t)))*1.13+12,x=v=>nw+(W-nw-vw)*(v+lo)/(hi+lo),bh=Math.min(20,rh*.66);let m='',h='';
+  rows.forEach((r,i)=>{const c=(i+.5)*rh;let up=0,dn=0;m+=`<g${r.dim?' opacity=".35"':''}>`+vzTx(nw-8,c+4.5,vzCut(r.n,(nw-10)/1.08),'text-anchor="end" class="vn"');
+    for(const k of keys){const v=r.v[k.k]||0;if(!v)continue;const a=v>0?up:dn+v,b=v>0?up+v:dn;v>0?up+=v:dn+=v;m+=`<rect x="${x(a).toFixed(1)}" y="${(c-bh/2).toFixed(1)}" width="${Math.max(1,x(b)-x(a)-1).toFixed(1)}" height="${bh.toFixed(1)}" rx="3" style="fill:${k.c?`var(${k.c})`:r.c}"/>`}
+    m+=vzTx(x(up)+7,c+4.5,r.t,'class="vv"')+'</g>';if(r.on)m+=`<rect class="von" x="1" y="${(c-rh/2+1).toFixed(1)}" width="${W-2}" height="${(rh-2).toFixed(1)}" rx="5"/>`;
+    h+=`<rect class="vhit" x="0" y="${(i*rh).toFixed(1)}" width="${W}" height="${rh.toFixed(1)}" data-tip="${esc(r.tip)}"${r.asset?` data-asset="${esc(r.asset)}" role="button" tabindex="-1" aria-label="${esc('Asset profile: '+r.n)}"`:vzA(r.act,r.on,r.tip)}/>`});
+  if(lo)m+=`<path class="vg z" d="M${x(0).toFixed(1)} 0V${H}"/>`;
+  return m+h;
+}
+// squares and dots that touch nothing: circles packed from the middle out, largest first
+function vzPack(W,H,L){
+  const tot=L.reduce((a,c)=>a+c.v,0);if(!(tot>0))return [];for(let fill=.66;fill>.1;fill-=.05){const k=Math.sqrt(W*H*fill/(Math.PI*tot)),out=[];
+  for(const c of L){const r=Math.max(2.5,Math.sqrt(c.v)*k);let a=0,x=W/2,y=H/2;for(let i=0;i<6000;i++,a+=.18){const d=a*1.5;x=W/2+d*Math.cos(a)*Math.min(2.2,W/H);y=H/2+d*Math.sin(a);if(x-r<1||x+r>W-1||y-r<1||y+r>H-1)continue;if(!out.some(q=>(q.x-x)**2+(q.y-y)**2<(q.r+r+1.5)**2)){out.push({...c,x,y,r});break}}if(out.at(-1)?.p!==c.p)break}
+  if(out.length===L.length)return out}
+  return [];
+}
+// rectangles sized by value (squarified)
+function vzTree(x,y,w,h,L){
+  const out=[];let R=L.filter(r=>r.v>0).sort((a,b)=>b.v-a.v),tot=R.reduce((a,r)=>a+r.v,0);
+  while(R.length&&w>.5&&h>.5){const s=Math.min(w,h),A=w*h,ar=r=>r.v/tot*A,worst=(Q,S)=>Math.max(...Q.map(q=>{const a=ar(q);return Math.max(s*s*a/(S*S),S*S/(s*s*a))}));
+    let Q=[R[0]],S=ar(R[0]);for(let i=1;i<R.length;i++){const N=[...Q,R[i]],NS=S+ar(R[i]);if(worst(N,NS)>worst(Q,S))break;Q=N;S=NS}
+    const d=S/s;let p=0;for(const q of Q){const l=ar(q)/d;out.push(w>=h?{...q,x,y:y+p,w:d,h:l}:{...q,x:x+p,y,w:l,h:d});p+=l}
+    if(w>=h){x+=d;w-=d}else{y+=d;h-=d}tot-=Q.reduce((a,q)=>a+q.v,0);R=R.slice(Q.length)}
+  return out;
+}
+// Great Britain in a box: the view that fits it, the shaded areas and the marks
+function vzMap(W,H,areas,marks){
+  const s=Math.max((GB.w+40)/W,(GB.h+24)/H),w=W*s,h=H*s,vb={x:GB.w/2-w/2,y:GB.h/2-h/2,w,h},C=MAPC_PAGE,[base,coast]=mapBase(vb,C,'vzclip',false,true);
+  return {vb:`${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`,s,m:base+`<g clip-path="url(#vzclip)">${areas(C)}</g>`+coast+marks(s)};
+}
+const vzArea=(d,fill,tip,act,on,op)=>`<path d="${d}" style="fill:${fill}" fill-opacity="${op??1}" stroke="var(--edge)" stroke-width="${on?0:.9}"${NS} data-tip="${esc(tip)}"${vzA(act,on,tip)}/>`;
+const vzRing=d=>`<path class="vring" d="${d}"${NS}/>`;
+// ---- the boards
+const VZ_P=[['wholesale','Buying energy','--bid',['wholesale']],['network','Networks','--offer',['network']],['policy','Levies','--trade',['policy']],['supplier','Supplier','--f-other',['operating','margin','adjustment']],['vat','VAT','--f-nuc',['vat']]];
+const VZ_BS=[['bm','Balancing Mechanism','--offer'],['anc','Response and reserve','--trade'],['ws','Wholesale','--f-gas']],VZ_ST=[['o','Operating','--hr-r'],['c','Being built','--f-wind'],['a','Consented','--f-gas'],['p','In planning','--f-other']];
+const vzKeys=L=>L.map(([k,n,c])=>({k,n,c}));
+function vzCap(){const P=capParts('dd').map(r=>({...r,g:Object.fromEntries(VZ_P.map(([k,,,L])=>[k,L.reduce((a,i)=>a+(r.parts[i]||0),0)]))})),now=londonToday();let i=P.findIndex(r=>r.from<=now&&r.to>=now);if(i<0)i=P.length-1;const s=P.findIndex(r=>r.from===VZ.cap);return {P,now:i,i:s<0?i:s}}
+// a period's yearly bill at another period's typical use, so two can be set side by side
+const vzSame=(r,at)=>['elec','gas'].reduce((a,f)=>{const q=capAt(r.from,'dd',f);return a+q.scy+q.unit/100*capAt(at.from,'dd',f).kwh},0);
+const vzYear=c=>c.days>=360?homeKwh()/1000*c.cons/c.consMWh:NaN;
+// the last 30 days of battery revenue, by the sums of Battery revenue
+function vzBr(){const f=vzX('batteries');if(!f||!REF)return null;if(VZ.br?.f!==f||VZ.br.ws!==BR.ws){VZ.br={f,ws:BR.ws,X:brFromSaved(f)}}return VZ.br.X}
+const vzBat=X=>X.list.filter(x=>x.mw>=5&&isFinite(x.permw)&&x.cov.complete&&!x.cov.late);
+const vzDay=()=>MODEL&&MODEL.D===VZ.D?MODEL:null;
+const vzReg=(d,k)=>VZ.g?d[k][vzX('findings').regs.indexOf(VZ.g)]:d[k].reduce((a,v)=>a+v,0)+(d[k+'O']||0);
+const vzFarmReg=f=>keyInfo()[f.k]?.reg;
+function vzFarms(){const W=vzX('windfarms');return W.farms.map(f=>{let down=0,out=0,gbp=0;for(const [,m,t,p] of f.d){out+=m||0;down+=t||0;gbp+=p||0}return {...f,down,out,gbp}}).filter(f=>f.down>0&&(!VZ.g||vzFarmReg(f)===VZ.g)).sort((a,b)=>b.down-a.down)}
+// Your area's projects through this board's council, technology and stage; skip leaves one of them out, so a picture that is
+// itself the choice keeps showing the others
+const vzProj=skip=>arProjects().filter(p=>(skip==='c'||!VZ.c||p.c===VZ.c)&&(skip==='tg'||!VZ.tg||p.gr===VZ.tg)&&(skip==='st'||!VZ.st||p.s===VZ.st));
+const vzSum=(L,k)=>{const o={};for(const p of L)o[p[k]]=(o[p[k]]||0)+p.mw;return o};
+// days a file has no figures for, said beside its dates
+const vzMiss=f=>f.missing?.length?` (${f.missing.length} day${f.missing.length>1?'s':''} missing)`:'';
+/* Each board: [id, name, icon, loaders, dates(), keys() → [label, figure, tip], tiles]. A tile: id, t title, w width (of 12), h
+   tall, st data status [key, why], go [menu key, before going], need [files], leg legend, lab for screen readers, draw(W, H, big) →
+   SVG or {vb, m}, tab() → [headings, rows]. */
+const VZ_B={
+  bill:{n:'My bill',ic:'bills',load:()=>{vzGet('homecost');loadGas()},dates:()=>capLabel(vzCap().P[vzCap().i].from),
+    keys(){const C=vzCap(),r=C.P[C.i],y=C.P.find(q=>q.from===shift(r.from,-365)||q.from===(+r.from.slice(0,4)-1)+r.from.slice(4)),c=vzX('homecost'),dy=y?vzSame(r,r)-vzSame(y,r):null;
+      return [['Gas and electricity, a year',fmtP(r.bill)],['Against a year before, same use',dy==null?'–':(dy<0?'−':'+')+fmtP(Math.abs(dy))],['Grid constraints, 12 months',c?fmtM(c.cons):'…'],['Your home\'s share',c&&isFinite(vzYear(c))?fmtP(vzYear(c)):'…']]},
+    tiles:[
+      {id:'waffle',t:'Where each £100 goes',w:4,go:['guide'],leg:()=>VZ_P,lab:'Each £100 of the bill as a hundred squares, by what it pays for',
+        parts(){const C=vzCap(),r=C.P[C.i],L=VZ_P.map(([k,n,c])=>({k,n,c,v:Math.max(0,r.g[k])})),T=L.reduce((a,x)=>a+x.v,0);for(const x of L){x.q=x.v/T*100;x.i=Math.floor(x.q)}let left=100-L.reduce((a,x)=>a+x.i,0);for(const x of [...L].sort((a,b)=>b.q-b.i-a.q+a.i)){if(left-->0)x.i++}return L},
+        draw(W,H){const s=Math.min(W,H)/10,x0=(W-s*10)/2;let m='',n=0;for(const p of this.parts())for(let i=0;i<p.i;i++,n++)m+=`<rect x="${(x0+n%10*s+1.5).toFixed(1)}" y="${(Math.floor(n/10)*s+1.5).toFixed(1)}" width="${(s-3).toFixed(1)}" height="${(s-3).toFixed(1)}" rx="${(s*.18).toFixed(1)}" style="fill:var(${p.c})" data-tip="${esc(`${p.n}\n£${fmtN(p.q,1)} of each £100\n${fmtP(p.v)} a year`)}"/>`;return m},
+        tab(){return [['Part','£ a year','Of each £100'],this.parts().map(p=>[p.n,fmtP(p.v),'£'+fmtN(p.q,1)])]}},
+      {id:'cap',t:'Price cap',w:8,sub:()=>'a year, at Ofgem\'s typical use at the time',go:['guide'],leg:()=>VZ_P,lab:'The price cap\'s yearly bill for each period, by what it pays for',
+        draw(W,H){const C=vzCap(),f=vzLab(C.P,W,64,r=>vzMon(r.from.slice(0,7))+' '+r.from.slice(2,4));return vzCols(W,H,C.P.map((r,i)=>({l:f(i),v:r.g,on:i===C.i,act:'cap:'+r.from,tip:`${r.t}: ${fmtP(r.bill)}\n${fmtN(capAt(r.from,'dd','elec').kwh)} kWh electricity, ${fmtN(capAt(r.from,'dd','gas').kwh)} kWh gas\n`+VZ_P.map(([k,n])=>`${n} ${fmtPs(r.g[k])}`).join('\n')})),vzKeys(VZ_P),fmtPs)},
+        tab(){return [['Period','Bill',...VZ_P.map(p=>p[1])],vzCap().P.map(r=>[r.t,fmtP(r.bill),...VZ_P.map(([k])=>fmtPs(r.g[k]))]).reverse()]}},
+      {id:'cons',t:'What grid constraints cost',w:6,need:['homecost'],go:['evidence'],leg:()=>this_fy(),lab:'NESO\'s constraint costs by month, this financial year beside the one before',
+        rows(){const M=Object.fromEntries(vzX('homecost').months.map(m=>[m[0],m])),y=+vzX('homecost').fy.from.slice(0,4);return Array.from({length:12},(_,i)=>{const mo=String((i+3)%12+1).padStart(2,'0'),a=`${i>8?y:y-1}-${mo}`,b=`${i>8?y+1:y}-${mo}`;return {a:M[a],b:M[b],ka:a,kb:b}})},
+        draw(W,H){return vzCols(W,H,this.rows().map(r=>({l:vzMon(r.kb).slice(0,W<420?1:3),v:{a:r.a?.[1],b:r.b?.[1]},tip:[r.b,r.a].filter(Boolean).map(m=>`${vzMonY(m[0])}: ${fmtM(m[1])}${vzPart(m)}`).join('\n')||vzMonY(r.kb)})),vzKeys(this_fy()),vzM,{group:true})},
+        tab(){return [['Month','Constraints'],[...vzX('homecost').months].reverse().map(m=>[vzMonY(m[0])+vzPart(m),fmtM(m[1])])]}},
+      {id:'gas',t:'Power follows gas',w:6,sub:()=>'£/MWh',go:['gaslink'],ok:()=>!!GL.rows,bad:()=>GL.err,leg:()=>[['p','Power','--bid'],['g','Gas','--f-gas']],lab:'Monthly average power and gas prices',
+        rows(big){const M=glMonths(GL.rows);return big?M:M.slice(-30)},draw(W,H,big){const R=this.rows(big),f=vzLab(R,W,62,r=>r.t);return vzLines(W,H,[{f:R.map(r=>r.p),c:'--bid'},{f:R.map(r=>r.g),c:'--f-gas'}],R.map((r,i)=>({l:f(i),tip:`${r.t}\nPower £${fmtN(r.p)}/MWh\nGas £${fmtN(r.g)}/MWh`})),fmtP)},
+        tab(){return [['Month','Power, £/MWh','Gas, £/MWh'],this.rows(true).map(r=>[r.t,fmtN(r.p),fmtN(r.g)]).reverse()]}},
+      {id:'next',t:'Electricity bill to 2031/32',w:12,st:['estimated','An illustration built from published forecasts, not a forecast itself.','illustration'],go:['bills'],leg:()=>BL_G,opts:()=>BL_CASES.map(([k,l])=>['cs:'+k,l,VZ.cs===k]),lab:'One home\'s electricity bill each year to 2031/32, cost by cost',
+        rows:()=>billRun(blOpt({c:VZ.cs,w:null,cash:false,spread:false,late:false,ro:false})),draw(W,H){return vzCols(W,H,this.rows().map(r=>({l:W<480?r.t.slice(2):r.t,v:r.parts,tip:`${r.t}: ${blP(r.bill)}\n`+[...BL_G].reverse().map(([k,n])=>`${n} ${blP(r.parts[k])}`).join('\n')})),vzKeys(BL_G),blP)},
+        tab(){const R=this.rows();return [['Cost, 2026/27 money',...R.map(r=>r.t)],[...BL_G.map(([k,n])=>[n,...R.map(r=>blP(r.parts[k]))]),['Bill',...R.map(r=>blP(r.bill))]]]}}]},
+  batt:{n:'Batteries',ic:'batteries',load:()=>{vzGet('batteries');vzGet('skips');vzRef()},dates:()=>{const X=vzBr();return X?evDates(X.a,X.b)+vzMiss(vzX('batteries')):''},st:['estimated','Balancing Mechanism money is indicative, response and reserve is measured, and wholesale is an estimate at the market index price.','part'],
+    keys(){const X=vzBr(),s=X?.list.find(x=>x.key===VZ.k),K=vzX('skips'),u=K?.tech.find(t=>t[0]==='BATTERY'&&t[1]==='Offer');
+      return s?[['£ per MW a year',vzK(s.permw)],['Earned',fmtM(s.total)],['Power',fmtMW(s.mw)],['Rank',ordinal(vzBat(X).sort((a,b)=>b.permw-a.permw).findIndex(x=>x.key===s.key)+1)]]
+        :[['£ per MW a year',X?vzK(X.T.permw):'…'],['Earned',X?fmtM(X.T.total):'…'],['Batteries',X?fmtN(X.list.length):'…'],[`Skipped when cheap enough${K?.missing?.includes(K.b)?', to '+shortDay(K.days.filter(D=>!K.missing.includes(D)).at(-1)||K.b):''}`,u?pct(u[2]/u[3]):vzErr('skips')?'–':'…']]},
+    tiles:[
+      {id:'map',t:'What each battery earns',sub:()=>'£ per MW a year',w:5,h:2,need:['batteries'],ok:()=>!!vzBr(),go:['batteries'],lab:'Map of batteries: the bigger the circle the more power, the darker the more it earned per MW',
+        sc:()=>qScale(vzBat(vzBr()).map(x=>x.permw)),leg(){const q=this.sc();return q?[...(vzBat(vzBr()).some(x=>x.permw<=0&&LOC[x.key])?[['','Below £0','--bid']]:[]),...q.items(v=>vzK(v).replace('.0k','k'),{q:VZ_Q}).map(([c,l])=>['',l,c])]:[]},
+        draw(W,H){const X=vzBr(),q=this.sc(),B=vzBat(X).filter(x=>LOC[x.key]).sort((a,b)=>b.mw-a.mw);
+          return vzMap(W,H,C=>`<path d="${GB.land}" style="fill:${C.land}"/>`,s=>B.map(x=>{const [cx,cy]=mapXY(...LOC[x.key]),r=(3.5+Math.sqrt(x.mw)*.62)*s,t=`${x.name}\n${vzK(x.permw)} per MW a year\n${fmtMW(x.mw)}`;return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" style="fill:${x.permw>0?q.col(x.permw,{q:VZ_Q}):'var(--bid)'}" fill-opacity=".88" stroke="var(--landc)" stroke-width="1.5"${NS}${VZ.k&&VZ.k!==x.key?' opacity=".35"':''} data-tip="${esc(t)}"${vzA('k:'+x.key,VZ.k===x.key,t)}/>${VZ.k===x.key?`<circle class="vring" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r+4*s).toFixed(1)}"${NS}/>`:''}`}).join(''))},
+        tab(){return [['Battery','MW','£ per MW a year'],vzBat(vzBr()).sort((a,b)=>b.permw-a.permw).map(x=>[x.name,fmtN(x.mw),vzK(x.permw)])]}},
+      {id:'day',t:'Day by day',sub:()=>'£ per MW a year',w:7,need:['batteries'],ok:()=>!!vzBr(),go:['batteries'],leg:()=>vzBr()?.ws?VZ_BS:VZ_BS.slice(0,2),lab:'What batteries earned per MW a year, day by day, by where the money came from',
+        rows(){const X=vzBr(),s=X.list.find(x=>x.key===VZ.k);return X.daily.map(d=>{const q=s?s.days[d.D]||{}:null;return {D:d.D,v:Object.fromEntries(VZ_BS.map(([k])=>[k,s?perMWyr(q[k]||0,s.mw,1):d[k+'_mwyr']]))}})},
+        draw(W,H){const R=this.rows(),f=vzLab(R,W,58,r=>shortDay(r.D));return vzCols(W,H,R.map((r,i)=>({l:f(i),v:r.v,tip:`${shortDay(r.D)}: ${vzK(r.v.bm+r.v.anc+r.v.ws)}\n`+VZ_BS.map(([k,n])=>`${n} ${vzK(r.v[k])}`).join('\n')})),vzKeys(VZ_BS),v=>vzK(v).replace('.0k','k'))},
+        tab(){return [['Day',...VZ_BS.map(b=>b[1]+', £/MW/yr')],this.rows().map(r=>[shortDay(r.D),...VZ_BS.map(([k])=>vzK(r.v[k]))]).reverse()]}},
+      {id:'skip',t:'Skipped when cheap enough',sub:()=>VZ.k?'Great Britain':'',w:7,need:['skips'],go:['batteries'],leg:()=>[['b','Batteries','--trade'],['g','Gas','--f-gas']],lab:'The share of cheap enough energy NESO skipped when turning plant up, batteries beside gas, by month',
+        rows(){const M={};for(const [m,t,s,a,b] of vzX('skips').month)if(s==='Offer'&&b>0)(M[m]||(M[m]={m}))[t]=a/b;return Object.values(M).sort((a,b)=>a.m<b.m?-1:1)},
+        draw(W,H){const R=this.rows(),f=vzLab(R,W,62,r=>vzMon(r.m)+' '+r.m.slice(2,4));return vzLines(W,H,[{f:R.map(r=>r.BATTERY),c:'--trade'},{f:R.map(r=>r.CCGT),c:'--f-gas'}],R.map((r,i)=>({l:f(i),tip:`${vzMonY(r.m)}\nBatteries ${pct(r.BATTERY)}\nGas ${pct(r.CCGT)}`})),pct)},
+        tab(){return [['Month','Batteries','Gas'],this.rows().map(r=>[vzMonY(r.m),pct(r.BATTERY),pct(r.CCGT)]).reverse()]}},
+      {id:'rank',t:'Top earners',sub:()=>'£ per MW a year',w:6,need:['batteries'],ok:()=>!!vzBr(),go:['batteries'],leg:()=>vzBr()?.ws?VZ_BS:VZ_BS.slice(0,2),lab:'The batteries that earned most per MW, by where the money came from',
+        rows:n=>{const X=vzBr(),L=vzBat(X).sort((a,b)=>b.permw-a.permw),T=L.slice(0,n),s=L.find(x=>x.key===VZ.k);if(s&&!T.includes(s))T[T.length-1]=s;return T.map(x=>({x,v:Object.fromEntries(VZ_BS.map(([k])=>[k,x[k]/x.mw*X.yr]))}))},
+        draw(W,H,big){const R=this.rows(big?24:10);return !R.length?vzNone(W,H):vzBars(W,H,R.map(({x,v})=>({n:x.name,v,t:vzK(x.permw),on:VZ.k===x.key,act:'k:'+x.key,tip:`${x.name}: ${vzK(x.permw)} per MW a year\n`+VZ_BS.map(([k,n])=>`${n} ${vzK(v[k])}`).join('\n')})),vzKeys(VZ_BS))},
+        tab(){return [['Battery','£ per MW a year',...VZ_BS.map(b=>b[1])],this.rows(999).map(({x,v})=>[x.name,vzK(x.permw),...VZ_BS.map(([k])=>vzK(v[k]))])]}},
+      {id:'bees',t:'The spread',sub:()=>'£ per MW a year',w:6,need:['batteries'],ok:()=>!!vzBr(),go:['batteries'],lab:'Every battery as a dot, placed by what it earned per MW a year; the line is the middle battery',
+        draw(W,H){const L=vzBat(vzBr()),A=L.map(x=>x.permw);if(!L.length)return vzNone(W,H);const t=ticks(Math.min(0,...A),Math.max(...A),W<420?4:7),x=v=>16+(W-32)*(v-t[0])/(t.at(-1)-t[0]),my=(H-22)/2,P=[];let m=t.map(v=>`<path class="vg" d="M${x(v).toFixed(1)} 4V${H-22}"/>`+vzTc(x(v),H-5,vzK(v).replace('.0k','k'),W)).join('');const md=medianOf(A);m+=`<path class="vmid" d="M${x(md).toFixed(1)} 4V${H-22}"/>`+vzTx(x(md)+6,15,vzK(md),'class="vv"');
+          for(const b of [...L].sort((p,q)=>q.mw-p.mw)){const r=Math.max(3.5,Math.sqrt(b.mw)*Math.min(.62,H/420)),cx=x(b.permw);let cy=my;for(let i=0;i<400;i++){cy=my+(i%2?1:-1)*Math.ceil(i/2)*2;if(!P.some(p=>(p.cx-cx)**2+(p.cy-cy)**2<(p.r+r+.8)**2))break}cy=Math.max(r+1,Math.min(H-24-r,cy));P.push({cx,cy,r,b})}
+          return m+P.map(({cx,cy,r,b})=>{const on=VZ.k===b.key,tp=`${b.name}\n${vzK(b.permw)} per MW a year\n${fmtMW(b.mw)}`;return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" style="fill:var(--trade)" fill-opacity="${VZ.k&&!on?.25:.75}" stroke="var(--card)"${on?' class="vsel"':''} data-tip="${esc(tp)}"${vzA('k:'+b.key,on,tp)}/>`}).join('')},
+        tab(){const A=vzBat(vzBr()).map(x=>x.permw).sort((a,b)=>a-b),q=p=>A[Math.round((A.length-1)*p)];return [['Of all batteries','£ per MW a year'],[['Lowest',q(0)],['A quarter earn less than',q(.25)],['Middle',medianOf(A)],['A quarter earn more than',q(.75)],['Highest',q(1)]].map(([n,v])=>[n,vzK(v)])]}}]},
+  market:{n:'Market',ic:'overview',load:()=>{vzGet('index')},dates:()=>VZ.D?dayLabel(VZ.D):'',st:['indicative','Elexon\'s early figures, which its later settlement runs can differ from.'],
+    keys(){const M=vzDay(),d=vzX('index')?.find(x=>x.D===VZ.D),w=MODEL||RUNERR?'–':'…',hi=M?M.rows.reduce((a,r)=>r.sbp>(a?.sbp??-Infinity)?r:a,null):null;
+      return [['Cost of balancing',M?fmtM(finDay(M).bmt):d?fmtM(d.total):w],['Peak system price',hi&&isFinite(hi.sbp)?`£${fmtN(hi.sbp)}`:w,hi?.t],['Average wind',d?fmtGW(d.wind):w],['CO₂, g/kWh',M?.mix?.ci?fmtN(M.mix.ci.avg):d?.ci!=null?fmtN(d.ci):w]]},
+    tiles:[
+      {id:'cal',t:'Every day this winter',sub:()=>'cost of balancing',w:5,need:['index'],go:['day',()=>{}],leg(){const q=this.sc();return q.items(vzM,{q:VZ_H}).map(([c,l])=>['',l,c])},sc:()=>qScale(vzX('index').map(d=>d.total)),lab:'A calendar of what balancing cost each day; the darker the day, the more it cost',
+        draw(W,H){const L=[...vzX('index')].sort((a,b)=>a.D<b.D?-1:1),q=this.sc(),dw=D=>(new Date(D+'T12:00Z').getUTCDay()+6)%7,d0=shift(L[0].D,-dw(L[0].D)),wk=D=>Math.floor((Date.parse(D)-Date.parse(d0))/6048e5),n=wk(L.at(-1).D)+1,s=Math.min((W-26)/n,(H-22)/7),x0=26+Math.max(0,(W-26-s*n)/2);let m=['M','','W','','F','','S'].map((t,i)=>t?vzTx(x0-9,18+s*i+s/2+4,t,'text-anchor="end"'):'').join(''),mo='';
+          for(const d of L){const x=x0+wk(d.D)*s,y=18+dw(d.D)*s,t=`${dayLabel(d.D)}\n${fmtM(d.total)}`,on=VZ.D===d.D;if(d.D.slice(0,7)!==mo){mo=d.D.slice(0,7);m+=vzTx(x0+wk(d.D)*s+2,11,vzMon(mo))}
+            m+=`<rect x="${(x+1.2).toFixed(1)}" y="${(y+1.2).toFixed(1)}" width="${(s-2.4).toFixed(1)}" height="${(s-2.4).toFixed(1)}" rx="${Math.min(5,s*.2).toFixed(1)}" style="fill:${q.col(d.total,{q:VZ_H,none:'var(--q0)'})}"${on?' class="vsel"':''} data-tip="${esc(t)}"${vzA('D:'+d.D,on,t)}/>`}return m},
+        tab(){return [['Day','Cost','Average wind'],vzX('index').map(d=>[dayLabel(d.D),fmtM(d.total),fmtGW(d.wind)])]}},
+      {id:'hh',t:'Half-hour by half-hour',w:7,ok:()=>!!vzDay(),bad:()=>vzDayErr(),go:['day'],leg:()=>[['off','Turn up','--offer'],['bid','Turn down','--bid'],['trd','NESO trades','--trade']],lab:'Money for turning up, turning down and NESO\'s trades in each half-hour of the day',
+        draw(W,H){const R=vzDay().rows,f=i=>i%(W<520?12:6)===0?R[i].t:'';return vzCols(W,H,R.map((r,i)=>({l:f(i),v:{off:r.off,bid:r.bid,trd:r.trd},tip:`${r.t}\nTurn up ${fmtM(r.off)}\nTurn down ${fmtM(r.bid)}\nTrades ${fmtM(r.trd)}`})),[{k:'off',c:'--offer'},{k:'bid',c:'--bid'},{k:'trd',c:'--trade'}],vzM)},
+        tab(){return [['Half-hour','Turn up','Turn down','Trades'],vzDay().rows.map(r=>[r.t,fmtM(r.off),fmtM(r.bid),fmtM(r.trd)])]}},
+      {id:'who',t:'Who was paid to turn up',w:7,ok:()=>!!vzDay(),bad:()=>vzDayErr(),go:['day'],leg(){const S=new Set(this.rows(28).map(r=>r.p));return Object.keys(PT).filter(t=>S.has(t)).map(t=>[t,PT[t][1],`--p-${t}`])},lab:'Stations paid to turn up, sized by money and coloured by type of plant; choose one for its profile',
+        rows:n=>vzDay().stations.filter(s=>s.off>0).sort((a,b)=>b.off-a.off).slice(0,n).map(s=>({v:s.off,n:s.label,key:s.key,p:ptOf(s.key,stFuel(s.key))})),
+        draw(W,H,big){const R=this.rows(big?60:28);if(!R.length)return vzNone(W,H);return vzTree(0,0,W,H,R).map(r=>{const t=`${r.n}\n${fmtM(r.v)}\n${PT[r.p][0]}`,nm=vzCut(r.n,(r.w-16)/1.05),ok=r.h>24&&(nm===r.n||nm.length>6);return `<g><rect x="${(r.x+1).toFixed(1)}" y="${(r.y+1).toFixed(1)}" width="${Math.max(0,r.w-2).toFixed(1)}" height="${Math.max(0,r.h-2).toFixed(1)}" rx="4" style="fill:var(--p-${r.p})" data-tip="${esc(t)}" data-asset="${esc(r.key)}" role="button" tabindex="-1" aria-label="${esc('Asset profile: '+t.replace(/\n/g,', '))}"/>${ok?vzTx(r.x+8,r.y+19,nm,'class="vw"'):''}${ok&&r.h>44&&r.w>56?vzTx(r.x+8,r.y+37,fmtM(r.v),'class="vw b"'):''}</g>`}).join('')},
+        tab(){return [['Station','Type','Paid'],this.rows(999).map(r=>[r.n,PT[r.p][0],fmtM(r.v)])]}},
+      {id:'mix',t:'What made the power',w:5,ok:()=>!!vzDay()?.mix,bad:()=>vzDay()&&!vzDay().mix?'Not published':vzDayErr(),go:['day'],leg:()=>vzDay()?.mix?MIXSTACK.filter(k=>vzDay().mix.tot[k]>vzDay().mix.supply*.005).map(k=>[k,MIXN[k].replace(' (estimate)','').replace(/ \(incl.*/,''),MIXC[k]]):[],lab:'Generation by fuel through the day',
+        draw(W,H){const R=vzDay().mix.rows,K=MIXSTACK.map(k=>({k,c:MIXC[k]})),f=i=>i%(W<520?12:8)===0?R[i].t:'';return vzCols(W,H,R.map((r,i)=>({l:f(i),v:r,tip:`${r.t}: ${fmtGW(r.supply)}\n`+[...MIXSTACK].reverse().filter(k=>r[k]>50).map(k=>`${MIXN[k]} ${fmtGW(r[k])}`).join('\n')})),K,v=>fmtN(v/1e3)+' GW',{pair:true})},
+        tab(){const X=vzDay().mix;return [['Source','GWh','Share'],MIXSTACK.filter(k=>X.tot[k]>.5).sort((a,b)=>X.tot[b]-X.tot[a]).map(k=>[MIXN[k],fmtN(X.tot[k]/1e3,1),pct(X.tot[k]/X.supply)])]}},
+      {id:'px',t:'Prices',w:6,sub:()=>'£/MWh',ok:()=>!!vzDay(),bad:()=>vzDayErr(),go:['day'],leg:()=>[['s','System price','--bid'],['m','Market price','--offer']],lab:'The system price beside the market price, half-hour by half-hour',
+        draw(W,H){const R=vzDay().rows,f=i=>i%(W<520?12:8)===0?R[i].t:'',p=v=>isFinite(v)?`£${fmtN(v)}`:'–';return vzLines(W,H,[{f:R.map(r=>r.sbp),c:'--bid'},{f:R.map(r=>r.mid),c:'--offer'}],R.map((r,i)=>({l:f(i),tip:`${r.t}\nSystem ${p(r.sbp)}\nMarket ${p(r.mid)}`})),v=>v<0?'−£'+fmtN(-v):'£'+fmtN(v))||vzTx(W/2,H/2,'Not published','text-anchor="middle"')},
+        tab(){return [['Half-hour','System price','Market price'],vzDay().rows.map(r=>[r.t,fmtN(r.sbp,2),fmtN(r.mid,2)])]}},
+      {id:'dots',t:'Wind and cost',w:6,need:['index'],go:['wind'],lab:'Every day as a dot: average wind across, what balancing cost up',
+        draw(W,H){const L=vzX('index').filter(d=>isFinite(d.wind)),tx=ticks(0,Math.max(...L.map(d=>d.wind)),W<420?3:6),ty=ticks(0,Math.max(...L.map(d=>d.total)),4),x=v=>52+(W-66)*v/tx.at(-1),y=v=>10+(H-34)*(1-v/ty.at(-1));
+          return ty.map(v=>`<path class="vg${v?'':' z'}" d="M52 ${y(v).toFixed(1)}H${W-4}"/>`+vzTx(46,y(v)+4,vzM(v),'text-anchor="end"')).join('')+tx.slice(W<420?1:0).map(v=>vzTc(x(v),H-5,fmtN(v/1e3)+' GW',W)).join('')+[...L].sort((a,b)=>(a.D===VZ.D)-(b.D===VZ.D)).map(d=>{const on=d.D===VZ.D,t=`${dayLabel(d.D)}\n${fmtM(d.total)}\n${fmtGW(d.wind)} wind`;return `<circle cx="${x(d.wind).toFixed(1)}" cy="${y(d.total).toFixed(1)}" r="${on?9:6}" style="fill:var(--f-wind)" fill-opacity="${on?1:.55}" stroke="var(--card)"${on?' class="vsel"':''} data-tip="${esc(t)}"${vzA('D:'+d.D,on,t)}/>`}).join('')},
+        tab(){return [['Day','Average wind','Cost'],[...vzX('index')].sort((a,b)=>b.wind-a.wind).map(d=>[dayLabel(d.D),fmtGW(d.wind),fmtM(d.total)])]}}]},
+  wind:{n:'Wind and grid',ic:'wind',load:()=>{for(const k of ['findings','carbon','limits','windfarms'])vzGet(k);vzRef()},dates:()=>{const f=vzX('findings');return f?evDates(f.a,f.b)+vzMiss(f):''},st:['indicative','Elexon\'s early figures, which its later settlement runs can differ from.'],
+    keys(){const F=vzX('findings'),C=vzX('carbon'),s=k=>F.days.reduce((a,d)=>a+vzReg(d,k),0);
+      if(VZ.g&&F){const all=F.days.reduce((a,d)=>a+d.dn.reduce((p,v)=>p+v,0)+d.dnO,0),f=vzX('windfarms')&&REF?vzFarms().length:null;return [['Paid to turn down',fmtM(s('dn'))],['Share of Great Britain',pct(s('dn')/all)],['Paid to turn up',fmtM(s('up'))],['Wind farms turned down',f==null?'…':fmtN(f)]]}
+      const w=C?.days.reduce((a,d)=>a+d.w,0),W=C?.days.filter(d=>d.wg>0),x=W?.reduce((a,d)=>a+d.w,0),y=W?.reduce((a,d)=>a+d.wg,0);
+      return [['Wind turned down',C?vzGwh(w):'…'],['Share of wind turned down',C?pct(x/(x+y)):'…'],['Paid to turn down',F?fmtM(s('dn')):'…'],['Paid to turn up',F?fmtM(s('up')):'…']]},
+    tiles:[
+      {id:'map',t:'Down in the north, up in the south',w:5,h:2,need:['findings'],go:['siting'],leg:()=>[['d','Paid to turn down','--bid'],['u','Paid to turn up','--offer']],lab:'Map of the 14 grid regions: orange where more was paid to turn down, blue where more was paid to turn up; the circles show both',
+        title(){const R=this.rows(),n=R.filter(r=>SCOT.has(r.g)),s=R.filter(r=>!SCOT.has(r.g)),t=(L,k)=>L.reduce((a,r)=>a+r[k],0);return t(n,'d')>t(s,'d')&&t(s,'u')>t(n,'u')?this.t:'Turned down, turned up'},
+        rows(){const F=vzX('findings');return F.regs.map((g,i)=>({g,d:F.days.reduce((a,x)=>a+x.dn[i],0),u:F.days.reduce((a,x)=>a+x.up[i],0)}))},
+        draw(W,H){const R=this.rows(),mx=Math.max(...R.map(r=>Math.max(r.d,r.u))),t=r=>`${GSP[r.g]}\nTurn down ${fmtM(r.d)}\nTurn up ${fmtM(r.u)}`;
+          return vzMap(W,H,()=>R.map(r=>vzArea(SHAPES.R[r.g][0],r.d>r.u?'var(--bid)':'var(--offer)',t(r),'g:'+r.g,VZ.g===r.g,(.1+.5*Math.sqrt(Math.max(r.d,r.u)/mx))*(VZ.g&&VZ.g!==r.g?.5:1))).join('')+(VZ.g?vzRing(SHAPES.R[VZ.g][0]):''),
+            s=>`<g pointer-events="none">${R.map(r=>{const [,x,y]=SHAPES.R[r.g],c=(v,k,f)=>v>mx/2e3?`<circle cx="${x+k*9*s}" cy="${y}" r="${(Math.sqrt(v/mx)*Math.min(46,H/12)*s).toFixed(1)}" style="fill:var(${f})" fill-opacity=".72" stroke="var(--landc)"${NS}/>`:'';return r.d>r.u?c(r.d,0,'--bid')+c(r.u,0,'--offer'):c(r.u,0,'--offer')+c(r.d,0,'--bid')}).join('')}</g>`)},
+        tab(){return [['Region','Turn down','Turn up'],this.rows().map(r=>[GSP[r.g],fmtM(r.d),fmtM(r.u)])]}},
+      {id:'days',t:'Paid each day',w:7,need:['findings'],go:['evidence'],leg:()=>[['u','Turn up','--offer'],['d','Turn down','--bid']],lab:'Money paid to turn up, above the line, and to turn down, below it, each day',
+        draw(W,H){const L=vzX('findings').days,f=vzLab(L,W,58,d=>shortDay(d.D));return vzCols(W,H,L.map((d,i)=>({l:f(i),v:{u:vzReg(d,'up'),d:-vzReg(d,'dn')},act:'day:'+d.D,tip:`${dayLabel(d.D)}\nTurn up ${fmtM(vzReg(d,'up'))}\nTurn down ${fmtM(vzReg(d,'dn'))}`})),[{k:'u',c:'--offer'},{k:'d',c:'--bid'}],v=>vzM(Math.abs(v)))},
+        tab(){return [['Day','Turn up','Turn down'],[...vzX('findings').days].reverse().map(d=>[dayLabel(d.D),fmtM(vzReg(d,'up')),fmtM(vzReg(d,'dn'))])]}},
+      {id:'lost',t:'Wind made and turned down',sub:()=>VZ.g?'Great Britain':'',w:7,need:['carbon'],go:['wind'],leg:()=>[['g','Generated','--f-wind'],['w','Turned down','--bid']],lab:'Wind power generated each day, and wind power turned down',
+        draw(W,H){const L=vzX('carbon').days,f=vzLab(L,W,58,d=>shortDay(d.D));return vzCols(W,H,L.map((d,i)=>({l:f(i),v:{g:d.wg||0,w:d.w},act:'day:'+d.D,tip:`${dayLabel(d.D)}\nGenerated ${d.wg==null?'–':vzGwh(d.wg)}\nTurned down ${vzGwh(d.w)}`})),[{k:'g',c:'--f-wind'},{k:'w',c:'--bid'}],v=>fmtN(v/1e3)+' GWh')},
+        tab(){return [['Day','Generated','Turned down'],[...vzX('carbon').days].reverse().map(d=>[dayLabel(d.D),d.wg==null?'–':vzGwh(d.wg),vzGwh(d.w)])]}},
+      {id:'dial',t:'Room at each boundary',w:6,need:['limits'],st:['forecast','NESO\'s limit the day before, against the usual one over the year before.'],go:['limits'],leg:()=>[['l','Limit','--trade'],...(vzTile('dial')?.rows().some(r=>r.r<=1-LM_LOW)?[['w','Well below usual','--bid']]:[]),['u','Usual','--ink']],lab:'NESO\'s latest limit at each main boundary, against what is usual',
+        rows(){const X=vzX('limits');return BOUNDS.filter(b=>X.b[b.g]).map(b=>{const r=[...X.b[b.g]].reverse().find(q=>q[2]!=null&&q[3]>0);return r&&{g:b.g,n:b.short.replace(/^B\d+\s+/,''),l:lmName(b),D:r[0],lim:r[2],us:r[3],r:r[2]/r[3]}}).filter(Boolean)},
+        draw(W,H){const R=this.rows(),c=W<430?2:3,n=Math.ceil(R.length/c),w=W/c,h=H/n,ra=Math.min(w/2-14,(h-34)),arc=(cx,cy,p)=>{const a=Math.PI*(1-Math.max(0,Math.min(1,p)));return `M${(cx-ra).toFixed(1)} ${cy.toFixed(1)}A${ra.toFixed(1)} ${ra.toFixed(1)} 0 0 1 ${(cx+ra*Math.cos(a)).toFixed(1)} ${(cy-ra*Math.sin(a)).toFixed(1)}`};
+          return R.map((r,i)=>{const cx=(i%c+.5)*w,cy=Math.floor(i/c)*h+(h+ra-18)/2+4,p=r.r/1.5,a=Math.PI*(1-1/1.5),t=`${r.l}\n${dayLabel(r.D)}\nLimit ${fmtMW(r.lim)}\nUsual ${fmtMW(r.us)}`,on=VZ.bd===r.g;return `<path class="varc" d="${arc(cx,cy,1)}"/><path class="varc" d="${arc(cx,cy,p)}" style="stroke:var(${r.r<=1-LM_LOW?'--bid':'--trade'})"/><path class="vtick" d="M${(cx+(ra-10)*Math.cos(a)).toFixed(1)} ${(cy-(ra-10)*Math.sin(a)).toFixed(1)}L${(cx+(ra+9)*Math.cos(a)).toFixed(1)} ${(cy-(ra+9)*Math.sin(a)).toFixed(1)}"/>`+vzTx(cx,cy-4,fmtN(r.lim/1e3,1)+' GW','text-anchor="middle" class="vbig"')+vzTx(cx,cy+17,r.n,'text-anchor="middle" class="vn"')+`<rect class="vhit${on?' von':''}" x="${(cx-w/2+3).toFixed(1)}" y="${(Math.floor(i/c)*h+1).toFixed(1)}" width="${(w-6).toFixed(1)}" height="${(h-2).toFixed(1)}" rx="8" data-tip="${esc(t)}"${vzA('bd:'+r.g,on,t)}/>`}).join('')},
+        tab(){return [['Boundary','Day','Limit','Usual'],this.rows().map(r=>[r.l,dayLabel(r.D),fmtMW(r.lim),fmtMW(r.us)])]}},
+      {id:'lim',t:'Limit, last 12 months',w:6,need:['limits'],st:['forecast','NESO\'s limit as published the day before.'],title:()=>{const b=BOUNDS.find(x=>x.g===VZ.bd);return b?lmName(b):'Limit, last 12 months'},go:['limits',()=>{LM.g=VZ.bd}],leg:()=>[['l','Limit','--trade'],['u','Usual','--ink2']],lab:'NESO\'s limit at the chosen boundary each day for 12 months, beside the usual one',
+        rows(){const X=vzX('limits'),m=new Map((X.b[VZ.bd]||[]).map(r=>[r[0],r]));return Array.from({length:365},(_,i)=>{const D=shift(X.to,i-364),r=m.get(D);return {D,l:r?.[2]??null,u:r?.[3]??null}})},
+        draw(W,H){const R=this.rows();return vzLines(W,H,[{f:R.map(r=>r.u),c:'--ink2',w:1.6},{f:R.map(r=>r.l),c:'--trade',area:true}],R.map(r=>({l:r.D.endsWith('-15')&&(W>460||+r.D.slice(5,7)%2)?vzMon(r.D.slice(0,7)):'',tip:`${dayLabel(r.D)}\n${r.l==null?'Not published':'Limit '+fmtMW(r.l)}${r.u!=null?'\nUsual '+fmtMW(r.u):''}`})),v=>fmtN(v/1e3,v%1e3?1:0)+' GW')},
+        tab(){return [['Day','Limit','Usual'],this.rows().reverse().map(r=>[dayLabel(r.D),r.l==null?'Not published':fmtMW(r.l),r.u==null?'–':fmtMW(r.u)])]}},
+      {id:'farms',t:'Wind farms turned down most',w:12,need:['windfarms'],ok:()=>!!REF,go:['windfarms'],sub:()=>{const W=vzX('windfarms');return W?evDates(W.a,W.b):''},lab:'The wind farms with the most energy turned down; choose one for its profile',
+        draw(W,H,big){const R=vzFarms().slice(0,big?25:10);if(!R.length)return vzNone(W,H);return vzBars(W,H,R.map(f=>({n:f.n,v:{d:f.down},t:vzGwh(f.down),asset:f.k,tip:`${f.n}\nTurned down ${vzGwh(f.down)}\nGenerated ${vzGwh(f.out)}\n${f.gbp>=0?'NESO paid '+fmtM(f.gbp):'Paid NESO '+fmtM(-f.gbp)}`})),[{k:'d',c:'--bid'}])},
+        tab(){return [['Wind farm','Turned down','Generated','Paid by NESO, net'],vzFarms().map(f=>[f.n,vzGwh(f.down),vzGwh(f.out),fmtM(f.gbp)])]}}]},
+  area:{n:'My area',ic:'area',load:()=>{},dates:()=>'REPD, '+(AREA.ed.match(/[A-Z][a-z]+ \d{4}/)?.[0]||AREA.ed),
+    keys(){const S=vzSum(vzProj(),'s'),n=vzProj().length;return [['Projects',fmtN(n)],...VZ_ST.slice(0,2).map(([k,l])=>[l,arMW(S[k]||0)]),['Consented or in planning',arMW((S.a||0)+(S.p||0))]]},
+    tiles:[
+      {id:'map',t:'Choose your council',w:5,h:2,go:['area',()=>vzToArea()],lab:'Map of councils, darker where more renewable and storage power is built or planned',
+        V:()=>vzSum(vzProj('c'),'c'),leg(){const q=qScale(Object.values(this.V()));return q?[['','None','var(--q0)'],...q.items(arMW,MAPC_PAGE).map(([c,l])=>['',l,c])]:[]},
+        draw(W,H){const V=this.V(),q=qScale(Object.values(V));return vzMap(W,H,C=>SHAPES.L.map(l=>vzArea(l[2],q?q.col(V[l[1]]||0,C):C.none,`${l[1]}\n${arMW(V[l[1]]||0)}`,'c:'+l[1],VZ.c===l[1])).join('')+(VZ.c?vzRing(SHAPES.L.find(l=>l[1]===VZ.c)?.[2]||''):''),()=>'')},
+        tab(){return [['Council','MW'],Object.entries(this.V()).sort((a,b)=>b[1]-a[1]).map(([c,v])=>[c,arMW(v)])]}},
+      {id:'tech',t:'Technology',w:7,go:['area',()=>vzToArea()],leg:()=>VZ_ST,lab:'Power by technology, split by how far along the projects are',
+        rows(){const P=vzProj('tg');return AR_GO.map(g=>{const S=vzSum(P.filter(p=>p.gr===g),'s');return {g,S,t:Object.values(S).reduce((a,v)=>a+v,0)}}).filter(r=>r.t>0).sort((a,b)=>b.t-a.t)},
+        draw(W,H){const R=this.rows();return R.length?vzBars(W,H,R.map(r=>({n:AR_G[r.g][0],v:r.S,t:arMW(r.t),act:'tg:'+r.g,on:VZ.tg===r.g,dim:VZ.tg&&VZ.tg!==r.g,tip:`${AR_G[r.g][0]}: ${arMW(r.t)}\n`+VZ_ST.map(([k,l])=>`${l} ${arMW(r.S[k]||0)}`).join('\n')})),vzKeys(VZ_ST)):vzNone(W,H)},
+        tab(){return [['Technology',...VZ_ST.map(s=>s[1])],this.rows().map(r=>[AR_G[r.g][0],...VZ_ST.map(([k])=>arMW(r.S[k]||0))])]}},
+      {id:'stage',t:'From plan to power',w:7,go:['area',()=>vzToArea()],lab:'Power at each stage: in planning, consented, being built and operating',
+        rows(){const S=vzSum(vzProj('st'),'s');return [...VZ_ST].reverse().map(([k,l,c])=>({k,l,c,v:S[k]||0}))},
+        draw(W,H){const R=this.rows(),mx=Math.max(1,...R.map(r=>r.v)),w=W/4,base=H-30,top=34;return R.map((r,i)=>{const x=i*w,h=(base-top)*r.v/mx,n=R[i+1],hn=n?(base-top)*n.v/mx:h,dim=VZ.st&&VZ.st!==r.k,t=`${r.l}\n${arMW(r.v)}`;return `<g${dim?' opacity=".35"':''}>${n?`<path d="M${(x+w*.74).toFixed(1)} ${(base-h).toFixed(1)}L${(x+w*1.06).toFixed(1)} ${(base-hn).toFixed(1)}V${base}H${(x+w*.74).toFixed(1)}Z" style="fill:var(${r.c})" opacity=".16"/>`:''}<rect x="${(x+w*.06).toFixed(1)}" y="${(base-h).toFixed(1)}" width="${(w*.68).toFixed(1)}" height="${h.toFixed(1)}" rx="5" style="fill:var(${r.c})"/>${vzTx(x+w*.4,base-h-9,arMW(r.v),`text-anchor="middle" class="${W<420?'vv':'vbig'}"`)}${vzTx(x+w*.4,H-9,W<420?r.l.replace('In planning','Planning').replace('Being built','Building'):r.l,'text-anchor="middle" class="vn"')}</g><rect class="vhit${VZ.st===r.k?' von':''}" x="${(x+2).toFixed(1)}" y="2" width="${(w*.77).toFixed(1)}" height="${H-4}" rx="8" data-tip="${esc(t)}"${vzA('st:'+r.k,VZ.st===r.k,t)}/>`}).join('')},
+        tab(){return [['Stage','MW'],this.rows().map(r=>[r.l,arMW(r.v)])]}},
+      {id:'proj',t:'Biggest projects',w:6,go:['area',()=>vzToArea()],leg:()=>{const P=new Set(vzProj().sort((a,b)=>b.mw-a.mw).slice(0,45).map(p=>p.gr));return [...AR_GO.filter(g=>P.has(g)).map(g=>[g,AR_G[g][0],AR_G[g][1]]),['','Built or being built','--f-other'],['','Planned','color-mix(in srgb,var(--f-other) 30%,transparent)']]},lab:'The biggest projects, sized by power and coloured by technology',
+        rows:n=>vzProj().sort((a,b)=>b.mw-a.mw).slice(0,n),
+        draw(W,H,big){const R=this.rows(big?140:45);if(!R.length)return vzNone(W,H);return vzPack(W,H,R.map(p=>({v:p.mw,p}))).map(({x,y,r,p})=>{const s=p.s==='o'||p.s==='c',c=Math.floor(r*2/7.4);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" style="fill:${AR_G[p.gr][1]};stroke:${AR_G[p.gr][1]}" fill-opacity="${s?.9:.28}" stroke-width="1.5" data-tip="${esc(`${p.site}\n${arMW(p.mw)} ${AR_G[p.gr][0].toLowerCase()}\n${PIPE_ST[p.s]}\n${p.c}`)}"/>${vzTw(arMW(p.mw))*1.08<r*1.75?vzTx(x,y+4.5,vzTw(p.site)*1.08<r*1.85?p.site:arMW(p.mw),`text-anchor="middle" class="${s&&p.gr!=='solar'?'vw':'vn'}"`):''}`}).join('')},
+        tab(){return [['Project','Council','Technology','Stage','MW'],this.rows(200).map(p=>[p.site,p.c,AR_G[p.gr][0],PIPE_ST[p.s],arMW(p.mw)])]}},
+      {id:'plan',t:'What the region plans for',w:6,st:['forecast','A pathway in NESO\'s regional plan for local networks, not a prediction.','pathway'],go:['siting',()=>{const g=VZ.c?arRegionOf()[VZ.c]:'';PLN.on=true;planPick(PLN,g||'')}],sub:()=>(VZ.c?GSP[arRegionOf()[VZ.c]]||'':'Great Britain')+', 2035 against 2025',lab:'NESO\'s regional plan for batteries, solar, wind, electric vehicles and heat pumps to 2050',
+        rows(){const g=VZ.c?arRegionOf()[VZ.c]:'',v=planSum(g?planAreas().filter(a=>a.g===g):planAreas());return PLAN_K.map((k,i)=>({k,n:PLAN_M[k][0],c:{batt:'--trade',solar:'--f-solar',wind:'--f-wind',ev:'--f-gas',hp:'--bid'}[k],v:v[i]}))},
+        draw(W,H){const R=this.rows(),c=W<430?2:3,n=Math.ceil(R.length/c),w=W/c,h=H/n;return R.map((r,i)=>{const X=i%c*w+12,Y=Math.floor(i/c)*h+40,cw=w-28,ch=h-66,lo=Math.min(...r.v.slice(3)),hi=Math.max(...r.v.slice(3)),mx=Math.max(hi,...r.v.slice(0,3))||1,x=y=>X+cw*(y-2025)/25,y=v=>Y+ch*(1-v/mx),f=v=>planFmt(r.k,v),P=[[2025,r.v[0]],[2030,r.v[1]],[2035,r.v[2]]],q=p=>p.map((a,j)=>(j?'L':'M')+x(a[0]).toFixed(1)+' '+y(a[1]).toFixed(1)).join(''),t=`${r.n}\n2025 ${f(r.v[0])}\n2030 ${f(r.v[1])}\n2035 ${f(r.v[2])}\n2050 ${f(lo)} to ${f(hi)}`;
+          return vzTx(X,Y-27,r.n.replace('Electric cars and vans','Electric vehicles').replace('Homes with a heat pump','Heat pumps'),'class="vn"')+vzTx(X,Y-7,`×${fmtN(r.v[0]>0?r.v[2]/r.v[0]:NaN,1)}`,'class="vbig"')+`<path class="vg z" d="M${X} ${Y+ch}H${X+cw}"/><path d="M${x(2035).toFixed(1)} ${y(r.v[2]).toFixed(1)}L${x(2050).toFixed(1)} ${y(hi).toFixed(1)}V${y(lo).toFixed(1)}Z" style="fill:var(${r.c})" opacity=".28"/><path d="${q(P)}" fill="none" style="stroke:var(${r.c})" stroke-width="2.6" stroke-linejoin="round"/>${P.map(p=>`<circle cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="3.5" style="fill:var(${r.c})"/>`).join('')}${vzTx(X,Y+ch+16,'2025')}${vzTx(x(2035),Y+ch+16,'2035','text-anchor="middle"')}${vzTx(X+cw,Y+ch+16,'2050','text-anchor="end"')}<rect class="vhit" x="${X-8}" y="${Y-38}" width="${w-8}" height="${h-4}" data-tip="${esc(t)}"/>`}).join('')},
+        tab(){return [['Measure','2025','2030','2035','2050'],this.rows().map(r=>{const f=v=>planFmt(r.k,v),e=r.v.slice(3);return [r.n,f(r.v[0]),f(r.v[1]),f(r.v[2]),`${f(Math.min(...e))} to ${f(Math.max(...e))}`]})]}},
+      {id:'top',t:'Councils with most',w:12,go:['area',()=>vzToArea()],leg:()=>VZ_ST,lab:'The councils with the most power built and planned',
+        rows(n){const T={};for(const p of vzProj('c')){const o=T[p.c]||(T[p.c]={c:p.c,S:{},t:0});o.S[p.s]=(o.S[p.s]||0)+p.mw;o.t+=p.mw}const L=Object.values(T).sort((a,b)=>b.t-a.t),R=L.slice(0,n),s=L.find(x=>x.c===VZ.c);if(s&&!R.includes(s))R[R.length-1]=s;return R},
+        draw(W,H,big){const R=this.rows(big?25:10);return R.length?vzBars(W,H,R.map(r=>({n:r.c,v:r.S,t:arMW(r.t),act:'c:'+r.c,on:VZ.c===r.c,tip:`${r.c}: ${arMW(r.t)}\n`+VZ_ST.map(([k,l])=>`${l} ${arMW(r.S[k]||0)}`).join('\n')})),vzKeys(VZ_ST)):vzNone(W,H)},
+        tab(){return [['Council',...VZ_ST.map(s=>s[1])],this.rows(400).map(r=>[r.c,...VZ_ST.map(([k])=>arMW(r.S[k]||0))])]}}]}
+};
+const VZ_Q=['#b9e4d2','#7fcab0','#3fa98a','#14806a','#0a5246'],VZ_H=['#fde3cf','#fbbd90','#f48f4f','#d95f1e','#9c3b0c'];
+function this_fy(){const y=+(vzX('homecost')?.fy.from.slice(0,4)||londonToday().slice(0,4)),n=v=>`${v}/${String(v+1).slice(2)}`;return [['a',n(y-1),'--f-other'],['b',n(y),'--bid']]}
+const vzPart=m=>{const n=new Date(Date.UTC(+m[0].slice(0,4),+m[0].slice(5),0)).getUTCDate();return m[3]<n?` (${m[3]} days)`:''};
+const vzDayErr=()=>RUNERR&&!$('#go').disabled?RUNERR:'';
+let VZREF=false;
+function vzRef(){if(REF||VZREF)return;VZREF=true;loadRef().catch(e=>logErr('visual dashboards: unit list',e)).finally(()=>{VZREF=false;renderBoards()})}
+function vzToArea(){AR.r='';AR.c=VZ.c;AR.f.lv='c';store.set('bmw_area',VZ.c)}
+// what the board is narrowed to: [words, station key for its profile]
+function vzPick(){const b=VZ.b;
+  if(b==='bill')return vzCap().i!==vzCap().now?[capLabel(VZ.cap)]:null;if(b==='batt')return VZ.k&&BATT[VZ.k]?[brName(VZ.k),VZ.k]:null;if(b==='wind')return VZ.g?[GSP[VZ.g]]:null;
+  if(b==='area'){const w=[VZ.c,VZ.tg&&AR_G[VZ.tg][0],VZ.st&&PIPE_ST[VZ.st]].filter(Boolean);return w.length?[w.join(' · ')]:null}return null}
+const vzTile=id=>VZ_B[VZ.b].tiles.find(t=>t.id===id);
+// what stops a tile being drawn: a file that failed, or one still on its way
+function vzState(t){const bad=(t.need||[]).map(vzErr).find(Boolean)||t.bad?.();if(bad)return `<p class="vzn">Did not load: ${esc(bad)}</p>`;return (t.need||[]).every(vzX)&&(!t.ok||t.ok())?'':'<p class="vzn" role="status">Loading the figures…</p>'}
+const vzLeg=t=>{const L=t.leg?.()||[];return L.length?`<ul class="vzl">${L.map(([,n,c])=>`<li><i style="background:${/^--/.test(c)?`var(${c})`:c}"></i>${esc(n)}</li>`).join('')}</ul>`:''};
+function vzDraw(t,el,big){
+  const s=vzState(t);if(s){el.innerHTML=s;return false}
+  const W=Math.max(240,el.clientWidth||600),H=Math.max(120,el.clientHeight||260),r=t.draw(W,H,big),m=r.m??r,mid=`<svg viewBox="${r.vb||`0 0 ${W} ${H}`}" role="group" aria-label="${esc(t.lab)}">${m}</svg>`;
+  el.innerHTML=mid;const B=[...el.querySelectorAll('[data-vz],[data-asset]')];(B.find(b=>b.getAttribute('aria-pressed')==='true')||B[0])?.setAttribute('tabindex','0');return true;
+}
+function vzTable(t){const [h,R]=t.tab();return `<div class="scroll" tabindex="0" role="region" aria-label="${esc(t.t)}"><table class="instab"><thead><tr>${h.map((c,i)=>`<th${i?' class="num"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr>${r.map((c,i)=>i?`<td class="num">${esc(c)}</td>`:`<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+const vzHead=(t,ready)=>({h:esc(ready&&t.title?t.title():t.t),s:`${t.sub?.()?`<span class="vzs">${esc(t.sub())}</span>`:''}${t.st?dqTag(...t.st):''}`});
+const VZ_I={open:'<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>',close:'<path d="M5 5l14 14M19 5 5 19"/>',prev:'<path d="M15 5l-7 7 7 7"/>',next:'<path d="M9 5l7 7-7 7"/>',table:'<path d="M4 5h16v14H4zM4 10h16M4 14.500h16M10 5v14"/>',chart:'<path d="M5 20V11M12 20V4M19 20v-6"/>'};
+const vzI=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${VZ_I[k]}</svg>`;
+function renderBoards(){
+  const el=$('#vzBody');if(!el||PAGE!=='boards')return;
+  const B=VZ_B[VZ.b],hold=document.activeElement,fk=hold?.closest?.('#vzBody,#vzBig')&&(hold.dataset.vz?`[data-vz="${hold.dataset.vz}"]`:hold.dataset.vzgo?`[data-vzgo="${hold.dataset.vzgo}"]`:''),ft=hold?.closest?.('[data-vzt]')?.dataset.vzt,fb=!!hold?.closest?.('#vzBig');
+  if(VZ.b==='market'&&!VZ.D)VZ.D=MODEL?.D||null;
+  if(!el.querySelector(`[data-vzb="${VZ.b}"]`))el.innerHTML=`<div data-vzb="${VZ.b}"><div id="vzTop"></div><div class="vzg">${B.tiles.map(t=>`<section class="vzt vw${t.w}${t.h?' vtall':''}" data-vzt="${t.id}"><header><div><h2></h2><span class="vzm"></span></div><button type="button" class="vzb" data-vzgo="big:${t.id}" aria-label="Open larger: ${esc(t.t)}">${vzI('open')}</button></header><div class="vzc"></div><div class="vzo"></div><div class="vzk"></div></section>`).join('')}</div><p class="vzf">${vzCred()}</p></div>`;
+  const P=vzPick(),d=B.dates();
+  $('#vzTop').innerHTML=ph('Visual dashboards',B.n,'',{keys:`<nav class="vztabs" aria-label="Dashboards">${Object.entries(VZ_B).map(([k,b])=>`<button type="button" data-vzgo="b:${k}"${k===VZ.b?' aria-current="true"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-${b.ic}"/></svg><span>${esc(b.n)}</span></button>`).join('')}</nav>
+<div class="kpis">${B.keys().map(([l,v])=>`<div class="kpi"><div class="kl">${esc(l)}</div><div class="kn">${esc(v)}</div></div>`).join('')}</div>
+<div class="vzbar">${VZ.b==='bill'?`<label class="vzkwh"><span>Your home</span><input type="range" min="1000" max="8000" step="100" value="${Math.min(8000,Math.max(1000,Math.round(homeKwh()/100)*100))}" id="vzKwh" aria-valuetext="${fmtN(homeKwh())} kWh a year"><b>${fmtN(homeKwh())} kWh</b></label>`:''}${VZ.b==='area'?`<label class="vzkwh"><span class="vh">Council</span><select id="vzC"><option value="">Great Britain</option>${SHAPES.L.map(l=>l[1]).sort((a,b)=>a.localeCompare(b)).map(c=>`<option${c===VZ.c?' selected':''}>${esc(c)}</option>`).join('')}</select></label>`:''}${d?`<span class="vzd">${esc(d)}</span>`:''}${B.st?dqTag(...B.st):''}${P?`<span class="vzp"><b>${esc(P[0])}</b>${P[1]?`<button type="button" data-asset="${esc(P[1])}">Profile</button>`:''}<button type="button" data-vzgo="clear" aria-label="Clear ${esc(P[0])}">${vzI('close')}</button></span>`:''}</div>`});
+  for(const t of B.tiles){const s=el.querySelector(`[data-vzt="${t.id}"]`),ok=!vzState(t),h=vzHead(t,ok);s.querySelector('h2').innerHTML=h.h;s.querySelector('.vzm').innerHTML=h.s;s.querySelector('.vzk').innerHTML=ok?vzLeg(t):'';s.querySelector('.vzo').innerHTML=vzOpts(t)}
+  for(const t of B.tiles)vzDraw(t,el.querySelector(`[data-vzt="${t.id}"] .vzc`),false);   // once every key is in, so each picture knows its room
+  vzBig();
+  if(fk){const r=fb?$('#vzBig'):ft?el.querySelector(`[data-vzt="${ft}"]`):el;r?.querySelector(fk)?.focus?.({preventScroll:true})}
+  if(!el.dataset.ro){el.dataset.ro='1';let w=el.clientWidth;new ResizeObserver(()=>{if(PAGE!=='boards'||Math.abs(el.clientWidth-w)<2)return;w=el.clientWidth;renderBoards()}).observe(el)}
+}
+const vzOpts=t=>t.opts?`<div class="btnrow" role="group" aria-label="Case">${t.opts().map(([a,l,on])=>`<button type="button" class="ghost" data-vz="${esc(a)}" aria-pressed="${on}">${esc(l)}</button>`).join('')}</div>`:'';
+const vzCred=()=>({bill:'Ofgem · NESO · Elexon · ONS · OBR',batt:'Elexon · NESO',market:'Elexon · NESO · Carbon Intensity API',wind:'Elexon · NESO',area:'REPD (DESNZ), OGL v3 · ONS, OGL v3, contains OS data © Crown copyright · NESO'})[VZ.b]+` · <button type="button" class="linkbtn" data-goabout="abSrc">Sources</button>`;
+// one tile over the whole window, with its table and the way on to the page behind it
+function vzBig(){
+  const el=$('#vzBig'),t=PAGE==='boards'&&VZ.big?vzTile(VZ.big):null,was=!el.hidden;
+  el.hidden=!t;document.body.classList.toggle('sbxopen',!!t||!$('#sbx').hidden);for(const n of document.body.children)if(n!==el&&n.id!=='tip'&&n.id!=='asset'&&n.tagName!=='SCRIPT')n.inert=!!t;
+  if(!t){if(was){el.innerHTML='';VZ.from?.isConnected&&VZ.from.focus({preventScroll:true});VZ.from=null}return}
+  const L=VZ_B[VZ.b].tiles,i=L.indexOf(t),ok=!vzState(t),h=vzHead(t,ok),a=document.querySelector(`#side [data-key="${t.go[0]}"] .nt`)?.textContent.trim();
+  if(el.dataset.t!==VZ.b+t.id||!el.firstChild)el.innerHTML=`<header><div><h2 id="vzBigH"></h2><span class="vzm"></span></div><div class="vzx"></div></header><div class="vzc" data-vzt="${t.id}"></div><div class="vzo"></div><div class="vzk"></div>`;el.dataset.t=VZ.b+t.id;
+  el.querySelector('h2').innerHTML=h.h;el.querySelector('.vzm').innerHTML=h.s;const b=(k,l,ic,x='')=>`<button type="button" class="vzb" data-vzgo="${k}" aria-label="${esc(l)}"${x}>${vzI(ic)}</button>`;
+  el.querySelector('.vzx').innerHTML=`${a?`<button type="button" class="ghost" data-vzgo="page">${esc(a)} ›</button>`:''}${b('tab',VZ.tab?'Show the chart':'Show as a table',VZ.tab?'chart':'table',` aria-pressed="${VZ.tab}"`)}${b('big:'+L[(i+L.length-1)%L.length].id,'Previous','prev')}${b('big:'+L[(i+1)%L.length].id,'Next','next')}${b('shut','Close','close')}`;
+  const c=el.querySelector('.vzc');c.classList.toggle('tab',VZ.tab);el.querySelector('.vzk').innerHTML=ok&&!VZ.tab?vzLeg(t):'';el.querySelector('.vzo').innerHTML=vzOpts(t);if(VZ.tab&&ok)c.innerHTML=vzTable(t);else vzDraw(t,c,true);
+  if(!was)el.querySelector('[data-vzgo=shut]').focus();
+}
+const vzShut=()=>{VZ.big='';VZ.tab=false;vzBig();syncUrl()};
+// in links: the board, and what it is narrowed to; a word that matches nothing is ignored
+const VZ_URL=bare({k:'battery',g:'region',bd:'bound',c:'council',tg:'tech',st:'stage'});
+function vzFromUrl(g){const ok=(o,v)=>v&&Object.hasOwn(o,v)?v:'';VZ.b=ok(VZ_B,g('board'))||'bill';VZ.k=ok(BATT,g('battery'));VZ.g=ok(SHAPES.R,g('region'));VZ.bd=BOUNDS.some(b=>b.g===g('bound'))?g('bound'):'SCOTEX';VZ.c=SHAPES.L.some(l=>l[1]===g('council'))?g('council'):'';VZ.tg=ok(AR_G,g('tech'));VZ.st=ok(PIPE_ST,g('stage'))}
+function openBoards(){VZ.D=MODEL?.D||null;VZ_B[VZ.b].load();renderBoards()}
+// a day has loaded, or failed: draw it, or load the one chosen meanwhile
+function vzDone(){if(PAGE!=='boards')return;if(VZ.b==='market'&&VZ.D&&MODEL?.D!==VZ.D&&!RUNERR){$('#date').value=VZ.D;run();return}renderBoards()}
+// a mark pressed: the same one again lets it go
+function vzSet(k,v){
+  if(k==='day'){VZ.big='';VZ.tab=false;VZ.b='market';k='D';VZ_B.market.load();document.documentElement.scrollTop=0;NAVPUSH=true}
+  if(k==='D'){VZ.D=v;if(MODEL?.D!==v&&!$('#go').disabled){$('#date').value=v;run()}}
+  else if(k==='cap')VZ.cap=v===VZ.cap?null:v;
+  else if(k==='cs'||k==='bd')VZ[k]=v;
+  else VZ[k]=VZ[k]===v?'':v;
+  renderBoards();syncUrl();NAVPUSH=false;
+}
+document.addEventListener('click',e=>{
+  const m=e.target.closest?.('#vzBody [data-vz],#vzBig [data-vz]');if(m){const i=m.dataset.vz.indexOf(':');vzSet(m.dataset.vz.slice(0,i),m.dataset.vz.slice(i+1));return}
+  const g=e.target.closest?.('[data-vzgo]');if(!g)return;const [a,v]=g.dataset.vzgo.split(':');
+  if(a==='b'){VZ.b=v;VZ.big='';openBoards();NAVPUSH=true;syncUrl();NAVPUSH=false}
+  else if(a==='big'){const at=g.closest('#vzBig')&&g.getAttribute('aria-label');if(!VZ.big)VZ.from=g;VZ.big=v;VZ.tab=false;vzBig();$(at?`#vzBig [aria-label="${at}"]`:'#vzBig [data-vzgo=shut]')?.focus()}
+  else if(a==='tab'){VZ.tab=!VZ.tab;vzBig();$('#vzBig [data-vzgo=tab]')?.focus()}
+  else if(a==='shut')vzShut();
+  else if(a==='clear'){Object.assign(VZ,{k:'',cap:null,g:'',c:'',tg:'',st:''});renderBoards();syncUrl()}
+  else if(a==='page'){const t=vzTile(VZ.big);VZ.big='';vzBig();t.go[1]?.();NAVPUSH=true;go(t.go[0]);NAVPUSH=false;syncUrl();document.documentElement.scrollTop=0}
+});
+document.addEventListener('input',e=>{if(e.target.id!=='vzKwh')return;const v=e.target.value;$('#gKwh').value=v;store.set('bmw_kwh',v);e.target.nextElementSibling.textContent=`${fmtN(+v)} kWh`;e.target.setAttribute('aria-valuetext',`${fmtN(+v)} kWh a year`);
+  const c=vzX('homecost');if(c)[...document.querySelectorAll('#vzTop .kn')].at(-1).textContent=fmtP(vzYear(c));const t=vzTile('next');if(t)vzDraw(t,$('[data-vzt=next] .vzc'),false)});
+document.addEventListener('change',e=>{if(e.target.id==='vzC'){VZ.c=e.target.value;renderBoards();syncUrl();$('#vzC')?.focus()}else if(e.target.id==='vzKwh'){renderGuide();renderCosts();renderTariffs()}});
+document.addEventListener('keydown',e=>{
+  if(PAGE!=='boards')return;if(e.key==='Escape'&&VZ.big&&$('#asset').hidden){e.preventDefault();vzShut();return}
+  const m=e.target.closest?.('.vzc [data-vz],.vzc [data-asset]');if(!m)return;
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();m.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));return}
+  const L=[...m.closest('svg').querySelectorAll('[data-vz],[data-asset]')],i=L.indexOf(m),n={ArrowRight:i+1,ArrowDown:i+1,ArrowLeft:i-1,ArrowUp:i-1,Home:0,End:L.length-1}[e.key];if(n==null||!L[n])return;
+  e.preventDefault();m.tabIndex=-1;m.setAttribute('tabindex','-1');L[n].setAttribute('tabindex','0');L[n].focus();
+  const r=L[n].getBoundingClientRect();tip.textContent=L[n].dataset.tip;tip.hidden=false;tip.style.left=Math.max(8,Math.min(r.left+r.width/2,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=Math.max(8,r.top-tip.offsetHeight-8)+'px';
+});
 /* ---------- grid limits: days with less room than usual at a boundary ----------
    Page "Grid limits" (#pgLimits, ?p=limits). NESO publishes a limit and a forecast flow for each main boundary the day before.
    scripts/limits-daily.mjs keeps them by day beside what is usual: the middle one of the daily average limits in the year
@@ -15275,6 +15656,7 @@ const SPEC={
   pages:[
     ['Indicative or settled?','On the Command Centre, Daily settlement, Compare days and How we check figures: the net Balancing Mechanism cost Elexon settled for the whole system, run by run, beside this site\'s early figure.'],
     ['Dashboard','One settlement day at a time: who was paid to balance the grid, how much, where and why. Most sections below are on this page.'],
+    ['Visual dashboards','Five ready-made boards of charts and maps with almost no words: My bill, Batteries, Market, Wind and grid, and My area. Choosing a mark narrows the board; any picture opens large, with its table and a link to the page behind it.'],
     ['Case study','One real problem from start to finish: 64% of the power Seagreen offshore wind farm planned from 1 October to 25 December 2026 was turned down. What happened day by day, what lined up with it (NESO\'s forecast limits, how long each spell lasted, prices), a replay to test grid room, flexible demand and batteries, and what each fix needs. Downloads as a report.'],
     ['Terms of use and disclaimer','On the About page (and linked from every footer): who runs the site (in a personal capacity), information only and not advice, no warranty, what naming a company does and does not mean, the limit on liability, reuse and credit, fair use, and the law of England and Wales.'],
     ['What\'s planned in each area','On Where to build: NESO\'s first regional energy plan (tRESP, January 2026) for 231 local grid areas, on a map and in tables: batteries, solar, onshore wind, electric cars and vans and heat pumps at March 2025, 2030, 2035 and 2050, beside the projects in the planning database. Pathways, not predictions, and local networks only.'],
@@ -15781,6 +16163,7 @@ function urlState(){
   if(PAGE==='subsidies'&&CF.v!=='win')q.set('per',CF.v);
   if(PAGE==='bills'){if(BO.c!=='mid')q.set('case',BO.c);if(BO.w!=null)q.set('power',BO.w);const L=['late','spread','ro'].filter(k=>BO[k]);if(L.length)q.set('with',L.join('.'));if(BO.cash)q.set('money','cash')}
   if(PAGE==='windfarms'){if(WF.v!=='win')q.set('per',WF.v);if(WF.sel.length)q.set('farms',WF.sel.join('.'))}
+  if(PAGE==='boards'){if(VZ.b!=='bill')q.set('board',VZ.b);if(VZ.b==='market')VZ.D&&q.set('date',VZ.D);else for(const k of ({batt:['k'],wind:['g','bd'],area:['c','tg','st']})[VZ.b]||[])if(VZ[k]&&!(k==='bd'&&VZ.bd==='SCOTEX'))q.set(VZ_URL[k],VZ[k])}
   if(PAGE==='limits'){if(LM.g!=='SCOTEX')q.set('bound',LM.g);if(LM.v!=='365')q.set('per',LM.v)}
   if(PAGE==='evidence'&&FND.pin){if(FND.pin.a){q.set('from',FND.pin.a);q.set('to',FND.pin.b)}if(FND.pin.c)q.set('costs',FND.pin.c)}
   if(PAGE==='siting'&&!WEX.n){if(SCR&&(SCRU||SCRP))q.set('region',SCR);if(SCRP&&SCRP.g===SCR)q.set('place',scrKey(SCRP));if(SITP&&SITV!=='day'){q.set('from',SITP.a);q.set('to',SITP.b)}}
@@ -15825,6 +16208,7 @@ function syncUrl(){
   if(g('p')==='subsidies'&&g('per')==='30')CF.v='30';
   if(g('p')==='bills'&&['case','power','with','money'].some(k=>g(k))){const L=(g('with')||'').split('.'),w=+g('power');Object.assign(BO,{c:BL_CASES.some(x=>x[0]===g('case'))?g('case'):'mid',w:w>=20&&w<=200?w:null,cash:g('money')==='cash',late:L.includes('late'),spread:L.includes('spread'),ro:L.includes('ro')})}
   if(g('p')==='windfarms'){if(g('per')==='30')WF.v='30';WF.sel=[...new Set((g('farms')||'').split('.').filter(x=>/^[a-z0-9-]{1,60}$/.test(x)))].slice(0,WF_MAX)}
+  if(g('p')==='boards')vzFromUrl(g);
   if(g('p')==='limits'){if(['90','all'].includes(g('per')))LM.v=g('per');if(BOUNDS.some(b=>b.g===g('bound')))LM.g=g('bound')}
   {const D=/^\d{4}-\d\d-\d\d$/,a=g('from'),b=g('to'),c=g('costs'),ok=D.test(a)&&D.test(b)&&a<=b&&b<=today;if(ok&&g('p')==='siting')SITP={a,b};else if(ok||D.test(c))FND.pin={a:ok?a:'',b:ok?b:'',c:D.test(c)?c:''}}
   if(g('view')==='gate2'){G2.on=true;G2.go=true;G2.goId='sitG2';if(G2_W.some(x=>x[0]===g('window')))G2.w=g('window');if(G2_T.some(x=>x[0]===g('tech')))G2.t=g('tech');store.set('bmw_g2',JSON.stringify({w:G2.w,t:G2.t}))}
@@ -16441,7 +16825,7 @@ $('#pgAdmin').addEventListener('click',e=>{
   }[a];
   if(go)go();
 });
-if(TEST)Object.assign(TEST,{homeCost,homeBill,COSTS,BILLS,BO,billRun,blPrice,blRate,blReport,blFacts,blCheck,blSet,renderBills,WF,wfLoad,wfRow,wfRows,wfPer,wfGroups,wfSorted,wfId,roPrice,renderFarms,FRA,FRFILM,CF,cfLoad,cfSum,cfPer,cfFarm,cfAsset,renderSubs,ST,stParse,stOf,stSum,stMoves,stGap,loadSettled,renderSet,stCell,GUP,gupRows,gupSum,glLast,ccGas,LM,lmLoad,lmSum,lmMatch,lmOver,lmName,lmPer,renderLimits,lmDayLine,renderWind,WW,WW_V,WW_G,WW_R,wwKey,wwDay,wwPack,wwSum,wwSrc,CO2F,PM,assetReport,pmBuild,pmDays,pmFetch,pmPick,pmLoad,pmLoadCk,pmSay,pmLeft,csv,csvSafe,CS,CASE,csData,csRun,csReport,csDayRows,CS_PRE,phBars,phLine,FLY,flyModel,flyPath,HRM,HR_CO,hrAll,hrFit,hrSize,hrCount,hrPick,hrPoints,hrAssess,hrRegs,HEADROOM,SK,skFetch,skBuild,skLoad,skPoints,renderSkip,PLN,planAreas,planAt,planScope,planPoints,planProjects,planPick,C24,loadC24,c24Runs,c24Lims,c24Facts,c24Points,c24Real,wkStart,mKey,homeDay,homeSaved,homeSlides,homeCharts,homeFly,FLY,PRO_30,evDir,EV_DIR,scrSum,scrHref,scrReport,scrPlaceNow,PRO_ACC,PRO_EV,getSITP:()=>SITP,bndState,exampleReport,EXREP,dayLabel,nesoAt,regScreen,keyInfo,WCH,WCH_R,watchPairs,watchDiff,watchCsvRows,RNG,rngFor,rngHeld,rngCsvRows,f48Ranges,fmtM,FND,evFindings,evReport,evCsvRows,evMeta,fndSums,evSpan,ckFigure,ckDay,ckBuilt,ckHand,ckEst,ckGaps,LOC_APPROX,OWNER_VIA_LEAD,packDay,openPack,savedDay,savedLight,dayFinal,savedFresh,loadDay,loadRef,renderHome,moreBtn,tableRows,battSave,brFromSaved,renderCC,CCX,CCXO,mxNow,GL,glParse,glSum,glFit,glWind,glNow,glHeadline,glMonths,glBill,loadGas,GL_PLAN,GL_OPTS,FILMS,filmRate,filmSrc,stName,battLight,battKeysOf,PT,ptOf,selectMap,arFiltered,arfWords,arProjects,arRegTotals,arOpen,arMax,arBox,mapBox,mapHome,importAdmin,adDiff,adValidate,adVal,adReview,adMonitor,getADLOG:()=>ADLOG,dsCredits,ELX_CREDIT,DSI,redact,logErr,aiWebKey,fetchRT,jobHealth,jobHtml,ERRLOG,dayStale,getBRIEF:()=>BRIEF_HIST,setBRIEF:(a,st)=>{BRIEF_HIST=a;BRIEF_ST=st},ownTrace,ownHistory,OWNER_LOG,OWNER_ED,OWNER_REF,OWN_LOCAL,unmappedRows,ownMapCsvRows,ownCorrMail,ownEdTxt,DQ,DQ_KEYS,dqTag,dqRec,dqHtml,dqWords,DS_ST,PROD_DQ,prodDq,dsSt,ownDq,ownMapped,ownMapTag,ownHeld,ownMeta,dayRec,costRec,dqLegend,evNorthSouth,loadLight,finDay,upOf,downOf,downUnits,recvOf,accPrice,perMWyr,alRecv,repStd,repAudit,REP_PARTS,REP_BM_LIMITS,csvMeta,madeAt,rsShown,rsWords,RS,arCmpReport,getREPFMT:()=>REPFMT,ALS,AL_TYPES,alCheck,alEval,alClean,alPlan,alDay,getAL:()=>AL,renderAlerts,qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,redrawCmp:()=>{$('#scrCmp').innerHTML=cmpHtml()},getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
+if(TEST)Object.assign(TEST,{VZ,VZ_B,vzSame,vzYear,vzPack,vzTree,vzTile,vzCap,renderBoards,homeCost,homeBill,COSTS,BILLS,BO,billRun,blPrice,blRate,blReport,blFacts,blCheck,blSet,renderBills,WF,wfLoad,wfRow,wfRows,wfPer,wfGroups,wfSorted,wfId,roPrice,renderFarms,FRA,FRFILM,CF,cfLoad,cfSum,cfPer,cfFarm,cfAsset,renderSubs,ST,stParse,stOf,stSum,stMoves,stGap,loadSettled,renderSet,stCell,GUP,gupRows,gupSum,glLast,ccGas,LM,lmLoad,lmSum,lmMatch,lmOver,lmName,lmPer,renderLimits,lmDayLine,renderWind,WW,WW_V,WW_G,WW_R,wwKey,wwDay,wwPack,wwSum,wwSrc,CO2F,PM,assetReport,pmBuild,pmDays,pmFetch,pmPick,pmLoad,pmLoadCk,pmSay,pmLeft,csv,csvSafe,CS,CASE,csData,csRun,csReport,csDayRows,CS_PRE,phBars,phLine,FLY,flyModel,flyPath,HRM,HR_CO,hrAll,hrFit,hrSize,hrCount,hrPick,hrPoints,hrAssess,hrRegs,HEADROOM,SK,skFetch,skBuild,skLoad,skPoints,renderSkip,PLN,planAreas,planAt,planScope,planPoints,planProjects,planPick,C24,loadC24,c24Runs,c24Lims,c24Facts,c24Points,c24Real,wkStart,mKey,homeDay,homeSaved,homeSlides,homeCharts,homeFly,FLY,PRO_30,evDir,EV_DIR,scrSum,scrHref,scrReport,scrPlaceNow,PRO_ACC,PRO_EV,getSITP:()=>SITP,bndState,exampleReport,EXREP,dayLabel,nesoAt,regScreen,keyInfo,WCH,WCH_R,watchPairs,watchDiff,watchCsvRows,RNG,rngFor,rngHeld,rngCsvRows,f48Ranges,fmtM,FND,evFindings,evReport,evCsvRows,evMeta,fndSums,evSpan,ckFigure,ckDay,ckBuilt,ckHand,ckEst,ckGaps,LOC_APPROX,OWNER_VIA_LEAD,packDay,openPack,savedDay,savedLight,dayFinal,savedFresh,loadDay,loadRef,renderHome,moreBtn,tableRows,battSave,brFromSaved,renderCC,CCX,CCXO,mxNow,GL,glParse,glSum,glFit,glWind,glNow,glHeadline,glMonths,glBill,loadGas,GL_PLAN,GL_OPTS,FILMS,filmRate,filmSrc,stName,battLight,battKeysOf,PT,ptOf,selectMap,arFiltered,arfWords,arProjects,arRegTotals,arOpen,arMax,arBox,mapBox,mapHome,importAdmin,adDiff,adValidate,adVal,adReview,adMonitor,getADLOG:()=>ADLOG,dsCredits,ELX_CREDIT,DSI,redact,logErr,aiWebKey,fetchRT,jobHealth,jobHtml,ERRLOG,dayStale,getBRIEF:()=>BRIEF_HIST,setBRIEF:(a,st)=>{BRIEF_HIST=a;BRIEF_ST=st},ownTrace,ownHistory,OWNER_LOG,OWNER_ED,OWNER_REF,OWN_LOCAL,unmappedRows,ownMapCsvRows,ownCorrMail,ownEdTxt,DQ,DQ_KEYS,dqTag,dqRec,dqHtml,dqWords,DS_ST,PROD_DQ,prodDq,dsSt,ownDq,ownMapped,ownMapTag,ownHeld,ownMeta,dayRec,costRec,dqLegend,evNorthSouth,loadLight,finDay,upOf,downOf,downUnits,recvOf,accPrice,perMWyr,alRecv,repStd,repAudit,REP_PARTS,REP_BM_LIMITS,csvMeta,madeAt,rsShown,rsWords,RS,arCmpReport,getREPFMT:()=>REPFMT,ALS,AL_TYPES,alCheck,alEval,alClean,alPlan,alDay,getAL:()=>AL,renderAlerts,qIndex,qSearch,qNorm,getQ:()=>Q,sitCandTable,assetProfile,assetHist,openAsset,closeAsset,getAP:()=>AP,DATASETS,PROD_DS,CALCS,DATA_LOG,CAT_TABS,dsStatus,dsMark,dsNote,getDSOK:()=>DSOK,getDSP:()=>DSP,getCATT:()=>CATT,dictRows,dsCheck,dsCsvRows,exCsv,apiExamples,BLD_ROLES,bldBoardClean,bldDue,bldIsDue,bldShareLink,bldShareRead,bldReport,bldAbout,getBSHARE:()=>BSHARE,demFcHist,ELEC_VAT,vatAt,vatSpan,bsuosPeriods,bsuosAt,guideSplit,guideMonths,capTyp,CP2,cp2Periods,cp2Agg,cp2Compare,loadCmp2,cp2CsvRows,renderCmp2,insFull,insCsvRows,insWeekLoad,getIWK:()=>IWK,insLink,insMonths,INS_CATS,INS_META,INS_SRC,euCov,euErrWords,euCmpZones,euPairs,euSpreadHours,euVreH,euHistOf,euSteps,loadEuCmpDay,getEU:()=>EU,arRegionOf,arCompare,arStations,arHist,arDiff,arSaveArea,arSavedRows,getARS:()=>ARS,pcStore,ownersOf,byOwner,ownRanking,ownChanges,stMW,OWN_CONF,ORK,getOWN:()=>OWN,OWNERS,brTrend,brShift,brCov,BR_STREAMS,getBRC:()=>BRC,LOC,siteAssess,scrPlace,bndNear,regCentre,asmFactors,scrReport,cmpRows,SCR_CMP_MAX,scrA,getSCRC:()=>SCRC,redrawCmp:()=>{$('#scrCmp').innerHTML=cmpHtml()},getSCRP:()=>SCRP,MCHK,MCHK_DEF,MCK,marketChecks,loadChk,renderEvidence,F48,ACC,f48Build,f48Slots,errStats,load48,loadAcc,accSeries,GB,GSP,chartNums,failWords,ccFacts,ccFinds,FIN,SPI,spiRows,spiSum,renderSpi,PLAY,playStart,playGo,playStop,londonMid,spCount,boundRow,BLD_TPL,BLD:()=>BLD,BSUOS,setCmpAuto:v=>{CMP_AUTO=v},PAGE:()=>PAGE,DVIEW:()=>DVIEW,isPro,renderPro,cmpMax,ownMax,brMax,WATCH:()=>WATCH,renderWatch,dl:()=>DL_LOCK,lockedFor,PRODUCTS,TECQ,G2,g2Queue,g2Points,CURT,CURTD,curtCands,curtScore,loadCurt,tableRows,tableCanvas,g2Card,newsShow,daySnap,dayBrief,bndDay,bndSql,chartCite,chartSvg,LENSES,lensFigs,applyLens,lens:()=>LENS,DL_LOCK,lockMail,STAMP,HERE,urlState,syncUrl,SHAPES,FR,qScale,regionShapeAt,AREA,AR,area,areaProjects,areaTotals,arPoints,arReport,renderArea,BR,BRW,brMixed,loadBr,brBuild,brGroups,brWsDay,brAnc,renderBr,afterFits,FITQ,fitSA,LMOD,MDRAW,ICS,icDayDetail,OVL,drawBars,drawLines,bldData,bldClean,bldAdd,bldImport,bldPoints,getBld:()=>BLD,renderBuilder,aiCatalogue,aiAsk,BAI,SPEC_V5,SPEC_C5,corrSpec,levelMiss,sbxData,sbxRun,SBX,openSbx,closeSbx,regionAt,sitMapSvg,SMAP,fcBlendRows,SPEC_V4,demSpec,demVer,SPEC_V3,SPEC_C,demCorr,sunEl,RES_K,sitBrief,briefRegions,simEnsure,SIM,SIMD,simRun,simDay,simUnits,loadSim,runSim,PIPE,siting,sitSource,sitPoints,sitReport,pipeProjects,storageNear,renderSiting,londonToday,shift,DEM_V,LAB,FGROUPS,SPEC_V2,mkSpec,featX,fitS,predictS,labTest,labGroups,labExplain,loadLab,loadDemand,trackRows,renderForecasts,FS,renderInsights,insCons,insReport,insText,INS_PIECES,getInsX:()=>INSX,DEM,demDay,demFit,demPredict,demX,spHour,demErrCost,demBacktest,notebook,periodRegions,periodWeeks,periodReport,getOwn:()=>OWN,BOUNDS,showPage,renderCatalog,TAR,CAP,capAt,capParts,tarMonths,loadTariffs,renderTariffs,drawStackBars,agilePoints,KEYSRC,loadRd,rdRows,rdPlants,csvRows,euOwner,EX,NAT,loadNat,EU,EUZ,EU_ZONES,loadEurope,loadZone,euSelect,euSeries,euDay,euSplits,euOutages,euSum,specDoc,COSTS,costSpan,costGauge,loadCosts,BATT,battBlock,battDay,suggestOwner,renderBatt,MAPS,PRODUCTS,PF,openProduct,pdata:()=>PDATA,MODEL:()=>MODEL,buildMix,drawMix,regionSentence,vs:()=>VS,admin:()=>ADMIN,adminBase:()=>BASE,levelAt,liveUnits,londonSlot,LIVE,stationKey,buildRef,compute,holdback,ownersOf,dayCache,idbReady,placeStations,mapXY});
 loadAdmin().finally(()=>run());
 }
 </script>

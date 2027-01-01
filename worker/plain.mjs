@@ -7,7 +7,7 @@
 // so their words and figures are the site's own. The daily pages and the league tables are in pages.mjs.
 export const PLAIN_PAGES = {siting: '/where-to-build', evidence: '/what-needs-fixing', batteries: '/battery-revenue', checks: '/how-we-check-figures', guide: '/balancing-and-your-bill', bills: '/bill-outlook', pro: '/pro',
   forecasts: '/48h-forecasts', area: '/your-area', insights: '/insights', case: '/case-study', wind: '/wasted-wind', subsidies: '/wind-subsidies', windfarms: '/compare-wind-farms', limits: '/grid-limits', gaslink: '/gas-link',
-  live: '/live-grid', compare: '/compare-days', builder: '/dashboard-builder', alerts: '/alerts', europe: '/europe', data: '/data-products', about: '/about'};
+  live: '/live-grid', compare: '/compare-days', builder: '/dashboard-builder', alerts: '/alerts', europe: '/europe', data: '/data-products', about: '/about', boards: '/visual-dashboards'};
 // a real, dated site report for one place, made by the same job, to read before entering anything
 export const EXAMPLE = '/example-site-report';
 export const plainKey = path => Object.keys(PLAIN_PAGES).find(k => PLAIN_PAGES[k] === path.replace(/\/$/, '')) || null;
@@ -15,6 +15,7 @@ export const plainKey = path => Object.keys(PLAIN_PAGES).find(k => PLAIN_PAGES[k
 // by menu key: [name in the menu, title, description]. A new page needs a row (the tests check).
 export const META = {
   overview: ['Command Centre', "Command Centre: what it cost to balance Britain's grid, day by day", "What NESO paid to balance Great Britain's electricity grid on a day, who was paid, where on the map, and what lined up with it: boundaries, wind forecasts and prices."],
+  boards: ['Visual dashboards', "Visual dashboards: energy bills, batteries, wind and grid in charts", 'Five dashboards of charts and maps for Great Britain: household energy bills, battery earnings, the balancing market, wind turned down, and projects in your council.'],
   live: ['Live grid', "Live grid: Britain's power flows, boundaries and NESO's instructions now", "A live map of Great Britain's grid: generation and interconnectors every five minutes, plant NESO has just told to turn up or down, and how close the main boundaries are forecast to come to their limits."],
   day: ['Daily settlement', 'Daily settlement: who NESO paid to turn up and down, by station', "Every payment in Great Britain's Balancing Mechanism on a day: by station, owner group, fuel and half-hour, with prices, volumes and the plant paid to turn down."],
   forecasts: ['48h forecasts', '48h forecasts: demand, wind, solar and margin for Great Britain', "The next 48 hours of demand, wind, solar and spare margin for Great Britain, with tested ranges, how good each forecast has been, and the site's own demand model opened up."],

@@ -2,7 +2,12 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 1 January 2027, with the settled totals job fixed for the new year.
+Last updated: 1 January 2027, with five visual dashboards awaiting the owner's yes.
+
+**Visual dashboards (1 January 2027, not merged, waiting for the owner's yes on pictures):** one new page with five boards of charts
+and maps and almost no words: My bill, Batteries, Market, Wind and grid, and My area. Choosing a mark narrows the whole board, and
+any picture opens large with its table and a link to the page behind it. Every figure comes from data the site already holds.
+Checked in Chromium at desktop and phone size, light and dark. Outstanding: not tried on a real phone or in the Windows app.
 
 **Settled totals job at the turn of the year (1 January 2027, not merged):** the daily job stopped because Elexon has no file for
 2027 yet and answers as if access were refused. It now carries on with 2026 and says so. A file refused that should be there, or no
