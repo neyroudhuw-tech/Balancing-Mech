@@ -64,14 +64,27 @@ export const toCsv = ({note, rows}) => HEAD.join(',') + '\n' + [...rows.keys()].
   + Object.keys(note).sort().map(y => `# ${y} ${note[y]}\n`).join('');
 // the files to look at: this year's, and last year's too in January and February, when it can still change
 export const years = (today, all) => { const y = +today.slice(0, 4), from = all ? FIRST : +today.slice(5, 7) < 3 ? y - 1 : y; return Array.from({length: y - from + 1}, (_, i) => from + i); };
+// Which files are there. Elexon answers 403, not 404, for a file that does not exist (checked 1 January 2027 with names it
+// never used), so a refusal alone cannot tell a missing file from a closed door. Only this year's file may be missing, and
+// only if it has never been read and last year's still opens: nothing is settled in the first days of a year. After January
+// it is a fault (`late`), reported once the earlier years are saved. Any other file refused stops the job.
+export async function filesOn(Y, note, today, head) {
+  const seen = {}, y0 = +today.slice(0, 4); let out = null, late = false;
+  for (const y of Y) {
+    const r = await head(y); if (r.ok) { seen[y] = r.headers.get('last-modified') || ''; continue; }
+    if (y !== y0 || note[y] || !seen[y - 1]) throw new Error(`Elexon refused the settlement file for ${y} (HTTP ${r.status})`);
+    out = y; late = today.slice(5, 7) !== '01';
+  }
+  return {seen, out, late};
+}
 
 const pause = n => new Promise(r => setTimeout(r, n));
-async function ask(url, opt = {}) {
+async function ask(url, opt = {}, pass = [404]) {
   let last;
   for (let a = 0; a < 4; a++) {
     try {
       const r = await fetch(url, {signal: AbortSignal.timeout(180e3), headers: {'user-agent': 'Mozilla/5.0 (compatible; daily data job)'}, ...opt});
-      if (r.ok || r.status === 404) return r;
+      if (r.ok || pass.includes(r.status)) return r;
       last = new Error(`HTTP ${r.status} for ${url.split('?')[0]}`); if (r.status < 500 && r.status !== 429) break;
     } catch (e) { last = e; }
     await pause(1500 * (a + 1));
@@ -92,8 +105,9 @@ async function main() {
   const [file, all] = process.argv.slice(2);
   if (!file || (all && all !== 'all')) { console.error('Usage: node scripts/settled-daily.mjs <settled.csv> [all]'); process.exit(1); }
   const base = new URL('../data/settled.csv', import.meta.url), S = fromCsv(existsSync(file) ? readFileSync(file, 'utf8') : existsSync(base) ? readFileSync(base, 'utf8') : '');
-  const Y = years(new Date().toISOString().slice(0, 10), all || !S.rows.size), seen = {};
-  for (const y of Y) { const r = await ask(FILE(y), {method: 'HEAD'}); if (r.ok) seen[y] = r.headers.get('last-modified') || ''; else warn(`Settled totals: Elexon has no file for ${y} yet.`); }
+  const today = new Date().toISOString().slice(0, 10);
+  const {seen, out, late} = await filesOn(years(today, all || !S.rows.size), S.note, today, y => ask(FILE(y), {method: 'HEAD'}, [403, 404]));
+  if (out && !late) warn(`Settled totals: Elexon has no file for ${out} yet. Earlier years are still read.`);
   // all of them or none: a later year's run replaces an earlier year's, so they are read together and in order
   if (all || Object.keys(seen).some(y => !seen[y] || S.note[y] !== seen[y])) {
     const R = {}, odd = new Set(), short = [];
@@ -117,5 +131,6 @@ async function main() {
   writeFileSync(file, text);
   const last = [...S.rows].filter(([, r]) => r.sf != null).map(x => x[0]).sort().at(-1);
   console.log(`Settled totals: ${S.rows.size} days, first bill run to ${last}, ${n} early figures read.`);
+  if (late) throw new Error(`Elexon still has no settlement file for ${out}, or refuses it. The earlier years were saved.`);
 }
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) await main();
