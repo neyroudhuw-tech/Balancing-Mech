@@ -46,7 +46,7 @@ export const META = {
 export const MENU = [['Today', ['overview', 'boards', 'live', 'day', 'forecasts']], ['Opportunities', ['siting', 'batteries', 'owners', 'area']],
   ['Explained', ['why', 'insights', 'case', 'wind', 'subsidies', 'windfarms', 'limits', 'evidence', 'guide', 'bills', 'gaslink', 'checks']],
   ['Tools and data', ['compare', 'builder', 'alerts', 'europe', 'data', 'about']]];
-const ALIAS = {battrev: 'batteries', products: 'data', product: 'data'};
+const ALIAS = {battrev: 'batteries', products: 'data', product: 'data', gas: 'gaslink', forecast: 'forecasts'};
 // what opens the Command Centre when no page is named; the page's own start-up script has the same list
 const DAY_KEYS = ['date', 'thr', 'flag', 'map', 'st', 'lens', 'tab'];
 
