@@ -177,7 +177,7 @@ export const plainPage = (k, x) => shell(plainParts(k, x));
 export function plainParts(k, x) {
   const [name, title, desc] = META[k], head = `<div class="kick">${esc(name)}</div><h1>${esc(x?.h1 || title)}</h1>${x?.lede ? `<p class="sub">${esc(x.lede)}</p>` : `<p class="sub">${esc(desc)}</p>`}
 ${x?.keys?.length ? `<div class="figs">${x.keys.map(f => `<div class="fig"><b>${esc(f.v)}</b><span>${esc(f.l)}${f.s ? `. ${esc(f.s)}` : ''}</span></div>`).join('')}</div>` : ''}
-<div class="nav"><a class="btn" href="/?p=${k}">Open the ${x ? 'live ' : ''}page${x && k === 'siting' ? ', with its map and controls' : ''}</a>${k === 'siting' ? '<a href="/?p=siting&amp;ex=1">Follow a worked example</a>' : ''}${k === 'siting' || k === 'pro' ? `<a href="${EXAMPLE}">See an example site report</a>` : ''}</div>`;
+<div class="nav"><a class="btn" href="/?p=${k}">Open the ${x ? 'live ' : ''}page${x && k === 'siting' ? ', with its map and controls' : ''}</a>${k === 'siting' ? '<a href="/?p=siting&amp;ex=1">Follow a worked example</a>' : ''}${k === 'siting' || k === 'pro' ? `<a href="${EXAMPLE}">See an example site report</a><a href="/?p=siting&amp;compare=example">Compare three example sites</a>` : ''}</div>`;
   const body = x ? x.html + `<p class="small muted">Figures saved ${esc(x.made.replace('T', ' ').replace('Z', ' UTC'))}${x.to ? `, with days to ${esc(dayWords(x.to))}` : ''}.</p>` : '';
   return {title: `${title} · ConstraintIQ`, desc, path: PLAIN_PAGES[k], image: x?.card ? `${SITE}/og/page/${k}.png` : undefined, head, body};
 }
