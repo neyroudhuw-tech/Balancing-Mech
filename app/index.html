@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-XOZrcNTWTJY6zUn5uiOYt1EKyS+YHaHAUmRu8pxkUE8=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-UDLMRuyxJxNnr2ALW6CWfN65QEyRPs37TpkBXCFQvLc=' 'sha256-Xusd3vwivBTIeoe5apKxvzgvco005WtC2nLKDyfkuz0=' https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de https://www.googletagmanager.com https://*.google-analytics.com; img-src 'self' data: blob: https://*.google-analytics.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; script-src 'sha256-XOZrcNTWTJY6zUn5uiOYt1EKyS+YHaHAUmRu8pxkUE8=' 'sha256-Li3hbjeyBjKJZ/+9bRn+GgNy5MYhfh25EJZP06S3Hbw=' 'sha256-UDLMRuyxJxNnr2ALW6CWfN65QEyRPs37TpkBXCFQvLc=' 'sha256-+iG3kwfrCXw6KokJGOskUV4/DfQ+MZkjA1t9QjKr/jw=' https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self' https://constraintiq.uk; connect-src 'self' http://localhost:* http://127.0.0.1:* https://balancing-mech.neyroudhuw.workers.dev https://api.postcodes.io https://data.elexon.co.uk https://api.carbonintensity.org.uk https://api.octopus.energy https://api.neso.energy https://archive-api.open-meteo.com https://api.open-meteo.com https://previous-runs-api.open-meteo.com https://raw.githubusercontent.com https://api.anthropic.com https://opendata.elia.be https://odre.opendatasoft.com https://apidatos.ree.es https://www.smard.de https://www.googletagmanager.com https://*.google-analytics.com; img-src 'self' data: blob: https://*.google-analytics.com">
 <title>ConstraintIQ | GB Grid Constraint Costs and Your Energy Bill</title>
 <meta name="description" content="What constraints on Great Britain&#8217;s transmission grid cost, where they are, what they add to energy bills, and who NESO pays to turn power up and down. Free, updated daily.">
 <meta name="theme-color" content="#0a4a35">
@@ -1192,7 +1192,7 @@ header.band .bar:has(#form.open){flex-wrap:wrap}header.band #form.open{align-ite
 <h2 style="margin:0">Start with what you need</h2>
 <div class="hmroles">
 <article class="hmm"><div class="hmhd"><i class="hmi" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-siting"/></svg></i><h3 class="kick">Battery and site developers</h3></div>
-<div class="hmgo"><a class="hmp" href="?p=siting" data-hmgo="siting">Where to build</a><a href="?p=batteries" data-hmgo="batteries">Battery revenue</a><a href="?p=siting&amp;ex=1" data-ex="1">Worked example</a></div></article>
+<div class="hmgo"><a class="hmp" href="?p=siting" data-hmgo="siting">Where to build</a><a href="?p=batteries" data-hmgo="batteries">Battery revenue</a><a href="?p=siting&amp;compare=example" data-excmp>Compare three sites</a><a href="?p=siting&amp;ex=1" data-ex="1">Worked example</a></div></article>
 <article class="hmc"><div class="hmhd"><i class="hmi" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-evidence"/></svg></i><h3 class="kick">Policy and regulation</h3></div>
 <div class="hmgo"><a class="hmp" href="?p=evidence" data-hmgo="evidence">What needs fixing</a><a href="?p=case" data-hmgo="case">Case study</a><a href="?tab=cost" data-hmgo="cost">Costs over 12 months</a></div></article>
 <article class="hmc"><div class="hmhd"><i class="hmi" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-overview"/></svg></i><h3 class="kick">Traders and analysts</h3></div>
@@ -5889,7 +5889,7 @@ async function scrPlace(v){
 // the same for what needs no lookup: a station code, a REPD id, or latitude and longitude. k is what a link calls it by.
 function scrPlaceNow(v){
   const ll=v.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
-  if(ll){const lat=+ll[1],lon=+ll[2];if(!inGB(lat,lon))return {out:true};if(Math.abs(lat-EXREP.lat)<5e-4&&Math.abs(lon-EXREP.lon)<5e-4)return {...EXREP};
+  if(ll){const lat=+ll[1],lon=+ll[2];if(!inGB(lat,lon))return {out:true};const ex=EXPL.find(p=>Math.abs(lat-p.lat)<5e-4&&Math.abs(lon-p.lon)<5e-4);if(ex)return {...ex};
     return {lat,lon,label:`${lat.toFixed(3)}, ${lon.toFixed(3)}`,how:'latitude and longitude'}}
   if(/^\d+$/.test(v)){const p=PIPE.rows.find(r=>String(r[0])===v),a=p?null:AREA.rows.find(r=>String(r[0])===v);
     if(p)return {lat:p[5],lon:p[6],label:`${p[1]} (REPD ${v})`,k:v,how:'project site in REPD'};
@@ -6060,10 +6060,11 @@ const cmpDay=c=>dayLabel(new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Londo
 // and apart from the visitor's own saved places until they choose to keep it. A postcode in a link is never read.
 let CMPLK='',SCRV=null,SCRVX=0;
 const cmpKey=c=>c.pt?scrKey(c.pt):c.g,cmpKeys=L=>L.map(cmpKey).join(';');
-function cmpFromLink(){const V=CMPLK.split(';').map(v=>v.trim()).filter(Boolean);CMPLK='';const out=[];
+function cmpFromLink(){const V=(CMPLK==='example'?exCmpKeys():CMPLK).split(';').map(v=>v.trim()).filter(Boolean);CMPLK='';const out=[];
   for(const v of V){let g='',pt=null;if(Object.hasOwn(SHAPES.R,v)&&GSP[v])g=v;else if(!PC_RE.test(v)){const p=scrPlaceNow(v);g=p&&!p.out&&regionAt(p.lat,p.lon)||'';if(GSP[g])pt=p;else g=''}
     if(g&&!out.some(o=>cmpKey(o)===cmpKey({g,pt})))out.push({g,pt})}
-  SCRV=out.length?out.slice(0,SCR_CMP_MAX):null;SCRVX=V.length-(SCRV?.length||0)}
+  SCRV=out.length?out.slice(0,SCR_CMP_MAX):null;SCRVX=V.length-(SCRV?.length||0);syncUrl()}
+const cmpIsEx=()=>!!SCRV&&cmpKeys(SCRV)===exCmpKeys();   // the ready-made one (compare=example)
 const cmpSeen=()=>SCRV&&SITX?{live:true,L:SCRV.map(o=>siteAssess(SITX,o.g,o.pt)).filter(Boolean).map(asmSnap)}:{live:false,L:SCRC};
 function cmpHref(L){const q=new URLSearchParams({p:'siting',compare:cmpKeys(L)}),s=SITX.src;if(s.kind==='period'){q.set('from',s.a);q.set('to',s.b)}else{q.set('date',s.a);q.set('basis','day')}
   return (/^https?:$/.test(location.protocol)?location.origin+location.pathname:'https://constraintiq.uk/')+'?'+q}
@@ -6085,7 +6086,8 @@ function cmpHtml(){
   const cell=(c,r,i,st,near)=>{const w=N[i]?.ch.get(r?.[0]),k=cmpSt(r);return `<td><span class="cmpl" aria-hidden="true">${CMP_L[i]}</span>${!r?`<span class="small muted">${near&&!c.pt?'A whole region: assess a place to see this':near?'Not saved then':'–'}</span>`:`<b class="v">${esc(r[1])}</b>${k&&k!==st?' '+cmpTag(k):''}${r[2]?`<br><span class="small muted">${esc(r[2])}</span>`:''}${w?`<br><span class="small cmpnow"><b>Now ${esc(w[1])}</b>${w[2]&&w[2]!==r[2]?`, ${esc(w[2])}`:''}</span>`:''}`}</td>`};
   const row=([l,R],gi,near)=>{const ks=new Set(R.map(cmpSt).filter(Boolean)),st=ks.size===1?[...ks][0]:[...ks].find(k=>k!=='missing')||'',same=!near&&one&&L.length>1&&R.every((r,i)=>r&&r[1]===R[0][1]&&r[2]===R[0][2]&&!N[i]?.ch.get(l));
     return `<tr><th scope="row">${esc(l)}${st?' '+cmpTag(st):''}</th>${same?`<td colspan="${L.length}"><b class="v">${esc(R[0][1])}</b>${R[0][2]?` <span class="small muted">${esc(R[0][2])}</span>`:''}</td>`:R.map((r,i)=>cell(L[i],r,i,st,near)).join('')}</tr>`};
-  return `${live?`<p class="small"><b>This comparison came from the link you opened.</b> Your own saved places are untouched.${SCRVX?` ${SCRVX} more in the link could not be shown.`:''} <button type="button" class="linkbtn" data-scr="cmpkeep">Keep these places</button> · <button type="button" class="linkbtn" data-scr="cmpclose">Close it</button></p><p class="small muted">Money paid is for ${esc(L[0].basis)}.</p>`:''}
+  const ex=live&&cmpIsEx();
+  return `${live?`<p class="small"><b>${ex?'This is an example, not a recommendation.</b> Three towns, each in a different grid region where the local network company publishes how much room its substations have. To compare your own, <button type="button" class="linkbtn" data-scr="cmpown">enter a place</button> and choose "Save to compare".':'This comparison came from the link you opened.</b>'} Your own saved places are untouched.${SCRVX?` ${SCRVX} more in the link could not be shown.`:''} <button type="button" class="linkbtn" data-scr="cmpkeep">Keep these places</button> · <button type="button" class="linkbtn" data-scr="cmpclose">Close it</button></p><p class="small muted">Money paid is for ${esc(L[0].basis)}.</p>`:''}
 ${bases.size>1?'<p class="small"><b>These were saved on different bases</b> (see each column\'s basis), so they are not like for like.</p>':''}
 ${any?`<p class="small"><b>Now</b> is the same sum for ${esc(n1.basis)}. Money paid goes up as days are added, so look at the ranks as well.</p>`:''}
 <div class="scroll"><table class="instab asmt" id="scrCmpT" style="--n:${L.length}"><thead><tr><th scope="col">Factor</th>${L.map(head).join('')}</tr></thead>
@@ -6120,7 +6122,7 @@ function cmpReport(L){
     return `<g>${n?`<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${a.toFixed(1)}" y2="${b.toFixed(1)}" stroke="#111" stroke-width="2"/>`:''}<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="15" fill="#111" stroke="#fff" stroke-width="3"/><text x="${a.toFixed(1)}" y="${(b+6.5).toFixed(1)}" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">${x.l}</text></g>`}).join('');
   const lay={rf:true,down:true,up:true,o:true,c:true,a:true,p:false},why=[...new Map(As.flatMap(x=>x.A.Q.map((q,i)=>[`${ASM_PARTS[i]}|${q.why}`,{i,q,l:x.l}]).filter(([,z])=>z.q.status!=='full').map(([k,z])=>[k,z]))).values()].map(z=>({...z,ls:As.filter(x=>x.A.Q[z.i].why===z.q.why).map(x=>x.l)})).sort((a,b)=>a.i-b.i);
   return repStd(`<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)} | ConstraintIQ</title><style>${css}</style></head><body>
-<h1>${esc(title)}</h1><p><b>A screening aid for research, not a forecast of returns or investment advice.</b> There is no combined score and no winner: each figure stands on its own, for you to weigh.</p>
+<h1>${esc(title)}</h1>${cmpKeys(S)===exCmpKeys()?'<p><b>This is an example, not a recommendation.</b> The three towns were chosen because each is in a different grid region where the local network company publishes how much room its substations have.</p>':''}<p><b>A screening aid for research, not a forecast of returns or investment advice.</b> There is no combined score and no winner: each figure stands on its own, for you to weigh.</p>
 <!--facts-->
 <h2>What the data shows</h2><ul>${cmpPoints(As).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
 <h2>Side by side</h2><table><thead><tr><th>Factor</th>${As.map(x=>`<th scope="col">${x.l}. <a href="${esc(scrHref(x.A))}">${esc(x.n)}</a>${x.A.pt?`<br><span class="m">${esc(x.A.region)}</span>`:''}</th>`).join('')}</tr></thead>${G.map(([h,r])=>tbl(h,r)).join('')}</table>
@@ -6208,6 +6210,12 @@ ${A.pt&&A.c6.near.length?t(['Project','Technology','MW','Status'],A.c6.near.map(
 // The example site report (/example-site-report): the same report for one place in the worked example's region, made by the
 // daily job (scripts/plain-daily.mjs) on the saved winter and the saved 30 days of battery revenue, so it is real and dated.
 const EXREP={lat:57.54,lon:-2.95,label:'Keith, Moray',how:'the middle of the town, chosen for this example'};
+// The ready-made comparison (?p=siting&compare=example; Home, Pro, Where to build, the plain pages): three towns, north to
+// south, in regions where substation room is held, so no row is missing. Towns, not anyone's project, and never a ranking.
+const EXPL=[EXREP,{lat:53.78,lon:-1.07,label:'Selby, North Yorkshire',how:EXREP.how},{lat:51.61,lon:-1.24,label:'Didcot, Oxfordshire',how:EXREP.how}];
+const EXCMP='?p=siting&compare=example',exCmpKeys=()=>EXPL.map(p=>scrKey(p)).join(';');
+document.addEventListener('click',e=>{const a=e.target.closest('[data-excmp]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();   // a new tab opens the link itself
+  exOff();SCRV=null;CMPLK='example';NAVPUSH=true;sitTo('scrCmpH');NAVPUSH=false;syncUrl()});
 const exRepHref=()=>(DAYPAGES?'':'https://constraintiq.uk')+'/example-site-report';
 const demoMail=()=>`mailto:${ENQ}?subject=${encodeURIComponent('ConstraintIQ: ask for a demo')}&body=${encodeURIComponent('Hello,\n\nI would like a demo of ConstraintIQ.\n\nThe region or place I am looking at:\nWhat I would like to find out:\nDays and times that suit me:\n')}`;
 function exampleReport(){
@@ -6233,6 +6241,7 @@ document.addEventListener('click',e=>{
     if(at<0)SCRC.push(s);else SCRC[at]=s;scrSaveCmp();
     const c=$('#scrCmp');if(c)c.innerHTML=cmpHtml();if(m)m.textContent=at<0?`Saved: ${SCRC.length} of ${SCR_CMP_MAX} to compare.`:'Saved again with the figures as they are now.';return}
   if(k==='cmpkeep'){const was=SCRC.length,V=cmpSeen().L;SCRV=null;for(const s of V){const at=SCRC.findIndex(c=>c.id===s.id);if(at>=0)SCRC[at]=s;else if(SCRC.length<SCR_CMP_MAX)SCRC.push(s)}scrSaveCmp();cmpDraw();const left=V.filter(s=>!SCRC.some(c=>c.id===s.id)).length;cmpSay(left?`${SCRC.length-was} added. ${left} did not fit: the table holds ${SCR_CMP_MAX}.`:'Kept with your saved places.');syncUrl();return}
+  if(k==='cmpown'){const i=$('#scrIn');i?.scrollIntoView?.({block:'center'});i?.focus({preventScroll:true});return}
   if(k==='cmpclose'){SCRV=null;cmpDraw();syncUrl();return}
   if(k==='cmplink'){copyText(cmpHref(cmpSeen().L)).then(ok=>cmpSay(ok?'Link copied. It opens these places with the figures for the same dates.':'Could not copy here.'));return}
   if(k==='cmprep'){const fmt=REPFMT,L=cmpSeen().L,go=()=>{REPFMT=fmt;savePage('constraintiq-site-comparison-report.html',cmpReport(L))};
@@ -6402,7 +6411,7 @@ function renderSiting(){
   const chip=(k,l,dot)=>`<button type="button" class="pchip" data-sitl="${k}" aria-pressed="${!!lay[k]}">${dot}${esc(l)}</button>`;
   const sqk=(s)=>`<i style="display:inline-block;width:10px;height:10px;${s==='o'||s==='c'?`background:var(--ink);opacity:${s==='o'?.6:.3}`:`border:1px ${s==='p'?'dashed':'solid'} var(--ink)`}"></i>`;
   const tot=s=>X.P.filter(p=>p.s===s).reduce((a,p)=>a+p.mw,0),tot2=v=>X.src.days>1?`Total over ${X.src.days} days, ${fmtM(v/X.src.days)} a day on average`:'Total for the day';
-  el.innerHTML=open({art:phMap(X),keys:`<div class="keys">${[['Paid to turn down, Great Britain',fmtM(X.down),[tot2(X.down),X.scot.down>0&&X.down>0?pct(X.scot.down/X.down)+' in Scotland':''].filter(Boolean).join('. ')],['Paid to turn up, England and Wales',fmtM(X.ew.up),[tot2(X.ew.up),X.ew.up>0?pct(X.ew.gas/X.ew.up)+' to gas':''].filter(Boolean).join('. ')],['Storage in Scotland, built or building',fmtMW(X.scot.o+X.scot.c),`${fmtMW(X.scot.a+X.scot.p)} more consented or planned`],['Storage in Great Britain, built or building',fmtMW(tot('o')+tot('c')),`${fmtMW(tot('a')+tot('p'))} consented or planned`]].map(([l,v,s],i)=>`<div class="mfig${i===0?' dn':i===1?' up':''}"><div class="fig-l">${esc(l)}${i<2?' '+dqTag('indicative',DS_ST['elx-cf'].indicative):''}</div><div class="mfn">${esc(v)}</div><div class="small muted">${esc(s)}</div></div>`).join('')}</div>`})+exIn+`<p class="small" id="sitEx" tabindex="-1"><a href="${esc(exRepHref())}">See an example site report ›</a> A real one, for ${esc(EXREP.label)}, to read before you make your own.</p>`+perTog()+(SCRU?'':sitDates())+`
+  el.innerHTML=open({art:phMap(X),keys:`<div class="keys">${[['Paid to turn down, Great Britain',fmtM(X.down),[tot2(X.down),X.scot.down>0&&X.down>0?pct(X.scot.down/X.down)+' in Scotland':''].filter(Boolean).join('. ')],['Paid to turn up, England and Wales',fmtM(X.ew.up),[tot2(X.ew.up),X.ew.up>0?pct(X.ew.gas/X.ew.up)+' to gas':''].filter(Boolean).join('. ')],['Storage in Scotland, built or building',fmtMW(X.scot.o+X.scot.c),`${fmtMW(X.scot.a+X.scot.p)} more consented or planned`],['Storage in Great Britain, built or building',fmtMW(tot('o')+tot('c')),`${fmtMW(tot('a')+tot('p'))} consented or planned`]].map(([l,v,s],i)=>`<div class="mfig${i===0?' dn':i===1?' up':''}"><div class="fig-l">${esc(l)}${i<2?' '+dqTag('indicative',DS_ST['elx-cf'].indicative):''}</div><div class="mfn">${esc(v)}</div><div class="small muted">${esc(s)}</div></div>`).join('')}</div>`})+exIn+`<p class="small" id="sitEx" tabindex="-1"><a href="${esc(exRepHref())}">See an example site report ›</a> A real one, for ${esc(EXREP.label)}, to read before you make your own. <a href="${esc(EXCMP)}" data-excmp>Compare three example sites ›</a></p>`+perTog()+(SCRU?'':sitDates())+`
 <p class="small">${X.src.kind==='period'?`Figures for <b>${esc(X.src.what)}</b>: ${X.src.days} day${X.src.days===1?'':'s'}${perGap()}.`:`Figures for one day, <b>${esc(X.src.what)}</b>. One day says little${OWN?.stations?.length?'':': add up a period for a fairer picture'}.`} Storage from ${esc(PIPE.ed)}. ${CHECKS_LNK}.${X.src.kind==='day'&&!busy&&!OWN?.stations?.length?' <button type="button" class="linkbtn" data-sit="winter">Add up winter to date</button>':''}</p>
 <nav class="sitjump" aria-label="On this page"><b>On this page</b>${SIT_JUMP.map(([id,l])=>`<button type="button" class="ghost" data-sitjump="${id}">${esc(l)}</button>`).join('')}</nav>
 <h2>What the data shows</h2>${ptCards(pts)}
@@ -11026,7 +11035,7 @@ function renderPro(){
   const ask=`<a class="hmw pvbtn" href="${esc(proMail())}">Register interest by email</a>`;
   el.innerHTML=`<section class="band hero"><div class="wrap"><div class="kick">ConstraintIQ Pro · coming soon</div><h1>Know where and when the grid will turn power down and up</h1>
 <p class="lede">A forecast for the next three days, by region and 3-hour block, planned for teams running batteries and flexible sites. It is still being tested and is not on sale yet.</p>
-<div class="hmcta">${ask}<a class="hmo pvbtn" href="${esc(demoMail())}">Ask for a demo</a></div><p class="pvnote">These open your own email app. The site takes no details and no payment.</p><p class="pvnote">Weighing up a site today? <a href="${esc(exRepHref())}">See an example site report</a>, made with the free pages.</p></div></section>
+<div class="hmcta">${ask}<a class="hmo pvbtn" href="${esc(demoMail())}">Ask for a demo</a></div><p class="pvnote">These open your own email app. The site takes no details and no payment.</p><p class="pvnote">Weighing up a site today? <a href="${esc(exRepHref())}">See an example site report</a> or <a href="${esc(EXCMP)}" data-excmp>compare three example sites</a>, made with the free pages.</p></div></section>
 ${proFilm()}
 <section class="band"><div class="wrap"><h2 id="pvLook" tabindex="-1">A look at the forecast</h2>
 <p class="gprose"><b>Sample from a past test, not a live forecast.</b> It covers 13 to 15 December 2026, using only what was known before each day.</p>
@@ -13034,6 +13043,7 @@ const Q_REPORTS=[['day','The day in balancing (HTML report)','The loaded day as 
   ['screen','Site screening report (HTML)','A region or place in eleven parts, no combined score','siting','#sitScr'],
   ['sitecmp','Site comparison report (HTML)','Your saved places side by side, with what is within 20 km of each','siting','#scrCmpH'],
   ['example','Example site report','A real, dated report for one place in North Scotland, to read before making your own','siting','#sitEx'],
+  ['excmp','Example site comparison','Three towns side by side, from Scotland to the south of England, with what is within 20 km of each','siting','#scrCmpH'],
   ['committee','Committee brief for a council (HTML)','Projects, planning and turn-down and turn-up money for one council','area','#arIn'],
   ['insight','Insight as a report (HTML)','Any Insights piece with its sources and method','insights','#pgInsights'],
   ['dash','Dashboard report (HTML)','A dashboard\'s tiles, numbers and sources','builder','#pgBuild'],
@@ -13083,7 +13093,7 @@ function qIndex(){
   add('page','film:france','Is cheap British power going to France? (film)',`Film · ${FRFILM.len} · on Insights`,['video','narration','interconnector','octopus','export'],()=>{INS='france';store.set('bmw_ins',INS);go('insights');$('#frFilm')?.scrollIntoView?.({block:'center'})});
   add('page','film:case','The Seagreen case study (film)',`Film · ${CASEFILM.len} · on the Case study page`,['video','narration','guide','wind farm'],()=>{go('case');$('#csFilm')?.scrollIntoView?.({block:'center'})});
   for(const f of FILMS)add('insight','film:'+f.id,f.t,`Film · ${f.len} seconds · ${f.line}`,['film '+f.id],()=>{FILM=f.id;go('insights');filmShow()});
-  for(const [id,t,s,pg,sel] of Q_REPORTS)add('report',id,t,`${s} · on ${qPageLabel(pg)||pg}`,[],()=>{go(pg);setTimeout(()=>{const el=$(sel);el?.scrollIntoView?.({block:'center'});el?.focus?.()},0)});
+  for(const [id,t,s,pg,sel] of Q_REPORTS)add('report',id,t,`${s} · on ${qPageLabel(pg)||pg}`,[],()=>{if(id==='excmp'){exOff();SCRV=null;CMPLK='example'}go(pg);setTimeout(()=>{const el=$(sel);el?.scrollIntoView?.({block:'center'});el?.focus?.()},0)});
   for(const p of PRODUCTS)add('product',p.id,p.name,`Data product · ${p.about||''}`.slice(0,140),[p.id],()=>openProduct(p.id));
   for(const a of document.querySelectorAll('#side a[data-key]')){const k=a.dataset.key,t=qPageLabel(k);if(t&&!(k==='admin'&&!ADMIN_ON))add('page',k,t,'Page',[k,...(Q_PAGEW[k]||[])],()=>go(k))}
   add('page','why',$('#side [data-why] .nt').textContent,'Page',['bill','bills','price cap','cost of living','standing charge','household','why are my bills going up'],()=>{location.href=whyHref()});
@@ -16266,7 +16276,7 @@ function urlState(){
   if(PAGE==='limits'){if(LM.g!=='SCOTEX')q.set('bound',LM.g);if(LM.v!=='365')q.set('per',LM.v)}
   if(PAGE==='evidence'&&FND.pin){if(FND.pin.a){q.set('from',FND.pin.a);q.set('to',FND.pin.b)}if(FND.pin.c)q.set('costs',FND.pin.c)}
   if(PAGE==='siting'&&!WEX.n){if(SCR&&(SCRU||SCRP))q.set('region',SCR);if(SCRP&&SCRP.g===SCR)q.set('place',scrKey(SCRP));if(SITP&&SITV!=='day'){q.set('from',SITP.a);q.set('to',SITP.b)}}
-  if(PAGE==='siting'&&SCRV&&!WEX.n)q.set('compare',cmpKeys(SCRV));
+  if(PAGE==='siting'&&(SCRV||CMPLK==='example')&&!WEX.n)q.set('compare',!SCRV||cmpIsEx()?'example':cmpKeys(SCRV));
   if(PAGE==='siting'&&G2.on){q.set('view','gate2');q.set('window',G2.w);q.set('tech',G2.t)}
   if(PAGE==='siting'&&PLN.on){q.set('view','plan');q.set('measure',PLN.m);q.set('year',PLN.y);if(PLN.a||PLN.g)q.set('local',PLN.a||PLN.g)}
   if(PAGE==='siting'&&HRM.on){q.set('view','headroom');q.set('measure',HRM.m);if(HRM.s||HRM.g)q.set('local',HRM.s||HRM.g)}

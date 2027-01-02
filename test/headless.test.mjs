@@ -720,7 +720,7 @@ test('home: a first visit opens on what the site does and the day as five questi
   assert.deepEqual(roles.map(a => text(a.querySelector('h3'))), ['Battery and site developers', 'Policy and regulation', 'Traders and analysts', 'Councils and households']);
   assert.deepEqual(to, [['siting', 'batteries'], ['evidence', 'case', 'cost'], ['overview', 'forecasts', 'data'], ['area', 'guide', 'wind']]);
   const menu = new Set([...w.document.querySelectorAll('#side [data-key]')].map(a => a.dataset.key));
-  assert.deepEqual([...w.document.querySelectorAll('#hmRoutes a:not([data-hmgo])')].map(a => [text(a), a.getAttribute('href')]), [['Worked example', '?p=siting&ex=1']]);
+  assert.deepEqual([...w.document.querySelectorAll('#hmRoutes a:not([data-hmgo])')].map(a => [text(a), a.getAttribute('href')]), [['Compare three sites', '?p=siting&compare=example'], ['Worked example', '?p=siting&ex=1']]);
   for (const a of w.document.querySelectorAll('#hmRoutes a[data-hmgo]')) { const q = new URLSearchParams(a.getAttribute('href').slice(1)); assert.ok(a.dataset.hmgo === 'cost' ? q.get('tab') === 'cost' : q.get('p') === a.dataset.hmgo && menu.has(q.get('p')), a.textContent); }
   // the day's controls belong to the pages that use them
   assert.ok(w.document.body.classList.contains('nodate'));
@@ -3153,6 +3153,29 @@ test('where to build: places side by side on what is near each one, from a link 
   o.$('#scrCmp [data-scrupd="0"]').click(); assert.ok(o.T.getSCRC()[0].n.length);
   // a link with nothing in it that can be read shows the visitor's own
   assert.deepEqual([...errors, ...o.errors], []);
+});
+
+test('where to build: the ready-made comparison opens from Home, Pro, search and a link', async () => {
+  const {$, w, T, text, until, errors} = await openPage({url: 'https://constraintiq.uk/?date=2026-12-02&p=home'});
+  const say = o => o.text(o.$('#scrCmp')), q = o => new URL(o.w.location.href).searchParams.get('compare'), heads = o => [...o.$('#scrCmpT').querySelectorAll('thead th')].slice(1).map(h => o.text(h.querySelector('button')));
+  const o = {$, w, text}, TOWNS = ['Keith, Moray', 'Selby, North Yorkshire', 'Didcot, Oxfordshire'];
+  const press = el => el.dispatchEvent(new w.MouseEvent('click', {bubbles: true, cancelable: true}));
+  press($('#hmRoutes [data-excmp]')); await until(() => $('#scrCmpT')); assert.equal(T.PAGE(), 'siting'); assert.deepEqual(heads(o), TOWNS); assert.equal(q(o), 'example');
+  assert.match(say(o), /This is an example, not a recommendation\. Three towns/); assert.doesNotMatch(say(o), /came from the link/);
+  // real figures, none missing, in three regions, and nothing saved
+  const rows = [...$('#scrCmpT').querySelectorAll('tbody tr:not(.cmpg)')], sub = rows.find(r => /^Substations with room/.test(r.cells[0].textContent));
+  for (const c of [...sub.cells].slice(1)) assert.match(text(c), /\d+ of \d+/, 'substation room is held for each');
+  assert.equal(new Set(T.getSCRV().map(x => x.g)).size, 3); assert.equal(w.localStorage.getItem('bmw_scrcmp'), null);
+  $('#scrCmp [data-scr=cmpown]').click(); assert.equal(w.document.activeElement.id, 'scrIn');
+  // the report says so too; one place fewer and it is no longer the example
+  const V = T.getSCRV(), lead = /This is an example, not a recommendation/; assert.match(T.cmpReport(V), lead); assert.doesNotMatch(T.cmpReport(V.slice(1)), lead);
+  // from the page itself once closed, from Pro and from search
+  $('#scrCmp [data-scr=cmpclose]').click(); assert.equal(q(o), null); press($('#sitEx [data-excmp]')); await until(() => $('#scrCmpT')); assert.deepEqual(heads(o), TOWNS);
+  $('#scrCmp [data-scr=cmpclose]').click(); $('a[data-key=pro]').click(); press($('#proBody [data-excmp]')); await until(() => $('#scrCmpT')); assert.equal(T.PAGE(), 'siting'); assert.deepEqual(heads(o), TOWNS);
+  // as a link; kept, it is the visitor's own
+  const l = await openPage({url: 'https://constraintiq.uk/?p=siting&compare=example&date=2026-12-02&basis=day'});
+  await l.until(() => l.$('#scrCmpT')); assert.deepEqual(heads(l), TOWNS); l.$('#scrCmp [data-scr=cmpkeep]').click(); assert.equal(l.T.getSCRC().length, 3); assert.equal(q(l), null);
+  assert.deepEqual([...errors, ...l.errors], []);
 });
 
 test('guessed page addresses open the page they mean', async () => {
