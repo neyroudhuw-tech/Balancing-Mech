@@ -2,7 +2,11 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 2 January 2027, with the ready-made site comparison awaiting the owner's yes.
+Last updated: 2 January 2027, with A week of wind approved for the site.
+
+**A week of wind (2 January 2027, approved by the owner):** a sixth film on Insights and a full-screen 3D page, `/wind-week`, show the
+real wind over Britain from 22 to 28 October 2026, with the wind power turned down and the gas power turned up. The figures are fixed
+and a test works each one out from the page's data. No existing calculation or address changed. Outstanding: not tried on a real phone.
 
 **A ready-made site comparison (2 January 2027, waiting for the owner's yes on pictures):** Home's developer route, the Pro page,
 Where to build, search and the plain pages open Keith, Selby and Didcot side by side (`?p=siting&compare=example`), on the latest

@@ -28,7 +28,8 @@ export function server() {
         return;
       }
       const rel = decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname);
-      const file = path.join(ROOT, rel);
+      // /grid-map and /wind-week are .html files, as Cloudflare serves them
+      const file = path.join(ROOT, /^\/[\w-]+$/.test(rel) ? rel + '.html' : rel);
       if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403).end(); return; }
       const body = await readFile(file);
       const head = {'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache'};

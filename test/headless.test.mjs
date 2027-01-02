@@ -5617,22 +5617,24 @@ test('insights: written pieces from the data, a report to send on and text to co
   p.w.close();
 });
 
-test('films: five on Insights, nothing fetched until pressed, each with its date, its words, its sources and a link', async () => {
+test('films: six on Insights, nothing fetched until pressed, each with its date, its words, its sources and a link', async () => {
   const {stat, readFile} = await import('node:fs/promises');
   const {$, w, T, text, errors} = await openPage({url: 'https://example.test/?p=insights'});
   const cards = [...w.document.querySelectorAll('#filmList [data-film]')];
-  assert.deepEqual(cards.map(b => b.dataset.film), ['whats-wrong', '55-days', 'every-dot', 'money-mountains', 'what-could-help']);
+  assert.deepEqual(cards.map(b => b.dataset.film), ['wind-week', 'whats-wrong', '55-days', 'every-dot', 'money-mountains', 'what-could-help']);
   assert.equal($('#pgInsights video'), null, 'no player until a film is chosen');
   assert.equal(w.document.querySelectorAll('#pgInsights h1').length, 1);
   for (const f of T.FILMS) {
     // Cloudflare serves files of up to 25 MiB
     const {size} = await stat(new URL(`../app/films/${f.id}.mp4`, import.meta.url)); assert.ok(size > 1e6 && size < 25 * 1024 * 1024, f.id);
     await stat(new URL(`../app/films/${f.id}.jpg`, import.meta.url));
-    assert.match(f.to, /^\d+ December 2026$/); assert.ok(f.words.length >= 4 && f.know.length && f.src.length && f.rel.length, f.id);
+    assert.match(f.to, /^\d+ (October|December) 2026$/); assert.ok(f.words.length >= 4 && f.know.length && f.src.length && f.rel.length, f.id);
     for (const [l, k] of f.rel) assert.ok($(`#side a[data-key="${k}"]`), `${f.id}: ${l}`);
     $(`#filmList [data-film="${f.id}"]`).click();
     const v = $('#filmPlay video');
     assert.equal(v.getAttribute('src'), `films/${f.id}.mp4`); assert.equal(v.getAttribute('preload'), 'none'); assert.ok(v.hasAttribute('controls') && v.hasAttribute('playsinline') && v.hasAttribute('autoplay'));
+    // only the film with music starts with its sound on, and it alone has a live page
+    assert.equal(v.hasAttribute('muted'), !f.snd); assert.equal(!!f.snd, f.id === 'wind-week'); assert.equal($('#filmPlay a[href$="/wind-week"]') !== null, f.id === 'wind-week');
     const t = text($('#filmPlay')); assert.ok(t.includes(`data to ${f.to}`)); assert.ok(t.includes(f.words.at(-1).replace(/\s+/g, ' ')));
     assert.equal(/On the final rates it is about £77\./.test(t), !!f.rate, f.id);
     assert.deepEqual([...w.document.querySelectorAll('#filmList [aria-expanded=true]')].map(b => b.dataset.film), [f.id]);
