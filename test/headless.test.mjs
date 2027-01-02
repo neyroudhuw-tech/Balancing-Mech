@@ -26,6 +26,7 @@ import {planRows, areaName, MEASURES} from '../scripts/build-plans.mjs';
 import {sync as syncHeadroom} from '../scripts/sync-headroom.mjs';
 import {statusOf, ssenWhy, ssenRows, npgRows, withIds, ecrTotals, cleanName} from '../scripts/build-headroom.mjs';
 import {mergeChanges} from '../scripts/admin-write.mjs';
+import {pageOf} from '../worker/plain.mjs';
 
 const html = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
 const API = 'https://data.elexon.co.uk/bmrs/api/v1';
@@ -42,7 +43,10 @@ const REF = [
 ].map(u => ({elexonBmUnit: u[0], nationalGridBmUnit: u[1], bmUnitName: u[2], fuelType: u[3], leadPartyName: u[4],
   generationCapacity: {'T_SEAB-1': 1234, 'T_PEHE-1': 1180, 'T_DIDCB5': 735, 'T_GYAR-1': 420, 'E_TESLB-1': 5, 'T_MOWEO-1': 950}[u[0]] ?? null,
   transmissionLossFactor: 0.98, gspGroupId: u[5] ? null : '_N', interconnectorId: u[5] || null, bmUnitType: u[5] ? 'I' : 'T'}));
-const dayN = D => +D.slice(8, 10);
+// the made-up money grows with the day of the month. Where yesterday was the 1st it carries on from the month before, so the
+// tests that look at yesterday don't fail on the 2nd of every month
+const YDAY = new Date(Date.parse(new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/London'}).format(new Date()) + 'T12:00Z') - 864e5).toISOString().slice(0, 10);
+const dayN = D => D === YDAY && D.endsWith('-01') ? 32 : +D.slice(8, 10);
 // the fake day's money as the page writes it: one decimal from £10m, two below
 const fakeM = v => '£' + v.toFixed(v >= 10 ? 1 : 2).replace('.', '\\.') + 'm';
 const OFFER = D => ({'T_SEAB-1': 1e6 * dayN(D), 'T_PEHE-1': 1e5, 'T_DIDCB5': 5e5, 'T_GYAR-1': 2e5, 'E_TESLB-1': 3e4});
@@ -986,7 +990,7 @@ test('day view: Owner tab splits joint ventures and keeps unmapped units apart',
   // the page opens on yesterday (UK time); CK's share is half of Seabank's £1m × day of month
   const yday = new Date(new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/London'}).format(new Date()) + 'T12:00:00Z');
   yday.setUTCDate(yday.getUTCDate() - 1);
-  const ck = yday.getUTCDate() * 5e5, ckTxt = '£' + (ck / 1e6).toFixed(ck >= 1e7 ? 1 : 2) + 'm';
+  const ck = dayN(yday.toISOString().slice(0, 10)) * 5e5, ckTxt = '£' + (ck / 1e6).toFixed(ck >= 1e7 ? 1 : 2) + 'm';
   assert.ok(rows[0].startsWith('1›CK Infrastructure group') && rows[0].includes(ckTxt), `${rows[0]} should show ${ckTxt}`);
   assert.ok(rows.some(r => /SSE.*Seabank 50%, Peterhead/.test(r)));
   assert.ok(rows.some(r => /RWE.*Didcot B, Great Yarmouth/.test(r)));     // Great Yarmouth by lead party
@@ -2252,7 +2256,7 @@ test('asset profiles (WP-019): one panel per station from every page, over the p
   assert.ok(P.day && P.day.off > 0, 'paid on the loaded day');
   assert.match(text(panel), new RegExp('Gross offer payments' + fakeM(dayN(T.MODEL().D))));
   // the fake offers grow with the day of the month, so Seabank's share of its region does too
-  const n = dayN(T.MODEL().D), share = Math.round(100 * n / (n + 0.8));
+  const n = dayN(T.MODEL().D), share = Math.round(100 * n / (n + 0.83));
   assert.match(text(panel), new RegExp(`this station 0% of the turn-down and ${share}% of the turn-up`));
   panel.querySelector('[data-apclose]').click();
   assert.equal(panel.hidden, true);
@@ -2895,17 +2899,17 @@ test('where to build: screen a region, with its ranks, the queue, what batteries
   assert.deepEqual(errors, []);
 });
 
-test('where to build: a site assessment in ten parts for a region or a place, saved side by side, and a screening report', async () => {
+test('where to build: a site assessment in eleven parts for a region or a place, saved side by side, and a screening report', async () => {
   const asked = [], {$, w, T, text, blobText, until, errors} = await openPage({open: u => {
     if (!u.startsWith('https://api.postcodes.io/postcodes/')) return null; asked.push(u);
     return u.endsWith('/ZZ99ZZ') ? null : {status: 200, result: {postcode: 'G1 1AA', latitude: 55.861, longitude: -4.25, admin_district: 'Glasgow City', codes: {admin_district: 'S12000049'}}};
   }});
   $('#side [data-pg=siting]').click();
   const out = () => text($('#scrOut'));
-  // all ten parts, each with completeness and confidence, and no combined score
-  for (const [i, h] of T.siteAssess(T.SITX || T.siting(T.sitSource()), $('#scrSel').value, null) ? ['Money paid to turn down and up', 'Relevant network boundaries', 'Existing battery capacity', 'Generation in the region and nearby', 'Connection queue', 'Planning applications', 'Network developments', 'Regional revenue benchmarks', 'Data completeness', 'Data confidence'].entries() : [])
+  // all eleven parts, each with completeness and confidence, and no combined score
+  for (const [i, h] of T.siteAssess(T.SITX || T.siting(T.sitSource()), $('#scrSel').value, null) ? ['Money paid to turn down and up', 'Relevant network boundaries', 'Existing battery capacity', 'Generation in the region and nearby', 'Connection queue', 'Planning applications', 'Network developments', 'Room on the local network', 'Regional revenue benchmarks', 'Data completeness', 'Data confidence'].entries() : [])
     assert.ok(out().includes(`${i + 1}. ${h}`), `part ${i + 1}: ${h}`);
-  assert.equal($('#scrOut table.asmq tbody').children.length, 8);
+  assert.equal($('#scrOut table.asmq tbody').children.length, 9);
   assert.match(out(), /There is no combined score/);
   assert.match(out(), /Network developments.*Not in the data here/s);
   assert.match(out(), /One day of indicative settlement/);
@@ -3086,7 +3090,7 @@ test('where to build: the site report always has battery revenue, and saved plac
   if (T.regScreen(T.siting(T.sitSource()), withRev).rev) { assert.match(text(T1), /\d of 11 changed since/); assert.match(text(row('Battery revenue')), /Not added up.*Now /); }
   assert.doesNotMatch(text(row('Paid to turn down')), /Now /, 'the same sum, unchanged');
   const c = T.getSCRC()[0]; c.f = c.f.map(r => r[0] === 'Paid to turn down' ? [r[0], '£1', '9th of 14 regions'] : r); T.redrawCmp();
-  assert.match(text([...$('#scrCmpT').querySelectorAll('tbody tr')].find(r => r.cells[0].textContent === 'Paid to turn down')), /£1\s*9th of 14 regions\s*Now £/);
+  assert.match(text([...$('#scrCmpT').querySelectorAll('tbody tr')].find(r => r.cells[0].textContent.startsWith('Paid to turn down'))), /£1\s*9th of 14 regions\s*Now £/);
   w.__lastBlob = null; $('#scrCmp [data-scr=cmpcsv]').click();
   assert.match(await blobText(), /\nPaid to turn down \(now\),(?!£1\b)/);
   $('#scrCmp [data-scrupd="0"]').click();
@@ -3104,6 +3108,55 @@ test('where to build: the site report always has battery revenue, and saved plac
   $('#scrCmp [data-scrdel="1"]').click(); $('#scrOut [data-scr=save]').click();
   assert.equal(T.getSCRC().at(-1).g, '_E');
   assert.deepEqual(errors, []);
+});
+
+test('where to build: places side by side on what is near each one, from a link and as a report', async () => {
+  // two batteries in North Scotland, and a place in a region whose substation room isn't held
+  const {$, w, T, text, blobText, errors} = await openPage();
+  const reg = r => T.regionShapeAt(r[5], r[6]), P = T.PIPE.rows.filter(r => reg(r) === '_P'), a = P[0], b = P.find(r => r[0] !== a[0] && Math.hypot(r[5] - a[5], r[6] - a[6]) > .6), c = T.PIPE.rows.find(r => reg(r) === '_N');
+  const o = await openPage({url: `https://constraintiq.uk/?p=siting&compare=${a[0]};${b[0]};AB55%205XX;${c[0]};constructor;${a[0]}&date=2026-12-02&basis=day`});
+  const t = o.$('#scrCmpT'), rows = [...t.querySelectorAll('tbody tr:not(.cmpg)')], row = l => rows.find(r => r.cells[0].textContent.startsWith(l));
+  assert.equal(t.querySelector('thead tr').children.length, 4, 'three places: the postcode, the made-up word and the repeat are left out');
+  assert.match(o.text(o.$('#scrCmp')), /This comparison came from the link you opened.*3 more in the link could not be shown/);
+  assert.equal(o.w.localStorage.getItem('bmw_scrcmp'), null, 'nothing is saved by opening a link');
+  assert.match(new URL(o.w.location.href).searchParams.get('compare'), new RegExp(`^${a[0]};${b[0]};${c[0]}$`));
+  // the near figures are the assessment's own
+  const X = o.T.siting(o.T.sitSource()), km = (r, s) => o.T.kmBetween([r[5], r[6]], [s[5], s[6]]), mw = (r, k) => o.T.PIPE.rows.filter(s => s[4] === k && km(r, s) <= 20).reduce((z, s) => z + s[3], 0);
+  [a, b, c].forEach((r, i) => assert.match(text(row('Battery storage consented').cells[i + 1]), new RegExp(o.T.fmtMW(mw(r, 'a')).replace(/[.,]/g, '.'))));
+  assert.ok(new Set([a, b, c].map((_, i) => row('Nearest main boundary').cells[i + 1].textContent)).size > 1, 'places in one region no longer look the same');
+  // missing says so, with why; no figure is a nought by default
+  assert.match(text(row('Substations with room for a battery').cells[3]), /Not available\s*MISSING.*SP Energy Networks/);
+  assert.match(text(row('Substations with room for a battery').cells[1]), /\d of \d|None listed/);
+  assert.match(text(row('Parts with data').cells[3]), /of 9.*missing: .*room on the local network/);
+  for (const r of rows) assert.ok(r.querySelector('.dq') || /^Parts with data/.test(r.cells[0].textContent), 'status on ' + r.cells[0].textContent);
+  assert.doesNotMatch(text(t), /NaN|undefined|Infinity/);
+  // the report: its parts, each place, its link
+  const A = [a, b, c].map(r => ({g: o.T.regionShapeAt(r[5], r[6]), pt: {lat: r[5], lon: r[6], label: `${r[1]} (REPD ${r[0]})`, k: String(r[0])}}));
+  const html = o.T.cmpReport(A), d = new o.w.DOMParser().parseFromString(html, 'text/html');
+  assert.deepEqual(jMissing(o.T, html), []); assert.equal(d.querySelectorAll('script').length, 0); assert.doesNotMatch(html, /NaN|undefined|Infinity/);
+  assert.match(text(d.body), /no winner/); assert.match(text(d.body), /Room at local substations is missing for/);
+  assert.ok([...d.querySelectorAll('.cq-meta a')].some(l => new URL(l.href).searchParams.get('compare') === `${a[0]};${b[0]};${c[0]}`));
+  // keep them, and the link's view gives way to the saved places
+  o.$('#scrCmp [data-scr=cmpkeep]').click();
+  assert.equal(o.T.getSCRC().length, 3); assert.equal(o.T.getSCRV(), null);
+  assert.match(text(o.$('#scrCmpT')), /Nothing has changed since/); assert.equal(new URL(o.w.location.href).searchParams.get('compare'), null);
+  o.$('#scrCmp [data-scropen="2"]').click(); assert.equal(o.T.getSCRP().k, String(c[0])); assert.equal(o.$('#scrSel').value, '_N');
+  // places in one region: its figures once, not three times
+  o.$('#scrCmp [data-scrdel="2"]').click();
+  assert.match(text(o.$('#scrCmpT')), /The whole region: North Scotland\. The same for all of them/);
+  assert.equal([...o.$('#scrCmpT').querySelectorAll('td[colspan="2"]')].length, 10);
+  o.w.__lastBlob = null; o.$('#scrCmp [data-scr=cmpcsv]').click();
+  assert.match(await o.blobText(), /\nPaid to turn down nearby \(data status\),indicative,indicative/);
+  // places saved before the near figures were kept still draw, and offer today's
+  for (const s of o.T.getSCRC()) { delete s.n; s.v = 2; } o.T.redrawCmp();
+  assert.match(text(o.$('#scrCmpT')), /Not saved then/);
+  o.$('#scrCmp [data-scrupd="0"]').click(); assert.ok(o.T.getSCRC()[0].n.length);
+  // a link with nothing in it that can be read shows the visitor's own
+  assert.deepEqual([...errors, ...o.errors], []);
+});
+
+test('guessed page addresses open the page they mean', async () => {
+  for (const [p, k] of [['gas', 'gaslink'], ['forecast', 'forecasts']]) { const o = await openPage({url: 'https://constraintiq.uk/?p=' + p}); assert.equal(o.T.PAGE(), k); assert.equal(new URL(o.w.location.href).searchParams.get('p'), k); assert.equal(pageOf('https://constraintiq.uk/?p=' + p), k); }
 });
 
 test('where to build: a report still comes when battery revenue will not load, and says so', async () => {
@@ -5533,7 +5586,7 @@ test('insights: written pieces from the data, a report to send on and text to co
   await until(() => /What balancing the grid cost/.test(piece()));
   assert.match(piece(), /Constraints were \d+% of it/);
   $('#insBody [data-ins=day]').click();
-  assert.match(piece(), /The day in balancing: .+ 2026/);
+  assert.match(piece(), /The day in balancing: .+ \d{4}/);
   assert.match(piece(), /The owner group paid most to turn up was/);
   $('#insBody [data-ins=demand]').click();
   assert.match(piece(), /which loads when it is needed/);
@@ -5603,7 +5656,7 @@ test('insights expansion: eight categories, the standard format, weekly, monthly
   assert.deepEqual(heads(), order.slice(1));
   assert.match(piece(), /Summary\. /);
   assert.match(piece(), /Settlement day.*Settlement run.*indicative/);
-  assert.match($('#insBody .inspiece').innerHTML, /\?p=insights&amp;ins=day&amp;date=2026-/);
+  assert.match($('#insBody .inspiece').innerHTML, /\?p=insights&amp;ins=day&amp;date=\d{4}-/);
   // a related page opens from the piece
   $('#insBody [data-insgo=compare]').dispatchEvent(new w.MouseEvent('click', {bubbles: true, cancelable: true}));
   assert.equal(T.DVIEW(), 'compare');

@@ -2,9 +2,16 @@
 
 Maintained after each work package of `CONSTRAINTIQ_MASTER_WORK_PACKAGE.md`.
 
-Last updated: 1 January 2027, with five visual dashboards awaiting the owner's yes.
+Last updated: 2 January 2027, with the site comparison awaiting the owner's yes.
 
-**Visual dashboards (1 January 2027, not merged, waiting for the owner's yes on pictures):** one new page with five boards of charts
+**Places side by side on Where to build (2 January 2027, not merged, waiting for the owner's yes on pictures):** saved places now
+show what is within 20 km of each, where before 10 of 11 rows were regional and two places in one region looked the same. Three fit
+on a screen, each figure carries its data status or says it is missing and why, and the comparison opens from a link and downloads
+as a report. Room on the local network is its own part of an assessment, so "8 of 8 parts" no longer hides that it is missing.
+`?p=gas` and `?p=forecast` open Gas link and 48h forecasts. Tests that failed on the 2nd of a month, or after the turn of the year,
+were fixed. Outstanding: not tried on a real phone or in the Windows app.
+
+**Visual dashboards (1 January 2027, merged, PR 142):** one new page with five boards of charts
 and maps and almost no words: My bill, Batteries, Market, Wind and grid, and My area. Choosing a mark narrows the whole board, and
 any picture opens large with its table and a link to the page behind it. Every figure comes from data the site already holds.
 Checked in Chromium at desktop and phone size, light and dark. Outstanding: not tried on a real phone or in the Windows app.
